@@ -6,7 +6,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
-import { InfisicalSDK } from "@infisical/sdk";
 import dotenv from "dotenv";
 
 // Capture what came from the shell ONCE (before we mutate process.env).
@@ -47,39 +46,6 @@ function applyEnvMap(map, { override, shellKeys }) {
     }
 }
 
-async function loadInfisicalPublicEnv() {
-    const siteUrl = process.env.INFISICAL_URL ?? "";
-    const clientId = process.env.INFISICAL_CLIENT_ID ?? "";
-    const clientSecret = process.env.INFISICAL_CLIENT_SECRET ?? "";
-    const projectId = process.env.INFISICAL_PROJECT_ID ?? "";
-    const environment = process.env.INFISICAL_ENVIRONMENT ?? "";
-
-    if (!siteUrl || !clientId || !clientSecret || !projectId || !environment) {
-        return;
-    }
-
-    try {
-        const client = new InfisicalSDK({ siteUrl });
-        await client.auth().universalAuth.login({ clientId, clientSecret });
-
-        const { secrets } = await client.secrets().listSecrets({ environment, projectId, recursive: true });
-
-        const result = {};
-        for (const s of secrets ?? []) {
-            const key = s?.secretKey;
-            if (!key?.startsWith("NEXT_PUBLIC_")) continue;
-            result[key] = s.secretValue;
-        }
-
-        return result;
-    } catch (err) {
-        // Keep dev server usable even if Infisical is down/misconfigured.
-        const msg = err?.message ?? String(err);
-        console.warn("Infisical public env preload failed:", msg);
-        return {};
-    }
-}
-
 const run = async () => {
     // Ensure each restart starts from a clean env state.
     resetEnvToBaseline();
@@ -97,14 +63,12 @@ const run = async () => {
     // Load public env with required precedence:
     // MOST important → least: .env.local, .env, Infisical
     // So we apply in reverse order with overwrites.
-    const infisicalPublic = await loadInfisicalPublicEnv();
-    applyEnvMap(infisicalPublic, { override: false, shellKeys: SHELL_KEYS });
     applyEnvMap(env, { override: true, shellKeys: SHELL_KEYS });
     applyEnvMap(envLocal, { override: true, shellKeys: SHELL_KEYS });
 
-    // infisical run --recursive -- next dev -p 5173
+    // infisical run --recursive -- next dev -p 5180
 
-    const child = spawn("next dev --port 5173", {
+    const child = spawn("next dev --port 5180", {
         stdio: "inherit",
         shell: true
     });
