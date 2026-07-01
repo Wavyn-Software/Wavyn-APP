@@ -1,3 +1,4 @@
+// src/core/events/EventRouter.ts
 import EventBus from "./EventBus";
 
 type Handler = (event: any) => void;

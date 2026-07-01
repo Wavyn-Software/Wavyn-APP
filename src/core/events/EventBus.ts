@@ -1,3 +1,4 @@
+// src/core/events/EventBus.ts
 import { SocketMessage } from "../socket/types";
 
 type Listener = (event: SocketMessage) => void;

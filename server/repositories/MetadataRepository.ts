@@ -1,10 +1,10 @@
 import Database from "../services/Database";
 
-class SettingsRepository {
+class MetadataRepository {
     get(key: string): string | null {
         const stmt = Database.prepare(`
             SELECT value
-            FROM settings
+            FROM metadata
             WHERE key = ?
         `);
 
@@ -13,17 +13,32 @@ class SettingsRepository {
         return row?.value ?? null;
     }
 
-    set(key: string, value: string) {
+    set(
+        key: string,
+
+        value: string
+    ) {
         const stmt = Database.prepare(`
-            INSERT INTO settings(key,value)
-            VALUES(?,?)
+            INSERT INTO metadata(
+                key,
+                value
+            )
+            VALUES(
+                ?,
+                ?
+            )
             ON CONFLICT(key)
             DO UPDATE SET
+
                 value=excluded.value
         `);
 
-        stmt.run(key, value);
+        stmt.run(
+            key,
+
+            value
+        );
     }
 }
 
-export default new SettingsRepository();
+export default new MetadataRepository();

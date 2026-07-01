@@ -1,3 +1,4 @@
+// src/core/events/useEvent.ts
 "use client";
 
 import { useEffect } from "react";

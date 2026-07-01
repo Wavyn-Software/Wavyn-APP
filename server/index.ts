@@ -1,9 +1,10 @@
-import initDatabase from "@/database/init";
+import initDatabase from "./database/init";
+
 initDatabase();
 
 import "./websocket/server";
 
-import SettingsRepository from "../src/database/repositories/SettingsRepository";
+import SettingsRepository from "./repositories/SettingsRepository";
 
 SettingsRepository.set("follow.title", "Nuevo Follow");
 

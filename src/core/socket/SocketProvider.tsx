@@ -1,3 +1,4 @@
+// src/core/socket/SocketProvider.tsx
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,13 +9,15 @@ import { SocketContext } from "./SocketContext";
 
 import { SocketContextType, SocketMessage } from "./types";
 
+import { AppConfig } from "@/config/app";
+
 export default function SocketProvider({ children }: Readonly<React.PropsWithChildren>) {
     const socket = useRef<WebSocket | null>(null);
 
     const [connected, setConnected] = useState(false);
 
     useEffect(() => {
-        socket.current = new WebSocket("ws://localhost:5181");
+        socket.current = new WebSocket(AppConfig.websocket);
 
         socket.current.onopen = () => {
             console.log("🟢 Socket conectado");

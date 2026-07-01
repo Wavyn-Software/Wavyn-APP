@@ -3,7 +3,7 @@ export const AppConfig = {
 
     version: "1.0.0",
 
-    websocket: "/api/events",
+    websocket: process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:5181",
 
     overlay: {
         width: 1920,
