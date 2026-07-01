@@ -50,6 +50,29 @@ class AlertRepository {
         );
     }
 
+    get(id: string) {
+        const row = Database.prepare(
+            `
+
+        SELECT *
+
+        FROM alerts
+
+        WHERE id=?
+
+        LIMIT 1
+
+    `
+        ).get(id) as Alert | undefined;
+
+        if (!row) return null;
+
+        return {
+            ...row,
+            payload: JSON.parse(row.payload)
+        };
+    }
+
     nextPending() {
         const row = Database.prepare(
             `

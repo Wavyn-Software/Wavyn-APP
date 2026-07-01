@@ -20,7 +20,9 @@
         ],
         "paths": {
             "@/*": ["./src/*"],
-            "@/server/*": ["./server/*"]
+            "@/server/*": ["./server/*"],
+            "@/types/*": ["./src/types/*"],
+            "@/shared/*": ["./shared/*"]
         }
     },
     "include": [
