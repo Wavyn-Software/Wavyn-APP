@@ -68,19 +68,36 @@ const run = async () => {
 
     // infisical run --recursive -- next dev -p 5180
 
-    const child = spawn("next dev --port 5180", {
-        stdio: "inherit",
-        shell: true
+    const next = spawn("next dev --port 5180", {
+        shell: true,
+        stdio: "inherit"
     });
 
-    child.on("close", code => {
+    const socket = spawn("tsx watch server/index.ts", {
+        shell: true,
+        stdio: "inherit"
+    });
+
+    next.on("close", code => {
+        socket.kill();
+
         if (code === 0) {
-            // console.log("\n↺  Dev server exited cleanly — restarting...\n");
-            // run();
-        } else {
-            console.log(`\n✖  Dev server exited with code ${code} — stopping.\n`);
-            process.exit(code ?? 1);
+            return;
         }
+
+        console.log(`\n✖ Next finalizó con código ${code}\n`);
+        process.exit(code ?? 1);
+    });
+
+    socket.on("close", code => {
+        next.kill();
+
+        if (code === 0) {
+            return;
+        }
+
+        console.log(`\n✖ WebSocket finalizó con código ${code}\n`);
+        process.exit(code ?? 1);
     });
 };
 

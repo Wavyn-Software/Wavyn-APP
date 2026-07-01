@@ -1,21 +1,23 @@
-type Listener = (event: unknown) => void;
+import { EventType, StreamEvent } from "@/types/events";
+
+type Listener<T> = (event: StreamEvent<T>) => void;
 
 class EventBus {
-    private readonly listeners = new Set<Listener>();
+    private readonly listeners = new Map<EventType, Set<Listener<any>>>();
 
-    subscribe(listener: Listener) {
-        this.listeners.add(listener);
+    subscribe<T>(type: EventType, listener: Listener<T>) {
+        if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+
+        this.listeners.get(type)!.add(listener);
 
         return () => {
-            this.listeners.delete(listener);
+            this.listeners.get(type)?.delete(listener);
         };
     }
 
-    emit(event: unknown) {
-        for (const listener of this.listeners) {
-            listener(event);
-        }
+    publish<T>(event: StreamEvent<T>) {
+        this.listeners.get(event.type)?.forEach(listener => listener(event));
     }
 }
 
-export const eventBus = new EventBus();
+export default new EventBus();

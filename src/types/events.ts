@@ -1,17 +1,33 @@
 export enum EventType {
     Follow = "follow",
+
     Subscribe = "subscribe",
+
+    Resubscribe = "resubscribe",
+
+    GiftSub = "gift-sub",
+
     Raid = "raid",
+
     Cheer = "cheer",
+
     Donation = "donation",
-    Scene = "scene",
-    Music = "music"
+
+    Redemption = "redemption",
+
+    SceneChanged = "scene-changed",
+
+    MusicChanged = "music-changed",
+
+    Timer = "timer",
+
+    Custom = "custom"
 }
 
-export interface EventMessage {
+export interface StreamEvent<T = unknown> {
     type: EventType;
 
-    data: unknown;
+    data: T;
 
-    createdAt: number;
+    timestamp: number;
 }
