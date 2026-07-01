@@ -1,0 +1,29 @@
+import Database from "../services/Database";
+
+class SettingsRepository {
+    get(key: string): string | null {
+        const stmt = Database.prepare(`
+            SELECT value
+            FROM settings
+            WHERE key = ?
+        `);
+
+        const row = stmt.get(key) as { value: string } | undefined;
+
+        return row?.value ?? null;
+    }
+
+    set(key: string, value: string) {
+        const stmt = Database.prepare(`
+            INSERT INTO settings(key,value)
+            VALUES(?,?)
+            ON CONFLICT(key)
+            DO UPDATE SET
+                value=excluded.value
+        `);
+
+        stmt.run(key, value);
+    }
+}
+
+export default new SettingsRepository();

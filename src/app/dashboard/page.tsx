@@ -1,21 +1,27 @@
 "use client";
 
-async function test() {
-    const socket = new WebSocket("ws://localhost:5181");
-
-    socket.onopen = () => {
-        socket.send(
-            JSON.stringify({
-                type: "follow",
-
-                data: {
-                    user: "XtoManuel"
-                }
-            })
-        );
-    };
-}
+import useSocket from "@/core/socket/useSocket";
 
 export default function Dashboard() {
-    return <button onClick={test}>Test</button>;
+    const socket = useSocket();
+
+    function follow(user: string) {
+        socket.send({
+            type: "follow",
+
+            data: {
+                user
+            }
+        });
+    }
+
+    return (
+        <>
+            <button onClick={() => follow("Pepito")}>Pepito</button>
+
+            <button onClick={() => follow("Juan")}>Juan</button>
+
+            <button onClick={() => follow("Ana")}>Ana</button>
+        </>
+    );
 }
