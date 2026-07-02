@@ -1,9 +1,11 @@
+import AssetType from "./AssetType";
+
 export interface Asset {
     id: string;
 
     name: string;
 
-    type: "image" | "audio" | "video";
+    type: AssetType;
 
     mime: string;
 

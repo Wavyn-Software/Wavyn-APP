@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
 
 import AssetRepository from "@/server/repositories/AssetRepository";
+import AssetType from "@/shared/models/AssetType";
+import AssetStorage from "@/server/storage/AssetStorage";
+import path from "node:path";
 
 class AssetService {
     create(
         name: string,
 
-        type: "image" | "audio" | "video",
+        type: AssetType,
 
         mime: string,
 
@@ -41,6 +44,34 @@ class AssetService {
 
     remove(id: string) {
         AssetRepository.remove(id);
+    }
+
+    createFromUpload(
+        name: string,
+
+        type: AssetType,
+
+        mime: string,
+
+        filename: string,
+
+        size: number
+    ) {
+        this.create(
+            name,
+
+            type,
+
+            mime,
+
+            path.join(
+                AssetStorage.directory(type),
+
+                filename
+            ),
+
+            size
+        );
     }
 }
 

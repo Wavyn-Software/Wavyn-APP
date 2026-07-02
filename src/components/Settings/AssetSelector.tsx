@@ -22,7 +22,15 @@ export default function AssetSelector({
     return (
         <select
             value={value}
-            onChange={e => onChange(e.target.value)}
+            onChange={e => {
+                if (e.target.value === "__upload__") {
+                    // más adelante abriremos el selector
+
+                    return;
+                }
+
+                onChange(e.target.value);
+            }}
         >
             <option value="">Seleccionar...</option>
 
@@ -37,6 +45,8 @@ export default function AssetSelector({
                         {asset.name}
                     </option>
                 ))}
+
+            <option value="__upload__">+ Subir archivo...</option>
         </select>
     );
 }
