@@ -1,6 +1,39 @@
+import { Setting } from "@/shared/models/Setting";
 import Database from "../services/Database";
 
 class SettingsRepository {
+    all() {
+        return Database.prepare(
+            `
+        SELECT
+            key,
+            value
+        FROM settings
+        ORDER BY key
+    `
+        ).all() as Setting[];
+    }
+
+    update(
+        key: string,
+
+        value: string
+    ) {
+        Database.prepare(
+            `
+        UPDATE settings
+
+        SET value=?
+
+        WHERE key=?
+    `
+        ).run(
+            value,
+
+            key
+        );
+    }
+
     get(key: string): string | null {
         const stmt = Database.prepare(`
             SELECT value

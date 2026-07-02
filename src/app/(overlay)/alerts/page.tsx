@@ -1,11 +1,13 @@
 "use client";
 
-import useEvent from "@/core/events/useEvent";
+import Alert from "@/components/Alert/Alert";
+
+import useCurrentAlert from "@/core/alerts/useCurrentAlert";
 
 export default function Alerts() {
-    useEvent("follow", event => {
-        console.log(event);
-    });
+    const { current } = useCurrentAlert();
 
-    return <>Alerts</>;
+    if (!current) return null;
+
+    return <Alert alert={current} />;
 }

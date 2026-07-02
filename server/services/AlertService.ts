@@ -2,30 +2,42 @@ import { randomUUID } from "node:crypto";
 
 import AlertRepository from "../repositories/AlertRepository";
 
-import AlertStatus from "../database/models/AlertStatus";
+import AlertStatus from "../../shared/models/AlertStatus";
 
 class AlertService {
-    follow(user: string) {
+    create(
+        type: string,
+
+        provider: string,
+
+        payload: unknown,
+
+        priority = 0
+    ) {
         AlertRepository.create({
             id: randomUUID(),
 
-            type: "follow",
+            type,
 
-            provider: "dashboard",
+            provider,
 
-            payload: {
-                user
-            },
+            payload,
 
             status: AlertStatus.Pending,
 
-            priority: 0,
+            priority,
 
             created_at: Date.now(),
 
             started_at: null,
 
             finished_at: null
+        });
+    }
+
+    follow(user: string) {
+        this.create("follow", "dashboard", {
+            user
         });
     }
 }

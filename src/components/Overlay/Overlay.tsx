@@ -1,4 +1,6 @@
-export default function Overlay({ children }: React.PropsWithChildren<{}>) {
+import { PropsWithChildren } from "react";
+
+export default function Overlay({ children }: Readonly<PropsWithChildren<{}>>) {
     return (
         <div
             style={{

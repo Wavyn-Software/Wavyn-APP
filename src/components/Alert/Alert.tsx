@@ -1,21 +1,21 @@
 "use client";
 
-interface Props {
-    title: string;
+import { AlertView } from "@/shared/models/AlertView";
 
-    message: string;
+interface Props {
+    alert: AlertView;
 }
 
-export default function Alert({
-    title,
-
-    message
-}: Readonly<Props>) {
+export default function Alert({ alert }: Props) {
     return (
         <div className="alert">
-            <h1>{title}</h1>
+            <div className="alert__icon">❤️</div>
 
-            <p>{message}</p>
+            <div className="alert__content">
+                <h2>{alert.title}</h2>
+
+                <p>{alert.message}</p>
+            </div>
         </div>
     );
 }

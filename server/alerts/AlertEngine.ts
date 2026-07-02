@@ -1,9 +1,9 @@
-import AlertPlayer from "./AlertPlayer";
-
+// server/alerts/AlertEngine.ts
 import AlertRepository from "@/server/repositories/AlertRepository";
 import manager from "@/server/websocket/manager";
-
+import AlertPlayer from "./AlertPlayer";
 import { MessageType } from "@/shared/socket/MessageType";
+import TemplateService from "@/server/services/TemplateService";
 
 export default class AlertEngine {
     static async play(id: string) {
@@ -11,23 +11,30 @@ export default class AlertEngine {
 
         if (!alert) return;
 
-        AlertRepository.setPlaying(id);
+        console.log(`▶ Reproduciendo alerta ${alert.id}`);
+
+        AlertRepository.setPlaying(alert.id);
+
+        const view = TemplateService.build(alert);
 
         manager.broadcast({
             type: MessageType.AlertShow,
-            data: alert
+
+            data: view
         });
 
-        // De momento duración fija
-        await AlertPlayer.wait(5000);
+        await AlertPlayer.wait(view.duration);
 
-        AlertRepository.setCompleted(id);
+        AlertRepository.setCompleted(alert.id);
 
         manager.broadcast({
             type: MessageType.AlertEnd,
+
             data: {
-                id
+                id: alert.id
             }
         });
+
+        console.log(`✔ Alerta finalizada ${alert.id}`);
     }
 }

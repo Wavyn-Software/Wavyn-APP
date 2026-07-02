@@ -1,6 +1,6 @@
 export default class AlertPlayer {
-    static wait(ms: number): Promise<void> {
-        return new Promise(resolve => {
+    static wait(ms: number) {
+        return new Promise<void>(resolve => {
             setTimeout(resolve, ms);
         });
     }

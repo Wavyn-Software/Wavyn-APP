@@ -1,16 +1,12 @@
+// server/index.ts
 import initDatabase from "./database/init";
+import SettingsService from "./services/SettingsService";
+import AlertScheduler from "./alerts/AlertScheduler";
+import "./websocket/server";
 
 initDatabase();
 
-import "./websocket/server";
-
-import SettingsRepository from "./repositories/SettingsRepository";
-
-SettingsRepository.set("follow.title", "Nuevo Follow");
-
-console.log(SettingsRepository.get("follow.title"));
-
-import AlertScheduler from "./alerts/AlertScheduler";
+SettingsService.initialize();
 
 const scheduler = new AlertScheduler();
 

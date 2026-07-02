@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 
 import { Client } from "./types";
+import { SocketMessage } from "@/shared/socket/SocketMessage";
 
 class WebSocketManager {
     private readonly clients = new Map<string, Client>();
@@ -23,7 +24,7 @@ class WebSocketManager {
         });
     }
 
-    broadcast(data: unknown) {
+    broadcast(data: SocketMessage) {
         const json = JSON.stringify(data);
 
         for (const client of this.clients.values()) {

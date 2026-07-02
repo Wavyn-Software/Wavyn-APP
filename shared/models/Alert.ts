@@ -7,7 +7,7 @@ export interface Alert {
 
     provider: string;
 
-    payload: string;
+    payload: unknown;
 
     status: AlertStatus;
 

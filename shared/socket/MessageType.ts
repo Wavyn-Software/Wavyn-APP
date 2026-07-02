@@ -1,8 +1,8 @@
 export enum MessageType {
-    AlertShow = "alert.show",
-    AlertEnd = "alert.end",
+    // Dashboard
+    DashboardFollow = "dashboard.follow",
 
-    Follow = "twitch.follow",
-    Subscribe = "twitch.subscribe",
-    Raid = "twitch.raid"
+    // Alertas
+    AlertShow = "alert.show",
+    AlertEnd = "alert.end"
 }

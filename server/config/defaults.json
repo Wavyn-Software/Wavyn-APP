@@ -1,0 +1,16 @@
+{
+    "follow": {
+        "title": "🎉 ¡Nuevo Follow!",
+        "message": "¡{user} acaba de seguir el canal!",
+        "duration": 5000,
+        "sound": "follow.mp3",
+        "image": "follow.png"
+    },
+    "subscribe": {
+        "title": "⭐ ¡Nueva suscripción!",
+        "message": "¡{user} se ha suscrito!",
+        "duration": 5000,
+        "sound": "subscribe.mp3",
+        "image": "subscribe.png"
+    }
+}

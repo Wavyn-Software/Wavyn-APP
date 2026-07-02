@@ -1,0 +1,7 @@
+import { MessageType } from "./MessageType";
+
+export interface SocketMessage<T = unknown> {
+    type: MessageType;
+
+    data: T;
+}

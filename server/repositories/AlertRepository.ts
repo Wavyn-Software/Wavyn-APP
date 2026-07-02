@@ -1,10 +1,20 @@
 import Database from "../services/Database";
 
-import { Alert } from "../database/models/Alert";
+import { Alert } from "@/shared/models/Alert";
 
-import AlertStatus from "../database/models/AlertStatus";
+import { AlertRow } from "@/server/database/models/AlertRow";
+
+import AlertStatus from "@/shared/models/AlertStatus";
 
 class AlertRepository {
+    private map(row: AlertRow): Alert {
+        return {
+            ...row,
+
+            payload: JSON.parse(row.payload)
+        };
+    }
+
     create(alert: Omit<Alert, "payload"> & { payload: unknown }) {
         Database.prepare(
             `
@@ -50,77 +60,52 @@ class AlertRepository {
         );
     }
 
-    get(id: string) {
+    get(id: string): Alert | null {
         const row = Database.prepare(
             `
-
         SELECT *
-
         FROM alerts
-
         WHERE id=?
-
         LIMIT 1
-
     `
-        ).get(id) as Alert | undefined;
+        ).get(id) as AlertRow | undefined;
 
         if (!row) return null;
 
-        return {
-            ...row,
-            payload: JSON.parse(row.payload)
-        };
+        return this.map(row);
     }
 
-    nextPending() {
+    nextPending(): Alert | null {
         const row = Database.prepare(
             `
-
         SELECT *
-
         FROM alerts
-
         WHERE status=?
-
         ORDER BY
-
             priority DESC,
-
             created_at ASC
-
         LIMIT 1
-
     `
-        ).get(AlertStatus.Pending) as Alert | undefined;
+        ).get(AlertStatus.Pending) as AlertRow | undefined;
 
         if (!row) return null;
 
-        return {
-            ...row,
-
-            payload: JSON.parse(row.payload)
-        };
+        return this.map(row);
     }
 
-    pending() {
-        return Database.prepare(
+    pending(): Alert[] {
+        const rows = Database.prepare(
             `
+        SELECT *
+        FROM alerts
+        WHERE status=?
+        ORDER BY
+            priority DESC,
+            created_at ASC
+    `
+        ).all(AlertStatus.Pending) as AlertRow[];
 
-            SELECT *
-
-            FROM alerts
-
-            WHERE status=?
-
-            ORDER BY
-
-                priority DESC,
-
-                created_at ASC
-
-        `
-        ).all(AlertStatus.Pending) as Alert[];
+        return rows.map(row => this.map(row));
     }
 
     setPlaying(id: string) {
@@ -147,20 +132,19 @@ class AlertRepository {
         );
     }
 
-    playing() {
-        return Database.prepare(
+    playing(): Alert | null {
+        const row = Database.prepare(
             `
+        SELECT *
+        FROM alerts
+        WHERE status=?
+        LIMIT 1
+    `
+        ).get(AlertStatus.Playing) as AlertRow | undefined;
 
-            SELECT *
+        if (!row) return null;
 
-            FROM alerts
-
-            WHERE status=?
-
-            LIMIT 1
-
-        `
-        ).get(AlertStatus.Playing) as Alert | undefined;
+        return this.map(row);
     }
 
     setCompleted(id: string) {
@@ -187,28 +171,23 @@ class AlertRepository {
         );
     }
 
-    history(limit = 100) {
-        return Database.prepare(
+    history(limit = 100): Alert[] {
+        const rows = Database.prepare(
             `
-
-            SELECT *
-
-            FROM alerts
-
-            WHERE status=?
-
-            ORDER BY
-
-                finished_at DESC
-
-            LIMIT ?
-
-        `
+        SELECT *
+        FROM alerts
+        WHERE status=?
+        ORDER BY
+            finished_at DESC
+        LIMIT ?
+    `
         ).all(
             AlertStatus.Completed,
 
             limit
-        ) as Alert[];
+        ) as AlertRow[];
+
+        return rows.map(row => this.map(row));
     }
 }
 export default new AlertRepository();
