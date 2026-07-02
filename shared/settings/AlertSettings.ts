@@ -60,7 +60,7 @@ const AlertSettings: Record<string, AlertSetting[]> = {
 
             placeholder: "follow.mp3",
 
-            type: "file"
+            type: "audio"
         },
         {
             key: "image",
@@ -71,7 +71,7 @@ const AlertSettings: Record<string, AlertSetting[]> = {
 
             placeholder: "follow.png",
 
-            type: "file"
+            type: "image"
         },
         {
             key: "enabled",
@@ -81,6 +81,27 @@ const AlertSettings: Record<string, AlertSetting[]> = {
             description: "Permite mostrar esta alerta.",
 
             type: "boolean"
+        }
+    ],
+    subscribe: [
+        {
+            key: "title",
+
+            label: "Título",
+
+            type: "text",
+
+            placeholder: "⭐ Nueva suscripción"
+        },
+
+        {
+            key: "message",
+
+            label: "Mensaje",
+
+            type: "textarea",
+
+            placeholder: "¡{user} se ha suscrito!"
         }
     ]
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import Alert from "@/components/Alert/Alert";
+import Alert from "@/components/Alerts/Alert";
 
 import useCurrentAlert from "@/core/alerts/useCurrentAlert";
 

@@ -22,6 +22,10 @@ export default class TemplateService {
 
         const image = SettingsRepository.get(`${prefix}.image`);
 
+        const enabled = SettingsRepository.get(`${prefix}.enabled`) === "true";
+
+        const priority = Number(SettingsRepository.get(`${prefix}.priority`) ?? "0");
+
         return {
             id: alert.id,
 
@@ -44,6 +48,10 @@ export default class TemplateService {
             sound,
 
             image,
+
+            enabled,
+
+            priority,
 
             payload
         };

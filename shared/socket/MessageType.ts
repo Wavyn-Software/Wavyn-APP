@@ -4,5 +4,6 @@ export enum MessageType {
 
     // Alertas
     AlertShow = "alert.show",
-    AlertEnd = "alert.end"
+    AlertEnd = "alert.end",
+    AlertsUpdated = "alerts.updated"
 }

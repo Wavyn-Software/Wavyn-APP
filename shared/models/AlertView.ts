@@ -9,6 +9,10 @@ export interface AlertView {
 
     duration: number;
 
+    priority: number;
+
+    enabled: boolean;
+
     sound: string | null;
 
     image: string | null;

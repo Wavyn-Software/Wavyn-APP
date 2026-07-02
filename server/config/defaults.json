@@ -1,16 +1,14 @@
 {
-    "follow": {
-        "title": "🎉 ¡Nuevo Follow!",
-        "message": "¡{user} acaba de seguir el canal!",
-        "duration": 5000,
-        "sound": "follow.mp3",
-        "image": "follow.png"
-    },
-    "subscribe": {
-        "title": "⭐ ¡Nueva suscripción!",
-        "message": "¡{user} se ha suscrito!",
-        "duration": 5000,
-        "sound": "subscribe.mp3",
-        "image": "subscribe.png"
-    }
+    "follow.title": "🎉 ¡Nuevo Follow!",
+    "follow.message": "¡{user} acaba de seguir el canal!",
+    "follow.duration": "5000",
+    "follow.priority": "0",
+    "follow.enabled": "true",
+    "follow.sound": "follow.mp3",
+    "follow.image": "follow.png",
+    "subscribe.title": "⭐ ¡Nueva suscripción!",
+    "subscribe.message": "¡{user} se ha suscrito!",
+    "subscribe.duration": 5000,
+    "subscribe.sound": "subscribe.mp3",
+    "suscribe.image": "subscribe.png"
 }

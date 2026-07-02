@@ -15,6 +15,11 @@ export default class AlertEngine {
 
         AlertRepository.setPlaying(alert.id);
 
+        manager.broadcast({
+            type: MessageType.AlertsUpdated,
+            data: {}
+        });
+
         const view = TemplateService.build(alert);
 
         manager.broadcast({
@@ -26,6 +31,11 @@ export default class AlertEngine {
         await AlertPlayer.wait(view.duration);
 
         AlertRepository.setCompleted(alert.id);
+
+        manager.broadcast({
+            type: MessageType.AlertsUpdated,
+            data: {}
+        });
 
         manager.broadcast({
             type: MessageType.AlertEnd,
