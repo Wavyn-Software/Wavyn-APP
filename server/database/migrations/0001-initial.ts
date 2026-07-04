@@ -47,5 +47,23 @@ CREATE TABLE IF NOT EXISTS alerts(
     finished_at INTEGER
 
 );
+
+CREATE TABLE IF NOT EXISTS assets (
+
+    id TEXT PRIMARY KEY,
+
+    name TEXT NOT NULL,
+
+    type TEXT NOT NULL,
+
+    mime TEXT NOT NULL,
+
+    path TEXT NOT NULL,
+
+    size INTEGER NOT NULL,
+
+    created_at INTEGER NOT NULL
+
+);
 `
 ];

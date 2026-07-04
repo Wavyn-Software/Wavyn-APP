@@ -3,13 +3,13 @@
 
 import useSocket from "@/core/socket/useSocket";
 import useSettings from "@/hooks/useSettings";
-import AlertSettings from "@/shared/settings/AlertSettings";
 import { MessageType } from "@/shared/socket/MessageType";
-import SettingField from "@/components/Settings/SettingField";
 import useAlerts from "@/hooks/useAlerts";
 import PlayingAlert from "@/components/Alerts/PlayingAlert";
 import PendingAlerts from "@/components/Alerts/PendingAlerts";
 import AlertHistory from "@/components/Alerts/AlertHistory";
+import DashboardActions from "@/components/Dashboard/DashboardActions";
+import AlertSettingsPanel from "@/components/Settings/AlertSettingsPanel";
 
 export default function Dashboard() {
     const socket = useSocket();
@@ -42,41 +42,14 @@ export default function Dashboard() {
 
     return (
         <>
-            <h1>Pruebas</h1>
+            <DashboardActions follow={follow} />
 
-            <button onClick={() => follow("Pepito")}>Pepito</button>
-
-            <button onClick={() => follow("Juan")}>Juan</button>
-
-            <button onClick={() => follow("Ana")}>Ana</button>
-
-            <hr />
-
-            {Object.entries(AlertSettings).map(([section, fields]) => (
-                <section key={section}>
-                    <h1>{section}</h1>
-
-                    {fields.map(field => {
-                        const key = `${section}.${field.key}`;
-
-                        return (
-                            <SettingField
-                                key={key}
-                                label={field.label}
-                                description={field.description}
-                                placeholder={field.placeholder}
-                                type={field.type}
-                                value={settings[key] ?? ""}
-                                onChange={(value: string) => change(key, value)}
-                            />
-                        );
-                    })}
-                </section>
-            ))}
+            <AlertSettingsPanel
+                settings={settings}
+                onChange={change}
+            />
 
             <button onClick={save}>Guardar</button>
-
-            <hr />
 
             <PlayingAlert alert={alerts.playing} />
 

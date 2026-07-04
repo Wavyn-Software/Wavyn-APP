@@ -4,7 +4,8 @@ import manager from "./manager";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import AlertService from "@/server/services/AlertService";
+import ServerEventType from "../events/ServerEventType";
+import EventBus from "@/server/events/ServerEventBus";
 
 const wss = new WebSocketServer({
     port: 5181
@@ -23,7 +24,12 @@ wss.on("connection", socket => {
 
         switch (event.type) {
             case MessageType.DashboardFollow:
-                AlertService.follow(event.data.user);
+                EventBus.publish({
+                    type: ServerEventType.Follow,
+                    payload: {
+                        user: event.data.user
+                    }
+                });
                 break;
         }
     });

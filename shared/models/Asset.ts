@@ -14,4 +14,6 @@ export interface Asset {
     size: number;
 
     created_at: number;
+
+    url?: string;
 }

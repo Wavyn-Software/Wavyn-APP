@@ -10,6 +10,12 @@ export default function useAssets() {
     async function load() {
         const response = await fetch("/api/assets");
 
+        if (!response.ok) {
+            console.error(await response.text());
+
+            return;
+        }
+
         setAssets(await response.json());
     }
 

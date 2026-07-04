@@ -1,19 +1,11 @@
 "use client";
 
-import AssetSelector from "./AssetSelector";
+import AssetSelector from "../Assets/AssetSelector";
+import AssetType from "@/shared/models/AssetType";
+import { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
 
-export interface SettingFieldProps {
-    label: string;
-
-    description?: string;
-
-    type: "text" | "textarea" | "number" | "boolean" | "image" | "audio" | "video";
-
+export interface SettingFieldProps extends SettingFieldDefinition {
     value: string;
-
-    placeholder?: string;
-
-    disabled?: boolean;
 
     onChange(value: string): void;
 }
@@ -63,7 +55,7 @@ export default function SettingField({
             case "image":
                 return (
                     <AssetSelector
-                        type="image"
+                        type={AssetType.Image}
                         value={value}
                         onChange={onChange}
                     />
@@ -72,7 +64,7 @@ export default function SettingField({
             case "audio":
                 return (
                     <AssetSelector
-                        type="audio"
+                        type={AssetType.Audio}
                         value={value}
                         onChange={onChange}
                     />
@@ -81,7 +73,7 @@ export default function SettingField({
             case "video":
                 return (
                     <AssetSelector
-                        type="video"
+                        type={AssetType.Video}
                         value={value}
                         onChange={onChange}
                     />

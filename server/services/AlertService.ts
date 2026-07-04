@@ -35,10 +35,16 @@ class AlertService {
         });
     }
 
-    follow(user: string) {
-        this.create("follow", "dashboard", {
-            user
-        });
+    handleFollow(user: string) {
+        this.create(
+            "follow",
+
+            "dashboard",
+
+            {
+                user
+            }
+        );
     }
 }
 

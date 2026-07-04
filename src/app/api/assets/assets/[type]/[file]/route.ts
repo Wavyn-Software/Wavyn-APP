@@ -1,0 +1,46 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
+import { NextResponse } from "next/server";
+
+import AssetStorage from "@/server/storage/AssetStorage";
+
+import AssetType from "@/shared/models/AssetType";
+
+interface Params {
+    params: Promise<{
+        type: string;
+        file: string;
+    }>;
+}
+
+export async function GET(
+    request: Request,
+
+    { params }: Params
+) {
+    const { type, file } = await params;
+
+    if (!Object.values(AssetType).includes(type as AssetType)) {
+        return NextResponse.json({ error: "Invalid asset type" }, { status: 400 });
+    }
+
+    const assetType = type as AssetType;
+
+    const filepath = path.join(AssetStorage.directory(assetType), file);
+
+    try {
+        const buffer = await fs.readFile(filepath);
+
+        return new NextResponse(buffer);
+    } catch {
+        return NextResponse.json(
+            {
+                error: "Not found"
+            },
+            {
+                status: 404
+            }
+        );
+    }
+}

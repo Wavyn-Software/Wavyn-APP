@@ -1,11 +1,20 @@
 import { randomUUID } from "node:crypto";
-
-import AssetRepository from "@/server/repositories/AssetRepository";
-import AssetType from "@/shared/models/AssetType";
-import AssetStorage from "@/server/storage/AssetStorage";
+import fs from "node:fs/promises";
 import path from "node:path";
+import AssetStorage from "@/server/storage/AssetStorage";
+import AssetType from "@/shared/models/AssetType";
+import AssetRepository from "@/server/repositories/AssetRepository";
+import { Asset } from "@/shared/models/Asset";
 
 class AssetService {
+    private toModel(asset: Asset): Asset {
+        return {
+            ...asset,
+
+            url: `/api/assets/${asset.type}/${asset.path}`
+        };
+    }
+
     create(
         name: string,
 
@@ -35,11 +44,15 @@ class AssetService {
     }
 
     all() {
-        return AssetRepository.all();
+        return AssetRepository.all().map(asset => this.toModel(asset));
     }
 
     get(id: string) {
-        return AssetRepository.get(id);
+        const asset = AssetRepository.get(id);
+
+        if (!asset) return null;
+
+        return this.toModel(asset);
     }
 
     remove(id: string) {
@@ -72,6 +85,56 @@ class AssetService {
 
             size
         );
+    }
+
+    async upload(
+        file: File,
+
+        type: AssetType
+    ) {
+        const id = randomUUID();
+
+        const extension = path.extname(file.name);
+
+        const filename = `${id}${extension}`;
+
+        const directory = AssetStorage.directory(type);
+
+        await fs.mkdir(directory, {
+            recursive: true
+        });
+
+        const filepath = path.join(
+            directory,
+
+            filename
+        );
+
+        const buffer = Buffer.from(await file.arrayBuffer());
+
+        await fs.writeFile(
+            filepath,
+
+            buffer
+        );
+
+        AssetRepository.create({
+            id,
+
+            name: file.name,
+
+            type,
+
+            mime: file.type,
+
+            path: filename,
+
+            size: file.size,
+
+            created_at: Date.now()
+        });
+
+        return id;
     }
 }
 

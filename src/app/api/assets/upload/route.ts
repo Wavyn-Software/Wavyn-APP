@@ -1,7 +1,34 @@
 import { NextResponse } from "next/server";
+import AssetService from "@/server/services/AssetService";
+import AssetType from "@/shared/models/AssetType";
 
-export async function POST() {
+export async function POST(request: Request) {
+    const form = await request.formData();
+
+    const file = form.get("file") as File | null;
+
+    const type = form.get("type") as AssetType | null;
+
+    if (!file || !type) {
+        return NextResponse.json(
+            {
+                ok: false
+            },
+            {
+                status: 400
+            }
+        );
+    }
+
+    const id = await AssetService.upload(
+        file,
+
+        type
+    );
+
     return NextResponse.json({
-        ok: true
+        ok: true,
+
+        id
     });
 }
