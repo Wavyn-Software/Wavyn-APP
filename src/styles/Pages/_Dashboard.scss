@@ -1,0 +1,170 @@
+// src/styles/Pages/_Dashboard.scss
+
+$color-bg: #0a0f1a;
+$color-bg-elevated: #101827;
+$color-border: #1e2a3f;
+$color-primary: #2f6fed;
+$color-primary-hover: #4d84ff;
+$color-primary-muted: rgba(47, 111, 237, 0.15);
+$color-text: #e6ecf5;
+$color-text-muted: #8a96ab;
+
+$radius: 10px;
+$gap: 24px;
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  grid-template-areas:
+    "actions editor alerts"
+    "settings editor alerts";
+  gap: $gap;
+  padding: $gap;
+  min-height: 100vh;
+  background: $color-bg;
+  color: $color-text;
+
+  // ---- Actions ----
+  &-actions {
+    grid-area: actions;
+    background: $color-bg-elevated;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    padding: 16px;
+  }
+
+  // ---- Settings ----
+  &-settings {
+    grid-area: settings;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: $color-bg-elevated;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    padding: 16px;
+
+    &-save {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    &-saveButton {
+      appearance: none;
+      border: none;
+      border-radius: $radius / 1.5;
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: $color-primary;
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        transform 0.1s ease;
+
+      &:hover {
+        background: $color-primary-hover;
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+  // ---- Editor ----
+  &-editor {
+    grid-area: editor;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: $color-bg-elevated;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    padding: 20px;
+  }
+
+  // ---- Alert type selector ----
+  &-alertSelector {
+    display: flex;
+    flex-direction: column;
+
+    &Label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: $color-text-muted;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    &Select {
+      appearance: none;
+      background: $color-bg;
+      border: 1px solid $color-border;
+      border-radius: $radius / 1.5;
+      padding: 10px 12px;
+      color: $color-text;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+
+      &:hover {
+        border-color: $color-primary-hover;
+      }
+    }
+  }
+
+  // ---- Alerts column (playing / pending / history) ----
+  &-alerts {
+    grid-area: alerts;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &-playing,
+    &-pending,
+    &-history {
+      background: $color-bg-elevated;
+      border: 1px solid $color-border;
+      border-radius: $radius;
+      padding: 16px;
+    }
+
+    &-playing {
+      border-color: $color-primary;
+      box-shadow: 0 0 0 1px $color-primary-muted;
+    }
+
+    &-history {
+      flex: 1;
+      overflow-y: auto;
+    }
+  }
+
+  // ---- Responsive ----
+  @media (max-width: 1200px) {
+    grid-template-columns: 280px 1fr;
+    grid-template-areas:
+      "actions editor"
+      "settings editor"
+      "alerts alerts";
+  }
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "actions"
+      "settings"
+      "editor"
+      "alerts";
+  }
+}
