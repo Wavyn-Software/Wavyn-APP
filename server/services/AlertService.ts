@@ -46,6 +46,71 @@ class AlertService {
             }
         );
     }
+
+    handleSubscribe(
+        user: string,
+        options?: {
+            months?: number;
+            tier?: string;
+            isPrime?: boolean;
+            isGifted?: boolean;
+            isResub?: boolean;
+        }
+    ) {
+        this.create(
+            "subscribe",
+
+            "dashboard",
+
+            {
+                user,
+                months: options?.months ?? 1,
+                tier: options?.tier ?? "1",
+                isPrime: options?.isPrime ?? false,
+                isGifted: options?.isGifted ?? false,
+                isResub: options?.isResub ?? false
+            }
+        );
+    }
+
+    handleRaid(user: string, viewers: number) {
+        this.create(
+            "raid",
+
+            "dashboard",
+
+            {
+                user,
+                viewers
+            }
+        );
+    }
+
+    handleDonation(user: string, amount: string) {
+        this.create(
+            "donation",
+
+            "dashboard",
+
+            {
+                user,
+                amount
+            }
+        );
+    }
+
+    handleCheer(user: string, bits: number) {
+        this.create(
+            "cheer",
+
+            "dashboard",
+
+            {
+                user,
+                bits
+            }
+        );
+    }
 }
 
 export default new AlertService();

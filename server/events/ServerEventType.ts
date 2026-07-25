@@ -5,7 +5,11 @@ enum ServerEventType {
 
     Raid = "raid",
 
-    Donation = "donation"
+    Donation = "donation",
+
+    Cheer = "cheer",
+
+    GiftedSubscription = "subscribe-gifted"
 }
 
 export default ServerEventType;

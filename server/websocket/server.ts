@@ -31,6 +31,61 @@ wss.on("connection", socket => {
                     }
                 });
                 break;
+
+            case MessageType.DashboardSubscribe:
+                EventBus.publish({
+                    type: ServerEventType.Subscribe,
+                    payload: {
+                        user: event.data.user,
+                        months: event.data.months,
+                        tier: event.data.tier,
+                        isPrime: event.data.isPrime,
+                        isGifted: event.data.isGifted,
+                        isResub: event.data.isResub
+                    }
+                });
+                break;
+
+            case MessageType.DashboardRaid:
+                EventBus.publish({
+                    type: ServerEventType.Raid,
+                    payload: {
+                        user: event.data.user,
+                        viewers: event.data.viewers
+                    }
+                });
+                break;
+
+            case MessageType.DashboardDonation:
+                EventBus.publish({
+                    type: ServerEventType.Donation,
+                    payload: {
+                        user: event.data.user,
+                        amount: event.data.amount
+                    }
+                });
+                break;
+
+            case MessageType.DashboardCheer:
+                EventBus.publish({
+                    type: ServerEventType.Cheer,
+                    payload: {
+                        user: event.data.user,
+                        bits: event.data.bits
+                    }
+                });
+                break;
+
+            case MessageType.DashboardGiftedSubscription:
+                EventBus.publish({
+                    type: ServerEventType.GiftedSubscription,
+                    payload: {
+                        user: event.data.user,
+                        months: event.data.months,
+                        tier: event.data.tier
+                    }
+                });
+                break;
         }
     });
 });
