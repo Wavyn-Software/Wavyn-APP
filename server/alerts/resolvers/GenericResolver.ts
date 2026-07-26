@@ -1,3 +1,4 @@
+// server/alerts/resolvers/GenericResolver.ts
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import TemplateEngine from "@/server/templates/TemplateEngine";
@@ -29,7 +30,7 @@ export default class GenericResolver implements AlertResolver {
         const settings = resolveAlertSettings(this.definition, SettingsRepository);
         const title = settings.title ?? "";
         const message = settings.message ?? "";
-        const visualSettings = parseAlertVisualSettings(settings.visual ?? null);
+        const visual = parseAlertVisualSettings(settings.visual ?? null);
 
         return {
             id: alert.id,
@@ -46,16 +47,7 @@ export default class GenericResolver implements AlertResolver {
 
             image: settings.image ?? null,
 
-            visual: {
-                positionX: visualSettings.positionX,
-                positionY: visualSettings.positionY,
-                scale: visualSettings.scale,
-                fontSize: visualSettings.fontSize,
-                textColor: visualSettings.textColor,
-                backgroundColor: visualSettings.backgroundColor,
-                alignment: visualSettings.alignment,
-                fontFamily: visualSettings.fontFamily
-            },
+            visual,
 
             enabled: settings.enabled === "true",
 

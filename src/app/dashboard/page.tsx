@@ -29,6 +29,16 @@ interface AlertSchedulerStatus {
     paused: boolean;
 }
 
+interface SubscriptionOptions {
+    tier: "1" | "2" | "3";
+
+    isPrime?: boolean;
+}
+
+interface SubscriptionGiftOptions {
+    count: number;
+}
+
 export default function Dashboard() {
     const socket = useSocket();
 
@@ -36,7 +46,7 @@ export default function Dashboard() {
 
     const { alerts, page, setPage, reload } = useAlerts();
 
-    const { settings, setSettings, save } = useSettings();
+    const { settings, setSettings, save, loading: settingsLoading } = useSettings();
 
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
 
@@ -102,14 +112,21 @@ export default function Dashboard() {
         });
     }
 
-    function subscribe(user: string) {
+    function subscribe(user: string, options: SubscriptionOptions) {
         socket.send({
             type: MessageType.DashboardSubscribe,
+
             data: {
                 user,
+
                 months: 6,
-                tier: "2",
-                isPrime: false,
+
+                tier: options.tier,
+
+                isPrime: options.isPrime ?? false,
+
+                isGifted: false,
+
                 isResub: true
             }
         });
@@ -130,7 +147,7 @@ export default function Dashboard() {
             type: MessageType.DashboardDonation,
             data: {
                 user,
-                amount: "$25"
+                amount: "25€"
             }
         });
     }
@@ -145,13 +162,13 @@ export default function Dashboard() {
         });
     }
 
-    function giftedSubscription(user: string) {
+    function giftedSubscription(user: string, options: SubscriptionGiftOptions) {
         socket.send({
             type: MessageType.DashboardGiftedSubscription,
+
             data: {
                 user,
-                months: 3,
-                tier: "3"
+                count: options.count
             }
         });
     }
@@ -243,23 +260,40 @@ export default function Dashboard() {
                                 value={selectedAlertType}
                                 onChange={event => setSelectedAlertType(event.target.value)}
                             >
-                                {AlertRegistry.map(alert => (
-                                    <option
-                                        key={alert.id}
-                                        value={alert.id}
-                                    >
-                                        {alert.icon} {alert.title}
-                                    </option>
-                                ))}
+                                {AlertRegistry.map(alert => {
+                                    const enabledKey = `${getAlertSettingsKey(alert.id)}.enabled`;
+
+                                    const enabled = settings[enabledKey] !== "false";
+
+                                    return (
+                                        <option
+                                            key={alert.id}
+                                            value={alert.id}
+                                        >
+                                            {alert.icon} {alert.title} — {enabled ? "Activada" : "Desactivada"}
+                                        </option>
+                                    );
+                                })}
                             </select>
                         </label>
                     </div>
 
-                    <AlertSettingsPanel
-                        alert={selectedAlert}
-                        settings={settings}
-                        onChange={change}
-                    />
+                    {settingsLoading ? (
+                        <div className="alert-editor-loading">
+                            <div className="alert-editor-loading-spinner" />
+
+                            <div className="alert-editor-loading-content">
+                                <strong>Cargando configuración</strong>
+                                <span>Preparando la configuración...</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <AlertSettingsPanel
+                            alert={selectedAlert}
+                            settings={settings}
+                            onChange={change}
+                        />
+                    )}
                 </aside>
 
                 <section className="dashboard-editor">
@@ -271,23 +305,35 @@ export default function Dashboard() {
                         </div>
                     </div>
 
-                    <AlertVisualEditor
-                        alertType={selectedAlert.id}
-                        title={
-                            settings[`${settingsKey}.title`] ??
-                            selectedAlert.settings.fields.find(field => field.key === "title")?.placeholder ??
-                            ""
-                        }
-                        message={
-                            settings[`${settingsKey}.message`] ??
-                            selectedAlert.settings.fields.find(field => field.key === "message")?.placeholder ??
-                            ""
-                        }
-                        sound={settings[`${settingsKey}.sound`] ?? null}
-                        image={settings[`${settingsKey}.image`] ?? null}
-                        initialVisualSettings={settings[visualKey] ?? null}
-                        onVisualSettingsChange={changeVisualSettings}
-                    />
+                    {settingsLoading ? (
+                        <div className="alert-editor-loading">
+                            <div className="alert-editor-loading-spinner" />
+
+                            <div className="alert-editor-loading-content">
+                                <strong>Cargando configuración</strong>
+                                <span>Preparando el editor visual...</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <AlertVisualEditor
+                            key={selectedAlert.id}
+                            alertType={selectedAlert.id}
+                            title={
+                                settings[`${settingsKey}.title`] ??
+                                selectedAlert.settings.fields.find(field => field.key === "title")?.placeholder ??
+                                ""
+                            }
+                            message={
+                                settings[`${settingsKey}.message`] ??
+                                selectedAlert.settings.fields.find(field => field.key === "message")?.placeholder ??
+                                ""
+                            }
+                            sound={settings[`${settingsKey}.sound`] ?? null}
+                            image={settings[`${settingsKey}.image`] ?? null}
+                            initialVisualSettings={settings[visualKey] ?? null}
+                            onVisualSettingsChange={changeVisualSettings}
+                        />
+                    )}
                 </section>
             </div>
 

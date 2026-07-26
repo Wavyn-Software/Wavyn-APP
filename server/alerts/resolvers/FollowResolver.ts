@@ -1,3 +1,5 @@
+// server/alerts/resolvers/FollowResolver.ts
+
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import TemplateEngine from "@/server/templates/TemplateEngine";
@@ -8,6 +10,7 @@ import { AlertView } from "@/shared/models/AlertView";
 
 import { AlertResolver } from "./AlertResolver";
 import { resolveAlertSettings } from "./resolveAlertSettings";
+
 import { parseAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 
 export default class FollowResolver implements AlertResolver {
@@ -15,11 +18,13 @@ export default class FollowResolver implements AlertResolver {
 
     build(alert: Alert): AlertView {
         const payload = alert.payload as Record<string, unknown>;
+
         const settings = resolveAlertSettings(FollowDefinition, SettingsRepository);
 
         const title = settings.title ?? "";
         const message = settings.message ?? "";
-        const visualSettings = parseAlertVisualSettings(settings.visual ?? null);
+
+        const visual = parseAlertVisualSettings(settings.visual ?? null);
 
         return {
             id: alert.id,
@@ -36,12 +41,7 @@ export default class FollowResolver implements AlertResolver {
 
             image: settings.image ?? null,
 
-            visual: {
-                positionX: visualSettings.positionX,
-                positionY: visualSettings.positionY,
-                scale: visualSettings.scale,
-                fontSize: visualSettings.fontSize
-            },
+            visual,
 
             enabled: settings.enabled === "true",
 

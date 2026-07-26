@@ -222,6 +222,21 @@ class AlertRepository {
 
         return result.total;
     }
+
+    resetPlaying() {
+        Database.prepare(
+            `
+        UPDATE alerts
+
+        SET
+            status=?,
+            started_at=NULL,
+            finished_at=NULL
+
+        WHERE status=?
+        `
+        ).run(AlertStatus.Pending, AlertStatus.Playing);
+    }
 }
 
 export default new AlertRepository();

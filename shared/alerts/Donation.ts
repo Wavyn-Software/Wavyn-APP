@@ -7,7 +7,7 @@ const Donation: AlertDefinition = {
 
     title: "Donación",
 
-    icon: "💸",
+    icon: "💶",
 
     variables: [
         {
@@ -25,14 +25,14 @@ const Donation: AlertDefinition = {
 
         title: "Donación",
 
-        icon: "💸",
+        icon: "💶",
 
         fields: [
             {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "💸 ¡Nueva donación!",
+                placeholder: "💶 ¡Nueva donación!",
                 type: "text"
             },
             {

@@ -48,7 +48,7 @@ const Subscribe: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "🎉 ¡Nueva suscripción!",
+                placeholder: "💎 ¡Nueva suscripción!",
                 type: "text"
             },
             {

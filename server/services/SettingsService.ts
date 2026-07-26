@@ -1,3 +1,4 @@
+// server/services/SettingsService.ts
 import defaults from "@/server/config/defaults.json";
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
@@ -24,7 +25,7 @@ class SettingsService {
 
         value: string
     ) {
-        SettingsRepository.update(
+        SettingsRepository.set(
             key,
 
             value

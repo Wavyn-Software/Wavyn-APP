@@ -7,7 +7,7 @@ const Cheer: AlertDefinition = {
 
     title: "Cheer",
 
-    icon: "🎉",
+    icon: "💎",
 
     variables: [
         {
@@ -25,14 +25,14 @@ const Cheer: AlertDefinition = {
 
         title: "Cheer",
 
-        icon: "🎉",
+        icon: "💎",
 
         fields: [
             {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "🎉 ¡Nuevo Cheer!",
+                placeholder: "💎 ¡Nuevo Cheer!",
                 type: "text"
             },
             {

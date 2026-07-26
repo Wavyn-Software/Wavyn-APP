@@ -47,6 +47,12 @@ $alert-danger: #f05b6a;
     gap: 12px;
 
     margin-bottom: 12px;
+
+    &-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
   }
 
   &-title {

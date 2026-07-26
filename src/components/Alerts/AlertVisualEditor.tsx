@@ -1,9 +1,12 @@
 // src/components/Alerts/AlertVisualEditor.tsx
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
 
 import AlertPreviewPanel from "./AlertPreviewPanel";
+import FontSelector from "@/components/Fonts/FontSelector";
 
 import { parseAlertVisualSettings, serializeAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 
@@ -35,7 +38,6 @@ export default function AlertVisualEditor({
     const initial = parseAlertVisualSettings(initialVisualSettings);
 
     const [maxWidth, setMaxWidth] = useState(initial.maxWidth);
-
     const [maxHeight, setMaxHeight] = useState(initial.maxHeight);
 
     const [fontSize, setFontSize] = useState(initial.fontSize);
@@ -48,39 +50,23 @@ export default function AlertVisualEditor({
 
     const [alignment, setAlignment] = useState<"left" | "center" | "right">(initial.alignment);
 
+    const [fontId, setFontId] = useState(initial.fontId ?? "");
     const [fontFamily, setFontFamily] = useState(initial.fontFamily);
 
     /*
-     * Evita guardar inmediatamente los valores
-     * simplemente por montar el componente.
+     * Cada modificación del editor visual se copia
+     * inmediatamente al estado general del Dashboard.
+     *
+     * El botón "Guardar cambios" persistirá posteriormente
+     * este estado mediante useSettings().
      */
-    const loadingSettings = useRef(false);
+    const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const firstRender = useRef(true);
 
     useEffect(() => {
-        loadingSettings.current = true;
-
-        const parsed = parseAlertVisualSettings(initialVisualSettings);
-
-        setMaxWidth(parsed.maxWidth);
-        setMaxHeight(parsed.maxHeight);
-
-        setFontSize(parsed.fontSize);
-
-        setTextColor(parsed.textColor);
-
-        setBackgroundColor(parsed.backgroundColor === "rgba(0,0,0,0.8)" ? "#000000" : parsed.backgroundColor);
-
-        setAlignment(parsed.alignment);
-
-        setFontFamily(parsed.fontFamily);
-    }, [alertType]);
-
-    /*
-     * Guardar cambios visuales.
-     */
-    useEffect(() => {
-        if (loadingSettings.current) {
-            loadingSettings.current = false;
+        if (firstRender.current) {
+            firstRender.current = false;
 
             return;
         }
@@ -92,15 +78,53 @@ export default function AlertVisualEditor({
             textColor,
             backgroundColor,
             alignment,
+            fontId,
             fontFamily
         });
 
         onVisualSettingsChange?.(value);
-    }, [maxWidth, maxHeight, fontSize, textColor, backgroundColor, alignment, fontFamily, onVisualSettingsChange]);
+
+        if (saveTimeout.current) {
+            clearTimeout(saveTimeout.current);
+        }
+
+        saveTimeout.current = setTimeout(() => {
+            void fetch("/api/settings", {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    key: `${alertType}.visual`,
+                    value
+                })
+            });
+        }, 400);
+
+        return () => {
+            if (saveTimeout.current) {
+                clearTimeout(saveTimeout.current);
+            }
+        };
+    }, [
+        alertType,
+        maxWidth,
+        maxHeight,
+        fontSize,
+        textColor,
+        backgroundColor,
+        alignment,
+        fontId,
+        fontFamily,
+        onVisualSettingsChange
+    ]);
 
     return (
         <div className="alert-editor">
             <AlertPreviewPanel
+                alertType={alertType}
                 title={title}
                 message={message}
                 sound={sound}
@@ -112,6 +136,7 @@ export default function AlertVisualEditor({
                     textColor,
                     backgroundColor,
                     alignment,
+                    fontId,
                     fontFamily
                 }}
             />
@@ -126,23 +151,33 @@ export default function AlertVisualEditor({
                         <label className="alert-editor-field">
                             <span>Ancho máximo</span>
 
-                            <input
-                                type="number"
-                                min="100"
-                                value={maxWidth}
-                                onChange={event => setMaxWidth(Number(event.target.value))}
-                            />
+                            <div className="alert-editor-number">
+                                <input
+                                    type="number"
+                                    min={100}
+                                    step={10}
+                                    value={maxWidth}
+                                    onChange={event => setMaxWidth(Number(event.target.value))}
+                                />
+
+                                <span>px</span>
+                            </div>
                         </label>
 
                         <label className="alert-editor-field">
                             <span>Alto máximo</span>
 
-                            <input
-                                type="number"
-                                min="100"
-                                value={maxHeight}
-                                onChange={event => setMaxHeight(Number(event.target.value))}
-                            />
+                            <div className="alert-editor-number">
+                                <input
+                                    type="number"
+                                    min={100}
+                                    step={10}
+                                    value={maxHeight}
+                                    onChange={event => setMaxHeight(Number(event.target.value))}
+                                />
+
+                                <span>px</span>
+                            </div>
                         </label>
                     </div>
                 </div>
@@ -155,51 +190,71 @@ export default function AlertVisualEditor({
                     <label className="alert-editor-field">
                         <span>Fuente</span>
 
-                        <select
-                            value={fontFamily}
-                            onChange={event => setFontFamily(event.target.value)}
-                        >
-                            <option value="Arial">Arial</option>
-
-                            <option value="Verdana">Verdana</option>
-
-                            <option value="Georgia">Georgia</option>
-
-                            <option value="Times New Roman">Times New Roman</option>
-                        </select>
-                    </label>
-
-                    <label className="alert-editor-field">
-                        <div className="alert-editor-field-heading">
-                            <span>Tamaño</span>
-
-                            <strong>{fontSize}px</strong>
-                        </div>
-
-                        <input
-                            type="range"
-                            min="16"
-                            max="48"
-                            step="1"
-                            value={fontSize}
-                            onChange={event => setFontSize(Number(event.target.value))}
+                        <FontSelector
+                            fontId={fontId}
+                            fontFamily={fontFamily}
+                            onChange={(newFontId, newFontFamily) => {
+                                setFontId(newFontId);
+                                setFontFamily(newFontFamily);
+                            }}
                         />
                     </label>
 
                     <label className="alert-editor-field">
+                        <span>Tamaño del texto</span>
+
+                        <div className="alert-editor-number">
+                            <input
+                                type="number"
+                                min={8}
+                                max={200}
+                                step={1}
+                                value={fontSize}
+                                onChange={event => setFontSize(Number(event.target.value))}
+                            />
+
+                            <span>px</span>
+                        </div>
+                    </label>
+
+                    <div className="alert-editor-field">
                         <span>Alineación</span>
 
-                        <select
-                            value={alignment}
-                            onChange={event => setAlignment(event.target.value as "left" | "center" | "right")}
-                        >
-                            <option value="left">Izquierda</option>
+                        <div className="alert-editor-alignment">
+                            <button
+                                type="button"
+                                title="Alinear a la izquierda"
+                                aria-label="Alinear a la izquierda"
+                                aria-pressed={alignment === "left"}
+                                className={alignment === "left" ? "active" : ""}
+                                onClick={() => setAlignment("left")}
+                            >
+                                <AlignLeft size={16} />
+                            </button>
 
-                            <option value="center">Centro</option>
+                            <button
+                                type="button"
+                                title="Centrar"
+                                aria-label="Centrar"
+                                aria-pressed={alignment === "center"}
+                                className={alignment === "center" ? "active" : ""}
+                                onClick={() => setAlignment("center")}
+                            >
+                                <AlignCenter size={16} />
+                            </button>
 
-                            <option value="right">Derecha</option>
-                        </select>
-                    </label>
+                            <button
+                                type="button"
+                                title="Alinear a la derecha"
+                                aria-label="Alinear a la derecha"
+                                aria-pressed={alignment === "right"}
+                                className={alignment === "right" ? "active" : ""}
+                                onClick={() => setAlignment("right")}
+                            >
+                                <AlignRight size={16} />
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div className="alert-editor-group">

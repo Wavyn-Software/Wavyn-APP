@@ -24,30 +24,32 @@ export default function PendingAlerts({ alerts, paused, onTogglePause, onCancel 
                     <Clock3 size={17} />
 
                     <h2>Pendientes</h2>
-
-                    <span className="alert-list-count">{alerts.length}</span>
                 </div>
 
-                <button
-                    type="button"
-                    className={`alert-queue-toggle ${paused ? "alert-queue-toggle--paused" : "alert-queue-toggle--active"}`}
-                    title={paused ? "Activar alertas" : "Pausar alertas"}
-                    aria-label={paused ? "Activar alertas" : "Pausar alertas"}
-                    aria-pressed={!paused}
-                    onClick={onTogglePause}
-                >
-                    {paused ? (
-                        <>
-                            <Play size={13} />
-                            Activar
-                        </>
-                    ) : (
-                        <>
-                            <Pause size={13} />
-                            Pausar
-                        </>
-                    )}
-                </button>
+                <div className="alert-list-header-actions">
+                    <span className="alert-list-count">{alerts.length}</span>
+
+                    <button
+                        type="button"
+                        className={`alert-queue-toggle ${paused ? "alert-queue-toggle--paused" : "alert-queue-toggle--active"}`}
+                        title={paused ? "Activar alertas" : "Pausar alertas"}
+                        aria-label={paused ? "Activar alertas" : "Pausar alertas"}
+                        aria-pressed={!paused}
+                        onClick={onTogglePause}
+                    >
+                        {paused ? (
+                            <>
+                                <Play size={13} />
+                                Activar
+                            </>
+                        ) : (
+                            <>
+                                <Pause size={13} />
+                                Pausar
+                            </>
+                        )}
+                    </button>
+                </div>
             </div>
 
             {alerts.length === 0 ? (

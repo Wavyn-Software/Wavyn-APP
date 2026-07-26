@@ -1,4 +1,5 @@
 // src/components/Alerts/AlertPreviewPanel.tsx
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -9,6 +10,8 @@ import { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 import Alert from "./Alert";
 
 interface Props {
+    alertType: string;
+
     title: string;
 
     message: string;
@@ -20,14 +23,14 @@ interface Props {
     visual: AlertVisualSettings;
 }
 
-export default function AlertPreviewPanel({ title, message, sound, image, visual }: Readonly<Props>) {
-    const [previewKey, setPreviewKey] = useState(0);
+export default function AlertPreviewPanel({ alertType, title, message, sound, image, visual }: Readonly<Props>) {
+    const [previewKey] = useState(0);
 
     const preview: AlertView = useMemo(
         () => ({
-            id: `preview-${previewKey}`,
+            id: `preview-${alertType}-${previewKey}`,
 
-            type: "preview",
+            type: alertType,
 
             title,
 
@@ -47,12 +50,8 @@ export default function AlertPreviewPanel({ title, message, sound, image, visual
 
             payload: {}
         }),
-        [image, message, previewKey, sound, title, visual]
+        [alertType, image, message, previewKey, sound, title, visual]
     );
-
-    function refresh() {
-        setPreviewKey(value => value + 1);
-    }
 
     return (
         <div className="alert-preview-panel">
@@ -62,19 +61,13 @@ export default function AlertPreviewPanel({ title, message, sound, image, visual
 
                     <h3>Vista previa</h3>
                 </div>
-
-                <button
-                    type="button"
-                    onClick={refresh}
-                >
-                    ▶ Reproducir
-                </button>
             </div>
 
             <div className="alert-preview-panel-viewport">
                 <Alert
                     key={preview.id}
                     alert={preview}
+                    playAudio={false}
                 />
             </div>
 

@@ -1,3 +1,4 @@
+// src/hooks/useSettings.ts
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,22 +6,28 @@ import { useEffect, useState } from "react";
 export default function useSettings() {
     const [settings, setSettings] = useState<Record<string, string>>({});
 
+    const [loading, setLoading] = useState(true);
+
     useEffect(() => {
-        load();
+        void load();
     }, []);
 
     async function load() {
-        const response = await fetch("/api/settings");
+        try {
+            const response = await fetch("/api/settings");
 
-        const rows = await response.json();
+            const rows = await response.json();
 
-        const values: Record<string, string> = {};
+            const values: Record<string, string> = {};
 
-        for (const row of rows) {
-            values[row.key] = row.value;
+            for (const row of rows) {
+                values[row.key] = row.value;
+            }
+
+            setSettings(values);
+        } finally {
+            setLoading(false);
         }
-
-        setSettings(values);
     }
 
     async function save() {
@@ -34,7 +41,6 @@ export default function useSettings() {
 
                 body: JSON.stringify({
                     key,
-
                     value
                 })
             });
@@ -43,9 +49,8 @@ export default function useSettings() {
 
     return {
         settings,
-
         setSettings,
-
-        save
+        save,
+        loading
     };
 }

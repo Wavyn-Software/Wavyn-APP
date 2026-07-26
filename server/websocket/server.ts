@@ -83,12 +83,13 @@ wss.on("connection", socket => {
             case MessageType.DashboardGiftedSubscription:
                 EventBus.publish({
                     type: ServerEventType.GiftedSubscription,
+
                     payload: {
                         user: event.data.user,
-                        months: event.data.months,
-                        tier: event.data.tier
+                        count: event.data.count
                     }
                 });
+
                 break;
 
             // Scheduler

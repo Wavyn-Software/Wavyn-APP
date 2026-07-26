@@ -1,7 +1,10 @@
+// src/styles/Components/_DashboardActions.scss
+
 .dashboard-actions {
   &-content {
     display: flex;
     flex-direction: column;
+
     gap: 18px;
   }
 
@@ -9,10 +12,14 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
+
     gap: 24px;
 
     h2 {
       margin: 4px 0 0;
+
+      color: #edf2fa;
+
       font-size: 18px;
     }
 
@@ -21,62 +28,121 @@
 
       color: #69778d;
 
-      font-size: 13px;
+      font-size: 12px;
     }
+  }
+
+  &-tests {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
   }
 
   &-groups {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+
+    gap: 8px;
   }
 
   &-group {
+    display: contents;
+  }
+
+  button {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
 
-    padding: 6px;
+    gap: 9px;
+
+    min-width: 0;
+    height: 42px;
+
+    padding: 0 12px;
 
     border: 1px solid #202d40;
-    border-radius: 9px;
+    border-radius: 8px;
 
-    background: #131d2c;
+    background: #101927;
 
-    > span {
-      padding: 0 7px;
+    color: #a5b0c2;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease,
+      transform 0.1s ease;
+
+    svg {
+      flex-shrink: 0;
 
       color: #69778d;
 
-      font-size: 11px;
-      font-weight: 700;
-
-      text-transform: uppercase;
+      transition:
+        color 0.15s ease,
+        transform 0.15s ease;
     }
 
-    button {
-      padding: 7px 11px;
+    span {
+      overflow: hidden;
 
-      border: 1px solid #26354b;
-      border-radius: 6px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-      background: #182437;
+    &:hover {
+      border-color: #3978f6;
+
+      background: rgba(57, 120, 246, 0.08);
 
       color: #edf2fa;
 
-      font-size: 12px;
+      svg {
+        color: #6d9cff;
 
-      cursor: pointer;
-
-      transition:
-        background 0.15s ease,
-        border-color 0.15s ease;
-
-      &:hover {
-        background: #202e44;
-        border-color: #3978f6;
+        transform: scale(1.08);
       }
+    }
+
+    &:active {
+      transform: scale(0.975);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(57, 120, 246, 0.45);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    &-groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    &-header {
+      align-items: flex-start;
+      flex-direction: column;
+
+      gap: 6px;
+    }
+
+    &-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    &-groups {
+      grid-template-columns: 1fr;
     }
   }
 }

@@ -1,3 +1,4 @@
+// shared/alerts/Follow.ts
 import AssetType from "@/shared/models/AssetType";
 
 import { AlertDefinition } from "./AlertDefinition";
@@ -32,7 +33,7 @@ const Follow: AlertDefinition = {
 
                 description: "Título que aparecerá en la alerta.",
 
-                placeholder: "🎉 ¡Nuevo Follow!",
+                placeholder: "❤️ ¡Nuevo Follow!",
 
                 type: "text"
             },

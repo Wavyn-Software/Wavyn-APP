@@ -62,18 +62,11 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     user: string;
-    months?: number;
-    tier?: string;
+    count: number;
 }>(
     ServerEventType.GiftedSubscription,
 
     payload => {
-        AlertService.handleSubscribe(payload.user, {
-            months: payload.months ?? 1,
-            tier: payload.tier ?? "1",
-            isGifted: true,
-            isPrime: false,
-            isResub: false
-        });
+        AlertService.handleSubscribeGift(payload.user, payload.count);
     }
 );

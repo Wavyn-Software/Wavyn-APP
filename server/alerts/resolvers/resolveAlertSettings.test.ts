@@ -18,7 +18,7 @@ const definition: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 type: "text",
-                placeholder: "🎉 ¡Nuevo Follow!"
+                placeholder: "💎 ¡Nuevo Follow!"
             },
             {
                 key: "duration",

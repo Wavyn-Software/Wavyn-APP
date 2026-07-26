@@ -7,7 +7,7 @@ const Raid: AlertDefinition = {
 
     title: "Raid",
 
-    icon: "🚀",
+    icon: "👥",
 
     variables: [
         {
@@ -25,14 +25,14 @@ const Raid: AlertDefinition = {
 
         title: "Raid",
 
-        icon: "🚀",
+        icon: "👥",
 
         fields: [
             {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "🚀 ¡Raid recibido!",
+                placeholder: "👥 ¡Raid recibido!",
                 type: "text"
             },
             {

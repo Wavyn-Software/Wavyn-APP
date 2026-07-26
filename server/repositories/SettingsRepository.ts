@@ -1,16 +1,19 @@
+// server/repositories/SettingsRepository.ts
+
 import { Setting } from "@/shared/models/Setting";
+
 import Database from "../services/Database";
 
 class SettingsRepository {
     all() {
         return Database.prepare(
             `
-        SELECT
-            key,
-            value
-        FROM settings
-        ORDER BY key
-    `
+            SELECT
+                key,
+                value
+            FROM settings
+            ORDER BY key
+            `
         ).all() as Setting[];
     }
 
@@ -19,27 +22,21 @@ class SettingsRepository {
 
         value: string
     ) {
-        Database.prepare(
-            `
-        UPDATE settings
+        this.set(
+            key,
 
-        SET value=?
-
-        WHERE key=?
-    `
-        ).run(
-            value,
-
-            key
+            value
         );
     }
 
     get(key: string): string | null {
-        const stmt = Database.prepare(`
+        const stmt = Database.prepare(
+            `
             SELECT value
             FROM settings
             WHERE key = ?
-        `);
+            `
+        );
 
         const row = stmt.get(key) as { value: string } | undefined;
 
@@ -55,7 +52,8 @@ class SettingsRepository {
 
         category = "general"
     ) {
-        const stmt = Database.prepare(`
+        const stmt = Database.prepare(
+            `
             INSERT INTO settings(
                 key,
                 value,
@@ -70,17 +68,15 @@ class SettingsRepository {
                 ?,
                 ?
             )
+
             ON CONFLICT(key)
             DO UPDATE SET
-
                 value=excluded.value,
-
                 type=excluded.type,
-
                 category=excluded.category,
-
                 updated_at=excluded.updated_at
-        `);
+            `
+        );
 
         stmt.run(
             key,

@@ -14,8 +14,12 @@ class AlertScheduler {
 
         this.running = true;
 
-        // Cada arranque del servidor empieza siempre pausado.
+        // Cada arranque empieza siempre pausado.
         this.paused = true;
+
+        // Si el servidor se cerró mientras una alerta estaba
+        // reproduciéndose, devolverla a la cola.
+        AlertRepository.resetPlaying();
 
         console.log("🚀 AlertScheduler iniciado");
         console.log("⏸️ Alertas pausadas");

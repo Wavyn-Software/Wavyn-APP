@@ -1,3 +1,5 @@
+// src/app/(overlay)/alerts/page.tsx
+
 "use client";
 
 import { AnimatePresence } from "framer-motion";
@@ -10,10 +12,7 @@ export default function Alerts() {
     const { current } = useCurrentAlert();
 
     return (
-        <div
-            className="overlay-root"
-            style={{ position: "relative" }}
-        >
+        <main className="overlay-root">
             <AnimatePresence mode="wait">
                 {current ? (
                     <Alert
@@ -22,6 +21,6 @@ export default function Alerts() {
                     />
                 ) : null}
             </AnimatePresence>
-        </div>
+        </main>
     );
 }

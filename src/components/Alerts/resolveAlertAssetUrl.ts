@@ -1,10 +1,19 @@
 // src/components/Alerts/resolveAlertAssetUrl.ts
-export function resolveAlertAssetUrl(value: string | null, type: "audio" | "image" | "video") {
-    if (!value) return null;
 
-    if (value.startsWith("http://") || value.startsWith("https://") || value.startsWith("data:")) {
-        return value;
+export function resolveAlertAssetUrl(value: string | null | undefined, type: "audio" | "image" | "video") {
+    if (!value) {
+        return null;
     }
 
-    return `/api/assets/${type}/${encodeURIComponent(value)}`;
+    const normalized = value.trim();
+
+    if (!normalized) {
+        return null;
+    }
+
+    if (normalized.startsWith("http://") || normalized.startsWith("https://") || normalized.startsWith("data:")) {
+        return normalized;
+    }
+
+    return `/api/assets/${type}/${encodeURIComponent(normalized)}`;
 }

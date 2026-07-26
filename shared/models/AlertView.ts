@@ -22,5 +22,5 @@ export interface AlertView {
 
     visual?: Partial<AlertVisualSettings>;
 
-    payload: unknown;
+    payload: any;
 }

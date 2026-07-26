@@ -37,6 +37,7 @@ interface AlertPayload {
     isPrime?: boolean;
     isGifted?: boolean;
     isResub?: boolean;
+    count?: number;
 }
 
 export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>) {
@@ -145,6 +146,10 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
 
         if (payload.bits !== undefined) {
             details.push(`${payload.bits} bits`);
+        }
+
+        if (payload.count !== undefined) {
+            details.push(`${payload.count} ${payload.count === 1 ? "suscripción" : "suscripciones"} regaladas`);
         }
 
         return details;

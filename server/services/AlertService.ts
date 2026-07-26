@@ -3,42 +3,30 @@
 import { randomUUID } from "node:crypto";
 
 import AlertRepository from "../repositories/AlertRepository";
+import manager from "@/server/websocket/manager";
 
 import AlertStatus from "../../shared/models/AlertStatus";
+import { MessageType } from "@/shared/socket/MessageType";
 
 class AlertService {
-    create(
-        type: string,
-
-        provider: string,
-
-        payload: unknown,
-
-        priority = 0
-    ) {
-        const id = randomUUID();
-
+    create(type: string, provider: string, payload: unknown, priority = 0) {
         AlertRepository.create({
-            id,
-
+            id: randomUUID(),
             type,
-
             provider,
-
             payload,
-
             status: AlertStatus.Pending,
-
             priority,
-
             created_at: Date.now(),
-
             started_at: null,
-
             finished_at: null
         });
 
-        return id;
+        // La cola ha cambiado: actualizar los clientes.
+        manager.broadcast({
+            type: MessageType.AlertsUpdated,
+            data: {}
+        });
     }
 
     replay(id: string) {
@@ -80,6 +68,7 @@ class AlertService {
             isPrime?: boolean;
             isGifted?: boolean;
             isResub?: boolean;
+            count?: number;
         }
     ) {
         this.create(
@@ -145,6 +134,23 @@ class AlertService {
             {
                 user,
                 bits
+            }
+        );
+    }
+
+    handleSubscribeGift(
+        user: string,
+
+        count: number
+    ) {
+        this.create(
+            "subscribe-gifted",
+
+            "dashboard",
+
+            {
+                user,
+                count
             }
         );
     }

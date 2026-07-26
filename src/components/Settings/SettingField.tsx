@@ -51,7 +51,7 @@ export default function SettingField({
                     <label className="setting-field-switch">
                         <input
                             type="checkbox"
-                            checked={value === "true"}
+                            checked={value !== "false"}
                             disabled={disabled}
                             onChange={event => onChange(String(event.target.checked))}
                         />

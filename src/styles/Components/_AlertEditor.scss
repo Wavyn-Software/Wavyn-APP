@@ -173,6 +173,128 @@
       grid-template-columns: 1fr;
     }
   }
+
+  &-number {
+    position: relative;
+
+    input {
+      padding-right: 36px !important;
+    }
+
+    > span {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+
+      color: #69778d;
+
+      font-size: 10px;
+
+      pointer-events: none;
+
+      transform: translateY(-50%);
+    }
+  }
+
+  &-alignment {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 6px;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      height: 36px;
+
+      padding: 0;
+
+      border: 1px solid #202d40;
+      border-radius: 7px;
+
+      background: #0b121e;
+
+      color: #69778d;
+
+      cursor: pointer;
+
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        color 0.15s ease;
+
+      &:hover {
+        border-color: #334765;
+
+        background: #152033;
+
+        color: #a5b0c2;
+      }
+
+      &.active {
+        border-color: #3978f6;
+
+        background: rgba(57, 120, 246, 0.12);
+
+        color: #76a2ff;
+      }
+    }
+  }
+
+  &-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    min-height: 360px;
+
+    padding: 24px;
+
+    box-sizing: border-box;
+
+    color: #dfe6f1;
+
+    &-spinner {
+      width: 24px;
+      height: 24px;
+
+      flex-shrink: 0;
+
+      border: 2px solid #202d40;
+      border-top-color: #3978f6;
+      border-radius: 50%;
+
+      animation: alert-editor-loading-spin 0.7s linear infinite;
+    }
+
+    &-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+
+      strong {
+        color: #dfe6f1;
+
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      span {
+        color: #69778d;
+
+        font-size: 11px;
+      }
+    }
+  }
+
+  @keyframes alert-editor-loading-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 .alert-preview-panel {
@@ -223,6 +345,10 @@
 
   &-viewport {
     position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
     box-sizing: border-box;
 

@@ -13,6 +13,8 @@ export interface AlertVisualSettings {
 
     alignment: "left" | "center" | "right";
 
+    fontId: string;
+
     fontFamily: string;
 }
 
@@ -28,6 +30,8 @@ const DEFAULT_ALERT_VISUAL_SETTINGS: AlertVisualSettings = {
     backgroundColor: "rgba(0,0,0,0.8)",
 
     alignment: "left",
+
+    fontId: "",
 
     fontFamily: "Arial"
 };
@@ -54,6 +58,8 @@ export function parseAlertVisualSettings(value: string | null): AlertVisualSetti
             backgroundColor: parsed.backgroundColor ?? DEFAULT_ALERT_VISUAL_SETTINGS.backgroundColor,
 
             alignment: parsed.alignment ?? DEFAULT_ALERT_VISUAL_SETTINGS.alignment,
+
+            fontId: parsed.fontId ?? DEFAULT_ALERT_VISUAL_SETTINGS.fontId,
 
             fontFamily: parsed.fontFamily ?? DEFAULT_ALERT_VISUAL_SETTINGS.fontFamily
         };

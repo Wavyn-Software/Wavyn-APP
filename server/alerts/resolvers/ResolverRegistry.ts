@@ -1,6 +1,6 @@
+// server/alerts/resolvers/ResolverRegistry.ts
 import FollowResolver from "./FollowResolver";
 import GenericResolver from "./GenericResolver";
-import FollowDefinition from "@/shared/alerts/Follow";
 import SubscribeDefinition from "@/shared/alerts/Subscribe";
 import GiftedSubscriptionDefinition from "@/shared/alerts/GiftedSubscription";
 import RaidDefinition from "@/shared/alerts/Raid";
