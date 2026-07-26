@@ -12,27 +12,48 @@ interface Props {
 
 export default function DashboardActions({ follow, subscribe, raid, donation, cheer, giftedSubscription }: Readonly<Props>) {
     return (
-        <>
-            <h1>Pruebas</h1>
+        <div className="dashboard-actions-content">
+            <div className="dashboard-actions-header">
+                <div>
+                    <span className="dashboard-sectionEyebrow">Pruebas</span>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                <button onClick={() => follow("Pepito")}>Follow Pepito</button>
-                <button onClick={() => follow("Juan")}>Follow Juan</button>
-                <button onClick={() => follow("Ana")}>Follow Ana</button>
+                    <h2>Simular eventos</h2>
+                </div>
+
+                <p>Envía eventos de prueba al sistema de alertas.</p>
             </div>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                <button onClick={() => subscribe("Pepito")}>Sub Tier 2</button>
-                <button onClick={() => subscribe("Ana")}>Prime</button>
-                <button onClick={() => subscribe("Juan")}>Gifted</button>
-            </div>
+            <div className="dashboard-actions-groups">
+                <div className="dashboard-actions-group">
+                    <span>Follow</span>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                <button onClick={() => raid("Ninja")}>Raid</button>
-                <button onClick={() => donation("Twitch")}>Donación</button>
-                <button onClick={() => cheer("Mundo")}>Cheer</button>
-                <button onClick={() => giftedSubscription("Mundo")}>Sub Regalada</button>
+                    <button onClick={() => follow("Pepito")}>Pepito</button>
+
+                    <button onClick={() => follow("Juan")}>Juan</button>
+
+                    <button onClick={() => follow("Ana")}>Ana</button>
+                </div>
+
+                <div className="dashboard-actions-group">
+                    <span>Suscripciones</span>
+
+                    <button onClick={() => subscribe("Pepito")}>Tier 2</button>
+
+                    <button onClick={() => subscribe("Ana")}>Prime</button>
+
+                    <button onClick={() => giftedSubscription("Juan")}>Regalada</button>
+                </div>
+
+                <div className="dashboard-actions-group">
+                    <span>Otros</span>
+
+                    <button onClick={() => raid("Ninja")}>Raid</button>
+
+                    <button onClick={() => donation("Twitch")}>Donación</button>
+
+                    <button onClick={() => cheer("Mundo")}>Cheer</button>
+                </div>
             </div>
-        </>
+        </div>
     );
 }

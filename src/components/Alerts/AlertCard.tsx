@@ -1,3 +1,5 @@
+// src/components/Alerts/AlertCard.tsx
+
 import { Alert } from "@/shared/models/Alert";
 
 interface Props {

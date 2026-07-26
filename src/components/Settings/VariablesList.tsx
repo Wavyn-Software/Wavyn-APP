@@ -1,3 +1,5 @@
+// src/components/Settings/VariablesList.tsx
+
 import { AlertVariable } from "@/shared/alerts/AlertVariable";
 
 interface Props {
@@ -6,20 +8,25 @@ interface Props {
 
 export default function VariablesList({ variables }: Readonly<Props>) {
     return (
-        <ul>
-            {variables.map(variable => (
-                <li key={variable.name}>
-                    <code>
-                        {"{"}
-                        {variable.name}
-                        {"}"}
-                    </code>
+        <div className="variables-list">
+            <div className="variables-list-header">Variables disponibles</div>
 
-                    {" - "}
+            <div className="variables-list-items">
+                {variables.map(variable => (
+                    <div
+                        className="variables-list-item"
+                        key={variable.name}
+                    >
+                        <code>
+                            {"{"}
+                            {variable.name}
+                            {"}"}
+                        </code>
 
-                    {variable.description}
-                </li>
-            ))}
-        </ul>
+                        <span>{variable.description}</span>
+                    </div>
+                ))}
+            </div>
+        </div>
     );
 }

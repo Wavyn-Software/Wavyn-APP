@@ -1,0 +1,269 @@
+.alert-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &-controls {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  &-group {
+    padding: 16px;
+
+    border: 1px solid #202d40;
+    border-radius: 10px;
+
+    background: #101927;
+
+    &-header {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+      h3 {
+        margin: 0;
+
+        color: #dfe6f1;
+
+        font-size: 13px;
+      }
+    }
+  }
+
+  &-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-top: 12px;
+
+    > span,
+    &-heading span {
+      color: #8d9aae;
+
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    &-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      strong {
+        color: #76a2ff;
+
+        font-size: 11px;
+        font-weight: 600;
+      }
+    }
+
+    input:not([type="range"]),
+    textarea,
+    select {
+      box-sizing: border-box;
+
+      width: 100%;
+
+      padding: 9px 10px;
+
+      border: 1px solid #202d40;
+      border-radius: 7px;
+
+      outline: none;
+
+      background: #0b121e;
+
+      color: #edf2fa;
+
+      font: inherit;
+      font-size: 12px;
+
+      &:focus {
+        border-color: #3978f6;
+      }
+    }
+
+    textarea {
+      min-height: 70px;
+
+      resize: vertical;
+    }
+
+    input[type="range"] {
+      width: 100%;
+
+      accent-color: #3978f6;
+
+      cursor: pointer;
+    }
+  }
+
+  &-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  &-colors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  &-color {
+    display: grid;
+
+    grid-template-columns: auto 36px;
+    grid-template-areas:
+      "label color"
+      "code color";
+
+    align-items: center;
+
+    padding: 10px;
+
+    border: 1px solid #202d40;
+    border-radius: 8px;
+
+    background: #0b121e;
+
+    span {
+      grid-area: label;
+
+      color: #8d9aae;
+
+      font-size: 10px;
+    }
+
+    code {
+      grid-area: code;
+
+      margin-top: 3px;
+
+      color: #69778d;
+
+      font-size: 10px;
+    }
+
+    input {
+      grid-area: color;
+
+      width: 36px;
+      height: 36px;
+
+      padding: 2px;
+
+      border: 0;
+
+      background: transparent;
+
+      cursor: pointer;
+    }
+  }
+
+  @media (max-width: 1250px) {
+    &-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.alert-preview-panel {
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+
+    h3 {
+      margin: 3px 0 0;
+
+      font-size: 14px;
+    }
+
+    button {
+      padding: 8px 12px;
+
+      border: 1px solid #2a3a52;
+      border-radius: 7px;
+
+      background: #182437;
+
+      color: #dfe6f1;
+
+      font-size: 11px;
+      font-weight: 600;
+
+      cursor: pointer;
+
+      &:hover {
+        border-color: #3978f6;
+        background: #202e44;
+      }
+    }
+  }
+
+  &-eyebrow {
+    color: #69778d;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &-viewport {
+    position: relative;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 360px;
+
+    overflow: hidden;
+
+    border: 1px solid #202d40;
+    border-radius: 10px;
+
+    background:
+      linear-gradient(45deg, #0a111d 25%, transparent 25%), linear-gradient(-45deg, #0a111d 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #0a111d 75%), linear-gradient(-45deg, transparent 75%, #0a111d 75%), #0d1522;
+
+    background-size: 20px 20px;
+
+    background-position:
+      0 0,
+      0 10px,
+      10px -10px,
+      -10px 0;
+  }
+
+  &-sound {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 8px;
+
+    color: #69778d;
+
+    font-size: 10px;
+
+    code {
+      overflow: hidden;
+
+      color: #8d9aae;
+
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

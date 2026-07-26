@@ -1,3 +1,4 @@
+// src/components/Assets/AssetGrid.tsx
 "use client";
 
 import { Asset } from "@/shared/models/Asset";
@@ -10,26 +11,20 @@ interface Props {
     value: string;
 
     onChange(path: string): void;
+
+    onDelete(asset: Asset): void;
 }
 
-export default function AssetGrid({
-    assets,
-
-    value,
-
-    onChange
-}: Readonly<Props>) {
+export default function AssetGrid({ assets, value, onChange, onDelete }: Readonly<Props>) {
     return (
         <div className="asset-grid">
             {assets.map(asset => (
                 <AssetCard
                     key={asset.id}
-
                     asset={asset}
-
                     selected={asset.path === value}
-
                     onClick={() => onChange(asset.path)}
+                    onDelete={() => onDelete(asset)}
                 />
             ))}
         </div>

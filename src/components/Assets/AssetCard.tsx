@@ -1,3 +1,6 @@
+// src/components/Assets/AssetCard.tsx
+"use client";
+
 "use client";
 
 import { Asset } from "@/shared/models/Asset";
@@ -9,31 +12,42 @@ interface Props {
     selected: boolean;
 
     onClick(): void;
+
+    onDelete(): void;
 }
 
-export default function AssetCard({
-    asset,
-
-    selected,
-
-    onClick
-}: Readonly<Props>) {
+export default function AssetCard({ asset, selected, onClick, onDelete }: Readonly<Props>) {
     return (
-        <>
-            <div className="asset-card__icon">
-                {asset.type === AssetType.Image && "🖼"}
+        <div className={`asset-card ${selected ? "asset-card--selected" : ""}`}>
+            <button
+                type="button"
+                className="asset-card-select"
+                onClick={onClick}
+            >
+                <div className="asset-card-icon">
+                    {asset.type === AssetType.Image && "🖼️"}
+                    {asset.type === AssetType.Audio && "🎵"}
+                    {asset.type === AssetType.Video && "🎬"}
+                </div>
 
-                {asset.type === AssetType.Audio && "🎵"}
+                <div className="asset-card-info">
+                    <strong title={asset.name}>{asset.name}</strong>
 
-                {asset.type === AssetType.Video && "🎬"}
-            </div>
+                    <small>{asset.mime}</small>
+                </div>
 
-            <div className="asset-card__info">
-                <strong>{asset.name}</strong>
+                <span className="asset-card-size">{(asset.size / 1024).toFixed(1)} KB</span>
+            </button>
 
-                <small>{asset.mime}</small>
-            </div>
-            <small>{(asset.size / 1024).toFixed(1)} KB</small>
-        </>
+            <button
+                type="button"
+                className="asset-card-delete"
+                title={`Eliminar ${asset.name}`}
+                aria-label={`Eliminar ${asset.name}`}
+                onClick={onDelete}
+            >
+                ×
+            </button>
+        </div>
     );
 }

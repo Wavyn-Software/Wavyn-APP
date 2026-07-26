@@ -1,3 +1,4 @@
+// src/components/Alerts/Alert.tsx
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -10,7 +11,7 @@ interface Props {
     alert: AlertView;
 }
 
-export default function Alert({ alert }: Props) {
+export default function Alert({ alert }: Readonly<Props>) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
 
     useEffect(() => {
@@ -39,43 +40,61 @@ export default function Alert({ alert }: Props) {
     const icon = iconMap[alert.type] ?? "✨";
 
     return (
-        <motion.div
-            className="alert"
-            initial={{ opacity: 0, y: 32, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -32, scale: 0.96 }}
-            transition={{ duration: 0.28, ease: "easeOut" }}
-            style={{
-                transform: `translate(${visual.positionX ?? 24}px, ${visual.positionY ?? 24}px) scale(${visual.scale ?? 1})`
-            }}
-        >
-            <div className="alert__icon">{icon}</div>
-
-            <div
-                className="alert__content"
+        <div className="alert-container">
+            <motion.div
+                className="alert"
+                initial={{
+                    opacity: 0,
+                    y: 32,
+                    scale: 0.96
+                }}
+                animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1
+                }}
+                exit={{
+                    opacity: 0,
+                    y: -32,
+                    scale: 0.96
+                }}
+                transition={{
+                    duration: 0.28,
+                    ease: "easeOut"
+                }}
                 style={{
-                    display: "inline-block",
-                    padding: "12px 16px",
-                    borderRadius: 12,
-                    background: visual.backgroundColor ?? "rgba(0,0,0,0.8)",
-                    color: visual.textColor ?? "#ffffff",
-                    textAlign: (visual.alignment ?? "left") as "left" | "center" | "right",
-                    fontFamily: visual.fontFamily ?? "Arial"
+                    maxWidth: `${visual.maxWidth ?? 700}px`,
+                    maxHeight: `${visual.maxHeight ?? 400}px`
                 }}
             >
-                <h2 style={{ fontSize: `${(visual.fontSize ?? 28) + 2}px`, margin: 0 }}>{alert.title}</h2>
+                <div className="alert__icon">{icon}</div>
 
-                <p style={{ fontSize: `${visual.fontSize ?? 28}px`, margin: 0 }}>{alert.message}</p>
-            </div>
+                <div
+                    className="alert__content"
+                    style={{
+                        background: visual.backgroundColor ?? "rgba(0,0,0,0.8)",
 
-            {soundUrl && (
-                <audio
-                    ref={audioRef}
-                    src={soundUrl}
-                    preload="auto"
-                    hidden
-                />
-            )}
-        </motion.div>
+                        color: visual.textColor ?? "#ffffff",
+
+                        textAlign: visual.alignment ?? "left",
+
+                        fontFamily: visual.fontFamily ?? "Arial"
+                    }}
+                >
+                    <h2 style={{ fontSize: `${(visual.fontSize ?? 28) + 2}px`, margin: 0 }}>{alert.title}</h2>
+
+                    <p style={{ fontSize: `${visual.fontSize ?? 28}px`, margin: 0 }}>{alert.message}</p>
+                </div>
+
+                {soundUrl && (
+                    <audio
+                        ref={audioRef}
+                        src={soundUrl}
+                        preload="auto"
+                        hidden
+                    />
+                )}
+            </motion.div>
+        </div>
     );
 }

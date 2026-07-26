@@ -1,0 +1,82 @@
+.dashboard-actions {
+  &-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+
+    h2 {
+      margin: 4px 0 0;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+
+      color: #69778d;
+
+      font-size: 13px;
+    }
+  }
+
+  &-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    padding: 6px;
+
+    border: 1px solid #202d40;
+    border-radius: 9px;
+
+    background: #131d2c;
+
+    > span {
+      padding: 0 7px;
+
+      color: #69778d;
+
+      font-size: 11px;
+      font-weight: 700;
+
+      text-transform: uppercase;
+    }
+
+    button {
+      padding: 7px 11px;
+
+      border: 1px solid #26354b;
+      border-radius: 6px;
+
+      background: #182437;
+
+      color: #edf2fa;
+
+      font-size: 12px;
+
+      cursor: pointer;
+
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+
+      &:hover {
+        background: #202e44;
+        border-color: #3978f6;
+      }
+    }
+  }
+}

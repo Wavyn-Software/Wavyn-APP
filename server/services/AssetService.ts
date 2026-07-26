@@ -1,3 +1,4 @@
+// server/services/AssetService.ts
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -55,8 +56,28 @@ class AssetService {
         return this.toModel(asset);
     }
 
-    remove(id: string) {
+    async remove(id: string) {
+        const asset = AssetRepository.get(id);
+
+        if (!asset) {
+            return false;
+        }
+
+        const filepath = path.join(AssetStorage.directory(asset.type), asset.path);
+
+        try {
+            await fs.unlink(filepath);
+        } catch (error) {
+            const nodeError = error as NodeJS.ErrnoException;
+
+            if (nodeError.code !== "ENOENT") {
+                throw error;
+            }
+        }
+
         AssetRepository.remove(id);
+
+        return true;
     }
 
     createFromUpload(

@@ -1,35 +1,53 @@
+// src/components/Alerts/AlertPreviewPanel.tsx
 "use client";
 
 import { useMemo, useState } from "react";
 
 import { AlertView } from "@/shared/models/AlertView";
+import { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
+
 import Alert from "./Alert";
-import { resolveAlertAssetUrl } from "./resolveAlertAssetUrl";
 
 interface Props {
     title: string;
+
     message: string;
+
     sound: string | null;
+
     image: string | null;
+
+    visual: AlertVisualSettings;
 }
 
-export default function AlertPreviewPanel({ title, message, sound, image }: Readonly<Props>) {
+export default function AlertPreviewPanel({ title, message, sound, image, visual }: Readonly<Props>) {
     const [previewKey, setPreviewKey] = useState(0);
 
     const preview: AlertView = useMemo(
         () => ({
             id: `preview-${previewKey}`,
+
             type: "preview",
+
             title,
+
             message,
+
             duration: 5000,
+
             priority: 0,
+
             enabled: true,
+
             sound,
+
             image,
+
+            visual,
+
             payload: {}
         }),
-        [image, message, previewKey, sound, title]
+        [image, message, previewKey, sound, title, visual]
     );
 
     function refresh() {
@@ -37,25 +55,36 @@ export default function AlertPreviewPanel({ title, message, sound, image }: Read
     }
 
     return (
-        <div style={{ marginTop: 24 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-                <strong>Vista previa</strong>
+        <div className="alert-preview-panel">
+            <div className="alert-preview-panel-header">
+                <div>
+                    <span className="alert-preview-panel-eyebrow">Preview</span>
+
+                    <h3>Vista previa</h3>
+                </div>
+
                 <button
                     type="button"
                     onClick={refresh}
                 >
-                    Reproducir preview
+                    ▶ Reproducir
                 </button>
             </div>
 
-            <div style={{ border: "1px solid #ccc", padding: 16, minHeight: 160 }}>
+            <div className="alert-preview-panel-viewport">
                 <Alert
                     key={preview.id}
                     alert={preview}
                 />
             </div>
 
-            {sound && <p style={{ fontSize: 12 }}>Sonido: {resolveAlertAssetUrl(sound, "audio")}</p>}
+            {sound && (
+                <div className="alert-preview-panel-sound">
+                    <span>Sonido activo</span>
+
+                    <code>{sound}</code>
+                </div>
+            )}
         </div>
     );
 }

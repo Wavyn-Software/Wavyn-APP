@@ -1,3 +1,4 @@
+// src/components/Assets/AssetPreview.tsx
 "use client";
 
 import { Asset } from "@/shared/models/Asset";
@@ -9,37 +10,39 @@ interface Props {
 
 export default function AssetPreview({ asset }: Readonly<Props>) {
     if (!asset) {
-        return <div className="asset-preview">Sin selección</div>;
+        return null;
     }
 
-    switch (asset.type) {
-        case AssetType.Image:
-            return (
-                <img
-                    src={asset.url}
-                    alt={asset.name}
-                    width={240}
-                />
-            );
+    return (
+        <div className="asset-preview">
+            <div className="asset-preview-header">
+                <span>Seleccionado</span>
 
-        case AssetType.Audio:
-            return (
-                <audio
-                    controls
-                    src={asset.url}
-                />
-            );
+                <strong>{asset.name}</strong>
+            </div>
 
-        case AssetType.Video:
-            return (
-                <video
-                    controls
-                    width={240}
-                    src={asset.url}
-                />
-            );
+            <div className="asset-preview-content">
+                {asset.type === AssetType.Image && (
+                    <img
+                        src={asset.url}
+                        alt={asset.name}
+                    />
+                )}
 
-        default:
-            return null;
-    }
+                {asset.type === AssetType.Audio && (
+                    <audio
+                        controls
+                        src={asset.url}
+                    />
+                )}
+
+                {asset.type === AssetType.Video && (
+                    <video
+                        controls
+                        src={asset.url}
+                    />
+                )}
+            </div>
+        </div>
+    );
 }

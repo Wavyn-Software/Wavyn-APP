@@ -1,3 +1,4 @@
+// src/components/Alerts/resolveAlertAssetUrl.ts
 export function resolveAlertAssetUrl(value: string | null, type: "audio" | "image" | "video") {
     if (!value) return null;
 

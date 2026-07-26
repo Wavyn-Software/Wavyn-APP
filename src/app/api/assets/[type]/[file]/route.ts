@@ -1,3 +1,5 @@
+// src/app/api/assets/[type]/[file]/route.ts
+
 import fs from "node:fs/promises";
 import path from "node:path";
 

@@ -1,203 +1,239 @@
+// src/components/Alerts/AlertVisualEditor.tsx
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import AlertPreviewPanel from "./AlertPreviewPanel";
+
 import { parseAlertVisualSettings, serializeAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 
 interface AlertVisualEditorProps {
-    initialTitle?: string;
-    initialMessage?: string;
-    initialSound?: string | null;
-    initialImage?: string | null;
+    alertType: string;
+
+    title: string;
+
+    message: string;
+
+    sound?: string | null;
+
+    image?: string | null;
+
     initialVisualSettings?: string | null;
+
     onVisualSettingsChange?(value: string): void;
 }
 
 export default function AlertVisualEditor({
-    initialTitle = "🎉 ¡Nuevo Follow!",
-    initialMessage = "¡{user} acaba de seguir el canal!",
-    initialSound = null,
-    initialImage = null,
+    alertType,
+    title,
+    message,
+    sound = null,
+    image = null,
     initialVisualSettings = null,
     onVisualSettingsChange
 }: Readonly<AlertVisualEditorProps>) {
-    const [title, setTitle] = useState(initialTitle);
-    const [message, setMessage] = useState(initialMessage);
-    const [position, setPosition] = useState({ x: 24, y: 24 });
-    const [scale, setScale] = useState(1);
-    const [fontSize, setFontSize] = useState(28);
-    const [textColor, setTextColor] = useState("#ffffff");
-    const [backgroundColor, setBackgroundColor] = useState("rgba(0,0,0,0.8)");
-    const [alignment, setAlignment] = useState<"left" | "center" | "right">("left");
-    const [fontFamily, setFontFamily] = useState("Arial");
+    const initial = parseAlertVisualSettings(initialVisualSettings);
 
-    useEffect(() => {
-        const parsed = parseAlertVisualSettings(initialVisualSettings);
+    const [maxWidth, setMaxWidth] = useState(initial.maxWidth);
 
-        setPosition({ x: parsed.positionX, y: parsed.positionY });
-        setScale(parsed.scale);
-        setFontSize(parsed.fontSize);
-        setTextColor(parsed.textColor);
-        setBackgroundColor(parsed.backgroundColor);
-        setAlignment(parsed.alignment);
-        setFontFamily(parsed.fontFamily);
-    }, [initialVisualSettings]);
+    const [maxHeight, setMaxHeight] = useState(initial.maxHeight);
 
-    useEffect(() => {
-        onVisualSettingsChange?.(
-            serializeAlertVisualSettings({
-                positionX: position.x,
-                positionY: position.y,
-                scale,
-                fontSize,
-                textColor,
-                backgroundColor,
-                alignment,
-                fontFamily
-            })
-        );
-    }, [alignment, backgroundColor, fontFamily, fontSize, onVisualSettingsChange, position.x, position.y, scale, textColor]);
+    const [fontSize, setFontSize] = useState(initial.fontSize);
 
-    const previewStyle = useMemo(
-        () => ({
-            transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`
-        }),
-        [position.x, position.y, scale]
+    const [textColor, setTextColor] = useState(initial.textColor);
+
+    const [backgroundColor, setBackgroundColor] = useState(
+        initial.backgroundColor === "rgba(0,0,0,0.8)" ? "#000000" : initial.backgroundColor
     );
 
+    const [alignment, setAlignment] = useState<"left" | "center" | "right">(initial.alignment);
+
+    const [fontFamily, setFontFamily] = useState(initial.fontFamily);
+
+    /*
+     * Evita guardar inmediatamente los valores
+     * simplemente por montar el componente.
+     */
+    const loadingSettings = useRef(false);
+
+    useEffect(() => {
+        loadingSettings.current = true;
+
+        const parsed = parseAlertVisualSettings(initialVisualSettings);
+
+        setMaxWidth(parsed.maxWidth);
+        setMaxHeight(parsed.maxHeight);
+
+        setFontSize(parsed.fontSize);
+
+        setTextColor(parsed.textColor);
+
+        setBackgroundColor(parsed.backgroundColor === "rgba(0,0,0,0.8)" ? "#000000" : parsed.backgroundColor);
+
+        setAlignment(parsed.alignment);
+
+        setFontFamily(parsed.fontFamily);
+    }, [alertType]);
+
+    /*
+     * Guardar cambios visuales.
+     */
+    useEffect(() => {
+        if (loadingSettings.current) {
+            loadingSettings.current = false;
+
+            return;
+        }
+
+        const value = serializeAlertVisualSettings({
+            maxWidth,
+            maxHeight,
+            fontSize,
+            textColor,
+            backgroundColor,
+            alignment,
+            fontFamily
+        });
+
+        onVisualSettingsChange?.(value);
+    }, [maxWidth, maxHeight, fontSize, textColor, backgroundColor, alignment, fontFamily, onVisualSettingsChange]);
+
     return (
-        <div style={{ display: "grid", gap: 16, marginTop: 24 }}>
-            <div style={{ display: "grid", gap: 8 }}>
-                <label>
-                    Título
-                    <input
-                        value={title}
-                        onChange={event => setTitle(event.target.value)}
-                    />
-                </label>
-
-                <label>
-                    Mensaje
-                    <textarea
-                        value={message}
-                        onChange={event => setMessage(event.target.value)}
-                    />
-                </label>
-
-                <label>
-                    Posición X
-                    <input
-                        type="number"
-                        value={position.x}
-                        onChange={event => setPosition(current => ({ ...current, x: Number(event.target.value) }))}
-                    />
-                </label>
-
-                <label>
-                    Posición Y
-                    <input
-                        type="number"
-                        value={position.y}
-                        onChange={event => setPosition(current => ({ ...current, y: Number(event.target.value) }))}
-                    />
-                </label>
-
-                <label>
-                    Escala
-                    <input
-                        type="range"
-                        min="0.7"
-                        max="1.4"
-                        step="0.1"
-                        value={scale}
-                        onChange={event => setScale(Number(event.target.value))}
-                    />
-                </label>
-
-                <label>
-                    Tamaño de texto
-                    <input
-                        type="range"
-                        min="16"
-                        max="48"
-                        step="1"
-                        value={fontSize}
-                        onChange={event => setFontSize(Number(event.target.value))}
-                    />
-                </label>
-
-                <label>
-                    Color de texto
-                    <input
-                        type="color"
-                        value={textColor}
-                        onChange={event => setTextColor(event.target.value)}
-                    />
-                </label>
-
-                <label>
-                    Color de fondo
-                    <input
-                        type="color"
-                        value={backgroundColor === "rgba(0,0,0,0.8)" ? "#000000" : backgroundColor}
-                        onChange={event => setBackgroundColor(event.target.value)}
-                    />
-                </label>
-
-                <label>
-                    Alineación
-                    <select
-                        value={alignment}
-                        onChange={event => setAlignment(event.target.value as "left" | "center" | "right")}
-                    >
-                        <option value="left">Izquierda</option>
-                        <option value="center">Centro</option>
-                        <option value="right">Derecha</option>
-                    </select>
-                </label>
-
-                <label>
-                    Fuente
-                    <select
-                        value={fontFamily}
-                        onChange={event => setFontFamily(event.target.value)}
-                    >
-                        <option value="Arial">Arial</option>
-                        <option value="Verdana">Verdana</option>
-                        <option value="Georgia">Georgia</option>
-                        <option value="Times New Roman">Times New Roman</option>
-                    </select>
-                </label>
-            </div>
-
-            <div style={{ border: "1px solid #ccc", padding: 16, minHeight: 220, overflow: "hidden", position: "relative" }}>
-                <div style={{ ...previewStyle, position: "absolute" }}>
-                    <div
-                        style={{
-                            background: backgroundColor,
-                            color: textColor,
-                            padding: "12px 16px",
-                            borderRadius: 12,
-                            fontSize: `${fontSize}px`,
-                            lineHeight: 1.2,
-                            display: "inline-block",
-                            fontFamily,
-                            textAlign: alignment as "left" | "center" | "right"
-                        }}
-                    >
-                        <strong>{title}</strong>
-                        <div>{message}</div>
-                    </div>
-                </div>
-            </div>
-
+        <div className="alert-editor">
             <AlertPreviewPanel
                 title={title}
                 message={message}
-                sound={initialSound}
-                image={initialImage}
+                sound={sound}
+                image={image}
+                visual={{
+                    maxWidth,
+                    maxHeight,
+                    fontSize,
+                    textColor,
+                    backgroundColor,
+                    alignment,
+                    fontFamily
+                }}
             />
+
+            <div className="alert-editor-controls">
+                <div className="alert-editor-group">
+                    <div className="alert-editor-group-header">
+                        <h3>Dimensiones</h3>
+                    </div>
+
+                    <div className="alert-editor-row">
+                        <label className="alert-editor-field">
+                            <span>Ancho máximo</span>
+
+                            <input
+                                type="number"
+                                min="100"
+                                value={maxWidth}
+                                onChange={event => setMaxWidth(Number(event.target.value))}
+                            />
+                        </label>
+
+                        <label className="alert-editor-field">
+                            <span>Alto máximo</span>
+
+                            <input
+                                type="number"
+                                min="100"
+                                value={maxHeight}
+                                onChange={event => setMaxHeight(Number(event.target.value))}
+                            />
+                        </label>
+                    </div>
+                </div>
+
+                <div className="alert-editor-group">
+                    <div className="alert-editor-group-header">
+                        <h3>Tipografía</h3>
+                    </div>
+
+                    <label className="alert-editor-field">
+                        <span>Fuente</span>
+
+                        <select
+                            value={fontFamily}
+                            onChange={event => setFontFamily(event.target.value)}
+                        >
+                            <option value="Arial">Arial</option>
+
+                            <option value="Verdana">Verdana</option>
+
+                            <option value="Georgia">Georgia</option>
+
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select>
+                    </label>
+
+                    <label className="alert-editor-field">
+                        <div className="alert-editor-field-heading">
+                            <span>Tamaño</span>
+
+                            <strong>{fontSize}px</strong>
+                        </div>
+
+                        <input
+                            type="range"
+                            min="16"
+                            max="48"
+                            step="1"
+                            value={fontSize}
+                            onChange={event => setFontSize(Number(event.target.value))}
+                        />
+                    </label>
+
+                    <label className="alert-editor-field">
+                        <span>Alineación</span>
+
+                        <select
+                            value={alignment}
+                            onChange={event => setAlignment(event.target.value as "left" | "center" | "right")}
+                        >
+                            <option value="left">Izquierda</option>
+
+                            <option value="center">Centro</option>
+
+                            <option value="right">Derecha</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div className="alert-editor-group">
+                    <div className="alert-editor-group-header">
+                        <h3>Colores</h3>
+                    </div>
+
+                    <div className="alert-editor-colors">
+                        <label className="alert-editor-color">
+                            <span>Texto</span>
+
+                            <input
+                                type="color"
+                                value={textColor}
+                                onChange={event => setTextColor(event.target.value)}
+                            />
+
+                            <code>{textColor}</code>
+                        </label>
+
+                        <label className="alert-editor-color">
+                            <span>Fondo</span>
+
+                            <input
+                                type="color"
+                                value={backgroundColor}
+                                onChange={event => setBackgroundColor(event.target.value)}
+                            />
+
+                            <code>{backgroundColor}</code>
+                        </label>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

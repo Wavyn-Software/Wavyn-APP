@@ -1,25 +1,41 @@
+// shared/alerts/alertVisualSettings.ts
+
 export interface AlertVisualSettings {
-    positionX: number;
-    positionY: number;
-    scale: number;
+    maxWidth: number;
+
+    maxHeight: number;
+
     fontSize: number;
+
     textColor: string;
+
     backgroundColor: string;
+
     alignment: "left" | "center" | "right";
+
     fontFamily: string;
 }
+
+const DEFAULT_ALERT_VISUAL_SETTINGS: AlertVisualSettings = {
+    maxWidth: 700,
+
+    maxHeight: 400,
+
+    fontSize: 28,
+
+    textColor: "#ffffff",
+
+    backgroundColor: "rgba(0,0,0,0.8)",
+
+    alignment: "left",
+
+    fontFamily: "Arial"
+};
 
 export function parseAlertVisualSettings(value: string | null): AlertVisualSettings {
     if (!value) {
         return {
-            positionX: 24,
-            positionY: 24,
-            scale: 1,
-            fontSize: 28,
-            textColor: "#ffffff",
-            backgroundColor: "rgba(0,0,0,0.8)",
-            alignment: "left",
-            fontFamily: "Arial"
+            ...DEFAULT_ALERT_VISUAL_SETTINGS
         };
     }
 
@@ -27,25 +43,23 @@ export function parseAlertVisualSettings(value: string | null): AlertVisualSetti
         const parsed = JSON.parse(value) as Partial<AlertVisualSettings>;
 
         return {
-            positionX: parsed.positionX ?? 24,
-            positionY: parsed.positionY ?? 24,
-            scale: parsed.scale ?? 1,
-            fontSize: parsed.fontSize ?? 28,
-            textColor: parsed.textColor ?? "#ffffff",
-            backgroundColor: parsed.backgroundColor ?? "rgba(0,0,0,0.8)",
-            alignment: parsed.alignment ?? "left",
-            fontFamily: parsed.fontFamily ?? "Arial"
+            maxWidth: parsed.maxWidth ?? DEFAULT_ALERT_VISUAL_SETTINGS.maxWidth,
+
+            maxHeight: parsed.maxHeight ?? DEFAULT_ALERT_VISUAL_SETTINGS.maxHeight,
+
+            fontSize: parsed.fontSize ?? DEFAULT_ALERT_VISUAL_SETTINGS.fontSize,
+
+            textColor: parsed.textColor ?? DEFAULT_ALERT_VISUAL_SETTINGS.textColor,
+
+            backgroundColor: parsed.backgroundColor ?? DEFAULT_ALERT_VISUAL_SETTINGS.backgroundColor,
+
+            alignment: parsed.alignment ?? DEFAULT_ALERT_VISUAL_SETTINGS.alignment,
+
+            fontFamily: parsed.fontFamily ?? DEFAULT_ALERT_VISUAL_SETTINGS.fontFamily
         };
     } catch {
         return {
-            positionX: 24,
-            positionY: 24,
-            scale: 1,
-            fontSize: 28,
-            textColor: "#ffffff",
-            backgroundColor: "rgba(0,0,0,0.8)",
-            alignment: "left",
-            fontFamily: "Arial"
+            ...DEFAULT_ALERT_VISUAL_SETTINGS
         };
     }
 }

@@ -1,3 +1,6 @@
+// shared/models/AlertView.ts
+import { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
+
 export interface AlertView {
     id: string;
 
@@ -17,16 +20,7 @@ export interface AlertView {
 
     image: string | null;
 
-    visual?: {
-        positionX?: number;
-        positionY?: number;
-        scale?: number;
-        fontSize?: number;
-        textColor?: string;
-        backgroundColor?: string;
-        alignment?: "left" | "center" | "right";
-        fontFamily?: string;
-    };
+    visual?: Partial<AlertVisualSettings>;
 
     payload: unknown;
 }

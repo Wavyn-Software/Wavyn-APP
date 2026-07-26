@@ -1,7 +1,7 @@
 // src/app/dashboard/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import useSocket from "@/core/socket/useSocket";
 import useSettings from "@/hooks/useSettings";
@@ -33,17 +33,13 @@ export default function Dashboard() {
     function follow(user: string) {
         socket.send({
             type: MessageType.DashboardFollow,
-
-            data: {
-                user
-            }
+            data: { user }
         });
     }
 
     function subscribe(user: string) {
         socket.send({
             type: MessageType.DashboardSubscribe,
-
             data: {
                 user,
                 months: 6,
@@ -57,7 +53,6 @@ export default function Dashboard() {
     function raid(user: string) {
         socket.send({
             type: MessageType.DashboardRaid,
-
             data: {
                 user,
                 viewers: 320
@@ -68,7 +63,6 @@ export default function Dashboard() {
     function donation(user: string) {
         socket.send({
             type: MessageType.DashboardDonation,
-
             data: {
                 user,
                 amount: "$25"
@@ -79,7 +73,6 @@ export default function Dashboard() {
     function cheer(user: string) {
         socket.send({
             type: MessageType.DashboardCheer,
-
             data: {
                 user,
                 bits: 420
@@ -90,7 +83,6 @@ export default function Dashboard() {
     function giftedSubscription(user: string) {
         socket.send({
             type: MessageType.DashboardGiftedSubscription,
-
             data: {
                 user,
                 months: 3,
@@ -99,13 +91,22 @@ export default function Dashboard() {
         });
     }
 
-    function change(key: string, value: string) {
-        setSettings(current => ({
-            ...current,
+    const change = useCallback(
+        (key: string, value: string) => {
+            setSettings(current => {
+                if (current[key] === value) {
+                    return current;
+                }
 
-            [key]: value
-        }));
-    }
+                return {
+                    ...current,
+
+                    [key]: value
+                };
+            });
+        },
+        [setSettings]
+    );
 
     const selectedAlert = AlertRegistry.find(alert => alert.id === selectedAlertType) ?? AlertRegistry[0];
 
@@ -113,8 +114,33 @@ export default function Dashboard() {
 
     const visualKey = `${settingsKey}.visual`;
 
+    const changeVisualSettings = useCallback(
+        (value: string) => {
+            change(visualKey, value);
+        },
+        [change, visualKey]
+    );
+
     return (
         <main className="dashboard">
+            <header className="dashboard-header">
+                <div>
+                    <h1 className="dashboard-title">Dashboard</h1>
+
+                    <p className="dashboard-subtitle">Configura, prueba y supervisa tus alertas.</p>
+                </div>
+
+                <div
+                    className={`dashboard-connection ${
+                        socket.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
+                    }`}
+                >
+                    <span className="dashboard-connection-dot" />
+
+                    {socket.connected ? "Conectado" : "Desconectado"}
+                </div>
+            </header>
+
             <section className="dashboard-actions">
                 <DashboardActions
                     follow={follow}
@@ -126,73 +152,101 @@ export default function Dashboard() {
                 />
             </section>
 
-            <section className="dashboard-settings">
-                <AlertSettingsPanel
-                    settings={settings}
-                    onChange={change}
-                />
+            <div className="dashboard-workspace">
+                <aside className="dashboard-settings">
+                    <div className="dashboard-sectionHeader">
+                        <div>
+                            <span className="dashboard-sectionEyebrow">Configuración</span>
 
-                <div className="dashboard-settings-save">
-                    <button
-                        type="button"
-                        className="dashboard-settings-saveButton"
-                        onClick={save}
-                    >
-                        Guardar
-                    </button>
-                </div>
-            </section>
+                            <h2>Editar alerta</h2>
+                        </div>
+                    </div>
 
-            <section className="dashboard-editor">
-                <div className="dashboard-alertSelector">
-                    <label className="dashboard-alertSelectorLabel">
-                        Tipo de alerta
-                        <select
-                            className="dashboard-alertSelectorSelect"
-                            value={selectedAlertType}
-                            onChange={event => setSelectedAlertType(event.target.value)}
+                    <div className="dashboard-alertSelector">
+                        <label className="dashboard-alertSelectorLabel">
+                            Tipo de alerta
+                            <select
+                                className="dashboard-alertSelectorSelect"
+                                value={selectedAlertType}
+                                onChange={event => setSelectedAlertType(event.target.value)}
+                            >
+                                {AlertRegistry.map(alert => (
+                                    <option
+                                        key={alert.id}
+                                        value={alert.id}
+                                    >
+                                        {alert.icon} {alert.title}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+
+                    <AlertSettingsPanel
+                        alert={selectedAlert}
+                        settings={settings}
+                        onChange={change}
+                    />
+
+                    <div className="dashboard-settings-save">
+                        <button
+                            type="button"
+                            className="dashboard-settings-saveButton"
+                            onClick={save}
                         >
-                            {AlertRegistry.map(alert => (
-                                <option
-                                    key={alert.id}
-                                    value={alert.id}
-                                >
-                                    {alert.title}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                            Guardar cambios
+                        </button>
+                    </div>
+                </aside>
+
+                <section className="dashboard-editor">
+                    <div className="dashboard-sectionHeader">
+                        <div>
+                            <span className="dashboard-sectionEyebrow">Diseño</span>
+
+                            <h2>Editor visual</h2>
+                        </div>
+                    </div>
+
+                    <AlertVisualEditor
+                        alertType={selectedAlert.id}
+                        title={
+                            settings[`${settingsKey}.title`] ??
+                            selectedAlert.settings.fields.find(field => field.key === "title")?.placeholder ??
+                            ""
+                        }
+                        message={
+                            settings[`${settingsKey}.message`] ??
+                            selectedAlert.settings.fields.find(field => field.key === "message")?.placeholder ??
+                            ""
+                        }
+                        sound={settings[`${settingsKey}.sound`] ?? null}
+                        image={settings[`${settingsKey}.image`] ?? null}
+                        initialVisualSettings={settings[visualKey] ?? null}
+                        onVisualSettingsChange={changeVisualSettings}
+                    />
+                </section>
+            </div>
+
+            <section className="dashboard-activity">
+                <div className="dashboard-activity-header">
+                    <span className="dashboard-sectionEyebrow">Actividad</span>
+
+                    <h2>Estado de las alertas</h2>
                 </div>
 
-                <AlertVisualEditor
-                    initialTitle={
-                        settings[`${settingsKey}.title`] ??
-                        selectedAlert.settings.fields.find(field => field.key === "title")?.placeholder ??
-                        ""
-                    }
-                    initialMessage={
-                        settings[`${settingsKey}.message`] ??
-                        selectedAlert.settings.fields.find(field => field.key === "message")?.placeholder ??
-                        ""
-                    }
-                    initialSound={settings[`${settingsKey}.sound`] ?? null}
-                    initialImage={settings[`${settingsKey}.image`] ?? null}
-                    initialVisualSettings={settings[visualKey] ?? null}
-                    onVisualSettingsChange={value => change(visualKey, value)}
-                />
-            </section>
+                <div className="dashboard-alerts">
+                    <div className="dashboard-alerts-playing">
+                        <PlayingAlert alert={alerts.playing} />
+                    </div>
 
-            <section className="dashboard-alerts">
-                <div className="dashboard-alerts-playing">
-                    <PlayingAlert alert={alerts.playing} />
-                </div>
+                    <div className="dashboard-alerts-pending">
+                        <PendingAlerts alerts={alerts.pending} />
+                    </div>
 
-                <div className="dashboard-alerts-pending">
-                    <PendingAlerts alerts={alerts.pending} />
-                </div>
-
-                <div className="dashboard-alerts-history">
-                    <AlertHistory alerts={alerts.history} />
+                    <div className="dashboard-alerts-history">
+                        <AlertHistory alerts={alerts.history} />
+                    </div>
                 </div>
             </section>
         </main>

@@ -1,6 +1,8 @@
+// src/components/Settings/SettingField.tsx
 "use client";
 
 import AssetSelector from "../Assets/AssetSelector";
+
 import AssetType from "@/shared/models/AssetType";
 import { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
 
@@ -24,32 +26,38 @@ export default function SettingField({
             case "textarea":
                 return (
                     <textarea
+                        className="setting-field-control setting-field-textarea"
                         value={value}
                         placeholder={placeholder}
                         disabled={disabled}
-                        onChange={e => onChange(e.target.value)}
+                        onChange={event => onChange(event.target.value)}
                     />
                 );
 
             case "number":
                 return (
                     <input
+                        className="setting-field-control"
                         type="number"
                         value={value}
                         placeholder={placeholder}
                         disabled={disabled}
-                        onChange={e => onChange(e.target.value)}
+                        onChange={event => onChange(event.target.value)}
                     />
                 );
 
             case "boolean":
                 return (
-                    <input
-                        type="checkbox"
-                        checked={value === "true"}
-                        disabled={disabled}
-                        onChange={e => onChange(String(e.target.checked))}
-                    />
+                    <label className="setting-field-switch">
+                        <input
+                            type="checkbox"
+                            checked={value === "true"}
+                            disabled={disabled}
+                            onChange={event => onChange(String(event.target.checked))}
+                        />
+
+                        <span className="setting-field-switch-slider" />
+                    </label>
                 );
 
             case "image":
@@ -82,11 +90,12 @@ export default function SettingField({
             default:
                 return (
                     <input
+                        className="setting-field-control"
                         type="text"
                         value={value}
                         placeholder={placeholder}
                         disabled={disabled}
-                        onChange={e => onChange(e.target.value)}
+                        onChange={event => onChange(event.target.value)}
                     />
                 );
         }
@@ -94,9 +103,11 @@ export default function SettingField({
 
     return (
         <div className="setting-field">
-            <label>{label}</label>
+            <div className="setting-field-header">
+                <label className="setting-field-label">{label}</label>
 
-            {description && <small>{description}</small>}
+                {description && <small className="setting-field-description">{description}</small>}
+            </div>
 
             {renderField()}
         </div>

@@ -1,3 +1,4 @@
+// src/components/Assets/AssetSearch.tsx
 "use client";
 
 interface Props {
@@ -8,11 +9,14 @@ interface Props {
 
 export default function AssetSearch({ value, onChange }: Readonly<Props>) {
     return (
-        <input
-            type="search"
-            placeholder="Buscar..."
-            value={value}
-            onChange={e => onChange(e.target.value)}
-        />
+        <div className="asset-search">
+            <input
+                className="asset-search-input"
+                type="search"
+                placeholder="Buscar archivos..."
+                value={value}
+                onChange={event => onChange(event.target.value)}
+            />
+        </div>
     );
 }
