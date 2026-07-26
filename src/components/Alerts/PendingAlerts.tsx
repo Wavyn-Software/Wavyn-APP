@@ -1,5 +1,6 @@
 // src/components/Alerts/PendingAlerts.tsx
-import { Clock3 } from "lucide-react";
+
+import { Clock3, Pause, Play } from "lucide-react";
 
 import { Alert } from "@/shared/models/Alert";
 
@@ -7,9 +8,15 @@ import AlertCard from "./AlertCard";
 
 interface Props {
     alerts: Alert[];
+
+    paused: boolean;
+
+    onTogglePause(): void;
+
+    onCancel(alert: Alert): void;
 }
 
-export default function PendingAlerts({ alerts }: Readonly<Props>) {
+export default function PendingAlerts({ alerts, paused, onTogglePause, onCancel }: Readonly<Props>) {
     return (
         <div className="alert-pending">
             <div className="alert-list-header">
@@ -17,9 +24,30 @@ export default function PendingAlerts({ alerts }: Readonly<Props>) {
                     <Clock3 size={17} />
 
                     <h2>Pendientes</h2>
+
+                    <span className="alert-list-count">{alerts.length}</span>
                 </div>
 
-                <span className="alert-list-count">{alerts.length}</span>
+                <button
+                    type="button"
+                    className={`alert-queue-toggle ${paused ? "alert-queue-toggle--paused" : "alert-queue-toggle--active"}`}
+                    title={paused ? "Activar alertas" : "Pausar alertas"}
+                    aria-label={paused ? "Activar alertas" : "Pausar alertas"}
+                    aria-pressed={!paused}
+                    onClick={onTogglePause}
+                >
+                    {paused ? (
+                        <>
+                            <Play size={13} />
+                            Activar
+                        </>
+                    ) : (
+                        <>
+                            <Pause size={13} />
+                            Pausar
+                        </>
+                    )}
+                </button>
             </div>
 
             {alerts.length === 0 ? (
@@ -34,6 +62,7 @@ export default function PendingAlerts({ alerts }: Readonly<Props>) {
                         <AlertCard
                             key={alert.id}
                             alert={alert}
+                            onCancel={onCancel}
                         />
                     ))}
                 </div>

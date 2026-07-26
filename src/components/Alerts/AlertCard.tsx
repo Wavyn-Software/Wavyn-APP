@@ -1,6 +1,20 @@
 // src/components/Alerts/AlertCard.tsx
 
-import { Ban, CheckCircle2, Clock3, Gift, Heart, PlayCircle, Rocket, RotateCcw, Sparkles, Star, User, Users } from "lucide-react";
+import {
+    Ban,
+    CheckCircle2,
+    Clock3,
+    Gift,
+    Heart,
+    PlayCircle,
+    Rocket,
+    RotateCcw,
+    Sparkles,
+    Star,
+    Trash2,
+    User,
+    Users
+} from "lucide-react";
 
 import { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
@@ -9,6 +23,8 @@ interface Props {
     alert: Alert;
 
     onReplay?(alert: Alert): void;
+
+    onCancel?(alert: Alert): void;
 }
 
 interface AlertPayload {
@@ -23,7 +39,7 @@ interface AlertPayload {
     isResub?: boolean;
 }
 
-export default function AlertCard({ alert, onReplay }: Readonly<Props>) {
+export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>) {
     const payload = alert.payload as AlertPayload;
 
     function getTypeData() {
@@ -186,6 +202,18 @@ export default function AlertCard({ alert, onReplay }: Readonly<Props>) {
 
                             {statusData.label}
                         </span>
+
+                        {alert.status === AlertStatus.Pending && onCancel && (
+                            <button
+                                type="button"
+                                className="alert-card-cancel"
+                                title="Quitar de pendientes"
+                                aria-label="Quitar alerta de pendientes"
+                                onClick={() => onCancel(alert)}
+                            >
+                                <Trash2 size={13} />
+                            </button>
+                        )}
 
                         {alert.status === AlertStatus.Completed && onReplay && (
                             <button

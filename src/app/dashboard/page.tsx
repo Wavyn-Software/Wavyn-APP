@@ -1,7 +1,9 @@
 // src/app/dashboard/page.tsx
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+import useEvent from "@/core/events/useEvent";
 
 import { Alert } from "@/shared/models/Alert";
 
@@ -23,14 +25,39 @@ import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
+interface AlertSchedulerStatus {
+    paused: boolean;
+}
+
 export default function Dashboard() {
     const socket = useSocket();
+
+    const [schedulerPaused, setSchedulerPaused] = useState(true);
 
     const { alerts, page, setPage, reload } = useAlerts();
 
     const { settings, setSettings, save } = useSettings();
 
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
+
+    useEvent<AlertSchedulerStatus>(
+        MessageType.AlertSchedulerStatus,
+
+        data => {
+            setSchedulerPaused(data.paused);
+        }
+    );
+
+    useEffect(() => {
+        if (!socket.connected) {
+            return;
+        }
+
+        socket.send({
+            type: MessageType.AlertSchedulerGetStatus,
+            data: {}
+        });
+    }, [socket.connected]);
 
     async function replayAlert(alert: Alert) {
         const response = await fetch(
@@ -46,6 +73,26 @@ export default function Dashboard() {
         }
 
         await reload();
+    }
+
+    async function cancelAlert(alert: Alert) {
+        const response = await fetch(`/api/alerts/${alert.id}/cancel`, {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        await reload();
+    }
+
+    function toggleScheduler() {
+        socket.send({
+            type: schedulerPaused ? MessageType.AlertSchedulerResume : MessageType.AlertSchedulerPause,
+
+            data: {}
+        });
     }
 
     function follow(user: string) {
@@ -178,6 +225,14 @@ export default function Dashboard() {
 
                             <h2>Editar alerta</h2>
                         </div>
+
+                        <button
+                            type="button"
+                            className="dashboard-settings-saveButton"
+                            onClick={save}
+                        >
+                            Guardar cambios
+                        </button>
                     </div>
 
                     <div className="dashboard-alertSelector">
@@ -205,16 +260,6 @@ export default function Dashboard() {
                         settings={settings}
                         onChange={change}
                     />
-
-                    <div className="dashboard-settings-save">
-                        <button
-                            type="button"
-                            className="dashboard-settings-saveButton"
-                            onClick={save}
-                        >
-                            Guardar cambios
-                        </button>
-                    </div>
                 </aside>
 
                 <section className="dashboard-editor">
@@ -259,7 +304,12 @@ export default function Dashboard() {
                     </div>
 
                     <div className="dashboard-alerts-pending">
-                        <PendingAlerts alerts={alerts.pending} />
+                        <PendingAlerts
+                            alerts={alerts.pending}
+                            paused={schedulerPaused}
+                            onTogglePause={toggleScheduler}
+                            onCancel={cancelAlert}
+                        />
                     </div>
 
                     <div className="dashboard-alerts-history">

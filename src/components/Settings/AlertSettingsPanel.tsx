@@ -2,7 +2,6 @@
 "use client";
 
 import AlertSection from "./AlertSection";
-import VariablesList from "./VariablesList";
 
 import { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
@@ -19,11 +18,10 @@ export default function AlertSettingsPanel({ alert, settings, onChange }: Readon
         <div className="alert-settings">
             <AlertSection
                 section={alert.settings}
+                variables={alert.variables ?? []}
                 settings={settings}
                 onChange={onChange}
             />
-
-            {alert.variables && alert.variables.length > 0 && <VariablesList variables={alert.variables} />}
         </div>
     );
 }

@@ -1,7 +1,10 @@
 // server/websocket/server.ts
+
 import { WebSocketServer } from "ws";
 
 import manager from "./manager";
+
+import AlertScheduler from "@/server/alerts/AlertScheduler";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -21,7 +24,7 @@ wss.on("connection", socket => {
     socket.on("message", message => {
         const event = JSON.parse(message.toString());
 
-        console.log("📩", event);
+        // console.log("📩", event);
 
         switch (event.type) {
             case MessageType.DashboardFollow:
@@ -86,6 +89,40 @@ wss.on("connection", socket => {
                         tier: event.data.tier
                     }
                 });
+                break;
+
+            // Scheduler
+            case MessageType.AlertSchedulerPause:
+                AlertScheduler.pause();
+
+                manager.broadcast({
+                    type: MessageType.AlertSchedulerStatus,
+                    data: {
+                        paused: AlertScheduler.isPaused()
+                    }
+                });
+                break;
+
+            case MessageType.AlertSchedulerResume:
+                AlertScheduler.resume();
+
+                manager.broadcast({
+                    type: MessageType.AlertSchedulerStatus,
+                    data: {
+                        paused: AlertScheduler.isPaused()
+                    }
+                });
+                break;
+
+            case MessageType.AlertSchedulerGetStatus:
+                socket.send(
+                    JSON.stringify({
+                        type: MessageType.AlertSchedulerStatus,
+                        data: {
+                            paused: AlertScheduler.isPaused()
+                        }
+                    })
+                );
                 break;
         }
     });

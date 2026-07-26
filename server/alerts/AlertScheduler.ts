@@ -1,17 +1,24 @@
 // server/alerts/AlertScheduler.ts
+
 import AlertRepository from "@/server/repositories/AlertRepository";
 
 import AlertEngine from "./AlertEngine";
 
-export default class AlertScheduler {
+class AlertScheduler {
     private running = false;
+
+    private paused = true;
 
     async start() {
         if (this.running) return;
 
         this.running = true;
 
+        // Cada arranque del servidor empieza siempre pausado.
+        this.paused = true;
+
         console.log("🚀 AlertScheduler iniciado");
+        console.log("⏸️ Alertas pausadas");
 
         while (this.running) {
             try {
@@ -28,13 +35,27 @@ export default class AlertScheduler {
         this.running = false;
     }
 
+    pause() {
+        this.paused = true;
+    }
+
+    resume() {
+        this.paused = false;
+    }
+
+    isPaused() {
+        return this.paused;
+    }
+
     private async tick() {
-        // ¿Hay alguna alerta reproduciéndose?
+        if (this.paused) {
+            return;
+        }
+
         const playing = AlertRepository.playing();
 
         if (playing) return;
 
-        // Buscar la siguiente pendiente
         const next = AlertRepository.nextPending();
 
         if (!next) return;
@@ -46,3 +67,5 @@ export default class AlertScheduler {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 }
+
+export default new AlertScheduler();

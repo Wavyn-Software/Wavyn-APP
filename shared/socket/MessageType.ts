@@ -1,4 +1,5 @@
 // shared/socket/MessageType.ts
+
 export enum MessageType {
     // Dashboard
     DashboardFollow = "dashboard.follow",
@@ -11,5 +12,11 @@ export enum MessageType {
     // Alertas
     AlertShow = "alert.show",
     AlertEnd = "alert.end",
-    AlertsUpdated = "alerts.updated"
+    AlertsUpdated = "alerts.updated",
+
+    // Scheduler
+    AlertSchedulerPause = "alert.scheduler.pause",
+    AlertSchedulerResume = "alert.scheduler.resume",
+    AlertSchedulerStatus = "alert.scheduler.status",
+    AlertSchedulerGetStatus = "alert.scheduler.get-status"
 }

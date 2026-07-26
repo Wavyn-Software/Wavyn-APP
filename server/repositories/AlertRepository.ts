@@ -106,6 +106,21 @@ class AlertRepository {
         return rows.map(row => this.map(row));
     }
 
+    cancel(id: string) {
+        Database.prepare(
+            `
+        UPDATE alerts
+
+        SET
+            status=?,
+            finished_at=?
+
+        WHERE id=?
+          AND status=?
+        `
+        ).run(AlertStatus.Cancelled, Date.now(), id, AlertStatus.Pending);
+    }
+
     setPlaying(id: string) {
         Database.prepare(
             `

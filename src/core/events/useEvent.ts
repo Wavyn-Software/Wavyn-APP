@@ -1,20 +1,28 @@
 // src/core/events/useEvent.ts
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import EventRouter from "./EventRouter";
 
-export default function useEvent(
+export default function useEvent<T = unknown>(
     type: string,
 
-    callback: (event: any) => void
+    callback: (data: T) => void
 ) {
+    const callbackRef = useRef(callback);
+
     useEffect(() => {
-        return EventRouter.register(
+        callbackRef.current = callback;
+    }, [callback]);
+
+    useEffect(() => {
+        return EventRouter.register<T>(
             type,
 
-            callback
+            data => {
+                callbackRef.current(data);
+            }
         );
     }, [type]);
 }

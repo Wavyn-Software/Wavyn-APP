@@ -1,7 +1,14 @@
 // src/core/events/EventRouter.ts
+
 import EventBus from "./EventBus";
 
-type Handler = (event: any) => void;
+type Handler<T = unknown> = (data: T) => void;
+
+interface RoutedEvent<T = unknown> {
+    type: string;
+
+    data: T;
+}
 
 class EventRouter {
     private readonly handlers = new Map<string, Set<Handler>>();
@@ -12,22 +19,30 @@ class EventRouter {
         });
     }
 
-    register(
+    register<T = unknown>(
         type: string,
 
-        handler: Handler
+        handler: Handler<T>
     ) {
-        if (!this.handlers.has(type)) this.handlers.set(type, new Set());
+        if (!this.handlers.has(type)) {
+            this.handlers.set(type, new Set());
+        }
 
-        this.handlers.get(type)?.add(handler);
+        this.handlers.get(type)?.add(handler as Handler);
 
         return () => {
-            this.handlers.get(type)?.delete(handler);
+            this.handlers.get(type)?.delete(handler as Handler);
+
+            if (this.handlers.get(type)?.size === 0) {
+                this.handlers.delete(type);
+            }
         };
     }
 
-    private dispatch(event: any) {
-        this.handlers.get(event.type)?.forEach(handler => handler(event));
+    private dispatch(event: RoutedEvent) {
+        this.handlers.get(event.type)?.forEach(handler => {
+            handler(event.data);
+        });
     }
 }
 
