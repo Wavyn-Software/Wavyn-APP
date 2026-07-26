@@ -3,6 +3,8 @@
 
 import { useCallback, useState } from "react";
 
+import { Alert } from "@/shared/models/Alert";
+
 import useSocket from "@/core/socket/useSocket";
 import useSettings from "@/hooks/useSettings";
 import useAlerts from "@/hooks/useAlerts";
@@ -24,11 +26,27 @@ import { MessageType } from "@/shared/socket/MessageType";
 export default function Dashboard() {
     const socket = useSocket();
 
-    const { alerts } = useAlerts();
+    const { alerts, page, setPage, reload } = useAlerts();
 
     const { settings, setSettings, save } = useSettings();
 
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
+
+    async function replayAlert(alert: Alert) {
+        const response = await fetch(
+            `/api/alerts/${alert.id}/replay`,
+
+            {
+                method: "POST"
+            }
+        );
+
+        if (!response.ok) {
+            return;
+        }
+
+        await reload();
+    }
 
     function follow(user: string) {
         socket.send({
@@ -245,7 +263,14 @@ export default function Dashboard() {
                     </div>
 
                     <div className="dashboard-alerts-history">
-                        <AlertHistory alerts={alerts.history} />
+                        <AlertHistory
+                            alerts={alerts.history.items}
+                            page={page}
+                            total={alerts.history.total}
+                            totalPages={alerts.history.totalPages}
+                            onPageChange={setPage}
+                            onReplay={replayAlert}
+                        />
                     </div>
                 </div>
             </section>

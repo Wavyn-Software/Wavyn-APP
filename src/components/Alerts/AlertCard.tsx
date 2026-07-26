@@ -1,29 +1,206 @@
 // src/components/Alerts/AlertCard.tsx
 
+import { Ban, CheckCircle2, Clock3, Gift, Heart, PlayCircle, Rocket, RotateCcw, Sparkles, Star, User, Users } from "lucide-react";
+
 import { Alert } from "@/shared/models/Alert";
+import AlertStatus from "@/shared/models/AlertStatus";
 
 interface Props {
     alert: Alert;
+
+    onReplay?(alert: Alert): void;
 }
 
-export default function AlertCard({ alert }: Readonly<Props>) {
+interface AlertPayload {
+    user?: string;
+    months?: number;
+    tier?: string;
+    viewers?: number;
+    amount?: string;
+    bits?: number;
+    isPrime?: boolean;
+    isGifted?: boolean;
+    isResub?: boolean;
+}
+
+export default function AlertCard({ alert, onReplay }: Readonly<Props>) {
+    const payload = alert.payload as AlertPayload;
+
+    function getTypeData() {
+        switch (alert.type) {
+            case "follow":
+                return {
+                    icon: <Heart size={18} />,
+                    title: "Nuevo follow"
+                };
+
+            case "subscribe":
+                return {
+                    icon: <Star size={18} />,
+                    title: "Suscripción"
+                };
+
+            case "subscribe-gifted":
+                return {
+                    icon: <Gift size={18} />,
+                    title: "Suscripción regalada"
+                };
+
+            case "raid":
+                return {
+                    icon: <Users size={18} />,
+                    title: "Raid"
+                };
+
+            case "donation":
+                return {
+                    icon: <Sparkles size={18} />,
+                    title: "Donación"
+                };
+
+            case "cheer":
+                return {
+                    icon: <Sparkles size={18} />,
+                    title: "Cheer"
+                };
+
+            default:
+                return {
+                    icon: <Rocket size={18} />,
+                    title: alert.type
+                };
+        }
+    }
+
+    function getStatusData() {
+        switch (alert.status) {
+            case AlertStatus.Pending:
+                return {
+                    icon: <Clock3 size={12} />,
+                    label: "Pendiente",
+                    className: "pending"
+                };
+
+            case AlertStatus.Playing:
+                return {
+                    icon: <PlayCircle size={12} />,
+                    label: "Reproduciendo",
+                    className: "playing"
+                };
+
+            case AlertStatus.Completed:
+                return {
+                    icon: <CheckCircle2 size={12} />,
+                    label: "Completada",
+                    className: "completed"
+                };
+
+            case AlertStatus.Cancelled:
+                return {
+                    icon: <Ban size={12} />,
+                    label: "Cancelada",
+                    className: "cancelled"
+                };
+        }
+    }
+
+    function getDetails() {
+        const details: string[] = [];
+
+        if (payload.months) {
+            details.push(`${payload.months} ${payload.months === 1 ? "mes" : "meses"}`);
+        }
+
+        if (payload.tier) {
+            details.push(`Tier ${payload.tier}`);
+        }
+
+        if (payload.isPrime) {
+            details.push("Prime");
+        }
+
+        if (payload.viewers !== undefined) {
+            details.push(`${payload.viewers} espectadores`);
+        }
+
+        if (payload.amount) {
+            details.push(payload.amount);
+        }
+
+        if (payload.bits !== undefined) {
+            details.push(`${payload.bits} bits`);
+        }
+
+        return details;
+    }
+
+    function formatTime(timestamp: number) {
+        return new Intl.DateTimeFormat("es-ES", {
+            hour: "2-digit",
+            minute: "2-digit"
+        }).format(new Date(timestamp));
+    }
+
+    const typeData = getTypeData();
+    const statusData = getStatusData();
+    const details = getDetails();
+
     return (
-        <div className="alert-card">
-            <strong>{alert.type}</strong>
+        <article className={`alert-card alert-card--${statusData.className}`}>
+            <div className="alert-card-icon">{typeData.icon}</div>
 
-            <br />
+            <div className="alert-card-content">
+                <div className="alert-card-header">
+                    <strong>{typeData.title}</strong>
 
-            <small>{alert.provider}</small>
+                    <time dateTime={new Date(alert.created_at).toISOString()}>{formatTime(alert.created_at)}</time>
+                </div>
 
-            <pre>
-                {JSON.stringify(
-                    alert.payload,
+                {payload.user && (
+                    <div className="alert-card-user">
+                        <User size={12} />
 
-                    null,
-
-                    2
+                        <span>{payload.user}</span>
+                    </div>
                 )}
-            </pre>
-        </div>
+
+                {details.length > 0 && (
+                    <div className="alert-card-details">
+                        {details.map(detail => (
+                            <span
+                                key={detail}
+                                className="alert-card-detail"
+                            >
+                                {detail}
+                            </span>
+                        ))}
+                    </div>
+                )}
+
+                <div className="alert-card-footer">
+                    <span className="alert-card-provider">{alert.provider}</span>
+
+                    <div className="alert-card-actions">
+                        <span className={`alert-card-status alert-card-status--${statusData.className}`}>
+                            {statusData.icon}
+
+                            {statusData.label}
+                        </span>
+
+                        {alert.status === AlertStatus.Completed && onReplay && (
+                            <button
+                                type="button"
+                                className="alert-card-replay"
+                                title="Volver a reproducir"
+                                aria-label="Volver a reproducir alerta"
+                                onClick={() => onReplay(alert)}
+                            >
+                                <RotateCcw size={13} />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </article>
     );
 }

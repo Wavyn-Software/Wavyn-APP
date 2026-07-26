@@ -1,3 +1,7 @@
+// src/components/Alerts/PlayingAlert.tsx
+
+import { PlayCircle } from "lucide-react";
+
 import { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "./AlertCard";
@@ -8,10 +12,28 @@ interface Props {
 
 export default function PlayingAlert({ alert }: Readonly<Props>) {
     return (
-        <>
-            <h2>Reproduciéndose</h2>
+        <div className="alert-playing">
+            <div className="alert-list-header">
+                <div className="alert-list-title">
+                    <PlayCircle size={17} />
 
-            {alert ? <AlertCard alert={alert} /> : <p>No hay ninguna alerta reproduciéndose.</p>}
-        </>
+                    <h2>Reproduciéndose</h2>
+                </div>
+
+                <span className="alert-list-count">{alert ? 1 : 0}</span>
+            </div>
+
+            {alert ? (
+                <div className="alert-list">
+                    <AlertCard alert={alert} />
+                </div>
+            ) : (
+                <div className="alert-list-empty">
+                    <PlayCircle size={24} />
+
+                    <span>No hay ninguna alerta reproduciéndose.</span>
+                </div>
+            )}
+        </div>
     );
 }

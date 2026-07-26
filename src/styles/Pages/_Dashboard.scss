@@ -275,9 +275,11 @@ $radius: 12px;
     display: grid;
 
     grid-template-columns:
-      minmax(0, 0.8fr)
-      minmax(0, 1fr)
-      minmax(0, 1.2fr);
+      minmax(260px, 0.8fr)
+      minmax(300px, 1fr)
+      minmax(380px, 1.2fr);
+
+    align-items: start;
 
     gap: 16px;
 
@@ -294,14 +296,40 @@ $radius: 12px;
       background: $surface-raised;
 
       h2 {
-        margin: 0 0 14px;
+        margin: 0;
 
         font-size: 14px;
       }
     }
 
+    // La alerta que se está reproduciendo nunca debe
+    // estirarse hasta la altura de las otras columnas.
     &-playing {
-      border-color: rgba($primary, 0.5);
+      align-self: start;
+
+      height: fit-content;
+    }
+
+    // Las pendientes pueden crecer, pero no indefinidamente.
+    &-pending {
+      align-self: start;
+
+      max-height: 520px;
+
+      overflow-y: auto;
+    }
+
+    // El historial tiene su propio límite de altura.
+    // El paginator permanece dentro del panel.
+    &-history {
+      align-self: start;
+
+      max-height: 620px;
+
+      overflow: hidden;
+
+      display: flex;
+      flex-direction: column;
     }
   }
 

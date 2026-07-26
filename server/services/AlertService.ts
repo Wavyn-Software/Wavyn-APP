@@ -1,4 +1,5 @@
 // server/services/AlertService.ts
+
 import { randomUUID } from "node:crypto";
 
 import AlertRepository from "../repositories/AlertRepository";
@@ -15,8 +16,10 @@ class AlertService {
 
         priority = 0
     ) {
+        const id = randomUUID();
+
         AlertRepository.create({
-            id: randomUUID(),
+            id,
 
             type,
 
@@ -34,6 +37,26 @@ class AlertService {
 
             finished_at: null
         });
+
+        return id;
+    }
+
+    replay(id: string) {
+        const alert = AlertRepository.get(id);
+
+        if (!alert) {
+            return null;
+        }
+
+        return this.create(
+            alert.type,
+
+            alert.provider,
+
+            alert.payload,
+
+            alert.priority
+        );
     }
 
     handleFollow(user: string) {
@@ -50,6 +73,7 @@ class AlertService {
 
     handleSubscribe(
         user: string,
+
         options?: {
             months?: number;
             tier?: string;
@@ -74,7 +98,11 @@ class AlertService {
         );
     }
 
-    handleRaid(user: string, viewers: number) {
+    handleRaid(
+        user: string,
+
+        viewers: number
+    ) {
         this.create(
             "raid",
 
@@ -87,7 +115,11 @@ class AlertService {
         );
     }
 
-    handleDonation(user: string, amount: string) {
+    handleDonation(
+        user: string,
+
+        amount: string
+    ) {
         this.create(
             "donation",
 
@@ -100,7 +132,11 @@ class AlertService {
         );
     }
 
-    handleCheer(user: string, bits: number) {
+    handleCheer(
+        user: string,
+
+        bits: number
+    ) {
         this.create(
             "cheer",
 

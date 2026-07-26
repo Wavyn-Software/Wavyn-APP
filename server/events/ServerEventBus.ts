@@ -1,3 +1,4 @@
+// server/events/ServerEventBus.ts
 import ServerEventType from "./ServerEventType";
 
 type Listener<T = unknown> = (payload: T) => void;

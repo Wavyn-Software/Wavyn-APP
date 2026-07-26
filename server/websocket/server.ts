@@ -1,3 +1,4 @@
+// server/websocket/server.ts
 import { WebSocketServer } from "ws";
 
 import manager from "./manager";

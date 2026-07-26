@@ -1,43 +1,88 @@
+// src/hooks/useAlerts.ts
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
 import useEvent from "@/core/events/useEvent";
+
 import { MessageType } from "@/shared/socket/MessageType";
+
 import { Alert } from "@/shared/models/Alert";
+
+interface AlertHistoryResponse {
+    items: Alert[];
+
+    page: number;
+
+    pageSize: number;
+
+    total: number;
+
+    totalPages: number;
+}
 
 interface AlertsResponse {
     playing: Alert | null;
 
     pending: Alert[];
 
-    history: Alert[];
+    history: AlertHistoryResponse;
 }
 
-export default function useAlerts() {
-    const [alerts, setAlerts] = useState<AlertsResponse>({
-        playing: null,
+const initialState: AlertsResponse = {
+    playing: null,
 
-        pending: [],
+    pending: [],
 
-        history: []
-    });
+    history: {
+        items: [],
 
-    async function load() {
-        const response = await fetch("/api/alerts");
+        page: 1,
 
-        setAlerts(await response.json());
+        pageSize: 20,
+
+        total: 0,
+
+        totalPages: 1
     }
+};
+
+export default function useAlerts() {
+    const [alerts, setAlerts] = useState<AlertsResponse>(initialState);
+
+    const [page, setPage] = useState(1);
+
+    const load = useCallback(async () => {
+        const response = await fetch(`/api/alerts?page=${page}`);
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data = (await response.json()) as AlertsResponse;
+
+        setAlerts(data);
+
+        if (data.history.page !== page) {
+            setPage(data.history.page);
+        }
+    }, [page]);
 
     useEffect(() => {
-        load();
-    }, []);
+        void load();
+    }, [load]);
 
     useEvent(MessageType.AlertsUpdated, () => {
-        load();
+        void load();
     });
 
     return {
         alerts,
+
+        page,
+
+        setPage,
 
         reload: load
     };

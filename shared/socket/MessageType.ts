@@ -1,3 +1,4 @@
+// shared/socket/MessageType.ts
 export enum MessageType {
     // Dashboard
     DashboardFollow = "dashboard.follow",

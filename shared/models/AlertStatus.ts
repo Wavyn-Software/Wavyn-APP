@@ -1,3 +1,5 @@
+// shared/models/AlertStatus.ts
+
 enum AlertStatus {
     Pending = "pending",
 

@@ -1,3 +1,4 @@
+// server/events/ServerEventType.ts
 enum ServerEventType {
     Follow = "follow",
 

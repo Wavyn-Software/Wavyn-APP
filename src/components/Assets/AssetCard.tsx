@@ -1,7 +1,7 @@
 // src/components/Assets/AssetCard.tsx
 "use client";
 
-"use client";
+import { FileAudio, FileImage, FileVideo, Trash2 } from "lucide-react";
 
 import { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
@@ -17,6 +17,22 @@ interface Props {
 }
 
 export default function AssetCard({ asset, selected, onClick, onDelete }: Readonly<Props>) {
+    function renderIcon() {
+        switch (asset.type) {
+            case AssetType.Image:
+                return <FileImage size={22} />;
+
+            case AssetType.Audio:
+                return <FileAudio size={22} />;
+
+            case AssetType.Video:
+                return <FileVideo size={22} />;
+
+            default:
+                return null;
+        }
+    }
+
     return (
         <div className={`asset-card ${selected ? "asset-card--selected" : ""}`}>
             <button
@@ -24,11 +40,7 @@ export default function AssetCard({ asset, selected, onClick, onDelete }: Readon
                 className="asset-card-select"
                 onClick={onClick}
             >
-                <div className="asset-card-icon">
-                    {asset.type === AssetType.Image && "🖼️"}
-                    {asset.type === AssetType.Audio && "🎵"}
-                    {asset.type === AssetType.Video && "🎬"}
-                </div>
+                <div className="asset-card-icon">{renderIcon()}</div>
 
                 <div className="asset-card-info">
                     <strong title={asset.name}>{asset.name}</strong>
@@ -46,7 +58,7 @@ export default function AssetCard({ asset, selected, onClick, onDelete }: Readon
                 aria-label={`Eliminar ${asset.name}`}
                 onClick={onDelete}
             >
-                ×
+                <Trash2 size={17} />
             </button>
         </div>
     );

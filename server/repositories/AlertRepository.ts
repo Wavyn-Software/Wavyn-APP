@@ -1,7 +1,8 @@
+// server/repositories/AlertRepository.ts
+
 import Database from "../services/Database";
 
 import { Alert } from "@/shared/models/Alert";
-
 import { AlertRow } from "@/server/database/models/AlertRow";
 
 import AlertStatus from "@/shared/models/AlertStatus";
@@ -18,44 +19,31 @@ class AlertRepository {
     create(alert: Omit<Alert, "payload"> & { payload: unknown }) {
         Database.prepare(
             `
-        INSERT INTO alerts(
+            INSERT INTO alerts(
+                id,
+                type,
+                provider,
+                payload,
+                status,
+                priority,
+                created_at,
+                started_at,
+                finished_at
+            )
 
-            id,
-            type,
-            provider,
-            payload,
-            status,
-            priority,
-            created_at,
-            started_at,
-            finished_at
-
-        )
-
-        VALUES(
-
-            ?,?,?,?,?,?,?,?,?
-
-        )
-
-    `
+            VALUES(
+                ?,?,?,?,?,?,?,?,?
+            )
+            `
         ).run(
             alert.id,
-
             alert.type,
-
             alert.provider,
-
             JSON.stringify(alert.payload),
-
             alert.status,
-
             alert.priority,
-
             alert.created_at,
-
             alert.started_at,
-
             alert.finished_at
         );
     }
@@ -63,11 +51,14 @@ class AlertRepository {
     get(id: string): Alert | null {
         const row = Database.prepare(
             `
-        SELECT *
-        FROM alerts
-        WHERE id=?
-        LIMIT 1
-    `
+            SELECT *
+
+            FROM alerts
+
+            WHERE id=?
+
+            LIMIT 1
+            `
         ).get(id) as AlertRow | undefined;
 
         if (!row) return null;
@@ -78,14 +69,18 @@ class AlertRepository {
     nextPending(): Alert | null {
         const row = Database.prepare(
             `
-        SELECT *
-        FROM alerts
-        WHERE status=?
-        ORDER BY
-            priority DESC,
-            created_at ASC
-        LIMIT 1
-    `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            ORDER BY
+                priority DESC,
+                created_at ASC
+
+            LIMIT 1
+            `
         ).get(AlertStatus.Pending) as AlertRow | undefined;
 
         if (!row) return null;
@@ -96,13 +91,16 @@ class AlertRepository {
     pending(): Alert[] {
         const rows = Database.prepare(
             `
-        SELECT *
-        FROM alerts
-        WHERE status=?
-        ORDER BY
-            priority DESC,
-            created_at ASC
-    `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            ORDER BY
+                priority DESC,
+                created_at ASC
+            `
         ).all(AlertStatus.Pending) as AlertRow[];
 
         return rows.map(row => this.map(row));
@@ -111,35 +109,28 @@ class AlertRepository {
     setPlaying(id: string) {
         Database.prepare(
             `
+            UPDATE alerts
 
-        UPDATE alerts
+            SET
+                status=?,
+                started_at=?
 
-        SET
-
-            status=?,
-
-            started_at=?
-
-        WHERE id=?
-
-    `
-        ).run(
-            AlertStatus.Playing,
-
-            Date.now(),
-
-            id
-        );
+            WHERE id=?
+            `
+        ).run(AlertStatus.Playing, Date.now(), id);
     }
 
     playing(): Alert | null {
         const row = Database.prepare(
             `
-        SELECT *
-        FROM alerts
-        WHERE status=?
-        LIMIT 1
-    `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            LIMIT 1
+            `
         ).get(AlertStatus.Playing) as AlertRow | undefined;
 
         if (!row) return null;
@@ -150,44 +141,72 @@ class AlertRepository {
     setCompleted(id: string) {
         Database.prepare(
             `
+            UPDATE alerts
 
-        UPDATE alerts
+            SET
+                status=?,
+                finished_at=?
 
-        SET
-
-            status=?,
-
-            finished_at=?
-
-        WHERE id=?
-
-    `
-        ).run(
-            AlertStatus.Completed,
-
-            Date.now(),
-
-            id
-        );
+            WHERE id=?
+            `
+        ).run(AlertStatus.Completed, Date.now(), id);
     }
 
-    history(limit = 100): Alert[] {
+    remove(id: string) {
+        Database.prepare(
+            `
+            DELETE FROM alerts
+
+            WHERE id=?
+            `
+        ).run(id);
+    }
+
+    history(
+        page = 1,
+
+        limit = 20
+    ): Alert[] {
+        const safePage = Math.max(1, page);
+
+        const safeLimit = Math.max(1, limit);
+
+        const offset = (safePage - 1) * safeLimit;
+
         const rows = Database.prepare(
             `
-        SELECT *
-        FROM alerts
-        WHERE status=?
-        ORDER BY
-            finished_at DESC
-        LIMIT ?
-    `
-        ).all(
-            AlertStatus.Completed,
+            SELECT *
 
-            limit
-        ) as AlertRow[];
+            FROM alerts
+
+            WHERE status=?
+
+            ORDER BY
+                finished_at DESC
+
+            LIMIT ?
+            OFFSET ?
+            `
+        ).all(AlertStatus.Completed, safeLimit, offset) as AlertRow[];
 
         return rows.map(row => this.map(row));
     }
+
+    historyCount(): number {
+        const result = Database.prepare(
+            `
+            SELECT COUNT(*) AS total
+
+            FROM alerts
+
+            WHERE status=?
+            `
+        ).get(AlertStatus.Completed) as {
+            total: number;
+        };
+
+        return result.total;
+    }
 }
+
 export default new AlertRepository();
