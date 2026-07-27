@@ -1,0 +1,74 @@
+// src/styles/Pages/_EventOverlay.scss
+
+.event-overlay {
+  position: relative;
+
+  width: 100vw;
+  height: 100vh;
+
+  overflow: hidden;
+
+  background: transparent;
+
+  color: #ffffff;
+
+  font-family: Inter, system-ui, sans-serif;
+
+  &__content {
+    position: absolute;
+
+    top: 8%;
+    right: 4%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    max-width: 45%;
+
+    text-align: right;
+  }
+
+  h1 {
+    margin: 0;
+
+    font-size: clamp(30px, 4vw, 64px);
+    font-weight: 800;
+
+    line-height: 1;
+  }
+
+  h2 {
+    margin: 8px 0 0;
+
+    color: rgba(255, 255, 255, 0.72);
+
+    font-size: clamp(16px, 2vw, 28px);
+    font-weight: 500;
+  }
+
+  &__date {
+    margin-top: 24px;
+
+    font-size: clamp(16px, 1.8vw, 25px);
+    font-weight: 600;
+  }
+
+  &__time {
+    margin-top: 3px;
+
+    font-size: clamp(20px, 2.5vw, 36px);
+    font-weight: 700;
+  }
+
+  &__countdown {
+    margin-top: 14px;
+
+    font-size: clamp(30px, 4vw, 64px);
+    font-weight: 800;
+
+    font-variant-numeric: tabular-nums;
+
+    letter-spacing: 0.03em;
+  }
+}
