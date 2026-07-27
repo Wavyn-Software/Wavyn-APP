@@ -135,6 +135,14 @@ wss.on("connection", socket => {
                     })
                 );
                 break;
+
+            case MessageType.EventSettingsUpdated:
+                manager.broadcast({
+                    type: MessageType.EventSettingsUpdated,
+                    data: event.data
+                });
+
+                break;
         }
     });
 });

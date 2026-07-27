@@ -66,13 +66,9 @@ export async function PUT(request: Request) {
         ...body,
 
         title: String(body.title ?? current.title),
-
         subtitle: String(body.subtitle ?? current.subtitle),
-
         date: String(body.date ?? current.date),
-
         time: String(body.time ?? current.time),
-
         image: String(body.image ?? current.image),
 
         titleStyle: {

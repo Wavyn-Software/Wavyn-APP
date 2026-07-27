@@ -1,3 +1,4 @@
+// server/websocket/manager.ts
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 

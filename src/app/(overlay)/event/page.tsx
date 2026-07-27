@@ -5,22 +5,25 @@
 import useEventCountdown from "@/hooks/useEventCountdown";
 import useEventSettings from "@/hooks/useEventSettings";
 
-function formatDate(value: string) {
-    if (!value) {
-        return "";
-    }
+import useEvent from "@/core/events/useEvent";
 
-    const [year, month, day] = value.split("-");
+import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
+import { MessageType } from "@/shared/socket/MessageType";
 
-    return `${day}/${month}/${year}`;
-}
+import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
-function formatNumber(value: number) {
-    return String(value).padStart(2, "0");
-}
+import { formatEventCountdown, formatEventDate } from "@/utils/eventFormatters";
 
 export default function EventOverlay() {
-    const { settings, loading } = useEventSettings();
+    const { settings, loading, updateFromServer } = useEventSettings();
+
+    useEvent<EventOverlaySettings>(
+        MessageType.EventSettingsUpdated,
+
+        updatedSettings => {
+            updateFromServer(updatedSettings);
+        }
+    );
 
     const countdown = useEventCountdown(
         settings.date,
@@ -28,28 +31,92 @@ export default function EventOverlay() {
         settings.time
     );
 
-    if (loading) {
+    if (loading || !settings.visible) {
         return null;
     }
 
-    const remaining = countdown.finished
-        ? "00:00:00"
-        : `${countdown.days > 0 ? `${countdown.days}d ` : ""}${formatNumber(countdown.hours)}:${formatNumber(
-              countdown.minutes
-          )}:${formatNumber(countdown.seconds)}`;
+    const remaining = formatEventCountdown(countdown);
+
+    const imageUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
 
     return (
         <main className="event-overlay">
             <div className="event-overlay__content">
-                <h1>{settings.title}</h1>
+                {settings.imageVisible && imageUrl && (
+                    <img
+                        className="event-overlay__image"
+                        src={imageUrl}
+                        alt=""
+                    />
+                )}
 
-                <h2>{settings.subtitle}</h2>
+                {settings.titleStyle.visible && settings.title && (
+                    <h1
+                        style={{
+                            fontFamily: settings.titleStyle.fontFamily,
+                            fontSize: `${settings.titleStyle.fontSize}px`,
+                            fontWeight: settings.titleStyle.fontWeight,
+                            color: settings.titleStyle.color
+                        }}
+                    >
+                        {settings.title}
+                    </h1>
+                )}
 
-                <div className="event-overlay__date">{formatDate(settings.date)}</div>
+                {settings.subtitleStyle.visible && settings.subtitle && (
+                    <h2
+                        style={{
+                            fontFamily: settings.subtitleStyle.fontFamily,
+                            fontSize: `${settings.subtitleStyle.fontSize}px`,
+                            fontWeight: settings.subtitleStyle.fontWeight,
+                            color: settings.subtitleStyle.color
+                        }}
+                    >
+                        {settings.subtitle}
+                    </h2>
+                )}
 
-                <div className="event-overlay__time">{settings.time}</div>
+                {settings.dateStyle.visible && settings.date && (
+                    <div
+                        className="event-overlay__date"
+                        style={{
+                            fontFamily: settings.dateStyle.fontFamily,
+                            fontSize: `${settings.dateStyle.fontSize}px`,
+                            fontWeight: settings.dateStyle.fontWeight,
+                            color: settings.dateStyle.color
+                        }}
+                    >
+                        {formatEventDate(settings.date, settings.dateFormat)}
+                    </div>
+                )}
 
-                <div className="event-overlay__countdown">{remaining}</div>
+                {settings.timeStyle.visible && settings.time && (
+                    <div
+                        className="event-overlay__time"
+                        style={{
+                            fontFamily: settings.timeStyle.fontFamily,
+                            fontSize: `${settings.timeStyle.fontSize}px`,
+                            fontWeight: settings.timeStyle.fontWeight,
+                            color: settings.timeStyle.color
+                        }}
+                    >
+                        {settings.time}
+                    </div>
+                )}
+
+                {settings.countdownStyle.visible && remaining && (
+                    <div
+                        className="event-overlay__countdown"
+                        style={{
+                            fontFamily: settings.countdownStyle.fontFamily,
+                            fontSize: `${settings.countdownStyle.fontSize}px`,
+                            fontWeight: settings.countdownStyle.fontWeight,
+                            color: settings.countdownStyle.color
+                        }}
+                    >
+                        {remaining}
+                    </div>
+                )}
             </div>
         </main>
     );

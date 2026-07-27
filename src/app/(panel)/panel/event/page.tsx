@@ -2,92 +2,45 @@
 
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { Eye, EyeOff } from "lucide-react";
-
-import { useEffect, useRef, useState } from "react";
 
 import AssetSelector from "@/components/Assets/AssetSelector";
 import EventField from "@/components/Event/EventField";
 
+import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
+
+import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 import useEventCountdown from "@/hooks/useEventCountdown";
 import useEventSettings from "@/hooks/useEventSettings";
 
 import AssetType from "@/shared/models/AssetType";
 import type { EventOverlaySettings, EventTextStyle } from "@/shared/models/EventOverlaySettings";
 
+import useSocket from "@/core/socket/useSocket";
+
+import { MessageType } from "@/shared/socket/MessageType";
+
+import { formatEventDate } from "@/utils/eventFormatters";
+
 function formatNumber(value: number) {
     return String(value).padStart(2, "0");
 }
 
 export default function EventPanel() {
-    const { settings, setSettings, loading } = useEventSettings();
+    const socket = useSocket();
 
-    type SaveStatus = "idle" | "saving" | "saved";
+    const { settings, setSettings, loading, saving } = useEventSettings({
+        onSaved: settings => {
+            socket.send({
+                type: MessageType.EventSettingsUpdated,
+                data: settings
+            });
+        }
+    });
 
-    const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
-
-    const loaded = useRef(false);
-
-    const saveVersion = useRef(0);
+    const autosaveStatus = useAutosaveStatus(saving);
 
     const countdown = useEventCountdown(settings.date, settings.time);
-
-    useEffect(() => {
-        if (loading) {
-            return;
-        }
-
-        if (!loaded.current) {
-            loaded.current = true;
-
-            return;
-        }
-
-        const version = ++saveVersion.current;
-
-        const timeout = window.setTimeout(async () => {
-            setSaveStatus("saving");
-
-            try {
-                const response = await fetch("/api/event", {
-                    method: "PUT",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify(settings)
-                });
-
-                if (!response.ok) {
-                    throw new Error("No se pudo guardar la configuración.");
-                }
-
-                if (version !== saveVersion.current) {
-                    return;
-                }
-
-                setSaveStatus("saved");
-
-                window.setTimeout(() => {
-                    if (version === saveVersion.current) {
-                        setSaveStatus("idle");
-                    }
-                }, 2500);
-            } catch (error) {
-                console.error("Error guardando configuración del evento:", error);
-
-                if (version === saveVersion.current) {
-                    setSaveStatus("idle");
-                }
-            }
-        }, 500);
-
-        return () => {
-            window.clearTimeout(timeout);
-        };
-    }, [settings, loading]);
 
     function change<K extends keyof EventOverlaySettings>(key: K, value: EventOverlaySettings[K]) {
         setSettings(current => ({
@@ -97,24 +50,15 @@ export default function EventPanel() {
         }));
     }
 
-    function changeStyle(key: "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle", values: Partial<EventTextStyle>) {
+    function changeStyle(
+        key: "titleStyle" | "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle",
+        values: Partial<EventTextStyle>
+    ) {
         setSettings(current => ({
             ...current,
 
             [key]: {
                 ...current[key],
-
-                ...values
-            }
-        }));
-    }
-
-    function changeTitleStyle(values: Partial<EventOverlaySettings["titleStyle"]>) {
-        setSettings(current => ({
-            ...current,
-
-            titleStyle: {
-                ...current.titleStyle,
 
                 ...values
             }
@@ -139,43 +83,7 @@ export default function EventPanel() {
                 </div>
 
                 <div className="event-panel__header-status">
-                    <div className="event-panel__autosave-slot">
-                        <AnimatePresence mode="wait">
-                            {saveStatus !== "idle" && (
-                                <motion.div
-                                    key={saveStatus}
-                                    className={`event-panel-autosave event-panel-autosave--${saveStatus}`}
-                                    initial={{
-                                        opacity: 0,
-                                        y: -4
-                                    }}
-                                    animate={{
-                                        opacity: 1,
-                                        y: 0
-                                    }}
-                                    exit={{
-                                        opacity: 0,
-                                        y: 4
-                                    }}
-                                    transition={{
-                                        duration: 0.2
-                                    }}
-                                >
-                                    {saveStatus === "saving" ? (
-                                        <>
-                                            <span className="event-panel-autosave-spinner" />
-                                            Guardando...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <span className="event-panel-autosave-check">✓</span>
-                                            Cambios guardados automáticamente
-                                        </>
-                                    )}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
+                    <AutosaveStatus status={autosaveStatus} />
 
                     <button
                         type="button"
@@ -193,13 +101,25 @@ export default function EventPanel() {
             </header>
 
             <div className="event-panel__fields">
-                <section className="event-panel-image">
+                <section className={`event-panel-image ${!settings.imageVisible ? "event-panel-image--hidden" : ""}`}>
                     <div className="event-panel-image__header">
                         <div>
                             <h2>Imagen</h2>
 
                             <span>Imagen que aparecerá antes del título.</span>
                         </div>
+
+                        <label className="event-panel-switch">
+                            <input
+                                type="checkbox"
+                                checked={settings.imageVisible}
+                                onChange={event => change("imageVisible", event.target.checked)}
+                            />
+
+                            <span className="event-panel-switch__slider" />
+
+                            <span>{settings.imageVisible ? "Visible" : "Oculto"}</span>
+                        </label>
                     </div>
 
                     <div className="event-panel-image__selector">
@@ -213,30 +133,35 @@ export default function EventPanel() {
 
                 <EventField
                     title="Título"
-                    showVisibility={false}
+                    visible={settings.titleStyle.visible}
                     fontId={settings.titleStyle.fontId}
                     fontFamily={settings.titleStyle.fontFamily}
                     fontSize={settings.titleStyle.fontSize}
                     fontWeight={settings.titleStyle.fontWeight}
                     color={settings.titleStyle.color}
+                    onVisibilityChange={visible =>
+                        changeStyle("titleStyle", {
+                            visible
+                        })
+                    }
                     onFontChange={(fontId, fontFamily) =>
-                        changeTitleStyle({
+                        changeStyle("titleStyle", {
                             fontId,
                             fontFamily
                         })
                     }
                     onFontSizeChange={fontSize =>
-                        changeTitleStyle({
+                        changeStyle("titleStyle", {
                             fontSize
                         })
                     }
                     onFontWeightChange={fontWeight =>
-                        changeTitleStyle({
+                        changeStyle("titleStyle", {
                             fontWeight
                         })
                     }
                     onColorChange={color =>
-                        changeTitleStyle({
+                        changeStyle("titleStyle", {
                             color
                         })
                     }
@@ -329,12 +254,45 @@ export default function EventPanel() {
                         })
                     }
                 >
-                    <input
-                        className="event-panel-control"
-                        type="date"
-                        value={settings.date}
-                        onChange={event => change("date", event.target.value)}
-                    />
+                    <div className="event-panel-date-fields">
+                        <input
+                            className="event-panel-control"
+                            type="date"
+                            value={settings.date}
+                            onChange={event => change("date", event.target.value)}
+                        />
+
+                        <div className="event-panel-date-format">
+                            <span>Formato</span>
+
+                            <input
+                                className="event-panel-control"
+                                type="text"
+                                value={settings.dateFormat}
+                                placeholder="{Ds}, {d} de {mmm} de {aaaa}"
+                                onChange={event => change("dateFormat", event.target.value)}
+                            />
+
+                            <div className="event-panel-date-variables">
+                                <code>{"{ds}"}</code>
+                                <code>{"{Ds}"}</code>
+                                <code>{"{DS}"}</code>
+                                <code>{"{d}"}</code>
+                                <code>{"{dd}"}</code>
+                                <code>{"{m}"}</code>
+                                <code>{"{mm}"}</code>
+                                <code>{"{mmm}"}</code>
+                                <code>{"{Mmm}"}</code>
+                                <code>{"{MMM}"}</code>
+                                <code>{"{aa}"}</code>
+                                <code>{"{aaaa}"}</code>
+                            </div>
+                        </div>
+
+                        {settings.date && (
+                            <div className="event-panel-value-preview">{formatEventDate(settings.date, settings.dateFormat)}</div>
+                        )}
+                    </div>
                 </EventField>
 
                 <EventField

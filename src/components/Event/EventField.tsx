@@ -11,9 +11,7 @@ interface Props {
 
     children?: ReactNode;
 
-    visible?: boolean;
-
-    showVisibility?: boolean;
+    visible: boolean;
 
     fontId: string;
 
@@ -25,7 +23,7 @@ interface Props {
 
     color: string;
 
-    onVisibilityChange?(value: boolean): void;
+    onVisibilityChange(value: boolean): void;
 
     onFontChange(fontId: string, fontFamily: string): void;
 
@@ -39,8 +37,7 @@ interface Props {
 export default function EventField({
     title,
     children,
-    visible = true,
-    showVisibility = true,
+    visible,
     fontId,
     fontFamily,
     fontSize,
@@ -57,83 +54,79 @@ export default function EventField({
             <div className="event-panel-field__header">
                 <h2>{title}</h2>
 
-                {showVisibility && (
-                    <label className="event-panel-switch">
-                        <input
-                            type="checkbox"
-                            checked={visible}
-                            onChange={event => onVisibilityChange?.(event.target.checked)}
-                        />
+                <label className="event-panel-switch">
+                    <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={event => onVisibilityChange(event.target.checked)}
+                    />
 
-                        <span className="event-panel-switch__slider" />
+                    <span className="event-panel-switch__slider" />
 
-                        <span>{visible ? "Visible" : "Oculto"}</span>
-                    </label>
-                )}
+                    <span>{visible ? "Visible" : "Oculto"}</span>
+                </label>
             </div>
 
             <div className="event-panel-field__content">
                 <div className="event-panel-field__value">{children}</div>
 
-                <div className="event-panel-field__option event-panel-field__option--font">
-                    <span>Tipografía</span>
+                <div className="event-panel-field__options">
+                    <div className="event-panel-field__option event-panel-field__option--font">
+                        <span>Tipografía</span>
 
-                    <FontSelector
-                        fontId={fontId}
-                        fontFamily={fontFamily}
-                        onChange={onFontChange}
-                    />
+                        <FontSelector
+                            fontId={fontId}
+                            fontFamily={fontFamily}
+                            onChange={onFontChange}
+                        />
+                    </div>
+
+                    <label className="event-panel-field__option event-panel-field__option--size">
+                        <span>Tamaño</span>
+
+                        <div className="event-panel-number">
+                            <input
+                                type="number"
+                                min={8}
+                                max={200}
+                                step={1}
+                                value={fontSize}
+                                onChange={event => onFontSizeChange(Number(event.target.value))}
+                            />
+
+                            <span>px</span>
+                        </div>
+                    </label>
+
+                    <label className="event-panel-field__option event-panel-field__option--weight">
+                        <span>Peso</span>
+
+                        <div className="event-panel-number">
+                            <input
+                                type="number"
+                                min={100}
+                                max={900}
+                                step={100}
+                                value={fontWeight}
+                                onChange={event => onFontWeightChange(Number(event.target.value))}
+                            />
+                        </div>
+                    </label>
+
+                    <label className="event-panel-field__option event-panel-field__option--color">
+                        <span>Color</span>
+
+                        <div className="event-panel-color">
+                            <input
+                                type="color"
+                                value={color}
+                                onChange={event => onColorChange(event.target.value)}
+                            />
+
+                            <code>{color}</code>
+                        </div>
+                    </label>
                 </div>
-
-                <label className="event-panel-field__option event-panel-field__option--size">
-                    <span>Tamaño</span>
-
-                    <div className="event-panel-number">
-                        <input
-                            type="number"
-                            min={8}
-                            max={200}
-                            value={fontSize}
-                            onChange={event => onFontSizeChange(Number(event.target.value))}
-                        />
-
-                        <span>px</span>
-                    </div>
-                </label>
-
-                <label className="event-panel-field__option event-panel-field__option--weight">
-                    <span>Peso</span>
-
-                    <select
-                        className="event-panel-select"
-                        value={fontWeight}
-                        onChange={event => onFontWeightChange(Number(event.target.value))}
-                    >
-                        <option value={100}>100</option>
-                        <option value={200}>200</option>
-                        <option value={300}>300</option>
-                        <option value={400}>400</option>
-                        <option value={500}>500</option>
-                        <option value={600}>600</option>
-                        <option value={700}>700</option>
-                        <option value={800}>800</option>
-                        <option value={900}>900</option>
-                    </select>
-                </label>
-
-                <label className="event-panel-field__option event-panel-field__option--color">
-                    <span>Color</span>
-
-                    <div className="event-panel-color">
-                        <input
-                            type="color"
-                            value={color}
-                            onChange={event => onColorChange(event.target.value)}
-                        />
-
-                        <code>{color}</code>
-                    </div>
-                </label>
             </div>
         </section>
     );

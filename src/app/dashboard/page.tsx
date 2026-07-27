@@ -3,7 +3,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { AnimatePresence, motion } from "framer-motion";
+import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
+import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 
 import useEvent from "@/core/events/useEvent";
 
@@ -64,9 +65,7 @@ export default function Dashboard() {
 
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
 
-    const [showSavedMessage, setShowSavedMessage] = useState(false);
-
-    const hasSaved = useRef(false);
+    const autosaveStatus = useAutosaveStatus(settingsSaving);
 
     useEvent<AlertSchedulerStatus>(
         MessageType.AlertSchedulerStatus,
@@ -86,32 +85,6 @@ export default function Dashboard() {
             data: {}
         });
     }, [socket.connected]);
-
-    useEffect(() => {
-        if (settingsSaving) {
-            hasSaved.current = true;
-
-            setShowSavedMessage(false);
-
-            return;
-        }
-
-        if (!hasSaved.current) {
-            return;
-        }
-
-        setShowSavedMessage(true);
-
-        const timeout = window.setTimeout(() => {
-            setShowSavedMessage(false);
-
-            hasSaved.current = false;
-        }, 2000);
-
-        return () => {
-            window.clearTimeout(timeout);
-        };
-    }, [settingsSaving]);
 
     async function replayAlert(alert: Alert) {
         const response = await fetch(
@@ -262,49 +235,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="dashboard-header-status">
-                    <AnimatePresence mode="wait">
-                        {(settingsSaving || showSavedMessage) && (
-                            <motion.div
-                                key={settingsSaving ? "saving" : "saved"}
-                                className={`dashboard-autosave ${
-                                    settingsSaving ? "dashboard-autosave--saving" : "dashboard-autosave--saved"
-                                }`}
-                                initial={{
-                                    opacity: 0,
-                                    y: -4,
-                                    scale: 0.98
-                                }}
-                                animate={{
-                                    opacity: 1,
-                                    y: 0,
-                                    scale: 1
-                                }}
-                                exit={{
-                                    opacity: 0,
-                                    y: -4,
-                                    scale: 0.98
-                                }}
-                                transition={{
-                                    duration: 0.2,
-                                    ease: "easeOut"
-                                }}
-                            >
-                                {settingsSaving ? (
-                                    <>
-                                        <span className="dashboard-autosave-spinner" />
-
-                                        <span>Guardando...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <span className="dashboard-autosave-check">✓</span>
-
-                                        <span>Cambios guardados automáticamente</span>
-                                    </>
-                                )}
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                    <AutosaveStatus status={autosaveStatus} />
 
                     <div
                         className={`dashboard-connection ${

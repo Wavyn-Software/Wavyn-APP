@@ -19,15 +19,19 @@ export interface EventOverlaySettings {
 
     image: string;
 
+    imageVisible: boolean;
+
     title: string;
 
     subtitle: string;
 
     date: string;
 
+    dateFormat: string;
+
     time: string;
 
-    titleStyle: Omit<EventTextStyle, "visible">;
+    titleStyle: EventTextStyle;
 
     subtitleStyle: EventTextStyle;
 
@@ -43,6 +47,8 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
 
     image: "",
 
+    imageVisible: true,
+
     title: "Próximo evento",
 
     subtitle: "El evento comenzará próximamente",
@@ -51,7 +57,10 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
 
     time: "",
 
+    dateFormat: "{dd}/{mm}/{aaaa}",
+
     titleStyle: {
+        visible: true,
         fontId: "",
         fontFamily: "Arial",
         fontSize: 48,

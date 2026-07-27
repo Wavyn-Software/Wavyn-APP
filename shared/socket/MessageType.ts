@@ -19,5 +19,8 @@ export enum MessageType {
     AlertSchedulerPause = "alert.scheduler.pause",
     AlertSchedulerResume = "alert.scheduler.resume",
     AlertSchedulerStatus = "alert.scheduler.status",
-    AlertSchedulerGetStatus = "alert.scheduler.get-status"
+    AlertSchedulerGetStatus = "alert.scheduler.get-status",
+
+    // Event
+    EventSettingsUpdated = "event.settings.updated"
 }
