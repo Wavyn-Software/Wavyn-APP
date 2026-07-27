@@ -1,17 +1,17 @@
 // src/core/socket/SocketProvider.tsx
 "use client";
 
-import { PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState, useContext } from "react";
+import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import EventBus from "../events/EventBus";
 
 import { SocketContext } from "./SocketContext";
 
-import { SocketContextType } from "./types";
+import type { SocketContextType } from "./types";
 
 import { AppConfig } from "@/config/app";
 
-import { SocketMessage } from "@/shared/socket/SocketMessage";
+import type { SocketMessage } from "@/shared/socket/SocketMessage";
 
 import { AlertContext } from "@/core/alerts/AlertContext";
 
@@ -28,14 +28,10 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
         socket.current = new WebSocket(AppConfig.websocket);
 
         socket.current.onopen = () => {
-            console.log("🟢 Socket conectado");
-
             setConnected(true);
         };
 
         socket.current.onclose = () => {
-            console.log("🔴 Socket desconectado");
-
             setConnected(false);
         };
 
@@ -43,9 +39,6 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
             const event = JSON.parse(message.data);
 
             EventBus.publish(event);
-
-            console.log("WS", event.type);
-            console.log("setCurrent =", setCurrent);
 
             switch (event.type) {
                 case MessageType.AlertShow:

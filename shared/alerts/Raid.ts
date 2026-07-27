@@ -1,6 +1,8 @@
 import AssetType from "@/shared/models/AssetType";
 
-import { AlertDefinition } from "./AlertDefinition";
+import DefaultData from "@/server/config/defaults.json";
+
+import type { AlertDefinition } from "./AlertDefinition";
 
 const Raid: AlertDefinition = {
     id: "raid",
@@ -32,26 +34,26 @@ const Raid: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "👥 ¡Raid recibido!",
+                placeholder: DefaultData["raid.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {viewers}",
-                placeholder: "¡{user} está haciendo un raid con {viewers} espectadores!",
+                placeholder: DefaultData["raid.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: "5000",
+                placeholder: DefaultData["raid.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: "0",
+                placeholder: DefaultData["raid.priority"],
                 type: "number"
             },
             {

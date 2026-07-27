@@ -3,7 +3,7 @@
 
 import { FileAudio, FileImage, FileVideo, Trash2 } from "lucide-react";
 
-import { Asset } from "@/shared/models/Asset";
+import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
 interface Props {

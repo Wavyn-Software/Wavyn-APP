@@ -2,7 +2,7 @@
 
 import { PlayCircle } from "lucide-react";
 
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "./AlertCard";
 

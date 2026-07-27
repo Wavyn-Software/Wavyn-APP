@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { Font } from "@/shared/fonts/Font";
+import type { Font } from "@/shared/fonts/Font";
 
 const FONTS_API = "https://api.fontsource.org/v1/fonts";
 

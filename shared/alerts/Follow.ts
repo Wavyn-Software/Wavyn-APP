@@ -1,7 +1,8 @@
+import DefaultData from "@/server/config/defaults.json";
 // shared/alerts/Follow.ts
 import AssetType from "@/shared/models/AssetType";
 
-import { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "./AlertDefinition";
 
 const Follow: AlertDefinition = {
     id: "follow",
@@ -33,7 +34,7 @@ const Follow: AlertDefinition = {
 
                 description: "Título que aparecerá en la alerta.",
 
-                placeholder: "❤️ ¡Nuevo Follow!",
+                placeholder: DefaultData["follow.title"],
 
                 type: "text"
             },
@@ -44,7 +45,7 @@ const Follow: AlertDefinition = {
 
                 description: "Variables disponibles: {user}",
 
-                placeholder: "¡{user} acaba de seguir el canal!",
+                placeholder: DefaultData["follow.message"],
 
                 type: "textarea"
             },
@@ -53,7 +54,7 @@ const Follow: AlertDefinition = {
 
                 label: "Duración",
 
-                placeholder: "5000",
+                placeholder: DefaultData["follow.duration"],
 
                 type: "number"
             },
@@ -62,7 +63,7 @@ const Follow: AlertDefinition = {
 
                 label: "Prioridad",
 
-                placeholder: "0",
+                placeholder: DefaultData["follow.priority"],
 
                 type: "number"
             },

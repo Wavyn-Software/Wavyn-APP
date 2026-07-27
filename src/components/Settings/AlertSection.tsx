@@ -7,8 +7,8 @@ import { Fragment } from "react";
 import SettingField from "./SettingField";
 import VariablesList from "./VariablesList";
 
-import { SettingsSection } from "@/shared/settings/SettingsSection";
-import { AlertVariable } from "@/shared/alerts/AlertVariable";
+import type { AlertVariable } from "@/shared/alerts/AlertVariable";
+import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
 interface Props {
     section: SettingsSection;

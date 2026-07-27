@@ -1,7 +1,7 @@
 // src/components/Assets/AssetGrid.tsx
 "use client";
 
-import { Asset } from "@/shared/models/Asset";
+import type { Asset } from "@/shared/models/Asset";
 
 import AssetCard from "./AssetCard";
 

@@ -1,6 +1,8 @@
 import AssetType from "@/shared/models/AssetType";
 
-import { AlertDefinition } from "./AlertDefinition";
+import DefaultData from "@/server/config/defaults.json";
+
+import type { AlertDefinition } from "./AlertDefinition";
 
 const Cheer: AlertDefinition = {
     id: "cheer",
@@ -32,26 +34,26 @@ const Cheer: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "💎 ¡Nuevo Cheer!",
+                placeholder: DefaultData["cheer.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {bits}",
-                placeholder: "¡{user} ha enviado {bits} bits!",
+                placeholder: DefaultData["cheer.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: "5000",
+                placeholder: DefaultData["cheer.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: "0",
+                placeholder: DefaultData["cheer.priority"],
                 type: "number"
             },
             {

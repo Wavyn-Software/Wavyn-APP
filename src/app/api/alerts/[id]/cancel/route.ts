@@ -2,32 +2,30 @@
 
 import { NextResponse } from "next/server";
 
-import AlertRepository from "@/server/repositories/AlertRepository";
+import AlertService from "@/server/services/AlertService";
 
-interface Params {
+interface Context {
     params: Promise<{
         id: string;
     }>;
 }
 
-export async function POST(request: Request, { params }: Params) {
+export async function POST(_request: Request, { params }: Context) {
     const { id } = await params;
 
-    const alert = AlertRepository.get(id);
+    const cancelled = AlertService.cancel(id);
 
-    if (!alert) {
+    if (!cancelled) {
         return NextResponse.json(
             {
                 ok: false,
-                error: "Alert not found"
+                error: "La alerta no existe o ya no está pendiente."
             },
             {
                 status: 404
             }
         );
     }
-
-    AlertRepository.cancel(id);
 
     return NextResponse.json({
         ok: true

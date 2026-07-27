@@ -3,12 +3,12 @@ import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import TemplateEngine from "@/server/templates/TemplateEngine";
 
-import { AlertDefinition } from "@/shared/alerts/AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import { parseAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
-import { Alert } from "@/shared/models/Alert";
-import { AlertView } from "@/shared/models/AlertView";
+import type { Alert } from "@/shared/models/Alert";
+import type { AlertView } from "@/shared/models/AlertView";
 
-import { AlertResolver } from "./AlertResolver";
+import type { AlertResolver } from "./AlertResolver";
 import { resolveAlertSettings } from "./resolveAlertSettings";
 
 type PayloadContextBuilder = (payload: Record<string, unknown>) => Record<string, unknown>;

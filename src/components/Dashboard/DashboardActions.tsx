@@ -2,15 +2,27 @@
 
 "use client";
 
-import { Euro, Crown, Gem, Gift, Heart, Star, Users } from "lucide-react";
+import { Crown, Euro, Gem, Gift, Heart, Star, Users } from "lucide-react";
 
 interface SubscriptionOptions {
-    tier: "1" | "2" | "3";
-    isPrime?: boolean;
+    tier?: "1" | "2" | "3";
+    months?: number;
 }
 
 interface SubscriptionGiftOptions {
     count: number;
+}
+
+interface RaidOptions {
+    viewers: number;
+}
+
+interface DonationOptions {
+    amount: string;
+}
+
+interface CheerOptions {
+    bits: number;
 }
 
 interface Props {
@@ -18,13 +30,15 @@ interface Props {
 
     subscribe(user: string, options: SubscriptionOptions): void;
 
-    raid(user: string): void;
+    raid(user: string, options: RaidOptions): void;
 
-    donation(user: string): void;
+    donation(user: string, options: DonationOptions): void;
 
-    cheer(user: string): void;
+    cheer(user: string, options: CheerOptions): void;
 
     giftedSubscription(user: string, options: SubscriptionGiftOptions): void;
+
+    primeSubscription(user: string, options: SubscriptionOptions): void;
 }
 
 const usernamePrefixes = [
@@ -91,7 +105,15 @@ function randomUsername() {
     return `${prefix}${separator}${name}${number}`;
 }
 
-export default function DashboardActions({ follow, subscribe, raid, donation, cheer, giftedSubscription }: Readonly<Props>) {
+export default function DashboardActions({
+    follow,
+    subscribe,
+    raid,
+    donation,
+    cheer,
+    giftedSubscription,
+    primeSubscription
+}: Readonly<Props>) {
     return (
         <div className="dashboard-actions-content">
             <div className="dashboard-actions-header">
@@ -118,7 +140,8 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
                     type="button"
                     onClick={() =>
                         subscribe(randomUsername(), {
-                            tier: "1"
+                            tier: "1",
+                            months: Math.floor(Math.random() * 12) + 1
                         })
                     }
                 >
@@ -131,7 +154,8 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
                     type="button"
                     onClick={() =>
                         subscribe(randomUsername(), {
-                            tier: "2"
+                            tier: "2",
+                            months: Math.floor(Math.random() * 12) + 1
                         })
                     }
                 >
@@ -144,7 +168,8 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
                     type="button"
                     onClick={() =>
                         subscribe(randomUsername(), {
-                            tier: "3"
+                            tier: "3",
+                            months: Math.floor(Math.random() * 12) + 1
                         })
                     }
                 >
@@ -156,9 +181,9 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
                 <button
                     type="button"
                     onClick={() =>
-                        subscribe(randomUsername(), {
+                        primeSubscription(randomUsername(), {
                             tier: "1",
-                            isPrime: true
+                            months: Math.floor(Math.random() * 12) + 1
                         })
                     }
                 >
@@ -178,7 +203,7 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
 
                 <button
                     type="button"
-                    onClick={() => donation(randomUsername())}
+                    onClick={() => donation(randomUsername(), { amount: `${Math.floor(Math.random() * 1000) + 1}€` })}
                 >
                     <Euro size={16} />
 
@@ -187,7 +212,7 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
 
                 <button
                     type="button"
-                    onClick={() => cheer(randomUsername())}
+                    onClick={() => cheer(randomUsername(), { bits: Math.floor(Math.random() * 10000) + 1 })}
                 >
                     <Gem size={16} />
 
@@ -196,7 +221,7 @@ export default function DashboardActions({ follow, subscribe, raid, donation, ch
 
                 <button
                     type="button"
-                    onClick={() => raid(randomUsername())}
+                    onClick={() => raid(randomUsername(), { viewers: Math.floor(Math.random() * 1000) + 1 })}
                 >
                     <Users size={16} />
 

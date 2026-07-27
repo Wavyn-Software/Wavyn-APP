@@ -1,5 +1,5 @@
 // shared/models/AlertView.ts
-import { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
+import type { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 
 export interface AlertView {
     id: string;

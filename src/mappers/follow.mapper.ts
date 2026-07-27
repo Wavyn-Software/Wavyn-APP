@@ -1,5 +1,5 @@
-import { AlertData } from "@/types/alerts";
-import { StreamEvent } from "@/types/events";
+import type { AlertData } from "@/types/alerts";
+import type { StreamEvent } from "@/types/events";
 
 export default function followMapper(event: StreamEvent<any>): AlertData {
     return {

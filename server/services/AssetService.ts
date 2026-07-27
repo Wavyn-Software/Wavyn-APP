@@ -2,10 +2,10 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import AssetStorage from "@/server/storage/AssetStorage";
-import AssetType from "@/shared/models/AssetType";
 import AssetRepository from "@/server/repositories/AssetRepository";
-import { Asset } from "@/shared/models/Asset";
+import AssetStorage from "@/server/storage/AssetStorage";
+import type { Asset } from "@/shared/models/Asset";
+import type AssetType from "@/shared/models/AssetType";
 
 class AssetService {
     private toModel(asset: Asset): Asset {

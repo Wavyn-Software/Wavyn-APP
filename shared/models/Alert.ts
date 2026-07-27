@@ -1,5 +1,5 @@
 // shared/models/Alert.ts
-import AlertStatus from "./AlertStatus";
+import type AlertStatus from "./AlertStatus";
 
 export interface Alert {
     id: string;

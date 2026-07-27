@@ -1,6 +1,8 @@
 import AssetType from "@/shared/models/AssetType";
 
-import { AlertDefinition } from "./AlertDefinition";
+import DefaultData from "@/server/config/defaults.json";
+
+import type { AlertDefinition } from "./AlertDefinition";
 
 const Subscribe: AlertDefinition = {
     id: "subscribe",
@@ -21,18 +23,6 @@ const Subscribe: AlertDefinition = {
         {
             name: "tier",
             description: "Tier de la suscripción (1, 2 o 3)."
-        },
-        {
-            name: "isPrime",
-            description: "Indica si la suscripción es Prime."
-        },
-        {
-            name: "isGifted",
-            description: "Indica si la suscripción ha sido regalada."
-        },
-        {
-            name: "isResub",
-            description: "Indica si es una re-suscripción."
         }
     ],
 
@@ -48,26 +38,26 @@ const Subscribe: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "💎 ¡Nueva suscripción!",
+                placeholder: DefaultData["subscribe.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
-                description: "Variables disponibles: {user} {months} {tier} {isPrime} {isGifted} {isResub}",
-                placeholder: "¡{user} se ha suscrito por {months} meses!",
+                description: "Variables disponibles: {user} {months} {tier}",
+                placeholder: DefaultData["subscribe.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: "5000",
+                placeholder: DefaultData["subscribe.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: "0",
+                placeholder: DefaultData["subscribe.priority"],
                 type: "number"
             },
             {

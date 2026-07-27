@@ -1,6 +1,8 @@
 import AssetType from "@/shared/models/AssetType";
 
-import { AlertDefinition } from "./AlertDefinition";
+import DefaultData from "@/server/config/defaults.json";
+
+import type { AlertDefinition } from "./AlertDefinition";
 
 const GiftedSubscription: AlertDefinition = {
     id: "subscribe-gifted",
@@ -32,26 +34,26 @@ const GiftedSubscription: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "🎁 ¡Suscripción regalada!",
+                placeholder: DefaultData["subscribe-gifted.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {count}",
-                placeholder: "¡{user} ha regalado {count} suscripci[ón|ones]!",
+                placeholder: DefaultData["subscribe-gifted.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: "5000",
+                placeholder: DefaultData["subscribe-gifted.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: "0",
+                placeholder: DefaultData["subscribe-gifted.priority"],
                 type: "number"
             },
             {

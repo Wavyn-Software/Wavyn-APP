@@ -1,6 +1,6 @@
 // src/app/api/alerts/route.ts
 
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 import AlertRepository from "@/server/repositories/AlertRepository";
 

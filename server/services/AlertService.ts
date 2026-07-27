@@ -2,16 +2,18 @@
 
 import { randomUUID } from "node:crypto";
 
-import AlertRepository from "../repositories/AlertRepository";
 import manager from "@/server/websocket/manager";
+import AlertRepository from "../repositories/AlertRepository";
 
-import AlertStatus from "../../shared/models/AlertStatus";
 import { MessageType } from "@/shared/socket/MessageType";
+import AlertStatus from "../../shared/models/AlertStatus";
 
 class AlertService {
     create(type: string, provider: string, payload: unknown, priority = 0) {
+        const id = randomUUID();
+
         AlertRepository.create({
-            id: randomUUID(),
+            id,
             type,
             provider,
             payload,
@@ -22,11 +24,12 @@ class AlertService {
             finished_at: null
         });
 
-        // La cola ha cambiado: actualizar los clientes.
         manager.broadcast({
             type: MessageType.AlertsUpdated,
             data: {}
         });
+
+        return id;
     }
 
     replay(id: string) {
@@ -36,15 +39,24 @@ class AlertService {
             return null;
         }
 
-        return this.create(
-            alert.type,
+        return this.create(alert.type, alert.provider, alert.payload, alert.priority);
+    }
 
-            alert.provider,
+    cancel(id: string) {
+        const alert = AlertRepository.get(id);
 
-            alert.payload,
+        if (alert?.status !== AlertStatus.Pending) {
+            return false;
+        }
 
-            alert.priority
-        );
+        AlertRepository.cancel(id);
+
+        manager.broadcast({
+            type: MessageType.AlertsUpdated,
+            data: {}
+        });
+
+        return true;
     }
 
     handleFollow(user: string) {
@@ -65,9 +77,6 @@ class AlertService {
         options?: {
             months?: number;
             tier?: string;
-            isPrime?: boolean;
-            isGifted?: boolean;
-            isResub?: boolean;
             count?: number;
         }
     ) {
@@ -79,10 +88,7 @@ class AlertService {
             {
                 user,
                 months: options?.months ?? 1,
-                tier: options?.tier ?? "1",
-                isPrime: options?.isPrime ?? false,
-                isGifted: options?.isGifted ?? false,
-                isResub: options?.isResub ?? false
+                tier: options?.tier ?? "1"
             }
         );
     }
@@ -151,6 +157,26 @@ class AlertService {
             {
                 user,
                 count
+            }
+        );
+    }
+
+    handleSubscribePrime(
+        user: string,
+        options?: {
+            months?: number;
+            tier?: string;
+        }
+    ) {
+        this.create(
+            "subscribe-prime",
+
+            "dashboard",
+
+            {
+                user,
+                months: options?.months ?? 1,
+                tier: options?.tier ?? "1"
             }
         );
     }

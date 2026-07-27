@@ -4,6 +4,7 @@ import {
     Ban,
     CheckCircle2,
     Clock3,
+    Crown,
     Gift,
     Heart,
     PlayCircle,
@@ -16,7 +17,7 @@ import {
     Users
 } from "lucide-react";
 
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
 
 interface Props {
@@ -34,9 +35,6 @@ interface AlertPayload {
     viewers?: number;
     amount?: string;
     bits?: number;
-    isPrime?: boolean;
-    isGifted?: boolean;
-    isResub?: boolean;
     count?: number;
 }
 
@@ -53,7 +51,7 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
 
             case "subscribe":
                 return {
-                    icon: <Star size={18} />,
+                    icon: <Crown size={18} />,
                     title: "Suscripción"
                 };
 
@@ -61,6 +59,12 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
                 return {
                     icon: <Gift size={18} />,
                     title: "Suscripción regalada"
+                };
+
+            case "subscribe-prime":
+                return {
+                    icon: <Crown size={18} />,
+                    title: "Suscripción Prime"
                 };
 
             case "raid":
@@ -132,10 +136,6 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
             details.push(`Tier ${payload.tier}`);
         }
 
-        if (payload.isPrime) {
-            details.push("Prime");
-        }
-
         if (payload.viewers !== undefined) {
             details.push(`${payload.viewers} espectadores`);
         }
@@ -157,8 +157,12 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
 
     function formatTime(timestamp: number) {
         return new Intl.DateTimeFormat("es-ES", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
             hour: "2-digit",
-            minute: "2-digit"
+            minute: "2-digit",
+            second: "2-digit"
         }).format(new Date(timestamp));
     }
 

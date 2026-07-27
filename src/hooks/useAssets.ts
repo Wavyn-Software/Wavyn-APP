@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Asset } from "@/shared/models/Asset";
+import type { Asset } from "@/shared/models/Asset";
 
 export default function useAssets() {
     const [assets, setAssets] = useState<Asset[]>([]);

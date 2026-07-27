@@ -1,10 +1,10 @@
 // src/components/Alerts/Alert.tsx
 "use client";
 
-import { useEffect } from "react";
 import { motion } from "framer-motion";
+import { useEffect } from "react";
 
-import { AlertView } from "@/shared/models/AlertView";
+import type { AlertView } from "@/shared/models/AlertView";
 import { resolveAlertAssetUrl } from "./resolveAlertAssetUrl";
 
 import useFont from "@/hooks/useFont";
@@ -54,6 +54,7 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
         follow: "❤️",
         subscribe: "⭐",
         "subscribe-gifted": "🎁",
+        "subscribe-prime": "👑",
         raid: "👥",
         donation: "💶",
         cheer: "💎"

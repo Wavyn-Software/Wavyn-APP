@@ -42,7 +42,3 @@ next-env.d.ts
 
 # git
 .git-credentials
-
-# SQLite
-*.db-shm
-*.db-wal

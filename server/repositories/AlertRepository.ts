@@ -2,8 +2,8 @@
 
 import Database from "../services/Database";
 
-import { Alert } from "@/shared/models/Alert";
-import { AlertRow } from "@/server/database/models/AlertRow";
+import type { AlertRow } from "@/server/database/models/AlertRow";
+import type { Alert } from "@/shared/models/Alert";
 
 import AlertStatus from "@/shared/models/AlertStatus";
 

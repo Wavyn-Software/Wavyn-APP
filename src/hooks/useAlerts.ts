@@ -8,7 +8,7 @@ import useEvent from "@/core/events/useEvent";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 
 interface AlertHistoryResponse {
     items: Alert[];

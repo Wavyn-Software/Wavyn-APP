@@ -1,5 +1,5 @@
-import { SettingsSection } from "@/shared/settings/SettingsSection";
-import { AlertVariable } from "./AlertVariable";
+import type { SettingsSection } from "@/shared/settings/SettingsSection";
+import type { AlertVariable } from "./AlertVariable";
 
 export interface AlertDefinition {
     id: string;

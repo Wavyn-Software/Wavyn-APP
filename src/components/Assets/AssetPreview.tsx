@@ -1,7 +1,7 @@
 // src/components/Assets/AssetPreview.tsx
 "use client";
 
-import { Asset } from "@/shared/models/Asset";
+import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
 interface Props {

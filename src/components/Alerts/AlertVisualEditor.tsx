@@ -2,11 +2,11 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import AlertPreviewPanel from "./AlertPreviewPanel";
 import FontSelector from "@/components/Fonts/FontSelector";
+import AlertPreviewPanel from "./AlertPreviewPanel";
 
 import { parseAlertVisualSettings, serializeAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 

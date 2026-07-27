@@ -8,8 +8,8 @@ import AlertScheduler from "@/server/alerts/AlertScheduler";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import ServerEventType from "../events/ServerEventType";
 import EventBus from "@/server/events/ServerEventBus";
+import ServerEventType from "../events/ServerEventType";
 
 const wss = new WebSocketServer({
     port: 5181
@@ -42,10 +42,7 @@ wss.on("connection", socket => {
                     payload: {
                         user: event.data.user,
                         months: event.data.months,
-                        tier: event.data.tier,
-                        isPrime: event.data.isPrime,
-                        isGifted: event.data.isGifted,
-                        isResub: event.data.isResub
+                        tier: event.data.tier
                     }
                 });
                 break;
@@ -87,6 +84,19 @@ wss.on("connection", socket => {
                     payload: {
                         user: event.data.user,
                         count: event.data.count
+                    }
+                });
+
+                break;
+
+            case MessageType.DashboardPrimeSubscription:
+                EventBus.publish({
+                    type: ServerEventType.PrimeSubscription,
+
+                    payload: {
+                        user: event.data.user,
+                        months: event.data.months,
+                        tier: event.data.tier
                     }
                 });
 

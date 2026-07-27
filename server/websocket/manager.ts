@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 
-import { Client } from "./types";
-import { SocketMessage } from "@/shared/socket/SocketMessage";
+import type { SocketMessage } from "@/shared/socket/SocketMessage";
+import type { Client } from "./types";
 
 class WebSocketManager {
     private readonly clients = new Map<string, Client>();

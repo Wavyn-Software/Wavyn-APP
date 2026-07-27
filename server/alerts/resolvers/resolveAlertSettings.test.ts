@@ -1,8 +1,8 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 
-import { resolveAlertSettings } from "./resolveAlertSettings";
 import type { AlertDefinition } from "../../../shared/alerts/AlertDefinition";
+import { resolveAlertSettings } from "./resolveAlertSettings";
 
 const definition: AlertDefinition = {
     id: "follow",

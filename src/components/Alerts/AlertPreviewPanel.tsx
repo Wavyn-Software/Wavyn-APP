@@ -4,8 +4,8 @@
 
 import { useMemo, useState } from "react";
 
-import { AlertView } from "@/shared/models/AlertView";
-import { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
+import type { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
+import type { AlertView } from "@/shared/models/AlertView";
 
 import Alert from "./Alert";
 

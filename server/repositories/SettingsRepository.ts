@@ -1,6 +1,6 @@
 // server/repositories/SettingsRepository.ts
 
-import { Setting } from "@/shared/models/Setting";
+import type { Setting } from "@/shared/models/Setting";
 
 import Database from "../services/Database";
 

@@ -2,7 +2,7 @@
 
 import { Braces } from "lucide-react";
 
-import { AlertVariable } from "@/shared/alerts/AlertVariable";
+import type { AlertVariable } from "@/shared/alerts/AlertVariable";
 
 interface Props {
     variables: AlertVariable[];

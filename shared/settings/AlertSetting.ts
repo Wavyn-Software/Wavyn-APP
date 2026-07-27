@@ -1,5 +1,5 @@
 // shared/settings/AlertSettings.ts
-import { SettingFieldDefinition } from "./SettingFieldDefinition";
+import type { SettingFieldDefinition } from "./SettingFieldDefinition";
 
 export interface AlertSetting extends SettingFieldDefinition {
     key: string;

@@ -1,4 +1,4 @@
-import AssetType from "@/shared/models/AssetType";
+import type AssetType from "@/shared/models/AssetType";
 
 export type SettingFieldType = "text" | "textarea" | "number" | "boolean" | AssetType;
 

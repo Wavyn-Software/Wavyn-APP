@@ -1,6 +1,6 @@
 import Database from "@/server/services/Database";
 
-import { Asset } from "@/shared/models/Asset";
+import type { Asset } from "@/shared/models/Asset";
 
 class AssetRepository {
     create(asset: Asset) {

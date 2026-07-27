@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import AssetType from "@/shared/models/AssetType";
+import type AssetType from "@/shared/models/AssetType";
 
 class AssetStorage {
     directory(type: AssetType) {

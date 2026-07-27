@@ -3,7 +3,7 @@
 
 import AlertSection from "./AlertSection";
 
-import { AlertDefinition } from "@/shared/alerts/AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 interface Props {
     alert: AlertDefinition;

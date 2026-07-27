@@ -1,4 +1,4 @@
-import { AlertSetting } from "./AlertSetting";
+import type { AlertSetting } from "./AlertSetting";
 
 export interface SettingsSection {
     id: string;

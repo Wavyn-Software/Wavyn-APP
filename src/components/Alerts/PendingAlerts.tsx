@@ -2,7 +2,7 @@
 
 import { Clock3, Pause, Play } from "lucide-react";
 
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "./AlertCard";
 

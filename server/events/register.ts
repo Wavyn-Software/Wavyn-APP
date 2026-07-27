@@ -1,5 +1,7 @@
-import EventBus from "./ServerEventBus";
+// server/events/register.ts
+
 import AlertService from "@/server/services/AlertService";
+import EventBus from "./ServerEventBus";
 import ServerEventType from "./ServerEventType";
 
 EventBus.subscribe<{
@@ -16,9 +18,6 @@ EventBus.subscribe<{
     user: string;
     months?: number;
     tier?: string;
-    isPrime?: boolean;
-    isGifted?: boolean;
-    isResub?: boolean;
 }>(
     ServerEventType.Subscribe,
 
@@ -68,5 +67,17 @@ EventBus.subscribe<{
 
     payload => {
         AlertService.handleSubscribeGift(payload.user, payload.count);
+    }
+);
+
+EventBus.subscribe<{
+    user: string;
+    months?: number;
+    tier?: string;
+}>(
+    ServerEventType.PrimeSubscription,
+
+    payload => {
+        AlertService.handleSubscribePrime(payload.user, payload);
     }
 );

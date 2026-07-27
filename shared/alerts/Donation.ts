@@ -1,6 +1,8 @@
 import AssetType from "@/shared/models/AssetType";
 
-import { AlertDefinition } from "./AlertDefinition";
+import DefaultData from "@/server/config/defaults.json";
+
+import type { AlertDefinition } from "./AlertDefinition";
 
 const Donation: AlertDefinition = {
     id: "donation",
@@ -32,26 +34,26 @@ const Donation: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: "💶 ¡Nueva donación!",
+                placeholder: DefaultData["donation.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {amount}",
-                placeholder: "¡{user} ha donado {amount}!",
+                placeholder: DefaultData["donation.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: "5000",
+                placeholder: DefaultData["donation.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: "0",
+                placeholder: DefaultData["donation.priority"],
                 type: "number"
             },
             {

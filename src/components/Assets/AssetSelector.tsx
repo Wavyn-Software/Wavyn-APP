@@ -3,17 +3,17 @@
 
 import { useMemo, useRef, useState } from "react";
 
-import AssetSearch from "@/components/Assets/AssetSearch";
-import AssetPreview from "@/components/Assets/AssetPreview";
 import AssetGrid from "@/components/Assets/AssetGrid";
-import UploadAsset, { UploadAssetRef } from "@/components/Assets/UploadAsset";
+import AssetPreview from "@/components/Assets/AssetPreview";
+import AssetSearch from "@/components/Assets/AssetSearch";
+import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsset";
 
 import ConfirmModal from "@/components/Modal/ConfirmModal";
 
 import useAssets from "@/hooks/useAssets";
 
-import { Asset } from "@/shared/models/Asset";
-import AssetType from "@/shared/models/AssetType";
+import type { Asset } from "@/shared/models/Asset";
+import type AssetType from "@/shared/models/AssetType";
 
 interface Props {
     type: AssetType;

@@ -1,5 +1,5 @@
-import { Alert } from "@/shared/models/Alert";
-import { AlertView } from "@/shared/models/AlertView";
+import type { Alert } from "@/shared/models/Alert";
+import type { AlertView } from "@/shared/models/AlertView";
 
 export interface AlertResolver {
     readonly type: string;

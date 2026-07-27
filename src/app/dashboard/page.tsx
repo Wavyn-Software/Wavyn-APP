@@ -1,20 +1,22 @@
 // src/app/dashboard/page.tsx
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { AnimatePresence, motion } from "framer-motion";
 
 import useEvent from "@/core/events/useEvent";
 
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 
 import useSocket from "@/core/socket/useSocket";
-import useSettings from "@/hooks/useSettings";
 import useAlerts from "@/hooks/useAlerts";
+import useSettings from "@/hooks/useSettings";
 
-import PlayingAlert from "@/components/Alerts/PlayingAlert";
-import PendingAlerts from "@/components/Alerts/PendingAlerts";
 import AlertHistory from "@/components/Alerts/AlertHistory";
 import AlertVisualEditor from "@/components/Alerts/AlertVisualEditor";
+import PendingAlerts from "@/components/Alerts/PendingAlerts";
+import PlayingAlert from "@/components/Alerts/PlayingAlert";
 
 import DashboardActions from "@/components/Dashboard/DashboardActions";
 
@@ -30,13 +32,25 @@ interface AlertSchedulerStatus {
 }
 
 interface SubscriptionOptions {
-    tier: "1" | "2" | "3";
+    tier?: "1" | "2" | "3";
 
-    isPrime?: boolean;
+    months?: number;
 }
 
 interface SubscriptionGiftOptions {
     count: number;
+}
+
+interface RaidOptions {
+    viewers: number;
+}
+
+interface DonationOptions {
+    amount: string;
+}
+
+interface CheerOptions {
+    bits: number;
 }
 
 export default function Dashboard() {
@@ -46,9 +60,13 @@ export default function Dashboard() {
 
     const { alerts, page, setPage, reload } = useAlerts();
 
-    const { settings, setSettings, save, loading: settingsLoading } = useSettings();
+    const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
+
+    const [showSavedMessage, setShowSavedMessage] = useState(false);
+
+    const hasSaved = useRef(false);
 
     useEvent<AlertSchedulerStatus>(
         MessageType.AlertSchedulerStatus,
@@ -68,6 +86,32 @@ export default function Dashboard() {
             data: {}
         });
     }, [socket.connected]);
+
+    useEffect(() => {
+        if (settingsSaving) {
+            hasSaved.current = true;
+
+            setShowSavedMessage(false);
+
+            return;
+        }
+
+        if (!hasSaved.current) {
+            return;
+        }
+
+        setShowSavedMessage(true);
+
+        const timeout = window.setTimeout(() => {
+            setShowSavedMessage(false);
+
+            hasSaved.current = false;
+        }, 2000);
+
+        return () => {
+            window.clearTimeout(timeout);
+        };
+    }, [settingsSaving]);
 
     async function replayAlert(alert: Alert) {
         const response = await fetch(
@@ -119,45 +163,39 @@ export default function Dashboard() {
             data: {
                 user,
 
-                months: 6,
+                months: options.months ?? 1,
 
-                tier: options.tier,
-
-                isPrime: options.isPrime ?? false,
-
-                isGifted: false,
-
-                isResub: true
+                tier: options.tier
             }
         });
     }
 
-    function raid(user: string) {
+    function raid(user: string, options: RaidOptions) {
         socket.send({
             type: MessageType.DashboardRaid,
             data: {
                 user,
-                viewers: 320
+                viewers: options.viewers
             }
         });
     }
 
-    function donation(user: string) {
+    function donation(user: string, options: DonationOptions) {
         socket.send({
             type: MessageType.DashboardDonation,
             data: {
                 user,
-                amount: "25€"
+                amount: options.amount
             }
         });
     }
 
-    function cheer(user: string) {
+    function cheer(user: string, options: CheerOptions) {
         socket.send({
             type: MessageType.DashboardCheer,
             data: {
                 user,
-                bits: 420
+                bits: options.bits
             }
         });
     }
@@ -169,6 +207,17 @@ export default function Dashboard() {
             data: {
                 user,
                 count: options.count
+            }
+        });
+    }
+
+    function primeSubscription(user: string, options: SubscriptionOptions) {
+        socket.send({
+            type: MessageType.DashboardPrimeSubscription,
+
+            data: {
+                user,
+                months: options.months ?? 1
             }
         });
     }
@@ -212,14 +261,60 @@ export default function Dashboard() {
                     <p className="dashboard-subtitle">Configura, prueba y supervisa tus alertas.</p>
                 </div>
 
-                <div
-                    className={`dashboard-connection ${
-                        socket.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
-                    }`}
-                >
-                    <span className="dashboard-connection-dot" />
+                <div className="dashboard-header-status">
+                    <AnimatePresence mode="wait">
+                        {(settingsSaving || showSavedMessage) && (
+                            <motion.div
+                                key={settingsSaving ? "saving" : "saved"}
+                                className={`dashboard-autosave ${
+                                    settingsSaving ? "dashboard-autosave--saving" : "dashboard-autosave--saved"
+                                }`}
+                                initial={{
+                                    opacity: 0,
+                                    y: -4,
+                                    scale: 0.98
+                                }}
+                                animate={{
+                                    opacity: 1,
+                                    y: 0,
+                                    scale: 1
+                                }}
+                                exit={{
+                                    opacity: 0,
+                                    y: -4,
+                                    scale: 0.98
+                                }}
+                                transition={{
+                                    duration: 0.2,
+                                    ease: "easeOut"
+                                }}
+                            >
+                                {settingsSaving ? (
+                                    <>
+                                        <span className="dashboard-autosave-spinner" />
 
-                    {socket.connected ? "Conectado" : "Desconectado"}
+                                        <span>Guardando...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span className="dashboard-autosave-check">✓</span>
+
+                                        <span>Cambios guardados automáticamente</span>
+                                    </>
+                                )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    <div
+                        className={`dashboard-connection ${
+                            socket.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
+                        }`}
+                    >
+                        <span className="dashboard-connection-dot" />
+
+                        {socket.connected ? "Conectado" : "Desconectado"}
+                    </div>
                 </div>
             </header>
 
@@ -231,6 +326,7 @@ export default function Dashboard() {
                     donation={donation}
                     cheer={cheer}
                     giftedSubscription={giftedSubscription}
+                    primeSubscription={primeSubscription}
                 />
             </section>
 
@@ -242,14 +338,6 @@ export default function Dashboard() {
 
                             <h2>Editar alerta</h2>
                         </div>
-
-                        <button
-                            type="button"
-                            className="dashboard-settings-saveButton"
-                            onClick={save}
-                        >
-                            Guardar cambios
-                        </button>
                     </div>
 
                     <div className="dashboard-alertSelector">

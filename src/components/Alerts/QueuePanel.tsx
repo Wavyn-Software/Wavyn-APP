@@ -1,5 +1,5 @@
-import { Alert } from "@/shared/models/Alert";
-import { QueueState } from "@/shared/models/QueueState";
+import type { Alert } from "@/shared/models/Alert";
+import type { QueueState } from "@/shared/models/QueueState";
 
 interface Props {
     queue: QueueState;

@@ -1,4 +1,4 @@
-import AlertStatus from "@/shared/models/AlertStatus";
+import type AlertStatus from "@/shared/models/AlertStatus";
 
 export interface AlertRow {
     id: string;

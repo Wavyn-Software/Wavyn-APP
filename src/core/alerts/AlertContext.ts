@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import { AlertView } from "@/shared/models/AlertView";
+import type { AlertView } from "@/shared/models/AlertView";
 
 export interface AlertContextType {
     current: AlertView | null;

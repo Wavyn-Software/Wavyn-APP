@@ -1,6 +1,6 @@
 // server/services/TemplateService.ts
 import ResolverRegistry from "@/server/alerts/resolvers/ResolverRegistry";
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 
 export default class TemplateService {
     static build(alert: Alert) {

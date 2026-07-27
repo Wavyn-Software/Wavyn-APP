@@ -10,7 +10,9 @@ enum ServerEventType {
 
     Cheer = "cheer",
 
-    GiftedSubscription = "subscribe-gifted"
+    GiftedSubscription = "subscribe-gifted",
+
+    PrimeSubscription = "subscribe-prime"
 }
 
 export default ServerEventType;

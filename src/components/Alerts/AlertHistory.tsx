@@ -2,11 +2,11 @@
 
 "use client";
 
-import { ChangeEvent, KeyboardEvent, useEffect, useState } from "react";
+import { type ChangeEvent, type KeyboardEvent, useEffect, useState } from "react";
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, History } from "lucide-react";
 
-import { Alert } from "@/shared/models/Alert";
+import type { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "./AlertCard";
 
@@ -63,36 +63,8 @@ export default function AlertHistory({ alerts, page, total, totalPages, onPageCh
         }
     }
 
-    return (
-        <div className="alert-history">
-            <div className="alert-list-header">
-                <div className="alert-list-title">
-                    <History size={17} />
-
-                    <h2>Historial</h2>
-                </div>
-
-                <span className="alert-list-count">{total}</span>
-            </div>
-
-            {alerts.length === 0 ? (
-                <div className="alert-list-empty">
-                    <History size={24} />
-
-                    <span>Todavía no hay alertas en el historial.</span>
-                </div>
-            ) : (
-                <div className="alert-list">
-                    {alerts.map(alert => (
-                        <AlertCard
-                            key={alert.id}
-                            alert={alert}
-                            onReplay={onReplay}
-                        />
-                    ))}
-                </div>
-            )}
-
+    function renderPagination() {
+        return (
             <div className="alert-pagination">
                 <div className="alert-pagination-navigation">
                     <button
@@ -153,6 +125,42 @@ export default function AlertHistory({ alerts, page, total, totalPages, onPageCh
                     </button>
                 </div>
             </div>
+        );
+    }
+
+    return (
+        <div className="alert-history">
+            <div className="alert-list-header">
+                <div className="alert-list-title">
+                    <History size={17} />
+
+                    <h2>Historial</h2>
+                </div>
+
+                <span className="alert-list-count">{total}</span>
+            </div>
+
+            {alerts.length > 0 && renderPagination()}
+
+            {alerts.length === 0 ? (
+                <div className="alert-list-empty">
+                    <History size={24} />
+
+                    <span>Todavía no hay alertas en el historial.</span>
+                </div>
+            ) : (
+                <div className="alert-list">
+                    {alerts.map(alert => (
+                        <AlertCard
+                            key={alert.id}
+                            alert={alert}
+                            onReplay={onReplay}
+                        />
+                    ))}
+                </div>
+            )}
+
+            {alerts.length > 0 && renderPagination()}
         </div>
     );
 }

@@ -4,7 +4,7 @@
 import AssetSelector from "../Assets/AssetSelector";
 
 import AssetType from "@/shared/models/AssetType";
-import { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
+import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
 
 export interface SettingFieldProps extends SettingFieldDefinition {
     value: string;
