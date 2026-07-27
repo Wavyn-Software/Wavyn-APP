@@ -3,6 +3,8 @@
 
 import { FileAudio, FileImage, FileVideo, Trash2 } from "lucide-react";
 
+import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
+
 import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
@@ -17,10 +19,24 @@ interface Props {
 }
 
 export default function AssetCard({ asset, selected, onClick, onDelete }: Readonly<Props>) {
-    function renderIcon() {
+    function renderPreview() {
         switch (asset.type) {
-            case AssetType.Image:
-                return <FileImage size={22} />;
+            case AssetType.Image: {
+                const src = resolveAlertAssetUrl(asset.path, "image");
+
+                if (!src) {
+                    return <FileImage size={22} />;
+                }
+
+                return (
+                    <img
+                        className="asset-card-preview"
+                        src={src}
+                        alt={asset.name}
+                        loading="lazy"
+                    />
+                );
+            }
 
             case AssetType.Audio:
                 return <FileAudio size={22} />;
@@ -40,7 +56,9 @@ export default function AssetCard({ asset, selected, onClick, onDelete }: Readon
                 className="asset-card-select"
                 onClick={onClick}
             >
-                <div className="asset-card-icon">{renderIcon()}</div>
+                <div className={`asset-card-icon ${asset.type === AssetType.Image ? "asset-card-icon--image" : ""}`}>
+                    {renderPreview()}
+                </div>
 
                 <div className="asset-card-info">
                     <strong title={asset.name}>{asset.name}</strong>

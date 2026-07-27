@@ -1,7 +1,9 @@
 // src/components/Assets/AssetSelector.tsx
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 
 import AssetGrid from "@/components/Assets/AssetGrid";
 import AssetPreview from "@/components/Assets/AssetPreview";
@@ -23,10 +25,14 @@ interface Props {
     onChange(value: string): void;
 }
 
+const ITEMS_PER_PAGE = 8;
+
 export default function AssetSelector({ type, value, onChange }: Readonly<Props>) {
     const { assets, reload } = useAssets();
 
     const [search, setSearch] = useState("");
+
+    const [page, setPage] = useState(1);
 
     const [deleteAsset, setDeleteAsset] = useState<Asset | null>(null);
 
@@ -42,6 +48,28 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
             .filter(asset => asset.name.toLowerCase().includes(search.toLowerCase()))
             .sort((a, b) => a.name.localeCompare(b.name));
     }, [assets, search, type]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+
+    const paginatedAssets = useMemo(() => {
+        const start = (page - 1) * ITEMS_PER_PAGE;
+
+        return filtered.slice(start, start + ITEMS_PER_PAGE);
+    }, [filtered, page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [search, type]);
+
+    useEffect(() => {
+        if (page > totalPages) {
+            setPage(totalPages);
+        }
+    }, [page, totalPages]);
+
+    function goToPage(value: number) {
+        setPage(Math.min(Math.max(1, value), totalPages));
+    }
 
     async function removeAsset() {
         if (!deleteAsset) {
@@ -90,8 +118,60 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 </button>
             </div>
 
+            {filtered.length > 0 && (
+                <div className="asset-selector-pagination">
+                    <span className="asset-selector-pagination-info">{filtered.length} archivos</span>
+
+                    <div className="asset-selector-pagination-controls">
+                        <button
+                            type="button"
+                            title="Primera página"
+                            aria-label="Primera página"
+                            disabled={page <= 1}
+                            onClick={() => goToPage(1)}
+                        >
+                            <ChevronsLeft size={14} />
+                        </button>
+
+                        <button
+                            type="button"
+                            title="Página anterior"
+                            aria-label="Página anterior"
+                            disabled={page <= 1}
+                            onClick={() => goToPage(page - 1)}
+                        >
+                            <ChevronLeft size={14} />
+                        </button>
+
+                        <span>
+                            {page} / {totalPages}
+                        </span>
+
+                        <button
+                            type="button"
+                            title="Página siguiente"
+                            aria-label="Página siguiente"
+                            disabled={page >= totalPages}
+                            onClick={() => goToPage(page + 1)}
+                        >
+                            <ChevronRight size={14} />
+                        </button>
+
+                        <button
+                            type="button"
+                            title="Última página"
+                            aria-label="Última página"
+                            disabled={page >= totalPages}
+                            onClick={() => goToPage(totalPages)}
+                        >
+                            <ChevronsRight size={14} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
             <AssetGrid
-                assets={filtered}
+                assets={paginatedAssets}
                 value={value}
                 onChange={onChange}
                 onDelete={setDeleteAsset}
@@ -99,7 +179,21 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
             {filtered.length === 0 && <div className="asset-selector-empty">No se encontraron archivos.</div>}
 
-            <AssetPreview asset={selected} />
+            {selected && (
+                <div className="asset-selector-selected">
+                    <AssetPreview asset={selected} />
+
+                    <button
+                        type="button"
+                        className="asset-selector-clear"
+                        title="Quitar archivo seleccionado"
+                        onClick={() => onChange("")}
+                    >
+                        <X size={13} />
+                        Quitar selección
+                    </button>
+                </div>
+            )}
 
             <UploadAsset
                 ref={upload}

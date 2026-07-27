@@ -49,6 +49,51 @@
   }
 }
 
+.asset-selector-selected {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  margin-top: 10px;
+}
+
+.asset-selector-clear {
+  align-self: flex-end;
+
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 6px 10px;
+
+  border: 1px solid rgba(240, 91, 106, 0.35);
+  border-radius: 6px;
+
+  background: rgba(240, 91, 106, 0.08);
+
+  color: #f05b6a;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    border-color: rgba(240, 91, 106, 0.65);
+
+    background: rgba(240, 91, 106, 0.15);
+
+    color: #ff7180;
+  }
+}
+
 .asset-search {
   flex: 1;
   min-width: 0;
@@ -194,34 +239,32 @@
     }
   }
 
-  &-icon {
-    grid-area: icon;
+  &-card-icon {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 36px;
-    height: 36px;
+    overflow: hidden;
 
-    border: 1px solid #24334a;
-    border-radius: 8px;
+    border-radius: 7px;
 
-    background: #182437;
-
-    color: #8494aa;
-
-    transition:
-      color 0.15s ease,
-      background 0.15s ease,
-      border-color 0.15s ease;
-
-    svg {
-      width: 19px;
-      height: 19px;
-
-      stroke-width: 1.8;
+    &--image {
+      background: #080d16;
     }
+  }
+
+  &-preview {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: contain;
   }
 
   &-info {
@@ -399,6 +442,78 @@
 
     audio {
       width: 100%;
+    }
+  }
+}
+
+.asset-selector-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin: 10px 0;
+}
+
+.asset-selector-pagination-info {
+  color: #69778d;
+
+  font-size: 10px;
+}
+
+.asset-selector-pagination-controls {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  > span {
+    min-width: 45px;
+
+    color: #a5b0c2;
+
+    font-size: 10px;
+
+    text-align: center;
+  }
+
+  button {
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid #202d40;
+    border-radius: 6px;
+
+    background: #131d2c;
+
+    color: #a5b0c2;
+
+    cursor: pointer;
+
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: #3978f6;
+
+      background: #182437;
+
+      color: #edf2fa;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+
+      cursor: default;
     }
   }
 }
