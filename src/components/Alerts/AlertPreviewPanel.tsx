@@ -2,12 +2,10 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-
-import type { AlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
-import type { AlertView } from "@/shared/models/AlertView";
-
 import Alert from "./Alert";
+
+import type { AlertView } from "@/shared/models/AlertView";
+import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 
 interface Props {
     alertType: string;
@@ -16,68 +14,50 @@ interface Props {
 
     message: string;
 
-    sound: string | null;
+    sound?: string | null;
 
-    image: string | null;
+    image?: string | null;
 
     visual: AlertVisualSettings;
 }
 
-export default function AlertPreviewPanel({ alertType, title, message, sound, image, visual }: Readonly<Props>) {
-    const [previewKey] = useState(0);
+export default function AlertPreviewPanel({ alertType, title, message, sound = null, image = null, visual }: Readonly<Props>) {
+    const alert: AlertView = {
+        id: `preview-${alertType}`,
 
-    const preview: AlertView = useMemo(
-        () => ({
-            id: `preview-${alertType}-${previewKey}`,
+        type: alertType,
 
-            type: alertType,
+        title,
 
-            title,
+        message,
 
-            message,
+        sound,
 
-            duration: 5000,
+        image,
 
-            priority: 0,
+        visual,
 
-            enabled: true,
+        duration: 5000,
 
-            sound,
+        priority: 0,
 
-            image,
+        enabled: true,
 
-            visual,
-
-            payload: {}
-        }),
-        [alertType, image, message, previewKey, sound, title, visual]
-    );
+        payload: {}
+    };
 
     return (
         <div className="alert-preview-panel">
-            <div className="alert-preview-panel-header">
-                <div>
-                    <span className="alert-preview-panel-eyebrow">Preview</span>
-
-                    <h3>Vista previa</h3>
-                </div>
+            <div className="alert-preview-panel__header">
+                <span>Vista previa</span>
             </div>
 
-            <div className="alert-preview-panel-viewport">
+            <div className="alert-preview-panel__content">
                 <Alert
-                    key={preview.id}
-                    alert={preview}
+                    alert={alert}
                     playAudio={false}
                 />
             </div>
-
-            {sound && (
-                <div className="alert-preview-panel-sound">
-                    <span>Sonido activo</span>
-
-                    <code>{sound}</code>
-                </div>
-            )}
         </div>
     );
 }

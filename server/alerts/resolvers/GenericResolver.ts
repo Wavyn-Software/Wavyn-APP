@@ -4,9 +4,9 @@ import SettingsRepository from "@/server/repositories/SettingsRepository";
 import TemplateEngine from "@/server/templates/TemplateEngine";
 
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
-import { parseAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
 import type { Alert } from "@/shared/models/Alert";
 import type { AlertView } from "@/shared/models/AlertView";
+import { parseAlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 
 import type { AlertResolver } from "./AlertResolver";
 import { resolveAlertSettings } from "./resolveAlertSettings";

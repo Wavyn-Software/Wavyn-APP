@@ -1,13 +1,15 @@
 // src/components/Alerts/Alert.tsx
+
 "use client";
 
 import { motion } from "framer-motion";
 import { useEffect } from "react";
 
-import type { AlertView } from "@/shared/models/AlertView";
-import { resolveAlertAssetUrl } from "./resolveAlertAssetUrl";
-
 import useFont from "@/hooks/useFont";
+
+import type { AlertView } from "@/shared/models/AlertView";
+
+import { resolveAlertAssetUrl } from "./resolveAlertAssetUrl";
 
 interface Props {
     alert: AlertView;
@@ -20,11 +22,16 @@ function resolvePluralText(text: string, isPlural: boolean) {
 }
 
 export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
-    const visual = alert.visual ?? {};
+    const visual = alert.visual;
 
     useFont({
-        id: visual.fontId,
-        family: visual.fontFamily
+        id: visual.titleStyle.fontId,
+        family: visual.titleStyle.fontFamily
+    });
+
+    useFont({
+        id: visual.messageStyle.fontId,
+        family: visual.messageStyle.fontFamily
     });
 
     useEffect(() => {
@@ -73,6 +80,8 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     const alertTitle = resolvePluralText(alert.title, isPlural);
     const alertMessage = resolvePluralText(alert.message, isPlural);
 
+    const imageUrl = alert.image ? resolveAlertAssetUrl(alert.image, "image") : null;
+
     return (
         <motion.div
             className="alert"
@@ -88,32 +97,67 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
                 maxHeight: visual.maxHeight
             }}
         >
-            <div className="alert__icon">{icon}</div>
+            {visual.imageStyle.visible && (
+                <div
+                    className="alert__media"
+                    style={{
+                        justifyContent:
+                            visual.imageStyle.align === "left"
+                                ? "flex-start"
+                                : visual.imageStyle.align === "right"
+                                  ? "flex-end"
+                                  : "center"
+                    }}
+                >
+                    {imageUrl ? (
+                        <img
+                            className="alert__image"
+                            src={imageUrl}
+                            alt=""
+                            style={{
+                                maxWidth: visual.imageStyle.maxWidth,
+                                maxHeight: visual.imageStyle.maxHeight
+                            }}
+                        />
+                    ) : (
+                        <div className="alert__icon">{icon}</div>
+                    )}
+                </div>
+            )}
 
             <div
                 className="alert__content"
                 style={{
-                    background: visual.backgroundColor ?? "rgba(0,0,0,0.8)",
-                    color: visual.textColor ?? "#ffffff",
-                    textAlign: visual.alignment ?? "left",
-                    fontFamily: visual.fontFamily ?? "Arial"
+                    background: visual.backgroundColor
                 }}
             >
-                <h2
-                    style={{
-                        fontSize: `${(visual.fontSize ?? 28) + 2}px`
-                    }}
-                >
-                    {alertTitle}
-                </h2>
+                {visual.titleStyle.visible && (
+                    <h2
+                        style={{
+                            fontFamily: visual.titleStyle.fontFamily,
+                            fontSize: `${visual.titleStyle.fontSize}px`,
+                            fontWeight: visual.titleStyle.fontWeight,
+                            color: visual.titleStyle.color,
+                            textAlign: visual.titleStyle.align
+                        }}
+                    >
+                        {alertTitle}
+                    </h2>
+                )}
 
-                <p
-                    style={{
-                        fontSize: `${visual.fontSize ?? 28}px`
-                    }}
-                >
-                    {alertMessage}
-                </p>
+                {visual.messageStyle.visible && (
+                    <p
+                        style={{
+                            fontFamily: visual.messageStyle.fontFamily,
+                            fontSize: `${visual.messageStyle.fontSize}px`,
+                            fontWeight: visual.messageStyle.fontWeight,
+                            color: visual.messageStyle.color,
+                            textAlign: visual.messageStyle.align
+                        }}
+                    >
+                        {alertMessage}
+                    </p>
+                )}
             </div>
         </motion.div>
     );

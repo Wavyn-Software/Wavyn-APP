@@ -2,13 +2,17 @@
 
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import FontSelector from "@/components/Fonts/FontSelector";
 import AlertPreviewPanel from "./AlertPreviewPanel";
+import AlertTextStyleField from "./AlertTextStyleField";
 
-import { parseAlertVisualSettings, serializeAlertVisualSettings } from "@/shared/alerts/alertVisualSettings";
+import {
+    type AlertVisualSettings,
+    parseAlertVisualSettings,
+    serializeAlertVisualSettings
+} from "@/shared/models/AlertVisualSettings";
+import AlertImageStyleField from "./AlertImageStyleField";
 
 interface AlertVisualEditorProps {
     alertType: string;
@@ -35,31 +39,8 @@ export default function AlertVisualEditor({
     initialVisualSettings = null,
     onVisualSettingsChange
 }: Readonly<AlertVisualEditorProps>) {
-    const initial = parseAlertVisualSettings(initialVisualSettings);
+    const [visual, setVisual] = useState<AlertVisualSettings>(() => parseAlertVisualSettings(initialVisualSettings));
 
-    const [maxWidth, setMaxWidth] = useState(initial.maxWidth);
-    const [maxHeight, setMaxHeight] = useState(initial.maxHeight);
-
-    const [fontSize, setFontSize] = useState(initial.fontSize);
-
-    const [textColor, setTextColor] = useState(initial.textColor);
-
-    const [backgroundColor, setBackgroundColor] = useState(
-        initial.backgroundColor === "rgba(0,0,0,0.8)" ? "#000000" : initial.backgroundColor
-    );
-
-    const [alignment, setAlignment] = useState<"left" | "center" | "right">(initial.alignment);
-
-    const [fontId, setFontId] = useState(initial.fontId ?? "");
-    const [fontFamily, setFontFamily] = useState(initial.fontFamily);
-
-    /*
-     * Cada modificación del editor visual se copia
-     * inmediatamente al estado general del Dashboard.
-     *
-     * El botón "Guardar cambios" persistirá posteriormente
-     * este estado mediante useSettings().
-     */
     const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const firstRender = useRef(true);
@@ -71,16 +52,7 @@ export default function AlertVisualEditor({
             return;
         }
 
-        const value = serializeAlertVisualSettings({
-            maxWidth,
-            maxHeight,
-            fontSize,
-            textColor,
-            backgroundColor,
-            alignment,
-            fontId,
-            fontFamily
-        });
+        const value = serializeAlertVisualSettings(visual);
 
         onVisualSettingsChange?.(value);
 
@@ -98,6 +70,7 @@ export default function AlertVisualEditor({
 
                 body: JSON.stringify({
                     key: `${alertType}.visual`,
+
                     value
                 })
             });
@@ -108,18 +81,7 @@ export default function AlertVisualEditor({
                 clearTimeout(saveTimeout.current);
             }
         };
-    }, [
-        alertType,
-        maxWidth,
-        maxHeight,
-        fontSize,
-        textColor,
-        backgroundColor,
-        alignment,
-        fontId,
-        fontFamily,
-        onVisualSettingsChange
-    ]);
+    }, [alertType, visual, onVisualSettingsChange]);
 
     return (
         <div className="alert-editor">
@@ -129,16 +91,7 @@ export default function AlertVisualEditor({
                 message={message}
                 sound={sound}
                 image={image}
-                visual={{
-                    maxWidth,
-                    maxHeight,
-                    fontSize,
-                    textColor,
-                    backgroundColor,
-                    alignment,
-                    fontId,
-                    fontFamily
-                }}
+                visual={visual}
             />
 
             <div className="alert-editor-controls">
@@ -156,8 +109,14 @@ export default function AlertVisualEditor({
                                     type="number"
                                     min={100}
                                     step={10}
-                                    value={maxWidth}
-                                    onChange={event => setMaxWidth(Number(event.target.value))}
+                                    value={visual.maxWidth}
+                                    onChange={event =>
+                                        setVisual(current => ({
+                                            ...current,
+
+                                            maxWidth: Number(event.target.value)
+                                        }))
+                                    }
                                 />
 
                                 <span>px</span>
@@ -172,8 +131,14 @@ export default function AlertVisualEditor({
                                     type="number"
                                     min={100}
                                     step={10}
-                                    value={maxHeight}
-                                    onChange={event => setMaxHeight(Number(event.target.value))}
+                                    value={visual.maxHeight}
+                                    onChange={event =>
+                                        setVisual(current => ({
+                                            ...current,
+
+                                            maxHeight: Number(event.target.value)
+                                        }))
+                                    }
                                 />
 
                                 <span>px</span>
@@ -182,112 +147,40 @@ export default function AlertVisualEditor({
                     </div>
                 </div>
 
-                <div className="alert-editor-group">
-                    <div className="alert-editor-group-header">
-                        <h3>Tipografía</h3>
-                    </div>
+                <AlertImageStyleField
+                    value={visual.imageStyle}
+                    onChange={imageStyle =>
+                        setVisual(current => ({
+                            ...current,
 
-                    <label className="alert-editor-field">
-                        <span>Fuente</span>
+                            imageStyle
+                        }))
+                    }
+                />
 
-                        <FontSelector
-                            fontId={fontId}
-                            fontFamily={fontFamily}
-                            onChange={(newFontId, newFontFamily) => {
-                                setFontId(newFontId);
-                                setFontFamily(newFontFamily);
-                            }}
-                        />
-                    </label>
+                <AlertTextStyleField
+                    title="Título"
+                    value={visual.titleStyle}
+                    onChange={titleStyle =>
+                        setVisual(current => ({
+                            ...current,
 
-                    <label className="alert-editor-field">
-                        <span>Tamaño del texto</span>
+                            titleStyle
+                        }))
+                    }
+                />
 
-                        <div className="alert-editor-number">
-                            <input
-                                type="number"
-                                min={8}
-                                max={200}
-                                step={1}
-                                value={fontSize}
-                                onChange={event => setFontSize(Number(event.target.value))}
-                            />
+                <AlertTextStyleField
+                    title="Mensaje"
+                    value={visual.messageStyle}
+                    onChange={messageStyle =>
+                        setVisual(current => ({
+                            ...current,
 
-                            <span>px</span>
-                        </div>
-                    </label>
-
-                    <div className="alert-editor-field">
-                        <span>Alineación</span>
-
-                        <div className="alert-editor-alignment">
-                            <button
-                                type="button"
-                                title="Alinear a la izquierda"
-                                aria-label="Alinear a la izquierda"
-                                aria-pressed={alignment === "left"}
-                                className={alignment === "left" ? "active" : ""}
-                                onClick={() => setAlignment("left")}
-                            >
-                                <AlignLeft size={16} />
-                            </button>
-
-                            <button
-                                type="button"
-                                title="Centrar"
-                                aria-label="Centrar"
-                                aria-pressed={alignment === "center"}
-                                className={alignment === "center" ? "active" : ""}
-                                onClick={() => setAlignment("center")}
-                            >
-                                <AlignCenter size={16} />
-                            </button>
-
-                            <button
-                                type="button"
-                                title="Alinear a la derecha"
-                                aria-label="Alinear a la derecha"
-                                aria-pressed={alignment === "right"}
-                                className={alignment === "right" ? "active" : ""}
-                                onClick={() => setAlignment("right")}
-                            >
-                                <AlignRight size={16} />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="alert-editor-group">
-                    <div className="alert-editor-group-header">
-                        <h3>Colores</h3>
-                    </div>
-
-                    <div className="alert-editor-colors">
-                        <label className="alert-editor-color">
-                            <span>Texto</span>
-
-                            <input
-                                type="color"
-                                value={textColor}
-                                onChange={event => setTextColor(event.target.value)}
-                            />
-
-                            <code>{textColor}</code>
-                        </label>
-
-                        <label className="alert-editor-color">
-                            <span>Fondo</span>
-
-                            <input
-                                type="color"
-                                value={backgroundColor}
-                                onChange={event => setBackgroundColor(event.target.value)}
-                            />
-
-                            <code>{backgroundColor}</code>
-                        </label>
-                    </div>
-                </div>
+                            messageStyle
+                        }))
+                    }
+                />
             </div>
         </div>
     );
