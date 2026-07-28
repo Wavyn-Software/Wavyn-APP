@@ -5,6 +5,9 @@
 import type { ReactNode } from "react";
 
 import FontSelector from "@/components/Fonts/FontSelector";
+import EventAlignment from "./EventAlignment";
+
+import type { EventAlignment as EventAlignmentType } from "@/shared/models/EventOverlaySettings";
 
 interface Props {
     title: string;
@@ -23,6 +26,8 @@ interface Props {
 
     color: string;
 
+    align: EventAlignmentType;
+
     onVisibilityChange(value: boolean): void;
 
     onFontChange(fontId: string, fontFamily: string): void;
@@ -32,6 +37,8 @@ interface Props {
     onFontWeightChange(value: number): void;
 
     onColorChange(value: string): void;
+
+    onAlignChange(value: EventAlignmentType): void;
 }
 
 export default function EventField({
@@ -43,11 +50,13 @@ export default function EventField({
     fontSize,
     fontWeight,
     color,
+    align,
     onVisibilityChange,
     onFontChange,
     onFontSizeChange,
     onFontWeightChange,
-    onColorChange
+    onColorChange,
+    onAlignChange
 }: Readonly<Props>) {
     return (
         <section className={`event-panel-field ${!visible ? "event-panel-field--hidden" : ""}`}>
@@ -126,6 +135,15 @@ export default function EventField({
                             <code>{color}</code>
                         </div>
                     </label>
+
+                    <div className="event-panel-field__option event-panel-field__option--align">
+                        <span>Alineación</span>
+
+                        <EventAlignment
+                            value={align}
+                            onChange={onAlignChange}
+                        />
+                    </div>
                 </div>
             </div>
         </section>

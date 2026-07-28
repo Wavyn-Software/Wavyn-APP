@@ -43,11 +43,23 @@ export default function EventOverlay() {
         <main className="event-overlay">
             <div className="event-overlay__content">
                 {settings.imageVisible && imageUrl && (
-                    <img
-                        className="event-overlay__image"
-                        src={imageUrl}
-                        alt=""
-                    />
+                    <div
+                        className="event-overlay__image-container"
+                        style={{
+                            justifyContent:
+                                settings.imageAlign === "left"
+                                    ? "flex-start"
+                                    : settings.imageAlign === "right"
+                                      ? "flex-end"
+                                      : "center"
+                        }}
+                    >
+                        <img
+                            className="event-overlay__image"
+                            src={imageUrl}
+                            alt=""
+                        />
+                    </div>
                 )}
 
                 {settings.titleStyle.visible && settings.title && (
@@ -56,7 +68,8 @@ export default function EventOverlay() {
                             fontFamily: settings.titleStyle.fontFamily,
                             fontSize: `${settings.titleStyle.fontSize}px`,
                             fontWeight: settings.titleStyle.fontWeight,
-                            color: settings.titleStyle.color
+                            color: settings.titleStyle.color,
+                            textAlign: settings.titleStyle.align
                         }}
                     >
                         {settings.title}
@@ -69,7 +82,8 @@ export default function EventOverlay() {
                             fontFamily: settings.subtitleStyle.fontFamily,
                             fontSize: `${settings.subtitleStyle.fontSize}px`,
                             fontWeight: settings.subtitleStyle.fontWeight,
-                            color: settings.subtitleStyle.color
+                            color: settings.subtitleStyle.color,
+                            textAlign: settings.subtitleStyle.align
                         }}
                     >
                         {settings.subtitle}
@@ -83,7 +97,8 @@ export default function EventOverlay() {
                             fontFamily: settings.dateStyle.fontFamily,
                             fontSize: `${settings.dateStyle.fontSize}px`,
                             fontWeight: settings.dateStyle.fontWeight,
-                            color: settings.dateStyle.color
+                            color: settings.dateStyle.color,
+                            textAlign: settings.dateStyle.align
                         }}
                     >
                         {formatEventDate(settings.date, settings.dateFormat)}
@@ -97,7 +112,8 @@ export default function EventOverlay() {
                             fontFamily: settings.timeStyle.fontFamily,
                             fontSize: `${settings.timeStyle.fontSize}px`,
                             fontWeight: settings.timeStyle.fontWeight,
-                            color: settings.timeStyle.color
+                            color: settings.timeStyle.color,
+                            textAlign: settings.timeStyle.align
                         }}
                     >
                         {settings.time}
@@ -111,7 +127,8 @@ export default function EventOverlay() {
                             fontFamily: settings.countdownStyle.fontFamily,
                             fontSize: `${settings.countdownStyle.fontSize}px`,
                             fontWeight: settings.countdownStyle.fontWeight,
-                            color: settings.countdownStyle.color
+                            color: settings.countdownStyle.color,
+                            textAlign: settings.countdownStyle.align
                         }}
                     >
                         {remaining}

@@ -1,4 +1,5 @@
 // src/core/socket/SocketProvider.tsx
+
 "use client";
 
 import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -15,6 +16,7 @@ import type { SocketMessage } from "@/shared/socket/SocketMessage";
 
 import { AlertContext } from "@/core/alerts/AlertContext";
 
+import type { AlertView } from "@/shared/models/AlertView";
 import { MessageType } from "@/shared/socket/MessageType";
 
 export default function SocketProvider({ children }: Readonly<PropsWithChildren>) {
@@ -25,43 +27,59 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
     const [connected, setConnected] = useState(false);
 
     useEffect(() => {
-        socket.current = new WebSocket(AppConfig.websocket);
+        const websocket = new WebSocket(AppConfig.websocket);
 
-        socket.current.onopen = () => {
+        socket.current = websocket;
+
+        websocket.onopen = () => {
             setConnected(true);
         };
 
-        socket.current.onclose = () => {
+        websocket.onclose = () => {
             setConnected(false);
         };
 
-        socket.current.onmessage = message => {
-            const event = JSON.parse(message.data);
+        websocket.onerror = error => {
+            console.error("[SocketProvider] WebSocket error:", error);
+        };
 
-            EventBus.publish(event);
+        websocket.onmessage = message => {
+            try {
+                const event = JSON.parse(message.data) as SocketMessage;
 
-            switch (event.type) {
-                case MessageType.AlertShow:
-                    setCurrent(event.data);
-                    break;
+                EventBus.publish(event);
 
-                case MessageType.AlertEnd:
-                    setCurrent(null);
-                    break;
+                switch (event.type) {
+                    case MessageType.AlertShow:
+                        setCurrent(event.data as AlertView);
+                        break;
+
+                    case MessageType.AlertEnd:
+                        setCurrent(null);
+                        break;
+                }
+            } catch (error) {
+                console.error("[SocketProvider] Error procesando mensaje:", error);
             }
         };
 
         return () => {
-            socket.current?.close();
+            websocket.close();
+
+            if (socket.current === websocket) {
+                socket.current = null;
+            }
         };
-    }, []);
+    }, [setCurrent]);
 
     const send = useCallback((data: SocketMessage) => {
-        if (!socket.current) return;
+        const websocket = socket.current;
 
-        if (socket.current.readyState !== WebSocket.OPEN) return;
+        if (websocket?.readyState !== WebSocket.OPEN) {
+            return;
+        }
 
-        socket.current.send(JSON.stringify(data));
+        websocket.send(JSON.stringify(data));
     }, []);
 
     const value = useMemo<SocketContextType>(

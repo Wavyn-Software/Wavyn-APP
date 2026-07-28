@@ -20,6 +20,7 @@ import useSocket from "@/core/socket/useSocket";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
+import EventAlignment from "@/components/Event/EventAlignment";
 import { formatEventDate } from "@/utils/eventFormatters";
 
 function formatNumber(value: number) {
@@ -129,6 +130,17 @@ export default function EventPanel() {
                             onChange={value => change("image", value)}
                         />
                     </div>
+
+                    <div className="event-panel-image__actions">
+                        <div className="event-panel-image__alignment">
+                            <span>Alineación</span>
+
+                            <EventAlignment
+                                value={settings.imageAlign}
+                                onChange={imageAlign => change("imageAlign", imageAlign)}
+                            />
+                        </div>
+                    </div>
                 </section>
 
                 <EventField
@@ -139,6 +151,7 @@ export default function EventPanel() {
                     fontSize={settings.titleStyle.fontSize}
                     fontWeight={settings.titleStyle.fontWeight}
                     color={settings.titleStyle.color}
+                    align={settings.titleStyle.align}
                     onVisibilityChange={visible =>
                         changeStyle("titleStyle", {
                             visible
@@ -163,6 +176,12 @@ export default function EventPanel() {
                     onColorChange={color =>
                         changeStyle("titleStyle", {
                             color
+                        })
+                    }
+
+                    onAlignChange={align =>
+                        changeStyle("titleStyle", {
+                            align
                         })
                     }
                 >
@@ -183,6 +202,7 @@ export default function EventPanel() {
                     fontSize={settings.subtitleStyle.fontSize}
                     fontWeight={settings.subtitleStyle.fontWeight}
                     color={settings.subtitleStyle.color}
+                    align={settings.subtitleStyle.align}
                     onVisibilityChange={visible =>
                         changeStyle("subtitleStyle", {
                             visible
@@ -207,6 +227,11 @@ export default function EventPanel() {
                     onColorChange={color =>
                         changeStyle("subtitleStyle", {
                             color
+                        })
+                    }
+                    onAlignChange={align =>
+                        changeStyle("subtitleStyle", {
+                            align
                         })
                     }
                 >
@@ -227,11 +252,12 @@ export default function EventPanel() {
                     fontSize={settings.dateStyle.fontSize}
                     fontWeight={settings.dateStyle.fontWeight}
                     color={settings.dateStyle.color}
-                    onVisibilityChange={visible =>
+                    align={settings.dateStyle.align}
+                    onVisibilityChange={visible => {
                         changeStyle("dateStyle", {
                             visible
-                        })
-                    }
+                        });
+                    }}
                     onFontChange={(fontId, fontFamily) =>
                         changeStyle("dateStyle", {
                             fontId,
@@ -251,6 +277,11 @@ export default function EventPanel() {
                     onColorChange={color =>
                         changeStyle("dateStyle", {
                             color
+                        })
+                    }
+                    onAlignChange={align =>
+                        changeStyle("dateStyle", {
+                            align
                         })
                     }
                 >
@@ -303,11 +334,12 @@ export default function EventPanel() {
                     fontSize={settings.timeStyle.fontSize}
                     fontWeight={settings.timeStyle.fontWeight}
                     color={settings.timeStyle.color}
-                    onVisibilityChange={visible =>
+                    align={settings.timeStyle.align}
+                    onVisibilityChange={visible => {
                         changeStyle("timeStyle", {
                             visible
-                        })
-                    }
+                        });
+                    }}
                     onFontChange={(fontId, fontFamily) =>
                         changeStyle("timeStyle", {
                             fontId,
@@ -327,6 +359,11 @@ export default function EventPanel() {
                     onColorChange={color =>
                         changeStyle("timeStyle", {
                             color
+                        })
+                    }
+                    onAlignChange={align =>
+                        changeStyle("timeStyle", {
+                            align
                         })
                     }
                 >
@@ -346,6 +383,7 @@ export default function EventPanel() {
                     fontSize={settings.countdownStyle.fontSize}
                     fontWeight={settings.countdownStyle.fontWeight}
                     color={settings.countdownStyle.color}
+                    align={settings.countdownStyle.align}
                     onVisibilityChange={visible =>
                         changeStyle("countdownStyle", {
                             visible
@@ -370,6 +408,11 @@ export default function EventPanel() {
                     onColorChange={color =>
                         changeStyle("countdownStyle", {
                             color
+                        })
+                    }
+                    onAlignChange={align =>
+                        changeStyle("countdownStyle", {
+                            align
                         })
                     }
                 >

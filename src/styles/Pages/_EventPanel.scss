@@ -226,9 +226,10 @@
 
     grid-template-columns:
       minmax(140px, 1fr)
-      85px
-      85px
-      130px;
+      80px
+      60px
+      90px
+      110px;
 
     align-items: end;
 
@@ -504,9 +505,36 @@
       width: 100%;
     }
   }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+
+    padding: 0 13px 13px;
+  }
+
+  &__alignment {
+    width: 110px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    > span {
+      color: #69778d;
+
+      font-size: 10px;
+      font-weight: 650;
+
+      letter-spacing: 0.04em;
+
+      text-transform: uppercase;
+    }
+  }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 650px) {
   .event-panel-field {
     &__options {
       grid-template-columns:
@@ -515,6 +543,14 @@
 
       .event-panel-field__option--font {
         grid-column: 1 / -1;
+      }
+
+      .event-panel-field__option--color {
+        grid-column: 1 / 2;
+      }
+
+      .event-panel-field__option--align {
+        grid-column: 2 / 3;
       }
     }
   }
