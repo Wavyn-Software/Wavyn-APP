@@ -3,7 +3,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import useFont from "@/hooks/useFont";
 
@@ -24,6 +24,8 @@ function resolvePluralText(text: string, isPlural: boolean) {
 export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     const visual = alert.visual;
 
+    const [imageError, setImageError] = useState(false);
+
     useFont({
         id: visual.titleStyle.fontId,
         family: visual.titleStyle.fontFamily
@@ -33,6 +35,10 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
         id: visual.messageStyle.fontId,
         family: visual.messageStyle.fontFamily
     });
+
+    useEffect(() => {
+        setImageError(false);
+    }, [alert.image]);
 
     useEffect(() => {
         if (!playAudio) {
@@ -82,6 +88,22 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
 
     const imageUrl = alert.image ? resolveAlertAssetUrl(alert.image, "image") : null;
 
+    const hasImage = Boolean(imageUrl);
+
+    useEffect(() => {
+        setImageError(false);
+    }, [imageUrl]);
+
+    const showImage = visual.imageStyle.visible && hasImage && !imageError;
+
+    console.log({
+        "alert.image": alert.image,
+        imageUrl,
+        "visual.imageStyle.visible": visual.imageStyle.visible,
+        imageError,
+        showImage: visual.imageStyle.visible && Boolean(imageUrl)
+    });
+
     return (
         <motion.div
             className="alert"
@@ -109,14 +131,22 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
                                   : "center"
                     }}
                 >
-                    {imageUrl ? (
+                    {showImage ? (
                         <img
                             className="alert__image"
-                            src={imageUrl}
+                            src={imageUrl!}
                             alt=""
                             style={{
+                                display: visual.imageStyle.visible ? "block" : "none",
                                 maxWidth: visual.imageStyle.maxWidth,
                                 maxHeight: visual.imageStyle.maxHeight
+                            }}
+                            onLoad={() => {
+                                console.log("Alert image loaded:", imageUrl);
+                            }}
+                            onError={() => {
+                                console.log("Alert image failed:", imageUrl);
+                                setImageError(true);
                             }}
                         />
                     ) : (
