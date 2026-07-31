@@ -72,6 +72,13 @@ const Donation: AlertDefinition = {
                 type: "boolean"
             }
         ]
+    },
+
+    variantsRule: {
+        field: "amount",
+        label: "Donación",
+        min: 0,
+        step: 1
     }
 };
 

@@ -1,0 +1,142 @@
+// shared/models/AlertSettingsStorage.ts
+
+import type { AlertSettingsData } from "./AlertSettings";
+import type { AlertSettingsVariant } from "./AlertSettingsVariant";
+import { DEFAULT_ALERT_VISUAL_SETTINGS, parseAlertVisualSettings, serializeAlertVisualSettings } from "./AlertVisualSettings";
+
+function createDefaultVariant(alertType: string, settings: Record<string, string>): AlertSettingsVariant {
+    return {
+        id: "default",
+
+        threshold: 0,
+
+        title: settings[`${alertType}.title`] ?? "",
+
+        message: settings[`${alertType}.message`] ?? "",
+
+        image: settings[`${alertType}.image`] ?? null,
+
+        sound: settings[`${alertType}.sound`] ?? null,
+
+        visual: parseAlertVisualSettings(
+            settings[`${alertType}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS)
+        )
+    };
+}
+
+export function getAlertSettings(alertType: string, settings: Record<string, string>): AlertSettingsData {
+    const value = settings[`${alertType}.data`];
+
+    if (!value) {
+        return {
+            default: createDefaultVariant(alertType, settings),
+
+            variants: []
+        };
+    }
+
+    try {
+        return JSON.parse(value) as AlertSettingsData;
+    } catch {
+        return {
+            default: createDefaultVariant(alertType, settings),
+
+            variants: []
+        };
+    }
+}
+
+export function saveAlertSettings(
+    alertType: string,
+    settings: Record<string, string>,
+    value: AlertSettingsData
+): Record<string, string> {
+    return {
+        ...settings,
+
+        [`${alertType}.data`]: JSON.stringify(value)
+    };
+}
+
+export function getAlertVariant(settings: AlertSettingsData, id: string): AlertSettingsVariant {
+    if (id === "default") {
+        return settings.default;
+    }
+
+    return settings.variants.find(variant => variant.id === id) ?? settings.default;
+}
+
+export function updateAlertVariant(settings: AlertSettingsData, variant: AlertSettingsVariant): AlertSettingsData {
+    if (variant.id === "default") {
+        return {
+            ...settings,
+
+            default: variant
+        };
+    }
+
+    return {
+        ...settings,
+
+        variants: settings.variants.map(current => (current.id === variant.id ? variant : current))
+    };
+}
+
+export function createAlertVariant(settings: AlertSettingsData, id: string): AlertSettingsData {
+    return {
+        ...settings,
+
+        variants: [
+            ...settings.variants,
+            {
+                ...settings.default,
+                id
+            }
+        ]
+    };
+}
+
+export function duplicateAlertVariant(settings: AlertSettingsData, sourceId: string, id: string): AlertSettingsData {
+    const source = getAlertVariant(settings, sourceId);
+
+    return {
+        ...settings,
+
+        variants: [
+            ...settings.variants,
+            {
+                ...source,
+                id
+            }
+        ]
+    };
+}
+
+export function removeAlertVariant(settings: AlertSettingsData, id: string): AlertSettingsData {
+    if (id === "default") {
+        return settings;
+    }
+
+    return {
+        ...settings,
+        variants: settings.variants.filter(variant => variant.id !== id)
+    };
+}
+
+export function renameAlertVariant(settings: AlertSettingsData, id: string, newId: string): AlertSettingsData {
+    if (id === "default") {
+        return settings;
+    }
+
+    return {
+        ...settings,
+        variants: settings.variants.map(variant =>
+            variant.id === id
+                ? {
+                      ...variant,
+                      id: newId
+                  }
+                : variant
+        )
+    };
+}

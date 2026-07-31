@@ -72,6 +72,13 @@ const PrimeSubscription: AlertDefinition = {
                 type: "boolean"
             }
         ]
+    },
+
+    variantsRule: {
+        field: "months",
+        label: "Meses",
+        min: 0,
+        step: 1
     }
 };
 

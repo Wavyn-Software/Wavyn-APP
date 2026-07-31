@@ -72,6 +72,13 @@ const GiftedSubscription: AlertDefinition = {
                 type: "boolean"
             }
         ]
+    },
+
+    variantsRule: {
+        field: "count",
+        label: "Suscripciones regaladas",
+        min: 0,
+        step: 1
     }
 };
 

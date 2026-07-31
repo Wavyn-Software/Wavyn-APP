@@ -1,5 +1,6 @@
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
 import type { AlertVariable } from "./AlertVariable";
+import type { AlertVariantRule } from "./AlertVariantRule";
 
 export interface AlertDefinition {
     id: string;
@@ -11,4 +12,6 @@ export interface AlertDefinition {
     variables: AlertVariable[];
 
     settings: SettingsSection;
+
+    variantsRule?: AlertVariantRule;
 }

@@ -2,95 +2,52 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import AlertPreviewPanel from "./AlertPreviewPanel";
 import AlertTextStyleField from "./AlertTextStyleField";
 
-import {
-    type AlertVisualSettings,
-    parseAlertVisualSettings,
-    serializeAlertVisualSettings
-} from "@/shared/models/AlertVisualSettings";
+import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "./AlertImageStyleField";
+
+import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 
 interface AlertVisualEditorProps {
     alertType: string;
 
-    title: string;
+    variant: AlertSettingsVariant;
 
-    message: string;
-
-    sound?: string | null;
-
-    image?: string | null;
-
-    initialVisualSettings?: string | null;
-
-    onVisualSettingsChange?(value: string): void;
+    onVisualSettingsChange?(visual: AlertVisualSettings): void;
 }
 
-export default function AlertVisualEditor({
-    alertType,
-    title,
-    message,
-    sound = null,
-    image = null,
-    initialVisualSettings = null,
-    onVisualSettingsChange
-}: Readonly<AlertVisualEditorProps>) {
-    const [visual, setVisual] = useState<AlertVisualSettings>(() => parseAlertVisualSettings(initialVisualSettings));
-
-    const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const firstRender = useRef(true);
+export default function AlertVisualEditor({ alertType, variant, onVisualSettingsChange }: Readonly<AlertVisualEditorProps>) {
+    const [visual, setVisual] = useState<AlertVisualSettings>(variant.visual);
 
     useEffect(() => {
-        if (firstRender.current) {
-            firstRender.current = false;
+        setVisual(variant.visual);
+    }, [variant]);
 
-            return;
-        }
+    const updateVisual = useCallback(
+        (updater: (current: AlertVisualSettings) => AlertVisualSettings) => {
+            setVisual(current => {
+                const next = updater(current);
 
-        const value = serializeAlertVisualSettings(visual);
+                onVisualSettingsChange?.(next);
 
-        onVisualSettingsChange?.(value);
-
-        if (saveTimeout.current) {
-            clearTimeout(saveTimeout.current);
-        }
-
-        saveTimeout.current = setTimeout(() => {
-            void fetch("/api/settings", {
-                method: "PUT",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    key: `${alertType}.visual`,
-
-                    value
-                })
+                return next;
             });
-        }, 400);
-
-        return () => {
-            if (saveTimeout.current) {
-                clearTimeout(saveTimeout.current);
-            }
-        };
-    }, [alertType, visual, onVisualSettingsChange]);
+        },
+        [onVisualSettingsChange]
+    );
 
     return (
         <div className="alert-editor">
             <AlertPreviewPanel
                 alertType={alertType}
-                title={title}
-                message={message}
-                sound={sound}
-                image={image}
+                title={variant.title}
+                message={variant.message}
+                sound={variant.sound}
+                image={variant.image}
                 visual={visual}
             />
 
@@ -111,7 +68,7 @@ export default function AlertVisualEditor({
                                     step={10}
                                     value={visual.maxWidth}
                                     onChange={event =>
-                                        setVisual(current => ({
+                                        updateVisual(current => ({
                                             ...current,
 
                                             maxWidth: Number(event.target.value)
@@ -133,7 +90,7 @@ export default function AlertVisualEditor({
                                     step={10}
                                     value={visual.maxHeight}
                                     onChange={event =>
-                                        setVisual(current => ({
+                                        updateVisual(current => ({
                                             ...current,
 
                                             maxHeight: Number(event.target.value)
@@ -150,9 +107,8 @@ export default function AlertVisualEditor({
                 <AlertImageStyleField
                     value={visual.imageStyle}
                     onChange={imageStyle =>
-                        setVisual(current => ({
+                        updateVisual(current => ({
                             ...current,
-
                             imageStyle
                         }))
                     }
@@ -162,7 +118,7 @@ export default function AlertVisualEditor({
                     title="Título"
                     value={visual.titleStyle}
                     onChange={titleStyle =>
-                        setVisual(current => ({
+                        updateVisual(current => ({
                             ...current,
 
                             titleStyle
@@ -174,7 +130,7 @@ export default function AlertVisualEditor({
                     title="Mensaje"
                     value={visual.messageStyle}
                     onChange={messageStyle =>
-                        setVisual(current => ({
+                        updateVisual(current => ({
                             ...current,
 
                             messageStyle

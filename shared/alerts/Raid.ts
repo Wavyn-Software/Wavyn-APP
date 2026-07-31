@@ -72,6 +72,13 @@ const Raid: AlertDefinition = {
                 type: "boolean"
             }
         ]
+    },
+
+    variantsRule: {
+        field: "viewers",
+        label: "Espectadores",
+        min: 0,
+        step: 1
     }
 };
 

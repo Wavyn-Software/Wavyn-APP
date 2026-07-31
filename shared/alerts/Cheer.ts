@@ -72,6 +72,13 @@ const Cheer: AlertDefinition = {
                 type: "boolean"
             }
         ]
+    },
+
+    variantsRule: {
+        field: "bits",
+        label: "Bits",
+        min: 0,
+        step: 1
     }
 };
 

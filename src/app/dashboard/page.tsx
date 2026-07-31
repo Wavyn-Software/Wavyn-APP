@@ -1,7 +1,7 @@
 // src/app/dashboard/page.tsx
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
@@ -21,12 +21,16 @@ import PlayingAlert from "@/components/Alerts/PlayingAlert";
 
 import DashboardActions from "@/components/Dashboard/DashboardActions";
 
-import AlertSettingsPanel from "@/components/Settings/AlertSettingsPanel";
+import AlertSettingsPanel from "@/components/Alerts/AlertSettingsPanel";
 
 import AlertRegistry from "@/shared/alerts/AlertRegistry";
 import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
+
+import useAlertVariant from "@/hooks/useAlertVariant";
+
+import AlertVariantSelector from "@/components/Alerts/AlertVariantSelector";
 
 interface AlertSchedulerStatus {
     paused: boolean;
@@ -57,6 +61,8 @@ interface CheerOptions {
 export default function Dashboard() {
     const socket = useSocket();
 
+    const [selectedVariantId, setSelectedVariantId] = useState("default");
+
     const [schedulerPaused, setSchedulerPaused] = useState(true);
 
     const { alerts, page, setPage, reload } = useAlerts();
@@ -85,6 +91,10 @@ export default function Dashboard() {
             data: {}
         });
     }, [socket.connected]);
+
+    useEffect(() => {
+        setSelectedVariantId("default");
+    }, [selectedAlertType]);
 
     async function replayAlert(alert: Alert) {
         const response = await fetch(
@@ -195,7 +205,7 @@ export default function Dashboard() {
         });
     }
 
-    const change = useCallback(
+    const changeSetting = useCallback(
         (key: string, value: string) => {
             setSettings(current => {
                 if (current[key] === value) {
@@ -214,16 +224,37 @@ export default function Dashboard() {
 
     const selectedAlert = AlertRegistry.find(alert => alert.id === selectedAlertType) ?? AlertRegistry[0];
 
-    const settingsKey = getAlertSettingsKey(selectedAlert.id);
+    const {
+        variants,
+        variant: currentVariant,
+        update: updateVariant,
+        create: createVariant,
+        duplicate: duplicateVariant,
+        remove: removeVariant
+    } = useAlertVariant({
+        alertType: selectedAlert.id,
+        variantId: selectedVariantId,
+        settings,
+        setSettings
+    });
 
-    const visualKey = `${settingsKey}.visual`;
+    const handleCreateVariant = useCallback(() => {
+        const id = createVariant();
 
-    const changeVisualSettings = useCallback(
-        (value: string) => {
-            change(visualKey, value);
-        },
-        [change, visualKey]
-    );
+        setSelectedVariantId(id);
+    }, [createVariant]);
+
+    const handleDuplicateVariant = useCallback(() => {
+        const id = duplicateVariant(selectedVariantId);
+
+        setSelectedVariantId(id);
+    }, [duplicateVariant, selectedVariantId, currentVariant]);
+
+    const handleRemoveVariant = useCallback(() => {
+        removeVariant(selectedVariantId);
+
+        setSelectedVariantId("default");
+    }, [removeVariant, selectedVariantId]);
 
     return (
         <main className="dashboard">
@@ -307,11 +338,23 @@ export default function Dashboard() {
                             </div>
                         </div>
                     ) : (
-                        <AlertSettingsPanel
-                            alert={selectedAlert}
-                            settings={settings}
-                            onChange={change}
-                        />
+                        <>
+                            <AlertVariantSelector
+                                variants={variants}
+                                selectedVariantId={selectedVariantId}
+                                onChange={setSelectedVariantId}
+                                onCreate={handleCreateVariant}
+                                onDuplicate={handleDuplicateVariant}
+                                onRemove={handleRemoveVariant}
+                            />
+                            <AlertSettingsPanel
+                                alert={selectedAlert}
+                                settings={settings}
+                                variant={currentVariant}
+                                onSettingChange={changeSetting}
+                                onVariantChange={updateVariant}
+                            />
+                        </>
                     )}
                 </aside>
 
@@ -335,22 +378,14 @@ export default function Dashboard() {
                         </div>
                     ) : (
                         <AlertVisualEditor
-                            key={selectedAlert.id}
+                            key={`${selectedAlert.id}-${selectedVariantId}`}
                             alertType={selectedAlert.id}
-                            title={
-                                settings[`${settingsKey}.title`] ??
-                                selectedAlert.settings.fields.find(field => field.key === "title")?.placeholder ??
-                                ""
+                            variant={currentVariant}
+                            onVisualSettingsChange={visual =>
+                                updateVariant({
+                                    visual
+                                })
                             }
-                            message={
-                                settings[`${settingsKey}.message`] ??
-                                selectedAlert.settings.fields.find(field => field.key === "message")?.placeholder ??
-                                ""
-                            }
-                            sound={settings[`${settingsKey}.sound`] ?? null}
-                            image={settings[`${settingsKey}.image`] ?? null}
-                            initialVisualSettings={settings[visualKey] ?? null}
-                            onVisualSettingsChange={changeVisualSettings}
                         />
                     )}
                 </section>
