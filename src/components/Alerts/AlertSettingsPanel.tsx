@@ -1,14 +1,13 @@
 // src/components/Alerts/AlertSettingsPanel.tsx
 
 "use client";
-
-import AlertSection from "@/components/Settings/AlertSection";
+import AlertSection from "@/components/Alerts/AlertSection";
+import type SettingVariantField from "@/components/Settings/SettingVariantField";
+import type { ComponentProps } from "react";
 
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
-
-import SettingField from "@/components/Settings/SettingField";
 
 interface Props {
     alert: AlertDefinition;
@@ -17,14 +16,41 @@ interface Props {
 
     variant: AlertSettingsVariant;
 
+    variants: AlertSettingsVariant[];
+
+    selectedVariantId: string;
+
     onSettingChange(key: string, value: string): void;
 
     onVariantChange?(changes: Partial<AlertSettingsVariant>): void;
+
+    onSelectedVariantChange(id: string): void;
+
+    onCreateVariant(): void;
+
+    onDuplicateVariant(): void;
+
+    onRemoveVariant(): void;
+
+    variantField?: ComponentProps<typeof SettingVariantField>;
 }
 
 const VARIANT_FIELDS = new Set(["title", "message", "image", "sound"]);
 
-export default function AlertSettingsPanel({ alert, settings, variant, onSettingChange, onVariantChange }: Readonly<Props>) {
+export default function AlertSettingsPanel({
+    alert,
+    settings,
+    variant,
+    variants,
+    selectedVariantId,
+    onSelectedVariantChange,
+    onCreateVariant,
+    onDuplicateVariant,
+    onRemoveVariant,
+    onSettingChange,
+    onVariantChange,
+    variantField
+}: Readonly<Props>) {
     const mergedSettings = {
         ...settings,
 
@@ -36,28 +62,6 @@ export default function AlertSettingsPanel({ alert, settings, variant, onSetting
 
     return (
         <div className="alert-settings">
-            <div className="alert-settings-section">
-                <div className="alert-settings-section-header">
-                    <h3>Variante</h3>
-                </div>
-
-                <div className="alert-settings-section-fields">
-                    <SettingField
-                        label="Activar a partir de"
-                        description="Número mínimo de seguidores para utilizar esta variante."
-                        type="number"
-                        disabled={variant.id === "default"}
-                        value={String(variant.threshold)}
-                        onChange={value => {
-                            const threshold = Number(value);
-
-                            onVariantChange?.({
-                                threshold
-                            });
-                        }}
-                    />
-                </div>
-            </div>
             <AlertSection
                 section={alert.settings}
                 variables={alert.variables ?? []}
@@ -75,6 +79,28 @@ export default function AlertSettingsPanel({ alert, settings, variant, onSetting
 
                     onSettingChange(key, value);
                 }}
+                variantField={
+                    alert.variantsRule
+                        ? {
+                              rule: alert.variantsRule,
+
+                              variants,
+                              selectedVariantId,
+                              threshold: variant.threshold,
+
+                              onVariantChange: onSelectedVariantChange,
+
+                              onThresholdChange: value =>
+                                  onVariantChange?.({
+                                      threshold: value
+                                  }),
+
+                              onCreate: onCreateVariant,
+                              onDuplicate: onDuplicateVariant,
+                              onRemove: onRemoveVariant
+                          }
+                        : undefined
+                }
             />
         </div>
     );

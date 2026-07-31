@@ -1,6 +1,14 @@
+// shared/settings/SettingFieldDefinition.ts
+
 import type AssetType from "@/shared/models/AssetType";
 
-export type SettingFieldType = "text" | "textarea" | "number" | "boolean" | AssetType;
+export type SettingFieldType = "text" | "textarea" | "number" | "boolean" | "select" | "variants" | AssetType;
+
+export interface SettingSelectOption {
+    value: string;
+
+    label: string;
+}
 
 export interface SettingFieldDefinition {
     label: string;
@@ -12,4 +20,12 @@ export interface SettingFieldDefinition {
     type: SettingFieldType;
 
     disabled?: boolean;
+
+    options?: SettingSelectOption[];
+
+    min?: number;
+
+    max?: number;
+
+    step?: number;
 }

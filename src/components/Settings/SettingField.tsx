@@ -5,11 +5,15 @@ import AssetSelector from "../Assets/AssetSelector";
 
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
+import SettingSelect from "./SettingSelect";
+import SettingVariantField from "./SettingVariantField";
 
 export interface SettingFieldProps extends SettingFieldDefinition {
     value: string;
 
     onChange(value: string): void;
+
+    variantField?: React.ComponentProps<typeof SettingVariantField>;
 }
 
 export default function SettingField({
@@ -19,6 +23,11 @@ export default function SettingField({
     value,
     placeholder,
     disabled,
+    options,
+    min,
+    max,
+    step,
+    variantField,
     onChange
 }: Readonly<SettingFieldProps>) {
     function renderField() {
@@ -42,6 +51,9 @@ export default function SettingField({
                         value={value}
                         placeholder={placeholder}
                         disabled={disabled}
+                        min={min}
+                        max={max}
+                        step={step}
                         onChange={event => onChange(event.target.value)}
                     />
                 );
@@ -59,6 +71,19 @@ export default function SettingField({
                         <span className="setting-field-switch-slider" />
                     </label>
                 );
+
+            case "select":
+                return (
+                    <SettingSelect
+                        value={value}
+                        disabled={disabled}
+                        options={options ?? []}
+                        onChange={onChange}
+                    />
+                );
+
+            case "variants":
+                return variantField ? <SettingVariantField {...variantField} /> : null;
 
             case "image":
                 return (

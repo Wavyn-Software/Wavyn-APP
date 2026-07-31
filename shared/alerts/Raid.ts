@@ -70,6 +70,11 @@ const Raid: AlertDefinition = {
                 key: "enabled",
                 label: "Activada",
                 type: "boolean"
+            },
+            {
+                key: "variants",
+                label: "Variantes",
+                type: "variants"
             }
         ]
     },

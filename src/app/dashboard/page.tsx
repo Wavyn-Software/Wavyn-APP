@@ -306,7 +306,7 @@ export default function Dashboard() {
                         <label className="dashboard-alertSelectorLabel">
                             Tipo de alerta
                             <select
-                                className="dashboard-alertSelectorSelect"
+                                className="form-select"
                                 value={selectedAlertType}
                                 onChange={event => setSelectedAlertType(event.target.value)}
                             >
@@ -338,23 +338,19 @@ export default function Dashboard() {
                             </div>
                         </div>
                     ) : (
-                        <>
-                            <AlertVariantSelector
-                                variants={variants}
-                                selectedVariantId={selectedVariantId}
-                                onChange={setSelectedVariantId}
-                                onCreate={handleCreateVariant}
-                                onDuplicate={handleDuplicateVariant}
-                                onRemove={handleRemoveVariant}
-                            />
-                            <AlertSettingsPanel
-                                alert={selectedAlert}
-                                settings={settings}
-                                variant={currentVariant}
-                                onSettingChange={changeSetting}
-                                onVariantChange={updateVariant}
-                            />
-                        </>
+                        <AlertSettingsPanel
+                            alert={selectedAlert}
+                            settings={settings}
+                            variant={currentVariant}
+                            variants={variants}
+                            selectedVariantId={selectedVariantId}
+                            onSelectedVariantChange={setSelectedVariantId}
+                            onCreateVariant={handleCreateVariant}
+                            onDuplicateVariant={handleDuplicateVariant}
+                            onRemoveVariant={handleRemoveVariant}
+                            onSettingChange={changeSetting}
+                            onVariantChange={updateVariant}
+                        />
                     )}
                 </aside>
 

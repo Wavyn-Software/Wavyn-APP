@@ -1,0 +1,53 @@
+// src/styles/UI/_FormSelect.scss
+
+.form-select {
+  width: 100%;
+  height: 38px;
+
+  box-sizing: border-box;
+
+  padding: 0 40px 0 12px;
+
+  border: 1px solid #202d40;
+  border-radius: 7px;
+
+  outline: none;
+
+  appearance: none;
+
+  background-color: #080d16;
+
+  background-image: linear-gradient(45deg, transparent 50%, #69778d 50%), linear-gradient(135deg, #69778d 50%, transparent 50%);
+
+  background-position:
+    calc(100% - 18px) center,
+    calc(100% - 13px) center;
+
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+
+  color: #edf2fa;
+
+  font: inherit;
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+
+  &:focus {
+    border-color: #3978f6;
+
+    box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.1);
+
+    background-image: linear-gradient(45deg, transparent 50%, #edf2fa 50%), linear-gradient(135deg, #edf2fa 50%, transparent 50%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
