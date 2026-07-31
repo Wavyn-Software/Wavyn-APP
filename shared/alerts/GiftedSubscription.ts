@@ -74,7 +74,7 @@ const GiftedSubscription: AlertDefinition = {
             {
                 key: "variants",
                 label: "Variantes",
-                type: "boolean"
+                type: "variants"
             }
         ]
     },
