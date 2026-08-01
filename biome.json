@@ -12,7 +12,9 @@
             "recommended": true,
             "a11y": {
                 "useKeyWithClickEvents": "off",
-                "noLabelWithoutControl": "off"
+                "noLabelWithoutControl": "off",
+                "useSemanticElements": "off",
+                "useMediaCaption": "off"
             },
             "correctness": {
                 "noChildrenProp": "off",

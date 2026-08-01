@@ -2,7 +2,7 @@
 
 "use client";
 
-import { FileAudio, FileImage, FileVideo, Play, Square, Trash2 } from "lucide-react";
+import { FileImage, FileVideo, Play, Square, Trash2 } from "lucide-react";
 
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
@@ -72,10 +72,18 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
                 .filter(Boolean)
                 .join(" ")}
         >
-            <button
-                type="button"
+            <div
                 className="asset-card-select"
+                role="button"
+                tabIndex={0}
                 onClick={onClick}
+                onKeyDown={event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+
+                        onClick();
+                    }
+                }}
             >
                 <div className={`asset-card-icon ${asset.type === AssetType.Image ? "asset-card-icon--image" : ""}`}>
                     {renderPreview()}
@@ -90,7 +98,7 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
 
                     <span className="asset-card-size">{(asset.size / 1024).toFixed(1)} KB</span>
                 </div>
-            </button>
+            </div>
 
             <div className="asset-card-actions">
                 <button
