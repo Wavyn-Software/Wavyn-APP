@@ -52,7 +52,7 @@ export default function EventPanel() {
     }
 
     function changeStyle(
-        key: "titleStyle" | "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle",
+        key: "titleStyle" | "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle" | "hashtagStyle",
         values: Partial<EventTextStyle>
     ) {
         setSettings(current => ({
@@ -102,6 +102,39 @@ export default function EventPanel() {
             </header>
 
             <div className="event-panel__fields">
+                <EventField
+                    title="Hashtag"
+                    visible={settings.hashtagStyle.visible}
+                    fontId={settings.hashtagStyle.fontId}
+                    fontFamily={settings.hashtagStyle.fontFamily}
+                    fontSize={settings.hashtagStyle.fontSize}
+                    fontWeight={settings.hashtagStyle.fontWeight}
+                    color={settings.hashtagStyle.color}
+                    disbaleAlign
+                    onVisibilityChange={visible =>
+                        changeStyle("hashtagStyle", {
+                            visible
+                        })
+                    }
+                    onFontChange={(fontId, fontFamily) =>
+                        changeStyle("hashtagStyle", {
+                            fontId,
+                            fontFamily
+                        })
+                    }
+                    onFontSizeChange={fontSize => changeStyle("hashtagStyle", { fontSize })}
+                    onFontWeightChange={fontWeight => changeStyle("hashtagStyle", { fontWeight })}
+                    onColorChange={color => changeStyle("hashtagStyle", { color })}
+                >
+                    <input
+                        className="event-panel-control"
+                        type="text"
+                        value={settings.hashtag}
+                        placeholder="#HashtagDelEvento"
+                        onChange={event => change("hashtag", event.target.value)}
+                    />
+                </EventField>
+
                 <section className={`event-panel-image ${!settings.imageVisible ? "event-panel-image--hidden" : ""}`}>
                     <div className="event-panel-image__header">
                         <div>

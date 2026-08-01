@@ -26,7 +26,7 @@ interface Props {
 
     color: string;
 
-    align: EventAlignmentType;
+    align?: EventAlignmentType;
 
     onVisibilityChange(value: boolean): void;
 
@@ -38,7 +38,9 @@ interface Props {
 
     onColorChange(value: string): void;
 
-    onAlignChange(value: EventAlignmentType): void;
+    onAlignChange?(value: EventAlignmentType): void;
+
+    disbaleAlign?: boolean;
 }
 
 export default function EventField({
@@ -56,8 +58,13 @@ export default function EventField({
     onFontSizeChange,
     onFontWeightChange,
     onColorChange,
-    onAlignChange
+    onAlignChange,
+    disbaleAlign
 }: Readonly<Props>) {
+    if (!disbaleAlign && (!onAlignChange || !align)) {
+        throw new Error("EventField: 'align' y 'onAlignChange' son obligatorios cuando disbaleAlign es false.");
+    }
+
     return (
         <section className={`event-panel-field ${!visible ? "event-panel-field--hidden" : ""}`}>
             <div className="event-panel-field__header">
@@ -136,14 +143,16 @@ export default function EventField({
                         </div>
                     </label>
 
-                    <div className="event-panel-field__option event-panel-field__option--align">
-                        <span>Alineación</span>
+                    {!disbaleAlign && (
+                        <div className="event-panel-field__option event-panel-field__option--align">
+                            <span>Alineación</span>
 
-                        <EventAlignment
-                            value={align}
-                            onChange={onAlignChange}
-                        />
-                    </div>
+                            <EventAlignment
+                                value={align!}
+                                onChange={onAlignChange!}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
         </section>

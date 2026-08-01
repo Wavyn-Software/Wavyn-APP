@@ -41,6 +41,19 @@ export default function EventOverlay() {
 
     return (
         <main className="event-overlay">
+            {settings.hashtagStyle.visible && settings.hashtag && (
+                <div
+                    className="event-overlay__hashtag"
+                    style={{
+                        fontFamily: settings.hashtagStyle.fontFamily,
+                        fontSize: `${settings.hashtagStyle.fontSize}px`,
+                        fontWeight: settings.hashtagStyle.fontWeight,
+                        color: settings.hashtagStyle.color
+                    }}
+                >
+                    {settings.hashtag}
+                </div>
+            )}
             <div className="event-overlay__content">
                 {settings.imageVisible && imageUrl && (
                     <div

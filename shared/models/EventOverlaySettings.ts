@@ -32,6 +32,9 @@ export interface EventOverlaySettings {
     dateStyle: EventTextStyle;
     timeStyle: EventTextStyle;
     countdownStyle: EventTextStyle;
+
+    hashtag: string;
+    hashtagStyle: EventTextStyle;
 }
 
 export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
@@ -99,6 +102,18 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontFamily: "Arial",
         fontSize: 48,
         fontWeight: 700,
+        color: "#ffffff",
+        align: "right"
+    },
+
+    hashtag: "",
+
+    hashtagStyle: {
+        visible: true,
+        fontId: "",
+        fontFamily: "Arial",
+        fontSize: 20,
+        fontWeight: 400,
         color: "#ffffff",
         align: "right"
     }
