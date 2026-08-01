@@ -1,9 +1,10 @@
 // src/components/Assets/AssetSelector.tsx
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
 
 import AssetGrid from "@/components/Assets/AssetGrid";
 import AssetPreview from "@/components/Assets/AssetPreview";
@@ -13,6 +14,7 @@ import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsse
 import ConfirmModal from "@/components/Modal/ConfirmModal";
 
 import useAssets from "@/hooks/useAssets";
+import useAudioPreview from "@/hooks/useAudioPreview";
 
 import type { Asset } from "@/shared/models/Asset";
 import type AssetType from "@/shared/models/AssetType";
@@ -29,6 +31,8 @@ const ITEMS_PER_PAGE = 8;
 
 export default function AssetSelector({ type, value, onChange }: Readonly<Props>) {
     const { assets, reload } = useAssets();
+
+    const { playing, progress, formattedCurrentTime, formattedDuration, play, stop } = useAudioPreview();
 
     const [search, setSearch] = useState("");
 
@@ -91,6 +95,10 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 onChange("");
             }
 
+            if (playing === deleteAsset.path) {
+                stop();
+            }
+
             setDeleteAsset(null);
 
             await reload();
@@ -126,7 +134,6 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                         <button
                             type="button"
                             title="Primera página"
-                            aria-label="Primera página"
                             disabled={page <= 1}
                             onClick={() => goToPage(1)}
                         >
@@ -136,7 +143,6 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                         <button
                             type="button"
                             title="Página anterior"
-                            aria-label="Página anterior"
                             disabled={page <= 1}
                             onClick={() => goToPage(page - 1)}
                         >
@@ -150,7 +156,6 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                         <button
                             type="button"
                             title="Página siguiente"
-                            aria-label="Página siguiente"
                             disabled={page >= totalPages}
                             onClick={() => goToPage(page + 1)}
                         >
@@ -160,7 +165,6 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                         <button
                             type="button"
                             title="Última página"
-                            aria-label="Última página"
                             disabled={page >= totalPages}
                             onClick={() => goToPage(totalPages)}
                         >
@@ -173,6 +177,9 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
             <AssetGrid
                 assets={paginatedAssets}
                 value={value}
+                playing={playing}
+                progress={progress}
+                onPlay={play}
                 onChange={onChange}
                 onDelete={setDeleteAsset}
             />
@@ -181,13 +188,24 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
             {selected && (
                 <div className="asset-selector-selected">
-                    <AssetPreview asset={selected} />
+                    <AssetPreview
+                        asset={selected}
+                        playing={playing === selected.path}
+                        progress={progress}
+                        currentTime={formattedCurrentTime}
+                        duration={formattedDuration}
+                        onPlay={() => play(selected.path)}
+                    />
 
                     <button
                         type="button"
                         className="asset-selector-clear"
                         title="Quitar archivo seleccionado"
-                        onClick={() => onChange("")}
+                        onClick={() => {
+                            stop();
+
+                            onChange("");
+                        }}
                     >
                         <X size={13} />
                         Quitar selección

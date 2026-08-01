@@ -1,7 +1,8 @@
 // src/components/Assets/AssetCard.tsx
+
 "use client";
 
-import { FileAudio, FileImage, FileVideo, Trash2 } from "lucide-react";
+import { FileAudio, FileImage, FileVideo, Play, Square, Trash2 } from "lucide-react";
 
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
@@ -13,12 +14,16 @@ interface Props {
 
     selected: boolean;
 
+    playing: boolean;
+
     onClick(): void;
+
+    onPlay(): void;
 
     onDelete(): void;
 }
 
-export default function AssetCard({ asset, selected, onClick, onDelete }: Readonly<Props>) {
+export default function AssetCard({ asset, selected, playing, onClick, onPlay, onDelete }: Readonly<Props>) {
     function renderPreview() {
         switch (asset.type) {
             case AssetType.Image: {
@@ -39,7 +44,19 @@ export default function AssetCard({ asset, selected, onClick, onDelete }: Readon
             }
 
             case AssetType.Audio:
-                return <FileAudio size={22} />;
+                return (
+                    <button
+                        type="button"
+                        className={`asset-card-audio-button ${playing ? "asset-card-audio-button--playing" : ""}`}
+                        onClick={event => {
+                            event.stopPropagation();
+
+                            onPlay();
+                        }}
+                    >
+                        {playing ? <Square size={22} /> : <Play size={22} />}
+                    </button>
+                );
 
             case AssetType.Video:
                 return <FileVideo size={22} />;
@@ -50,7 +67,11 @@ export default function AssetCard({ asset, selected, onClick, onDelete }: Readon
     }
 
     return (
-        <div className={`asset-card ${selected ? "asset-card--selected" : ""}`}>
+        <div
+            className={["asset-card", selected && "asset-card--selected", playing && "asset-card--playing"]
+                .filter(Boolean)
+                .join(" ")}
+        >
             <button
                 type="button"
                 className="asset-card-select"
@@ -60,24 +81,32 @@ export default function AssetCard({ asset, selected, onClick, onDelete }: Readon
                     {renderPreview()}
                 </div>
 
-                <div className="asset-card-info">
-                    <strong title={asset.name}>{asset.name}</strong>
+                <div className="asset-card-content">
+                    <div className="asset-card-info">
+                        <strong title={asset.name}>{asset.name}</strong>
 
-                    <small>{asset.mime}</small>
+                        <small>{asset.mime}</small>
+                    </div>
+
+                    <span className="asset-card-size">{(asset.size / 1024).toFixed(1)} KB</span>
                 </div>
-
-                <span className="asset-card-size">{(asset.size / 1024).toFixed(1)} KB</span>
             </button>
 
-            <button
-                type="button"
-                className="asset-card-delete"
-                title={`Eliminar ${asset.name}`}
-                aria-label={`Eliminar ${asset.name}`}
-                onClick={onDelete}
-            >
-                <Trash2 size={17} />
-            </button>
+            <div className="asset-card-actions">
+                <button
+                    type="button"
+                    className="asset-card-delete"
+                    title={`Eliminar ${asset.name}`}
+                    aria-label={`Eliminar ${asset.name}`}
+                    onClick={event => {
+                        event.stopPropagation();
+
+                        onDelete();
+                    }}
+                >
+                    <Trash2 size={17} />
+                </button>
+            </div>
         </div>
     );
 }

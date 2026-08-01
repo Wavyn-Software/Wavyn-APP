@@ -138,6 +138,42 @@
   overflow-y: auto;
 
   padding-right: 4px;
+
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #3b4f6f #101927;
+
+  /* Chrome / Edge / Safari */
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 999px;
+
+    background: #101927;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid #101927;
+    border-radius: 999px;
+
+    background: #32445f;
+
+    transition: background 0.15s ease;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #4b6fa3;
+  }
+
+  &::-webkit-scrollbar-thumb:active {
+    background: #3978f6;
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 }
 
 .asset-card {
@@ -203,32 +239,21 @@
   }
 
   &-select {
-    display: grid;
+    width: 100%;
 
-    grid-template-columns: 38px minmax(0, 1fr);
-    grid-template-areas:
-      "icon info"
-      "icon size";
-
+    display: flex;
     align-items: center;
 
-    column-gap: 10px;
-    row-gap: 3px;
-
-    width: 100%;
-    min-width: 0;
+    gap: 12px;
 
     padding: 10px 36px 10px 10px;
 
     border: 0;
-
     outline: none;
 
     background: transparent;
 
     color: inherit;
-
-    font: inherit;
 
     text-align: left;
 
@@ -239,7 +264,17 @@
     }
   }
 
-  &-card-icon {
+  &-content {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+  }
+
+  &-icon {
     width: 48px;
     height: 48px;
 
@@ -253,18 +288,31 @@
 
     border-radius: 7px;
 
+    background: #141d2d;
+
     &--image {
       background: #080d16;
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
     }
   }
 
   &-preview {
-    width: 100%;
-    height: 100%;
-
     display: block;
 
+    max-width: 100%;
+    max-height: 100%;
+
+    width: auto;
+    height: auto;
+
+    margin: auto;
+
     object-fit: contain;
+    object-position: center;
   }
 
   &-info {
@@ -516,4 +564,178 @@
       cursor: default;
     }
   }
+}
+
+/*
+ * Audio preview
+ */
+.asset-card-progress {
+  width: 100%;
+  height: 4px;
+
+  overflow: hidden;
+
+  margin-top: 6px;
+
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  &-bar {
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: linear-gradient(90deg, #3978f6, #64a2ff);
+
+    transition: width 0.08s linear;
+  }
+}
+
+.asset-card--playing {
+  border-color: #3978f6;
+
+  box-shadow: 0 0 0 2px rgba(57, 120, 246, 0.15);
+
+  .asset-card-icon {
+    color: #6fa1ff;
+  }
+
+  .asset-card-info strong {
+    color: #6fa1ff;
+  }
+}
+
+.asset-card-play--playing {
+  border-color: #3978f6;
+
+  background: rgba(57, 120, 246, 0.12);
+
+  color: #6fa1ff;
+}
+
+.asset-card-audio-button {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #202d40;
+  border-radius: inherit;
+
+  background: #080d16;
+
+  color: #a5b0c2;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    border-color: #3978f6;
+    background: #182437;
+    color: #edf2fa;
+  }
+
+  &--playing {
+    border-color: #3978f6;
+    background: rgba(57, 120, 246, 0.12);
+    color: #6fa1ff;
+  }
+}
+
+.asset-preview-audio {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 10px 0;
+}
+
+.asset-preview-audio-button {
+  min-width: 170px;
+  height: 38px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 0 18px;
+
+  border: 1px solid #2b5fd7;
+  border-radius: 8px;
+
+  background: rgba(57, 120, 246, 0.08);
+
+  color: #edf2fa;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: rgba(57, 120, 246, 0.18);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.asset-preview-progress {
+  width: 100%;
+  height: 6px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: #1b2433;
+
+  &-bar {
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: linear-gradient(90deg, #3978f6, #63a1ff);
+
+    transition: width 0.08s linear;
+  }
+}
+
+.asset-preview-progress-info {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  color: #8a98ae;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  font-variant-numeric: tabular-nums;
 }

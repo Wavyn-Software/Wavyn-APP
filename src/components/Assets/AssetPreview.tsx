@@ -1,14 +1,27 @@
 // src/components/Assets/AssetPreview.tsx
+
 "use client";
+
+import { Play, Square } from "lucide-react";
 
 import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
 interface Props {
     asset: Asset | null;
+
+    playing: boolean;
+
+    progress: number;
+
+    currentTime: string;
+
+    duration: string;
+
+    onPlay(): void;
 }
 
-export default function AssetPreview({ asset }: Readonly<Props>) {
+export default function AssetPreview({ asset, playing, progress, currentTime, duration, onPlay }: Readonly<Props>) {
     if (!asset) {
         return null;
     }
@@ -30,10 +43,39 @@ export default function AssetPreview({ asset }: Readonly<Props>) {
                 )}
 
                 {asset.type === AssetType.Audio && (
-                    <audio
-                        controls
-                        src={asset.url}
-                    />
+                    <div className="asset-preview-audio">
+                        <button
+                            type="button"
+                            className={`asset-preview-audio-button ${playing ? "asset-preview-audio-button--playing" : ""}`}
+                            onClick={onPlay}
+                        >
+                            {playing ? (
+                                <>
+                                    <Square size={18} />
+                                    Detener
+                                </>
+                            ) : (
+                                <>
+                                    <Play size={18} />
+                                    Reproducir
+                                </>
+                            )}
+                        </button>
+
+                        <div className="asset-preview-progress">
+                            <div
+                                className="asset-preview-progress-bar"
+                                style={{
+                                    width: `${playing ? progress : 0}%`
+                                }}
+                            />
+                        </div>
+
+                        <div className="asset-preview-progress-info">
+                            <span>{currentTime}</span>
+                            <span>{duration}</span>
+                        </div>
+                    </div>
                 )}
 
                 {asset.type === AssetType.Video && (
