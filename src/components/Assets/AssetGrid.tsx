@@ -13,16 +13,16 @@ interface Props {
 
     playing: string | null;
 
-    progress: number;
+    onPlay(path: string): void;
 
     onChange(path: string): void;
 
-    onPlay(path: string): void;
+    onRename(asset: Asset): void;
 
     onDelete(asset: Asset): void;
 }
 
-export default function AssetGrid({ assets, value, playing, progress, onChange, onPlay, onDelete }: Readonly<Props>) {
+export default function AssetGrid({ assets, value, playing, onPlay, onChange, onRename, onDelete }: Readonly<Props>) {
     return (
         <div className="asset-grid">
             {assets.map(asset => (
@@ -33,6 +33,7 @@ export default function AssetGrid({ assets, value, playing, progress, onChange, 
                     playing={playing === asset.path}
                     onClick={() => onChange(asset.path)}
                     onPlay={() => onPlay(asset.path)}
+                    onRename={() => onRename(asset)}
                     onDelete={() => onDelete(asset)}
                 />
             ))}

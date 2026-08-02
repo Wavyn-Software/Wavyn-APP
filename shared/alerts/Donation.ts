@@ -18,7 +18,11 @@ const Donation: AlertDefinition = {
         },
         {
             name: "amount",
-            description: "Monto donado."
+            description: "Cantidad donada"
+        },
+        {
+            name: "currency",
+            description: "Moneda de la donación"
         }
     ],
 

@@ -113,7 +113,9 @@ class AlertService {
     handleDonation(
         user: string,
 
-        amount: string
+        amount: number,
+
+        currency = "€"
     ) {
         this.create(
             "donation",
@@ -122,7 +124,8 @@ class AlertService {
 
             {
                 user,
-                amount
+                amount,
+                currency
             }
         );
     }

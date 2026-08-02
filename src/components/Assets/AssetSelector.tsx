@@ -12,6 +12,7 @@ import AssetSearch from "@/components/Assets/AssetSearch";
 import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsset";
 
 import ConfirmModal from "@/components/Modal/ConfirmModal";
+import RenameAssetModal from "@/components/Modal/RenameAssetModal";
 
 import useAssets from "@/hooks/useAssets";
 import useAudioPreview from "@/hooks/useAudioPreview";
@@ -40,7 +41,11 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
     const [deleteAsset, setDeleteAsset] = useState<Asset | null>(null);
 
+    const [renameAsset, setRenameAsset] = useState<Asset | null>(null);
+
     const [deleting, setDeleting] = useState(false);
+
+    const [renaming, setRenaming] = useState(false);
 
     const upload = useRef<UploadAssetRef>(null);
 
@@ -73,6 +78,40 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
     function goToPage(value: number) {
         setPage(Math.min(Math.max(1, value), totalPages));
+    }
+
+    async function rename(name: string) {
+        if (!renameAsset) {
+            return;
+        }
+
+        setRenaming(true);
+
+        try {
+            const response = await fetch(`/api/assets/rename/${renameAsset.id}`, {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    name
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("No se pudo renombrar el archivo.");
+            }
+
+            setRenameAsset(null);
+
+            await reload();
+        } catch (error) {
+            console.error("Error renombrando asset:", error);
+        } finally {
+            setRenaming(false);
+        }
     }
 
     async function removeAsset() {
@@ -178,9 +217,9 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 assets={paginatedAssets}
                 value={value}
                 playing={playing}
-                progress={progress}
                 onPlay={play}
                 onChange={onChange}
+                onRename={setRenameAsset}
                 onDelete={setDeleteAsset}
             />
 
@@ -217,6 +256,18 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 ref={upload}
                 type={type}
                 onUploaded={reload}
+            />
+
+            <RenameAssetModal
+                open={renameAsset !== null}
+                value={renameAsset?.name ?? ""}
+                loading={renaming}
+                onCancel={() => {
+                    if (!renaming) {
+                        setRenameAsset(null);
+                    }
+                }}
+                onConfirm={rename}
             />
 
             <ConfirmModal

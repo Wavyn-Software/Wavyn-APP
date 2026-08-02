@@ -1,3 +1,5 @@
+// server/repositories/AssetRepository.ts
+
 import Database from "@/server/services/Database";
 
 import type { Asset } from "@/shared/models/Asset";
@@ -67,6 +69,26 @@ class AssetRepository {
         ).get(id) as Asset | undefined;
 
         return asset ?? null;
+    }
+
+    rename(
+        id: string,
+
+        name: string
+    ) {
+        Database.prepare(
+            `
+            UPDATE assets
+
+            SET name=?
+
+            WHERE id=?
+        `
+        ).run(
+            name,
+
+            id
+        );
     }
 
     remove(id: string) {

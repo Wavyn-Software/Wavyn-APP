@@ -140,3 +140,27 @@ export function renameAlertVariant(settings: AlertSettingsData, id: string, newI
         )
     };
 }
+
+/*
+ * Devuelve la variante que debe utilizar una alerta
+ * según el valor del campo definido en variantsRule.
+ */
+export function resolveAlertVariant(
+    settings: AlertSettingsData,
+
+    value: number
+): AlertSettingsVariant {
+    const variants = [...settings.variants].sort((a, b) => a.threshold - b.threshold);
+
+    let selected = settings.default;
+
+    for (const variant of variants) {
+        if (value >= variant.threshold) {
+            selected = variant;
+        } else {
+            break;
+        }
+    }
+
+    return selected;
+}

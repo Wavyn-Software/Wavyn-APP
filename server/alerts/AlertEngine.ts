@@ -16,8 +16,6 @@ export default class AlertEngine {
 
         if (!alert) return;
 
-        console.log(`▶ Reproduciendo alerta ${alert.id}`);
-
         AlertRepository.setPlaying(alert.id);
 
         manager.broadcast({
@@ -55,7 +53,5 @@ export default class AlertEngine {
                 id: alert.id
             }
         });
-
-        console.log(`✔ Alerta finalizada ${alert.id}`);
     }
 }

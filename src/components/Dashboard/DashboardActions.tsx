@@ -18,7 +18,8 @@ interface RaidOptions {
 }
 
 interface DonationOptions {
-    amount: string;
+    amount: number;
+    currency: string;
 }
 
 interface CheerOptions {
@@ -203,7 +204,7 @@ export default function DashboardActions({
 
                 <button
                     type="button"
-                    onClick={() => donation(randomUsername(), { amount: `${Math.floor(Math.random() * 1000) + 1}€` })}
+                    onClick={() => donation(randomUsername(), { amount: Math.floor(Math.random() * 1000) + 1, currency: "€" })}
                 >
                     <Euro size={16} />
 

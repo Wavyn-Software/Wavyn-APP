@@ -348,74 +348,6 @@
     font-size: 9px;
     line-height: 1;
   }
-
-  &-delete {
-    position: absolute;
-
-    top: 7px;
-    right: 7px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 26px;
-    height: 26px;
-
-    padding: 0;
-
-    border: 1px solid transparent;
-    border-radius: 6px;
-
-    background: #182437;
-
-    color: #69778d;
-
-    opacity: 0;
-
-    transform: translateY(-2px);
-
-    pointer-events: none;
-
-    cursor: pointer;
-
-    transition:
-      opacity 0.15s ease,
-      transform 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease;
-
-    svg {
-      width: 14px;
-      height: 14px;
-
-      stroke-width: 2;
-    }
-
-    &:hover {
-      border-color: rgba(239, 68, 68, 0.35);
-
-      background: rgba(239, 68, 68, 0.12);
-
-      color: #f87171;
-    }
-
-    &:focus-visible {
-      opacity: 1;
-
-      transform: translateY(0);
-
-      pointer-events: auto;
-
-      outline: 2px solid rgba(239, 68, 68, 0.35);
-      outline-offset: 1px;
-    }
-
-    &:active {
-      transform: scale(0.92);
-    }
-  }
 }
 
 .asset-preview {
@@ -727,4 +659,96 @@
   font-weight: 600;
 
   font-variant-numeric: tabular-nums;
+}
+
+.asset-card-actions {
+  position: absolute;
+
+  top: 7px;
+  right: 7px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  opacity: 0;
+
+  transform: translateY(-2px);
+
+  pointer-events: none;
+
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.asset-card:hover .asset-card-actions,
+.asset-card:focus-within .asset-card-actions {
+  opacity: 1;
+
+  transform: translateY(0);
+
+  pointer-events: auto;
+}
+
+.asset-card-rename,
+.asset-card-delete {
+  width: 26px;
+  height: 26px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background: #182437;
+
+  color: #69778d;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+
+    stroke-width: 2;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+.asset-card-rename:hover {
+  border-color: rgba(59, 130, 246, 0.35);
+
+  background: rgba(59, 130, 246, 0.12);
+
+  color: #60a5fa;
+}
+
+.asset-card-delete:hover {
+  border-color: rgba(239, 68, 68, 0.35);
+
+  background: rgba(239, 68, 68, 0.12);
+
+  color: #f87171;
+}
+
+.asset-card-rename:focus-visible,
+.asset-card-delete:focus-visible {
+  outline: 2px solid rgba(57, 120, 246, 0.35);
+
+  outline-offset: 1px;
 }

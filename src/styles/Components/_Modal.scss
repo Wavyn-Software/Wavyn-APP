@@ -1,3 +1,4 @@
+// src/styles/Components/_Modal.scss
 .confirm-modal {
   position: fixed;
   inset: 0;
@@ -95,6 +96,49 @@
 
     &:hover:not(:disabled) {
       background: #ef4756;
+    }
+  }
+}
+
+.confirm-modal-input {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  span {
+    color: #8a96ab;
+
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+
+    padding: 10px 12px;
+
+    box-sizing: border-box;
+
+    border: 1px solid #202d40;
+    border-radius: 8px;
+
+    outline: none;
+
+    background: #0b121e;
+
+    color: #edf2fa;
+
+    font-size: 13px;
+
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+
+    &:focus {
+      border-color: #3978f6;
+
+      box-shadow: 0 0 0 2px rgba(57, 120, 246, 0.15);
     }
   }
 }

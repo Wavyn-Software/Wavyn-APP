@@ -51,7 +51,8 @@ interface RaidOptions {
 }
 
 interface DonationOptions {
-    amount: string;
+    amount: number;
+    currency: string;
 }
 
 interface CheerOptions {
@@ -168,7 +169,8 @@ export default function Dashboard() {
             type: MessageType.DashboardDonation,
             data: {
                 user,
-                amount: options.amount
+                amount: options.amount,
+                currency: options.currency
             }
         });
     }

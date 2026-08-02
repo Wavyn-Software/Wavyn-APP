@@ -1,3 +1,4 @@
+// src/core/alerts/AlertContext.ts
 import { createContext } from "react";
 
 import type { AlertView } from "@/shared/models/AlertView";

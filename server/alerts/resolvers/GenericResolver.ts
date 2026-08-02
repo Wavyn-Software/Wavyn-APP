@@ -1,4 +1,5 @@
 // server/alerts/resolvers/GenericResolver.ts
+
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import TemplateEngine from "@/server/templates/TemplateEngine";
@@ -22,14 +23,18 @@ export default class GenericResolver implements AlertResolver {
 
     build(alert: Alert): AlertView {
         const payload = (alert.payload ?? {}) as Record<string, unknown>;
+
         const context = {
             ...payload,
             ...this.buildContext(payload)
         };
 
-        const settings = resolveAlertSettings(this.definition, SettingsRepository);
+        const settings = resolveAlertSettings(this.definition, payload, SettingsRepository);
+
         const title = settings.title ?? "";
+
         const message = settings.message ?? "";
+
         const visual = parseAlertVisualSettings(settings.visual ?? null);
 
         return {
@@ -43,9 +48,9 @@ export default class GenericResolver implements AlertResolver {
 
             duration: Number(settings.duration ?? 5000),
 
-            sound: settings.sound ?? null,
+            sound: settings.sound || null,
 
-            image: settings.image ?? null,
+            image: settings.image || null,
 
             visual,
 

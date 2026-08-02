@@ -35,7 +35,9 @@ export async function GET(
         const buffer = await fs.readFile(filepath);
 
         return new NextResponse(buffer);
-    } catch {
+    } catch (error) {
+        console.error(error);
+
         return NextResponse.json(
             {
                 error: "Not found"

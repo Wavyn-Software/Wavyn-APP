@@ -39,12 +39,13 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     user: string;
-    amount: string;
+    amount: number;
+    currency: string;
 }>(
     ServerEventType.Donation,
 
     payload => {
-        AlertService.handleDonation(payload.user, payload.amount);
+        AlertService.handleDonation(payload.user, payload.amount, payload.currency);
     }
 );
 

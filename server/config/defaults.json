@@ -40,7 +40,7 @@
     "raid.image": "",
 
     "donation.title": "💶 ¡Nueva donación!",
-    "donation.message": "¡{user} ha donado {amount}!",
+    "donation.message": "¡{user} ha donado {amount}{currency}!",
     "donation.duration": "5000",
     "donation.priority": "0",
     "donation.enabled": "true",

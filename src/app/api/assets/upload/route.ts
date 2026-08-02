@@ -1,6 +1,6 @@
+// src/app/api/assets/upload/route.ts
 import AssetService from "@/server/services/AssetService";
 import type AssetType from "@/shared/models/AssetType";
-// src/app/api/assets/upload/route.ts
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {

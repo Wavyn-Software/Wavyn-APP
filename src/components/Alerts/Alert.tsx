@@ -87,6 +87,7 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     const alertMessage = resolvePluralText(alert.message, isPlural);
 
     const imageUrl = alert.image ? resolveAlertAssetUrl(alert.image, "image") : null;
+    const soundUrl = alert.sound ? resolveAlertAssetUrl(alert.sound, "audio") : null;
 
     const hasImage = Boolean(imageUrl);
 
@@ -95,14 +96,6 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     }, [imageUrl]);
 
     const showImage = visual.imageStyle.visible && hasImage && !imageError;
-
-    console.log({
-        "alert.image": alert.image,
-        imageUrl,
-        "visual.imageStyle.visible": visual.imageStyle.visible,
-        imageError,
-        showImage: visual.imageStyle.visible && Boolean(imageUrl)
-    });
 
     return (
         <motion.div
@@ -141,11 +134,7 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
                                 maxWidth: visual.imageStyle.maxWidth,
                                 maxHeight: visual.imageStyle.maxHeight
                             }}
-                            onLoad={() => {
-                                console.log("Alert image loaded:", imageUrl);
-                            }}
                             onError={() => {
-                                console.log("Alert image failed:", imageUrl);
                                 setImageError(true);
                             }}
                         />

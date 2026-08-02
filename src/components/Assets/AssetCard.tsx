@@ -2,7 +2,7 @@
 
 "use client";
 
-import { FileImage, FileVideo, Play, Square, Trash2 } from "lucide-react";
+import { FileImage, FileVideo, Pencil, Play, Square, Trash2 } from "lucide-react";
 
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
@@ -20,10 +20,12 @@ interface Props {
 
     onPlay(): void;
 
+    onRename(): void;
+
     onDelete(): void;
 }
 
-export default function AssetCard({ asset, selected, playing, onClick, onPlay, onDelete }: Readonly<Props>) {
+export default function AssetCard({ asset, selected, playing, onClick, onPlay, onRename, onDelete }: Readonly<Props>) {
     function renderPreview() {
         switch (asset.type) {
             case AssetType.Image: {
@@ -103,6 +105,20 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
             <div className="asset-card-actions">
                 <button
                     type="button"
+                    className="asset-card-rename"
+                    title={`Renombrar ${asset.name}`}
+                    aria-label={`Renombrar ${asset.name}`}
+                    onClick={event => {
+                        event.stopPropagation();
+
+                        onRename();
+                    }}
+                >
+                    <Pencil size={16} />
+                </button>
+
+                <button
+                    type="button"
                     className="asset-card-delete"
                     title={`Eliminar ${asset.name}`}
                     aria-label={`Eliminar ${asset.name}`}
@@ -112,7 +128,7 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
                         onDelete();
                     }}
                 >
-                    <Trash2 size={17} />
+                    <Trash2 size={16} />
                 </button>
             </div>
         </div>

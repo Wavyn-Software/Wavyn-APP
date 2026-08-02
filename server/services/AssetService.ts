@@ -1,9 +1,12 @@
 // server/services/AssetService.ts
+
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+
 import AssetRepository from "@/server/repositories/AssetRepository";
 import AssetStorage from "@/server/storage/AssetStorage";
+
 import type { Asset } from "@/shared/models/Asset";
 import type AssetType from "@/shared/models/AssetType";
 
@@ -51,9 +54,37 @@ class AssetService {
     get(id: string) {
         const asset = AssetRepository.get(id);
 
-        if (!asset) return null;
+        if (!asset) {
+            return null;
+        }
 
         return this.toModel(asset);
+    }
+
+    rename(
+        id: string,
+
+        name: string
+    ) {
+        const asset = AssetRepository.get(id);
+
+        if (!asset) {
+            return false;
+        }
+
+        const trimmed = name.trim();
+
+        if (!trimmed) {
+            return false;
+        }
+
+        AssetRepository.rename(
+            id,
+
+            trimmed
+        );
+
+        return true;
     }
 
     async remove(id: string) {
@@ -63,7 +94,11 @@ class AssetService {
             return false;
         }
 
-        const filepath = path.join(AssetStorage.directory(asset.type), asset.path);
+        const filepath = path.join(
+            AssetStorage.directory(asset.type),
+
+            asset.path
+        );
 
         try {
             await fs.unlink(filepath);

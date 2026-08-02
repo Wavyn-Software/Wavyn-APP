@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import AlertPreviewPanel from "./AlertPreviewPanel";
 import AlertTextStyleField from "./AlertTextStyleField";
@@ -21,23 +21,19 @@ interface AlertVisualEditorProps {
 }
 
 export default function AlertVisualEditor({ alertType, variant, onVisualSettingsChange }: Readonly<AlertVisualEditorProps>) {
-    const [visual, setVisual] = useState<AlertVisualSettings>(variant.visual);
-
-    useEffect(() => {
-        setVisual(variant.visual);
-    }, [variant]);
+    const visual = variant.visual;
 
     const updateVisual = useCallback(
         (updater: (current: AlertVisualSettings) => AlertVisualSettings) => {
-            setVisual(current => {
-                const next = updater(current);
+            const next = updater(visual);
 
-                onVisualSettingsChange?.(next);
+            if (JSON.stringify(next) === JSON.stringify(visual)) {
+                return;
+            }
 
-                return next;
-            });
+            onVisualSettingsChange?.(next);
         },
-        [onVisualSettingsChange]
+        [visual, onVisualSettingsChange]
     );
 
     return (

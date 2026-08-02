@@ -14,7 +14,8 @@
                 "useKeyWithClickEvents": "off",
                 "noLabelWithoutControl": "off",
                 "useSemanticElements": "off",
-                "useMediaCaption": "off"
+                "useMediaCaption": "off",
+                "noAutofocus": "off"
             },
             "correctness": {
                 "noChildrenProp": "off",
