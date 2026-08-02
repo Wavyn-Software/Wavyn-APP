@@ -65,5 +65,14 @@ CREATE TABLE IF NOT EXISTS assets (
     created_at INTEGER NOT NULL
 
 );
+
+CREATE TABLE IF NOT EXISTS twitch_imports (
+    provider TEXT NOT NULL,
+    type TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    imported_at INTEGER NOT NULL,
+
+    PRIMARY KEY(provider, type, external_id)
+);
 `
 ];

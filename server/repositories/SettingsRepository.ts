@@ -90,6 +90,18 @@ class SettingsRepository {
             Date.now()
         );
     }
+
+    remove(key: string) {
+        Database.prepare(
+            `
+        DELETE
+
+        FROM settings
+
+        WHERE key = ?
+        `
+        ).run(key);
+    }
 }
 
 export default new SettingsRepository();

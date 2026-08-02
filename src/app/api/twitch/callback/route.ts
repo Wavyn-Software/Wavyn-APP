@@ -1,0 +1,40 @@
+// src/app/api/twitch/callback/route.ts
+
+import { cookies } from "next/headers";
+import { type NextRequest, NextResponse } from "next/server";
+
+import TwitchApi from "@/server/services/TwitchApi";
+import TwitchAuthService from "@/server/services/TwitchAuthService";
+
+export async function GET(request: NextRequest) {
+    const searchParams = request.nextUrl.searchParams;
+
+    const code = searchParams.get("code");
+
+    const state = searchParams.get("state");
+
+    const storedState = (await cookies()).get("twitch_oauth_state")?.value;
+
+    if (!code || !state || state !== storedState) {
+        return NextResponse.json(
+            {
+                error: "Invalid OAuth state"
+            },
+            {
+                status: 400
+            }
+        );
+    }
+
+    const token = await TwitchAuthService.exchangeCode(code);
+
+    console.log(token);
+
+    TwitchAuthService.saveToken(token);
+
+    const user = await TwitchApi.getCurrentUser();
+
+    TwitchAuthService.saveUser(user);
+
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+}
