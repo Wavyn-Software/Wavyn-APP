@@ -3,13 +3,14 @@
 import TwitchConfig from "@/config/twitch";
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import type { TwitchProfile } from "@/shared/models/TwitchProfile";
 import type { TwitchUser } from "@/shared/models/TwitchUser";
+import type { UserProfile } from "@/shared/models/UserProfile";
 
-import type { StoredOAuthToken } from "./oauth/OAuthTypes";
 import OAuthService from "./oauth/OAuthService";
+import type { StoredOAuthToken } from "./oauth/OAuthTypes";
 
 import ApplicationStatusService from "./ApplicationStatusService";
+import TwitchApi from "./TwitchApi";
 
 export interface TwitchTokenResponse {
     access_token: string;
@@ -84,7 +85,7 @@ class TwitchOAuthService extends OAuthService {
         ApplicationStatusService.notifyChanged();
     }
 
-    getUser(): TwitchProfile | null {
+    getUser(): UserProfile | null {
         const id = SettingsRepository.get("twitch.user_id");
         const login = SettingsRepository.get("twitch.login");
         const displayName = SettingsRepository.get("twitch.display_name");
@@ -121,6 +122,12 @@ class TwitchOAuthService extends OAuthService {
         }
 
         ApplicationStatusService.notifyChanged();
+    }
+
+    async synchronizeUser() {
+        const user = await TwitchApi.getCurrentUser();
+
+        this.saveUser(user);
     }
 }
 

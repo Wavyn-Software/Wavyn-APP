@@ -1,0 +1,69 @@
+// src/app/api/streamelements/connect/route.ts
+
+import { type NextRequest, NextResponse } from "next/server";
+
+import StreamElementsApi from "@/server/services/StreamElementsApi";
+import StreamElementsJwtService from "@/server/services/StreamElementsJwtService";
+import StreamElementsRealtimeService from "@/server/services/StreamElementsRealtimeService";
+import StreamElementsService from "@/server/services/StreamElementsService";
+import StreamElementsUserService from "@/server/services/StreamElementsUserService";
+
+export async function POST(request: NextRequest) {
+    const { jwt } = (await request.json()) as {
+        jwt?: string;
+    };
+
+    if (!jwt) {
+        return NextResponse.json(
+            {
+                error: "JWT requerido."
+            },
+            {
+                status: 400
+            }
+        );
+    }
+
+    try {
+        const user = await StreamElementsApi.getCurrentUser(jwt);
+
+        const channel = user.channels.find(channel => channel._id === user.primaryChannel) ?? user.channels[0];
+
+        if (!channel) {
+            throw new Error("El usuario no tiene ningún canal.");
+        }
+
+        // Persistimos la configuración.
+        StreamElementsJwtService.set(jwt);
+
+        StreamElementsUserService.save({
+            id: channel._id,
+
+            login: channel.username,
+
+            displayName: channel.displayName,
+
+            broadcasterType: channel.broadcasterType,
+
+            profileImageUrl: channel.avatar
+        });
+
+        StreamElementsService.setChannel(channel._id);
+
+        // Iniciar conexión Realtime.
+        await StreamElementsRealtimeService.initialize();
+
+        return NextResponse.json({
+            success: true
+        });
+    } catch (error) {
+        return NextResponse.json(
+            {
+                error: error instanceof Error ? error.message : "No se pudo conectar con StreamElements."
+            },
+            {
+                status: 400
+            }
+        );
+    }
+}

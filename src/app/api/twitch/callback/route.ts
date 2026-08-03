@@ -3,44 +3,39 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
-import StreamElementsService from "@/server/services/StreamElementsService";
+import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 import TwitchApi from "@/server/services/TwitchApi";
 import TwitchOAuthService from "@/server/services/TwitchOAuthService";
-import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 
 export async function GET(request: NextRequest) {
-    const searchParams = request.nextUrl.searchParams;
+    try {
+        const searchParams = request.nextUrl.searchParams;
 
-    const code = searchParams.get("code");
+        await TwitchOAuthService.completeAuthentication({
+            code: searchParams.get("code"),
 
-    const state = searchParams.get("state");
+            state: searchParams.get("state"),
 
-    const storedState = (await cookies()).get("twitch_oauth_state")?.value;
+            expectedState: (await cookies()).get("twitch_oauth_state")?.value
+        });
 
-    if (!code || !state || state !== storedState) {
+        const user = await TwitchApi.getCurrentUser();
+
+        TwitchOAuthService.saveUser(user);
+
+        await TwitchOAuthService.synchronizeUser();
+
+        ApplicationStatusService.notifyChanged();
+
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+    } catch (error) {
         return NextResponse.json(
             {
-                error: "Invalid OAuth state"
+                error: error instanceof Error ? error.message : String(error)
             },
             {
                 status: 400
             }
         );
     }
-
-    const token = await TwitchOAuthService.exchangeCode(code);
-
-    console.log(token);
-
-    TwitchOAuthService.saveToken(token);
-
-    const user = await TwitchApi.getCurrentUser();
-
-    TwitchOAuthService.saveUser(user);
-
-    await StreamElementsService.synchronizeUser();
-
-    ApplicationStatusService.notifyChanged();
-
-    return NextResponse.redirect(new URL("/dashboard", request.url));
 }

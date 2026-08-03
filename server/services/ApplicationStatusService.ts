@@ -6,6 +6,8 @@ import StreamElementsService from "./StreamElementsService";
 import TwitchOAuthService from "./TwitchOAuthService";
 
 import ApplicationNotifier from "@/server/websocket/ApplicationNotifier";
+import StreamElementsJwtService from "./StreamElementsJwtService";
+import StreamElementsUserService from "./StreamElementsUserService";
 
 class ApplicationStatusService {
     getStatus(socketConnected = false): ApplicationStatus {
@@ -21,7 +23,9 @@ class ApplicationStatusService {
             },
 
             streamElements: {
-                connected: StreamElementsService.getChannel() !== null,
+                configured: StreamElementsJwtService.isConfigured(),
+
+                connected: StreamElementsJwtService.isConfigured() && StreamElementsUserService.get() !== null,
 
                 realtime: {
                     connected: StreamElementsRealtimeService.isConnected(),
@@ -29,11 +33,9 @@ class ApplicationStatusService {
                     authenticated: StreamElementsRealtimeService.isAuthenticated()
                 },
 
-                channel: StreamElementsService.getChannel(),
+                user: StreamElementsUserService.get(),
 
-                username: StreamElementsService.getUsername(),
-
-                displayName: StreamElementsService.getDisplayName()
+                channel: StreamElementsService.getChannel()
             }
         };
     }

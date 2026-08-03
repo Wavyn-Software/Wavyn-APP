@@ -27,6 +27,7 @@ export default function OAuthConnectionButton({
     if (loading) {
         return (
             <button
+                type="button"
                 className="oauth-connection-button oauth-connection-button--loading"
                 disabled
             >
@@ -43,6 +44,7 @@ export default function OAuthConnectionButton({
     if (!connected) {
         return (
             <button
+                type="button"
                 className="oauth-connection-button oauth-connection-button--connect"
                 style={
                     {
@@ -60,6 +62,7 @@ export default function OAuthConnectionButton({
 
     return (
         <button
+            type="button"
             className="oauth-connection-button oauth-connection-button--disconnect"
             onClick={() => {
                 void onLogout();

@@ -1,22 +1,14 @@
 // server/services/StreamElementsRealtimeService.ts
 
-import { type Socket, io } from "socket.io-client";
+import crypto from "node:crypto";
 
-import TwitchOAuthService from "./TwitchOAuthService";
-
-import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
+import ApplicationStatusService from "./ApplicationStatusService";
 import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
-
-interface ImportResult {
-    total: number;
-
-    imported: number;
-
-    skipped: number;
-}
+import StreamElementsJwtService from "./StreamElementsJwtService";
+import StreamElementsService from "./StreamElementsService";
 
 class StreamElementsRealtimeService {
-    #socket: Socket | null = null;
+    #socket: WebSocket | null = null;
 
     #connected = false;
 
@@ -27,80 +19,152 @@ class StreamElementsRealtimeService {
             return;
         }
 
-        const accessToken = await TwitchOAuthService.getAccessToken();
+        const jwt = StreamElementsJwtService.get();
 
-        if (!accessToken) {
+        const channel = StreamElementsService.getChannel();
+
+        if (!jwt || !channel) {
             return;
         }
 
-        this.connect(accessToken);
+        console.log("[SE] Connecting...");
+
+        this.#socket = new WebSocket("wss://astro.streamelements.com/");
+
+        this.registerListeners(jwt, channel);
     }
 
-    private connect(accessToken: string) {
-        this.#socket = io("https://realtime.streamelements.com", {
-            transports: ["websocket"]
-        });
-
-        this.registerListeners(accessToken);
-    }
-
-    private authenticate(accessToken: string) {
-        this.#socket?.emit("authenticate", {
-            method: "oauth2",
-
-            token: accessToken
-        });
-    }
-
-    private registerListeners(accessToken: string) {
+    private registerListeners(jwt: string, channel: string) {
         if (!this.#socket) {
             return;
         }
 
-        this.#socket.on("connect", () => {
+        this.#socket.onopen = () => {
             this.#connected = true;
 
-            console.info("[StreamElements] Connected");
+            console.log("[SE] Connected");
 
-            this.authenticate(accessToken);
-        });
+            ApplicationStatusService.notifyChanged();
+        };
 
-        this.#socket.on("authenticated", data => {
-            this.#authenticated = true;
+        this.#socket.onmessage = event => {
+            console.log("[SE] <=", event.data);
 
-            console.info(`[StreamElements] Authenticated (${data.channelId})`);
-        });
+            let message: unknown;
 
-        this.#socket.on("disconnect", reason => {
+            try {
+                message = JSON.parse(event.data);
+            } catch {
+                return;
+            }
+
+            const packet = message as {
+                type?: string;
+
+                topic?: string;
+
+                room?: string;
+
+                error?: string;
+
+                data?: any;
+            };
+
+            switch (packet.type) {
+                case "welcome":
+                    this.subscribe(jwt, channel);
+
+                    break;
+
+                case "response":
+                    if ("error" in packet) {
+                        console.error("[SE]", packet.error, packet.data);
+
+                        break;
+                    }
+
+                    this.#authenticated = true;
+
+                    console.log("[SE]", packet.data);
+
+                    ApplicationStatusService.notifyChanged();
+
+                    break;
+
+                case "message":
+                    try {
+                        console.log("[SE Activity]", packet.topic, packet.data);
+                        StreamElementsEventProcessor.process(packet.data);
+                    } catch (error) {
+                        console.error(error);
+                    }
+
+                    break;
+
+                default:
+                    console.log("[SE]", packet);
+            }
+        };
+
+        this.#socket.onerror = error => {
+            console.error("[SE] Error", error);
+        };
+
+        this.#socket.onclose = event => {
+            console.warn(`[SE] Closed (${event.code}) ${event.reason}`);
+
+            this.#socket = null;
+
             this.#connected = false;
+
             this.#authenticated = false;
 
-            console.warn(`[StreamElements] Disconnected (${reason})`);
-        });
+            ApplicationStatusService.notifyChanged();
+        };
+    }
 
-        this.#socket.on("unauthorized", error => {
-            console.error("[StreamElements] Unauthorized", error);
-        });
+    private subscribe(jwt: string, channel: string) {
+        if (!this.#socket) {
+            return;
+        }
 
-        this.#socket.on("event", (activity: StreamElementsActivity) => {
-            try {
-                StreamElementsEventProcessor.process(activity);
-            } catch (error) {
-                console.error("[StreamElementsRealtime]", activity, error);
+        const payload = {
+            type: "subscribe",
+
+            nonce: crypto.randomUUID(),
+
+            data: {
+                topic: "channel.activities",
+
+                room: channel,
+
+                token: jwt,
+
+                token_type: "jwt"
             }
-        });
+        };
 
-        this.#socket.on("event:test", activity => {
-            console.log("[TEST]", activity);
-        });
+        console.log("[SE] =>", payload);
 
-        this.#socket.on("event:update", activity => {
-            console.log("[UPDATE]", activity);
-        });
+        this.#socket.send(JSON.stringify(payload));
+    }
 
-        this.#socket.on("event:reset", activity => {
-            console.log("[RESET]", activity);
-        });
+    disconnect() {
+        this.#socket?.close();
+
+        this.#socket = null;
+
+        this.#connected = false;
+
+        this.#authenticated = false;
+
+        ApplicationStatusService.notifyChanged();
+    }
+
+    async reconnect() {
+        this.disconnect();
+
+        await this.initialize();
     }
 
     isConnected() {

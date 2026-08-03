@@ -2,7 +2,9 @@
 
 import { NextResponse } from "next/server";
 
+import StreamElementsRealtimeService from "@/server/services/StreamElementsRealtimeService";
 import StreamElementsService from "@/server/services/StreamElementsService";
+import StreamElementsUserService from "@/server/services/StreamElementsUserService";
 import TwitchOAuthService from "@/server/services/TwitchOAuthService";
 
 export async function GET() {
@@ -24,11 +26,15 @@ export async function GET() {
         streamElements: {
             connected: StreamElementsService.getChannel() !== null,
 
-            channel: StreamElementsService.getChannel(),
+            realtime: {
+                connected: StreamElementsRealtimeService.isConnected(),
 
-            username: StreamElementsService.getUsername(),
+                authenticated: StreamElementsRealtimeService.isAuthenticated()
+            },
 
-            displayName: StreamElementsService.getDisplayName()
+            user: StreamElementsUserService.get(),
+
+            channel: StreamElementsService.getChannel()
         }
     });
 }

@@ -41,7 +41,7 @@ export default function TwitchCard() {
                         <button
                             type="button"
                             onClick={() => {
-                                window.location.href = "/api/twitch/disconnect";
+                                window.location.href = "/api/twitch/logout";
                             }}
                         >
                             Desconectar

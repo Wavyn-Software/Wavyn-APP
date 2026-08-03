@@ -6,7 +6,7 @@ class TwitchConnectionService {
     }
 
     async logout() {
-        await fetch("/api/twitch/disconnect", {
+        await fetch("/api/twitch/logout", {
             method: "POST"
         });
     }

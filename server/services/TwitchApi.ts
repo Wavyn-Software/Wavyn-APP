@@ -2,7 +2,9 @@
 
 import TwitchConfig from "@/config/twitch";
 
-import TwitchAuthService, { type TwitchUser } from "./TwitchOAuthService";
+import TwitchOAuthService from "./TwitchOAuthService";
+
+import type { TwitchUser } from "@/shared/models/TwitchUser";
 
 class TwitchApi {
     private async request<T>(
@@ -12,7 +14,7 @@ class TwitchApi {
 
         body?: unknown
     ): Promise<T> {
-        const accessToken = await TwitchAuthService.getAccessToken();
+        const accessToken = await TwitchOAuthService.getAccessToken();
 
         if (!accessToken) {
             throw new Error("Twitch no está conectado.");

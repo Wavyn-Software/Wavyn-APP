@@ -66,15 +66,23 @@ export default function ApplicationStatus({ children }: Readonly<PropsWithChildr
                 </div>
             </div>
 
-            {status.twitch.user && (
+            {status.streamElements.user && (
                 <div className="application-status-user">
                     <img
                         className="application-status-avatar"
-                        src={status.twitch.user.profileImageUrl}
-                        alt={status.twitch.user.displayName}
+                        src={status.streamElements.user.profileImageUrl}
+                        alt={status.streamElements.user.displayName}
+                        width={32}
+                        height={32}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
                     />
 
-                    <span>{status.twitch.user.displayName}</span>
+                    <div className="application-status-user-info">
+                        <strong>{status.streamElements.user.displayName}</strong>
+
+                        <span>@{status.streamElements.user.login}</span>
+                    </div>
                 </div>
             )}
 

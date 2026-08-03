@@ -1,0 +1,199 @@
+// src/components/StreamElements/StreamElementsConnectionModal.tsx
+
+"use client";
+
+import { Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import Modal from "@/components/Modal/Modal";
+
+import useApplicationStatus from "@/hooks/useApplicationStatus";
+import StreamElementsConnectionService from "@/server/services/StreamElementsConnectionService";
+
+interface Props {
+    open: boolean;
+
+    onClose(): void;
+}
+
+export default function StreamElementsConnectionModal({ open, onClose }: Readonly<Props>) {
+    const status = useApplicationStatus();
+
+    const [editing, setEditing] = useState(false);
+
+    const [jwt, setJwt] = useState("");
+
+    const [showJwt, setShowJwt] = useState(false);
+
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        setEditing(!status?.streamElements.connected);
+
+        setJwt("");
+
+        setShowJwt(false);
+    }, [open, status]);
+
+    async function save() {
+        if (!jwt.trim()) {
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            await StreamElementsConnectionService.connect(jwt);
+
+            onClose();
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function disconnect() {
+        setLoading(true);
+
+        try {
+            await StreamElementsConnectionService.disconnect();
+
+            onClose();
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    if (!open) {
+        return null;
+    }
+
+    return (
+        <Modal
+            open={open}
+            title="Conexión con StreamElements"
+            onClose={onClose}
+            size="md"
+        >
+            <div className="streamelements-modal">
+                {!editing && status?.streamElements.user ? (
+                    <>
+                        <div className="streamelements-modal-account">
+                            <img
+                                className="streamelements-modal-avatar"
+                                src={status.streamElements.user.profileImageUrl}
+                                alt={status.streamElements.user.displayName}
+                            />
+
+                            <div className="streamelements-modal-account-info">
+                                <strong>{status.streamElements.user.displayName}</strong>
+
+                                <span>@{status.streamElements.user.login}</span>
+                            </div>
+
+                            <div className="streamelements-modal-badge streamelements-modal-badge--connected">Conectado</div>
+                        </div>
+
+                        <p className="streamelements-modal-description">
+                            StreamElements está configurado correctamente. Puedes actualizar el JWT o desconectar la cuenta.
+                        </p>
+
+                        <div className="streamelements-modal-actions">
+                            <button
+                                type="button"
+                                className="button button-secondary"
+                                onClick={() => {
+                                    setEditing(true);
+
+                                    setJwt("");
+
+                                    setShowJwt(false);
+                                }}
+                            >
+                                <Pencil size={16} />
+
+                                <span>Actualizar JWT</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className="button button-danger"
+                                disabled={loading}
+                                onClick={() => void disconnect()}
+                            >
+                                <Trash2 size={16} />
+
+                                <span>Desconectar</span>
+                            </button>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <p className="streamelements-modal-description">
+                            Introduce el JWT de StreamElements para conectar la aplicación.
+                        </p>
+
+                        <div className="streamelements-modal-field">
+                            <label htmlFor="streamelements-jwt">JWT</label>
+
+                            <div className="streamelements-modal-input">
+                                <input
+                                    id="streamelements-jwt"
+                                    type={showJwt ? "text" : "password"}
+                                    value={jwt}
+                                    autoComplete="off"
+                                    placeholder="Pega aquí tu JWT..."
+                                    onChange={event => setJwt(event.target.value)}
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowJwt(value => !value)}
+                                >
+                                    {showJwt ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="streamelements-modal-actions">
+                            <button
+                                type="button"
+                                className="button button-secondary"
+                                disabled={loading}
+                                onClick={() => {
+                                    if (status?.streamElements.connected) {
+                                        setEditing(false);
+
+                                        setJwt("");
+
+                                        setShowJwt(false);
+                                    } else {
+                                        onClose();
+                                    }
+                                }}
+                            >
+                                <X size={16} />
+
+                                <span>Cancelar</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className="button button-primary"
+                                disabled={loading || jwt.trim().length === 0}
+                                onClick={() => void save()}
+                            >
+                                <Save size={16} />
+
+                                <span>{status?.streamElements.connected ? "Actualizar JWT" : "Conectar"}</span>
+                            </button>
+                        </div>
+                    </>
+                )}
+            </div>
+        </Modal>
+    );
+}

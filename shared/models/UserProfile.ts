@@ -1,6 +1,6 @@
-// shared/models/TwitchProfile.ts
+// shared/models/UserProfile.ts
 
-export interface TwitchProfile {
+export interface UserProfile {
     id: string;
 
     login: string;

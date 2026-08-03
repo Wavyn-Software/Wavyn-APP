@@ -2,9 +2,10 @@
 
 import StreamElementsConfig from "@/config/streamElements";
 
-import StreamElementsOAuthService from "./StreamElementsOAuthService";
+import StreamElementsJwtService from "./StreamElementsJwtService";
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
+import type { StreamElementsUser } from "@/shared/models/StreamElementsUser";
 
 interface GetActivitiesOptions {
     limit?: number;
@@ -27,16 +28,20 @@ interface GetActivitiesOptions {
 }
 
 class StreamElementsApi {
-    private async request<T>(endpoint: string): Promise<T> {
-        const accessToken = await StreamElementsOAuthService.getAccessToken();
+    private async request<T>(
+        endpoint: string,
 
-        if (!accessToken) {
-            throw new Error("StreamElements no está conectado.");
+        jwt?: string
+    ): Promise<T> {
+        const token = jwt ?? StreamElementsJwtService.get();
+
+        if (!token) {
+            throw new Error("StreamElements JWT no configurado.");
         }
 
         const response = await fetch(`${StreamElementsConfig.api}${endpoint}`, {
             headers: {
-                Authorization: `OAuth ${accessToken}`
+                Authorization: `Bearer ${token}`
             }
         });
 
@@ -95,18 +100,8 @@ class StreamElementsApi {
         return this.request<StreamElementsActivity[]>(`/activities/${channel}${query ? `?${query}` : ""}`);
     }
 
-    async getCurrentUser() {
-        return this.request<{
-            _id: string;
-
-            username: string;
-
-            displayName: string;
-
-            avatar: string;
-
-            provider: string;
-        }>("/users/current");
+    async getCurrentUser(jwt?: string): Promise<StreamElementsUser> {
+        return this.request<StreamElementsUser>("/users/current", jwt);
     }
 }
 

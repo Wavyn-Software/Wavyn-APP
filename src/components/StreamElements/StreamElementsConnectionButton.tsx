@@ -2,23 +2,38 @@
 
 "use client";
 
-import OAuthConnectionButton from "@/components/OAuth/OAuthConnectionButton";
+import { Link2, Link2Off } from "lucide-react";
+import { useState } from "react";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
-import StreamElementsConnectionService from "@/server/services/StreamElementsConnectionService";
+import StreamElementsConnectionModal from "./StreamElementsConnectionModal";
 
 export default function StreamElementsConnectionButton() {
     const status = useApplicationStatus();
 
+    const [open, setOpen] = useState(false);
+
+    const connected = !!status?.streamElements.connected;
+
     return (
-        <OAuthConnectionButton
-            provider="StreamElements"
-            connected={status?.streamElements.connected ?? false}
-            loading={!status}
-            color="#00bcd4"
-            onLogin={() => StreamElementsConnectionService.login()}
-            onLogout={() => StreamElementsConnectionService.logout()}
-        />
+        <>
+            <button
+                type="button"
+                className={`oauth-connection-button ${
+                    connected ? "oauth-connection-button--disconnect" : "oauth-connection-button--connect"
+                }`}
+                onClick={() => setOpen(true)}
+            >
+                {connected ? <Link2 size={16} /> : <Link2Off size={16} />}
+
+                <span>StreamElements</span>
+            </button>
+
+            <StreamElementsConnectionModal
+                open={open}
+                onClose={() => setOpen(false)}
+            />
+        </>
     );
 }

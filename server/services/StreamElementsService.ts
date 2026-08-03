@@ -1,37 +1,13 @@
 // server/services/StreamElementsService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
-
-import StreamElementsApi from "./StreamElementsApi";
 import ApplicationStatusService from "./ApplicationStatusService";
 
 const DEFAULT_RECOVERY_MONTHS = 3;
 
 class StreamElementsService {
-    async synchronizeUser() {
-        const user = await StreamElementsApi.getCurrentUser();
-
-        SettingsRepository.set("streamelements.channel", user._id);
-
-        SettingsRepository.set("streamelements.username", user.username);
-
-        SettingsRepository.set("streamelements.display_name", user.displayName);
-
-        ApplicationStatusService.notifyChanged();
-
-        return user;
-    }
-
     getChannel() {
         return SettingsRepository.get("streamelements.channel");
-    }
-
-    getUsername() {
-        return SettingsRepository.get("streamelements.username");
-    }
-
-    getDisplayName() {
-        return SettingsRepository.get("streamelements.display_name");
     }
 
     getLastSync() {
@@ -72,6 +48,18 @@ class StreamElementsService {
 
     setLastRecovery(timestamp: number) {
         SettingsRepository.set("streamelements.last_recovery", String(timestamp));
+    }
+
+    setChannel(channelId: string) {
+        SettingsRepository.set("streamelements.channel", channelId);
+
+        ApplicationStatusService.notifyChanged();
+    }
+
+    clearChannel() {
+        SettingsRepository.remove("streamelements.channel");
+
+        ApplicationStatusService.notifyChanged();
     }
 }
 

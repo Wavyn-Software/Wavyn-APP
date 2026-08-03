@@ -28,10 +28,10 @@ import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import useAlertVariant from "@/hooks/useAlertVariant";
 import ApplicationStatus from "@/components/Dashboard/ApplicationStatus";
-// import TwitchConnectionButton from "@/components/Twitch/TwitchConnectionButton";
 import StreamElementsConnectionButton from "@/components/StreamElements/StreamElementsConnectionButton";
+import useAlertVariant from "@/hooks/useAlertVariant";
+// import TwitchConnectionButton from "@/components/Twitch/TwitchConnectionButton";
 
 interface AlertSchedulerStatus {
     paused: boolean;

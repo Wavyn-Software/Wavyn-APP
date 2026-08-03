@@ -3,10 +3,22 @@
 import { NextResponse } from "next/server";
 
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";
-import StreamElementsOAuthService from "@/server/services/StreamElementsOAuthService";
 
-export async function POST() {
-    StreamElementsOAuthService.disconnect();
+import StreamElementsJwtService from "@/server/services/StreamElementsJwtService";
+import StreamElementsRealtimeService from "@/server/services/StreamElementsRealtimeService";
+import StreamElementsService from "@/server/services/StreamElementsService";
+import StreamElementsUserService from "@/server/services/StreamElementsUserService";
+
+export async function DELETE() {
+    console.log("[SE] Disconnect");
+
+    StreamElementsRealtimeService.disconnect();
+
+    StreamElementsJwtService.remove();
+
+    StreamElementsUserService.clear();
+
+    StreamElementsService.clearChannel();
 
     ApplicationStatusService.notifyChanged();
 

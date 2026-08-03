@@ -1,6 +1,6 @@
 // shared/models/ApplicationStatus.ts
 
-import type { TwitchProfile } from "./TwitchProfile";
+import type { UserProfile } from "./UserProfile";
 
 export interface ApplicationStatus {
     socket: {
@@ -10,10 +10,12 @@ export interface ApplicationStatus {
     twitch: {
         connected: boolean;
 
-        user: TwitchProfile | null;
+        user: UserProfile | null;
     };
 
     streamElements: {
+        configured: boolean;
+
         connected: boolean;
 
         realtime: {
@@ -22,10 +24,8 @@ export interface ApplicationStatus {
             authenticated: boolean;
         };
 
+        user: UserProfile | null;
+
         channel: string | null;
-
-        username: string | null;
-
-        displayName: string | null;
     };
 }
