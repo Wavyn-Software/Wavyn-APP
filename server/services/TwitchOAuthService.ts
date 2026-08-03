@@ -1,4 +1,4 @@
-// server/services/TwitchAuthService.ts
+// server/services/TwitchOAuthService.ts
 
 import crypto from "node:crypto";
 
@@ -39,7 +39,7 @@ export interface TwitchUser {
     created_at: string;
 }
 
-class TwitchAuthService {
+class TwitchOAuthService {
     createState() {
         return crypto.randomUUID();
     }
@@ -185,4 +185,4 @@ class TwitchAuthService {
     }
 }
 
-export default new TwitchAuthService();
+export default new TwitchOAuthService();

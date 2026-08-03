@@ -16,9 +16,9 @@
         "dotenv": "^17.4.2",
         "emoji-picker-react": "^4.19.1",
         "express": "^5.2.1",
-        "framer-motion": "^12.42.1",
-        "fs-extra": "^11.3.6",
-        "lucide-react": "^1.27.0",
+        "framer-motion": "^12.43.0",
+        "fs-extra": "^11.4.0",
+        "lucide-react": "^1.28.0",
         "next": "16.2.12",
         "react": "19.2.8",
         "react-dom": "19.2.8",
@@ -40,6 +40,7 @@
         "@types/node": "^20",
         "@types/react": "^19",
         "@types/react-dom": "^19",
+        "@types/socket.io-client": "^3.0.0",
         "@types/ws": "^8.18.1",
         "concurrently": "^10.0.3",
         "eslint": "^10.8.0",
@@ -51,5 +52,5 @@
         "tsx": "^4.22.4",
         "typescript": "^5"
     },
-    "packageManager": "pnpm@11.17.0+sha512.cca3cea332ad254bb84145f966d19f4879615210346fc92c79a047f23a0d7b3cca3c3792f0076ba1f1831d277efbcf0a9119b31a9a60eca7fb3d6231f331ef72"
+    "packageManager": "pnpm@11.18.0+sha512.33d83c77da82f49fba836925c6f1b841181ec3132b670639bd012f7075f5c7cf634c5f870147c19aae7478fac01df09d8892e880454896edd23ee9b33757563c"
 }

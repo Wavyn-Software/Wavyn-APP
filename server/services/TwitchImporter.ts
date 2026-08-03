@@ -1,7 +1,8 @@
 // server/services/TwitchImporter.ts
 
+import TwitchImportRepository from "@/server/repositories/ExternalEventRepository";
+import ExternalSyncRepository from "@/server/repositories/ExternalSyncRepository";
 import SettingsRepository from "@/server/repositories/SettingsRepository";
-import TwitchImportRepository from "@/server/repositories/TwitchImportRepository";
 
 import AlertService from "./AlertService";
 import TwitchApi from "./TwitchApi";
@@ -22,18 +23,32 @@ class TwitchImporter {
 
         items: readonly T[],
 
-        getExternalId: (item: T) => string,
+        getEventId: (item: T) => string,
 
         createAlert: (item: T) => void
     ): ImportResult {
+        const lastEventId = ExternalSyncRepository.get(provider, type);
+
         let imported = 0;
 
         let skipped = 0;
 
         for (const item of items) {
-            const externalId = getExternalId(item);
+            const eventId = getEventId(item);
 
-            if (TwitchImportRepository.exists(provider, type, externalId)) {
+            /*
+             * Hemos llegado al último evento sincronizado.
+             * No hace falta seguir recorriendo.
+             */
+            if (eventId === lastEventId) {
+                break;
+            }
+
+            /*
+             * Protección extra por si el estado de sincronización
+             * se pierde o el proveedor devuelve eventos repetidos.
+             */
+            if (TwitchImportRepository.exists(provider, type, eventId)) {
                 skipped++;
 
                 continue;
@@ -41,9 +56,16 @@ class TwitchImporter {
 
             createAlert(item);
 
-            TwitchImportRepository.create(provider, type, externalId);
+            TwitchImportRepository.create(provider, type, eventId);
 
             imported++;
+        }
+
+        /*
+         * Guardamos el evento más reciente recibido.
+         */
+        if (items.length > 0) {
+            ExternalSyncRepository.set(provider, type, getEventId(items[0]));
         }
 
         return {
@@ -71,7 +93,7 @@ class TwitchImporter {
 
             followers.data,
 
-            follower => follower.user_id,
+            follower => this.createFollowEventId(follower),
 
             follower => {
                 AlertService.handleFollow(follower.user_name);
@@ -95,7 +117,7 @@ class TwitchImporter {
 
             subscriptions.data,
 
-            subscription => subscription.user_id,
+            subscription => this.createSubscriptionEventId(subscription),
 
             subscription => {
                 AlertService.handleSubscribe(subscription.user_name, {
@@ -103,6 +125,22 @@ class TwitchImporter {
                 });
             }
         );
+    }
+
+    private createFollowEventId(follower: {
+        user_id: string;
+
+        followed_at: string;
+    }) {
+        return `${follower.user_id}:${follower.followed_at}`;
+    }
+
+    private createSubscriptionEventId(subscription: {
+        user_id: string;
+
+        tier: string;
+    }) {
+        return `${subscription.user_id}:${subscription.tier}`;
     }
 }
 

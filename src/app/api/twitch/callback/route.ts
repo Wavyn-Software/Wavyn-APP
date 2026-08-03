@@ -3,8 +3,9 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
+import StreamElementsService from "@/server/services/StreamElementsService";
 import TwitchApi from "@/server/services/TwitchApi";
-import TwitchAuthService from "@/server/services/TwitchAuthService";
+import TwitchAuthService from "@/server/services/TwitchOAuthService";
 
 export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
@@ -35,6 +36,8 @@ export async function GET(request: NextRequest) {
     const user = await TwitchApi.getCurrentUser();
 
     TwitchAuthService.saveUser(user);
+
+    await StreamElementsService.synchronizeUser();
 
     return NextResponse.redirect(new URL("/dashboard", request.url));
 }

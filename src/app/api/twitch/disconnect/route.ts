@@ -2,7 +2,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 
-import TwitchAuthService from "@/server/services/TwitchAuthService";
+import TwitchAuthService from "@/server/services/TwitchOAuthService";
 
 export async function GET(request: NextRequest) {
     TwitchAuthService.disconnect();

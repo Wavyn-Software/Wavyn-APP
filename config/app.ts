@@ -1,3 +1,4 @@
+// config/app.ts
 export const AppConfig = {
     name: "Streaming Platform",
 

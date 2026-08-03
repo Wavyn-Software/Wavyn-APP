@@ -1,4 +1,4 @@
-// src/config/twitch.ts
+// config/twitch.ts
 
 const TwitchConfig = {
     clientId: process.env.TWITCH_CLIENT_ID ?? "",

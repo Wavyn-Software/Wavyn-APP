@@ -2,7 +2,7 @@
 
 import TwitchConfig from "@/config/twitch";
 
-import TwitchAuthService, { type TwitchUser } from "./TwitchAuthService";
+import TwitchAuthService, { type TwitchUser } from "./TwitchOAuthService";
 
 class TwitchApi {
     private async request<T>(

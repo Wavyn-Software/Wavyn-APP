@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import TwitchAuthService from "@/server/services/TwitchAuthService";
+import TwitchAuthService from "@/server/services/TwitchOAuthService";
 
 export async function GET() {
     const state = TwitchAuthService.createState();

@@ -66,13 +66,52 @@ CREATE TABLE IF NOT EXISTS assets (
 
 );
 
-CREATE TABLE IF NOT EXISTS twitch_imports (
+CREATE TABLE IF NOT EXISTS external_sync (
     provider TEXT NOT NULL,
     type TEXT NOT NULL,
-    external_id TEXT NOT NULL,
-    imported_at INTEGER NOT NULL,
+    event_id TEXT NOT NULL,
 
-    PRIMARY KEY(provider, type, external_id)
+    PRIMARY KEY (
+        provider,
+        type
+    )
+);
+
+DROP TABLE IF EXISTS twitch_imports;
+
+CREATE TABLE IF NOT EXISTS external_events (
+    provider TEXT NOT NULL,
+    type TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+
+    PRIMARY KEY (
+        provider,
+        type,
+        event_id
+    )
+);
+
+CREATE TABLE IF NOT EXISTS recovery_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    provider TEXT NOT NULL,
+
+    started_at INTEGER NOT NULL,
+
+    finished_at INTEGER NOT NULL,
+
+    duration INTEGER NOT NULL,
+
+    total INTEGER NOT NULL,
+
+    imported INTEGER NOT NULL,
+
+    skipped INTEGER NOT NULL,
+
+    success INTEGER NOT NULL,
+
+    error TEXT
 );
 `
 ];
