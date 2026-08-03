@@ -22,5 +22,9 @@ export enum MessageType {
     AlertSchedulerGetStatus = "alert.scheduler.get-status",
 
     // Event
-    EventSettingsUpdated = "event.settings.updated"
+    EventSettingsUpdated = "event.settings.updated",
+
+    // Status
+    ApplicationGetStatus = "application.get-status",
+    ApplicationStatus = "application.status"
 }

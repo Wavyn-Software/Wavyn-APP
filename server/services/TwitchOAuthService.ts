@@ -4,6 +4,8 @@ import crypto from "node:crypto";
 
 import TwitchConfig from "@/config/twitch";
 import SettingsRepository from "@/server/repositories/SettingsRepository";
+import type { TwitchProfile } from "@/shared/models/TwitchProfile";
+import type { TwitchUser } from "@/shared/models/TwitchUser";
 
 export interface TwitchTokenResponse {
     access_token: string;
@@ -15,28 +17,6 @@ export interface TwitchTokenResponse {
     scope: string[];
 
     token_type: string;
-}
-
-export interface TwitchUser {
-    id: string;
-
-    login: string;
-
-    display_name: string;
-
-    broadcaster_type: string;
-
-    description: string;
-
-    profile_image_url: string;
-
-    offline_image_url: string;
-
-    view_count: number;
-
-    email?: string;
-
-    created_at: string;
 }
 
 class TwitchOAuthService {
@@ -165,6 +145,32 @@ class TwitchOAuthService {
         }
 
         return stored.accessToken;
+    }
+
+    isAuthenticated() {
+        const stored = this.getStoredToken();
+
+        return !!stored.accessToken && !!stored.refreshToken;
+    }
+
+    getUser(): TwitchProfile | null {
+        const id = SettingsRepository.get("twitch.user_id");
+        const login = SettingsRepository.get("twitch.login");
+        const displayName = SettingsRepository.get("twitch.display_name");
+        const broadcasterType = SettingsRepository.get("twitch.broadcaster_type");
+        const profileImageUrl = SettingsRepository.get("twitch.profile_image_url");
+
+        if (!id || !login || !displayName) {
+            return null;
+        }
+
+        return {
+            id,
+            login,
+            displayName,
+            broadcasterType: broadcasterType ?? "",
+            profileImageUrl: profileImageUrl ?? ""
+        };
     }
 
     disconnect() {

@@ -18,6 +18,10 @@ interface ImportResult {
 class StreamElementsRealtimeService {
     #socket: Socket | null = null;
 
+    #connected = false;
+
+    #authenticated = false;
+
     async initialize() {
         if (this.#socket) {
             return;
@@ -54,16 +58,23 @@ class StreamElementsRealtimeService {
         }
 
         this.#socket.on("connect", () => {
+            this.#connected = true;
+
             console.info("[StreamElements] Connected");
 
             this.authenticate(accessToken);
         });
 
         this.#socket.on("authenticated", data => {
+            this.#authenticated = true;
+
             console.info(`[StreamElements] Authenticated (${data.channelId})`);
         });
 
         this.#socket.on("disconnect", reason => {
+            this.#connected = false;
+            this.#authenticated = false;
+
             console.warn(`[StreamElements] Disconnected (${reason})`);
         });
 
@@ -90,6 +101,14 @@ class StreamElementsRealtimeService {
         this.#socket.on("event:reset", activity => {
             console.log("[RESET]", activity);
         });
+    }
+
+    isConnected() {
+        return this.#connected;
+    }
+
+    isAuthenticated() {
+        return this.#authenticated;
     }
 }
 

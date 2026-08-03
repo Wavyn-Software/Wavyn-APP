@@ -6,6 +6,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import StreamElementsService from "@/server/services/StreamElementsService";
 import TwitchApi from "@/server/services/TwitchApi";
 import TwitchAuthService from "@/server/services/TwitchOAuthService";
+import ApplicationHandler from "@/server/websocket/handlers/ApplicationHandler";
 
 export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
@@ -38,6 +39,8 @@ export async function GET(request: NextRequest) {
     TwitchAuthService.saveUser(user);
 
     await StreamElementsService.synchronizeUser();
+
+    ApplicationHandler.broadcastStatus();
 
     return NextResponse.redirect(new URL("/dashboard", request.url));
 }

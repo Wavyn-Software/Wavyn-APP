@@ -30,8 +30,6 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 import useAlertVariant from "@/hooks/useAlertVariant";
 
-import AlertVariantSelector from "@/components/Alerts/AlertVariantSelector";
-
 interface AlertSchedulerStatus {
     paused: boolean;
 }
