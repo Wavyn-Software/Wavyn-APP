@@ -1,26 +1,12 @@
-// server/websocket/handlers/ApplicationHandler.ts
-
 import type { WebSocket } from "ws";
 
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";
-import { MessageType } from "@/shared/socket/MessageType";
-import manager from "../manager";
+
+import { createApplicationStatusMessage } from "@/shared/socket/messages/ApplicationStatusMessage";
 
 class ApplicationHandler {
     getStatus(socket: WebSocket) {
-        socket.send(
-            JSON.stringify({
-                type: MessageType.ApplicationStatus,
-                data: ApplicationStatusService.getStatus()
-            })
-        );
-    }
-
-    broadcastStatus() {
-        manager.broadcast({
-            type: MessageType.ApplicationStatus,
-            data: ApplicationStatusService.getStatus()
-        });
+        socket.send(JSON.stringify(createApplicationStatusMessage(ApplicationStatusService.getStatus(true))));
     }
 }
 

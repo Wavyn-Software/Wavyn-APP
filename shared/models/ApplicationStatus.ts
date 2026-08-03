@@ -18,6 +18,7 @@ export interface ApplicationStatus {
 
         realtime: {
             connected: boolean;
+
             authenticated: boolean;
         };
 

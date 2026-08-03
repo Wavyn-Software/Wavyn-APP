@@ -1,11 +1,15 @@
 // server/services/TwitchOAuthService.ts
 
-import crypto from "node:crypto";
-
 import TwitchConfig from "@/config/twitch";
 import SettingsRepository from "@/server/repositories/SettingsRepository";
+
 import type { TwitchProfile } from "@/shared/models/TwitchProfile";
 import type { TwitchUser } from "@/shared/models/TwitchUser";
+
+import type { StoredOAuthToken } from "./oauth/OAuthTypes";
+import OAuthService from "./oauth/OAuthService";
+
+import ApplicationStatusService from "./ApplicationStatusService";
 
 export interface TwitchTokenResponse {
     access_token: string;
@@ -19,82 +23,34 @@ export interface TwitchTokenResponse {
     token_type: string;
 }
 
-class TwitchOAuthService {
-    createState() {
-        return crypto.randomUUID();
+class TwitchOAuthService extends OAuthService {
+    protected getConfig() {
+        return {
+            clientId: TwitchConfig.clientId,
+
+            clientSecret: TwitchConfig.clientSecret,
+
+            redirectUri: TwitchConfig.redirectUri,
+
+            authorizeUrl: "https://id.twitch.tv/oauth2/authorize",
+
+            tokenUrl: "https://id.twitch.tv/oauth2/token"
+        };
     }
 
-    buildLoginUrl(state: string) {
-        const params = new URLSearchParams({
-            client_id: TwitchConfig.clientId,
-
-            redirect_uri: TwitchConfig.redirectUri,
-
-            response_type: "code",
-
-            scope: TwitchConfig.scopes.join(" "),
-
-            state
-        });
-
-        return `https://id.twitch.tv/oauth2/authorize?${params.toString()}`;
+    protected getScopes() {
+        return TwitchConfig.scopes;
     }
 
-    async exchangeCode(code: string): Promise<TwitchTokenResponse> {
-        const response = await fetch("https://id.twitch.tv/oauth2/token", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-
-            body: new URLSearchParams({
-                client_id: TwitchConfig.clientId,
-
-                client_secret: TwitchConfig.clientSecret,
-
-                code,
-
-                grant_type: "authorization_code",
-
-                redirect_uri: TwitchConfig.redirectUri
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(await response.text());
-        }
-
-        return response.json() as Promise<TwitchTokenResponse>;
+    protected exchangeCode(code: string) {
+        return this.requestAccessToken<TwitchTokenResponse>(code);
     }
 
-    async refresh(refreshToken: string): Promise<TwitchTokenResponse> {
-        const response = await fetch("https://id.twitch.tv/oauth2/token", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-
-            body: new URLSearchParams({
-                client_id: TwitchConfig.clientId,
-
-                client_secret: TwitchConfig.clientSecret,
-
-                grant_type: "refresh_token",
-
-                refresh_token: refreshToken
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(await response.text());
-        }
-
-        return response.json() as Promise<TwitchTokenResponse>;
+    protected refresh(refreshToken: string) {
+        return this.requestRefreshToken<TwitchTokenResponse>(refreshToken);
     }
 
-    saveToken(token: TwitchTokenResponse) {
+    protected saveToken(token: TwitchTokenResponse) {
         SettingsRepository.set("twitch.access_token", token.access_token);
 
         if (token.refresh_token) {
@@ -104,7 +60,7 @@ class TwitchOAuthService {
         SettingsRepository.set("twitch.expires_at", String(Date.now() + token.expires_in * 1000));
     }
 
-    getStoredToken() {
+    protected getStoredToken(): StoredOAuthToken {
         return {
             accessToken: SettingsRepository.get("twitch.access_token"),
 
@@ -124,33 +80,8 @@ class TwitchOAuthService {
         SettingsRepository.set("twitch.broadcaster_type", user.broadcaster_type);
 
         SettingsRepository.set("twitch.profile_image_url", user.profile_image_url);
-    }
 
-    async getAccessToken(): Promise<string | null> {
-        const stored = this.getStoredToken();
-
-        if (!stored.accessToken || !stored.refreshToken) {
-            return null;
-        }
-
-        /*
-         * Renovamos el token si caduca en menos de 5 minutos.
-         */
-        if (Date.now() >= stored.expiresAt - 5 * 60 * 1000) {
-            const refreshed = await this.refresh(stored.refreshToken);
-
-            this.saveToken(refreshed);
-
-            return refreshed.access_token;
-        }
-
-        return stored.accessToken;
-    }
-
-    isAuthenticated() {
-        const stored = this.getStoredToken();
-
-        return !!stored.accessToken && !!stored.refreshToken;
+        ApplicationStatusService.notifyChanged();
     }
 
     getUser(): TwitchProfile | null {
@@ -188,6 +119,8 @@ class TwitchOAuthService {
         for (const key of keys) {
             SettingsRepository.remove(key);
         }
+
+        ApplicationStatusService.notifyChanged();
     }
 }
 

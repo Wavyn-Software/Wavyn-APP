@@ -1,16 +1,17 @@
-// server/services/StreamElementsService.ts
-
+// server/services/ApplicationStatusService.ts
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
 import StreamElementsRealtimeService from "./StreamElementsRealtimeService";
 import StreamElementsService from "./StreamElementsService";
 import TwitchOAuthService from "./TwitchOAuthService";
 
+import ApplicationNotifier from "@/server/websocket/ApplicationNotifier";
+
 class ApplicationStatusService {
-    getStatus(): ApplicationStatus {
+    getStatus(socketConnected = false): ApplicationStatus {
         return {
             socket: {
-                connected: false
+                connected: socketConnected
             },
 
             twitch: {
@@ -35,6 +36,10 @@ class ApplicationStatusService {
                 displayName: StreamElementsService.getDisplayName()
             }
         };
+    }
+
+    notifyChanged() {
+        ApplicationNotifier.broadcast(this.getStatus());
     }
 }
 

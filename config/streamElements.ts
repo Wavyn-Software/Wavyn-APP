@@ -1,17 +1,21 @@
 // config/streamElements.ts
 
 const StreamElementsConfig = {
-    clientId: process.env.STREAMELEMENTS_CLIENT_ID ?? "",
+    api: "https://api.streamelements.com/kappa/v2",
 
-    clientSecret: process.env.STREAMELEMENTS_CLIENT_SECRET ?? "",
+    oauth: {
+        authorizeUrl: "https://api.streamelements.com/oauth2/authorize",
 
-    redirectUri: process.env.STREAMELEMENTS_REDIRECT_URI ?? "",
+        tokenUrl: "https://api.streamelements.com/oauth2/token",
 
-    scopes: [
-        // De momento igual que Twitch.
-    ],
+        clientId: process.env.STREAMELEMENTS_CLIENT_ID!,
 
-    api: "https://api.streamelements.com/kappa/v2"
+        clientSecret: process.env.STREAMELEMENTS_CLIENT_SECRET!,
+
+        redirectUri: process.env.STREAMELEMENTS_REDIRECT_URI!,
+
+        scopes: ["activities:read"]
+    }
 };
 
 export default StreamElementsConfig;

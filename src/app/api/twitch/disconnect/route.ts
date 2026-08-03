@@ -1,14 +1,16 @@
 // src/app/api/twitch/disconnect/route.ts
 
-import { type NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import TwitchAuthService from "@/server/services/TwitchOAuthService";
-import ApplicationHandler from "@/server/websocket/handlers/ApplicationHandler";
+import TwitchOAuthService from "@/server/services/TwitchOAuthService";
+import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 
-export async function GET(request: NextRequest) {
-    TwitchAuthService.disconnect();
+export async function POST() {
+    TwitchOAuthService.disconnect();
 
-    ApplicationHandler.broadcastStatus();
+    ApplicationStatusService.notifyChanged();
 
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.json({
+        success: true
+    });
 }

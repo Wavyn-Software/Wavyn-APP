@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Crown, Euro, Gem, Gift, Heart, Star, Users } from "lucide-react";
+import { Crown, CircleEuro, Gem, Gift, Heart, Star, Users } from "lucide-react";
 
 interface SubscriptionOptions {
     tier?: "1" | "2" | "3";
@@ -206,7 +206,7 @@ export default function DashboardActions({
                     type="button"
                     onClick={() => donation(randomUsername(), { amount: Math.floor(Math.random() * 1000) + 1, currency: "€" })}
                 >
-                    <Euro size={16} />
+                    <CircleEuro size={16} />
 
                     <span>Donación</span>
                 </button>

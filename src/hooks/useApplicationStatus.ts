@@ -29,5 +29,13 @@ export default function useApplicationStatus() {
         });
     }, [socket.connected]);
 
-    return status;
+    return status
+        ? {
+              ...status,
+
+              socket: {
+                  connected: socket.connected
+              }
+          }
+        : null;
 }

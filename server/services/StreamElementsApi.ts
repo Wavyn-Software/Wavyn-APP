@@ -2,7 +2,7 @@
 
 import StreamElementsConfig from "@/config/streamElements";
 
-import TwitchOAuthService from "./TwitchOAuthService";
+import StreamElementsOAuthService from "./StreamElementsOAuthService";
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 
@@ -28,10 +28,10 @@ interface GetActivitiesOptions {
 
 class StreamElementsApi {
     private async request<T>(endpoint: string): Promise<T> {
-        const accessToken = await TwitchOAuthService.getAccessToken();
+        const accessToken = await StreamElementsOAuthService.getAccessToken();
 
         if (!accessToken) {
-            throw new Error("Twitch no está conectado.");
+            throw new Error("StreamElements no está conectado.");
         }
 
         const response = await fetch(`${StreamElementsConfig.api}${endpoint}`, {

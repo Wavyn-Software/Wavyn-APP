@@ -29,6 +29,9 @@ import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
 import useAlertVariant from "@/hooks/useAlertVariant";
+import ApplicationStatus from "@/components/Dashboard/ApplicationStatus";
+// import TwitchConnectionButton from "@/components/Twitch/TwitchConnectionButton";
+import StreamElementsConnectionButton from "@/components/StreamElements/StreamElementsConnectionButton";
 
 interface AlertSchedulerStatus {
     paused: boolean;
@@ -268,15 +271,10 @@ export default function Dashboard() {
                 <div className="dashboard-header-status">
                     <AutosaveStatus status={autosaveStatus} />
 
-                    <div
-                        className={`dashboard-connection ${
-                            socket.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
-                        }`}
-                    >
-                        <span className="dashboard-connection-dot" />
-
-                        {socket.connected ? "Conectado" : "Desconectado"}
-                    </div>
+                    <ApplicationStatus>
+                        {/* <TwitchConnectionButton /> */}
+                        <StreamElementsConnectionButton />
+                    </ApplicationStatus>
                 </div>
             </header>
 

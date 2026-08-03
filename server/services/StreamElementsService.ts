@@ -3,6 +3,7 @@
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import StreamElementsApi from "./StreamElementsApi";
+import ApplicationStatusService from "./ApplicationStatusService";
 
 const DEFAULT_RECOVERY_MONTHS = 3;
 
@@ -15,6 +16,8 @@ class StreamElementsService {
         SettingsRepository.set("streamelements.username", user.username);
 
         SettingsRepository.set("streamelements.display_name", user.displayName);
+
+        ApplicationStatusService.notifyChanged();
 
         return user;
     }
