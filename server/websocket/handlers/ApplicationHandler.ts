@@ -1,3 +1,5 @@
+// server/websocket/handlers/ApplicationHandler.ts
+
 import type { WebSocket } from "ws";
 
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";

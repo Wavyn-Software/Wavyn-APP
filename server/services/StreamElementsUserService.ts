@@ -4,8 +4,6 @@ import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import type { UserProfile } from "@/shared/models/UserProfile";
 
-import ApplicationStatusService from "./ApplicationStatusService";
-
 class StreamElementsUserService {
     get(): UserProfile | null {
         const id = SettingsRepository.get("streamelements.user_id");
@@ -34,8 +32,6 @@ class StreamElementsUserService {
         SettingsRepository.set("streamelements.display_name", user.displayName);
 
         SettingsRepository.set("streamelements.profile_image_url", user.profileImageUrl);
-
-        ApplicationStatusService.notifyChanged();
     }
 
     clear() {
@@ -49,8 +45,6 @@ class StreamElementsUserService {
         for (const key of keys) {
             SettingsRepository.remove(key);
         }
-
-        ApplicationStatusService.notifyChanged();
     }
 }
 

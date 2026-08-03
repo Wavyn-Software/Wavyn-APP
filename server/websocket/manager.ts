@@ -16,7 +16,7 @@ class WebSocketManager {
             socket
         });
 
-        console.log(`✅ Cliente conectado (${this.clients.size})`);
+        console.log(`✅ Cliente conectado (${this.clients.size}) -> ${id}`);
 
         socket.on("close", () => {
             this.clients.delete(id);

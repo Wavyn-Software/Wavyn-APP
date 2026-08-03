@@ -9,7 +9,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import TwitchConnectionService from "@/server/services/TwitchConnectionService";
 
 export default function TwitchConnectionButton() {
-    const status = useApplicationStatus();
+    const { status } = useApplicationStatus();
 
     return (
         <OAuthConnectionButton

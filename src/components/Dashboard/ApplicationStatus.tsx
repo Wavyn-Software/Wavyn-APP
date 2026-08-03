@@ -11,7 +11,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 export default function ApplicationStatus({ children }: Readonly<PropsWithChildren>) {
     const socket = useSocket();
 
-    const status = useApplicationStatus();
+    const { status } = useApplicationStatus();
 
     if (!status) {
         return (

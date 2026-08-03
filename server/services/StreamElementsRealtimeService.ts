@@ -27,8 +27,6 @@ class StreamElementsRealtimeService {
             return;
         }
 
-        console.log("[SE] Connecting...");
-
         this.#socket = new WebSocket("wss://astro.streamelements.com/");
 
         this.registerListeners(jwt, channel);
@@ -42,14 +40,10 @@ class StreamElementsRealtimeService {
         this.#socket.onopen = () => {
             this.#connected = true;
 
-            console.log("[SE] Connected");
-
             ApplicationStatusService.notifyChanged();
         };
 
         this.#socket.onmessage = event => {
-            console.log("[SE] <=", event.data);
-
             let message: unknown;
 
             try {
@@ -85,24 +79,18 @@ class StreamElementsRealtimeService {
 
                     this.#authenticated = true;
 
-                    console.log("[SE]", packet.data);
-
                     ApplicationStatusService.notifyChanged();
 
                     break;
 
                 case "message":
                     try {
-                        console.log("[SE Activity]", packet.topic, packet.data);
                         StreamElementsEventProcessor.process(packet.data);
                     } catch (error) {
                         console.error(error);
                     }
 
                     break;
-
-                default:
-                    console.log("[SE]", packet);
             }
         };
 
@@ -144,12 +132,10 @@ class StreamElementsRealtimeService {
             }
         };
 
-        console.log("[SE] =>", payload);
-
         this.#socket.send(JSON.stringify(payload));
     }
 
-    disconnect() {
+    disconnect(notify = true) {
         this.#socket?.close();
 
         this.#socket = null;
@@ -158,7 +144,9 @@ class StreamElementsRealtimeService {
 
         this.#authenticated = false;
 
-        ApplicationStatusService.notifyChanged();
+        if (notify) {
+            ApplicationStatusService.notifyChanged();
+        }
     }
 
     async reconnect() {

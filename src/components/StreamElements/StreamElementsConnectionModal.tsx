@@ -17,7 +17,7 @@ interface Props {
 }
 
 export default function StreamElementsConnectionModal({ open, onClose }: Readonly<Props>) {
-    const status = useApplicationStatus();
+    const { status } = useApplicationStatus();
 
     const [editing, setEditing] = useState(false);
 
@@ -32,12 +32,14 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
             return;
         }
 
-        setEditing(!status?.streamElements.connected);
+        const connected = status?.streamElements.connected ?? false;
+
+        setEditing(!connected);
 
         setJwt("");
 
         setShowJwt(false);
-    }, [open, status]);
+    }, [open]);
 
     async function save() {
         if (!jwt.trim()) {
@@ -156,6 +158,13 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
                                     {showJwt ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
                             </div>
+                        </div>
+
+                        <div className="streamelements-modal-help">
+                            <strong>¿Dónde obtengo el JWT?</strong>
+                            <br />
+                            StreamElements → <code>Account</code> → <code>Channels</code> →<code>Show Secrets</code> →{" "}
+                            <code>JWT Token</code>
                         </div>
 
                         <div className="streamelements-modal-actions">

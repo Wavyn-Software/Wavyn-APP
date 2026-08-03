@@ -1,6 +1,6 @@
 // src/hooks/useApplicationStatus.ts
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
@@ -14,11 +14,7 @@ export default function useApplicationStatus() {
 
     const [status, setStatus] = useState<ApplicationStatus | null>(null);
 
-    useEvent<ApplicationStatus>(MessageType.ApplicationStatus, data => {
-        setStatus(data);
-    });
-
-    useEffect(() => {
+    const refresh = useCallback(() => {
         if (!socket.connected) {
             return;
         }
@@ -27,15 +23,27 @@ export default function useApplicationStatus() {
             type: MessageType.ApplicationGetStatus,
             data: {}
         });
-    }, [socket.connected]);
+    }, [socket]);
 
-    return status
-        ? {
-              ...status,
+    useEvent<ApplicationStatus>(MessageType.ApplicationStatus, data => {
+        setStatus(data);
+    });
 
-              socket: {
-                  connected: socket.connected
+    useEffect(() => {
+        refresh();
+    }, [refresh]);
+
+    return {
+        status: status
+            ? {
+                  ...status,
+
+                  socket: {
+                      connected: socket.connected
+                  }
               }
-          }
-        : null;
+            : null,
+
+        refresh
+    };
 }

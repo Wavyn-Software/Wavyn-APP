@@ -15,9 +15,9 @@ class EventBus {
     }
 
     publish(event: SocketMessage) {
-        this.listeners.forEach(listener => {
+        for (const listener of this.listeners) {
             listener(event);
-        });
+        }
     }
 }
 

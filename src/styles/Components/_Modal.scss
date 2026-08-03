@@ -154,7 +154,7 @@
 
   padding: 2rem;
 
-  background: rgb(0 0 0 / 65%);
+  background: rgb(5 8 15 / 82%);
   backdrop-filter: blur(6px);
 
   animation: modal-fade-in 0.15s ease;
@@ -162,6 +162,7 @@
 
 .modal {
   width: 100%;
+  max-width: 800px;
   max-height: calc(100vh - 4rem);
 
   display: flex;
@@ -169,26 +170,17 @@
 
   overflow: hidden;
 
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
+  background: #111827;
 
-  background: var(--surface-primary);
+  border: 1px solid #263244;
 
-  box-shadow: 0 24px 48px rgb(0 0 0 / 35%);
+  border-radius: 14px;
 
-  animation: modal-scale-in 0.18s ease;
+  opacity: 1;
 
-  &--sm {
-    max-width: 420px;
-  }
-
-  &--md {
-    max-width: 640px;
-  }
-
-  &--lg {
-    max-width: 900px;
-  }
+  box-shadow:
+    0 25px 80px rgb(0 0 0 / 60%),
+    inset 0 1px rgb(255 255 255 / 3%);
 }
 
 .modal-header {

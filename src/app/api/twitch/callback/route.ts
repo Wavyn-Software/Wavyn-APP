@@ -3,7 +3,6 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
-import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 import TwitchApi from "@/server/services/TwitchApi";
 import TwitchOAuthService from "@/server/services/TwitchOAuthService";
 
@@ -24,8 +23,6 @@ export async function GET(request: NextRequest) {
         TwitchOAuthService.saveUser(user);
 
         await TwitchOAuthService.synchronizeUser();
-
-        ApplicationStatusService.notifyChanged();
 
         return NextResponse.redirect(new URL("/dashboard", request.url));
     } catch (error) {

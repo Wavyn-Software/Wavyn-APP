@@ -81,8 +81,6 @@ class TwitchOAuthService extends OAuthService {
         SettingsRepository.set("twitch.broadcaster_type", user.broadcaster_type);
 
         SettingsRepository.set("twitch.profile_image_url", user.profile_image_url);
-
-        ApplicationStatusService.notifyChanged();
     }
 
     getUser(): UserProfile | null {
@@ -120,8 +118,6 @@ class TwitchOAuthService extends OAuthService {
         for (const key of keys) {
             SettingsRepository.remove(key);
         }
-
-        ApplicationStatusService.notifyChanged();
     }
 
     async synchronizeUser() {

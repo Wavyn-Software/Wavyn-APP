@@ -10,7 +10,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import StreamElementsConnectionModal from "./StreamElementsConnectionModal";
 
 export default function StreamElementsConnectionButton() {
-    const status = useApplicationStatus();
+    const { status } = useApplicationStatus();
 
     const [open, setOpen] = useState(false);
 

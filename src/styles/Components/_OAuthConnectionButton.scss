@@ -45,10 +45,14 @@
   &--connect {
     color: #fff;
 
-    background: var(--oauth-color);
+    background: var(--oauth-color, #3b82f6);
+
+    border-color: color-mix(in srgb, var(--oauth-color, #3b82f6) 80%, #000);
 
     &:hover:not(:disabled) {
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--oauth-color) 35%, transparent);
+      background: color-mix(in srgb, var(--oauth-color, #3b82f6) 90%, #fff);
+
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--oauth-color, #3b82f6) 35%, transparent);
     }
   }
 

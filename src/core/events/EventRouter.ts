@@ -40,9 +40,15 @@ class EventRouter {
     }
 
     private dispatch(event: RoutedEvent) {
-        this.handlers.get(event.type)?.forEach(handler => {
+        const handlers = this.handlers.get(event.type);
+
+        if (!handlers) {
+            return;
+        }
+
+        for (const handler of handlers) {
             handler(event.data);
-        });
+        }
     }
 }
 

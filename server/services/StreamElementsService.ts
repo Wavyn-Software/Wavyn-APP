@@ -1,7 +1,6 @@
 // server/services/StreamElementsService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
-import ApplicationStatusService from "./ApplicationStatusService";
 
 const DEFAULT_RECOVERY_MONTHS = 3;
 
@@ -52,14 +51,10 @@ class StreamElementsService {
 
     setChannel(channelId: string) {
         SettingsRepository.set("streamelements.channel", channelId);
-
-        ApplicationStatusService.notifyChanged();
     }
 
     clearChannel() {
         SettingsRepository.remove("streamelements.channel");
-
-        ApplicationStatusService.notifyChanged();
     }
 }
 
