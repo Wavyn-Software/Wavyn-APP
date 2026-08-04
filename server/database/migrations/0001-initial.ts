@@ -77,8 +77,6 @@ CREATE TABLE IF NOT EXISTS external_sync (
     )
 );
 
-DROP TABLE IF EXISTS twitch_imports;
-
 CREATE TABLE IF NOT EXISTS external_events (
     provider TEXT NOT NULL,
     type TEXT NOT NULL,

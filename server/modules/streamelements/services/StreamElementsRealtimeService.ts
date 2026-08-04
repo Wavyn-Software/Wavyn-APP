@@ -2,10 +2,10 @@
 
 import crypto from "node:crypto";
 
-import ApplicationStatusService from "./ApplicationStatusService";
-import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
-import StreamElementsJwtService from "./StreamElementsJwtService";
-import StreamElementsService from "./StreamElementsService";
+import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
+import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import ApplicationStatusService from "@/server/services/ApplicationStatusService";
+import StreamElementsEventProcessor from "@/server/services/StreamElementsEventProcessor";
 
 class StreamElementsRealtimeService {
     #socket: WebSocket | null = null;
@@ -135,7 +135,7 @@ class StreamElementsRealtimeService {
         this.#socket.send(JSON.stringify(payload));
     }
 
-    disconnect(notify = true) {
+    disconnect() {
         this.#socket?.close();
 
         this.#socket = null;
@@ -144,15 +144,17 @@ class StreamElementsRealtimeService {
 
         this.#authenticated = false;
 
-        if (notify) {
-            ApplicationStatusService.notifyChanged();
-        }
+        ApplicationStatusService.notifyChanged();
     }
 
     async reconnect() {
         this.disconnect();
 
         await this.initialize();
+    }
+
+    shutdown() {
+        this.disconnect();
     }
 
     isConnected() {

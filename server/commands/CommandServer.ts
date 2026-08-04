@@ -3,9 +3,10 @@ import net from "node:net";
 
 import CommandBus from "./CommandBus";
 
+import type { Lifecycle } from "../core/Lifecycle";
 import type { Command } from "./Command";
 
-class CommandServer {
+class CommandServer implements Lifecycle {
     private server: net.Server | null = null;
 
     initialize() {
@@ -43,6 +44,14 @@ class CommandServer {
             console.log("🚀 Command Server iniciado");
             console.log("tcp://127.0.0.1:5182");
         });
+    }
+
+    shutdown() {
+        this.server?.close();
+
+        this.server = null;
+
+        console.log("🛑 Command Server detenido");
     }
 }
 

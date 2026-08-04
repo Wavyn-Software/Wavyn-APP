@@ -1,6 +1,6 @@
 // server/services/StreamElementsConnectionManager.ts
 
-import ApplicationStatusService from "./ApplicationStatusService";
+import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 import StreamElementsRealtimeService from "./StreamElementsRealtimeService";
 
 class StreamElementsConnectionManager {

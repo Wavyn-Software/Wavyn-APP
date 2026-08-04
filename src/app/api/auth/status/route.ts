@@ -2,9 +2,9 @@
 
 import { NextResponse } from "next/server";
 
-import StreamElementsRealtimeService from "@/server/services/StreamElementsRealtimeService";
-import StreamElementsService from "@/server/services/StreamElementsService";
-import StreamElementsUserService from "@/server/services/StreamElementsUserService";
+import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
+import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
 import TwitchOAuthService from "@/server/services/TwitchOAuthService";
 
 export async function GET() {

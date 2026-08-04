@@ -1,0 +1,56 @@
+// src/styles/Pages/_Settings.scss
+
+.settings-page {
+  max-width: 1200px;
+
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.settings-page-header {
+  margin-bottom: 2rem;
+
+  h1 {
+    margin: 0;
+
+    font-size: 2.25rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin-top: 0.75rem;
+
+    color: var(--text-secondary);
+  }
+}
+
+.settings-section {
+  margin-bottom: 2rem;
+
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+
+  background: var(--surface-primary);
+}
+
+.settings-section-header {
+  padding: 1.5rem;
+
+  border-bottom: 1px solid var(--border-color);
+
+  h2 {
+    margin: 0;
+
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin-top: 0.4rem;
+
+    color: var(--text-secondary);
+  }
+}
+
+.settings-section-content {
+  padding: 1.5rem;
+}

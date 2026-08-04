@@ -5,5 +5,9 @@ export enum CommandType {
 
     StreamElementsDisconnect = "streamelements.disconnect",
 
-    ApplicationStatusRefresh = "application.status.refresh"
+    ApplicationStatusRefresh = "application.status.refresh",
+
+    ApplicationRestart = "application.restart",
+
+    ApplicationShutdown = "application.shutdown"
 }

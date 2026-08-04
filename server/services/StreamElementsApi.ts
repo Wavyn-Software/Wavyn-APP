@@ -2,7 +2,7 @@
 
 import StreamElementsConfig from "@/config/streamElements";
 
-import StreamElementsJwtService from "./StreamElementsJwtService";
+import StreamElementsJwtService from "../modules/streamelements/services/StreamElementsJwtService";
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 import type { StreamElementsUser } from "@/shared/models/StreamElementsUser";

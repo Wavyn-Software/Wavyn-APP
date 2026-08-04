@@ -1,11 +1,11 @@
 // server/services/StreamElementsRecoveryService.ts
 
+import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import RecoveryHistoryRepository from "@/server/repositories/RecoveryHistoryRepository";
+import StreamElementsApi from "@/server/services/StreamElementsApi";
+import StreamElementsEventProcessor from "@/server/services/StreamElementsEventProcessor";
 import type { RecoveryResult } from "@/shared/models/RecoveryResult";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
-import RecoveryHistoryRepository from "../repositories/RecoveryHistoryRepository";
-import StreamElementsApi from "./StreamElementsApi";
-import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
-import StreamElementsService from "./StreamElementsService";
 
 interface ImportResult {
     total: number;

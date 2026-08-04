@@ -2,6 +2,7 @@
 
 import type { Setting } from "@/shared/models/Setting";
 
+import type { SettingsKey } from "@/shared/settings/SettingsKey";
 import Database from "../services/Database";
 
 class SettingsRepository {
@@ -18,7 +19,7 @@ class SettingsRepository {
     }
 
     update(
-        key: string,
+        key: SettingsKey,
 
         value: string
     ) {
@@ -29,7 +30,7 @@ class SettingsRepository {
         );
     }
 
-    get(key: string): string | null {
+    get(key: SettingsKey): string | null {
         const stmt = Database.prepare(
             `
             SELECT value
@@ -44,7 +45,7 @@ class SettingsRepository {
     }
 
     set(
-        key: string,
+        key: SettingsKey,
 
         value: string,
 
@@ -91,7 +92,7 @@ class SettingsRepository {
         );
     }
 
-    remove(key: string) {
+    remove(key: SettingsKey) {
         Database.prepare(
             `
         DELETE

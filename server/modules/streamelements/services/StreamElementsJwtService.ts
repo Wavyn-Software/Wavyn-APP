@@ -1,9 +1,10 @@
 // server/services/StreamElementsJwtService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
+import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 class StreamElementsJwtService {
-    private static readonly KEY = "streamelements.jwt";
+    private static readonly KEY = SettingsKey.STREAMELEMENTS_JWT;
 
     get() {
         return SettingsRepository.get(StreamElementsJwtService.KEY);

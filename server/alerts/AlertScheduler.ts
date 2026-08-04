@@ -35,8 +35,16 @@ class AlertScheduler {
         }
     }
 
+    async initialize() {
+        await this.start();
+    }
+
     stop() {
         this.running = false;
+    }
+
+    shutdown() {
+        this.stop();
     }
 
     pause() {
