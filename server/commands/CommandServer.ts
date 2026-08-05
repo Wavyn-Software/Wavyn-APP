@@ -3,7 +3,7 @@ import net from "node:net";
 
 import CommandBus from "./CommandBus";
 
-import type { Lifecycle } from "../core/Lifecycle";
+import type { Lifecycle } from "@/server/core/Lifecycle";
 import type { Command } from "./Command";
 
 class CommandServer implements Lifecycle {
@@ -38,6 +38,19 @@ class CommandServer implements Lifecycle {
 
                 socket.end();
             });
+        });
+
+        // handle listen errors (port in use) gracefully to support multiple runtimes
+        this.server.on("error", (err: NodeJS.ErrnoException) => {
+            if (err.code === "EADDRINUSE") {
+                console.warn("⚠️ Command Server port 5182 already in use — skipping start");
+
+                this.server = null;
+
+                return;
+            }
+
+            console.error("Command Server error:", err);
         });
 
         this.server.listen(5182, "127.0.0.1", () => {

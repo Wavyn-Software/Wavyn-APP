@@ -1,4 +1,4 @@
-// server/repositories/ExternalEventRepository.ts
+// server/modules/streamelements/repositories/ExternalEventRepository.ts
 
 import Database from "@/server/services/Database";
 

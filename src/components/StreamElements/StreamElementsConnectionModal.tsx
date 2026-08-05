@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import Modal from "@/components/Modal/Modal";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
-import StreamElementsConnectionService from "@/server/services/StreamElementsConnectionService";
+import StreamElementsConnectionService from "@/server/modules/streamelements/services/StreamElementsConnectionService";
 
 interface Props {
     open: boolean;

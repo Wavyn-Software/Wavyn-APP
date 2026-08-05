@@ -2,11 +2,14 @@
     "name": "streaming",
     "version": "0.1.0",
     "private": true,
+    "main": "dist/electron/main.js",
     "scripts": {
         "dev": "node scripts/dev-watch.mjs",
         "build": "next build",
         "start": "next start",
-        "lint": "eslint"
+        "lint": "eslint",
+        "electron:build": "esbuild electron/main.ts --bundle --platform=node --target=node18 --outfile=dist/electron/main.js --external:electron",
+        "electron:dev": "npx electron electron/main.js"
     },
     "dependencies": {
         "@hookform/resolvers": "^5.4.0",
@@ -43,6 +46,8 @@
         "@types/socket.io-client": "^3.0.0",
         "@types/ws": "^8.18.1",
         "concurrently": "^10.0.3",
+        "electron": "^43.2.0",
+        "esbuild": "^0.28.1",
         "eslint": "^10.8.0",
         "eslint-config-next": "16.2.12",
         "nodemon": "^3.1.14",
@@ -52,5 +57,5 @@
         "tsx": "^4.22.4",
         "typescript": "^5"
     },
-    "packageManager": "pnpm@11.18.0+sha512.33d83c77da82f49fba836925c6f1b841181ec3132b670639bd012f7075f5c7cf634c5f870147c19aae7478fac01df09d8892e880454896edd23ee9b33757563c"
+    "packageManager": "pnpm@11.20.0+sha512.9a6f330a95b66446ea088faf1521405a8a01f07fde7124cc9958dfed52d4bb436737e65b08f85f37b46fcba375092558ac51262b816844b22f63406ed166bfee"
 }

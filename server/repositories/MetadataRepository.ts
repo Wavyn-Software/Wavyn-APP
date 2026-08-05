@@ -1,4 +1,4 @@
-import Database from "../services/Database";
+import Database from "@/server/services/Database";
 
 class MetadataRepository {
     get(key: string): string | null {

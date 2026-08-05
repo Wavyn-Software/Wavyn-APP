@@ -1,4 +1,4 @@
-// server/services/TwitchApi.ts
+// server/modules/twitch/services/TwitchApi.ts
 
 import TwitchConfig from "@/config/twitch";
 

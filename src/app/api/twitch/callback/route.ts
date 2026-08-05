@@ -3,8 +3,8 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
-import TwitchApi from "@/server/services/TwitchApi";
-import TwitchOAuthService from "@/server/services/TwitchOAuthService";
+import TwitchApi from "@/server/modules/twitch/services/TwitchApi";
+import TwitchOAuthService from "@/server/modules/twitch/services/TwitchOAuthService";
 
 export async function GET(request: NextRequest) {
     try {

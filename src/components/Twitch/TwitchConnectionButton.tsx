@@ -6,7 +6,7 @@ import OAuthConnectionButton from "@/components/OAuth/OAuthConnectionButton";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
-import TwitchConnectionService from "@/server/services/TwitchConnectionService";
+import TwitchConnectionService from "@/server/modules/twitch/services/TwitchConnectionService";
 
 export default function TwitchConnectionButton() {
     const { status } = useApplicationStatus();

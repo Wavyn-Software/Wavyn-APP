@@ -1,4 +1,4 @@
-// server/services/TwitchConnectionService.ts
+// server/modules/twitch/services/TwitchConnectionService.ts
 
 class TwitchConnectionService {
     login() {

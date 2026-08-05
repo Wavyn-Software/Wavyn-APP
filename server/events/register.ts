@@ -1,6 +1,6 @@
 // server/events/register.ts
 
-import AlertService from "@/server/services/AlertService";
+import AlertService from "@/server/modules/alerts/services/AlertService";
 import EventBus from "./ServerEventBus";
 import ServerEventType from "./ServerEventType";
 

@@ -1,7 +1,7 @@
 // server/commands/handlers/ApplicationCommands.ts
 
-import CommandBus from "../CommandBus";
-import { CommandType } from "../CommandType";
+import CommandBus from "@/server/commands/CommandBus";
+import { CommandType } from "@/server/commands/CommandType";
 
 export function registerApplicationCommands() {
     CommandBus.register(CommandType.ApplicationRestart, async () => {

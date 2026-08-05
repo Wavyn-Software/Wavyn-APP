@@ -1,6 +1,6 @@
 // server/commands/handlers/ApplicationStatusCommands.ts
-import CommandBus from "../CommandBus";
-import { CommandType } from "../CommandType";
+import CommandBus from "@/server/commands/CommandBus";
+import { CommandType } from "@/server/commands/CommandType";
 
 import StreamElementsConnectionManager from "@/server/modules/streamelements/services/StreamElementsConnectionManager";
 

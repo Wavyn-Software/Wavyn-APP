@@ -1,11 +1,11 @@
 // server/services/StreamElementsEventProcessor.ts
 
-import ExternalEventRepository from "@/server/repositories/ExternalEventRepository";
+import ExternalEventRepository from "@/server/modules/streamelements/repositories/ExternalEventRepository";
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 
-import AlertDispatcher from "./AlertDispatcher";
-import StreamElementsActivityMapper from "./StreamElementsActivityMapper";
+import AlertDispatcher from "@/server/modules/alerts/services/AlertDispatcher";
+import StreamElementsActivityMapper from "@/server/modules/streamelements/services/StreamElementsActivityMapper";
 
 class StreamElementsEventProcessor {
     process(activity: StreamElementsActivity): boolean {

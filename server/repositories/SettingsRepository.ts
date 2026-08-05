@@ -2,8 +2,8 @@
 
 import type { Setting } from "@/shared/models/Setting";
 
+import Database from "@/server/services/Database";
 import type { SettingsKey } from "@/shared/settings/SettingsKey";
-import Database from "../services/Database";
 
 class SettingsRepository {
     all() {

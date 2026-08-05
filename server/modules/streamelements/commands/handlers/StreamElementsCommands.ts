@@ -1,7 +1,7 @@
 // server/commands/handlers/StreamElementsCommands.ts
 
-import CommandBus from "../../../../commands/CommandBus";
-import { CommandType } from "../../../../commands/CommandType";
+import CommandBus from "@/server/commands/CommandBus";
+import { CommandType } from "@/server/commands/CommandType";
 
 import StreamElementsConnectionManager from "@/server/modules/streamelements/services/StreamElementsConnectionManager";
 

@@ -1,13 +1,13 @@
 // server/services/ApplicationStatusService.ts
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
-import StreamElementsRealtimeService from "../modules/streamelements/services/StreamElementsRealtimeService";
-import StreamElementsService from "../modules/streamelements/services/StreamElementsService";
-import TwitchOAuthService from "./TwitchOAuthService";
+import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
+import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import TwitchOAuthService from "@/server/modules/twitch/services/TwitchOAuthService";
 
+import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
+import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
 import ApplicationNotifier from "@/server/websocket/ApplicationNotifier";
-import StreamElementsJwtService from "../modules/streamelements/services/StreamElementsJwtService";
-import StreamElementsUserService from "../modules/streamelements/services/StreamElementsUserService";
 
 class ApplicationStatusService {
     getStatus(socketConnected = false): ApplicationStatus {

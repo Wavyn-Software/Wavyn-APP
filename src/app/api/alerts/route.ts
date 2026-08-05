@@ -2,7 +2,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 
-import AlertRepository from "@/server/repositories/AlertRepository";
+import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
 const PAGE_SIZE = 20;
 

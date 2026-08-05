@@ -1,7 +1,7 @@
 // src/components/Settings/SettingField.tsx
 "use client";
 
-import AssetSelector from "../Assets/AssetSelector";
+import AssetSelector from "@/components/Assets/AssetSelector";
 
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";

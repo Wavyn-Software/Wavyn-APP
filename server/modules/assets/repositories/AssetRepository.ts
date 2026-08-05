@@ -1,4 +1,4 @@
-// server/repositories/AssetRepository.ts
+// server/modules/assets/repositories/AssetRepository.ts
 
 import Database from "@/server/services/Database";
 

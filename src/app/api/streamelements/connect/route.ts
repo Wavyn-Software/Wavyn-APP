@@ -5,10 +5,10 @@ import { type NextRequest, NextResponse } from "next/server";
 import CommandClient from "@/server/commands/CommandClient";
 import { CommandType } from "@/server/commands/CommandType";
 
+import StreamElementsApi from "@/server/modules/streamelements/services/StreamElementsApi";
 import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
-import StreamElementsApi from "@/server/services/StreamElementsApi";
 
 export async function POST(request: NextRequest) {
     const { jwt } = (await request.json()) as {

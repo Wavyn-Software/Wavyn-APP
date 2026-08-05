@@ -1,9 +1,9 @@
 // server/services/StreamElementsRecoveryService.ts
 
+import RecoveryHistoryRepository from "@/server/modules/streamelements/repositories/RecoveryHistoryRepository";
+import StreamElementsApi from "@/server/modules/streamelements/services/StreamElementsApi";
+import StreamElementsEventProcessor from "@/server/modules/streamelements/services/StreamElementsEventProcessor";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
-import RecoveryHistoryRepository from "@/server/repositories/RecoveryHistoryRepository";
-import StreamElementsApi from "@/server/services/StreamElementsApi";
-import StreamElementsEventProcessor from "@/server/services/StreamElementsEventProcessor";
 import type { RecoveryResult } from "@/shared/models/RecoveryResult";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 

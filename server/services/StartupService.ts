@@ -1,7 +1,7 @@
 // server/services/StartupService.ts
 
-import StreamElementsRealtimeService from "../modules/streamelements/services/StreamElementsRealtimeService";
-import StreamElementsRecoveryService from "../modules/streamelements/services/StreamElementsRecoveryService";
+import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
+import StreamElementsRecoveryService from "@/server/modules/streamelements/services/StreamElementsRecoveryService";
 
 class StartupService {
     async initialize() {

@@ -1,4 +1,4 @@
-// src/repositories/ExternalSyncRepository.ts
+// server/modules/streamelements/repositories/ExternalSyncRepository.ts
 
 import Database from "@/server/services/Database";
 

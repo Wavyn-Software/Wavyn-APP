@@ -4,8 +4,8 @@
 
 import { Fragment } from "react";
 
-import SettingField from "../Settings/SettingField";
-import VariablesList from "../Settings/VariablesList";
+import SettingField from "@/components/Settings/SettingField";
+import VariablesList from "@/components/Settings/VariablesList";
 
 import type { AlertVariable } from "@/shared/alerts/AlertVariable";
 import type { SettingsSection } from "@/shared/settings/SettingsSection";

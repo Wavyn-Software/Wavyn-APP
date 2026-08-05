@@ -1,10 +1,10 @@
-// server/services/TwitchImporter.ts
+// server/modules/twitch/services/TwitchImporter.ts
 
-import TwitchImportRepository from "@/server/repositories/ExternalEventRepository";
-import ExternalSyncRepository from "@/server/repositories/ExternalSyncRepository";
+import TwitchImportRepository from "@/server/modules/streamelements/repositories/ExternalEventRepository";
+import ExternalSyncRepository from "@/server/modules/streamelements/repositories/ExternalSyncRepository";
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import AlertService from "./AlertService";
+import AlertService from "@/server/modules/alerts/services/AlertService";
 import TwitchApi from "./TwitchApi";
 
 interface ImportResult {

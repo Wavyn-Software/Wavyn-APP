@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
-import TwitchOAuthService from "@/server/services/TwitchOAuthService";
+import TwitchOAuthService from "@/server/modules/twitch/services/TwitchOAuthService";
 
 export async function GET() {
     const twitchUser = TwitchOAuthService.getUser();

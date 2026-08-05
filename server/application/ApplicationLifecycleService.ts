@@ -1,8 +1,8 @@
 // server/services/ApplicationLifecycleService.ts
-import AlertScheduler from "../alerts/AlertScheduler";
-import CommandServer from "../commands/CommandServer";
-import type { Lifecycle } from "../core/Lifecycle";
-import StreamElementsRealtimeService from "../modules/streamelements/services/StreamElementsRealtimeService";
+import AlertScheduler from "@/server/alerts/AlertScheduler";
+import CommandServer from "@/server/commands/CommandServer";
+import type { Lifecycle } from "@/server/core/Lifecycle";
+import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
 
 class ApplicationLifecycleService {
     private readonly services: Lifecycle[] = [CommandServer, AlertScheduler, StreamElementsRealtimeService];

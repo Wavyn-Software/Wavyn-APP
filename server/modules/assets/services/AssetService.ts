@@ -1,10 +1,10 @@
-// server/services/AssetService.ts
+// server/modules/assets/services/AssetService.ts
 
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import AssetRepository from "@/server/repositories/AssetRepository";
+import AssetRepository from "@/server/modules/assets/repositories/AssetRepository";
 import AssetStorage from "@/server/storage/AssetStorage";
 
 import type { Asset } from "@/shared/models/Asset";

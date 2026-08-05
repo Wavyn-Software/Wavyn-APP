@@ -2,7 +2,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 
-import StreamElementsApi from "@/server/services/StreamElementsApi";
+import StreamElementsApi from "@/server/modules/streamelements/services/StreamElementsApi";
 
 export async function POST(request: NextRequest) {
     const { jwt } = (await request.json()) as {

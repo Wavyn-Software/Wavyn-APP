@@ -4,7 +4,7 @@
 
 import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import EventBus from "../events/EventBus";
+import EventBus from "@/core/events/EventBus";
 
 import { SocketContext } from "./SocketContext";
 

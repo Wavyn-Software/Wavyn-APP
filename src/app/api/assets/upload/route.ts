@@ -1,5 +1,5 @@
 // src/app/api/assets/upload/route.ts
-import AssetService from "@/server/services/AssetService";
+import AssetService from "@/server/modules/assets/services/AssetService";
 import type AssetType from "@/shared/models/AssetType";
 import { NextResponse } from "next/server";
 

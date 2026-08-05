@@ -1,4 +1,4 @@
-// server/repositories/RecoveryHistoryRepository.ts
+// server/modules/streamelements/repositories/RecoveryHistoryRepository.ts
 
 import Database from "@/server/services/Database";
 

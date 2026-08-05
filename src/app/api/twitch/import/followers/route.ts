@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 
-import TwitchImporter from "@/server/services/TwitchImporter";
+import TwitchImporter from "@/server/modules/twitch/services/TwitchImporter";
 
 export async function POST() {
     try {

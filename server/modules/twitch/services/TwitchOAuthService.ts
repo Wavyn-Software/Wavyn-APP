@@ -1,15 +1,16 @@
-// server/services/TwitchOAuthService.ts
+// server/modules/twitch/services/TwitchOAuthService.ts
 
 import TwitchConfig from "@/config/twitch";
 import SettingsRepository from "@/server/repositories/SettingsRepository";
+import { SettingsKey } from "@/shared/settings/SettingsKey";
+import type { SettingsKey as SettingsKeyType } from "@/shared/settings/SettingsKey";
 
 import type { TwitchUser } from "@/shared/models/TwitchUser";
 import type { UserProfile } from "@/shared/models/UserProfile";
 
-import OAuthService from "./oauth/OAuthService";
-import type { StoredOAuthToken } from "./oauth/OAuthTypes";
+import OAuthService from "@/server/services/oauth/OAuthService";
+import type { StoredOAuthToken } from "@/server/services/oauth/OAuthTypes";
 
-import ApplicationStatusService from "./ApplicationStatusService";
 import TwitchApi from "./TwitchApi";
 
 export interface TwitchTokenResponse {
@@ -104,15 +105,15 @@ class TwitchOAuthService extends OAuthService {
     }
 
     disconnect() {
-        const keys = [
-            "twitch.access_token",
-            "twitch.refresh_token",
-            "twitch.expires_at",
-            "twitch.user_id",
-            "twitch.login",
-            "twitch.display_name",
-            "twitch.broadcaster_type",
-            "twitch.profile_image_url"
+        const keys: SettingsKeyType[] = [
+            SettingsKey.TWITCH_ACCESS_TOKEN,
+            SettingsKey.TWITCH_REFRESH_TOKEN,
+            SettingsKey.TWITCH_EXPIRES_AT,
+            SettingsKey.TWITCH_USER_ID,
+            SettingsKey.TWITCH_LOGIN,
+            SettingsKey.TWITCH_DISPLAY_NAME,
+            SettingsKey.TWITCH_BROADCASTER_TYPE,
+            SettingsKey.TWITCH_PROFILE_IMAGE_URL
         ];
 
         for (const key of keys) {

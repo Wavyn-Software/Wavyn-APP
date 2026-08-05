@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 
-import AlertService from "@/server/services/AlertService";
+import AlertService from "@/server/modules/alerts/services/AlertService";
 
 interface Context {
     params: Promise<{

@@ -1,12 +1,12 @@
-// server/services/AlertService.ts
+// server/modules/alerts/services/AlertService.ts
 
 import { randomUUID } from "node:crypto";
 
+import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 import manager from "@/server/websocket/manager";
-import AlertRepository from "../repositories/AlertRepository";
 
+import AlertStatus from "@/shared/models/AlertStatus";
 import { MessageType } from "@/shared/socket/MessageType";
-import AlertStatus from "../../shared/models/AlertStatus";
 
 class AlertService {
     create(type: string, provider: string, payload: unknown, priority = 0) {

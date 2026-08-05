@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 
-import TwitchOAuthService from "@/server/services/TwitchOAuthService";
+import TwitchOAuthService from "@/server/modules/twitch/services/TwitchOAuthService";
 
 export async function POST() {
     TwitchOAuthService.disconnect();

@@ -1,4 +1,4 @@
-// server/services/AlertDispatcher.ts
+// server/modules/alerts/services/AlertDispatcher.ts
 
 import type { AlertEvent } from "@/shared/models/AlertEvent";
 

@@ -1,7 +1,7 @@
 // server/websocket/handlers/EventHandler.ts
 
+import manager from "@/server/websocket/manager";
 import { MessageType } from "@/shared/socket/MessageType";
-import manager from "../manager";
 
 class EventHandler {
     settingsUpdated(data: unknown) {

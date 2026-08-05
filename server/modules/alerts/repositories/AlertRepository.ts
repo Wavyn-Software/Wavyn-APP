@@ -1,6 +1,6 @@
 // server/repositories/AlertRepository.ts
 
-import Database from "../services/Database";
+import Database from "@/server/services/Database";
 
 import type { AlertRow } from "@/server/database/models/AlertRow";
 import type { Alert } from "@/shared/models/Alert";

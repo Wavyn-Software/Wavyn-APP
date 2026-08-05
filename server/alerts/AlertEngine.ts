@@ -1,6 +1,6 @@
 // server/alerts/AlertEngine.ts
 
-import AlertRepository from "@/server/repositories/AlertRepository";
+import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
 import manager from "@/server/websocket/manager";
 

@@ -5,7 +5,7 @@ import AlertScheduler from "@/server/alerts/AlertScheduler";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import manager from "../manager";
+import manager from "@/server/websocket/manager";
 
 class SchedulerHandler {
     pause() {

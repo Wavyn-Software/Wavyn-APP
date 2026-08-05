@@ -2,10 +2,10 @@
 
 import crypto from "node:crypto";
 
+import StreamElementsEventProcessor from "@/server/modules/streamelements/services/StreamElementsEventProcessor";
 import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";
-import StreamElementsEventProcessor from "@/server/services/StreamElementsEventProcessor";
 
 class StreamElementsRealtimeService {
     #socket: WebSocket | null = null;
