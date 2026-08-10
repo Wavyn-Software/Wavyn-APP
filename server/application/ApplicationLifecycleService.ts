@@ -1,7 +1,7 @@
 // server/services/ApplicationLifecycleService.ts
 import AlertScheduler from "@/server/alerts/AlertScheduler";
-import CommandServer from "@/server/commands/CommandServer";
 import type { Lifecycle } from "@/server/core/Lifecycle";
+import CommandServer from "@/server/infrastructure/tcp/CommandServer";
 import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
 
 class ApplicationLifecycleService {

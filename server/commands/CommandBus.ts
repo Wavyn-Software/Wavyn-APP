@@ -20,12 +20,16 @@ class CommandBus {
         };
     }
 
-    register<T extends Command>(
-        type: T["type"],
-
-        handler: Handler<T>
-    ) {
+    register<T extends Command>(type: T["type"], handler: Handler<T>) {
         this.handlers.set(type, handler as Handler);
+
+        return () => {
+            const current = this.handlers.get(type);
+
+            if (current === handler) {
+                this.handlers.delete(type);
+            }
+        };
     }
 
     async dispatch(command: Command) {
@@ -37,7 +41,7 @@ class CommandBus {
             return;
         }
 
-        // Compatibilidad temporal con el sistema antiguo
+        // Compatibilidad temporal con el sistema antiguo.
         for (const listener of this.listeners) {
             await listener(command);
         }

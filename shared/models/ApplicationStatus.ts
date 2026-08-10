@@ -2,7 +2,13 @@
 
 import type { UserProfile } from "./UserProfile";
 
+export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped";
+
 export interface ApplicationStatus {
+    application: {
+        state: ApplicationState;
+    };
+
     socket: {
         connected: boolean;
     };

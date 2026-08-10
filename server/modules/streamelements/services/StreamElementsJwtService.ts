@@ -1,4 +1,4 @@
-// server/services/StreamElementsJwtService.ts
+// server/modules/streamelements/services/StreamElementsJwtService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
@@ -6,11 +6,11 @@ import { SettingsKey } from "@/shared/settings/SettingsKey";
 class StreamElementsJwtService {
     private static readonly KEY = SettingsKey.STREAMELEMENTS_JWT;
 
-    get() {
+    get(): string | null {
         return SettingsRepository.get(StreamElementsJwtService.KEY);
     }
 
-    getOrThrow() {
+    getOrThrow(): string {
         const jwt = this.get();
 
         if (!jwt) {
@@ -28,7 +28,7 @@ class StreamElementsJwtService {
         SettingsRepository.remove(StreamElementsJwtService.KEY);
     }
 
-    isConfigured() {
+    isConfigured(): boolean {
         return this.get() !== null;
     }
 }

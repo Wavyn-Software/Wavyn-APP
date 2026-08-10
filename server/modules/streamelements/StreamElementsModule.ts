@@ -1,18 +1,19 @@
 // server/modules/streamelements/StreamElementsModule.ts
+
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
-import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
-import StreamElementsRecoveryService from "@/server/modules/streamelements/services/StreamElementsRecoveryService";
+import StreamElementsRealtimeService from "./services/StreamElementsRealtimeService";
+import StreamElementsRecoveryService from "./services/StreamElementsRecoveryService";
 
 class StreamElementsModule implements Lifecycle {
     async initialize() {
         await StreamElementsRecoveryService.initialize();
 
-        await StreamElementsRealtimeService.initialize();
+        StreamElementsRealtimeService.initialize();
     }
 
     async shutdown() {
-        await StreamElementsRealtimeService.shutdown();
+        StreamElementsRealtimeService.shutdown();
     }
 }
 

@@ -1,4 +1,4 @@
-// server/services/StreamElementsService.ts
+// server/modules/streamelements/services/StreamElementsService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
@@ -6,11 +6,19 @@ import { SettingsKey } from "@/shared/settings/SettingsKey";
 const DEFAULT_RECOVERY_MONTHS = 3;
 
 class StreamElementsService {
-    getChannel() {
+    getChannel(): string | null {
         return SettingsRepository.get(SettingsKey.STREAMELEMENTS_CHANNEL);
     }
 
-    getLastSync() {
+    setChannel(channelId: string) {
+        SettingsRepository.set(SettingsKey.STREAMELEMENTS_CHANNEL, channelId);
+    }
+
+    clearChannel() {
+        SettingsRepository.remove(SettingsKey.STREAMELEMENTS_CHANNEL);
+    }
+
+    getLastSync(): number {
         return Number(SettingsRepository.get(SettingsKey.STREAMELEMENTS_LAST_SYNC) ?? "0");
     }
 
@@ -18,7 +26,7 @@ class StreamElementsService {
         SettingsRepository.set(SettingsKey.STREAMELEMENTS_LAST_SYNC, String(timestamp));
     }
 
-    getLastEventId() {
+    getLastEventId(): string | null {
         return SettingsRepository.get(SettingsKey.STREAMELEMENTS_LAST_EVENT_ID);
     }
 
@@ -26,7 +34,7 @@ class StreamElementsService {
         SettingsRepository.set(SettingsKey.STREAMELEMENTS_LAST_EVENT_ID, eventId);
     }
 
-    getRecoveryMonths() {
+    getRecoveryMonths(): number {
         return Number(SettingsRepository.get(SettingsKey.STREAMELEMENTS_RECOVERY_MONTHS) ?? DEFAULT_RECOVERY_MONTHS);
     }
 
@@ -42,20 +50,12 @@ class StreamElementsService {
         this.setLastSync(recoveryDate.getTime());
     }
 
-    getLastRecovery() {
+    getLastRecovery(): number {
         return Number(SettingsRepository.get(SettingsKey.STREAMELEMENTS_LAST_RECOVERY) ?? "0");
     }
 
     setLastRecovery(timestamp: number) {
         SettingsRepository.set(SettingsKey.STREAMELEMENTS_LAST_RECOVERY, String(timestamp));
-    }
-
-    setChannel(channelId: string) {
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_CHANNEL, channelId);
-    }
-
-    clearChannel() {
-        SettingsRepository.remove(SettingsKey.STREAMELEMENTS_CHANNEL);
     }
 }
 

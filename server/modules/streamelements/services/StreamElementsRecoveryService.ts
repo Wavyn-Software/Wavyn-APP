@@ -1,42 +1,58 @@
-// server/services/StreamElementsRecoveryService.ts
+// server/modules/streamelements/services/StreamElementsRecoveryService.ts
 
 import RecoveryHistoryRepository from "@/server/modules/streamelements/repositories/RecoveryHistoryRepository";
 import StreamElementsApi from "@/server/modules/streamelements/services/StreamElementsApi";
 import StreamElementsEventProcessor from "@/server/modules/streamelements/services/StreamElementsEventProcessor";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+
 import type { RecoveryResult } from "@/shared/models/RecoveryResult";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 
 interface ImportResult {
     total: number;
-
     imported: number;
-
     skipped: number;
 }
 
 interface RecoveryState {
     after: number;
-
     before?: number;
-
     imported: number;
-
     skipped: number;
-
     total: number;
 }
 
 class StreamElementsRecoveryService {
     #running = false;
 
-    async recover(): Promise<RecoveryResult> {
+    async initialize() {
+        if (this.#running) {
+            return;
+        }
+
+        this.#running = true;
+
+        try {
+            const result = await this.recover();
+
+            RecoveryHistoryRepository.create(result);
+
+            StreamElementsService.setLastRecovery(Date.now());
+
+            console.info(`[StreamElements] Recuperación finalizada (${result.imported}/${result.total})`);
+        } catch (error) {
+            console.error("[StreamElements] Error durante la recuperación:", error);
+        } finally {
+            this.#running = false;
+        }
+    }
+
+    private async recover(): Promise<RecoveryResult> {
         const startedAt = Date.now();
 
         const state: RecoveryState = {
             after: StreamElementsService.getLastSync(),
             before: Date.now(),
-
             imported: 0,
             skipped: 0,
             total: 0
@@ -48,19 +64,12 @@ class StreamElementsRecoveryService {
             if (!channel) {
                 return {
                     provider: "streamelements",
-
                     startedAt,
-
                     finishedAt: startedAt,
-
                     duration: 0,
-
                     total: 0,
-
                     imported: 0,
-
                     skipped: 0,
-
                     success: true
                 };
             }
@@ -97,21 +106,13 @@ class StreamElementsRecoveryService {
 
             return {
                 provider: "streamelements",
-
                 startedAt,
-
                 finishedAt,
-
                 duration: finishedAt - startedAt,
-
                 total: 0,
-
                 imported: 0,
-
                 skipped: 0,
-
                 success: false,
-
                 error: error instanceof Error ? error.message : String(error)
             };
         }
@@ -120,19 +121,12 @@ class StreamElementsRecoveryService {
 
         return {
             provider: "streamelements",
-
             startedAt,
-
             finishedAt,
-
             duration: finishedAt - startedAt,
-
             total: state.total,
-
             imported: state.imported,
-
             skipped: state.skipped,
-
             success: true
         };
     }
@@ -143,7 +137,6 @@ class StreamElementsRecoveryService {
         before?: number
     ): Promise<{
         result: ImportResult;
-
         activities: StreamElementsActivity[];
     }> {
         const activities = await StreamElementsApi.getActivities(channel, {
@@ -163,7 +156,6 @@ class StreamElementsRecoveryService {
 
     private processActivities(activities: readonly StreamElementsActivity[]): ImportResult {
         let imported = 0;
-
         let skipped = 0;
 
         for (const activity of activities) {
@@ -185,28 +177,6 @@ class StreamElementsRecoveryService {
             imported,
             skipped
         };
-    }
-
-    async initialize() {
-        if (this.#running) {
-            return;
-        }
-
-        this.#running = true;
-
-        try {
-            const result = await this.recover();
-
-            RecoveryHistoryRepository.create(result);
-
-            StreamElementsService.setLastRecovery(Date.now());
-
-            console.info(`[StreamElements] Recuperación finalizada (${result.imported}/${result.total})`);
-        } catch (error) {
-            console.error("[StreamElements] Error durante la recuperación:", error);
-        } finally {
-            this.#running = false;
-        }
     }
 }
 

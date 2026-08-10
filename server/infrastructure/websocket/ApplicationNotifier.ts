@@ -1,4 +1,4 @@
-// server/websocket/ApplicationNotifier.ts
+// server/infrastructure/websocket/ApplicationNotifier.ts
 
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 

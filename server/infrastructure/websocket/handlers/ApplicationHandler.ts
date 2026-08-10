@@ -1,4 +1,4 @@
-// server/websocket/handlers/ApplicationHandler.ts
+// server/infrastructure/websocket/handlers/ApplicationHandler.ts
 
 import type { WebSocket } from "ws";
 

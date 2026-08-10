@@ -1,4 +1,4 @@
-// server/services/StreamElementsConnectionService.ts
+// server/modules/streamelements/services/StreamElementsConnectionService.ts
 
 class StreamElementsConnectionService {
     async test(jwt: string) {

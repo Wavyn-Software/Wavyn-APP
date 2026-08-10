@@ -33,7 +33,7 @@
         ".next/types/**/*.ts",
         ".next/dev/types/**/*.ts",
         "**/*.mts",
-        "server/websocket/websocket.ts"
+        "server/infrastructure/websocket/websocket.ts"
     ],
     "exclude": ["node_modules"]
 }

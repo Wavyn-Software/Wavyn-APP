@@ -2,8 +2,8 @@
 
 import { randomUUID } from "node:crypto";
 
+import manager from "@/server/infrastructure/websocket/manager";
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
-import manager from "@/server/websocket/manager";
 
 import AlertStatus from "@/shared/models/AlertStatus";
 import { MessageType } from "@/shared/socket/MessageType";

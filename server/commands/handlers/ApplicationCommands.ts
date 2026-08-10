@@ -3,12 +3,14 @@
 import CommandBus from "@/server/commands/CommandBus";
 import { CommandType } from "@/server/commands/CommandType";
 
+import ApplicationHost from "@/server/application/ApplicationHost";
+
 export function registerApplicationCommands() {
     CommandBus.register(CommandType.ApplicationRestart, async () => {
-        throw new Error("ApplicationRestart no implementado.");
+        await ApplicationHost.restart();
     });
 
     CommandBus.register(CommandType.ApplicationShutdown, async () => {
-        throw new Error("ApplicationShutdown no implementado.");
+        await ApplicationHost.stopApplication();
     });
 }

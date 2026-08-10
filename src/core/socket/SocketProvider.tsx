@@ -4,43 +4,72 @@
 
 import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import EventBus from "@/core/events/EventBus";
-
-import { SocketContext } from "./SocketContext";
-
-import type { SocketContextType } from "./types";
-
 import { AppConfig } from "@/config/app";
-
-import type { SocketMessage } from "@/shared/socket/SocketMessage";
-
 import { AlertContext } from "@/core/alerts/AlertContext";
+import EventBus from "@/core/events/EventBus";
 
 import type { AlertView } from "@/shared/models/AlertView";
 import { MessageType } from "@/shared/socket/MessageType";
+import type { SocketContextType } from "@/shared/socket/SocketContextType";
+import type { SocketMessage } from "@/shared/socket/SocketMessage";
+
+import { SocketContext } from "./SocketContext";
+
+const RECONNECT_DELAY = 1000;
 
 export default function SocketProvider({ children }: Readonly<PropsWithChildren>) {
     const socket = useRef<WebSocket | null>(null);
+    const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const mounted = useRef(false);
 
     const { setCurrent } = useContext(AlertContext);
 
     const [connected, setConnected] = useState(false);
 
-    useEffect(() => {
+    const connect = useCallback(() => {
+        if (!mounted.current) {
+            return;
+        }
+
+        const current = socket.current;
+
+        if (current && (current.readyState === WebSocket.CONNECTING || current.readyState === WebSocket.OPEN)) {
+            return;
+        }
+
         const websocket = new WebSocket(AppConfig.websocket);
 
         socket.current = websocket;
 
         websocket.onopen = () => {
+            if (!mounted.current) {
+                websocket.close();
+                return;
+            }
+
             setConnected(true);
         };
 
         websocket.onclose = () => {
+            if (socket.current === websocket) {
+                socket.current = null;
+            }
+
             setConnected(false);
+
+            if (!mounted.current) {
+                return;
+            }
+
+            reconnectTimer.current = setTimeout(() => {
+                reconnectTimer.current = null;
+
+                connect();
+            }, RECONNECT_DELAY);
         };
 
-        websocket.onerror = error => {
-            console.error("[SocketProvider] WebSocket error:", error);
+        websocket.onerror = () => {
+            // onclose se encargará de la reconexión.
         };
 
         websocket.onmessage = message => {
@@ -62,15 +91,32 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
                 console.error("[SocketProvider] Error procesando mensaje:", error);
             }
         };
+    }, [setCurrent]);
+
+    useEffect(() => {
+        mounted.current = true;
+
+        connect();
 
         return () => {
-            websocket.close();
+            mounted.current = false;
 
-            if (socket.current === websocket) {
-                socket.current = null;
+            if (reconnectTimer.current) {
+                clearTimeout(reconnectTimer.current);
+                reconnectTimer.current = null;
             }
+
+            const websocket = socket.current;
+
+            socket.current = null;
+
+            if (websocket) {
+                websocket.close();
+            }
+
+            setConnected(false);
         };
-    }, [setCurrent]);
+    }, [connect]);
 
     const send = useCallback((data: SocketMessage) => {
         const websocket = socket.current;
@@ -85,7 +131,6 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
     const value = useMemo<SocketContextType>(
         () => ({
             connected,
-
             send
         }),
         [connected, send]

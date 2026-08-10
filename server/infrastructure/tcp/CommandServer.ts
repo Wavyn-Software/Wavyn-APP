@@ -1,0 +1,106 @@
+// server/infrastructure/tcp/CommandServer.ts
+
+import net from "node:net";
+
+import type { Lifecycle } from "@/server/core/Lifecycle";
+
+import type { Command } from "@/server/commands/Command";
+import CommandBus from "@/server/commands/CommandBus";
+
+import { CommandType } from "@/server/commands/CommandType";
+
+class CommandServer implements Lifecycle {
+    private server: net.Server | null = null;
+
+    private shutdownListener: (() => void) | null = null;
+
+    initialize() {
+        if (this.server) {
+            return;
+        }
+
+        const server = net.createServer(socket => {
+            socket.on("error", error => {
+                console.error("[CommandServer] Error en conexión:", error);
+            });
+
+            socket.on("data", buffer => {
+                void this.handleCommand(socket, buffer);
+            });
+        });
+
+        server.on("error", error => {
+            console.error("[CommandServer] Error del servidor:", error);
+        });
+
+        server.listen(5182, "127.0.0.1", () => {
+            console.log("🚀 Command Server iniciado");
+            console.log("tcp://127.0.0.1:5182");
+        });
+
+        this.server = server;
+    }
+
+    onShutdownRequested(listener: () => void) {
+        this.shutdownListener = listener;
+
+        return () => {
+            if (this.shutdownListener === listener) {
+                this.shutdownListener = null;
+            }
+        };
+    }
+
+    private async handleCommand(socket: net.Socket, buffer: Buffer) {
+        try {
+            const command = JSON.parse(buffer.toString()) as Command;
+
+            await CommandBus.dispatch(command);
+
+            socket.end(
+                JSON.stringify({
+                    success: true
+                })
+            );
+
+            if (command.type === CommandType.ApplicationShutdown) {
+                socket.once("close", () => {
+                    this.shutdownListener?.();
+                });
+            }
+        } catch (error) {
+            console.error("[CommandServer] Error procesando comando:", error);
+
+            socket.end(
+                JSON.stringify({
+                    success: false,
+                    error: error instanceof Error ? error.message : String(error)
+                })
+            );
+        }
+    }
+
+    async shutdown() {
+        const server = this.server;
+
+        if (!server) {
+            return;
+        }
+
+        this.server = null;
+
+        await new Promise<void>(resolve => {
+            server.close(error => {
+                if (error) {
+                    console.error("[CommandServer] Error cerrando servidor:", error);
+                }
+
+                resolve();
+            });
+        });
+
+        console.log("🛑 Command Server cerrado");
+    }
+}
+
+export default new CommandServer();

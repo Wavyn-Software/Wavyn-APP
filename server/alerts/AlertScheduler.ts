@@ -1,50 +1,36 @@
 // server/alerts/AlertScheduler.ts
 
+import type { Lifecycle } from "@/server/core/Lifecycle";
+
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
 import AlertEngine from "./AlertEngine";
 
-class AlertScheduler {
+class AlertScheduler implements Lifecycle {
     private running = false;
 
     private paused = true;
 
-    async start() {
-        if (this.running) return;
+    initialize() {
+        if (this.running) {
+            return;
+        }
 
         this.running = true;
-
-        // Cada arranque empieza siempre pausado.
         this.paused = true;
 
-        // Si el servidor se cerró mientras una alerta estaba
-        // reproduciéndose, devolverla a la cola.
         AlertRepository.resetPlaying();
 
         console.log("🚀 AlertScheduler iniciado");
         console.log("⏸️ Alertas pausadas");
 
-        while (this.running) {
-            try {
-                await this.tick();
-            } catch (error) {
-                console.error(error);
-            }
-
-            await this.sleep(100);
-        }
+        void this.run();
     }
 
-    async initialize() {
-        await this.start();
-    }
-
-    stop() {
+    async shutdown() {
         this.running = false;
-    }
 
-    shutdown() {
-        this.stop();
+        console.log("🛑 AlertScheduler cerrado");
     }
 
     pause() {
@@ -59,6 +45,18 @@ class AlertScheduler {
         return this.paused;
     }
 
+    private async run() {
+        while (this.running) {
+            try {
+                await this.tick();
+            } catch (error) {
+                console.error("[AlertScheduler] Error:", error);
+            }
+
+            await this.sleep(100);
+        }
+    }
+
     private async tick() {
         if (this.paused) {
             return;
@@ -66,11 +64,15 @@ class AlertScheduler {
 
         const playing = AlertRepository.playing();
 
-        if (playing) return;
+        if (playing) {
+            return;
+        }
 
         const next = AlertRepository.nextPending();
 
-        if (!next) return;
+        if (!next) {
+            return;
+        }
 
         await AlertEngine.play(next.id);
     }

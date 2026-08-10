@@ -1,11 +1,12 @@
 // server/commands/handlers/ApplicationStatusCommands.ts
+
+import ApplicationStatusService from "@/server/services/ApplicationStatusService";
+
 import CommandBus from "@/server/commands/CommandBus";
 import { CommandType } from "@/server/commands/CommandType";
 
-import StreamElementsConnectionManager from "@/server/modules/streamelements/services/StreamElementsConnectionManager";
-
 export function registerApplicationStatusCommands() {
     CommandBus.register(CommandType.ApplicationStatusRefresh, () => {
-        StreamElementsConnectionManager.refreshStatus();
+        ApplicationStatusService.notifyChanged();
     });
 }

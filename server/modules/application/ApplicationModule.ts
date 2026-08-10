@@ -1,12 +1,13 @@
 // server/modules/application/ApplicationModule.ts
+
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import AlertScheduler from "@/server/alerts/AlertScheduler";
-import CommandServer from "@/server/commands/CommandServer";
+import WebSocketModule from "@/server/infrastructure/websocket/server";
 
 class ApplicationModule implements Lifecycle {
     async initialize() {
-        CommandServer.initialize();
+        await WebSocketModule.initialize();
 
         await AlertScheduler.initialize();
     }
@@ -14,7 +15,7 @@ class ApplicationModule implements Lifecycle {
     async shutdown() {
         await AlertScheduler.shutdown();
 
-        CommandServer.shutdown();
+        await WebSocketModule.shutdown();
     }
 }
 

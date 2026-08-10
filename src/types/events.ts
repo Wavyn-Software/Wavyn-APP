@@ -1,3 +1,4 @@
+// src/types/events.ts
 export enum EventType {
     Follow = "follow",
 

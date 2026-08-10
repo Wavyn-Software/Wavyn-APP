@@ -1,38 +1,26 @@
-// server/services/StreamElementsApi.ts
+// server/modules/streamelements/services/StreamElementsApi.ts
 
 import StreamElementsConfig from "@/config/streamElements";
-
-import StreamElementsJwtService from "./StreamElementsJwtService";
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 import type { StreamElementsUser } from "@/shared/models/StreamElementsUser";
 
+import StreamElementsJwtService from "./StreamElementsJwtService";
+
 interface GetActivitiesOptions {
     limit?: number;
-
     before?: number;
-
     after?: number;
-
     origin?: string;
-
     types?: string[];
-
     mincheer?: number;
-
     minhost?: number;
-
     minsub?: number;
-
     mintip?: number;
 }
 
 class StreamElementsApi {
-    private async request<T>(
-        endpoint: string,
-
-        jwt?: string
-    ): Promise<T> {
+    private async request<T>(endpoint: string, jwt?: string): Promise<T> {
         const token = jwt ?? StreamElementsJwtService.get();
 
         if (!token) {
@@ -52,11 +40,7 @@ class StreamElementsApi {
         return response.json() as Promise<T>;
     }
 
-    async getActivities(
-        channel: string,
-
-        options?: GetActivitiesOptions
-    ) {
+    async getActivities(channel: string, options?: GetActivitiesOptions): Promise<StreamElementsActivity[]> {
         const params = new URLSearchParams();
 
         if (options?.limit !== undefined) {

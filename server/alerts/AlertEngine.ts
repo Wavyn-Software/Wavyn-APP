@@ -2,7 +2,7 @@
 
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
-import manager from "@/server/websocket/manager";
+import manager from "@/server/infrastructure/websocket/manager";
 
 import AlertPlayer from "./AlertPlayer";
 

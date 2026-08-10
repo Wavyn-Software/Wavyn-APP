@@ -1,7 +1,6 @@
-// server/services/StreamElementsActivityMapper.ts
+// server/modules/streamelements/services/StreamElementsActivityMapper.ts
 
 import type { AlertEvent } from "@/shared/models/AlertEvent";
-
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 
 class StreamElementsActivityMapper {
@@ -10,9 +9,7 @@ class StreamElementsActivityMapper {
             case "follow":
                 return {
                     type: "follow",
-
                     provider: "streamelements",
-
                     payload: {
                         user: String(activity.data.username ?? "")
                     }
@@ -21,12 +18,9 @@ class StreamElementsActivityMapper {
             case "subscriber":
                 return {
                     type: "subscribe",
-
                     provider: "streamelements",
-
                     payload: {
                         user: String(activity.data.username ?? ""),
-
                         tier: String(activity.data.tier ?? "1000")
                     }
                 };
@@ -34,12 +28,9 @@ class StreamElementsActivityMapper {
             case "cheer":
                 return {
                     type: "cheer",
-
                     provider: "streamelements",
-
                     payload: {
                         user: String(activity.data.username ?? ""),
-
                         bits: Number(activity.data.amount ?? 0)
                     }
                 };
@@ -47,12 +38,9 @@ class StreamElementsActivityMapper {
             case "raid":
                 return {
                     type: "raid",
-
                     provider: "streamelements",
-
                     payload: {
                         user: String(activity.data.username ?? ""),
-
                         viewers: Number(activity.data.amount ?? 0)
                     }
                 };
@@ -60,14 +48,10 @@ class StreamElementsActivityMapper {
             case "tip":
                 return {
                     type: "donation",
-
                     provider: "streamelements",
-
                     payload: {
                         user: String(activity.data.username ?? ""),
-
                         amount: Number(activity.data.amount ?? 0),
-
                         currency: String(activity.data.currency ?? "€")
                     }
                 };

@@ -1,20 +1,23 @@
-// server/services/StreamElementsRealtimeService.ts
+// server/modules/streamelements/services/StreamElementsRealtimeService.ts
 
 import crypto from "node:crypto";
 
-import StreamElementsEventProcessor from "@/server/modules/streamelements/services/StreamElementsEventProcessor";
-import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
-import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import type { Lifecycle } from "@/server/core/Lifecycle";
+
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 
-class StreamElementsRealtimeService {
+import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
+import StreamElementsJwtService from "./StreamElementsJwtService";
+import StreamElementsService from "./StreamElementsService";
+
+class StreamElementsRealtimeService implements Lifecycle {
     #socket: WebSocket | null = null;
 
     #connected = false;
 
     #authenticated = false;
 
-    async initialize() {
+    initialize() {
         if (this.#socket) {
             return;
         }
@@ -27,23 +30,31 @@ class StreamElementsRealtimeService {
             return;
         }
 
-        this.#socket = new WebSocket("wss://astro.streamelements.com/");
+        const socket = new WebSocket("wss://astro.streamelements.com/");
 
-        this.registerListeners(jwt, channel);
+        this.#socket = socket;
+
+        this.registerListeners(socket, jwt, channel);
     }
 
-    private registerListeners(jwt: string, channel: string) {
-        if (!this.#socket) {
-            return;
-        }
+    private registerListeners(socket: WebSocket, jwt: string, channel: string) {
+        socket.onopen = () => {
+            // Ignorar eventos de un socket que ya no es el actual.
+            if (this.#socket !== socket) {
+                return;
+            }
 
-        this.#socket.onopen = () => {
             this.#connected = true;
 
             ApplicationStatusService.notifyChanged();
         };
 
-        this.#socket.onmessage = event => {
+        socket.onmessage = event => {
+            // Ignorar mensajes de un socket antiguo.
+            if (this.#socket !== socket) {
+                return;
+            }
+
             let message: unknown;
 
             try {
@@ -54,20 +65,15 @@ class StreamElementsRealtimeService {
 
             const packet = message as {
                 type?: string;
-
                 topic?: string;
-
                 room?: string;
-
                 error?: string;
-
                 data?: any;
             };
 
             switch (packet.type) {
                 case "welcome":
-                    this.subscribe(jwt, channel);
-
+                    this.subscribe(socket, jwt, channel);
                     break;
 
                 case "response":
@@ -87,19 +93,28 @@ class StreamElementsRealtimeService {
                     try {
                         StreamElementsEventProcessor.process(packet.data);
                     } catch (error) {
-                        console.error(error);
+                        console.error("[SE]", error);
                     }
 
                     break;
             }
         };
 
-        this.#socket.onerror = error => {
+        socket.onerror = error => {
+            if (this.#socket !== socket) {
+                return;
+            }
+
             console.error("[SE] Error", error);
         };
 
-        this.#socket.onclose = event => {
+        socket.onclose = event => {
             console.warn(`[SE] Closed (${event.code}) ${event.reason}`);
+
+            // El socket puede haber sido reemplazado por otro.
+            if (this.#socket !== socket) {
+                return;
+            }
 
             this.#socket = null;
 
@@ -111,8 +126,8 @@ class StreamElementsRealtimeService {
         };
     }
 
-    private subscribe(jwt: string, channel: string) {
-        if (!this.#socket) {
+    private subscribe(socket: WebSocket, jwt: string, channel: string) {
+        if (this.#socket !== socket) {
             return;
         }
 
@@ -132,11 +147,15 @@ class StreamElementsRealtimeService {
             }
         };
 
-        this.#socket.send(JSON.stringify(payload));
+        socket.send(JSON.stringify(payload));
     }
 
     disconnect() {
-        this.#socket?.close();
+        const socket = this.#socket;
+
+        if (!socket) {
+            return;
+        }
 
         this.#socket = null;
 
@@ -145,12 +164,14 @@ class StreamElementsRealtimeService {
         this.#authenticated = false;
 
         ApplicationStatusService.notifyChanged();
+
+        socket.close();
     }
 
-    async reconnect() {
+    reconnect() {
         this.disconnect();
 
-        await this.initialize();
+        this.initialize();
     }
 
     shutdown() {

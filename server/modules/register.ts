@@ -1,5 +1,6 @@
-import { registerAlertsModule } from "./alerts/register";
 // server/modules/register.ts
+
+import { registerAlertsModule } from "./alerts/register";
 import { registerApplicationModule } from "./application/register";
 import { registerAssetsModule } from "./assets/register";
 import { registerStreamElementsModule } from "./streamelements/register";

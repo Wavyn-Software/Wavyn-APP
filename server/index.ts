@@ -1,8 +1,36 @@
 // server/index.ts
 
-import { bootstrap } from "./application/bootstrap";
+import ApplicationHost from "@/server/application/ApplicationHost";
+import { bootstrap } from "@/server/application/bootstrap";
 
-import "./events/register";
-import "./websocket/server";
+async function shutdown(signal: string) {
+    console.log(`\n🛑 Recibida señal ${signal}. Cerrando aplicación...`);
 
-void bootstrap();
+    try {
+        await ApplicationHost.stop();
+
+        console.log("✅ Aplicación cerrada correctamente.");
+
+        process.exit(0);
+    } catch (error) {
+        console.error("❌ Error durante el cierre de la aplicación:", error);
+
+        process.exit(1);
+    }
+}
+
+process.once("SIGINT", () => {
+    void shutdown("SIGINT");
+});
+
+process.once("SIGTERM", () => {
+    void shutdown("SIGTERM");
+});
+
+void bootstrap()
+    .then(() => ApplicationHost.start())
+    .catch(error => {
+        console.error("❌ Error durante el inicio de la aplicación:", error);
+
+        process.exit(1);
+    });

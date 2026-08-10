@@ -1,10 +1,9 @@
-// server/services/StreamElementsEventProcessor.ts
-
-import ExternalEventRepository from "@/server/modules/streamelements/repositories/ExternalEventRepository";
+// server/modules/streamelements/services/StreamElementsEventProcessor.ts
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 
 import AlertDispatcher from "@/server/modules/alerts/services/AlertDispatcher";
+import ExternalEventRepository from "@/server/modules/streamelements/repositories/ExternalEventRepository";
 import StreamElementsActivityMapper from "@/server/modules/streamelements/services/StreamElementsActivityMapper";
 
 class StreamElementsEventProcessor {
@@ -15,7 +14,9 @@ class StreamElementsEventProcessor {
             return false;
         }
 
-        if (!ExternalEventRepository.createIfNotExists("streamelements", activity.type, activity._id)) {
+        const created = ExternalEventRepository.createIfNotExists("streamelements", activity.type, activity._id);
+
+        if (!created) {
             return false;
         }
 

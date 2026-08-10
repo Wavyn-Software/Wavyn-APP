@@ -5,6 +5,7 @@
  */
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import net from "node:net";
 
 import dotenv from "dotenv";
 
@@ -25,12 +26,14 @@ function resetEnvToBaseline() {
     // Restore original values (in case something mutated them).
     for (const [key, value] of Object.entries(BASELINE_ENV)) {
         if (value === undefined) continue;
+
         process.env[key] = value;
     }
 }
 
 function parseDotEnvFiles() {
     const env = existsSync(".env") ? dotenv.parse(readFileSync(".env", "utf8")) : {};
+
     const envLocal = existsSync(".env.local") ? dotenv.parse(readFileSync(".env.local", "utf8")) : {};
 
     return { env, envLocal };
@@ -55,19 +58,35 @@ const run = async () => {
     // Preload Infisical auth inputs from .env/.env.local without pulling in public keys yet.
     // Precedence for auth: .env.local > .env
     const { env, envLocal } = parseDotEnvFiles();
-    const authEnv = Object.fromEntries(Object.entries(env).filter(([k]) => k.startsWith("INFISICAL_")));
-    const authEnvLocal = Object.fromEntries(Object.entries(envLocal).filter(([k]) => k.startsWith("INFISICAL_")));
-    applyEnvMap(authEnv, { override: true, shellKeys: SHELL_KEYS });
-    applyEnvMap(authEnvLocal, { override: true, shellKeys: SHELL_KEYS });
+
+    const authEnv = Object.fromEntries(Object.entries(env).filter(([key]) => key.startsWith("INFISICAL_")));
+
+    const authEnvLocal = Object.fromEntries(Object.entries(envLocal).filter(([key]) => key.startsWith("INFISICAL_")));
+
+    applyEnvMap(authEnv, {
+        override: true,
+        shellKeys: SHELL_KEYS
+    });
+
+    applyEnvMap(authEnvLocal, {
+        override: true,
+        shellKeys: SHELL_KEYS
+    });
 
     // Load public env with required precedence:
     // MOST important → least: .env.local, .env, Infisical
     // So we apply in reverse order with overwrites.
-    applyEnvMap(env, { override: true, shellKeys: SHELL_KEYS });
-    applyEnvMap(envLocal, { override: true, shellKeys: SHELL_KEYS });
+    applyEnvMap(env, {
+        override: true,
+        shellKeys: SHELL_KEYS
+    });
+
+    applyEnvMap(envLocal, {
+        override: true,
+        shellKeys: SHELL_KEYS
+    });
 
     // infisical run --recursive -- next dev -p 5180
-
     const next = spawn("next dev --port 5180", {
         shell: true,
         stdio: "inherit"
@@ -78,7 +97,73 @@ const run = async () => {
         stdio: "inherit"
     });
 
+    let shuttingDown = false;
+
+    function requestApplicationShutdown() {
+        return new Promise(resolve => {
+            const client = net.createConnection(
+                {
+                    host: "127.0.0.1",
+                    port: 5182
+                },
+                () => {
+                    client.write(
+                        JSON.stringify({
+                            type: "application.shutdown"
+                        })
+                    );
+                }
+            );
+
+            client.setEncoding("utf8");
+
+            client.on("data", data => {
+                console.log(`\n${data.toString().trim()}\n`);
+
+                client.end();
+            });
+
+            client.on("close", () => {
+                resolve();
+            });
+
+            client.on("error", () => {
+                resolve();
+            });
+        });
+    }
+
+    async function shutdown() {
+        if (shuttingDown) {
+            return;
+        }
+
+        shuttingDown = true;
+
+        console.log("\n🛑 Cerrando entorno de desarrollo...");
+
+        await requestApplicationShutdown();
+
+        next.kill();
+
+        setTimeout(() => {
+            socket.kill();
+        }, 500);
+    }
+
+    process.once("SIGINT", () => {
+        void shutdown();
+    });
+
+    process.once("SIGTERM", () => {
+        void shutdown();
+    });
+
     next.on("close", code => {
+        if (shuttingDown) {
+            return;
+        }
+
         socket.kill();
 
         if (code === 0) {
@@ -86,10 +171,15 @@ const run = async () => {
         }
 
         console.log(`\n✖ Next finalizó con código ${code}\n`);
+
         process.exit(code ?? 1);
     });
 
     socket.on("close", code => {
+        if (shuttingDown) {
+            return;
+        }
+
         next.kill();
 
         if (code === 0) {
@@ -97,6 +187,7 @@ const run = async () => {
         }
 
         console.log(`\n✖ WebSocket finalizó con código ${code}\n`);
+
         process.exit(code ?? 1);
     });
 };

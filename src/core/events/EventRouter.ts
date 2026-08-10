@@ -6,7 +6,6 @@ type Handler<T = unknown> = (data: T) => void;
 
 interface RoutedEvent<T = unknown> {
     type: string;
-
     data: T;
 }
 
@@ -19,11 +18,7 @@ class EventRouter {
         });
     }
 
-    register<T = unknown>(
-        type: string,
-
-        handler: Handler<T>
-    ) {
+    register<T = unknown>(type: string, handler: Handler<T>) {
         if (!this.handlers.has(type)) {
             this.handlers.set(type, new Set());
         }

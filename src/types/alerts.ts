@@ -1,3 +1,4 @@
+// src/types/alerts.ts
 import type { EventType } from "./events";
 
 export interface AlertData {
