@@ -4,7 +4,32 @@ import { Copy, ExternalLink, Monitor, Settings } from "lucide-react";
 import Link from "next/link";
 
 import CopyButton from "@/components/CopyButton/CopyButton";
-import { overlays } from "@/shared/overlays/registry";
+
+const panels = [
+    {
+        name: "Alertas",
+        description: "Panel para gestionar y visualizar las alertas.",
+        route: "/panel/alerts"
+    },
+    {
+        name: "Eventos",
+        description: "Panel para gestionar y visualizar los eventos.",
+        route: "/panel/events"
+    }
+];
+
+const overlays = [
+    {
+        name: "Alertas",
+        description: "Overlay para mostrar las alertas del stream.",
+        route: "/alerts"
+    },
+    {
+        name: "Eventos",
+        description: "Overlay para mostrar los eventos del stream.",
+        route: "/event"
+    }
+];
 
 export default function HomePage() {
     return (
@@ -47,41 +72,79 @@ export default function HomePage() {
                 </Link>
             </section>
 
-            <section className="home-overlays">
-                <div className="home-overlays-header">
-                    <h2>Overlays</h2>
+            <div className="home-cards">
+                <section className="home-overlays">
+                    <div className="home-overlays-header">
+                        <h2>Paneles</h2>
 
-                    <p>Copia la URL o abre directamente cualquier overlay.</p>
-                </div>
+                        <p>Copia la URL o abre directamente cualquier panel.</p>
+                    </div>
 
-                <div className="home-overlay-list">
-                    {overlays.map(overlay => (
-                        <div
-                            key={overlay.id}
-                            className="home-overlay"
-                        >
-                            <div className="home-overlay-info">
-                                <strong>{overlay.name}</strong>
+                    <div className="home-overlay-list">
+                        {panels.map(panel => (
+                            <div
+                                key={panel.route}
+                                className="home-overlay"
+                            >
+                                <div className="home-overlay-info">
+                                    <strong>{panel.name}</strong>
 
-                                <span>{overlay.description}</span>
+                                    <span>{panel.description}</span>
+                                </div>
+
+                                <div className="home-overlay-actions">
+                                    <CopyButton value={`http://localhost:5180${panel.route}`} />
+
+                                    <a
+                                        href={panel.route}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        <ExternalLink size={16} />
+                                        Abrir
+                                    </a>
+                                </div>
                             </div>
+                        ))}
+                    </div>
+                </section>
 
-                            <div className="home-overlay-actions">
-                                <CopyButton value={`http://localhost:5180${overlay.route}`} />
+                <section className="home-overlays">
+                    <div className="home-overlays-header">
+                        <h2>Overlays</h2>
 
-                                <a
-                                    href={overlay.route}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    <ExternalLink size={16} />
-                                    Abrir
-                                </a>
+                        <p>Copia la URL o abre directamente cualquier overlay.</p>
+                    </div>
+
+                    <div className="home-overlay-list">
+                        {overlays.map(overlay => (
+                            <div
+                                key={overlay.route}
+                                className="home-overlay"
+                            >
+                                <div className="home-overlay-info">
+                                    <strong>{overlay.name}</strong>
+
+                                    <span>{overlay.description}</span>
+                                </div>
+
+                                <div className="home-overlay-actions">
+                                    <CopyButton value={`http://localhost:5180${overlay.route}`} />
+
+                                    <a
+                                        href={overlay.route}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        <ExternalLink size={16} />
+                                        Abrir
+                                    </a>
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                </div>
-            </section>
+                        ))}
+                    </div>
+                </section>
+            </div>
         </main>
     );
 }

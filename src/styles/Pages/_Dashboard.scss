@@ -317,3 +317,44 @@
 
   gap: 10px;
 }
+
+.dashboard-header-left {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+}
+
+.dashboard-header-home {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 8px 12px;
+
+  border: 1px solid $border;
+  border-radius: 8px;
+
+  background: $surface;
+
+  color: $text-secondary;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: $surface-hover;
+
+    border-color: rgba($primary, 0.4);
+
+    color: $text;
+  }
+}

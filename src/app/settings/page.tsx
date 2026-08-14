@@ -2,6 +2,8 @@
 
 "use client";
 
+import { House } from "lucide-react";
+import Link from "next/link";
 import { useCallback } from "react";
 
 import useSettings from "@/hooks/useSettings";
@@ -34,10 +36,20 @@ export default function SettingsPage() {
     return (
         <main className="dashboard">
             <header className="dashboard-header">
-                <div>
-                    <h1 className="dashboard-title">Configuración</h1>
+                <div className="dashboard-header-left">
+                    <Link
+                        href="/"
+                        className="dashboard-header-home"
+                    >
+                        <House size={16} />
+                        Inicio
+                    </Link>
 
-                    <p className="dashboard-subtitle">Configura el comportamiento de la aplicación.</p>
+                    <div>
+                        <h1 className="dashboard-title">Configuración</h1>
+
+                        <p className="dashboard-subtitle">Configura el comportamiento de la aplicación.</p>
+                    </div>
                 </div>
             </header>
 
@@ -63,35 +75,47 @@ export default function SettingsPage() {
                         </div>
                     ) : (
                         <div className="settings-panel">
-                            <label className="settings-option">
-                                <input
-                                    type="checkbox"
-                                    checked={settings["application.auto_start"] === "true"}
-                                    onChange={() => toggleSetting("application.auto_start")}
-                                />
-
-                                <span>
+                            <div className="settings-option">
+                                <div className="settings-option-content">
                                     <strong>Iniciar con Windows</strong>
 
                                     <small>Inicia automáticamente la aplicación cuando se inicia Windows.</small>
-                                </span>
-                            </label>
+                                </div>
 
-                            <label className="settings-option">
-                                <input
-                                    type="checkbox"
-                                    checked={settings["application.auto_open_browser"] === "true"}
-                                    onChange={() => toggleSetting("application.auto_open_browser")}
-                                />
+                                <button
+                                    type="button"
+                                    className={`settings-switch ${
+                                        settings["application.auto_start"] === "true" ? "settings-switch--active" : ""
+                                    }`}
+                                    role="switch"
+                                    aria-checked={settings["application.auto_start"] === "true"}
+                                    disabled={settingsSaving}
+                                    onClick={() => toggleSetting("application.auto_start")}
+                                >
+                                    <span className="settings-switch-thumb" />
+                                </button>
+                            </div>
 
-                                <span>
+                            <div className="settings-option">
+                                <div className="settings-option-content">
                                     <strong>Abrir navegador al iniciar</strong>
 
                                     <small>Abre automáticamente el panel de la aplicación en el navegador al iniciar.</small>
-                                </span>
-                            </label>
+                                </div>
 
-                            {settingsSaving && <span>Guardando...</span>}
+                                <button
+                                    type="button"
+                                    className={`settings-switch ${
+                                        settings["application.auto_open_browser"] === "true" ? "settings-switch--active" : ""
+                                    }`}
+                                    role="switch"
+                                    aria-checked={settings["application.auto_open_browser"] === "true"}
+                                    disabled={settingsSaving}
+                                    onClick={() => toggleSetting("application.auto_open_browser")}
+                                >
+                                    <span className="settings-switch-thumb" />
+                                </button>
+                            </div>
                         </div>
                     )}
                 </section>

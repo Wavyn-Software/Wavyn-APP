@@ -1,6 +1,8 @@
 // src/app/dashboard/page.tsx
 "use client";
 
+import { House } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
@@ -262,17 +264,26 @@ export default function Dashboard() {
     return (
         <main className="dashboard">
             <header className="dashboard-header">
-                <div>
-                    <h1 className="dashboard-title">Dashboard</h1>
+                <div className="dashboard-header-left">
+                    <Link
+                        href="/"
+                        className="dashboard-header-home"
+                    >
+                        <House size={16} />
+                        Inicio
+                    </Link>
 
-                    <p className="dashboard-subtitle">Configura, prueba y supervisa tus alertas.</p>
+                    <div>
+                        <h1 className="dashboard-title">Dashboard</h1>
+
+                        <p className="dashboard-subtitle">Configura, prueba y supervisa tus alertas.</p>
+                    </div>
                 </div>
 
                 <div className="dashboard-header-status">
                     <AutosaveStatus status={autosaveStatus} />
 
                     <ApplicationStatus>
-                        {/* <TwitchConnectionButton /> */}
                         <StreamElementsConnectionButton />
                     </ApplicationStatus>
                 </div>
