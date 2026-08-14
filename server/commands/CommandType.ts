@@ -7,6 +7,8 @@ export enum CommandType {
 
     ApplicationStatusRefresh = "application.status.refresh",
 
+    ApplicationGetConfiguration = "application.configuration.get",
+
     ApplicationRestart = "application.restart",
 
     ApplicationShutdown = "application.shutdown"

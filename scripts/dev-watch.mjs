@@ -145,10 +145,7 @@ const run = async () => {
         await requestApplicationShutdown();
 
         next.kill();
-
-        setTimeout(() => {
-            socket.kill();
-        }, 500);
+        socket.kill();
     }
 
     process.once("SIGINT", () => {

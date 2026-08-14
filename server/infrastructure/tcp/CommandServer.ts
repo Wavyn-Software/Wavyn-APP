@@ -55,11 +55,12 @@ class CommandServer implements Lifecycle {
         try {
             const command = JSON.parse(buffer.toString()) as Command;
 
-            await CommandBus.dispatch(command);
+            const result = await CommandBus.dispatch(command);
 
             socket.end(
                 JSON.stringify({
-                    success: true
+                    success: true,
+                    result
                 })
             );
 

@@ -1,118 +1,310 @@
 // electron/main.ts - TypeScript entry for Electron
-import { spawn } from "node:child_process";
-import path from "node:path";
-import fs from "node:fs";
-import { Menu, Tray, app } from "electron";
+
+import { type ChildProcess, spawn } from "node:child_process";
+import http from "node:http";
 import net from "node:net";
 
+import { Menu, Tray, app, nativeImage, shell } from "electron";
+
+const PORT = 5180;
+const URL = `http://localhost:${PORT}`;
+
+let nextProcess: ChildProcess | null = null;
+let serverProcess: ChildProcess | null = null;
+
 let tray: Tray | null = null;
-let backendProcess: ReturnType<typeof spawn> | null = null;
 
-function startBackend() {
-    if (backendProcess) return;
+let shuttingDown = false;
 
-    // If a Command Server is already listening, assume backend is running.
-    const isPortOpen = (host: string, port: number, timeout = 200) => {
-        return new Promise<boolean>(resolve => {
-            const socket = new net.Socket();
-            let resolved = false;
+const nodeExecutable = process.env.npm_node_execpath ?? "node";
 
-            socket.setTimeout(timeout);
-            socket.once("connect", () => {
-                resolved = true;
-                socket.destroy();
-                resolve(true);
-            });
+function startServer() {
+    const tsxCommand = `${process.cwd()}\\node_modules\\.bin\\tsx.cmd`;
 
-            socket.once("timeout", () => {
-                if (!resolved) {
-                    resolved = true;
-                    socket.destroy();
-                    resolve(false);
-                }
-            });
+    console.log("🚀 Iniciando backend...");
 
-            socket.once("error", () => {
-                if (!resolved) {
-                    resolved = true;
-                    socket.destroy();
-                    resolve(false);
-                }
-            });
+    serverProcess = spawn(tsxCommand, ["watch", "server/index.ts"], {
+        stdio: "inherit",
+        cwd: process.cwd(),
+        shell: true,
+        windowsHide: true
+    });
 
-            socket.connect(port, host);
-        });
-    };
+    serverProcess.on("error", error => {
+        console.error("❌ Error iniciando backend:", error);
+    });
 
-    isPortOpen("127.0.0.1", 5182)
-        .then(open => {
-            if (open) {
-                console.log("Command Server already listening on 127.0.0.1:5182 — skipping backend spawn");
-                return;
-            }
+    serverProcess.on("exit", (code, signal) => {
+        console.log(`[Electron] Backend finalizó (code=${code}, signal=${signal})`);
 
-            // spawn npx directly without shell when possible (safer)
-            try {
-                backendProcess = spawn("npx", ["tsx", "server/bootstrap-electron.ts"], {
-                    cwd: path.resolve(__dirname, ".."),
-                    stdio: "inherit",
-                    shell: false
-                });
-            } catch (err) {
-                // fallback to shell=true for environments where npx is a shell wrapper
-                backendProcess = spawn("npx", ["tsx", "server/bootstrap-electron.ts"], {
-                    cwd: path.resolve(__dirname, ".."),
-                    stdio: "inherit",
-                    shell: true
-                });
-            }
-        })
-        .catch(() => {
-            // On error, attempt to spawn anyway
-            backendProcess = spawn("npx", ["tsx", "server/bootstrap-electron.ts"], {
-                cwd: path.resolve(__dirname, ".."),
-                stdio: "inherit",
-                shell: true
-            });
+        serverProcess = null;
 
-            backendProcess.on("exit", () => {
-                backendProcess = null;
-            });
-        });
+        if (!shuttingDown) {
+            void shutdown();
+        }
+    });
 }
 
-function stopBackend() {
-    if (!backendProcess) return;
+function startNext() {
+    const nextCli = require.resolve("next/dist/bin/next");
 
-    backendProcess.kill();
-    backendProcess = null;
+    console.log("🚀 Iniciando Next.js...");
+
+    nextProcess = spawn(nodeExecutable, [nextCli, "dev", "--port", String(PORT)], {
+        stdio: "inherit",
+        cwd: process.cwd()
+    });
+
+    nextProcess.on("error", error => {
+        console.error("❌ Error iniciando Next.js:", error);
+    });
+
+    nextProcess.on("exit", (code, signal) => {
+        console.log(`[Electron] Next finalizó (code=${code}, signal=${signal})`);
+
+        nextProcess = null;
+
+        if (!shuttingDown) {
+            void shutdown();
+        }
+    });
+}
+
+function waitForNext() {
+    return new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            reject(new Error("Next.js no inició a tiempo."));
+        }, 30_000);
+
+        const check = () => {
+            const request = http.get(URL, response => {
+                response.resume();
+
+                clearTimeout(timeout);
+
+                resolve();
+            });
+
+            request.on("error", () => {
+                if (shuttingDown) {
+                    clearTimeout(timeout);
+                    return;
+                }
+
+                setTimeout(check, 250);
+            });
+
+            request.setTimeout(1_000, () => {
+                request.destroy();
+            });
+        };
+
+        check();
+    });
+}
+
+function createTray() {
+    const icon = nativeImage.createEmpty();
+
+    tray = new Tray(icon);
+
+    tray.setToolTip("OBS-Streaming");
+
+    const contextMenu = Menu.buildFromTemplate([
+        {
+            label: "OBS-Streaming",
+            enabled: false
+        },
+        {
+            type: "separator"
+        },
+        {
+            label: "Abrir",
+            click: () => {
+                void shell.openExternal(URL);
+            }
+        },
+        {
+            type: "separator"
+        },
+        {
+            label: "Reiniciar",
+            click: () => {
+                void requestRestart();
+            }
+        },
+        {
+            label: "Salir",
+            click: () => {
+                void shutdown();
+            }
+        }
+    ]);
+
+    tray.setContextMenu(contextMenu);
+
+    tray.on("double-click", () => {
+        void shell.openExternal(URL);
+    });
+
+    console.log("🔔 Tray iniciado.");
+}
+
+function requestRestart() {
+    return new Promise<void>(resolve => {
+        const client = net.createConnection(
+            {
+                host: "127.0.0.1",
+                port: 5182
+            },
+            () => {
+                client.write(
+                    JSON.stringify({
+                        type: "application.restart"
+                    })
+                );
+            }
+        );
+
+        client.setEncoding("utf8");
+
+        client.on("data", data => {
+            console.log(`[Electron] Respuesta restart: ${data.toString().trim()}`);
+
+            client.end();
+        });
+
+        client.on("close", () => {
+            resolve();
+        });
+
+        client.on("error", error => {
+            console.error("[Electron] Error solicitando restart:", error);
+
+            resolve();
+        });
+    });
+}
+
+function requestConfiguration() {
+    return new Promise<{
+        autoOpenBrowser: boolean;
+    }>((resolve, reject) => {
+        const client = net.createConnection(
+            {
+                host: "127.0.0.1",
+                port: 5182
+            },
+            () => {
+                client.write(
+                    JSON.stringify({
+                        type: "application.configuration.get"
+                    })
+                );
+            }
+        );
+
+        let response = "";
+
+        client.setEncoding("utf8");
+
+        client.on("data", data => {
+            response += data;
+        });
+
+        client.on("end", () => {
+            try {
+                const result = JSON.parse(response);
+
+                if (!result.success) {
+                    reject(new Error(result.error ?? "No se pudo obtener la configuración."));
+
+                    return;
+                }
+
+                resolve(result.result);
+            } catch (error) {
+                reject(error);
+            }
+        });
+
+        client.on("error", error => {
+            reject(error);
+        });
+    });
+}
+
+async function shutdown() {
+    if (shuttingDown) {
+        return;
+    }
+
+    shuttingDown = true;
+
+    console.log("🛑 Cerrando launcher...");
+
+    if (serverProcess) {
+        console.log("🛑 Cerrando backend...");
+
+        serverProcess.kill();
+        serverProcess = null;
+    }
+
+    if (nextProcess) {
+        console.log("🛑 Cerrando Next.js...");
+
+        nextProcess.kill();
+        nextProcess = null;
+    }
+
+    if (tray) {
+        tray.destroy();
+        tray = null;
+    }
+
+    app.quit();
+}
+
+async function start() {
+    console.log("🚀 Iniciando launcher...");
+
+    startServer();
+
+    startNext();
+
+    await waitForNext();
+
+    console.log(`🌐 Next.js disponible en ${URL}`);
+
+    const configuration = await requestConfiguration();
+
+    console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
+
+    createTray();
+
+    if (configuration.autoOpenBrowser) {
+        await shell.openExternal(URL);
+
+        console.log("🌐 Navegador abierto.");
+    }
+
+    console.log("🛡️ Launcher ejecutándose en segundo plano.");
 }
 
 app.whenReady().then(() => {
-    try {
-        const iconPath = path.join(__dirname, "icon.png");
+    void start().catch(error => {
+        console.error("❌ Error iniciando launcher:", error);
 
-        if (fs.existsSync(iconPath)) {
-            tray = new Tray(iconPath);
-
-            const contextMenu = Menu.buildFromTemplate([
-                { label: "Start Backend", click: startBackend },
-                { label: "Stop Backend", click: stopBackend },
-                { label: "Quit", click: () => app.quit() }
-            ]);
-
-            tray.setToolTip("Streaming backend");
-            tray.setContextMenu(contextMenu);
-        } else {
-            console.warn("Tray icon not found at", iconPath, "- continuing without tray");
-        }
-
-        startBackend();
-    } catch (err) {
-        console.error("Error in app.whenReady handler:", err);
-    }
+        void shutdown();
+    });
 });
 
-app.on("window-all-closed", () => {
-    // Intentionally do nothing so the app doesn't quit when all windows close.
+app.on("before-quit", event => {
+    if (shuttingDown) {
+        return;
+    }
+
+    event.preventDefault();
+
+    void shutdown();
 });

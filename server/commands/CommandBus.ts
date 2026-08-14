@@ -5,7 +5,7 @@ import type { CommandType } from "./CommandType";
 
 type Listener = (command: Command) => void | Promise<void>;
 
-type Handler<T extends Command = Command> = (command: T) => void | Promise<void>;
+type Handler<T extends Command = Command> = (command: T) => unknown | Promise<unknown>;
 
 class CommandBus {
     private readonly listeners = new Set<Listener>();
@@ -32,19 +32,19 @@ class CommandBus {
         };
     }
 
-    async dispatch(command: Command) {
+    async dispatch(command: Command): Promise<unknown> {
         const handler = this.handlers.get(command.type);
 
         if (handler) {
-            await handler(command);
-
-            return;
+            return await handler(command);
         }
 
         // Compatibilidad temporal con el sistema antiguo.
         for (const listener of this.listeners) {
             await listener(command);
         }
+
+        return undefined;
     }
 }
 

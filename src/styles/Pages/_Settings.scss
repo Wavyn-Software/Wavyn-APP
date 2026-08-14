@@ -1,5 +1,7 @@
 // src/styles/Pages/_Settings.scss
 
+@use "../variables" as *;
+
 .settings-page {
   max-width: 1200px;
 
@@ -53,4 +55,72 @@
 
 .settings-section-content {
   padding: 1.5rem;
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 16px;
+
+  border: 1px solid $border;
+  border-radius: 10px;
+
+  background: $surface-raised;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background: $surface-hover;
+    border-color: rgba($primary, 0.35);
+  }
+
+  input {
+    flex-shrink: 0;
+
+    width: 18px;
+    height: 18px;
+
+    margin: 0;
+
+    accent-color: $primary;
+
+    cursor: pointer;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+  }
+
+  strong {
+    color: $text;
+
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  small {
+    color: $text-secondary;
+
+    font-size: 12px;
+    line-height: 1.5;
+  }
 }

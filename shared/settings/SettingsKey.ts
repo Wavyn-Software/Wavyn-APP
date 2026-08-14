@@ -24,6 +24,7 @@ export const SettingsKey = {
 
     // Application
     AUTO_START: "application.auto_start",
+    AUTO_OPEN_BROWSER: "application.auto_open_browser",
     START_MINIMIZED: "application.start_minimized",
     CHECK_UPDATES: "application.check_updates",
 

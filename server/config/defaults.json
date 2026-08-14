@@ -39,7 +39,7 @@
     "raid.sound": "",
     "raid.image": "",
 
-    "donation.title": "💶 ¡Nueva donación!",
+    "donation.title": "¡Nueva donación!",
     "donation.message": "¡{user} ha donado {amount}{currency}!",
     "donation.duration": "5000",
     "donation.priority": "0",
@@ -53,5 +53,8 @@
     "cheer.priority": "0",
     "cheer.enabled": "true",
     "cheer.sound": "",
-    "cheer.image": ""
+    "cheer.image": "",
+
+    "application.auto_start": "false",
+    "application.auto_open_browser": "false"
 }
