@@ -5,6 +5,7 @@ import StreamElementsConfig from "@/config/streamElements";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 import type { StreamElementsUser } from "@/shared/models/StreamElementsUser";
 
+import type { Platform } from "@/shared/platform/Platform";
 import StreamElementsJwtService from "./StreamElementsJwtService";
 
 interface GetActivitiesOptions {
@@ -20,11 +21,11 @@ interface GetActivitiesOptions {
 }
 
 class StreamElementsApi {
-    private async request<T>(endpoint: string, jwt?: string): Promise<T> {
-        const token = jwt ?? StreamElementsJwtService.get();
+    private async request<T>(endpoint: string, platform: Platform, jwt?: string): Promise<T> {
+        const token = jwt ?? StreamElementsJwtService.get(platform);
 
         if (!token) {
-            throw new Error("StreamElements JWT no configurado.");
+            throw new Error(`StreamElements JWT de ${platform} no configurado.`);
         }
 
         const response = await fetch(`${StreamElementsConfig.api}${endpoint}`, {
@@ -40,7 +41,7 @@ class StreamElementsApi {
         return response.json() as Promise<T>;
     }
 
-    async getActivities(channel: string, options?: GetActivitiesOptions): Promise<StreamElementsActivity[]> {
+    async getActivities(platform: Platform, channel: string, options?: GetActivitiesOptions): Promise<StreamElementsActivity[]> {
         const params = new URLSearchParams();
 
         if (options?.limit !== undefined) {
@@ -81,11 +82,11 @@ class StreamElementsApi {
 
         const query = params.toString();
 
-        return this.request<StreamElementsActivity[]>(`/activities/${channel}${query ? `?${query}` : ""}`);
+        return this.request<StreamElementsActivity[]>(`/activities/${channel}${query ? `?${query}` : ""}`, platform);
     }
 
-    async getCurrentUser(jwt?: string): Promise<StreamElementsUser> {
-        return this.request<StreamElementsUser>("/users/current", jwt);
+    async getCurrentUser(platform: Platform, jwt?: string): Promise<StreamElementsUser> {
+        return this.request<StreamElementsUser>("/users/current", platform, jwt);
     }
 }
 

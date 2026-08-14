@@ -4,11 +4,12 @@ import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
 import ApplicationNotifier from "@/server/infrastructure/websocket/ApplicationNotifier";
 
+import { Platform } from "@/shared/platform/Platform";
+
 import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
 import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
-import TwitchOAuthService from "@/server/modules/twitch/services/TwitchOAuthService";
 
 import ApplicationEventBus from "@/server/events/ApplicationEventBus";
 import ApplicationService from "./ApplicationService";
@@ -18,6 +19,24 @@ class ApplicationStatusService {
         ApplicationEventBus.subscribeStatusChanged(() => {
             this.notifyChanged();
         });
+    }
+
+    private getPlatformStatus(platform: Platform) {
+        return {
+            configured: StreamElementsJwtService.isConfigured(platform),
+
+            connected: StreamElementsJwtService.isConfigured(platform) && StreamElementsUserService.get(platform) !== null,
+
+            realtime: {
+                connected: StreamElementsRealtimeService.isConnected(platform),
+
+                authenticated: StreamElementsRealtimeService.isAuthenticated(platform)
+            },
+
+            user: StreamElementsUserService.get(platform),
+
+            channel: StreamElementsService.getChannel(platform)
+        };
     }
 
     getStatus(socketConnected = false): ApplicationStatus {
@@ -30,26 +49,12 @@ class ApplicationStatusService {
                 connected: socketConnected
             },
 
-            twitch: {
-                connected: TwitchOAuthService.isAuthenticated(),
-
-                user: TwitchOAuthService.getUser()
-            },
-
             streamElements: {
-                configured: StreamElementsJwtService.isConfigured(),
+                twitch: this.getPlatformStatus(Platform.Twitch),
 
-                connected: StreamElementsJwtService.isConfigured() && StreamElementsUserService.get() !== null,
+                kick: this.getPlatformStatus(Platform.Kick),
 
-                realtime: {
-                    connected: StreamElementsRealtimeService.isConnected(),
-
-                    authenticated: StreamElementsRealtimeService.isAuthenticated()
-                },
-
-                user: StreamElementsUserService.get(),
-
-                channel: StreamElementsService.getChannel()
+                youtube: this.getPlatformStatus(Platform.YouTube)
             }
         };
     }

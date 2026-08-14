@@ -1,7 +1,9 @@
 // src/services/StreamElementsConnectionService.ts
 
+import type { Platform } from "@/shared/platform/Platform";
+
 class StreamElementsConnectionService {
-    async test(jwt: string) {
+    async test(platform: Platform, jwt: string) {
         const response = await fetch("/api/streamelements/test", {
             method: "POST",
 
@@ -10,6 +12,7 @@ class StreamElementsConnectionService {
             },
 
             body: JSON.stringify({
+                platform,
                 jwt
             })
         });
@@ -35,7 +38,7 @@ class StreamElementsConnectionService {
         };
     }
 
-    async connect(jwt: string) {
+    async connect(platform: Platform, jwt: string) {
         const response = await fetch("/api/streamelements/connect", {
             method: "POST",
 
@@ -44,6 +47,7 @@ class StreamElementsConnectionService {
             },
 
             body: JSON.stringify({
+                platform,
                 jwt
             })
         });
@@ -57,9 +61,17 @@ class StreamElementsConnectionService {
         }
     }
 
-    async disconnect() {
+    async disconnect(platform: Platform) {
         const response = await fetch("/api/streamelements/disconnect", {
-            method: "DELETE"
+            method: "DELETE",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                platform
+            })
         });
 
         if (!response.ok) {

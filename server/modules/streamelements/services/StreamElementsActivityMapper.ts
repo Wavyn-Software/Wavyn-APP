@@ -9,7 +9,7 @@ class StreamElementsActivityMapper {
             case "follow":
                 return {
                     type: "follow",
-                    provider: "streamelements",
+                    provider: activity.provider,
                     payload: {
                         user: String(activity.data.username ?? "")
                     }
@@ -18,7 +18,7 @@ class StreamElementsActivityMapper {
             case "subscriber":
                 return {
                     type: "subscribe",
-                    provider: "streamelements",
+                    provider: activity.provider,
                     payload: {
                         user: String(activity.data.username ?? ""),
                         tier: String(activity.data.tier ?? "1000")
@@ -28,7 +28,7 @@ class StreamElementsActivityMapper {
             case "cheer":
                 return {
                     type: "cheer",
-                    provider: "streamelements",
+                    provider: activity.provider,
                     payload: {
                         user: String(activity.data.username ?? ""),
                         bits: Number(activity.data.amount ?? 0)
@@ -38,7 +38,7 @@ class StreamElementsActivityMapper {
             case "raid":
                 return {
                     type: "raid",
-                    provider: "streamelements",
+                    provider: activity.provider,
                     payload: {
                         user: String(activity.data.username ?? ""),
                         viewers: Number(activity.data.amount ?? 0)
@@ -48,7 +48,7 @@ class StreamElementsActivityMapper {
             case "tip":
                 return {
                     type: "donation",
-                    provider: "streamelements",
+                    provider: activity.provider,
                     payload: {
                         user: String(activity.data.username ?? ""),
                         amount: Number(activity.data.amount ?? 0),

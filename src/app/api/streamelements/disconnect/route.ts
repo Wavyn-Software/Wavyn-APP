@@ -1,23 +1,38 @@
 // src/app/api/streamelements/disconnect/route.ts
 
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 import CommandClient from "@/server/commands/CommandClient";
 import { CommandType } from "@/server/commands/CommandType";
+
+import { Platform } from "@/shared/platform/Platform";
 
 import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
 
-export async function DELETE() {
-    // Persistencia (Next)
-    StreamElementsJwtService.remove();
+export async function DELETE(request: NextRequest) {
+    const { platform } = (await request.json()) as {
+        platform?: Platform;
+    };
 
-    StreamElementsUserService.clear();
+    if (!platform || !Object.values(Platform).includes(platform)) {
+        return NextResponse.json(
+            {
+                error: "Plataforma no válida."
+            },
+            {
+                status: 400
+            }
+        );
+    }
 
-    StreamElementsService.clearChannel();
+    StreamElementsJwtService.remove(platform);
 
-    // Memoria + Broadcast (Servidor WebSocket)
+    StreamElementsUserService.clear(platform);
+
+    StreamElementsService.clearChannel(platform);
+
     await CommandClient.dispatch({
         type: CommandType.StreamElementsDisconnect
     });

@@ -1,14 +1,26 @@
 // src/app/api/auth/status/route.ts
 
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+
+import { Platform } from "@/shared/platform/Platform";
 
 import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
-import TwitchOAuthService from "@/server/modules/twitch/services/TwitchOAuthService";
 
-export async function GET() {
-    const twitchUser = TwitchOAuthService.getUser();
+export async function GET(request: NextRequest) {
+    const platform = request.nextUrl.searchParams.get("platform") as Platform | null;
+
+    if (!platform || !Object.values(Platform).includes(platform)) {
+        return NextResponse.json(
+            {
+                error: "Plataforma no válida."
+            },
+            {
+                status: 400
+            }
+        );
+    }
 
     return NextResponse.json({
         application: {
@@ -17,24 +29,20 @@ export async function GET() {
             startedAt: process.uptime()
         },
 
-        twitch: {
-            connected: TwitchOAuthService.isAuthenticated(),
-
-            user: twitchUser
-        },
+        platform,
 
         streamElements: {
-            connected: StreamElementsService.getChannel() !== null,
+            connected: StreamElementsService.getChannel(platform) !== null,
 
             realtime: {
-                connected: StreamElementsRealtimeService.isConnected(),
+                connected: StreamElementsRealtimeService.isConnected(platform),
 
-                authenticated: StreamElementsRealtimeService.isAuthenticated()
+                authenticated: StreamElementsRealtimeService.isAuthenticated(platform)
             },
 
-            user: StreamElementsUserService.get(),
+            user: StreamElementsUserService.get(platform),
 
-            channel: StreamElementsService.getChannel()
+            channel: StreamElementsService.getChannel(platform)
         }
     });
 }

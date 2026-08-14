@@ -3,14 +3,45 @@
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
 import type { UserProfile } from "@/shared/models/UserProfile";
+import { Platform } from "@/shared/platform/Platform";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 class StreamElementsUserService {
-    get(): UserProfile | null {
-        const id = SettingsRepository.get(SettingsKey.STREAMELEMENTS_USER_ID);
-        const login = SettingsRepository.get(SettingsKey.STREAMELEMENTS_LOGIN);
-        const displayName = SettingsRepository.get(SettingsKey.STREAMELEMENTS_DISPLAY_NAME);
-        const profileImageUrl = SettingsRepository.get(SettingsKey.STREAMELEMENTS_PROFILE_IMAGE_URL);
+    private getKeys(platform: Platform) {
+        switch (platform) {
+            case Platform.Twitch:
+                return {
+                    id: SettingsKey.STREAMELEMENTS_TWITCH_USER_ID,
+                    login: SettingsKey.STREAMELEMENTS_TWITCH_LOGIN,
+                    displayName: SettingsKey.STREAMELEMENTS_TWITCH_DISPLAY_NAME,
+                    profileImageUrl: SettingsKey.STREAMELEMENTS_TWITCH_PROFILE_IMAGE_URL
+                };
+
+            case Platform.Kick:
+                return {
+                    id: SettingsKey.STREAMELEMENTS_KICK_USER_ID,
+                    login: SettingsKey.STREAMELEMENTS_KICK_LOGIN,
+                    displayName: SettingsKey.STREAMELEMENTS_KICK_DISPLAY_NAME,
+                    profileImageUrl: SettingsKey.STREAMELEMENTS_KICK_PROFILE_IMAGE_URL
+                };
+
+            case Platform.YouTube:
+                return {
+                    id: SettingsKey.STREAMELEMENTS_YOUTUBE_USER_ID,
+                    login: SettingsKey.STREAMELEMENTS_YOUTUBE_LOGIN,
+                    displayName: SettingsKey.STREAMELEMENTS_YOUTUBE_DISPLAY_NAME,
+                    profileImageUrl: SettingsKey.STREAMELEMENTS_YOUTUBE_PROFILE_IMAGE_URL
+                };
+        }
+    }
+
+    get(platform: Platform): UserProfile | null {
+        const keys = this.getKeys(platform);
+
+        const id = SettingsRepository.get(keys.id);
+        const login = SettingsRepository.get(keys.login);
+        const displayName = SettingsRepository.get(keys.displayName);
+        const profileImageUrl = SettingsRepository.get(keys.profileImageUrl);
 
         if (!id || !login || !displayName) {
             return null;
@@ -25,27 +56,22 @@ class StreamElementsUserService {
         };
     }
 
-    save(user: UserProfile) {
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_USER_ID, user.id);
+    save(platform: Platform, user: UserProfile) {
+        const keys = this.getKeys(platform);
 
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_LOGIN, user.login);
-
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_DISPLAY_NAME, user.displayName);
-
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_PROFILE_IMAGE_URL, user.profileImageUrl);
+        SettingsRepository.set(keys.id, user.id);
+        SettingsRepository.set(keys.login, user.login);
+        SettingsRepository.set(keys.displayName, user.displayName);
+        SettingsRepository.set(keys.profileImageUrl, user.profileImageUrl);
     }
 
-    clear() {
-        const keys = [
-            SettingsKey.STREAMELEMENTS_USER_ID,
-            SettingsKey.STREAMELEMENTS_LOGIN,
-            SettingsKey.STREAMELEMENTS_DISPLAY_NAME,
-            SettingsKey.STREAMELEMENTS_PROFILE_IMAGE_URL
-        ];
+    clear(platform: Platform) {
+        const keys = this.getKeys(platform);
 
-        for (const key of keys) {
-            SettingsRepository.remove(key);
-        }
+        SettingsRepository.remove(keys.id);
+        SettingsRepository.remove(keys.login);
+        SettingsRepository.remove(keys.displayName);
+        SettingsRepository.remove(keys.profileImageUrl);
     }
 }
 

@@ -6,25 +6,39 @@ import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";
 
+import { Platform } from "@/shared/platform/Platform";
+
 import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
 import StreamElementsJwtService from "./StreamElementsJwtService";
 import StreamElementsService from "./StreamElementsService";
 
+interface PlatformConnection {
+    socket: WebSocket | null;
+
+    connected: boolean;
+
+    authenticated: boolean;
+}
+
 class StreamElementsRealtimeService implements Lifecycle {
-    #socket: WebSocket | null = null;
-
-    #connected = false;
-
-    #authenticated = false;
+    readonly #connections = new Map<Platform, PlatformConnection>();
 
     initialize() {
-        if (this.#socket) {
+        this.initializePlatform(Platform.Twitch);
+        this.initializePlatform(Platform.Kick);
+        this.initializePlatform(Platform.YouTube);
+    }
+
+    private initializePlatform(platform: Platform) {
+        const connection = this.getConnection(platform);
+
+        if (connection.socket) {
             return;
         }
 
-        const jwt = StreamElementsJwtService.get();
+        const jwt = StreamElementsJwtService.get(platform);
 
-        const channel = StreamElementsService.getChannel();
+        const channel = StreamElementsService.getChannel(platform);
 
         if (!jwt || !channel) {
             return;
@@ -32,26 +46,46 @@ class StreamElementsRealtimeService implements Lifecycle {
 
         const socket = new WebSocket("wss://astro.streamelements.com/");
 
-        this.#socket = socket;
+        connection.socket = socket;
+        connection.connected = false;
+        connection.authenticated = false;
 
-        this.registerListeners(socket, jwt, channel);
+        this.registerListeners(socket, jwt, channel, platform);
     }
 
-    private registerListeners(socket: WebSocket, jwt: string, channel: string) {
+    private getConnection(platform: Platform): PlatformConnection {
+        let connection = this.#connections.get(platform);
+
+        if (!connection) {
+            connection = {
+                socket: null,
+                connected: false,
+                authenticated: false
+            };
+
+            this.#connections.set(platform, connection);
+        }
+
+        return connection;
+    }
+
+    private registerListeners(socket: WebSocket, jwt: string, channel: string, platform: Platform) {
         socket.onopen = () => {
-            // Ignorar eventos de un socket que ya no es el actual.
-            if (this.#socket !== socket) {
+            const connection = this.#connections.get(platform);
+
+            if (connection?.socket !== socket) {
                 return;
             }
 
-            this.#connected = true;
+            connection.connected = true;
 
             ApplicationStatusService.notifyChanged();
         };
 
         socket.onmessage = event => {
-            // Ignorar mensajes de un socket antiguo.
-            if (this.#socket !== socket) {
+            const connection = this.#connections.get(platform);
+
+            if (connection?.socket !== socket) {
                 return;
             }
 
@@ -73,17 +107,17 @@ class StreamElementsRealtimeService implements Lifecycle {
 
             switch (packet.type) {
                 case "welcome":
-                    this.subscribe(socket, jwt, channel);
+                    this.subscribe(socket, jwt, channel, platform);
                     break;
 
                 case "response":
                     if ("error" in packet) {
-                        console.error("[SE]", packet.error, packet.data);
+                        console.error(`[SE:${platform}]`, packet.error, packet.data);
 
                         break;
                     }
 
-                    this.#authenticated = true;
+                    connection.authenticated = true;
 
                     ApplicationStatusService.notifyChanged();
 
@@ -93,7 +127,7 @@ class StreamElementsRealtimeService implements Lifecycle {
                     try {
                         StreamElementsEventProcessor.process(packet.data);
                     } catch (error) {
-                        console.error("[SE]", error);
+                        console.error(`[SE:${platform}]`, error);
                     }
 
                     break;
@@ -101,33 +135,36 @@ class StreamElementsRealtimeService implements Lifecycle {
         };
 
         socket.onerror = error => {
-            if (this.#socket !== socket) {
+            const connection = this.#connections.get(platform);
+
+            if (connection?.socket !== socket) {
                 return;
             }
 
-            console.error("[SE] Error", error);
+            console.error(`[SE:${platform}] Error`, error);
         };
 
         socket.onclose = event => {
-            console.warn(`[SE] Closed (${event.code}) ${event.reason}`);
+            console.warn(`[SE:${platform}] Closed (${event.code}) ${event.reason}`);
 
-            // El socket puede haber sido reemplazado por otro.
-            if (this.#socket !== socket) {
+            const connection = this.#connections.get(platform);
+
+            if (connection?.socket !== socket) {
                 return;
             }
 
-            this.#socket = null;
-
-            this.#connected = false;
-
-            this.#authenticated = false;
+            connection.socket = null;
+            connection.connected = false;
+            connection.authenticated = false;
 
             ApplicationStatusService.notifyChanged();
         };
     }
 
-    private subscribe(socket: WebSocket, jwt: string, channel: string) {
-        if (this.#socket !== socket) {
+    private subscribe(socket: WebSocket, jwt: string, channel: string, platform: Platform) {
+        const connection = this.#connections.get(platform);
+
+        if (connection?.socket !== socket) {
             return;
         }
 
@@ -150,27 +187,47 @@ class StreamElementsRealtimeService implements Lifecycle {
         socket.send(JSON.stringify(payload));
     }
 
-    disconnect() {
-        const socket = this.#socket;
+    disconnect(platform?: Platform) {
+        if (platform) {
+            this.disconnectPlatform(platform);
 
-        if (!socket) {
+            ApplicationStatusService.notifyChanged();
+
             return;
         }
 
-        this.#socket = null;
-
-        this.#connected = false;
-
-        this.#authenticated = false;
+        for (const currentPlatform of Object.values(Platform)) {
+            this.disconnectPlatform(currentPlatform);
+        }
 
         ApplicationStatusService.notifyChanged();
+    }
+
+    private disconnectPlatform(platform: Platform) {
+        const connection = this.#connections.get(platform);
+
+        if (!connection?.socket) {
+            return;
+        }
+
+        const socket = connection.socket;
+
+        connection.socket = null;
+        connection.connected = false;
+        connection.authenticated = false;
 
         socket.close();
     }
 
-    reconnect() {
-        this.disconnect();
+    reconnect(platform?: Platform) {
+        if (platform) {
+            this.disconnect(platform);
+            this.initializePlatform(platform);
 
+            return;
+        }
+
+        this.disconnect();
         this.initialize();
     }
 
@@ -178,12 +235,12 @@ class StreamElementsRealtimeService implements Lifecycle {
         this.disconnect();
     }
 
-    isConnected() {
-        return this.#connected;
+    isConnected(platform: Platform) {
+        return this.getConnection(platform).connected;
     }
 
-    isAuthenticated() {
-        return this.#authenticated;
+    isAuthenticated(platform: Platform) {
+        return this.getConnection(platform).authenticated;
     }
 }
 

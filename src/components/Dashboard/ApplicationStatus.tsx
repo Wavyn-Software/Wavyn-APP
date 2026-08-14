@@ -24,6 +24,21 @@ export default function ApplicationStatus({ children }: Readonly<PropsWithChildr
         );
     }
 
+    const platforms = [
+        {
+            name: "Twitch",
+            status: status.streamElements.twitch
+        },
+        {
+            name: "Kick",
+            status: status.streamElements.kick
+        },
+        {
+            name: "YouTube",
+            status: status.streamElements.youtube
+        }
+    ];
+
     return (
         <div className="application-status">
             <div className="application-status-list">
@@ -36,55 +51,35 @@ export default function ApplicationStatus({ children }: Readonly<PropsWithChildr
                     Dashboard
                 </div>
 
-                {/* <div
-                    className={`dashboard-connection ${
-                        status.twitch.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
-                    }`}
-                >
-                    <span className="dashboard-connection-dot" />
-                    Twitch
-                </div> */}
+                {platforms.map(platform => (
+                    <div
+                        key={platform.name}
+                        className="application-platform-status"
+                    >
+                        <div
+                            className={`dashboard-connection ${
+                                platform.status.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
+                            }`}
+                        >
+                            <span className="dashboard-connection-dot" />
 
-                <div
-                    className={`dashboard-connection ${
-                        status.streamElements.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
-                    }`}
-                >
-                    <span className="dashboard-connection-dot" />
-                    StreamElements
-                </div>
+                            {platform.name}
+                        </div>
 
-                <div
-                    className={`dashboard-connection ${
-                        status.streamElements.realtime.connected
-                            ? "dashboard-connection--online"
-                            : "dashboard-connection--offline"
-                    }`}
-                >
-                    <span className="dashboard-connection-dot" />
-                    Realtime
-                </div>
-            </div>
+                        <div className="application-platform-realtime">
+                            <span
+                                className={`application-platform-realtime-dot ${
+                                    platform.status.realtime.connected
+                                        ? "application-platform-realtime-dot--online"
+                                        : "application-platform-realtime-dot--offline"
+                                }`}
+                            />
 
-            {status.streamElements.user && (
-                <div className="application-status-user">
-                    <img
-                        className="application-status-avatar"
-                        src={status.streamElements.user.profileImageUrl}
-                        alt={status.streamElements.user.displayName}
-                        width={32}
-                        height={32}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                    />
-
-                    <div className="application-status-user-info">
-                        <strong>{status.streamElements.user.displayName}</strong>
-
-                        <span>@{status.streamElements.user.login}</span>
+                            <span>Realtime</span>
+                        </div>
                     </div>
-                </div>
-            )}
+                ))}
+            </div>
 
             {children && <div className="application-status-actions">{children}</div>}
         </div>

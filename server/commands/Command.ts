@@ -1,9 +1,28 @@
 // server/commands/Command.ts
 
-import type { CommandType } from "./CommandType";
+import type { Platform } from "@/shared/platform/Platform";
 
-export interface Command<T = unknown> {
-    type: CommandType;
+import { CommandType } from "./CommandType";
 
-    data?: T;
+export interface CommandDataMap {
+    [CommandType.StreamElementsConnect]: {
+        platform: Platform;
+    };
+
+    [CommandType.StreamElementsDisconnect]: {
+        platform: Platform;
+    };
+
+    [CommandType.ApplicationStatusRefresh]: undefined;
+
+    [CommandType.ApplicationGetConfiguration]: undefined;
+
+    [CommandType.ApplicationRestart]: undefined;
+
+    [CommandType.ApplicationShutdown]: undefined;
 }
+
+export type Command<T extends CommandType = CommandType> = {
+    type: T;
+    data?: CommandDataMap[T];
+};

@@ -1,11 +1,13 @@
 // shared/models/StreamElementsActivity.ts
 
+import type { Platform } from "@/shared/platform/Platform";
+
 export interface StreamElementsActivity {
     _id: string;
 
     channel: string;
 
-    provider: "twitch" | "youtube" | "facebook";
+    provider: Platform;
 
     type: "follow" | "subscriber" | "cheer" | "raid" | "host" | "tip" | "redemption" | "merch";
 

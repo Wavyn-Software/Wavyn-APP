@@ -64,9 +64,13 @@
     font-size: 13px;
     font-weight: 600;
 
+    white-space: nowrap;
+
     &-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
+
+      flex-shrink: 0;
 
       border-radius: 50%;
     }
@@ -357,4 +361,139 @@
 
     color: $text;
   }
+}
+
+.oauth-connection-button {
+  height: 36px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 0 13px;
+
+  border: 1px solid rgba($primary, 0.35);
+  border-radius: 8px;
+
+  background: $primary;
+
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow: 0 2px 6px rgba($primary, 0.18);
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: $primary-hover;
+
+    border-color: rgba($primary-hover, 0.5);
+
+    box-shadow: 0 3px 10px rgba($primary, 0.25);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+  }
+}
+
+.oauth-connection-button:hover {
+  background: #2563eb;
+}
+
+.oauth-connection-button:active {
+  transform: translateY(1px);
+}
+
+.oauth-connection-button--disconnect {
+  background: #3b82f6;
+}
+
+.oauth-connection-button--disconnect:hover {
+  background: #2563eb;
+}
+
+.application-platform-status {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 116px;
+
+  overflow: hidden;
+
+  border: 1px solid $border;
+  border-radius: 10px;
+
+  background: $surface;
+
+  .dashboard-connection {
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+  }
+}
+
+.application-platform-realtime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  min-height: 24px;
+
+  padding: 0 11px;
+
+  border-top: 1px solid $border-soft;
+
+  background: rgba(0, 0, 0, 0.08);
+
+  color: $text-secondary;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.application-platform-realtime-dot {
+  width: 5px;
+  height: 5px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  &--online {
+    background: $success;
+
+    box-shadow: 0 0 7px rgba($success, 0.55);
+  }
+
+  &--offline {
+    background: $danger;
+  }
+}
+
+.application-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding-left: 4px;
 }

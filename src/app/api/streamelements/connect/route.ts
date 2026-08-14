@@ -5,14 +5,17 @@ import { type NextRequest, NextResponse } from "next/server";
 import CommandClient from "@/server/commands/CommandClient";
 import { CommandType } from "@/server/commands/CommandType";
 
+import { Platform } from "@/shared/platform/Platform";
+
 import StreamElementsApi from "@/server/modules/streamelements/services/StreamElementsApi";
 import StreamElementsJwtService from "@/server/modules/streamelements/services/StreamElementsJwtService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
 
 export async function POST(request: NextRequest) {
-    const { jwt } = (await request.json()) as {
+    const { jwt, platform } = (await request.json()) as {
         jwt?: string;
+        platform?: Platform;
     };
 
     if (!jwt) {
@@ -26,8 +29,19 @@ export async function POST(request: NextRequest) {
         );
     }
 
+    if (!platform || !Object.values(Platform).includes(platform)) {
+        return NextResponse.json(
+            {
+                error: "Plataforma no válida."
+            },
+            {
+                status: 400
+            }
+        );
+    }
+
     try {
-        const user = await StreamElementsApi.getCurrentUser(jwt);
+        const user = await StreamElementsApi.getCurrentUser(platform, jwt);
 
         const channel = user.channels.find(channel => channel._id === user.primaryChannel) ?? user.channels[0];
 
@@ -35,10 +49,9 @@ export async function POST(request: NextRequest) {
             throw new Error("El usuario no tiene ningún canal.");
         }
 
-        // Persistimos la configuración.
-        StreamElementsJwtService.set(jwt);
+        StreamElementsJwtService.set(platform, jwt);
 
-        StreamElementsUserService.save({
+        StreamElementsUserService.save(platform, {
             id: channel._id,
 
             login: channel.username,
@@ -50,9 +63,8 @@ export async function POST(request: NextRequest) {
             profileImageUrl: channel.avatar
         });
 
-        StreamElementsService.setChannel(channel._id);
+        StreamElementsService.setChannel(platform, channel._id);
 
-        // Memoria + Broadcast
         await CommandClient.dispatch({
             type: CommandType.StreamElementsConnect
         });

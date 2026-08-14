@@ -1,26 +1,33 @@
 export const SettingsKey = {
     // StreamElements
-    STREAMELEMENTS_JWT: "streamelements.jwt",
-    STREAMELEMENTS_CHANNEL: "streamelements.channel",
     STREAMELEMENTS_LAST_SYNC: "streamelements.last_sync",
     STREAMELEMENTS_LAST_EVENT_ID: "streamelements.last_event_id",
     STREAMELEMENTS_LAST_RECOVERY: "streamelements.last_recovery",
     STREAMELEMENTS_RECOVERY_MONTHS: "streamelements.recovery_months",
 
-    STREAMELEMENTS_USER_ID: "streamelements.user_id",
-    STREAMELEMENTS_LOGIN: "streamelements.login",
-    STREAMELEMENTS_DISPLAY_NAME: "streamelements.display_name",
-    STREAMELEMENTS_PROFILE_IMAGE_URL: "streamelements.profile_image_url",
+    STREAMELEMENTS_TWITCH_JWT: "streamelements.twitch.jwt",
+    STREAMELEMENTS_TWITCH_CHANNEL: "streamelements.twitch.channel",
 
-    // Twitch
-    TWITCH_ACCESS_TOKEN: "twitch.access_token",
-    TWITCH_REFRESH_TOKEN: "twitch.refresh_token",
-    TWITCH_EXPIRES_AT: "twitch.expires_at",
-    TWITCH_USER_ID: "twitch.user_id",
-    TWITCH_LOGIN: "twitch.login",
-    TWITCH_DISPLAY_NAME: "twitch.display_name",
-    TWITCH_BROADCASTER_TYPE: "twitch.broadcaster_type",
-    TWITCH_PROFILE_IMAGE_URL: "twitch.profile_image_url",
+    STREAMELEMENTS_KICK_JWT: "streamelements.kick.jwt",
+    STREAMELEMENTS_KICK_CHANNEL: "streamelements.kick.channel",
+
+    STREAMELEMENTS_YOUTUBE_JWT: "streamelements.youtube.jwt",
+    STREAMELEMENTS_YOUTUBE_CHANNEL: "streamelements.youtube.channel",
+
+    STREAMELEMENTS_TWITCH_USER_ID: "streamelements.twitch.user_id",
+    STREAMELEMENTS_TWITCH_LOGIN: "streamelements.twitch.login",
+    STREAMELEMENTS_TWITCH_DISPLAY_NAME: "streamelements.twitch.display_name",
+    STREAMELEMENTS_TWITCH_PROFILE_IMAGE_URL: "streamelements.twitch.profile_image_url",
+
+    STREAMELEMENTS_KICK_USER_ID: "streamelements.kick.user_id",
+    STREAMELEMENTS_KICK_LOGIN: "streamelements.kick.login",
+    STREAMELEMENTS_KICK_DISPLAY_NAME: "streamelements.kick.display_name",
+    STREAMELEMENTS_KICK_PROFILE_IMAGE_URL: "streamelements.kick.profile_image_url",
+
+    STREAMELEMENTS_YOUTUBE_USER_ID: "streamelements.youtube.user_id",
+    STREAMELEMENTS_YOUTUBE_LOGIN: "streamelements.youtube.login",
+    STREAMELEMENTS_YOUTUBE_DISPLAY_NAME: "streamelements.youtube.display_name",
+    STREAMELEMENTS_YOUTUBE_PROFILE_IMAGE_URL: "streamelements.youtube.profile_image_url",
 
     // Application
     AUTO_START: "application.auto_start",

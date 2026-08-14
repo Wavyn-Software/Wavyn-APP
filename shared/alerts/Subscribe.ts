@@ -1,3 +1,4 @@
+// shared/alerts/Subscribe.ts
 import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";

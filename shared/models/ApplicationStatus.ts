@@ -4,6 +4,17 @@ import type { UserProfile } from "./UserProfile";
 
 export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped";
 
+export interface PlatformStatus {
+    configured: boolean;
+    connected: boolean;
+    realtime: {
+        connected: boolean;
+        authenticated: boolean;
+    };
+    user: UserProfile | null;
+    channel: string | null;
+}
+
 export interface ApplicationStatus {
     application: {
         state: ApplicationState;
@@ -13,25 +24,9 @@ export interface ApplicationStatus {
         connected: boolean;
     };
 
-    twitch: {
-        connected: boolean;
-
-        user: UserProfile | null;
-    };
-
     streamElements: {
-        configured: boolean;
-
-        connected: boolean;
-
-        realtime: {
-            connected: boolean;
-
-            authenticated: boolean;
-        };
-
-        user: UserProfile | null;
-
-        channel: string | null;
+        twitch: PlatformStatus;
+        kick: PlatformStatus;
+        youtube: PlatformStatus;
     };
 }

@@ -8,6 +8,8 @@ import StreamElementsService from "@/server/modules/streamelements/services/Stre
 import type { RecoveryResult } from "@/shared/models/RecoveryResult";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 
+import { Platform } from "@/shared/platform/Platform";
+
 interface ImportResult {
     total: number;
     imported: number;
@@ -33,7 +35,7 @@ class StreamElementsRecoveryService {
         this.#running = true;
 
         try {
-            const result = await this.recover();
+            const result = await this.recover(Platform.Twitch);
 
             RecoveryHistoryRepository.create(result);
 
@@ -47,7 +49,7 @@ class StreamElementsRecoveryService {
         }
     }
 
-    private async recover(): Promise<RecoveryResult> {
+    private async recover(platform: Platform): Promise<RecoveryResult> {
         const startedAt = Date.now();
 
         const state: RecoveryState = {
@@ -59,7 +61,7 @@ class StreamElementsRecoveryService {
         };
 
         try {
-            const channel = StreamElementsService.getChannel();
+            const channel = StreamElementsService.getChannel(platform);
 
             if (!channel) {
                 return {
@@ -79,7 +81,7 @@ class StreamElementsRecoveryService {
             let hasMore = true;
 
             while (hasMore) {
-                const { result, activities } = await this.recoverPage(channel, state.after, state.before);
+                const { result, activities } = await this.recoverPage(platform, channel, state.after, state.before);
 
                 state.total += result.total;
                 state.imported += result.imported;
@@ -132,6 +134,7 @@ class StreamElementsRecoveryService {
     }
 
     private async recoverPage(
+        platform: Platform,
         channel: string,
         after: number,
         before?: number
@@ -139,7 +142,7 @@ class StreamElementsRecoveryService {
         result: ImportResult;
         activities: StreamElementsActivity[];
     }> {
-        const activities = await StreamElementsApi.getActivities(channel, {
+        const activities = await StreamElementsApi.getActivities(platform, channel, {
             after,
             before,
             limit: 100,

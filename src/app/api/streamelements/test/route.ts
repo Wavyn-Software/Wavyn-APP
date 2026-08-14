@@ -2,11 +2,14 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 
+import { Platform } from "@/shared/platform/Platform";
+
 import StreamElementsApi from "@/server/modules/streamelements/services/StreamElementsApi";
 
 export async function POST(request: NextRequest) {
-    const { jwt } = (await request.json()) as {
+    const { jwt, platform } = (await request.json()) as {
         jwt?: string;
+        platform?: Platform;
     };
 
     if (!jwt) {
@@ -20,8 +23,19 @@ export async function POST(request: NextRequest) {
         );
     }
 
+    if (!platform || !Object.values(Platform).includes(platform)) {
+        return NextResponse.json(
+            {
+                error: "Plataforma no válida."
+            },
+            {
+                status: 400
+            }
+        );
+    }
+
     try {
-        const user = await StreamElementsApi.getCurrentUser(jwt);
+        const user = await StreamElementsApi.getCurrentUser(platform, jwt);
 
         const channel = user.channels.find(channel => channel._id === user.primaryChannel) ?? user.channels[0];
 

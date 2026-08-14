@@ -10,13 +10,23 @@ import Modal from "@/components/Modal/Modal";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import StreamElementsConnectionService from "@/services/StreamElementsConnectionService";
 
+import { Platform } from "@/shared/platform/Platform";
+
 interface Props {
     open: boolean;
+
+    platform: Platform;
 
     onClose(): void;
 }
 
-export default function StreamElementsConnectionModal({ open, onClose }: Readonly<Props>) {
+const platformNames: Record<Platform, string> = {
+    [Platform.Twitch]: "Twitch",
+    [Platform.Kick]: "Kick",
+    [Platform.YouTube]: "YouTube"
+};
+
+export default function StreamElementsConnectionModal({ open, platform, onClose }: Readonly<Props>) {
     const { status } = useApplicationStatus();
 
     const [editing, setEditing] = useState(false);
@@ -27,19 +37,25 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
 
     const [loading, setLoading] = useState(false);
 
+    const platformStatus = status?.streamElements[platform];
+
+    const connected = platformStatus?.connected ?? false;
+
+    const user = platformStatus?.user ?? null;
+
+    const platformName = platformNames[platform];
+
     useEffect(() => {
         if (!open) {
             return;
         }
-
-        const connected = status?.streamElements.connected ?? false;
 
         setEditing(!connected);
 
         setJwt("");
 
         setShowJwt(false);
-    }, [open]);
+    }, [open, connected, platform]);
 
     async function save() {
         if (!jwt.trim()) {
@@ -49,7 +65,7 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
         setLoading(true);
 
         try {
-            await StreamElementsConnectionService.connect(jwt);
+            await StreamElementsConnectionService.connect(platform, jwt);
 
             onClose();
         } finally {
@@ -61,7 +77,7 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
         setLoading(true);
 
         try {
-            await StreamElementsConnectionService.disconnect();
+            await StreamElementsConnectionService.disconnect(platform);
 
             onClose();
         } finally {
@@ -76,31 +92,31 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
     return (
         <Modal
             open={open}
-            title="Conexión con StreamElements"
+            title={`Conexión con ${platformName}`}
             onClose={onClose}
             size="md"
         >
             <div className="streamelements-modal">
-                {!editing && status?.streamElements.user ? (
+                {!editing && user ? (
                     <>
                         <div className="streamelements-modal-account">
                             <img
                                 className="streamelements-modal-avatar"
-                                src={status.streamElements.user.profileImageUrl}
-                                alt={status.streamElements.user.displayName}
+                                src={user.profileImageUrl}
+                                alt={user.displayName}
                             />
 
                             <div className="streamelements-modal-account-info">
-                                <strong>{status.streamElements.user.displayName}</strong>
+                                <strong>{user.displayName}</strong>
 
-                                <span>@{status.streamElements.user.login}</span>
+                                <span>@{user.login}</span>
                             </div>
 
                             <div className="streamelements-modal-badge streamelements-modal-badge--connected">Conectado</div>
                         </div>
 
                         <p className="streamelements-modal-description">
-                            StreamElements está configurado correctamente. Puedes actualizar el JWT o desconectar la cuenta.
+                            {platformName} está configurado correctamente. Puedes actualizar el JWT o desconectar la cuenta.
                         </p>
 
                         <div className="streamelements-modal-actions">
@@ -135,7 +151,7 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
                 ) : (
                     <>
                         <p className="streamelements-modal-description">
-                            Introduce el JWT de StreamElements para conectar la aplicación.
+                            Introduce el JWT de StreamElements para conectar {platformName}.
                         </p>
 
                         <div className="streamelements-modal-field">
@@ -163,7 +179,7 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
                         <div className="streamelements-modal-help">
                             <strong>¿Dónde obtengo el JWT?</strong>
                             <br />
-                            StreamElements → <code>Account</code> → <code>Channels</code> →<code>Show Secrets</code> →{" "}
+                            StreamElements → <code>Account</code> → <code>Channels</code> → <code>Show Secrets</code> →{" "}
                             <code>JWT Token</code>
                         </div>
 
@@ -173,7 +189,7 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
                                 className="button button-secondary"
                                 disabled={loading}
                                 onClick={() => {
-                                    if (status?.streamElements.connected) {
+                                    if (connected) {
                                         setEditing(false);
 
                                         setJwt("");
@@ -197,7 +213,7 @@ export default function StreamElementsConnectionModal({ open, onClose }: Readonl
                             >
                                 <Save size={16} />
 
-                                <span>{status?.streamElements.connected ? "Actualizar JWT" : "Conectar"}</span>
+                                <span>{connected ? "Actualizar JWT" : "Conectar"}</span>
                             </button>
                         </div>
                     </>

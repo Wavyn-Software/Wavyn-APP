@@ -1,21 +1,36 @@
 // server/modules/streamelements/services/StreamElementsService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
+
+import { Platform } from "@/shared/platform/Platform";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 const DEFAULT_RECOVERY_MONTHS = 3;
 
 class StreamElementsService {
-    getChannel(): string | null {
-        return SettingsRepository.get(SettingsKey.STREAMELEMENTS_CHANNEL);
+    private getChannelKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_CHANNEL;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_CHANNEL;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_CHANNEL;
+        }
     }
 
-    setChannel(channelId: string) {
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_CHANNEL, channelId);
+    getChannel(platform: Platform): string | null {
+        return SettingsRepository.get(this.getChannelKey(platform));
     }
 
-    clearChannel() {
-        SettingsRepository.remove(SettingsKey.STREAMELEMENTS_CHANNEL);
+    setChannel(platform: Platform, channelId: string) {
+        SettingsRepository.set(this.getChannelKey(platform), channelId);
+    }
+
+    clearChannel(platform: Platform) {
+        SettingsRepository.remove(this.getChannelKey(platform));
     }
 
     getLastSync(): number {
