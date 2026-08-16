@@ -1,18 +1,6 @@
 // src/styles/Components/_AlertList.scss
 
-$alert-bg: #101927;
-$alert-bg-hover: #152033;
-$alert-border: #202d40;
-$alert-border-hover: #334765;
-
-$alert-text: #dfe6f1;
-$alert-text-secondary: #a5b0c2;
-$alert-text-muted: #69778d;
-
-$alert-primary: #3978f6;
-$alert-success: #35c98f;
-$alert-warning: #e6a94a;
-$alert-danger: #f05b6a;
+@use "../variables" as *;
 
 // ============================================================
 // CONTENEDORES
@@ -755,4 +743,20 @@ $alert-danger: #f05b6a;
       background: rgba($alert-success, 0.14);
     }
   }
+}
+
+.alert-card-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alert-card-platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: $text-secondary;
+  font-size: 11px;
+  font-weight: 650;
 }

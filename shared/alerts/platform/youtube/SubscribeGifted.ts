@@ -1,31 +1,33 @@
+// shared/alerts/platform/youtube/SuscribeGifted.ts
+
 import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
-import type { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
-const GiftedSubscription: AlertDefinition = {
+const SubscribeGifted: AlertDefinition = {
     id: "subscribe-gifted",
 
-    title: "Suscripción regalada",
+    title: "Membresía regalada",
 
     icon: "🎁",
 
     variables: [
         {
             name: "user",
-            description: "Nombre del usuario que ha regalado la suscripción."
+            description: "Nombre del usuario que ha regalado la membresía."
         },
         {
             name: "count",
-            description: "Número de suscripciones regaladas."
+            description: "Número de membresías regaladas."
         }
     ],
 
     settings: {
         id: "subscribe-gifted",
 
-        title: "Suscripción regalada",
+        title: "Membresía regalada",
 
         icon: "🎁",
 
@@ -34,26 +36,26 @@ const GiftedSubscription: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["subscribe-gifted.title"],
+                placeholder: DefaultData["streamelements.youtube.subscribe-gifted.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {count}",
-                placeholder: DefaultData["subscribe-gifted.message"],
+                placeholder: DefaultData["streamelements.youtube.subscribe-gifted.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: DefaultData["subscribe-gifted.duration"],
+                placeholder: DefaultData["streamelements.youtube.subscribe-gifted.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: DefaultData["subscribe-gifted.priority"],
+                placeholder: DefaultData["streamelements.youtube.subscribe-gifted.priority"],
                 type: "number"
             },
             {
@@ -81,10 +83,10 @@ const GiftedSubscription: AlertDefinition = {
 
     variantsRule: {
         field: "count",
-        label: "Suscripciones regaladas",
+        label: "Membresías regaladas",
         min: 0,
         step: 1
     }
 };
 
-export default GiftedSubscription;
+export default SubscribeGifted;

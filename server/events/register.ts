@@ -4,17 +4,21 @@ import AlertService from "@/server/modules/alerts/services/AlertService";
 import EventBus from "./ServerEventBus";
 import ServerEventType from "./ServerEventType";
 
+import type { Platform } from "@/shared/platform/Platform";
+
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
 }>(
     ServerEventType.Follow,
 
     payload => {
-        AlertService.handleFollow(payload.user);
+        AlertService.handleFollow(payload.platform, payload.user);
     }
 );
 
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
     months?: number;
     tier?: string;
@@ -22,22 +26,24 @@ EventBus.subscribe<{
     ServerEventType.Subscribe,
 
     payload => {
-        AlertService.handleSubscribe(payload.user, payload);
+        AlertService.handleSubscribe(payload.platform, payload.user, payload);
     }
 );
 
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
     viewers: number;
 }>(
     ServerEventType.Raid,
 
     payload => {
-        AlertService.handleRaid(payload.user, payload.viewers);
+        AlertService.handleRaid(payload.platform, payload.user, payload.viewers);
     }
 );
 
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
     amount: number;
     currency: string;
@@ -45,40 +51,43 @@ EventBus.subscribe<{
     ServerEventType.Donation,
 
     payload => {
-        AlertService.handleDonation(payload.user, payload.amount, payload.currency);
+        AlertService.handleDonation(payload.platform, payload.user, payload.amount, payload.currency);
     }
 );
 
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
     bits: number;
 }>(
     ServerEventType.Cheer,
 
     payload => {
-        AlertService.handleCheer(payload.user, payload.bits);
+        AlertService.handleCheer(payload.platform, payload.user, payload.bits);
     }
 );
 
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
     count: number;
 }>(
-    ServerEventType.GiftedSubscription,
+    ServerEventType.SubscribeGifted,
 
     payload => {
-        AlertService.handleSubscribeGift(payload.user, payload.count);
+        AlertService.handleSubscribeGifted(payload.platform, payload.user, payload.count);
     }
 );
 
 EventBus.subscribe<{
+    platform: Platform;
     user: string;
     months?: number;
     tier?: string;
 }>(
-    ServerEventType.PrimeSubscription,
+    ServerEventType.SubscribePrime,
 
     payload => {
-        AlertService.handleSubscribePrime(payload.user, payload);
+        AlertService.handleSubscribePrime(payload.platform, payload.user, payload);
     }
 );

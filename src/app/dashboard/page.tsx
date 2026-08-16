@@ -25,7 +25,7 @@ import DashboardActions from "@/components/Dashboard/DashboardActions";
 
 import AlertSettingsPanel from "@/components/Alerts/AlertSettingsPanel";
 
-import AlertRegistry from "@/shared/alerts/AlertRegistry";
+import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
@@ -238,12 +238,17 @@ export default function Dashboard() {
         },
         [setSettings]
     );
+
     const handleEditPlatformChange = useCallback((platform: Platform) => {
+        const alertsForPlatform = getAlerts(platform);
+
         setSelectedEditPlatform(platform);
-        setSelectedVariantId("default");
+        setSelectedAlertType(alertsForPlatform[0]?.id ?? "");
     }, []);
 
-    const selectedAlert = AlertRegistry.find(alert => alert.id === selectedAlertType) ?? AlertRegistry[0];
+    const alertsForPlatform = getAlerts(selectedEditPlatform);
+
+    const selectedAlert = alertsForPlatform.find(alert => alert.id === selectedAlertType) ?? alertsForPlatform[0] ?? null;
 
     const {
         variants,
@@ -389,7 +394,7 @@ export default function Dashboard() {
                                 value={selectedAlertType}
                                 onChange={event => setSelectedAlertType(event.target.value)}
                             >
-                                {AlertRegistry.map(alert => {
+                                {alertsForPlatform.map(alert => {
                                     const enabledKey = `streamelements.${selectedEditPlatform}.${getAlertSettingsKey(alert.id)}.enabled`;
 
                                     const enabled = settings[enabledKey] !== "false";

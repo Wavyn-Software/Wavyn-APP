@@ -1,3 +1,4 @@
+// server/database/init.ts
 import db from "./db";
 import schema from "./schema";
 

@@ -1,92 +1,95 @@
-// shared/alerts/Cheer.ts
-
+// shared/alerts/platform/twitch/Follow.ts
+import DefaultData from "@/server/config/defaults.json";
 import AssetType from "@/shared/models/AssetType";
 
-import DefaultData from "@/server/config/defaults.json";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
-import type { AlertDefinition } from "./AlertDefinition";
+const Follow: AlertDefinition = {
+    id: "follow",
 
-const Cheer: AlertDefinition = {
-    id: "cheer",
+    title: "Follow",
 
-    title: "Cheer",
-
-    icon: "💎",
+    icon: "❤️",
 
     variables: [
         {
             name: "user",
-            description: "Nombre del usuario que hace cheer."
-        },
-        {
-            name: "bits",
-            description: "Número de bits enviados."
+
+            description: "Nombre del usuario."
         }
     ],
 
     settings: {
-        id: "cheer",
+        id: "follow",
 
-        title: "Cheer",
+        title: "Follow",
 
-        icon: "💎",
+        icon: "❤️",
 
         fields: [
             {
                 key: "title",
+
                 label: "Título",
+
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["cheer.title"],
+
+                placeholder: DefaultData["streamelements.twitch.follow.title"],
+
                 type: "text"
             },
             {
                 key: "message",
+
                 label: "Mensaje",
-                description: "Variables disponibles: {user} {bits}",
-                placeholder: DefaultData["cheer.message"],
+
+                description: "Variables disponibles: {user}",
+
+                placeholder: DefaultData["streamelements.twitch.follow.message"],
+
                 type: "textarea"
             },
             {
                 key: "duration",
+
                 label: "Duración",
-                placeholder: DefaultData["cheer.duration"],
+
+                placeholder: DefaultData["streamelements.twitch.follow.duration"],
+
                 type: "number"
             },
             {
                 key: "priority",
+
                 label: "Prioridad",
-                placeholder: DefaultData["cheer.priority"],
+
+                placeholder: DefaultData["streamelements.twitch.follow.priority"],
+
                 type: "number"
             },
             {
                 key: "sound",
+
                 label: "Sonido",
+
                 type: AssetType.Audio
             },
             {
                 key: "image",
+
                 label: "Imagen",
+
                 type: AssetType.Image
             },
             {
                 key: "enabled",
+
                 label: "Activada",
+
                 type: "boolean"
-            },
-            {
-                key: "variants",
-                label: "Variantes",
-                type: "variants"
             }
         ]
-    },
-
-    variantsRule: {
-        field: "bits",
-        label: "Bits",
-        min: 0,
-        step: 1
     }
 };
 
-export default Cheer;
+export default Follow;

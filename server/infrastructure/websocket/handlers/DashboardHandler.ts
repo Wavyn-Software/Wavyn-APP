@@ -49,7 +49,7 @@ class DashboardHandler {
         });
     }
 
-    donation(platform: Platform, user: string, amount: number) {
+    donation(platform: Platform, user: string, amount: number, currency: string) {
         EventBus.publish({
             type: ServerEventType.Donation,
 
@@ -58,7 +58,9 @@ class DashboardHandler {
 
                 user,
 
-                amount
+                amount,
+
+                currency
             }
         });
     }
@@ -79,7 +81,7 @@ class DashboardHandler {
 
     giftedSubscription(platform: Platform, user: string, count: number) {
         EventBus.publish({
-            type: ServerEventType.GiftedSubscription,
+            type: ServerEventType.SubscribeGifted,
 
             payload: {
                 platform,
@@ -93,7 +95,7 @@ class DashboardHandler {
 
     primeSubscription(platform: Platform, user: string, months: number, tier?: string) {
         EventBus.publish({
-            type: ServerEventType.PrimeSubscription,
+            type: ServerEventType.SubscribePrime,
 
             payload: {
                 platform,

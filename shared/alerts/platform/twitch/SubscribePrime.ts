@@ -1,63 +1,61 @@
+// shared/alerts/platform/twitch/SubscribePrime.ts
+
 import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
-import type { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
-const Donation: AlertDefinition = {
-    id: "donation",
+const SubscribePrime: AlertDefinition = {
+    id: "subscribe-prime",
 
-    title: "Donación",
+    title: "Suscripción Prime",
 
-    icon: "💶",
+    icon: "👑",
 
     variables: [
         {
             name: "user",
-            description: "Nombre del usuario que dona."
+            description: "Nombre del usuario que se suscribe."
         },
         {
-            name: "amount",
-            description: "Cantidad donada"
-        },
-        {
-            name: "currency",
-            description: "Moneda de la donación"
+            name: "months",
+            description: "Número de meses de la suscripción."
         }
     ],
 
     settings: {
-        id: "donation",
+        id: "subscribe-prime",
 
-        title: "Donación",
+        title: "Suscripción Prime",
 
-        icon: "💶",
+        icon: "👑",
 
         fields: [
             {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["donation.title"],
+                placeholder: DefaultData["streamelements.twitch.subscribe-prime.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
-                description: "Variables disponibles: {user} {amount}",
-                placeholder: DefaultData["donation.message"],
+                description: "Variables disponibles: {user} {months}",
+                placeholder: DefaultData["streamelements.twitch.subscribe-prime.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: DefaultData["donation.duration"],
+                placeholder: DefaultData["streamelements.twitch.subscribe-prime.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: DefaultData["donation.priority"],
+                placeholder: DefaultData["streamelements.twitch.subscribe-prime.priority"],
                 type: "number"
             },
             {
@@ -84,11 +82,11 @@ const Donation: AlertDefinition = {
     },
 
     variantsRule: {
-        field: "amount",
-        label: "Donación",
+        field: "months",
+        label: "Meses",
         min: 0,
         step: 1
     }
 };
 
-export default Donation;
+export default SubscribePrime;

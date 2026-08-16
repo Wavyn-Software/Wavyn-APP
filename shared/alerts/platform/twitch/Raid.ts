@@ -1,8 +1,9 @@
+// shared/alerts/platform/twitch/Raid.ts
 import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
-import type { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Raid: AlertDefinition = {
     id: "raid",
@@ -34,26 +35,26 @@ const Raid: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["raid.title"],
+                placeholder: DefaultData["streamelements.twitch.raid.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {viewers}",
-                placeholder: DefaultData["raid.message"],
+                placeholder: DefaultData["streamelements.twitch.raid.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: DefaultData["raid.duration"],
+                placeholder: DefaultData["streamelements.twitch.raid.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: DefaultData["raid.priority"],
+                placeholder: DefaultData["streamelements.twitch.raid.priority"],
                 type: "number"
             },
             {

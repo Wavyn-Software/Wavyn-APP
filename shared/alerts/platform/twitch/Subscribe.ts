@@ -1,59 +1,64 @@
+// shared/alerts/platform/twitch/Subscribe.ts
 import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
-import type { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
-const PrimeSubscription: AlertDefinition = {
-    id: "subscribe-prime",
+const Subscribe: AlertDefinition = {
+    id: "subscribe",
 
-    title: "Suscripción Prime",
+    title: "Suscripción",
 
-    icon: "👑",
+    icon: "⭐",
 
     variables: [
         {
             name: "user",
-            description: "Nombre del usuario que se suscribe."
+            description: "Nombre del usuario que se ha suscrito."
         },
         {
             name: "months",
             description: "Número de meses de la suscripción."
+        },
+        {
+            name: "tier",
+            description: "Tier de la suscripción (1, 2 o 3)."
         }
     ],
 
     settings: {
-        id: "subscribe-prime",
+        id: "subscribe",
 
-        title: "Suscripción Prime",
+        title: "Suscripción",
 
-        icon: "👑",
+        icon: "⭐",
 
         fields: [
             {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["subscribe-prime.title"],
+                placeholder: DefaultData["streamelements.twitch.subscribe.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
-                description: "Variables disponibles: {user} {months}",
-                placeholder: DefaultData["subscribe-prime.message"],
+                description: "Variables disponibles: {user} {months} {tier}",
+                placeholder: DefaultData["streamelements.twitch.subscribe.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: DefaultData["subscribe-prime.duration"],
+                placeholder: DefaultData["streamelements.twitch.subscribe.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: DefaultData["subscribe-prime.priority"],
+                placeholder: DefaultData["streamelements.twitch.subscribe.priority"],
                 type: "number"
             },
             {
@@ -87,4 +92,4 @@ const PrimeSubscription: AlertDefinition = {
     }
 };
 
-export default PrimeSubscription;
+export default Subscribe;

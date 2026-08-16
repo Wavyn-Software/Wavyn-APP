@@ -24,10 +24,6 @@ import useAlerts from "@/hooks/useAlerts";
 import type { Alert } from "@/shared/models/Alert";
 import { MessageType } from "@/shared/socket/MessageType";
 
-interface AlertSchedulerStatus {
-    paused: boolean;
-}
-
 function getAlertIcon(type: string) {
     const icons: Record<string, string> = {
         follow: "❤️",

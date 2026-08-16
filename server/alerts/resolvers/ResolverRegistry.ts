@@ -1,12 +1,12 @@
 // server/alerts/resolvers/ResolverRegistry.ts
 
-import CheerDefinition from "@/shared/alerts/Cheer";
-import DonationDefinition from "@/shared/alerts/Donation";
-import FollowDefinition from "@/shared/alerts/Follow";
-import GiftedSubscriptionDefinition from "@/shared/alerts/GiftedSubscription";
-import PrimeSubscriptionDefinition from "@/shared/alerts/PrimeSubscription";
-import RaidDefinition from "@/shared/alerts/Raid";
-import SubscribeDefinition from "@/shared/alerts/Subscribe";
+import CheerDefinition from "@/shared/alerts/platform/twitch/Cheer";
+import DonationDefinition from "@/shared/alerts/platform/twitch/Donation";
+import FollowDefinition from "@/shared/alerts/platform/twitch/Follow";
+import RaidDefinition from "@/shared/alerts/platform/twitch/Raid";
+import SubscribeDefinition from "@/shared/alerts/platform/twitch/Subscribe";
+import GiftedSubscriptionDefinition from "@/shared/alerts/platform/twitch/SubscribeGifted";
+import PrimeSubscriptionDefinition from "@/shared/alerts/platform/twitch/SubscribePrime";
 import GenericResolver from "./GenericResolver";
 import { getSubscriptionSummary } from "./subscriptionUtils";
 
@@ -17,7 +17,7 @@ class ResolverRegistry {
             const subscription = payload as Record<string, unknown>;
             const summary = getSubscriptionSummary({
                 user: String(subscription.user ?? ""),
-                tier: String(subscription.tier ?? "1"),
+                tier: String(subscription.tier ?? ""),
                 months: Number(subscription.months ?? 1)
             });
 

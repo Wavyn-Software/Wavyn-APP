@@ -121,7 +121,7 @@ class AlertService {
 
                 months: options?.months ?? 1,
 
-                tier: options?.tier ?? "1"
+                tier: options?.tier ?? ""
             }
         );
     }
@@ -196,7 +196,7 @@ class AlertService {
         );
     }
 
-    handleSubscribeGift(
+    handleSubscribeGifted(
         platform: Platform,
 
         user: string,

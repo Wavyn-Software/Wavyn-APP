@@ -1,4 +1,4 @@
-// server/websocket/server.ts
+// server/infrastructure/websocket/server.ts
 
 import { WebSocketServer } from "ws";
 
@@ -49,7 +49,7 @@ class WebSocketModule implements Lifecycle {
                         break;
 
                     case MessageType.DashboardDonation:
-                        DashboardHandler.donation(event.data.platform, event.data.user, event.data.amount);
+                        DashboardHandler.donation(event.data.platform, event.data.user, event.data.amount, event.data.currency);
                         break;
 
                     case MessageType.DashboardCheer:

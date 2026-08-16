@@ -17,8 +17,12 @@ import {
     Users
 } from "lucide-react";
 
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import { siKick, siTwitch, siYoutube } from "simple-icons";
+
 import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
+import { Platform } from "@/shared/platform/Platform";
 
 interface Props {
     alert: Alert;
@@ -38,51 +42,87 @@ interface AlertPayload {
     count?: number;
 }
 
+function getPlatformData(platform: Platform) {
+    switch (platform) {
+        case Platform.Twitch:
+            return { label: "Twitch", icon: siTwitch };
+
+        case Platform.Kick:
+            return { label: "Kick", icon: siKick };
+
+        case Platform.YouTube:
+            return { label: "YouTube", icon: siYoutube };
+
+        default:
+            return { label: platform, icon: undefined };
+    }
+}
+
 export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>) {
     const payload = alert.payload as AlertPayload;
 
+    const alertKey = `${alert.platform}.${alert.type}`;
+
     function getTypeData() {
-        switch (alert.type) {
-            case "follow":
+        switch (alertKey) {
+            case "twitch.follow":
                 return {
                     icon: <Heart size={18} />,
                     title: "Nuevo follow"
                 };
 
-            case "subscribe":
+            case "twitch.subscribe":
                 return {
-                    icon: <Crown size={18} />,
+                    icon: <Star size={18} />,
                     title: "Suscripción"
                 };
 
-            case "subscribe-gifted":
+            case "twitch.subscribe-gifted":
                 return {
                     icon: <Gift size={18} />,
                     title: "Suscripción regalada"
                 };
 
-            case "subscribe-prime":
+            case "twitch.subscribe-prime":
                 return {
                     icon: <Crown size={18} />,
                     title: "Suscripción Prime"
                 };
 
-            case "raid":
+            case "twitch.raid":
                 return {
                     icon: <Users size={18} />,
                     title: "Raid"
                 };
 
-            case "donation":
+            case "twitch.donation":
                 return {
                     icon: <Sparkles size={18} />,
                     title: "Donación"
                 };
 
-            case "cheer":
+            case "twitch.cheer":
                 return {
                     icon: <Sparkles size={18} />,
                     title: "Cheer"
+                };
+
+            case "youtube.follow":
+                return {
+                    icon: <Heart size={18} />,
+                    title: "Nuevo suscriptor"
+                };
+
+            case "youtube.subscribe":
+                return {
+                    icon: <Star size={18} />,
+                    title: "Membresía"
+                };
+
+            case "youtube.subscribe-gifted":
+                return {
+                    icon: <Gift size={18} />,
+                    title: "Membresía regalada"
                 };
 
             default:
@@ -170,6 +210,8 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
     const statusData = getStatusData();
     const details = getDetails();
 
+    const platformData = getPlatformData(alert.platform);
+
     return (
         <article className={`alert-card alert-card--${statusData.className}`}>
             <div className="alert-card-icon">{typeData.icon}</div>
@@ -203,7 +245,20 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
                 )}
 
                 <div className="alert-card-footer">
-                    <span className="alert-card-provider">{alert.provider}</span>
+                    <div className="alert-card-source">
+                        <span className="alert-card-platform">
+                            {platformData.icon && (
+                                <SimpleIconComponent
+                                    icon={platformData.icon}
+                                    size={12}
+                                />
+                            )}
+
+                            <span>{platformData.label}</span>
+                        </span>
+
+                        <span className="alert-card-provider">{alert.provider}</span>
+                    </div>
 
                     <div className="alert-card-actions">
                         <span className={`alert-card-status alert-card-status--${statusData.className}`}>

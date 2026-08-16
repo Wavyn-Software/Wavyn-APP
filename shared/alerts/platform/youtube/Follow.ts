@@ -1,13 +1,13 @@
+// shared/alerts/platform/youtube/Follow.ts
 import DefaultData from "@/server/config/defaults.json";
-// shared/alerts/Follow.ts
 import AssetType from "@/shared/models/AssetType";
 
-import type { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Follow: AlertDefinition = {
     id: "follow",
 
-    title: "Follow",
+    title: "Suscripción",
 
     icon: "❤️",
 
@@ -22,7 +22,7 @@ const Follow: AlertDefinition = {
     settings: {
         id: "follow",
 
-        title: "Follow",
+        title: "Suscripción",
 
         icon: "❤️",
 
@@ -34,7 +34,7 @@ const Follow: AlertDefinition = {
 
                 description: "Título que aparecerá en la alerta.",
 
-                placeholder: DefaultData["follow.title"],
+                placeholder: DefaultData["streamelements.youtube.follow.title"],
 
                 type: "text"
             },
@@ -45,7 +45,7 @@ const Follow: AlertDefinition = {
 
                 description: "Variables disponibles: {user}",
 
-                placeholder: DefaultData["follow.message"],
+                placeholder: DefaultData["streamelements.youtube.follow.message"],
 
                 type: "textarea"
             },
@@ -54,7 +54,7 @@ const Follow: AlertDefinition = {
 
                 label: "Duración",
 
-                placeholder: DefaultData["follow.duration"],
+                placeholder: DefaultData["streamelements.youtube.follow.duration"],
 
                 type: "number"
             },
@@ -63,7 +63,7 @@ const Follow: AlertDefinition = {
 
                 label: "Prioridad",
 
-                placeholder: DefaultData["follow.priority"],
+                placeholder: DefaultData["streamelements.youtube.follow.priority"],
 
                 type: "number"
             },

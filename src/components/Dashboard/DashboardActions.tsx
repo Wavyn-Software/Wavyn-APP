@@ -8,14 +8,14 @@ import type { SimpleIcon } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
-import type { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@/shared/platform/Platform";
 
 interface SubscriptionOptions {
     tier?: "1" | "2" | "3";
     months?: number;
 }
 
-interface SubscriptionGiftOptions {
+interface SubscriptionGiftedOptions {
     count: number;
 }
 
@@ -47,9 +47,9 @@ interface Props {
 
     cheer(user: string, options: CheerOptions): void;
 
-    giftedSubscription(user: string, options: SubscriptionGiftOptions): void;
+    subscribeGifted(user: string, options: SubscriptionGiftedOptions): void;
 
-    primeSubscription(user: string, options: SubscriptionOptions): void;
+    subscribePrime(user: string, options: SubscriptionOptions): void;
 }
 
 const usernamePrefixes = [
@@ -118,17 +118,17 @@ const platforms: {
     icon: SimpleIcon;
 }[] = [
     {
-        id: "twitch" as Platform,
+        id: Platform.Twitch,
         name: "Twitch",
         icon: siTwitch
     },
     {
-        id: "kick" as Platform,
+        id: Platform.Kick,
         name: "Kick",
         icon: siKick
     },
     {
-        id: "youtube" as Platform,
+        id: Platform.YouTube,
         name: "YouTube",
         icon: siYoutube
     }
@@ -142,8 +142,8 @@ export default function DashboardActions({
     raid,
     donation,
     cheer,
-    giftedSubscription,
-    primeSubscription
+    subscribeGifted,
+    subscribePrime
 }: Readonly<Props>) {
     return (
         <div className="dashboard-actions-content">
@@ -178,114 +178,154 @@ export default function DashboardActions({
             </div>
 
             <div className="dashboard-actions-tests">
-                <button
-                    type="button"
-                    onClick={() => follow(randomUsername())}
-                >
-                    <Heart size={16} />
-                    <span>Follow</span>
-                </button>
+                {platform === Platform.Twitch && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => follow(randomUsername())}
+                        >
+                            <Heart size={16} />
+                            <span>Follow</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        subscribe(randomUsername(), {
-                            tier: "1",
-                            months: Math.floor(Math.random() * 12) + 1
-                        })
-                    }
-                >
-                    <Star size={16} />
-                    <span>Tier 1</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribe(randomUsername(), {
+                                    tier: "1",
+                                    months: Math.floor(Math.random() * 12) + 1
+                                })
+                            }
+                        >
+                            <Star size={16} />
+                            <span>Tier 1</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        subscribe(randomUsername(), {
-                            tier: "2",
-                            months: Math.floor(Math.random() * 12) + 1
-                        })
-                    }
-                >
-                    <Star size={16} />
-                    <span>Tier 2</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribe(randomUsername(), {
+                                    tier: "2",
+                                    months: Math.floor(Math.random() * 12) + 1
+                                })
+                            }
+                        >
+                            <Star size={16} />
+                            <span>Tier 2</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        subscribe(randomUsername(), {
-                            tier: "3",
-                            months: Math.floor(Math.random() * 12) + 1
-                        })
-                    }
-                >
-                    <Star size={16} />
-                    <span>Tier 3</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribe(randomUsername(), {
+                                    tier: "3",
+                                    months: Math.floor(Math.random() * 12) + 1
+                                })
+                            }
+                        >
+                            <Star size={16} />
+                            <span>Tier 3</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        primeSubscription(randomUsername(), {
-                            tier: "1",
-                            months: Math.floor(Math.random() * 12) + 1
-                        })
-                    }
-                >
-                    <Crown size={16} />
-                    <span>Prime</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribePrime(randomUsername(), {
+                                    tier: "1",
+                                    months: Math.floor(Math.random() * 12) + 1
+                                })
+                            }
+                        >
+                            <Crown size={16} />
+                            <span>Prime</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        giftedSubscription(randomUsername(), {
-                            count: Math.floor(Math.random() * 10) + 1
-                        })
-                    }
-                >
-                    <Gift size={16} />
-                    <span>Suscripciones regaladas</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribeGifted(randomUsername(), {
+                                    count: Math.floor(Math.random() * 10) + 1
+                                })
+                            }
+                        >
+                            <Gift size={16} />
+                            <span>Suscripciones regaladas</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        donation(randomUsername(), {
-                            amount: Math.floor(Math.random() * 1000) + 1,
-                            currency: "€"
-                        })
-                    }
-                >
-                    <CircleEuro size={16} />
-                    <span>Donación</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                donation(randomUsername(), {
+                                    amount: Math.floor(Math.random() * 1000) + 1,
+                                    currency: "€"
+                                })
+                            }
+                        >
+                            <CircleEuro size={16} />
+                            <span>Donación</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        cheer(randomUsername(), {
-                            bits: Math.floor(Math.random() * 10000) + 1
-                        })
-                    }
-                >
-                    <Gem size={16} />
-                    <span>Bits</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                cheer(randomUsername(), {
+                                    bits: Math.floor(Math.random() * 10000) + 1
+                                })
+                            }
+                        >
+                            <Gem size={16} />
+                            <span>Bits</span>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() =>
-                        raid(randomUsername(), {
-                            viewers: Math.floor(Math.random() * 1000) + 1
-                        })
-                    }
-                >
-                    <Users size={16} />
-                    <span>Raid</span>
-                </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                raid(randomUsername(), {
+                                    viewers: Math.floor(Math.random() * 1000) + 1
+                                })
+                            }
+                        >
+                            <Users size={16} />
+                            <span>Raid</span>
+                        </button>
+                    </>
+                )}
+
+                {platform === Platform.YouTube && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => follow(randomUsername())}
+                        >
+                            <Heart size={16} />
+                            <span>Suscripción</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribe(randomUsername(), {
+                                    months: Math.floor(Math.random() * 12) + 1
+                                })
+                            }
+                        >
+                            <Star size={16} />
+                            <span>Membresía</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribeGifted(randomUsername(), {
+                                    count: Math.floor(Math.random() * 10) + 1
+                                })
+                            }
+                        >
+                            <Gift size={16} />
+                            <span>Membresias regaladas</span>
+                        </button>
+                    </>
+                )}
             </div>
         </div>
     );

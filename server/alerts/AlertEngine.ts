@@ -34,7 +34,7 @@ export default class AlertEngine {
 
         await AlertPlayer.wait(view.duration);
 
-        if (alert.provider === "dashboard") {
+        if (alert.provider === "DashboardTest") {
             AlertRepository.remove(alert.id);
         } else {
             AlertRepository.setCompleted(alert.id);

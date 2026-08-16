@@ -1,36 +1,36 @@
-// shared/alerts/Subscribe.ts
+// shared/alerts/platform/youtube/Subscribe.ts
 import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
-import type { AlertDefinition } from "./AlertDefinition";
+import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Subscribe: AlertDefinition = {
     id: "subscribe",
 
-    title: "Suscripción",
+    title: "Membresía",
 
     icon: "⭐",
 
     variables: [
         {
             name: "user",
-            description: "Nombre del usuario que se ha suscrito."
+            description: "Nombre del usuario que con la nueva membresía."
         },
         {
             name: "months",
-            description: "Número de meses de la suscripción."
+            description: "Número de meses de la membresía."
         },
         {
             name: "tier",
-            description: "Tier de la suscripción (1, 2 o 3)."
+            description: "Tier de la membresía (1, 2 o 3)."
         }
     ],
 
     settings: {
         id: "subscribe",
 
-        title: "Suscripción",
+        title: "Membresía",
 
         icon: "⭐",
 
@@ -39,26 +39,26 @@ const Subscribe: AlertDefinition = {
                 key: "title",
                 label: "Título",
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["subscribe.title"],
+                placeholder: DefaultData["streamelements.youtube.subscribe.title"],
                 type: "text"
             },
             {
                 key: "message",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {months} {tier}",
-                placeholder: DefaultData["subscribe.message"],
+                placeholder: DefaultData["streamelements.youtube.subscribe.message"],
                 type: "textarea"
             },
             {
                 key: "duration",
                 label: "Duración",
-                placeholder: DefaultData["subscribe.duration"],
+                placeholder: DefaultData["streamelements.youtube.subscribe.duration"],
                 type: "number"
             },
             {
                 key: "priority",
                 label: "Prioridad",
-                placeholder: DefaultData["subscribe.priority"],
+                placeholder: DefaultData["streamelements.youtube.subscribe.priority"],
                 type: "number"
             },
             {

@@ -5,8 +5,8 @@ enum ServerEventType {
     Raid = "raid",
     Donation = "donation",
     Cheer = "cheer",
-    GiftedSubscription = "subscribe-gifted",
-    PrimeSubscription = "subscribe-prime"
+    SubscribeGifted = "subscribe-gifted",
+    SubscribePrime = "subscribe-prime"
 }
 
 export default ServerEventType;
