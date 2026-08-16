@@ -48,8 +48,8 @@ class WebSocketModule implements Lifecycle {
                         DashboardHandler.raid(event.data.platform, event.data.user, event.data.viewers);
                         break;
 
-                    case MessageType.DashboardDonation:
-                        DashboardHandler.donation(event.data.platform, event.data.user, event.data.amount, event.data.currency);
+                    case MessageType.DashboardTip:
+                        DashboardHandler.tip(event.data.platform, event.data.user, event.data.amount, event.data.currency);
                         break;
 
                     case MessageType.DashboardCheer:

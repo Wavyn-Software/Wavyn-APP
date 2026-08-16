@@ -31,7 +31,7 @@ function getAlertIcon(type: string) {
         "subscribe-prime": "👑",
         "subscribe-gifted": "🎁",
         raid: "👥",
-        donation: "💶",
+        tip: "💶",
         cheer: "💎"
     };
 
@@ -45,7 +45,7 @@ function getAlertLabel(type: string) {
         "subscribe-prime": "Prime",
         "subscribe-gifted": "Suscripciones regaladas",
         raid: "Raid",
-        donation: "Donación",
+        tip: "Donación",
         cheer: "Bits"
     };
 
@@ -71,7 +71,7 @@ function getAlertDescription(alert: Alert) {
         case "raid":
             return `${Number(payload.viewers ?? 0)} espectadores`;
 
-        case "donation":
+        case "tip":
             return String(payload.amount ?? "");
 
         case "cheer":

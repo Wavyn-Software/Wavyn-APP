@@ -3,6 +3,7 @@
 import {
     Ban,
     CheckCircle2,
+    CircleEuro,
     Clock3,
     Crown,
     Gift,
@@ -39,6 +40,7 @@ interface AlertPayload {
     tier?: string;
     viewers?: number;
     amount?: string;
+    currency?: string;
     bits?: number;
     count?: number;
 }
@@ -67,18 +69,21 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
     function getTypeData() {
         switch (alertKey) {
             case "twitch.follow":
+            case "kick.follow":
                 return {
                     icon: <Heart size={18} />,
                     title: "Nuevo follow"
                 };
 
             case "twitch.subscribe":
+            case "kick.subscribe":
                 return {
                     icon: <Star size={18} />,
                     title: "Suscripción"
                 };
 
             case "twitch.subscribe-gifted":
+            case "kick.subscribe-gifted":
                 return {
                     icon: <Gift size={18} />,
                     title: "Suscripción regalada"
@@ -96,9 +101,11 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
                     title: "Raid"
                 };
 
-            case "twitch.donation":
+            case "twitch.tip":
+            case "kick.tip":
+            case "youtube.tip":
                 return {
-                    icon: <Sparkles size={18} />,
+                    icon: <CircleEuro size={18} />,
                     title: "Donación"
                 };
 
@@ -182,7 +189,7 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
         }
 
         if (payload.amount) {
-            details.push(payload.amount);
+            details.push(`${payload.amount} ${payload.currency}`);
         }
 
         if (payload.bits !== undefined) {

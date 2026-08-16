@@ -1,95 +1,95 @@
-// shared/alerts/platform/twitch/Donation.ts
-import AssetType from "@/shared/models/AssetType";
-
+// shared/alerts/platform/kick/Follow.ts
 import DefaultData from "@/server/config/defaults.json";
+import AssetType from "@/shared/models/AssetType";
 
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
-const Donation: AlertDefinition = {
-    id: "donation",
+const Follow: AlertDefinition = {
+    id: "follow",
 
-    title: "Donación",
+    title: "Follow",
 
-    icon: "💶",
+    icon: "❤️",
 
     variables: [
         {
             name: "user",
-            description: "Nombre del usuario que dona."
-        },
-        {
-            name: "amount",
-            description: "Cantidad donada"
-        },
-        {
-            name: "currency",
-            description: "Moneda de la donación"
+
+            description: "Nombre del usuario."
         }
     ],
 
     settings: {
-        id: "donation",
+        id: "follow",
 
-        title: "Donación",
+        title: "Follow",
 
-        icon: "💶",
+        icon: "❤️",
 
         fields: [
             {
                 key: "title",
+
                 label: "Título",
+
                 description: "Título que aparecerá en la alerta.",
-                placeholder: DefaultData["streamelements.twitch.donation.title"],
+
+                placeholder: DefaultData["streamelements.kick.follow.title"],
+
                 type: "text"
             },
             {
                 key: "message",
+
                 label: "Mensaje",
-                description: "Variables disponibles: {user} {amount}",
-                placeholder: DefaultData["streamelements.twitch.donation.message"],
+
+                description: "Variables disponibles: {user}",
+
+                placeholder: DefaultData["streamelements.kick.follow.message"],
+
                 type: "textarea"
             },
             {
                 key: "duration",
+
                 label: "Duración",
-                placeholder: DefaultData["streamelements.twitch.donation.duration"],
+
+                placeholder: DefaultData["streamelements.kick.follow.duration"],
+
                 type: "number"
             },
             {
                 key: "priority",
+
                 label: "Prioridad",
-                placeholder: DefaultData["streamelements.twitch.donation.priority"],
+
+                placeholder: DefaultData["streamelements.kick.follow.priority"],
+
                 type: "number"
             },
             {
                 key: "sound",
+
                 label: "Sonido",
+
                 type: AssetType.Audio
             },
             {
                 key: "image",
+
                 label: "Imagen",
+
                 type: AssetType.Image
             },
             {
                 key: "enabled",
+
                 label: "Activada",
+
                 type: "boolean"
-            },
-            {
-                key: "variants",
-                label: "Variantes",
-                type: "variants"
             }
         ]
-    },
-
-    variantsRule: {
-        field: "amount",
-        label: "Donación",
-        min: 0,
-        step: 1
     }
 };
 
-export default Donation;
+export default Follow;

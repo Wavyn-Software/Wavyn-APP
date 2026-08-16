@@ -8,8 +8,12 @@ class StreamElementsActivityMapper {
     map(platform: Platform, activity: StreamElementsActivity): AlertEvent | null {
         const provider = activity.isMock ? "StreamElementsTest" : "StreamElements";
 
-        switch (activity.type) {
-            case "follow":
+        const activityKey = `${platform}.${activity.type}` as const;
+
+        switch (activityKey) {
+            case "twitch.follow":
+            case "kick.follow":
+            case "youtube.subscriber":
                 return {
                     type: "follow",
                     provider,
@@ -23,7 +27,9 @@ class StreamElementsActivityMapper {
                     }
                 };
 
-            case "subscriber":
+            case "twitch.subscriber":
+            case "kick.subscriber":
+            case "youtube.sponsor":
                 return {
                     type: "subscribe",
                     provider,
@@ -34,12 +40,13 @@ class StreamElementsActivityMapper {
                             displayName: String(activity.data.displayName ?? ""),
                             avatar: String(activity.data.avatar ?? "")
                         },
-                        tier: String(activity.data.tier ?? "1000").replace("000", ""),
-                        months: Number(activity.data.amount ?? 1)
+                        tier: String(activity.data.tier ?? "").replace("000", ""),
+                        months: Number(activity.data.amount ?? 1),
+                        message: String(activity.data.message ?? "")
                     }
                 };
 
-            case "cheer":
+            case "twitch.cheer":
                 return {
                     type: "cheer",
                     provider,
@@ -50,11 +57,12 @@ class StreamElementsActivityMapper {
                             displayName: String(activity.data.displayName ?? ""),
                             avatar: String(activity.data.avatar ?? "")
                         },
-                        bits: Number(activity.data.amount ?? 0)
+                        bits: Number(activity.data.amount ?? 0),
+                        message: String(activity.data.message ?? "")
                     }
                 };
 
-            case "raid":
+            case "twitch.raid":
                 return {
                     type: "raid",
                     provider,
@@ -69,9 +77,12 @@ class StreamElementsActivityMapper {
                     }
                 };
 
-            case "tip":
+            case "twitch.tip":
+            case "kick.tip":
+            case "youtube.tip":
+            case "youtube.superchat":
                 return {
-                    type: "donation",
+                    type: "tip",
                     provider,
                     platform,
                     payload: {
@@ -81,11 +92,14 @@ class StreamElementsActivityMapper {
                             avatar: String(activity.data.avatar ?? "")
                         },
                         amount: Number(activity.data.amount ?? 0),
-                        currency: String(activity.data.currency ?? "€")
+                        currency: String(activity.data.currency ?? "€"),
+                        message: String(activity.data.message ?? "")
                     }
                 };
 
-            case "communityGiftPurchase":
+            case "twitch.communityGiftPurchase":
+            case "kick.communityGiftPurchase":
+            case "youtube.communityGiftPurchase":
                 return {
                     type: "subscribeGifted",
                     provider,

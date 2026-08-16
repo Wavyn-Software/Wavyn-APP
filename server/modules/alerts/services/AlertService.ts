@@ -149,7 +149,7 @@ class AlertService {
         );
     }
 
-    handleDonation(
+    handleTip(
         platform: Platform,
 
         user: UserData,
@@ -161,7 +161,7 @@ class AlertService {
         this.create(
             platform,
 
-            "donation",
+            "tip",
 
             "DashboardTest",
 

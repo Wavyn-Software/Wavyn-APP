@@ -2,6 +2,8 @@
 
 import type { Platform } from "@/shared/platform/Platform";
 
+import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
+
 class StreamElementsConnectionService {
     async test(platform: Platform, jwt: string) {
         const response = await fetch("/api/streamelements/test", {
@@ -20,25 +22,17 @@ class StreamElementsConnectionService {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.error ?? "JWT no válido.");
+            throw new Error(result.error ?? "No se pudo comprobar la conexión con StreamElements.");
         }
 
         return result as {
             success: true;
 
-            user: {
-                id: string;
-
-                login: string;
-
-                displayName: string;
-
-                profileImageUrl: string;
-            };
+            channels: StreamElementsChannel[];
         };
     }
 
-    async connect(platform: Platform, jwt: string) {
+    async connect(platform: Platform, jwt: string, channelId: string) {
         const response = await fetch("/api/streamelements/connect", {
             method: "POST",
 
@@ -48,7 +42,8 @@ class StreamElementsConnectionService {
 
             body: JSON.stringify({
                 platform,
-                jwt
+                jwt,
+                channelId
             })
         });
 

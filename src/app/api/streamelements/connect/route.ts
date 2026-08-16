@@ -13,9 +13,10 @@ import StreamElementsService from "@/server/modules/streamelements/services/Stre
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
 
 export async function POST(request: NextRequest) {
-    const { jwt, platform } = (await request.json()) as {
+    const { jwt, platform, channelId } = (await request.json()) as {
         jwt?: string;
         platform?: Platform;
+        channelId?: string;
     };
 
     if (!jwt) {
@@ -40,20 +41,33 @@ export async function POST(request: NextRequest) {
         );
     }
 
+    if (!channelId) {
+        return NextResponse.json(
+            {
+                error: "Canal requerido."
+            },
+            {
+                status: 400
+            }
+        );
+    }
+
     try {
-        const { channel } = await StreamElementsApi.testConnection(platform, jwt);
+        const { channels } = await StreamElementsApi.testConnection(platform, jwt);
+
+        const channel = channels.find(channel => channel._id === channelId);
+
+        if (!channel) {
+            throw new Error("El canal seleccionado no pertenece a esta plataforma.");
+        }
 
         StreamElementsJwtService.set(platform, jwt);
 
         StreamElementsUserService.save(platform, {
             id: channel._id,
-
             login: channel.username,
-
             displayName: channel.displayName,
-
             broadcasterType: channel.broadcasterType,
-
             profileImageUrl: channel.avatar
         });
 

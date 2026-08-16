@@ -5,7 +5,7 @@ export enum MessageType {
     DashboardFollow = "dashboard.follow",
     DashboardSubscribe = "dashboard.subscribe",
     DashboardRaid = "dashboard.raid",
-    DashboardDonation = "dashboard.donation",
+    DashboardTip = "dashboard.tip",
     DashboardCheer = "dashboard.cheer",
     DashboardGiftedSubscription = "dashboard.subscribe-gifted",
     DashboardPrimeSubscription = "dashboard.subscribe-prime",

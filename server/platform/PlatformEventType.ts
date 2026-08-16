@@ -11,7 +11,7 @@ export enum PlatformEventType {
 
     Raid = "raid",
 
-    Donation = "donation",
+    Tip = "tip",
 
     Cheer = "cheer"
 }

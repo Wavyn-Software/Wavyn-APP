@@ -69,7 +69,7 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
         "subscribe-gifted": "🎁",
         "subscribe-prime": "👑",
         raid: "👥",
-        donation: "💶",
+        tip: "💶",
         cheer: "💎"
     };
 

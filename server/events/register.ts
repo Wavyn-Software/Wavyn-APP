@@ -49,10 +49,10 @@ EventBus.subscribe<{
     amount: number;
     currency: string;
 }>(
-    ServerEventType.Donation,
+    ServerEventType.Tip,
 
     payload => {
-        AlertService.handleDonation(payload.platform, payload.user, payload.amount, payload.currency);
+        AlertService.handleTip(payload.platform, payload.user, payload.amount, payload.currency);
     }
 );
 

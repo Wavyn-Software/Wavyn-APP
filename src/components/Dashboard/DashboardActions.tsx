@@ -8,6 +8,7 @@ import type { SimpleIcon } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
+import type { UserData } from "@/shared/models/UserData";
 import { Platform } from "@/shared/platform/Platform";
 
 interface SubscriptionOptions {
@@ -23,7 +24,7 @@ interface RaidOptions {
     viewers: number;
 }
 
-interface DonationOptions {
+interface TipOptions {
     amount: number;
     currency: string;
 }
@@ -37,19 +38,19 @@ interface Props {
 
     onPlatformChange(platform: Platform): void;
 
-    follow(user: string): void;
+    follow(user: UserData): void;
 
-    subscribe(user: string, options: SubscriptionOptions): void;
+    subscribe(user: UserData, options: SubscriptionOptions): void;
 
-    raid(user: string, options: RaidOptions): void;
+    raid(user: UserData, options: RaidOptions): void;
 
-    donation(user: string, options: DonationOptions): void;
+    tip(user: UserData, options: TipOptions): void;
 
-    cheer(user: string, options: CheerOptions): void;
+    cheer(user: UserData, options: CheerOptions): void;
 
-    subscribeGifted(user: string, options: SubscriptionGiftedOptions): void;
+    subscribeGifted(user: UserData, options: SubscriptionGiftedOptions): void;
 
-    subscribePrime(user: string, options: SubscriptionOptions): void;
+    subscribePrime(user: UserData, options: SubscriptionOptions): void;
 }
 
 const usernamePrefixes = [
@@ -140,11 +141,19 @@ export default function DashboardActions({
     follow,
     subscribe,
     raid,
-    donation,
+    tip,
     cheer,
     subscribeGifted,
     subscribePrime
 }: Readonly<Props>) {
+    const randomUsernameResult = randomUsername();
+
+    const userResultData = {
+        displayName: randomUsernameResult,
+        username: randomUsernameResult.toLocaleLowerCase(),
+        avatar: ""
+    };
+
     return (
         <div className="dashboard-actions-content">
             <div className="dashboard-actions-header">
@@ -182,7 +191,7 @@ export default function DashboardActions({
                     <>
                         <button
                             type="button"
-                            onClick={() => follow(randomUsername())}
+                            onClick={() => follow(userResultData)}
                         >
                             <Heart size={16} />
                             <span>Follow</span>
@@ -191,7 +200,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribe(randomUsername(), {
+                                subscribe(userResultData, {
                                     tier: "1",
                                     months: Math.floor(Math.random() * 12) + 1
                                 })
@@ -204,7 +213,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribe(randomUsername(), {
+                                subscribe(userResultData, {
                                     tier: "2",
                                     months: Math.floor(Math.random() * 12) + 1
                                 })
@@ -217,7 +226,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribe(randomUsername(), {
+                                subscribe(userResultData, {
                                     tier: "3",
                                     months: Math.floor(Math.random() * 12) + 1
                                 })
@@ -230,7 +239,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribePrime(randomUsername(), {
+                                subscribePrime(userResultData, {
                                     tier: "1",
                                     months: Math.floor(Math.random() * 12) + 1
                                 })
@@ -243,7 +252,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribeGifted(randomUsername(), {
+                                subscribeGifted(userResultData, {
                                     count: Math.floor(Math.random() * 10) + 1
                                 })
                             }
@@ -255,7 +264,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                donation(randomUsername(), {
+                                tip(userResultData, {
                                     amount: Math.floor(Math.random() * 1000) + 1,
                                     currency: "€"
                                 })
@@ -268,7 +277,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                cheer(randomUsername(), {
+                                cheer(userResultData, {
                                     bits: Math.floor(Math.random() * 10000) + 1
                                 })
                             }
@@ -280,7 +289,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                raid(randomUsername(), {
+                                raid(userResultData, {
                                     viewers: Math.floor(Math.random() * 1000) + 1
                                 })
                             }
@@ -291,11 +300,60 @@ export default function DashboardActions({
                     </>
                 )}
 
+                {platform === Platform.Kick && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => follow(userResultData)}
+                        >
+                            <Heart size={16} />
+                            <span>Follow</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribe(userResultData, {
+                                    months: Math.floor(Math.random() * 12) + 1
+                                })
+                            }
+                        >
+                            <Star size={16} />
+                            <span>Suscripción</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                subscribeGifted(userResultData, {
+                                    count: Math.floor(Math.random() * 10) + 1
+                                })
+                            }
+                        >
+                            <Gift size={16} />
+                            <span>Suscripciones regaladas</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                tip(userResultData, {
+                                    amount: Math.floor(Math.random() * 1000) + 1,
+                                    currency: "€"
+                                })
+                            }
+                        >
+                            <CircleEuro size={16} />
+                            <span>Donación</span>
+                        </button>
+                    </>
+                )}
+
                 {platform === Platform.YouTube && (
                     <>
                         <button
                             type="button"
-                            onClick={() => follow(randomUsername())}
+                            onClick={() => follow(userResultData)}
                         >
                             <Heart size={16} />
                             <span>Suscripción</span>
@@ -304,7 +362,7 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribe(randomUsername(), {
+                                subscribe(userResultData, {
                                     months: Math.floor(Math.random() * 12) + 1
                                 })
                             }
@@ -316,13 +374,26 @@ export default function DashboardActions({
                         <button
                             type="button"
                             onClick={() =>
-                                subscribeGifted(randomUsername(), {
+                                subscribeGifted(userResultData, {
                                     count: Math.floor(Math.random() * 10) + 1
                                 })
                             }
                         >
                             <Gift size={16} />
                             <span>Membresias regaladas</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                tip(userResultData, {
+                                    amount: Math.floor(Math.random() * 1000) + 1,
+                                    currency: "€"
+                                })
+                            }
+                        >
+                            <CircleEuro size={16} />
+                            <span>Donación</span>
                         </button>
                     </>
                 )}

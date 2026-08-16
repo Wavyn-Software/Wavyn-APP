@@ -35,17 +35,12 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const { channel } = await StreamElementsApi.testConnection(platform, jwt);
+        const { channels } = await StreamElementsApi.testConnection(platform, jwt);
 
         return NextResponse.json({
             success: true,
 
-            user: {
-                id: channel._id,
-                login: channel.username,
-                displayName: channel.displayName,
-                profileImageUrl: channel.avatar
-            }
+            channels
         });
     } catch (error) {
         return NextResponse.json(

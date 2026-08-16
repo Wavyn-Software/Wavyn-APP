@@ -13,8 +13,8 @@ class StreamElementsEventProcessor {
     process(platform: Platform, activity: StreamElementsActivity): boolean {
         const event = StreamElementsActivityMapper.map(platform, activity);
 
-        // console.log(`[StreamElementsEventProcessor] Procesando evento de StreamElements: ${JSON.stringify(activity, null, 4)}`);
-        // console.log(`[StreamElementsEventProcessor] Evento mapeado: ${JSON.stringify(event, null, 4)}`);
+        console.log(`[StreamElementsEventProcessor] Procesando evento de StreamElements: ${JSON.stringify(activity, null, 4)}`);
+        console.log(`[StreamElementsEventProcessor] Evento mapeado: ${JSON.stringify(event, null, 4)}`);
 
         if (!event) {
             CrashLogService.create(

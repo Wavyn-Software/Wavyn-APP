@@ -3,7 +3,7 @@
 import type { Platform } from "@/shared/platform/Platform";
 
 export interface AlertEvent {
-    type: "follow" | "subscribe" | "cheer" | "raid" | "donation" | "subscribeGifted" | "subscribePrime";
+    type: "follow" | "subscribe" | "cheer" | "raid" | "tip" | "subscribeGifted" | "subscribePrime";
 
     provider: string;
 

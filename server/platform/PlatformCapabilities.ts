@@ -6,6 +6,6 @@ export interface PlatformCapabilities {
     giftedSubscription: boolean;
     primeSubscription: boolean;
     raid: boolean;
-    donation: boolean;
+    tip: boolean;
     cheer: boolean;
 }

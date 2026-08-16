@@ -1,12 +1,12 @@
 // server/alerts/resolvers/ResolverRegistry.ts
 
 import CheerDefinition from "@/shared/alerts/platform/twitch/Cheer";
-import DonationDefinition from "@/shared/alerts/platform/twitch/Donation";
 import FollowDefinition from "@/shared/alerts/platform/twitch/Follow";
 import RaidDefinition from "@/shared/alerts/platform/twitch/Raid";
 import SubscribeDefinition from "@/shared/alerts/platform/twitch/Subscribe";
 import GiftedSubscriptionDefinition from "@/shared/alerts/platform/twitch/SubscribeGifted";
 import PrimeSubscriptionDefinition from "@/shared/alerts/platform/twitch/SubscribePrime";
+import TipDefinition from "@/shared/alerts/platform/twitch/Tip";
 import GenericResolver from "./GenericResolver";
 import { getSubscriptionSummary } from "./subscriptionUtils";
 
@@ -28,7 +28,7 @@ class ResolverRegistry {
         }),
         new GenericResolver("subscribe-gifted", GiftedSubscriptionDefinition),
         new GenericResolver("raid", RaidDefinition),
-        new GenericResolver("donation", DonationDefinition),
+        new GenericResolver("tip", TipDefinition),
         new GenericResolver("cheer", CheerDefinition),
         new GenericResolver("subscribe-prime", PrimeSubscriptionDefinition)
     ];

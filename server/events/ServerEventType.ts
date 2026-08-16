@@ -3,7 +3,7 @@ enum ServerEventType {
     Follow = "follow",
     Subscribe = "subscribe",
     Raid = "raid",
-    Donation = "donation",
+    Tip = "tip",
     Cheer = "cheer",
     SubscribeGifted = "subscribe-gifted",
     SubscribePrime = "subscribe-prime"

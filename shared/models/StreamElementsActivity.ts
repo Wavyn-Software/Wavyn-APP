@@ -9,7 +9,18 @@ export interface StreamElementsActivity {
 
     provider: Platform;
 
-    type: "follow" | "subscriber" | "cheer" | "raid" | "host" | "tip" | "redemption" | "merch" | "communityGiftPurchase";
+    type:
+        | "follow"
+        | "subscriber"
+        | "cheer"
+        | "raid"
+        | "host"
+        | "tip"
+        | "redemption"
+        | "merch"
+        | "communityGiftPurchase"
+        | "superchat"
+        | "sponsor";
 
     flagged: boolean;
 

@@ -49,9 +49,9 @@ class DashboardHandler {
         });
     }
 
-    donation(platform: Platform, user: string, amount: number, currency: string) {
+    tip(platform: Platform, user: string, amount: number, currency: string) {
         EventBus.publish({
-            type: ServerEventType.Donation,
+            type: ServerEventType.Tip,
 
             payload: {
                 platform,

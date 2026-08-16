@@ -12,7 +12,7 @@ export enum EventType {
 
     Cheer = "cheer",
 
-    Donation = "donation",
+    Tip = "tip",
 
     Redemption = "redemption",
 

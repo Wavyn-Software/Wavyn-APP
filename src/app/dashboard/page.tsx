@@ -57,7 +57,7 @@ interface RaidOptions {
     viewers: number;
 }
 
-interface DonationOptions {
+interface TipOptions {
     amount: number;
     currency: string;
 }
@@ -175,9 +175,9 @@ export default function Dashboard() {
         });
     }
 
-    function donation(user: string, options: DonationOptions) {
+    function tip(user: string, options: TipOptions) {
         socket.send({
-            type: MessageType.DashboardDonation,
+            type: MessageType.DashboardTip,
             data: {
                 platform: selectedActionPlatform,
                 user,
@@ -331,7 +331,7 @@ export default function Dashboard() {
                     follow={follow}
                     subscribe={subscribe}
                     raid={raid}
-                    donation={donation}
+                    tip={tip}
                     cheer={cheer}
                     subscribeGifted={subscribeGifted}
                     subscribePrime={subscribePrime}
