@@ -2,15 +2,18 @@
 
 "use client";
 
-import { Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
+import { ExternalLink, Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Modal from "@/components/Modal/Modal";
+
+import { useToast } from "@/contexts/ToastContext";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import StreamElementsConnectionService from "@/services/StreamElementsConnectionService";
 
 import { Platform } from "@/shared/platform/Platform";
+import Link from "next/link";
 
 interface Props {
     open: boolean;
@@ -28,6 +31,8 @@ const platformNames: Record<Platform, string> = {
 
 export default function StreamElementsConnectionModal({ open, platform, onClose }: Readonly<Props>) {
     const { status } = useApplicationStatus();
+
+    const { success: showSuccess, error: showError } = useToast();
 
     const [editing, setEditing] = useState(false);
 
@@ -67,7 +72,17 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
         try {
             await StreamElementsConnectionService.connect(platform, jwt);
 
+            showSuccess({
+                title: "Conexión exitosa",
+                message: `${platformName} se ha conectado correctamente.`
+            });
+
             onClose();
+        } catch (error) {
+            showError({
+                title: "Error de conexión",
+                message: error instanceof Error ? error.message : "No se pudo conectar con StreamElements."
+            });
         } finally {
             setLoading(false);
         }
@@ -79,7 +94,17 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
         try {
             await StreamElementsConnectionService.disconnect(platform);
 
+            showSuccess({
+                title: "Cuenta desconectada",
+                message: `${platformName} se ha desconectado correctamente.`
+            });
+
             onClose();
+        } catch (error) {
+            showError({
+                title: "Error al desconectar",
+                message: error instanceof Error ? error.message : "No se pudo desconectar StreamElements."
+            });
         } finally {
             setLoading(false);
         }
@@ -177,10 +202,26 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                         </div>
 
                         <div className="streamelements-modal-help">
-                            <strong>¿Dónde obtengo el JWT?</strong>
-                            <br />
-                            StreamElements → <code>Account</code> → <code>Channels</code> → <code>Show Secrets</code> →{" "}
-                            <code>JWT Token</code>
+                            <div className="streamelements-modal-help-header">
+                                <strong>¿Dónde obtengo el JWT?</strong>
+
+                                <Link
+                                    className="streamelements-modal-link"
+                                    href="https://streamelements.com/dashboard/account/channels"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <span>Ir a StreamElements</span>
+
+                                    <ExternalLink size={14} />
+                                </Link>
+                            </div>
+
+                            <p>
+                                StreamElements → <code>Imagen de Perfil</code> → <code>Seleccionar el canal</code> →{" "}
+                                <code>Imagen de Perfil</code> → <code>My Account</code> → <code>Canales</code> →{" "}
+                                <code>JWT Token</code>
+                            </p>
                         </div>
 
                         <div className="streamelements-modal-actions">

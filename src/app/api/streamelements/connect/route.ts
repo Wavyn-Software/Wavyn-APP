@@ -41,13 +41,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const user = await StreamElementsApi.getCurrentUser(platform, jwt);
-
-        const channel = user.channels.find(channel => channel._id === user.primaryChannel) ?? user.channels[0];
-
-        if (!channel) {
-            throw new Error("El usuario no tiene ningún canal.");
-        }
+        const { channel } = await StreamElementsApi.testConnection(platform, jwt);
 
         StreamElementsJwtService.set(platform, jwt);
 

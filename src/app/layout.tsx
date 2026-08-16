@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "@/styles/main.scss";
+import { ToastProvider } from "@/contexts/ToastContext";
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
 
@@ -32,7 +33,9 @@ export default function RootLayout({
         >
             <body className="min-h-full flex flex-col">
                 <AlertProvider>
-                    <SocketProvider>{children}</SocketProvider>
+                    <SocketProvider>
+                        <ToastProvider>{children}</ToastProvider>
+                    </SocketProvider>
                 </AlertProvider>
             </body>
         </html>

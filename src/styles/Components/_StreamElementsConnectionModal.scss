@@ -1,5 +1,7 @@
 // src/styles/Components/_StreamElementsConnectionModal.scss
 
+@use "../Variables" as *;
+
 .streamelements-modal {
   display: flex;
   flex-direction: column;
@@ -359,5 +361,120 @@
     button {
       width: 100%;
     }
+  }
+}
+
+.streamelements-modal-help {
+  padding: 1rem 1.1rem;
+
+  border: 1px solid rgb(59 130 246 / 25%);
+  border-radius: 0.75rem;
+
+  background: linear-gradient(135deg, rgb(59 130 246 / 9%), rgb(59 130 246 / 4%));
+
+  color: var(--text-secondary);
+
+  font-size: 0.85rem;
+  line-height: 1.6;
+
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 3%),
+    0 6px 18px rgb(0 0 0 / 12%);
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    margin-bottom: 0.75rem;
+  }
+
+  strong {
+    color: var(--text-primary);
+
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+
+    color: var(--text-secondary);
+  }
+
+  code {
+    padding: 0.2rem 0.4rem;
+
+    border: 1px solid rgb(255 255 255 / 5%);
+    border-radius: 0.35rem;
+
+    background: rgb(0 0 0 / 15%);
+
+    color: #93c5fd;
+
+    font-size: 0.8rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.streamelements-modal-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 0.4rem;
+
+  padding: 0.45rem 0.7rem;
+
+  border: 1px solid rgb(59 130 246 / 30%);
+  border-radius: 0.5rem;
+
+  background: rgb(59 130 246 / 10%);
+
+  color: $primary;
+
+  font-size: 0.75rem;
+  font-weight: 650;
+
+  line-height: 1;
+
+  text-decoration: none;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: rgb(59 130 246 / 18%);
+
+    border-color: rgb(59 130 246 / 50%);
+
+    color: $primary-hover;
+
+    box-shadow: 0 3px 10px rgb(59 130 246 / 12%);
+
+    transform: translateY(-1px);
+
+    text-decoration: none;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba($primary, 0.45);
+    outline-offset: 2px;
   }
 }

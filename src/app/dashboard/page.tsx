@@ -198,7 +198,7 @@ export default function Dashboard() {
         });
     }
 
-    function giftedSubscription(user: string, options: SubscriptionGiftOptions) {
+    function subscribeGifted(user: string, options: SubscriptionGiftOptions) {
         socket.send({
             type: MessageType.DashboardGiftedSubscription,
 
@@ -210,7 +210,7 @@ export default function Dashboard() {
         });
     }
 
-    function primeSubscription(user: string, options: SubscriptionOptions) {
+    function subscribePrime(user: string, options: SubscriptionOptions) {
         socket.send({
             type: MessageType.DashboardPrimeSubscription,
 
@@ -306,11 +306,20 @@ export default function Dashboard() {
                     <AutosaveStatus status={autosaveStatus} />
 
                     <ApplicationStatus>
-                        <StreamElementsConnectionButton platform={Platform.Twitch} />
+                        <StreamElementsConnectionButton
+                            platform={Platform.Twitch}
+                            icon={siTwitch}
+                        />
 
-                        <StreamElementsConnectionButton platform={Platform.Kick} />
+                        <StreamElementsConnectionButton
+                            platform={Platform.Kick}
+                            icon={siKick}
+                        />
 
-                        <StreamElementsConnectionButton platform={Platform.YouTube} />
+                        <StreamElementsConnectionButton
+                            platform={Platform.YouTube}
+                            icon={siYoutube}
+                        />
                     </ApplicationStatus>
                 </div>
             </header>
@@ -324,8 +333,8 @@ export default function Dashboard() {
                     raid={raid}
                     donation={donation}
                     cheer={cheer}
-                    giftedSubscription={giftedSubscription}
-                    primeSubscription={primeSubscription}
+                    subscribeGifted={subscribeGifted}
+                    subscribePrime={subscribePrime}
                 />
             </section>
 

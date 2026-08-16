@@ -35,33 +35,15 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const user = await StreamElementsApi.getCurrentUser(platform, jwt);
-
-        const channel = user.channels.find(channel => channel._id === user.primaryChannel) ?? user.channels[0];
-
-        if (!channel) {
-            return NextResponse.json(
-                {
-                    error: "El usuario no tiene ningún canal."
-                },
-                {
-                    status: 400
-                }
-            );
-        }
+        const { channel } = await StreamElementsApi.testConnection(platform, jwt);
 
         return NextResponse.json({
             success: true,
 
             user: {
                 id: channel._id,
-
                 login: channel.username,
-
                 displayName: channel.displayName,
-
-                broadcasterType: channel.broadcasterType,
-
                 profileImageUrl: channel.avatar
             }
         });

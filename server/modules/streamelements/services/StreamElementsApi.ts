@@ -88,6 +88,25 @@ class StreamElementsApi {
     async getCurrentUser(platform: Platform, jwt?: string): Promise<StreamElementsUser> {
         return this.request<StreamElementsUser>("/users/current", platform, jwt);
     }
+
+    async testConnection(platform: Platform, jwt: string) {
+        const user = await this.getCurrentUser(platform, jwt);
+
+        const channel = user.channels.find(channel => channel._id === user.primaryChannel) ?? user.channels[0];
+
+        if (!channel) {
+            throw new Error("El usuario no tiene ningún canal.");
+        }
+
+        if (channel.provider !== platform) {
+            throw new Error(`Este JWT pertenece a ${channel.provider}, no a ${platform}.`);
+        }
+
+        return {
+            user,
+            channel
+        };
+    }
 }
 
 export default new StreamElementsApi();

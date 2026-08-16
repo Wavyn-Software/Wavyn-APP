@@ -4,6 +4,9 @@
 
 import { Link2, Link2Off } from "lucide-react";
 import { useState } from "react";
+import type { SimpleIcon } from "simple-icons";
+
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
 import { Platform } from "@/shared/platform/Platform";
 
@@ -13,22 +16,26 @@ import StreamElementsConnectionModal from "./StreamElementsConnectionModal";
 
 interface Props {
     platform: Platform;
+    icon?: SimpleIcon;
 }
 
 const getPlatformName = (platform: Platform) => {
     switch (platform) {
         case Platform.Twitch:
             return "Twitch";
+
         case Platform.Kick:
             return "Kick";
+
         case Platform.YouTube:
             return "YouTube";
+
         default:
             return "";
     }
 };
 
-export default function StreamElementsConnectionButton({ platform }: Readonly<Props>) {
+export default function StreamElementsConnectionButton({ platform, icon }: Readonly<Props>) {
     const { status } = useApplicationStatus();
 
     const [open, setOpen] = useState(false);
@@ -46,9 +53,17 @@ export default function StreamElementsConnectionButton({ platform }: Readonly<Pr
                 }`}
                 onClick={() => setOpen(true)}
             >
-                {connected ? <Link2 size={16} /> : <Link2Off size={16} />}
+                {icon && (
+                    <SimpleIconComponent
+                        icon={icon}
+                        size={16}
+                        color="#fff"
+                    />
+                )}
 
                 <span>{getPlatformName(platform)}</span>
+
+                {connected ? <Link2 size={16} /> : <Link2Off size={16} />}
             </button>
 
             <StreamElementsConnectionModal
