@@ -1,6 +1,6 @@
 // src/app/page.tsx
 
-import { Copy, ExternalLink, Monitor, Settings } from "lucide-react";
+import { ExternalLink, Monitor, Settings } from "lucide-react";
 import Link from "next/link";
 
 import CopyButton from "@/components/CopyButton/CopyButton";
@@ -14,7 +14,7 @@ const panels = [
     {
         name: "Eventos",
         description: "Panel para gestionar y visualizar los eventos.",
-        route: "/panel/events"
+        route: "/panel/event"
     }
 ];
 

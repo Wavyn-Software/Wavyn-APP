@@ -1,7 +1,7 @@
 // src/core/alerts/AlertProvider.tsx
 "use client";
 
-import { type PropsWithChildren, useEffect, useMemo, useState } from "react";
+import { type PropsWithChildren, useMemo, useState } from "react";
 
 import type { AlertView } from "@/shared/models/AlertView";
 

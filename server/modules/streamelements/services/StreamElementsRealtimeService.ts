@@ -8,6 +8,7 @@ import ApplicationStatusService from "@/server/services/ApplicationStatusService
 
 import { Platform } from "@/shared/platform/Platform";
 
+import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
 import StreamElementsJwtService from "./StreamElementsJwtService";
 import StreamElementsService from "./StreamElementsService";
@@ -125,7 +126,9 @@ class StreamElementsRealtimeService implements Lifecycle {
 
                 case "message":
                     try {
-                        StreamElementsEventProcessor.process(platform, packet.data);
+                        const activity = packet.data as StreamElementsActivity;
+
+                        StreamElementsEventProcessor.process(platform, activity);
                     } catch (error) {
                         console.error(`[SE:${platform}]`, error);
                     }

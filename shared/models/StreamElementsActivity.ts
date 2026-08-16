@@ -9,11 +9,13 @@ export interface StreamElementsActivity {
 
     provider: Platform;
 
-    type: "follow" | "subscriber" | "cheer" | "raid" | "host" | "tip" | "redemption" | "merch";
+    type: "follow" | "subscriber" | "cheer" | "raid" | "host" | "tip" | "redemption" | "merch" | "communityGiftPurchase";
 
     flagged: boolean;
 
     createdAt: string;
+
+    isMock?: boolean;
 
     updatedAt: string;
 

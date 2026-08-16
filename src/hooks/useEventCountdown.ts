@@ -47,30 +47,55 @@ export default function useEventCountdown(date: string, time: string) {
 
     useEffect(() => {
         if (!target) {
-            setCountdown(EMPTY_COUNTDOWN);
+            setCountdown(current => {
+                if (
+                    current.days === 0 &&
+                    current.hours === 0 &&
+                    current.minutes === 0 &&
+                    current.seconds === 0 &&
+                    !current.finished
+                ) {
+                    return current;
+                }
+
+                return EMPTY_COUNTDOWN;
+            });
 
             return;
         }
 
-        function update() {
-            if (!target) {
-                return;
-            }
+        const targetDate = target;
 
-            const difference = target.getTime() - Date.now();
+        let interval: number | null = null;
+
+        function update() {
+            const difference = targetDate.getTime() - Date.now();
 
             if (difference <= 0) {
-                setCountdown({
-                    days: 0,
+                setCountdown(current => {
+                    if (
+                        current.days === 0 &&
+                        current.hours === 0 &&
+                        current.minutes === 0 &&
+                        current.seconds === 0 &&
+                        current.finished
+                    ) {
+                        return current;
+                    }
 
-                    hours: 0,
-
-                    minutes: 0,
-
-                    seconds: 0,
-
-                    finished: true
+                    return {
+                        days: 0,
+                        hours: 0,
+                        minutes: 0,
+                        seconds: 0,
+                        finished: true
+                    };
                 });
+
+                if (interval !== null) {
+                    window.clearInterval(interval);
+                    interval = null;
+                }
 
                 return;
             }
@@ -85,25 +110,35 @@ export default function useEventCountdown(date: string, time: string) {
 
             const seconds = totalSeconds % 60;
 
-            setCountdown({
-                days,
+            setCountdown(current => {
+                if (
+                    current.days === days &&
+                    current.hours === hours &&
+                    current.minutes === minutes &&
+                    current.seconds === seconds &&
+                    !current.finished
+                ) {
+                    return current;
+                }
 
-                hours,
-
-                minutes,
-
-                seconds,
-
-                finished: false
+                return {
+                    days,
+                    hours,
+                    minutes,
+                    seconds,
+                    finished: false
+                };
             });
         }
 
         update();
 
-        const interval = window.setInterval(update, 1000);
+        interval = window.setInterval(update, 1000);
 
         return () => {
-            window.clearInterval(interval);
+            if (interval !== null) {
+                window.clearInterval(interval);
+            }
         };
     }, [target]);
 

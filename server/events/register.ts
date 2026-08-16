@@ -4,11 +4,12 @@ import AlertService from "@/server/modules/alerts/services/AlertService";
 import EventBus from "./ServerEventBus";
 import ServerEventType from "./ServerEventType";
 
+import type { UserData } from "@/shared/models/UserData";
 import type { Platform } from "@/shared/platform/Platform";
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
 }>(
     ServerEventType.Follow,
 
@@ -19,7 +20,7 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
     months?: number;
     tier?: string;
 }>(
@@ -32,7 +33,7 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
     viewers: number;
 }>(
     ServerEventType.Raid,
@@ -44,7 +45,7 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
     amount: number;
     currency: string;
 }>(
@@ -57,7 +58,7 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
     bits: number;
 }>(
     ServerEventType.Cheer,
@@ -69,7 +70,7 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
     count: number;
 }>(
     ServerEventType.SubscribeGifted,
@@ -81,7 +82,7 @@ EventBus.subscribe<{
 
 EventBus.subscribe<{
     platform: Platform;
-    user: string;
+    user: UserData;
     months?: number;
     tier?: string;
 }>(

@@ -6,6 +6,7 @@ import manager from "@/server/infrastructure/websocket/manager";
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
 import AlertStatus from "@/shared/models/AlertStatus";
+import type { UserData } from "@/shared/models/UserData";
 import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -82,7 +83,7 @@ class AlertService {
         return true;
     }
 
-    handleFollow(platform: Platform, user: string) {
+    handleFollow(platform: Platform, user: UserData) {
         this.create(
             platform,
 
@@ -99,7 +100,7 @@ class AlertService {
     handleSubscribe(
         platform: Platform,
 
-        user: string,
+        user: UserData,
 
         options?: {
             months?: number;
@@ -129,7 +130,7 @@ class AlertService {
     handleRaid(
         platform: Platform,
 
-        user: string,
+        user: UserData,
 
         viewers: number
     ) {
@@ -151,7 +152,7 @@ class AlertService {
     handleDonation(
         platform: Platform,
 
-        user: string,
+        user: UserData,
 
         amount: number,
 
@@ -177,7 +178,7 @@ class AlertService {
     handleCheer(
         platform: Platform,
 
-        user: string,
+        user: UserData,
 
         bits: number
     ) {
@@ -199,7 +200,7 @@ class AlertService {
     handleSubscribeGifted(
         platform: Platform,
 
-        user: string,
+        user: UserData,
 
         count: number
     ) {
@@ -221,7 +222,7 @@ class AlertService {
     handleSubscribePrime(
         platform: Platform,
 
-        user: string,
+        user: UserData,
 
         options?: {
             months?: number;

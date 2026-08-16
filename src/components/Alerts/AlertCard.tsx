@@ -22,6 +22,7 @@ import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
+import type { UserData } from "@/shared/models/UserData";
 import { Platform } from "@/shared/platform/Platform";
 
 interface Props {
@@ -33,7 +34,7 @@ interface Props {
 }
 
 interface AlertPayload {
-    user?: string;
+    user?: UserData;
     months?: number;
     tier?: string;
     viewers?: number;
@@ -227,7 +228,7 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
                     <div className="alert-card-user">
                         <User size={12} />
 
-                        <span>{payload.user}</span>
+                        <span>{payload.user.displayName}</span>
                     </div>
                 )}
 

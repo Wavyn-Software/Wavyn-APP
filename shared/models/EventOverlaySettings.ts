@@ -32,6 +32,7 @@ export interface EventOverlaySettings {
     dateStyle: EventTextStyle;
     timeStyle: EventTextStyle;
     countdownStyle: EventTextStyle;
+    countdownFinishedText?: string;
 
     hashtag: string;
     hashtagStyle: EventTextStyle;
@@ -105,6 +106,8 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         color: "#ffffff",
         align: "right"
     },
+
+    countdownFinishedText: "",
 
     hashtag: "",
 

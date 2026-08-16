@@ -449,9 +449,22 @@ export default function EventPanel() {
                         })
                     }
                 >
-                    <div className="event-panel-countdown-preview">
-                        {countdown.days > 0 && `${countdown.days}d `}
-                        {formatNumber(countdown.hours)}:{formatNumber(countdown.minutes)}:{formatNumber(countdown.seconds)}
+                    <div className="event-panel-fields-container">
+                        <div className="event-panel-countdown-preview">
+                            {countdown.finished && settings.countdownFinishedText
+                                ? settings.countdownFinishedText
+                                : `${countdown.days > 0 ? `${countdown.days}d ` : ""}${formatNumber(countdown.hours)}:${formatNumber(
+                                      countdown.minutes
+                                  )}:${formatNumber(countdown.seconds)}`}
+                        </div>
+
+                        <input
+                            className="event-panel-control"
+                            type="text"
+                            value={settings.countdownFinishedText}
+                            placeholder="Ej.: ¡El evento ha comenzado!"
+                            onChange={event => change("countdownFinishedText", event.target.value)}
+                        />
                     </div>
                 </EventField>
             </div>
