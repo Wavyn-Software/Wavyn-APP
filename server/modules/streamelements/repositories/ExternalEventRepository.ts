@@ -2,8 +2,10 @@
 
 import Database from "@/server/services/Database";
 
+import type { Platform } from "@/shared/platform/Platform";
+
 class ExternalEventRepository {
-    exists(provider: string, type: string, eventId: string) {
+    exists(provider: string, platform: Platform, type: string, eventId: string) {
         const row = Database.prepare(
             `
             SELECT 1
@@ -11,34 +13,36 @@ class ExternalEventRepository {
             FROM external_events
 
             WHERE provider = ?
+            AND platform = ?
             AND type = ?
             AND event_id = ?
 
             LIMIT 1
             `
-        ).get(provider, type, eventId);
+        ).get(provider, platform, type, eventId);
 
         return row !== undefined;
     }
 
-    create(provider: string, type: string, eventId: string) {
+    create(provider: string, platform: Platform, type: string, eventId: string) {
         Database.prepare(
             `
-            INSERT INTO external_events(
-                provider,
-                type,
-                event_id,
-                created_at
-            )
+        INSERT INTO external_events(
+            provider,
+            platform,
+            type,
+            event_id,
+            created_at
+        )
 
-            VALUES(
-                ?,?,?,?
-            )
-            `
-        ).run(provider, type, eventId, Date.now());
+        VALUES(
+            ?,?,?,?,?
+        )
+        `
+        ).run(provider, platform, type, eventId, Date.now());
     }
 
-    remove(provider: string, type: string, eventId: string) {
+    remove(provider: string, platform: Platform, type: string, eventId: string) {
         Database.prepare(
             `
             DELETE
@@ -46,13 +50,29 @@ class ExternalEventRepository {
             FROM external_events
 
             WHERE provider = ?
+            AND platform = ?
             AND type = ?
             AND event_id = ?
             `
-        ).run(provider, type, eventId);
+        ).run(provider, platform, type, eventId);
     }
 
-    clear(provider: string) {
+    clear(provider: string, platform?: Platform) {
+        if (platform) {
+            Database.prepare(
+                `
+                DELETE
+
+                FROM external_events
+
+                WHERE provider = ?
+                AND platform = ?
+                `
+            ).run(provider, platform);
+
+            return;
+        }
+
         Database.prepare(
             `
             DELETE
@@ -64,12 +84,12 @@ class ExternalEventRepository {
         ).run(provider);
     }
 
-    createIfNotExists(provider: string, type: string, externalId: string) {
-        if (this.exists(provider, type, externalId)) {
+    createIfNotExists(provider: string, platform: Platform, type: string, eventId: string) {
+        if (this.exists(provider, platform, type, eventId)) {
             return false;
         }
 
-        this.create(provider, type, externalId);
+        this.create(provider, platform, type, eventId);
 
         return true;
     }

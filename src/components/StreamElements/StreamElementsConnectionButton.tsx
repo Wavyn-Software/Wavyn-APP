@@ -5,66 +5,55 @@
 import { Link2, Link2Off } from "lucide-react";
 import { useState } from "react";
 
+import { Platform } from "@/shared/platform/Platform";
+
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
 import StreamElementsConnectionModal from "./StreamElementsConnectionModal";
 
-import { Platform } from "@/shared/platform/Platform";
+interface Props {
+    platform: Platform;
+}
 
-const platforms: {
-    id: Platform;
-    name: string;
-}[] = [
-    {
-        id: Platform.Twitch,
-        name: "Twitch"
-    },
-    {
-        id: Platform.Kick,
-        name: "Kick"
-    },
-    {
-        id: Platform.YouTube,
-        name: "YouTube"
+const getPlatformName = (platform: Platform) => {
+    switch (platform) {
+        case Platform.Twitch:
+            return "Twitch";
+        case Platform.Kick:
+            return "Kick";
+        case Platform.YouTube:
+            return "YouTube";
+        default:
+            return "";
     }
-];
+};
 
-export default function StreamElementsConnectionButton() {
+export default function StreamElementsConnectionButton({ platform }: Readonly<Props>) {
     const { status } = useApplicationStatus();
 
     const [open, setOpen] = useState(false);
 
-    const [platform, setPlatform] = useState<Platform>(Platform.Twitch);
+    const platformStatus = status?.streamElements[platform];
 
-    function openPlatform(selectedPlatform: Platform) {
-        setPlatform(selectedPlatform);
-        setOpen(true);
-    }
+    const connected = !!platformStatus?.connected;
 
     return (
         <>
-            {platforms.map(item => {
-                const connected = !!status?.streamElements[item.id].connected;
+            <button
+                type="button"
+                className={`oauth-connection-button ${
+                    connected ? "oauth-connection-button--disconnect" : "oauth-connection-button--connect"
+                }`}
+                onClick={() => setOpen(true)}
+            >
+                {connected ? <Link2 size={16} /> : <Link2Off size={16} />}
 
-                return (
-                    <button
-                        key={item.id}
-                        type="button"
-                        className={`oauth-connection-button ${
-                            connected ? "oauth-connection-button--disconnect" : "oauth-connection-button--connect"
-                        }`}
-                        onClick={() => openPlatform(item.id)}
-                    >
-                        {connected ? <Link2 size={16} /> : <Link2Off size={16} />}
-
-                        <span>{item.name}</span>
-                    </button>
-                );
-            })}
+                <span>{getPlatformName(platform)}</span>
+            </button>
 
             <StreamElementsConnectionModal
-                open={open}
                 platform={platform}
+                open={open}
                 onClose={() => setOpen(false)}
             />
         </>

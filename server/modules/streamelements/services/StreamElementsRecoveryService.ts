@@ -35,13 +35,25 @@ class StreamElementsRecoveryService {
         this.#running = true;
 
         try {
-            const result = await this.recover(Platform.Twitch);
+            for (const platform of Object.values(Platform)) {
+                const channel = StreamElementsService.getChannel(platform);
 
-            RecoveryHistoryRepository.create(result);
+                if (!channel) {
+                    console.info(`[StreamElements:${platform}] No configurado, omitiendo recuperación.`);
 
-            StreamElementsService.setLastRecovery(Date.now());
+                    continue;
+                }
 
-            console.info(`[StreamElements] Recuperación finalizada (${result.imported}/${result.total})`);
+                const result = await this.recover(platform);
+
+                RecoveryHistoryRepository.create(result);
+
+                if (result.success) {
+                    StreamElementsService.setLastRecovery(platform, Date.now());
+                }
+
+                console.info(`[StreamElements:${platform}] Recuperación finalizada (${result.imported}/${result.total})`);
+            }
         } catch (error) {
             console.error("[StreamElements] Error durante la recuperación:", error);
         } finally {
@@ -52,8 +64,10 @@ class StreamElementsRecoveryService {
     private async recover(platform: Platform): Promise<RecoveryResult> {
         const startedAt = Date.now();
 
+        StreamElementsService.initializeSyncPoint(platform);
+
         const state: RecoveryState = {
-            after: StreamElementsService.getLastSync(),
+            after: StreamElementsService.getLastSync(platform),
             before: Date.now(),
             imported: 0,
             skipped: 0,
@@ -66,6 +80,7 @@ class StreamElementsRecoveryService {
             if (!channel) {
                 return {
                     provider: "streamelements",
+                    platform,
                     startedAt,
                     finishedAt: startedAt,
                     duration: 0,
@@ -99,15 +114,16 @@ class StreamElementsRecoveryService {
             }
 
             if (newestActivity) {
-                StreamElementsService.setLastSync(new Date(newestActivity.createdAt).getTime());
+                StreamElementsService.setLastSync(platform, new Date(newestActivity.createdAt).getTime());
 
-                StreamElementsService.setLastEventId(newestActivity._id);
+                StreamElementsService.setLastEventId(platform, newestActivity._id);
             }
         } catch (error) {
             const finishedAt = Date.now();
 
             return {
                 provider: "streamelements",
+                platform,
                 startedAt,
                 finishedAt,
                 duration: finishedAt - startedAt,
@@ -123,6 +139,7 @@ class StreamElementsRecoveryService {
 
         return {
             provider: "streamelements",
+            platform,
             startedAt,
             finishedAt,
             duration: finishedAt - startedAt,
@@ -149,7 +166,7 @@ class StreamElementsRecoveryService {
             types: ["follow", "subscriber", "cheer", "raid", "tip"]
         });
 
-        const result = this.processActivities(activities);
+        const result = this.processActivities(platform, activities);
 
         return {
             result,
@@ -157,13 +174,13 @@ class StreamElementsRecoveryService {
         };
     }
 
-    private processActivities(activities: readonly StreamElementsActivity[]): ImportResult {
+    private processActivities(platform: Platform, activities: readonly StreamElementsActivity[]): ImportResult {
         let imported = 0;
         let skipped = 0;
 
         for (const activity of activities) {
             try {
-                if (StreamElementsEventProcessor.process(activity)) {
+                if (StreamElementsEventProcessor.process(platform, activity)) {
                     imported++;
                 } else {
                     skipped++;

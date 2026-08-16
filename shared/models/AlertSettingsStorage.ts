@@ -1,35 +1,42 @@
 // shared/models/AlertSettingsStorage.ts
 
+import type { Platform } from "@/shared/platform/Platform";
 import type { AlertSettingsData } from "./AlertSettings";
 import type { AlertSettingsVariant } from "./AlertSettingsVariant";
 import { DEFAULT_ALERT_VISUAL_SETTINGS, parseAlertVisualSettings, serializeAlertVisualSettings } from "./AlertVisualSettings";
 
-function createDefaultVariant(alertType: string, settings: Record<string, string>): AlertSettingsVariant {
+function getAlertKey(platform: Platform, alertType: string) {
+    return `streamelements.${platform}.${alertType}`;
+}
+
+function createDefaultVariant(platform: Platform, alertType: string, settings: Record<string, string>): AlertSettingsVariant {
+    const key = getAlertKey(platform, alertType);
+
     return {
         id: "default",
 
         threshold: 0,
 
-        title: settings[`${alertType}.title`] ?? "",
+        title: settings[`${key}.title`] ?? "",
 
-        message: settings[`${alertType}.message`] ?? "",
+        message: settings[`${key}.message`] ?? "",
 
-        image: settings[`${alertType}.image`] ?? null,
+        image: settings[`${key}.image`] ?? null,
 
-        sound: settings[`${alertType}.sound`] ?? null,
+        sound: settings[`${key}.sound`] ?? null,
 
-        visual: parseAlertVisualSettings(
-            settings[`${alertType}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS)
-        )
+        visual: parseAlertVisualSettings(settings[`${key}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS))
     };
 }
 
-export function getAlertSettings(alertType: string, settings: Record<string, string>): AlertSettingsData {
-    const value = settings[`${alertType}.data`];
+export function getAlertSettings(platform: Platform, alertType: string, settings: Record<string, string>): AlertSettingsData {
+    const key = getAlertKey(platform, alertType);
+
+    const value = settings[`${key}.data`];
 
     if (!value) {
         return {
-            default: createDefaultVariant(alertType, settings),
+            default: createDefaultVariant(platform, alertType, settings),
 
             variants: []
         };
@@ -39,7 +46,7 @@ export function getAlertSettings(alertType: string, settings: Record<string, str
         return JSON.parse(value) as AlertSettingsData;
     } catch {
         return {
-            default: createDefaultVariant(alertType, settings),
+            default: createDefaultVariant(platform, alertType, settings),
 
             variants: []
         };
@@ -47,14 +54,17 @@ export function getAlertSettings(alertType: string, settings: Record<string, str
 }
 
 export function saveAlertSettings(
+    platform: Platform,
     alertType: string,
     settings: Record<string, string>,
     value: AlertSettingsData
 ): Record<string, string> {
+    const key = getAlertKey(platform, alertType);
+
     return {
         ...settings,
 
-        [`${alertType}.data`]: JSON.stringify(value)
+        [`${key}.data`]: JSON.stringify(value)
     };
 }
 

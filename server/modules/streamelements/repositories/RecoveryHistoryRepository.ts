@@ -10,6 +10,7 @@ class RecoveryHistoryRepository {
             `
             INSERT INTO recovery_history(
                 provider,
+                platform,
                 started_at,
                 finished_at,
                 duration,
@@ -20,11 +21,12 @@ class RecoveryHistoryRepository {
                 error
             )
             VALUES(
-                ?,?,?,?,?,?,?,?,?
+                ?,?,?,?,?,?,?,?,?,?
             )
         `
         ).run(
             result.provider,
+            result.platform,
             result.startedAt,
             result.finishedAt,
             result.duration,
@@ -36,7 +38,7 @@ class RecoveryHistoryRepository {
         );
     }
 
-    latest(provider: string) {
+    latest(provider: string, platform: string) {
         return Database.prepare(
             `
             SELECT *
@@ -45,11 +47,13 @@ class RecoveryHistoryRepository {
 
             WHERE provider = ?
 
+            AND platform = ?
+
             ORDER BY finished_at DESC
 
             LIMIT 1
         `
-        ).get(provider);
+        ).get(provider, platform);
     }
 }
 

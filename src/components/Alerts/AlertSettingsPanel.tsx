@@ -1,15 +1,18 @@
 // src/components/Alerts/AlertSettingsPanel.tsx
 
 "use client";
+
 import AlertSection from "@/components/Alerts/AlertSection";
 import type SettingVariantField from "@/components/Settings/SettingVariantField";
 import type { ComponentProps } from "react";
 
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
-
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
+import type { Platform } from "@/shared/platform/Platform";
 
 interface Props {
+    platform: Platform;
+
     alert: AlertDefinition;
 
     settings: Record<string, string>;
@@ -38,6 +41,7 @@ interface Props {
 const VARIANT_FIELDS = new Set(["title", "message", "image", "sound"]);
 
 export default function AlertSettingsPanel({
+    platform,
     alert,
     settings,
     variant,
@@ -51,13 +55,15 @@ export default function AlertSettingsPanel({
     onVariantChange,
     variantField
 }: Readonly<Props>) {
+    const alertKey = `streamelements.${platform}.${alert.id}`;
+
     const mergedSettings = {
         ...settings,
 
-        [`${alert.id}.title`]: variant.title,
-        [`${alert.id}.message`]: variant.message,
-        [`${alert.id}.image`]: variant.image ?? "",
-        [`${alert.id}.sound`]: variant.sound ?? ""
+        [`${alertKey}.title`]: variant.title,
+        [`${alertKey}.message`]: variant.message,
+        [`${alertKey}.image`]: variant.image ?? "",
+        [`${alertKey}.sound`]: variant.sound ?? ""
     };
 
     return (
@@ -66,6 +72,7 @@ export default function AlertSettingsPanel({
                 section={alert.settings}
                 variables={alert.variables ?? []}
                 settings={mergedSettings}
+                settingsPrefix={`streamelements.${platform}`}
                 onChange={(key, value) => {
                     const field = key.split(".").pop()!;
 

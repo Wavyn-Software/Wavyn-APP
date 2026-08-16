@@ -6,7 +6,7 @@ import AlertService from "./AlertService";
 
 class AlertDispatcher {
     dispatch(event: AlertEvent) {
-        AlertService.create(event.type, event.provider, event.payload);
+        AlertService.create(event.platform, event.type, event.provider, event.payload);
     }
 }
 

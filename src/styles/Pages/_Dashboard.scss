@@ -497,3 +497,125 @@
 
   padding-left: 4px;
 }
+
+.dashboard-actions-platforms {
+  display: flex;
+
+  gap: 8px;
+
+  margin-bottom: 16px;
+
+  padding-bottom: 16px;
+
+  border-bottom: 1px solid $border-soft;
+}
+
+.dashboard-actions-platform {
+  flex: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 38px;
+
+  padding: 0 14px;
+
+  border: 1px solid $border;
+
+  border-radius: 8px;
+
+  background: $surface-raised;
+
+  color: $text-secondary;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: $surface-hover !important;
+
+    border-color: rgba($primary, 0.4) !important;
+
+    color: $text !important;
+  }
+
+  &--active {
+    background: rgba($primary, 0.12) !important;
+
+    border-color: rgba($primary, 0.6) !important;
+
+    color: $text !important;
+
+    box-shadow: 0 0 0 1px rgba($primary, 0.1) !important;
+  }
+}
+
+.dashboard-editor-platforms {
+  display: flex;
+
+  gap: 8px;
+
+  margin-bottom: 18px;
+}
+
+.dashboard-editor-platform {
+  flex: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 38px;
+
+  padding: 0 12px;
+
+  border: 1px solid $border;
+  border-radius: 8px;
+
+  background: $surface-raised;
+
+  color: $text-secondary;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: $surface-hover !important;
+
+    border-color: rgba($primary, 0.4) !important;
+
+    color: $text !important;
+  }
+
+  &--active {
+    background: rgba($primary, 0.12) !important;
+
+    border-color: rgba($primary, 0.6) !important;
+
+    color: $text !important;
+
+    box-shadow: 0 0 0 1px rgba($primary, 0.1) !important;
+  }
+}

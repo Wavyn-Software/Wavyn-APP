@@ -5,12 +5,22 @@ import { CommandType } from "@/server/commands/CommandType";
 
 import StreamElementsConnectionManager from "@/server/modules/streamelements/services/StreamElementsConnectionManager";
 
+import type { Platform } from "@/shared/platform/Platform";
+
 export function registerStreamElementsCommands() {
     CommandBus.register(CommandType.StreamElementsConnect, async command => {
-        await StreamElementsConnectionManager.connect(command.data!.platform);
+        const { platform } = command.data as {
+            platform: Platform;
+        };
+
+        await StreamElementsConnectionManager.connect(platform);
     });
 
     CommandBus.register(CommandType.StreamElementsDisconnect, command => {
-        StreamElementsConnectionManager.disconnect(command.data!.platform);
+        const { platform } = command.data as {
+            platform: Platform;
+        };
+
+        StreamElementsConnectionManager.disconnect(platform);
     });
 }

@@ -1,8 +1,12 @@
 // shared/models/Alert.ts
+
+import type { Platform } from "@/shared/platform/Platform";
 import type AlertStatus from "./AlertStatus";
 
 export interface Alert {
     id: string;
+
+    platform: Platform;
 
     type: string;
 

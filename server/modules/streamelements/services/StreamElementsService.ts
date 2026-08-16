@@ -21,6 +21,45 @@ class StreamElementsService {
         }
     }
 
+    private getLastSyncKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_LAST_SYNC;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_LAST_SYNC;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_LAST_SYNC;
+        }
+    }
+
+    private getLastEventIdKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_LAST_EVENT_ID;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_LAST_EVENT_ID;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_LAST_EVENT_ID;
+        }
+    }
+
+    private getLastRecoveryKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_LAST_RECOVERY;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_LAST_RECOVERY;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_LAST_RECOVERY;
+        }
+    }
+
     getChannel(platform: Platform): string | null {
         return SettingsRepository.get(this.getChannelKey(platform));
     }
@@ -33,28 +72,28 @@ class StreamElementsService {
         SettingsRepository.remove(this.getChannelKey(platform));
     }
 
-    getLastSync(): number {
-        return Number(SettingsRepository.get(SettingsKey.STREAMELEMENTS_LAST_SYNC) ?? "0");
+    getLastSync(platform: Platform): number {
+        return Number(SettingsRepository.get(this.getLastSyncKey(platform)) ?? "0");
     }
 
-    setLastSync(timestamp: number) {
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_LAST_SYNC, String(timestamp));
+    setLastSync(platform: Platform, timestamp: number) {
+        SettingsRepository.set(this.getLastSyncKey(platform), String(timestamp));
     }
 
-    getLastEventId(): string | null {
-        return SettingsRepository.get(SettingsKey.STREAMELEMENTS_LAST_EVENT_ID);
+    getLastEventId(platform: Platform): string | null {
+        return SettingsRepository.get(this.getLastEventIdKey(platform));
     }
 
-    setLastEventId(eventId: string) {
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_LAST_EVENT_ID, eventId);
+    setLastEventId(platform: Platform, eventId: string) {
+        SettingsRepository.set(this.getLastEventIdKey(platform), eventId);
     }
 
     getRecoveryMonths(): number {
         return Number(SettingsRepository.get(SettingsKey.STREAMELEMENTS_RECOVERY_MONTHS) ?? DEFAULT_RECOVERY_MONTHS);
     }
 
-    initializeSyncPoint() {
-        if (this.getLastSync() > 0) {
+    initializeSyncPoint(platform: Platform) {
+        if (this.getLastSync(platform) > 0) {
             return;
         }
 
@@ -62,15 +101,15 @@ class StreamElementsService {
 
         recoveryDate.setMonth(recoveryDate.getMonth() - this.getRecoveryMonths());
 
-        this.setLastSync(recoveryDate.getTime());
+        this.setLastSync(platform, recoveryDate.getTime());
     }
 
-    getLastRecovery(): number {
-        return Number(SettingsRepository.get(SettingsKey.STREAMELEMENTS_LAST_RECOVERY) ?? "0");
+    getLastRecovery(platform: Platform): number {
+        return Number(SettingsRepository.get(this.getLastRecoveryKey(platform)) ?? "0");
     }
 
-    setLastRecovery(timestamp: number) {
-        SettingsRepository.set(SettingsKey.STREAMELEMENTS_LAST_RECOVERY, String(timestamp));
+    setLastRecovery(platform: Platform, timestamp: number) {
+        SettingsRepository.set(this.getLastRecoveryKey(platform), String(timestamp));
     }
 }
 

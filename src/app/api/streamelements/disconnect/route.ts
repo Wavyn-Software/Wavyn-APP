@@ -34,7 +34,11 @@ export async function DELETE(request: NextRequest) {
     StreamElementsService.clearChannel(platform);
 
     await CommandClient.dispatch({
-        type: CommandType.StreamElementsDisconnect
+        type: CommandType.StreamElementsDisconnect,
+
+        data: {
+            platform
+        }
     });
 
     return NextResponse.json({

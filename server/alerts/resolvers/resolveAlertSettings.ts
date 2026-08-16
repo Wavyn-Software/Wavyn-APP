@@ -6,17 +6,20 @@ import { getAlertSettings, resolveAlertVariant } from "@/shared/models/AlertSett
 
 import { serializeAlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 
+import type { Platform } from "@/shared/platform/Platform";
+
 interface SettingsStoreLike {
     get(key: string): string | null;
 }
 
 export function resolveAlertSettings(
+    platform: Platform,
     definition: AlertDefinition,
-
     payload: Record<string, unknown>,
-
     store: SettingsStoreLike
 ) {
+    const settingsKey = `streamelements.${platform}.${definition.id}`;
+
     /*
      * Cargamos todas las settings almacenadas para poder construir
      * el AlertSettingsData.
@@ -24,7 +27,7 @@ export function resolveAlertSettings(
     const rawSettings: Record<string, string> = {};
 
     for (const field of definition.settings.fields) {
-        const key = `${definition.id}.${field.key}`;
+        const key = `${settingsKey}.${field.key}`;
 
         rawSettings[key] = store.get(key) ?? field.placeholder ?? "";
     }
@@ -32,13 +35,13 @@ export function resolveAlertSettings(
     /*
      * Si existe el nuevo sistema (.data), lo utilizamos.
      */
-    const data = store.get(`${definition.id}.data`);
+    const data = store.get(`${settingsKey}.data`);
 
     if (data) {
-        rawSettings[`${definition.id}.data`] = data;
+        rawSettings[`${settingsKey}.data`] = data;
     }
 
-    const alertSettings = getAlertSettings(definition.id, rawSettings);
+    const alertSettings = getAlertSettings(platform, definition.id, rawSettings);
 
     let variant = alertSettings.default;
 
@@ -52,11 +55,11 @@ export function resolveAlertSettings(
         /*
          * Configuración general
          */
-        enabled: store.get(`${definition.id}.enabled`) ?? "true",
+        enabled: store.get(`${settingsKey}.enabled`) ?? "true",
 
-        duration: store.get(`${definition.id}.duration`) ?? "5000",
+        duration: store.get(`${settingsKey}.duration`) ?? "5000",
 
-        priority: store.get(`${definition.id}.priority`) ?? "0",
+        priority: store.get(`${settingsKey}.priority`) ?? "0",
 
         /*
          * Configuración dependiente de la variante

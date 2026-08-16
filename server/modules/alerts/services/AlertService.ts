@@ -6,26 +6,38 @@ import manager from "@/server/infrastructure/websocket/manager";
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
 import AlertStatus from "@/shared/models/AlertStatus";
+import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 class AlertService {
-    create(type: string, provider: string, payload: unknown, priority = 0) {
+    create(platform: Platform, type: string, provider: string, payload: unknown, priority = 0) {
         const id = randomUUID();
 
         AlertRepository.create({
             id,
+
+            platform,
+
             type,
+
             provider,
+
             payload,
+
             status: AlertStatus.Pending,
+
             priority,
+
             created_at: Date.now(),
+
             started_at: null,
+
             finished_at: null
         });
 
         manager.broadcast({
             type: MessageType.AlertsUpdated,
+
             data: {}
         });
 
@@ -39,7 +51,17 @@ class AlertService {
             return null;
         }
 
-        return this.create(alert.type, alert.provider, alert.payload, alert.priority);
+        return this.create(
+            alert.platform,
+
+            alert.type,
+
+            alert.provider,
+
+            alert.payload,
+
+            alert.priority
+        );
     }
 
     cancel(id: string) {
@@ -53,17 +75,20 @@ class AlertService {
 
         manager.broadcast({
             type: MessageType.AlertsUpdated,
+
             data: {}
         });
 
         return true;
     }
 
-    handleFollow(user: string) {
+    handleFollow(platform: Platform, user: string) {
         this.create(
+            platform,
+
             "follow",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user
@@ -72,45 +97,60 @@ class AlertService {
     }
 
     handleSubscribe(
+        platform: Platform,
+
         user: string,
 
         options?: {
             months?: number;
+
             tier?: string;
+
             count?: number;
         }
     ) {
         this.create(
+            platform,
+
             "subscribe",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user,
+
                 months: options?.months ?? 1,
+
                 tier: options?.tier ?? "1"
             }
         );
     }
 
     handleRaid(
+        platform: Platform,
+
         user: string,
 
         viewers: number
     ) {
         this.create(
+            platform,
+
             "raid",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user,
+
                 viewers
             }
         );
     }
 
     handleDonation(
+        platform: Platform,
+
         user: string,
 
         amount: number,
@@ -118,67 +158,89 @@ class AlertService {
         currency = "€"
     ) {
         this.create(
+            platform,
+
             "donation",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user,
+
                 amount,
+
                 currency
             }
         );
     }
 
     handleCheer(
+        platform: Platform,
+
         user: string,
 
         bits: number
     ) {
         this.create(
+            platform,
+
             "cheer",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user,
+
                 bits
             }
         );
     }
 
     handleSubscribeGift(
+        platform: Platform,
+
         user: string,
 
         count: number
     ) {
         this.create(
+            platform,
+
             "subscribe-gifted",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user,
+
                 count
             }
         );
     }
 
     handleSubscribePrime(
+        platform: Platform,
+
         user: string,
+
         options?: {
             months?: number;
+
             tier?: string;
         }
     ) {
         this.create(
+            platform,
+
             "subscribe-prime",
 
-            "dashboard",
+            "DashboardTest",
 
             {
                 user,
+
                 months: options?.months ?? 1,
+
                 tier: options?.tier ?? "1"
             }
         );

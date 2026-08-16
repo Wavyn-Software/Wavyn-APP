@@ -37,31 +37,36 @@ class WebSocketModule implements Lifecycle {
                 switch (event.type) {
                     // Dashboard
                     case MessageType.DashboardFollow:
-                        DashboardHandler.follow(event.data.user);
+                        DashboardHandler.follow(event.data.platform, event.data.user);
                         break;
 
                     case MessageType.DashboardSubscribe:
-                        DashboardHandler.subscribe(event.data.user, event.data.months, event.data.tier);
+                        DashboardHandler.subscribe(event.data.platform, event.data.user, event.data.months, event.data.tier);
                         break;
 
                     case MessageType.DashboardRaid:
-                        DashboardHandler.raid(event.data.user, event.data.viewers);
+                        DashboardHandler.raid(event.data.platform, event.data.user, event.data.viewers);
                         break;
 
                     case MessageType.DashboardDonation:
-                        DashboardHandler.donation(event.data.user, event.data.amount);
+                        DashboardHandler.donation(event.data.platform, event.data.user, event.data.amount);
                         break;
 
                     case MessageType.DashboardCheer:
-                        DashboardHandler.cheer(event.data.user, event.data.bits);
+                        DashboardHandler.cheer(event.data.platform, event.data.user, event.data.bits);
                         break;
 
                     case MessageType.DashboardGiftedSubscription:
-                        DashboardHandler.giftedSubscription(event.data.user, event.data.count);
+                        DashboardHandler.giftedSubscription(event.data.platform, event.data.user, event.data.count);
                         break;
 
                     case MessageType.DashboardPrimeSubscription:
-                        DashboardHandler.primeSubscription(event.data.user, event.data.months, event.data.tier);
+                        DashboardHandler.primeSubscription(
+                            event.data.platform,
+                            event.data.user,
+                            event.data.months,
+                            event.data.tier
+                        );
                         break;
 
                     // Scheduler

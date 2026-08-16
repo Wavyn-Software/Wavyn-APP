@@ -7,9 +7,9 @@ import StreamElementsRecoveryService from "./services/StreamElementsRecoveryServ
 
 class StreamElementsModule implements Lifecycle {
     async initialize() {
-        await StreamElementsRecoveryService.initialize();
-
         StreamElementsRealtimeService.initialize();
+
+        await StreamElementsRecoveryService.initialize();
     }
 
     async shutdown() {

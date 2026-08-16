@@ -66,7 +66,11 @@ export async function POST(request: NextRequest) {
         StreamElementsService.setChannel(platform, channel._id);
 
         await CommandClient.dispatch({
-            type: CommandType.StreamElementsConnect
+            type: CommandType.StreamElementsConnect,
+
+            data: {
+                platform
+            }
         });
 
         return NextResponse.json({

@@ -1,7 +1,11 @@
 import type AlertStatus from "@/shared/models/AlertStatus";
 
+import type { Platform } from "@/shared/platform/Platform";
+
 export interface AlertRow {
     id: string;
+
+    platform: Platform;
 
     type: string;
 

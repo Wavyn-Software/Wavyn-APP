@@ -1,18 +1,26 @@
+// shared/settings/SettingsKey.ts
+
 export const SettingsKey = {
     // StreamElements
-    STREAMELEMENTS_LAST_SYNC: "streamelements.last_sync",
-    STREAMELEMENTS_LAST_EVENT_ID: "streamelements.last_event_id",
-    STREAMELEMENTS_LAST_RECOVERY: "streamelements.last_recovery",
     STREAMELEMENTS_RECOVERY_MONTHS: "streamelements.recovery_months",
 
     STREAMELEMENTS_TWITCH_JWT: "streamelements.twitch.jwt",
     STREAMELEMENTS_TWITCH_CHANNEL: "streamelements.twitch.channel",
+    STREAMELEMENTS_TWITCH_LAST_SYNC: "streamelements.twitch.last_sync",
+    STREAMELEMENTS_TWITCH_LAST_EVENT_ID: "streamelements.twitch.last_event_id",
+    STREAMELEMENTS_TWITCH_LAST_RECOVERY: "streamelements.twitch.last_recovery",
 
     STREAMELEMENTS_KICK_JWT: "streamelements.kick.jwt",
     STREAMELEMENTS_KICK_CHANNEL: "streamelements.kick.channel",
+    STREAMELEMENTS_KICK_LAST_SYNC: "streamelements.kick.last_sync",
+    STREAMELEMENTS_KICK_LAST_EVENT_ID: "streamelements.kick.last_event_id",
+    STREAMELEMENTS_KICK_LAST_RECOVERY: "streamelements.kick.last_recovery",
 
     STREAMELEMENTS_YOUTUBE_JWT: "streamelements.youtube.jwt",
     STREAMELEMENTS_YOUTUBE_CHANNEL: "streamelements.youtube.channel",
+    STREAMELEMENTS_YOUTUBE_LAST_SYNC: "streamelements.youtube.last_sync",
+    STREAMELEMENTS_YOUTUBE_LAST_EVENT_ID: "streamelements.youtube.last_event_id",
+    STREAMELEMENTS_YOUTUBE_LAST_RECOVERY: "streamelements.youtube.last_recovery",
 
     STREAMELEMENTS_TWITCH_USER_ID: "streamelements.twitch.user_id",
     STREAMELEMENTS_TWITCH_LOGIN: "streamelements.twitch.login",
@@ -38,6 +46,7 @@ export const SettingsKey = {
     // Server
     HTTP_PORT: "server.http_port",
     WEBSOCKET_PORT: "server.websocket_port",
+
     // Event overlays
     EVENT_OVERLAY: "event.overlay"
 } as const;

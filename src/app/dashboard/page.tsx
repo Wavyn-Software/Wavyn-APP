@@ -33,7 +33,11 @@ import { MessageType } from "@/shared/socket/MessageType";
 import ApplicationStatus from "@/components/Dashboard/ApplicationStatus";
 import StreamElementsConnectionButton from "@/components/StreamElements/StreamElementsConnectionButton";
 import useAlertVariant from "@/hooks/useAlertVariant";
-// import TwitchConnectionButton from "@/components/Twitch/TwitchConnectionButton";
+import { Platform } from "@/shared/platform/Platform";
+
+import { siKick, siTwitch, siYoutube } from "simple-icons";
+
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
 interface AlertSchedulerStatus {
     paused: boolean;
@@ -74,6 +78,8 @@ export default function Dashboard() {
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
+    const [selectedActionPlatform, setSelectedActionPlatform] = useState<Platform>(Platform.Twitch);
+    const [selectedEditPlatform, setSelectedEditPlatform] = useState<Platform>(Platform.Twitch);
 
     const autosaveStatus = useAutosaveStatus(settingsSaving);
 
@@ -98,7 +104,7 @@ export default function Dashboard() {
 
     useEffect(() => {
         setSelectedVariantId("default");
-    }, [selectedAlertType]);
+    }, [selectedAlertType, selectedEditPlatform]);
 
     async function replayAlert(alert: Alert) {
         const response = await fetch(
@@ -139,7 +145,7 @@ export default function Dashboard() {
     function follow(user: string) {
         socket.send({
             type: MessageType.DashboardFollow,
-            data: { user }
+            data: { platform: selectedActionPlatform, user }
         });
     }
 
@@ -148,6 +154,7 @@ export default function Dashboard() {
             type: MessageType.DashboardSubscribe,
 
             data: {
+                platform: selectedActionPlatform,
                 user,
 
                 months: options.months ?? 1,
@@ -161,6 +168,7 @@ export default function Dashboard() {
         socket.send({
             type: MessageType.DashboardRaid,
             data: {
+                platform: selectedActionPlatform,
                 user,
                 viewers: options.viewers
             }
@@ -171,6 +179,7 @@ export default function Dashboard() {
         socket.send({
             type: MessageType.DashboardDonation,
             data: {
+                platform: selectedActionPlatform,
                 user,
                 amount: options.amount,
                 currency: options.currency
@@ -182,6 +191,7 @@ export default function Dashboard() {
         socket.send({
             type: MessageType.DashboardCheer,
             data: {
+                platform: selectedActionPlatform,
                 user,
                 bits: options.bits
             }
@@ -193,6 +203,7 @@ export default function Dashboard() {
             type: MessageType.DashboardGiftedSubscription,
 
             data: {
+                platform: selectedActionPlatform,
                 user,
                 count: options.count
             }
@@ -204,6 +215,7 @@ export default function Dashboard() {
             type: MessageType.DashboardPrimeSubscription,
 
             data: {
+                platform: selectedActionPlatform,
                 user,
                 months: options.months ?? 1
             }
@@ -226,6 +238,10 @@ export default function Dashboard() {
         },
         [setSettings]
     );
+    const handleEditPlatformChange = useCallback((platform: Platform) => {
+        setSelectedEditPlatform(platform);
+        setSelectedVariantId("default");
+    }, []);
 
     const selectedAlert = AlertRegistry.find(alert => alert.id === selectedAlertType) ?? AlertRegistry[0];
 
@@ -237,6 +253,7 @@ export default function Dashboard() {
         duplicate: duplicateVariant,
         remove: removeVariant
     } = useAlertVariant({
+        platform: selectedEditPlatform,
         alertType: selectedAlert.id,
         variantId: selectedVariantId,
         settings,
@@ -284,13 +301,19 @@ export default function Dashboard() {
                     <AutosaveStatus status={autosaveStatus} />
 
                     <ApplicationStatus>
-                        <StreamElementsConnectionButton />
+                        <StreamElementsConnectionButton platform={Platform.Twitch} />
+
+                        <StreamElementsConnectionButton platform={Platform.Kick} />
+
+                        <StreamElementsConnectionButton platform={Platform.YouTube} />
                     </ApplicationStatus>
                 </div>
             </header>
 
             <section className="dashboard-actions">
                 <DashboardActions
+                    platform={selectedActionPlatform}
+                    onPlatformChange={setSelectedActionPlatform}
                     follow={follow}
                     subscribe={subscribe}
                     raid={raid}
@@ -312,6 +335,53 @@ export default function Dashboard() {
                     </div>
 
                     <div className="dashboard-alertSelector">
+                        <div className="dashboard-editor-platforms">
+                            <button
+                                type="button"
+                                className={`dashboard-editor-platform ${
+                                    selectedEditPlatform === Platform.Twitch ? "dashboard-editor-platform--active" : ""
+                                }`}
+                                onClick={() => handleEditPlatformChange(Platform.Twitch)}
+                            >
+                                <SimpleIconComponent
+                                    icon={siTwitch}
+                                    size={16}
+                                />
+
+                                <span>Twitch</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`dashboard-editor-platform ${
+                                    selectedEditPlatform === Platform.Kick ? "dashboard-editor-platform--active" : ""
+                                }`}
+                                onClick={() => handleEditPlatformChange(Platform.Kick)}
+                            >
+                                <SimpleIconComponent
+                                    icon={siKick}
+                                    size={16}
+                                />
+
+                                <span>Kick</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`dashboard-editor-platform ${
+                                    selectedEditPlatform === Platform.YouTube ? "dashboard-editor-platform--active" : ""
+                                }`}
+                                onClick={() => handleEditPlatformChange(Platform.YouTube)}
+                            >
+                                <SimpleIconComponent
+                                    icon={siYoutube}
+                                    size={16}
+                                />
+
+                                <span>YouTube</span>
+                            </button>
+                        </div>
+
                         <label className="dashboard-alertSelectorLabel">
                             Tipo de alerta
                             <select
@@ -320,7 +390,7 @@ export default function Dashboard() {
                                 onChange={event => setSelectedAlertType(event.target.value)}
                             >
                                 {AlertRegistry.map(alert => {
-                                    const enabledKey = `${getAlertSettingsKey(alert.id)}.enabled`;
+                                    const enabledKey = `streamelements.${selectedEditPlatform}.${getAlertSettingsKey(alert.id)}.enabled`;
 
                                     const enabled = settings[enabledKey] !== "false";
 
@@ -348,6 +418,7 @@ export default function Dashboard() {
                         </div>
                     ) : (
                         <AlertSettingsPanel
+                            platform={selectedEditPlatform}
                             alert={selectedAlert}
                             settings={settings}
                             variant={currentVariant}

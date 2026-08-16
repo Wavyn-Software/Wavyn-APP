@@ -1,4 +1,4 @@
-// server/repositories/AlertRepository.ts
+// server/modules/alerts/repositories/AlertRepository.ts
 
 import Database from "@/server/services/Database";
 
@@ -19,24 +19,26 @@ class AlertRepository {
     create(alert: Omit<Alert, "payload"> & { payload: unknown }) {
         Database.prepare(
             `
-            INSERT INTO alerts(
-                id,
-                type,
-                provider,
-                payload,
-                status,
-                priority,
-                created_at,
-                started_at,
-                finished_at
-            )
+        INSERT INTO alerts(
+            id,
+            platform,
+            type,
+            provider,
+            payload,
+            status,
+            priority,
+            created_at,
+            started_at,
+            finished_at
+        )
 
-            VALUES(
-                ?,?,?,?,?,?,?,?,?
-            )
-            `
+        VALUES(
+            ?,?,?,?,?,?,?,?,?,?
+        )
+        `
         ).run(
             alert.id,
+            alert.platform,
             alert.type,
             alert.provider,
             JSON.stringify(alert.payload),

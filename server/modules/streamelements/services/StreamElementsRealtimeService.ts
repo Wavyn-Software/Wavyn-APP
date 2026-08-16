@@ -125,7 +125,7 @@ class StreamElementsRealtimeService implements Lifecycle {
 
                 case "message":
                     try {
-                        StreamElementsEventProcessor.process(packet.data);
+                        StreamElementsEventProcessor.process(platform, packet.data);
                     } catch (error) {
                         console.error(`[SE:${platform}]`, error);
                     }

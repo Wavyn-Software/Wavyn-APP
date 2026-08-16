@@ -1,7 +1,11 @@
 // shared/models/RecoveryResult.ts
 
+import type { Platform } from "@/shared/platform/Platform";
+
 export interface RecoveryResult {
     provider: string;
+
+    platform: Platform;
 
     startedAt: number;
 

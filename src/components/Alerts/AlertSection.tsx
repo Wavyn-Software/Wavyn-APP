@@ -22,14 +22,11 @@ interface Props {
     onChange(key: string, value: string): void;
 
     variantField?: SettingVariantFieldProps;
+
+    settingsPrefix?: string;
 }
 
-export default function AlertSection({ section, variables, settings, onChange, variantField }: Readonly<Props>) {
-    /*
-     * "enabled" siempre se muestra primero.
-     *
-     * El resto mantiene el orden definido en AlertRegistry.
-     */
+export default function AlertSection({ section, variables, settings, onChange, variantField, settingsPrefix }: Readonly<Props>) {
     const fields = [
         ...section.fields.filter(field => field.key === "enabled"),
 
@@ -42,7 +39,7 @@ export default function AlertSection({ section, variables, settings, onChange, v
         <section className="alert-settings-section">
             <div className="alert-settings-section-fields">
                 {fields.map(field => {
-                    const settingKey = `${section.id}.${field.key}`;
+                    const settingKey = `${settingsPrefix ? `${settingsPrefix}.` : ""}${section.id}.${field.key}`;
 
                     return (
                         <Fragment key={settingKey}>

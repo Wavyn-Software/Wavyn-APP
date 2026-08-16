@@ -1,3 +1,4 @@
+// server/services/Database.ts
 import db from "@/server/database/db";
 
 class DatabaseService {

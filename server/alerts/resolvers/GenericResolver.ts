@@ -29,7 +29,7 @@ export default class GenericResolver implements AlertResolver {
             ...this.buildContext(payload)
         };
 
-        const settings = resolveAlertSettings(this.definition, payload, SettingsRepository);
+        const settings = resolveAlertSettings(alert.platform, this.definition, payload, SettingsRepository);
 
         const title = settings.title ?? "";
 

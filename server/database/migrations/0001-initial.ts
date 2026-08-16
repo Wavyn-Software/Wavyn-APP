@@ -1,3 +1,5 @@
+// server/database/migrations/0001-initial.ts
+
 export default [
     `
 CREATE TABLE IF NOT EXISTS metadata(
@@ -26,9 +28,12 @@ CREATE TABLE IF NOT EXISTS settings(
 `,
 
     `
+
 CREATE TABLE IF NOT EXISTS alerts(
 
     id TEXT PRIMARY KEY,
+
+    platform TEXT NOT NULL,
 
     type TEXT NOT NULL,
 
@@ -79,12 +84,14 @@ CREATE TABLE IF NOT EXISTS external_sync (
 
 CREATE TABLE IF NOT EXISTS external_events (
     provider TEXT NOT NULL,
+    platform TEXT NOT NULL,
     type TEXT NOT NULL,
     event_id TEXT NOT NULL,
     created_at INTEGER NOT NULL,
 
     PRIMARY KEY (
         provider,
+        platform,
         type,
         event_id
     )
@@ -94,6 +101,8 @@ CREATE TABLE IF NOT EXISTS recovery_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
     provider TEXT NOT NULL,
+
+    platform TEXT NOT NULL,
 
     started_at INTEGER NOT NULL,
 
