@@ -10,10 +10,11 @@ import AlertTextStyleField from "./AlertTextStyleField";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "./AlertImageStyleField";
 
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 
 interface AlertVisualEditorProps {
-    alertType: string;
+    alertType: StreamElementsEventType;
 
     variant: AlertSettingsVariant;
 
@@ -41,7 +42,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
             <AlertPreviewPanel
                 alertType={alertType}
                 title={variant.title}
-                message={variant.message}
+                subtitle={variant.subtitle}
                 sound={variant.sound}
                 image={variant.image}
                 visual={visual}
@@ -118,6 +119,18 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                             ...current,
 
                             titleStyle
+                        }))
+                    }
+                />
+
+                <AlertTextStyleField
+                    title="Subtítulo"
+                    value={visual.subtitleStyle}
+                    onChange={subtitleStyle =>
+                        updateVisual(current => ({
+                            ...current,
+
+                            subtitleStyle
                         }))
                     }
                 />

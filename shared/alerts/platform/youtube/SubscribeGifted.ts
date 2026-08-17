@@ -4,10 +4,11 @@ import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const SubscribeGifted: AlertDefinition = {
-    id: "subscribe-gifted",
+    id: StreamElementsEventType.SubscribeGifted,
 
     title: "Membresía regalada",
 
@@ -40,10 +41,10 @@ const SubscribeGifted: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {count}",
-                placeholder: DefaultData["streamelements.youtube.subscribe-gifted.message"],
+                placeholder: DefaultData["streamelements.youtube.subscribe-gifted.subtitle"],
                 type: "textarea"
             },
             {

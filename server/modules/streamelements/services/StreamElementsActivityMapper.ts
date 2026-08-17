@@ -1,5 +1,6 @@
 // server/modules/streamelements/services/StreamElementsActivityMapper.ts
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertEvent } from "@/shared/models/AlertEvent";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 import type { Platform } from "@/shared/platform/Platform";
@@ -15,7 +16,7 @@ class StreamElementsActivityMapper {
             case "kick.follow":
             case "youtube.subscriber":
                 return {
-                    type: "follow",
+                    type: StreamElementsEventType.Follow,
                     provider,
                     platform,
                     payload: {
@@ -31,7 +32,7 @@ class StreamElementsActivityMapper {
             case "kick.subscriber":
             case "youtube.sponsor":
                 return {
-                    type: "subscribe",
+                    type: StreamElementsEventType.Subscribe,
                     provider,
                     platform,
                     payload: {
@@ -48,7 +49,7 @@ class StreamElementsActivityMapper {
 
             case "twitch.cheer":
                 return {
-                    type: "cheer",
+                    type: StreamElementsEventType.Cheer,
                     provider,
                     platform,
                     payload: {
@@ -64,7 +65,7 @@ class StreamElementsActivityMapper {
 
             case "twitch.raid":
                 return {
-                    type: "raid",
+                    type: StreamElementsEventType.Raid,
                     provider,
                     platform,
                     payload: {
@@ -82,7 +83,7 @@ class StreamElementsActivityMapper {
             case "youtube.tip":
             case "youtube.superchat":
                 return {
-                    type: "tip",
+                    type: StreamElementsEventType.Tip,
                     provider,
                     platform,
                     payload: {
@@ -101,7 +102,7 @@ class StreamElementsActivityMapper {
             case "kick.communityGiftPurchase":
             case "youtube.communityGiftPurchase":
                 return {
-                    type: "subscribeGifted",
+                    type: StreamElementsEventType.SubscribeGifted,
                     provider,
                     platform,
                     payload: {

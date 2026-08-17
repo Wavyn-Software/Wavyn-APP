@@ -1,8 +1,8 @@
 // server/events/register.ts
 
 import AlertService from "@/server/modules/alerts/services/AlertService";
+import StreamElementsEventType from "../modules/streamelements/StreamElementsEventType";
 import EventBus from "./ServerEventBus";
-import ServerEventType from "./ServerEventType";
 
 import type { UserData } from "@/shared/models/UserData";
 import type { Platform } from "@/shared/platform/Platform";
@@ -11,7 +11,7 @@ EventBus.subscribe<{
     platform: Platform;
     user: UserData;
 }>(
-    ServerEventType.Follow,
+    StreamElementsEventType.Follow,
 
     payload => {
         AlertService.handleFollow(payload.platform, payload.user);
@@ -24,7 +24,7 @@ EventBus.subscribe<{
     months?: number;
     tier?: string;
 }>(
-    ServerEventType.Subscribe,
+    StreamElementsEventType.Subscribe,
 
     payload => {
         AlertService.handleSubscribe(payload.platform, payload.user, payload);
@@ -36,7 +36,7 @@ EventBus.subscribe<{
     user: UserData;
     viewers: number;
 }>(
-    ServerEventType.Raid,
+    StreamElementsEventType.Raid,
 
     payload => {
         AlertService.handleRaid(payload.platform, payload.user, payload.viewers);
@@ -49,7 +49,7 @@ EventBus.subscribe<{
     amount: number;
     currency: string;
 }>(
-    ServerEventType.Tip,
+    StreamElementsEventType.Tip,
 
     payload => {
         AlertService.handleTip(payload.platform, payload.user, payload.amount, payload.currency);
@@ -61,7 +61,7 @@ EventBus.subscribe<{
     user: UserData;
     bits: number;
 }>(
-    ServerEventType.Cheer,
+    StreamElementsEventType.Cheer,
 
     payload => {
         AlertService.handleCheer(payload.platform, payload.user, payload.bits);
@@ -73,7 +73,7 @@ EventBus.subscribe<{
     user: UserData;
     count: number;
 }>(
-    ServerEventType.SubscribeGifted,
+    StreamElementsEventType.SubscribeGifted,
 
     payload => {
         AlertService.handleSubscribeGifted(payload.platform, payload.user, payload.count);
@@ -86,7 +86,7 @@ EventBus.subscribe<{
     months?: number;
     tier?: string;
 }>(
-    ServerEventType.SubscribePrime,
+    StreamElementsEventType.SubscribePrime,
 
     payload => {
         AlertService.handleSubscribePrime(payload.platform, payload.user, payload);

@@ -1,14 +1,15 @@
 // shared/models/AlertView.ts
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 
 export interface AlertView {
     id: string;
 
-    type: string;
+    type: StreamElementsEventType;
 
     title: string;
 
-    message: string;
+    subtitle: string;
 
     duration: number;
 

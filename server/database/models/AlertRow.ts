@@ -1,3 +1,4 @@
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type AlertStatus from "@/shared/models/AlertStatus";
 
 import type { Platform } from "@/shared/platform/Platform";
@@ -7,7 +8,7 @@ export interface AlertRow {
 
     platform: Platform;
 
-    type: string;
+    type: StreamElementsEventType;
 
     provider: string;
 

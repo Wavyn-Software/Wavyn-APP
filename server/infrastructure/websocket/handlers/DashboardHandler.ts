@@ -2,14 +2,14 @@
 
 import EventBus from "@/server/events/ServerEventBus";
 
-import ServerEventType from "@/server/events/ServerEventType";
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 
 import type { Platform } from "@/shared/platform/Platform";
 
 class DashboardHandler {
     follow(platform: Platform, user: string) {
         EventBus.publish({
-            type: ServerEventType.Follow,
+            type: StreamElementsEventType.Follow,
 
             payload: {
                 platform,
@@ -21,7 +21,7 @@ class DashboardHandler {
 
     subscribe(platform: Platform, user: string, months: number, tier?: string) {
         EventBus.publish({
-            type: ServerEventType.Subscribe,
+            type: StreamElementsEventType.Subscribe,
 
             payload: {
                 platform,
@@ -37,7 +37,7 @@ class DashboardHandler {
 
     raid(platform: Platform, user: string, viewers: number) {
         EventBus.publish({
-            type: ServerEventType.Raid,
+            type: StreamElementsEventType.Raid,
 
             payload: {
                 platform,
@@ -51,7 +51,7 @@ class DashboardHandler {
 
     tip(platform: Platform, user: string, amount: number, currency: string) {
         EventBus.publish({
-            type: ServerEventType.Tip,
+            type: StreamElementsEventType.Tip,
 
             payload: {
                 platform,
@@ -67,7 +67,7 @@ class DashboardHandler {
 
     cheer(platform: Platform, user: string, bits: number) {
         EventBus.publish({
-            type: ServerEventType.Cheer,
+            type: StreamElementsEventType.Cheer,
 
             payload: {
                 platform,
@@ -81,7 +81,7 @@ class DashboardHandler {
 
     giftedSubscription(platform: Platform, user: string, count: number) {
         EventBus.publish({
-            type: ServerEventType.SubscribeGifted,
+            type: StreamElementsEventType.SubscribeGifted,
 
             payload: {
                 platform,
@@ -95,7 +95,7 @@ class DashboardHandler {
 
     primeSubscription(platform: Platform, user: string, months: number, tier?: string) {
         EventBus.publish({
-            type: ServerEventType.SubscribePrime,
+            type: StreamElementsEventType.SubscribePrime,
 
             payload: {
                 platform,

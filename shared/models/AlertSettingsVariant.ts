@@ -8,7 +8,7 @@ export interface AlertSettingsVariant {
     threshold: number;
 
     title: string;
-    message: string;
+    subtitle: string;
 
     image: string | null;
     sound: string | null;

@@ -3,8 +3,6 @@
 "use client";
 
 import AlertSection from "@/components/Alerts/AlertSection";
-import type SettingVariantField from "@/components/Settings/SettingVariantField";
-import type { ComponentProps } from "react";
 
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
@@ -34,11 +32,9 @@ interface Props {
     onDuplicateVariant(): void;
 
     onRemoveVariant(): void;
-
-    variantField?: ComponentProps<typeof SettingVariantField>;
 }
 
-const VARIANT_FIELDS = new Set(["title", "message", "image", "sound"]);
+const VARIANT_FIELDS = new Set(["title", "subtitle", "image", "sound"]);
 
 export default function AlertSettingsPanel({
     platform,
@@ -52,8 +48,7 @@ export default function AlertSettingsPanel({
     onDuplicateVariant,
     onRemoveVariant,
     onSettingChange,
-    onVariantChange,
-    variantField
+    onVariantChange
 }: Readonly<Props>) {
     const alertKey = `streamelements.${platform}.${alert.id}`;
 
@@ -61,7 +56,7 @@ export default function AlertSettingsPanel({
         ...settings,
 
         [`${alertKey}.title`]: variant.title,
-        [`${alertKey}.message`]: variant.message,
+        [`${alertKey}.subtitle`]: variant.subtitle,
         [`${alertKey}.image`]: variant.image ?? "",
         [`${alertKey}.sound`]: variant.sound ?? ""
     };

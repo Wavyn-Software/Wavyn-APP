@@ -1,13 +1,13 @@
 // server/events/ServerEventBus.ts
-import type ServerEventType from "./ServerEventType";
+import type StreamElementsEventType from "../modules/streamelements/StreamElementsEventType";
 
 type Listener<T = unknown> = (payload: T) => void;
 
 class ServerEventBus {
-    private readonly listeners = new Map<ServerEventType, Listener[]>();
+    private readonly listeners = new Map<StreamElementsEventType, Listener[]>();
 
     subscribe<T>(
-        type: ServerEventType,
+        type: StreamElementsEventType,
 
         listener: Listener<T>
     ) {
@@ -19,7 +19,7 @@ class ServerEventBus {
     }
 
     publish<T>(event: {
-        type: ServerEventType;
+        type: StreamElementsEventType;
 
         payload: T;
     }) {

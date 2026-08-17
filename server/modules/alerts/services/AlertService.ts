@@ -5,13 +5,14 @@ import { randomUUID } from "node:crypto";
 import manager from "@/server/infrastructure/websocket/manager";
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import AlertStatus from "@/shared/models/AlertStatus";
 import type { UserData } from "@/shared/models/UserData";
 import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 class AlertService {
-    create(platform: Platform, type: string, provider: string, payload: unknown, priority = 0) {
+    create(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority = 0) {
         const id = randomUUID();
 
         AlertRepository.create({
@@ -87,7 +88,7 @@ class AlertService {
         this.create(
             platform,
 
-            "follow",
+            StreamElementsEventType.Follow,
 
             "DashboardTest",
 
@@ -113,7 +114,7 @@ class AlertService {
         this.create(
             platform,
 
-            "subscribe",
+            StreamElementsEventType.Subscribe,
 
             "DashboardTest",
 
@@ -137,7 +138,7 @@ class AlertService {
         this.create(
             platform,
 
-            "raid",
+            StreamElementsEventType.Raid,
 
             "DashboardTest",
 
@@ -161,7 +162,7 @@ class AlertService {
         this.create(
             platform,
 
-            "tip",
+            StreamElementsEventType.Tip,
 
             "DashboardTest",
 
@@ -185,7 +186,7 @@ class AlertService {
         this.create(
             platform,
 
-            "cheer",
+            StreamElementsEventType.Cheer,
 
             "DashboardTest",
 
@@ -207,7 +208,7 @@ class AlertService {
         this.create(
             platform,
 
-            "subscribe-gifted",
+            StreamElementsEventType.SubscribeGifted,
 
             "DashboardTest",
 
@@ -233,7 +234,7 @@ class AlertService {
         this.create(
             platform,
 
-            "subscribe-prime",
+            StreamElementsEventType.SubscribePrime,
 
             "DashboardTest",
 

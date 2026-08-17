@@ -8,7 +8,9 @@ export interface AlertData {
 
     title: string;
 
-    message: string;
+    subtitle: string;
+
+    message?: string;
 
     image?: string;
 

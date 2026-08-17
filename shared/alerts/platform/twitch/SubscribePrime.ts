@@ -4,10 +4,11 @@ import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const SubscribePrime: AlertDefinition = {
-    id: "subscribe-prime",
+    id: StreamElementsEventType.SubscribePrime,
 
     title: "Suscripción Prime",
 
@@ -40,10 +41,10 @@ const SubscribePrime: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {months}",
-                placeholder: DefaultData["streamelements.twitch.subscribe-prime.message"],
+                placeholder: DefaultData["streamelements.twitch.subscribe-prime.subtitle"],
                 type: "textarea"
             },
             {

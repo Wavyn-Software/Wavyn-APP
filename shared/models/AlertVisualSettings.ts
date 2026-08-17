@@ -39,6 +39,8 @@ export interface AlertVisualSettings {
 
     titleStyle: AlertTextStyle;
 
+    subtitleStyle: AlertTextStyle;
+
     messageStyle: AlertTextStyle;
 }
 
@@ -83,6 +85,10 @@ export const DEFAULT_ALERT_VISUAL_SETTINGS: AlertVisualSettings = {
         fontWeight: 700
     },
 
+    subtitleStyle: {
+        ...DEFAULT_ALERT_TEXT_STYLE
+    },
+
     messageStyle: {
         ...DEFAULT_ALERT_TEXT_STYLE
     }
@@ -108,6 +114,11 @@ export function parseAlertVisualSettings(value?: string | null): AlertVisualSett
             titleStyle: {
                 ...DEFAULT_ALERT_VISUAL_SETTINGS.titleStyle,
                 ...parsed.titleStyle
+            },
+
+            subtitleStyle: {
+                ...DEFAULT_ALERT_VISUAL_SETTINGS.subtitleStyle,
+                ...parsed.subtitleStyle
             },
 
             messageStyle: {

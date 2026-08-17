@@ -3,10 +3,11 @@ import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Tip: AlertDefinition = {
-    id: "tip",
+    id: StreamElementsEventType.Tip,
 
     title: "Donación",
 
@@ -43,10 +44,10 @@ const Tip: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {amount}",
-                placeholder: DefaultData["streamelements.youtube.tip.message"],
+                placeholder: DefaultData["streamelements.youtube.tip.subtitle"],
                 type: "textarea"
             },
             {

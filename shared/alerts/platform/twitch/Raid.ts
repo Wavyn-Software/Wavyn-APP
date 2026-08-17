@@ -3,10 +3,11 @@ import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Raid: AlertDefinition = {
-    id: "raid",
+    id: StreamElementsEventType.Raid,
 
     title: "Raid",
 
@@ -39,10 +40,10 @@ const Raid: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {viewers}",
-                placeholder: DefaultData["streamelements.twitch.raid.message"],
+                placeholder: DefaultData["streamelements.twitch.raid.subtitle"],
                 type: "textarea"
             },
             {

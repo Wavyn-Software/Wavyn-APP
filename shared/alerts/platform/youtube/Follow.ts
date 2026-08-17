@@ -2,10 +2,11 @@
 import DefaultData from "@/server/config/defaults.json";
 import AssetType from "@/shared/models/AssetType";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Follow: AlertDefinition = {
-    id: "follow",
+    id: StreamElementsEventType.Follow,
 
     title: "Suscripción",
 
@@ -39,13 +40,13 @@ const Follow: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
 
                 label: "Mensaje",
 
                 description: "Variables disponibles: {user}",
 
-                placeholder: DefaultData["streamelements.youtube.follow.message"],
+                placeholder: DefaultData["streamelements.youtube.follow.subtitle"],
 
                 type: "textarea"
             },

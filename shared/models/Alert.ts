@@ -1,5 +1,6 @@
 // shared/models/Alert.ts
 
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { Platform } from "@/shared/platform/Platform";
 import type AlertStatus from "./AlertStatus";
 
@@ -8,7 +9,7 @@ export interface Alert {
 
     platform: Platform;
 
-    type: string;
+    type: StreamElementsEventType;
 
     provider: string;
 

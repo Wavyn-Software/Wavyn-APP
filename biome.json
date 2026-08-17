@@ -15,7 +15,8 @@
                 "noLabelWithoutControl": "off",
                 "useSemanticElements": "off",
                 "useMediaCaption": "off",
-                "noAutofocus": "off"
+                "noAutofocus": "off",
+                "useFocusableInteractive": "off"
             },
             "correctness": {
                 "noChildrenProp": "off",

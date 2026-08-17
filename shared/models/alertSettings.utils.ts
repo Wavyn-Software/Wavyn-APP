@@ -11,7 +11,7 @@ export function createAlertVariant(threshold = 0): AlertSettingsVariant {
         id: randomUUID(),
         threshold,
         title: "",
-        message: "",
+        subtitle: "",
         image: null,
         sound: null,
         visual: structuredClone(DEFAULT_ALERT_VISUAL_SETTINGS)

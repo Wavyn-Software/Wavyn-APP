@@ -2,17 +2,18 @@
 
 "use client";
 
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import Alert from "./Alert";
 
 import type { AlertView } from "@/shared/models/AlertView";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 
 interface Props {
-    alertType: string;
+    alertType: StreamElementsEventType;
 
     title: string;
 
-    message: string;
+    subtitle: string;
 
     sound?: string | null;
 
@@ -21,7 +22,7 @@ interface Props {
     visual: AlertVisualSettings;
 }
 
-export default function AlertPreviewPanel({ alertType, title, message, sound = null, image = null, visual }: Readonly<Props>) {
+export default function AlertPreviewPanel({ alertType, title, subtitle, sound = null, image = null, visual }: Readonly<Props>) {
     const alert: AlertView = {
         id: `preview-${alertType}`,
 
@@ -29,7 +30,7 @@ export default function AlertPreviewPanel({ alertType, title, message, sound = n
 
         title,
 
-        message,
+        subtitle,
 
         sound,
 
@@ -43,7 +44,11 @@ export default function AlertPreviewPanel({ alertType, title, message, sound = n
 
         enabled: true,
 
-        payload: {}
+        payload: {
+            message: ["subscribe", "subscribe-prime", "tip", "cheer"].includes(alertType)
+                ? "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
+                : undefined
+        }
     };
 
     return (

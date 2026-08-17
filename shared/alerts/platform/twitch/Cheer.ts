@@ -4,10 +4,11 @@ import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Cheer: AlertDefinition = {
-    id: "cheer",
+    id: StreamElementsEventType.Cheer,
 
     title: "Cheer",
 
@@ -40,10 +41,10 @@ const Cheer: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {bits}",
-                placeholder: DefaultData["streamelements.twitch.cheer.message"],
+                placeholder: DefaultData["streamelements.twitch.cheer.subtitle"],
                 type: "textarea"
             },
             {

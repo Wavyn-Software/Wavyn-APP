@@ -33,7 +33,7 @@ export default class GenericResolver implements AlertResolver {
 
         const title = settings.title ?? "";
 
-        const message = settings.message ?? "";
+        const subtitle = settings.subtitle ?? "";
 
         const visual = parseAlertVisualSettings(settings.visual ?? null);
 
@@ -44,7 +44,7 @@ export default class GenericResolver implements AlertResolver {
 
             title: TemplateEngine.render(title, context),
 
-            message: TemplateEngine.render(message, context),
+            subtitle: TemplateEngine.render(subtitle, context),
 
             duration: Number(settings.duration ?? 5000),
 

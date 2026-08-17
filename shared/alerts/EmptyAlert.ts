@@ -1,9 +1,10 @@
 // shared/alerts/EmptyAlert.ts
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "./AlertDefinition";
 
 const EmptyAlert: AlertDefinition = {
-    id: "none",
+    id: StreamElementsEventType.None,
 
     title: "Sin alertas",
 

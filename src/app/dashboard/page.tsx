@@ -38,6 +38,7 @@ import { Platform } from "@/shared/platform/Platform";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import type { UserData } from "@/shared/models/UserData";
 
 interface AlertSchedulerStatus {
     paused: boolean;
@@ -142,14 +143,14 @@ export default function Dashboard() {
         });
     }
 
-    function follow(user: string) {
+    function follow(user: UserData) {
         socket.send({
             type: MessageType.DashboardFollow,
             data: { platform: selectedActionPlatform, user }
         });
     }
 
-    function subscribe(user: string, options: SubscriptionOptions) {
+    function subscribe(user: UserData, options: SubscriptionOptions) {
         socket.send({
             type: MessageType.DashboardSubscribe,
 
@@ -164,7 +165,7 @@ export default function Dashboard() {
         });
     }
 
-    function raid(user: string, options: RaidOptions) {
+    function raid(user: UserData, options: RaidOptions) {
         socket.send({
             type: MessageType.DashboardRaid,
             data: {
@@ -175,7 +176,7 @@ export default function Dashboard() {
         });
     }
 
-    function tip(user: string, options: TipOptions) {
+    function tip(user: UserData, options: TipOptions) {
         socket.send({
             type: MessageType.DashboardTip,
             data: {
@@ -187,7 +188,7 @@ export default function Dashboard() {
         });
     }
 
-    function cheer(user: string, options: CheerOptions) {
+    function cheer(user: UserData, options: CheerOptions) {
         socket.send({
             type: MessageType.DashboardCheer,
             data: {
@@ -198,7 +199,7 @@ export default function Dashboard() {
         });
     }
 
-    function subscribeGifted(user: string, options: SubscriptionGiftOptions) {
+    function subscribeGifted(user: UserData, options: SubscriptionGiftOptions) {
         socket.send({
             type: MessageType.DashboardGiftedSubscription,
 
@@ -210,7 +211,7 @@ export default function Dashboard() {
         });
     }
 
-    function subscribePrime(user: string, options: SubscriptionOptions) {
+    function subscribePrime(user: UserData, options: SubscriptionOptions) {
         socket.send({
             type: MessageType.DashboardPrimeSubscription,
 

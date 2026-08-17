@@ -5,7 +5,9 @@ export interface Alert {
 
     title: string;
 
-    message: string;
+    subtitle: string;
+
+    message?: string;
 
     duration: number;
 }

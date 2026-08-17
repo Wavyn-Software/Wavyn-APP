@@ -19,7 +19,7 @@ function createDefaultVariant(platform: Platform, alertType: string, settings: R
 
         title: settings[`${key}.title`] ?? "",
 
-        message: settings[`${key}.message`] ?? "",
+        subtitle: settings[`${key}.subtitle`] ?? "",
 
         image: settings[`${key}.image`] ?? null,
 

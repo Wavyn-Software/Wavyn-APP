@@ -66,7 +66,7 @@ export function resolveAlertSettings(
          */
         title: variant.title,
 
-        message: variant.message,
+        subtitle: variant.subtitle,
 
         image: variant.image ?? "",
 

@@ -1,6 +1,6 @@
 {
     "streamelements.twitch.follow.title": "¡Nuevo seguidor/a!",
-    "streamelements.twitch.follow.message": "¡{user} acaba de seguir el canal!",
+    "streamelements.twitch.follow.subtitle": "¡{user} acaba de seguir el canal!",
     "streamelements.twitch.follow.duration": "5000",
     "streamelements.twitch.follow.priority": "0",
     "streamelements.twitch.follow.enabled": "true",
@@ -8,7 +8,7 @@
     "streamelements.twitch.follow.image": "",
 
     "streamelements.twitch.subscribe.title": "¡Nueva suscripción!",
-    "streamelements.twitch.subscribe.message": "¡{user} se ha suscrito con una suscripción de {tier} por {months} mes[|es]!",
+    "streamelements.twitch.subscribe.subtitle": "¡{user} se ha suscrito con una suscripción de {tier} por {months} mes[|es]!",
     "streamelements.twitch.subscribe.duration": "5000",
     "streamelements.twitch.subscribe.priority": "0",
     "streamelements.twitch.subscribe.enabled": "true",
@@ -16,7 +16,7 @@
     "streamelements.twitch.subscribe.image": "",
 
     "streamelements.twitch.subscribe-gifted.title": "¡Suscripción regalada!",
-    "streamelements.twitch.subscribe-gifted.message": "¡{user} ha regalado {count} suscripci[ón|ones]!",
+    "streamelements.twitch.subscribe-gifted.subtitle": "¡{user} ha regalado {count} suscripci[ón|ones]!",
     "streamelements.twitch.subscribe-gifted.duration": "5000",
     "streamelements.twitch.subscribe-gifted.priority": "0",
     "streamelements.twitch.subscribe-gifted.enabled": "true",
@@ -24,7 +24,7 @@
     "streamelements.twitch.subscribe-gifted.image": "",
 
     "streamelements.twitch.subscribe-prime.title": "¡Nuevo Prime!",
-    "streamelements.twitch.subscribe-prime.message": "¡{user} se ha suscrito a Prime por {months} mes[|es]!",
+    "streamelements.twitch.subscribe-prime.subtitle": "¡{user} se ha suscrito a Prime por {months} mes[|es]!",
     "streamelements.twitch.subscribe-prime.duration": "5000",
     "streamelements.twitch.subscribe-prime.priority": "0",
     "streamelements.twitch.subscribe-prime.enabled": "true",
@@ -32,7 +32,7 @@
     "streamelements.twitch.subscribe-prime.image": "",
 
     "streamelements.twitch.raid.title": "¡Raid recibido!",
-    "streamelements.twitch.raid.message": "¡{user} está haciendo un raid con {viewers} espectador[|es]!",
+    "streamelements.twitch.raid.subtitle": "¡{user} está haciendo un raid con {viewers} espectador[|es]!",
     "streamelements.twitch.raid.duration": "5000",
     "streamelements.twitch.raid.priority": "0",
     "streamelements.twitch.raid.enabled": "true",
@@ -40,7 +40,7 @@
     "streamelements.twitch.raid.image": "",
 
     "streamelements.twitch.tip.title": "¡Nueva donación!",
-    "streamelements.twitch.tip.message": "¡{user} ha donado {amount}{currency}!",
+    "streamelements.twitch.tip.subtitle": "¡{user} ha donado {amount}{currency}!",
     "streamelements.twitch.tip.duration": "5000",
     "streamelements.twitch.tip.priority": "0",
     "streamelements.twitch.tip.enabled": "true",
@@ -48,7 +48,7 @@
     "streamelements.twitch.tip.image": "",
 
     "streamelements.twitch.cheer.title": "¡Nuevo apoyo al canal!",
-    "streamelements.twitch.cheer.message": "¡{user} ha enviado {bits} bit[|s]!",
+    "streamelements.twitch.cheer.subtitle": "¡{user} ha enviado {bits} bit[|s]!",
     "streamelements.twitch.cheer.duration": "5000",
     "streamelements.twitch.cheer.priority": "0",
     "streamelements.twitch.cheer.enabled": "true",
@@ -56,7 +56,7 @@
     "streamelements.twitch.cheer.image": "",
 
     "streamelements.kick.follow.title": "¡Nuevo seguidor/a!",
-    "streamelements.kick.follow.message": "¡{user} acaba de seguir el canal!",
+    "streamelements.kick.follow.subtitle": "¡{user} acaba de seguir el canal!",
     "streamelements.kick.follow.duration": "5000",
     "streamelements.kick.follow.priority": "0",
     "streamelements.kick.follow.enabled": "true",
@@ -64,7 +64,7 @@
     "streamelements.kick.follow.image": "",
 
     "streamelements.kick.subscribe.title": "¡Nueva suscripción!",
-    "streamelements.kick.subscribe.message": "¡{user} se ha suscrito por {months} mes[|es]!",
+    "streamelements.kick.subscribe.subtitle": "¡{user} se ha suscrito por {months} mes[|es]!",
     "streamelements.kick.subscribe.duration": "5000",
     "streamelements.kick.subscribe.priority": "0",
     "streamelements.kick.subscribe.enabled": "true",
@@ -72,7 +72,7 @@
     "streamelements.kick.subscribe.image": "",
 
     "streamelements.kick.subscribe-gifted.title": "¡Suscripción regalada!",
-    "streamelements.kick.subscribe-gifted.message": "¡{user} ha regalado {count} suscripción[|es]!",
+    "streamelements.kick.subscribe-gifted.subtitle": "¡{user} ha regalado {count} suscripción[|es]!",
     "streamelements.kick.subscribe-gifted.duration": "5000",
     "streamelements.kick.subscribe-gifted.priority": "0",
     "streamelements.kick.subscribe-gifted.enabled": "true",
@@ -80,7 +80,7 @@
     "streamelements.kick.subscribe-gifted.image": "",
 
     "streamelements.kick.tip.title": "¡Nueva donación!",
-    "streamelements.kick.tip.message": "¡{user} ha donado {amount}{currency}!",
+    "streamelements.kick.tip.subtitle": "¡{user} ha donado {amount}{currency}!",
     "streamelements.kick.tip.duration": "5000",
     "streamelements.kick.tip.priority": "0",
     "streamelements.kick.tip.enabled": "true",
@@ -88,7 +88,7 @@
     "streamelements.kick.tip.image": "",
 
     "streamelements.youtube.follow.title": "¡Nueva suscripción!",
-    "streamelements.youtube.follow.message": "¡{user} se ha suscrito al canal!",
+    "streamelements.youtube.follow.subtitle": "¡{user} se ha suscrito al canal!",
     "streamelements.youtube.follow.duration": "5000",
     "streamelements.youtube.follow.priority": "0",
     "streamelements.youtube.follow.enabled": "true",
@@ -96,7 +96,7 @@
     "streamelements.youtube.follow.image": "",
 
     "streamelements.youtube.subscribe.title": "¡Nueva membresía!",
-    "streamelements.youtube.subscribe.message": "¡{user} es un nuevo miembro del canal!",
+    "streamelements.youtube.subscribe.subtitle": "¡{user} es un nuevo miembro del canal!",
     "streamelements.youtube.subscribe.duration": "5000",
     "streamelements.youtube.subscribe.priority": "0",
     "streamelements.youtube.subscribe.enabled": "true",
@@ -104,7 +104,7 @@
     "streamelements.youtube.subscribe.image": "",
 
     "streamelements.youtube.subscribe-gifted.title": "¡Membresía regalada!",
-    "streamelements.youtube.subscribe-gifted.message": "¡{user} ha regalado {count} membresía[|s]!",
+    "streamelements.youtube.subscribe-gifted.subtitle": "¡{user} ha regalado {count} membresía[|s]!",
     "streamelements.youtube.subscribe-gifted.duration": "5000",
     "streamelements.youtube.subscribe-gifted.priority": "0",
     "streamelements.youtube.subscribe-gifted.enabled": "true",
@@ -112,7 +112,7 @@
     "streamelements.youtube.subscribe-gifted.image": "",
 
     "streamelements.youtube.tip.title": "¡Nueva donación!",
-    "streamelements.youtube.tip.message": "¡{user} ha donado {amount}{currency}!",
+    "streamelements.youtube.tip.subtitle": "¡{user} ha donado {amount}{currency}!",
     "streamelements.youtube.tip.duration": "5000",
     "streamelements.youtube.tip.priority": "0",
     "streamelements.youtube.tip.enabled": "true",

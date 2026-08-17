@@ -3,10 +3,11 @@ import AssetType from "@/shared/models/AssetType";
 
 import DefaultData from "@/server/config/defaults.json";
 
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 
 const Subscribe: AlertDefinition = {
-    id: "subscribe",
+    id: StreamElementsEventType.Subscribe,
 
     title: "Suscripción",
 
@@ -43,10 +44,10 @@ const Subscribe: AlertDefinition = {
                 type: "text"
             },
             {
-                key: "message",
+                key: "subtitle",
                 label: "Mensaje",
                 description: "Variables disponibles: {user} {months} {tier}",
-                placeholder: DefaultData["streamelements.kick.subscribe.message"],
+                placeholder: DefaultData["streamelements.kick.subscribe.subtitle"],
                 type: "textarea"
             },
             {

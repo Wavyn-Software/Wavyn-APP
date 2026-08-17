@@ -8,7 +8,7 @@ import { serializeAlertVisualSettings } from "./AlertVisualSettings";
 export interface ParsedAlertSettings {
     title: string;
 
-    message: string;
+    subtitle: string;
 
     image: string | null;
 
@@ -30,7 +30,7 @@ export function parseAlertSettings(
     return {
         title: variant.title,
 
-        message: variant.message,
+        subtitle: variant.subtitle,
 
         image: variant.image,
 
