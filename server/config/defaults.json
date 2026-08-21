@@ -24,7 +24,7 @@
     "streamelements.twitch.subscribe-gifted.image": "",
 
     "streamelements.twitch.subscribe-prime.title": "¡Nuevo Prime!",
-    "streamelements.twitch.subscribe-prime.subtitle": "¡{user} se ha suscrito a Prime por {months} mes[|es]!",
+    "streamelements.twitch.subscribe-prime.subtitle": "¡{user} se ha suscrito con Prime por {months} mes[|es]!",
     "streamelements.twitch.subscribe-prime.duration": "5000",
     "streamelements.twitch.subscribe-prime.priority": "0",
     "streamelements.twitch.subscribe-prime.enabled": "true",

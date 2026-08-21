@@ -32,7 +32,10 @@ class StreamElementsActivityMapper {
             case "kick.subscriber":
             case "youtube.sponsor":
                 return {
-                    type: StreamElementsEventType.Subscribe,
+                    type:
+                        activity.data.tier === "prime"
+                            ? StreamElementsEventType.SubscribePrime
+                            : StreamElementsEventType.Subscribe,
                     provider,
                     platform,
                     payload: {
