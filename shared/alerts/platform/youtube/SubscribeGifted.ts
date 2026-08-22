@@ -42,7 +42,7 @@ const SubscribeGifted: AlertDefinition = {
             },
             {
                 key: "subtitle",
-                label: "Mensaje",
+                label: "Subtítulo",
                 description: "Variables disponibles: {user} {count}",
                 placeholder: DefaultData["streamelements.youtube.subscribe-gifted.subtitle"],
                 type: "textarea"

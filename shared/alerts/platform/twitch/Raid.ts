@@ -41,7 +41,7 @@ const Raid: AlertDefinition = {
             },
             {
                 key: "subtitle",
-                label: "Mensaje",
+                label: "Subtítulo",
                 description: "Variables disponibles: {user} {viewers}",
                 placeholder: DefaultData["streamelements.twitch.raid.subtitle"],
                 type: "textarea"

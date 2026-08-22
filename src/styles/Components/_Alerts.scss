@@ -47,6 +47,11 @@
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
   }
 
+  &__media {
+    display: flex;
+    align-items: center;
+  }
+
   &__content {
     display: flex;
     flex-direction: column;

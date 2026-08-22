@@ -42,7 +42,7 @@ const SubscribePrime: AlertDefinition = {
             },
             {
                 key: "subtitle",
-                label: "Mensaje",
+                label: "Subtítulo",
                 description: "Variables disponibles: {user} {months}",
                 placeholder: DefaultData["streamelements.twitch.subscribe-prime.subtitle"],
                 type: "textarea"

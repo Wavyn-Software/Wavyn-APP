@@ -52,6 +52,8 @@ export default class GenericResolver implements AlertResolver {
 
             image: settings.image || null,
 
+            tts: settings.tts,
+
             visual,
 
             enabled: settings.enabled === "true",

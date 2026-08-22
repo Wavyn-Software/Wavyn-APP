@@ -1,18 +1,34 @@
 // shared/models/AlertSettingsStorage.ts
 
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { Platform } from "@/shared/platform/Platform";
 import type { AlertSettingsData } from "./AlertSettings";
 import type { AlertSettingsVariant } from "./AlertSettingsVariant";
 import { DEFAULT_ALERT_VISUAL_SETTINGS, parseAlertVisualSettings, serializeAlertVisualSettings } from "./AlertVisualSettings";
 
-function getAlertKey(platform: Platform, alertType: string) {
+const DEFAULT_ALERT_TTS_SETTINGS = {
+    enabled: false,
+
+    voice: ""
+};
+
+function supportsTts(alertType: StreamElementsEventType): boolean {
+    return EventsWithMessage.includes(alertType);
+}
+
+function getAlertKey(platform: Platform, alertType: StreamElementsEventType) {
     return `streamelements.${platform}.${alertType}`;
 }
 
-function createDefaultVariant(platform: Platform, alertType: string, settings: Record<string, string>): AlertSettingsVariant {
+function createDefaultVariant(
+    platform: Platform,
+    alertType: StreamElementsEventType,
+    settings: Record<string, string>
+): AlertSettingsVariant {
     const key = getAlertKey(platform, alertType);
 
-    return {
+    const variant: AlertSettingsVariant = {
         id: "default",
 
         threshold: 0,
@@ -27,9 +43,45 @@ function createDefaultVariant(platform: Platform, alertType: string, settings: R
 
         visual: parseAlertVisualSettings(settings[`${key}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS))
     };
+
+    if (supportsTts(alertType)) {
+        variant.tts = {
+            ...DEFAULT_ALERT_TTS_SETTINGS,
+
+            enabled: settings[`${key}.tts.enabled`] === "true",
+
+            voice: settings[`${key}.tts.voice`] ?? ""
+        };
+    }
+
+    return variant;
 }
 
-export function getAlertSettings(platform: Platform, alertType: string, settings: Record<string, string>): AlertSettingsData {
+function normalizeVariant(variant: AlertSettingsVariant, alertType: StreamElementsEventType): AlertSettingsVariant {
+    if (!supportsTts(alertType)) {
+        const { tts, ...rest } = variant;
+
+        return rest;
+    }
+
+    return {
+        ...variant,
+
+        tts: {
+            ...DEFAULT_ALERT_TTS_SETTINGS,
+
+            ...variant.tts
+        }
+    };
+}
+
+export function getAlertSettings(
+    platform: Platform,
+
+    alertType: StreamElementsEventType,
+
+    settings: Record<string, string>
+): AlertSettingsData {
     const key = getAlertKey(platform, alertType);
 
     const value = settings[`${key}.data`];
@@ -43,7 +95,13 @@ export function getAlertSettings(platform: Platform, alertType: string, settings
     }
 
     try {
-        return JSON.parse(value) as AlertSettingsData;
+        const parsed = JSON.parse(value) as AlertSettingsData;
+
+        return {
+            default: normalizeVariant(parsed.default, alertType),
+
+            variants: parsed.variants.map(variant => normalizeVariant(variant, alertType))
+        };
     } catch {
         return {
             default: createDefaultVariant(platform, alertType, settings),
@@ -55,7 +113,7 @@ export function getAlertSettings(platform: Platform, alertType: string, settings
 
 export function saveAlertSettings(
     platform: Platform,
-    alertType: string,
+    alertType: StreamElementsEventType,
     settings: Record<string, string>,
     value: AlertSettingsData
 ): Record<string, string> {

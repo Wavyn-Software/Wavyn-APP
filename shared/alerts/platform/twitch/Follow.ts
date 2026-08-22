@@ -42,7 +42,7 @@ const Follow: AlertDefinition = {
             {
                 key: "subtitle",
 
-                label: "Mensaje",
+                label: "Subtítulo",
 
                 description: "Variables disponibles: {user}",
 

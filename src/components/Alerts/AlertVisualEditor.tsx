@@ -11,6 +11,7 @@ import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "./AlertImageStyleField";
 
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 
 interface AlertVisualEditorProps {
@@ -135,17 +136,19 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                     }
                 />
 
-                <AlertTextStyleField
-                    title="Mensaje"
-                    value={visual.messageStyle}
-                    onChange={messageStyle =>
-                        updateVisual(current => ({
-                            ...current,
+                {EventsWithMessage.includes(alertType) && (
+                    <AlertTextStyleField
+                        title="Mensaje"
+                        value={visual.messageStyle}
+                        onChange={messageStyle =>
+                            updateVisual(current => ({
+                                ...current,
 
-                            messageStyle
-                        }))
-                    }
-                />
+                                messageStyle
+                            }))
+                        }
+                    />
+                )}
             </div>
         </div>
     );

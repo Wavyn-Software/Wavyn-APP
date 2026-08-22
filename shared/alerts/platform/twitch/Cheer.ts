@@ -42,7 +42,7 @@ const Cheer: AlertDefinition = {
             },
             {
                 key: "subtitle",
-                label: "Mensaje",
+                label: "Subtítulo",
                 description: "Variables disponibles: {user} {bits}",
                 placeholder: DefaultData["streamelements.twitch.cheer.subtitle"],
                 type: "textarea"

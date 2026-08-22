@@ -5,6 +5,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
+import useAlertAudio from "@/hooks/useAlertAudio";
 import useFont from "@/hooks/useFont";
 
 import type { AlertView } from "@/shared/models/AlertView";
@@ -28,6 +29,12 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
 
     const [imageError, setImageError] = useState(false);
 
+    useAlertAudio({
+        alert,
+
+        enabled: playAudio
+    });
+
     useFont({
         id: visual.titleStyle.fontId,
         family: visual.titleStyle.fontFamily
@@ -46,29 +53,6 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     useEffect(() => {
         setImageError(false);
     }, [alert.image]);
-
-    useEffect(() => {
-        if (!playAudio) {
-            return;
-        }
-
-        const soundUrl = resolveAlertAssetUrl(alert.sound, "audio");
-
-        if (!soundUrl) {
-            return;
-        }
-
-        const audio = new Audio(soundUrl);
-
-        audio.currentTime = 0;
-
-        void audio.play().catch(() => undefined);
-
-        return () => {
-            audio.pause();
-            audio.src = "";
-        };
-    }, [alert.id, alert.sound, playAudio]);
 
     const iconMap: Record<string, string> = {
         follow: "❤️",

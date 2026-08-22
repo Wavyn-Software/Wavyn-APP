@@ -9,11 +9,21 @@ import { DEFAULT_ALERT_VISUAL_SETTINGS } from "./AlertVisualSettings";
 export function createAlertVariant(threshold = 0): AlertSettingsVariant {
     return {
         id: randomUUID(),
+
         threshold,
+
         title: "",
         subtitle: "",
+
         image: null,
         sound: null,
+
+        tts: {
+            enabled: false,
+
+            voice: ""
+        },
+
         visual: structuredClone(DEFAULT_ALERT_VISUAL_SETTINGS)
     };
 }

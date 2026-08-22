@@ -72,6 +72,8 @@ export function resolveAlertSettings(
 
         sound: variant.sound ?? "",
 
+        tts: variant.tts,
+
         visual: serializeAlertVisualSettings(variant.visual)
     };
 }

@@ -5,6 +5,9 @@ import type { Platform } from "@/shared/platform/Platform";
 import { getAlertSettings, getAlertVariant } from "./AlertSettingsStorage";
 import { serializeAlertVisualSettings } from "./AlertVisualSettings";
 
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import type { AlertTtsSettings } from "./AlertTtsSettings";
+
 export interface ParsedAlertSettings {
     title: string;
 
@@ -14,12 +17,14 @@ export interface ParsedAlertSettings {
 
     sound: string | null;
 
+    tts?: AlertTtsSettings;
+
     visual: string | null;
 }
 
 export function parseAlertSettings(
     platform: Platform,
-    alertType: string,
+    alertType: StreamElementsEventType,
     settings: Record<string, string>,
     variantId = "default"
 ): ParsedAlertSettings {
@@ -35,6 +40,8 @@ export function parseAlertSettings(
         image: variant.image,
 
         sound: variant.sound,
+
+        tts: variant.tts,
 
         visual: serializeAlertVisualSettings(variant.visual)
     };

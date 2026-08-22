@@ -14,13 +14,14 @@ import {
     updateAlertVariant
 } from "@/shared/models/AlertSettingsStorage";
 
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { Platform } from "@/shared/platform/Platform";
 
 interface UseAlertVariantOptions {
     platform: Platform;
 
-    alertType: string;
+    alertType: StreamElementsEventType;
 
     variantId: string;
 

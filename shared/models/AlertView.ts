@@ -1,6 +1,7 @@
 // shared/models/AlertView.ts
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
+import type { AlertTtsSettings } from "./AlertTtsSettings";
 
 export interface AlertView {
     id: string;
@@ -20,6 +21,8 @@ export interface AlertView {
     sound: string | null;
 
     image: string | null;
+
+    tts?: AlertTtsSettings;
 
     visual: AlertVisualSettings;
 

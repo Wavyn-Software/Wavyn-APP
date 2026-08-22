@@ -45,7 +45,7 @@ const Tip: AlertDefinition = {
             },
             {
                 key: "subtitle",
-                label: "Mensaje",
+                label: "Subtítulo",
                 description: "Variables disponibles: {user} {amount}",
                 placeholder: DefaultData["streamelements.youtube.tip.subtitle"],
                 type: "textarea"

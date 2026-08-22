@@ -45,7 +45,7 @@ const Subscribe: AlertDefinition = {
             },
             {
                 key: "subtitle",
-                label: "Mensaje",
+                label: "Subtítulo",
                 description: "Variables disponibles: {user} {months} {tier}",
                 placeholder: DefaultData["streamelements.kick.subscribe.subtitle"],
                 type: "textarea"
