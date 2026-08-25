@@ -51,6 +51,10 @@ class TtsService {
             logger: message => {
                 console.log("[Piper]", message);
             }
+        }).catch(error => {
+            this.sessions.delete(voiceId);
+
+            throw error;
         });
 
         this.sessions.set(voiceId, session);
