@@ -121,7 +121,7 @@ export default function AlertSettingsPanel({
                     const field = key.split(".").pop()!;
 
                     if (key.startsWith(`${alertKey}.tts.`)) {
-                        const ttsField = field as "enabled" | "text" | "voice";
+                        const ttsField = field as "enabled" | "voice";
 
                         onVariantChange?.({
                             tts: {

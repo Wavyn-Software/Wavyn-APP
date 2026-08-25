@@ -1,107 +1,116 @@
-// services/AlertAudioService.ts
+// src/services/AlertAudioService.ts
 
 "use client";
 
-import type { AlertView } from "@/shared/models/AlertView";
-
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
+import type { AlertView } from "@/shared/models/AlertView";
+
 class AlertAudioService {
-    async play(alert: AlertView): Promise<void> {
-        const playTts = async () => {
-            if (!alert.tts?.enabled) {
-                return;
-            }
+    private queue: Promise<void> = Promise.resolve();
 
-            const message = alert.payload?.message;
+    private readonly playing = new Map<string, Promise<void>>();
 
-            if (!message) {
-                return;
-            }
+    play(alert: AlertView): Promise<void> {
+        const existing = this.playing.get(alert.id);
 
-            try {
-                const response = await fetch("/api/tts", {
-                    method: "POST",
+        if (existing) {
+            return existing;
+        }
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+        const task = this.queue.then(() => this.playAlert(alert));
 
-                    body: JSON.stringify({
-                        text: message,
-                        voice: alert.tts.voice
-                    })
-                });
+        const trackedTask = task.finally(() => {
+            this.playing.delete(alert.id);
+        });
 
-                if (!response.ok) {
-                    return;
-                }
+        this.playing.set(alert.id, trackedTask);
 
-                const blob = await response.blob();
+        this.queue = trackedTask.catch(() => undefined);
 
-                const url = URL.createObjectURL(blob);
+        return trackedTask;
+    }
 
-                const audio = new Audio(url);
-
-                audio.addEventListener(
-                    "ended",
-                    () => {
-                        URL.revokeObjectURL(url);
-                    },
-                    { once: true }
-                );
-
-                audio.addEventListener(
-                    "error",
-                    () => {
-                        URL.revokeObjectURL(url);
-                    },
-                    { once: true }
-                );
-
-                await audio.play();
-            } catch {
-                // El error del TTS no debe romper la alerta.
-            }
-        };
-
+    private async playAlert(alert: AlertView): Promise<void> {
         const soundUrl = resolveAlertAssetUrl(alert.sound, "audio");
 
-        if (!soundUrl) {
-            await playTts();
+        if (soundUrl) {
+            await this.playAudio(soundUrl);
+        }
+
+        await this.playTts(alert);
+    }
+
+    private async playAudio(url: string): Promise<void> {
+        await new Promise<void>(resolve => {
+            const audio = new Audio(url);
+
+            const finish = () => {
+                audio.removeEventListener("ended", finish);
+
+                audio.removeEventListener("error", finish);
+
+                resolve();
+            };
+
+            audio.addEventListener("ended", finish, {
+                once: true
+            });
+
+            audio.addEventListener("error", finish, {
+                once: true
+            });
+
+            audio.currentTime = 0;
+
+            void audio.play().catch(finish);
+        });
+    }
+
+    private async playTts(alert: AlertView): Promise<void> {
+        if (!alert.tts?.enabled || !alert.tts.voice) {
             return;
         }
 
-        try {
-            await new Promise<void>(resolve => {
-                const audio = new Audio(soundUrl);
+        const text = [alert.subtitle, alert.payload?.message].filter(Boolean).join(" ");
 
-                const finish = () => {
-                    audio.removeEventListener("ended", finish);
-                    audio.removeEventListener("error", finish);
+        console.log("[TTS] Enviando:", {
+            text,
+            voice: alert.tts.voice
+        });
 
-                    resolve();
-                };
+        const response = await fetch("/api/tts", {
+            method: "POST",
 
-                audio.addEventListener("ended", finish, {
-                    once: true
-                });
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-                audio.addEventListener("error", finish, {
-                    once: true
-                });
+            body: JSON.stringify({
+                text,
+                voice: alert.tts.voice
+            })
+        });
 
-                audio.currentTime = 0;
+        if (!response.ok) {
+            const error = await response.text();
 
-                void audio.play().catch(() => {
-                    finish();
-                });
-            });
-        } catch {
-            // Si falla el sonido continuamos igualmente con el TTS.
+            console.error("[TTS] Error:", response.status, error);
+
+            return;
         }
 
-        await playTts();
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const audio = new Audio(url);
+
+        await audio.play();
+
+        audio.addEventListener("ended", () => {
+            URL.revokeObjectURL(url);
+        });
     }
 }
 

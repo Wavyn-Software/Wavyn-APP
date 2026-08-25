@@ -1,43 +1,49 @@
+// src/hooks/useTtsVoices.ts
+
 "use client";
 
 import { useEffect, useState } from "react";
 
-import TtsService from "@/services/TtsService";
+export interface TtsVoice {
+    id: string;
 
-import type { TtsVoice } from "@/server/modules/tts/services/TtsApi";
+    name: string;
+
+    language: string;
+
+    quality: string;
+}
 
 export default function useTtsVoices() {
     const [voices, setVoices] = useState<TtsVoice[]>([]);
 
     const [loading, setLoading] = useState(true);
 
-    const [error, setError] = useState<string | null>(null);
-
     useEffect(() => {
-        async function loadVoices() {
+        async function load() {
             try {
-                setLoading(true);
+                const response = await fetch("/api/tts/voices");
 
-                setError(null);
+                if (!response.ok) {
+                    throw new Error("No se pudieron cargar las voces.");
+                }
 
-                const result = await TtsService.getVoices();
+                const data = await response.json();
 
-                setVoices(result);
+                setVoices(data);
             } catch (error) {
-                setError(error instanceof Error ? error.message : "No se pudieron cargar las voces.");
+                console.error("[TTS] Error cargando voces:", error);
             } finally {
                 setLoading(false);
             }
         }
 
-        void loadVoices();
+        void load();
     }, []);
 
     return {
         voices,
 
-        loading,
-
-        error
+        loading
     };
 }

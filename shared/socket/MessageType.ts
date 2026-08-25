@@ -13,6 +13,7 @@ export enum MessageType {
     // Alertas
     AlertShow = "alert.show",
     AlertEnd = "alert.end",
+    AlertAudioEnded = "alert.audio-ended",
     AlertsUpdated = "alerts.updated",
 
     // Scheduler

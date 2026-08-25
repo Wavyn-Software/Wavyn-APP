@@ -8,6 +8,7 @@ import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import manager from "./manager";
 
+import AlertEngine from "@/server/alerts/AlertEngine";
 import ApplicationHandler from "./handlers/ApplicationHandler";
 import DashboardHandler from "./handlers/DashboardHandler";
 import EventHandler from "./handlers/EventHandler";
@@ -67,6 +68,11 @@ class WebSocketModule implements Lifecycle {
                             event.data.months,
                             event.data.tier
                         );
+                        break;
+
+                    // Alertas
+                    case MessageType.AlertAudioEnded:
+                        AlertEngine.audioEnded(event.data.id);
                         break;
 
                     // Scheduler

@@ -83,9 +83,19 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
                         setCurrent(event.data as AlertView);
                         break;
 
-                    case MessageType.AlertEnd:
-                        setCurrent(null);
+                    case MessageType.AlertEnd: {
+                        const { id } = event.data as { id: string };
+
+                        setCurrent(current => {
+                            if (current?.id !== id) {
+                                return current;
+                            }
+
+                            return null;
+                        });
+
                         break;
+                    }
                 }
             } catch (error) {
                 console.error("[SocketProvider] Error procesando mensaje:", error);

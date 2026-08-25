@@ -2,23 +2,18 @@
 
 import { NextResponse } from "next/server";
 
-import TtsApi from "@/server/modules/tts/services/TtsApi";
-
-interface TtsRequest {
-    text?: string;
-
-    voice?: string;
-}
+import TtsService from "@/server/modules/tts/services/TtsService";
 
 export async function POST(request: Request) {
     try {
-        const body = (await request.json()) as TtsRequest;
+        const { text, voice } = await request.json();
 
-        const text = body.text?.trim();
+        console.log("[TTS] Solicitud recibida:", {
+            text,
+            voice
+        });
 
-        const voice = body.voice?.trim();
-
-        if (!text) {
+        if (typeof text !== "string" || !text.trim()) {
             return NextResponse.json(
                 {
                     error: "El texto es obligatorio."
@@ -29,7 +24,7 @@ export async function POST(request: Request) {
             );
         }
 
-        if (!voice) {
+        if (typeof voice !== "string" || !voice.trim()) {
             return NextResponse.json(
                 {
                     error: "La voz es obligatoria."
@@ -40,25 +35,21 @@ export async function POST(request: Request) {
             );
         }
 
-        const audio = await TtsApi.generate(text, voice);
+        const audio = await TtsService.synthesize(text.trim(), voice);
 
         return new Response(audio, {
-            status: 200,
-
             headers: {
-                "Content-Type": "audio/mpeg",
-
-                "Content-Length": audio.byteLength.toString(),
+                "Content-Type": "audio/wav",
 
                 "Cache-Control": "no-store"
             }
         });
     } catch (error) {
-        console.error("Error generando TTS:", error);
+        console.error("[TTS] Error generando audio:", error);
 
-        return NextResponse.json(
+        return Response.json(
             {
-                error: "No se pudo generar el audio TTS."
+                error: error instanceof Error ? error.message : "No se pudo generar el audio."
             },
             {
                 status: 500

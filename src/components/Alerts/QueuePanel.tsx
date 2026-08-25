@@ -1,3 +1,5 @@
+// src/components/Alerts/QueuePanel.tsx
+
 import type { Alert } from "@/shared/models/Alert";
 import type { QueueState } from "@/shared/models/QueueState";
 

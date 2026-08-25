@@ -1,6 +1,6 @@
 // src/services/TtsService.ts
 
-import type { TtsVoice } from "@/server/modules/tts/services/TtsApi";
+import type { TtsVoice } from "@/shared/models/TtsVoice";
 
 class TtsService {
     async getVoices(): Promise<TtsVoice[]> {

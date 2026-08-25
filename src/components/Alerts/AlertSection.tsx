@@ -5,9 +5,11 @@
 import { Fragment } from "react";
 
 import SettingField from "@/components/Settings/SettingField";
+
 import VariablesList from "@/components/Settings/VariablesList";
 
 import type { AlertVariable } from "@/shared/alerts/AlertVariable";
+
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
 import type { SettingVariantFieldProps } from "@/shared/settings/SettingVariantFieldProps";
@@ -49,6 +51,7 @@ export default function AlertSection({ section, variables, settings, onChange, v
                                 placeholder={field.placeholder}
                                 type={field.type}
                                 disabled={field.disabled}
+                                options={field.options}
                                 value={settings[settingKey] ?? ""}
                                 variantField={field.type === "variants" && variantField ? variantField : undefined}
                                 onChange={value => onChange(settingKey, value)}

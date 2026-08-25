@@ -2,17 +2,19 @@
 
 import { NextResponse } from "next/server";
 
-import TtsApi from "@/server/modules/tts/services/TtsApi";
+import TtsService from "@/server/modules/tts/services/TtsService";
 
 export async function GET() {
     try {
-        const voices = await TtsApi.getVoices();
+        const voices = await TtsService.getVoices();
 
         return NextResponse.json(voices);
     } catch (error) {
+        console.error("[TTS] Error obteniendo voces:", error);
+
         return NextResponse.json(
             {
-                error: error instanceof Error ? error.message : "No se pudieron obtener las voces TTS."
+                error: "No se pudieron obtener las voces."
             },
             {
                 status: 500
