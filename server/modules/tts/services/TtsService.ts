@@ -12,20 +12,15 @@ class TtsService {
 
         return availableVoices.map(voice => ({
             id: voice.key,
-
             name: voice.name,
-
             language: voice.language.name_native,
-
             quality: voice.quality
         }));
     }
 
-    async synthesize(text: string, voice: string): Promise<Blob> {
+    async synthesize(text: string, voice: string): Promise<ArrayBuffer> {
         console.log("[TTS] Generando audio");
-
         console.log("[TTS] Voz:", voice);
-
         console.log("[TTS] Texto:", text);
 
         const session = await this.getSession(voice as VoiceId);
@@ -36,7 +31,7 @@ class TtsService {
 
         console.log("[TTS] Audio generado:", audio.size, "bytes");
 
-        return audio;
+        return await audio.arrayBuffer();
     }
 
     private getSession(voiceId: VoiceId): Promise<TtsSession> {

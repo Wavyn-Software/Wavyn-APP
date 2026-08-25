@@ -40,16 +40,15 @@ export async function POST(request: Request) {
         return new Response(audio, {
             headers: {
                 "Content-Type": "audio/wav",
-
                 "Cache-Control": "no-store"
             }
         });
     } catch (error) {
-        console.error("[TTS] Error generando audio:", error);
+        console.error("[TTS] Error completo generando audio:", error);
 
-        return Response.json(
+        return NextResponse.json(
             {
-                error: error instanceof Error ? error.message : "No se pudo generar el audio."
+                error: error instanceof Error ? error.message : String(error)
             },
             {
                 status: 500
