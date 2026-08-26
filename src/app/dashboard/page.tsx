@@ -410,8 +410,7 @@ export default function Dashboard() {
 
                                     return {
                                         value: alert.id,
-                                        label: `${alert.icon} ${alert.title}${enabled ? "" : " [ Desactivada ]"}`,
-                                        description: enabled ? "Activada" : "Desactivada"
+                                        label: `${alert.icon} ${alert.title}${enabled ? "" : " [ Desactivada ]"}`
                                     };
                                 })}
                             />
