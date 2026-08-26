@@ -13,6 +13,8 @@ interface SettingSelectProps {
         value: string;
 
         label: string;
+
+        tag?: string;
     }[];
 
     disabled?: boolean;
@@ -68,7 +70,11 @@ export default function SettingSelect({
                 disabled={disabled}
                 onClick={() => setOpen(current => !current)}
             >
-                <span className="form-select-value">{selectedOption?.label ?? "Selecciona una opción..."}</span>
+                <span className="form-select-value">
+                    <span>{selectedOption?.label ?? "Selecciona una opción..."}</span>
+
+                    {selectedOption?.tag && <small>{selectedOption.tag}</small>}
+                </span>
 
                 <ChevronDown
                     size={15}
@@ -94,7 +100,11 @@ export default function SettingSelect({
                                     className={`form-select-option ${selected ? "form-select-option--selected" : ""}`}
                                     onClick={() => selectOption(option.value)}
                                 >
-                                    <span>{option.label}</span>
+                                    <span className="form-select-option-content">
+                                        <span>{option.label}</span>
+
+                                        {option.tag && <small>{option.tag}</small>}
+                                    </span>
 
                                     {selected && <Check size={14} />}
                                 </button>
