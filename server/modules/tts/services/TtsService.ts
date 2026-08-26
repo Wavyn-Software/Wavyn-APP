@@ -1,8 +1,6 @@
 // server/modules/tts/services/TtsService.ts
 
-import { TIKTOK_VOICES, type TtsVoice } from "@/shared/models/TtsVoice";
-
-export type TikTokVoice = (typeof TIKTOK_VOICES)[number]["id"];
+import { TIKTOK_VOICES, type TikTokVoice, type TtsVoice } from "@/shared/models/TtsVoice";
 
 interface TikTokTtsResponse {
     success: boolean;
@@ -20,6 +18,7 @@ class TtsService {
     async synthesize(text: string, voice: TikTokVoice): Promise<Blob> {
         console.log("[TTS] Generando:", {
             text,
+
             voice
         });
 
@@ -32,6 +31,7 @@ class TtsService {
 
             body: JSON.stringify({
                 text,
+
                 voice
             })
         });

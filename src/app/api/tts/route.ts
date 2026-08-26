@@ -1,7 +1,7 @@
 // src/app/api/tts/route.ts
 
-import TtsService, { type TikTokVoice } from "@/server/modules/tts/services/TtsService";
-import { TIKTOK_VOICES } from "@/shared/models/TtsVoice";
+import TtsService from "@/server/modules/tts/services/TtsService";
+import { TIKTOK_VOICES, type TikTokVoice } from "@/shared/models/TtsVoice";
 
 export async function POST(request: Request) {
     try {

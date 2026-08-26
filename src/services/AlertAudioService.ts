@@ -4,8 +4,8 @@
 
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
+import { sleep } from "@/s.utils/util";
 import type { AlertView } from "@/shared/models/AlertView";
-import { sleep } from "@/utils/util";
 
 class AlertAudioService {
     private queue: Promise<void> = Promise.resolve();

@@ -271,3 +271,5 @@ export const TIKTOK_VOICES = [
         language: "vi"
     }
 ] as const satisfies readonly TtsVoice[];
+
+export type TikTokVoice = TtsVoice["id"];

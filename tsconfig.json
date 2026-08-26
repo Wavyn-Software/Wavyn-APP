@@ -24,7 +24,7 @@
             "@/types/*": ["./src/types/*"],
             "@/shared/*": ["./shared/*"],
             "@/config/*": ["./config/*"],
-            "@/utils/*": ["./utils/*"]
+            "@/s.utils/*": ["./utils/*"]
         }
     },
     "include": [

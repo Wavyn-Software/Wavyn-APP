@@ -2,14 +2,22 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
+
+import { LoaderCircle, Play, Square } from "lucide-react";
+
+import TtsVoiceSelector from "@/components/Alerts/TtsVoiceSelector";
+
+import TtsPreviewService from "@/services/TtsPreviewService";
+
 import AlertSection from "@/components/Alerts/AlertSection";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
 import useTtsVoices from "@/hooks/useTtsVoices";
-import type { TikTokVoice } from "@/server/modules/tts/services/TtsService";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
+import type { TikTokVoice } from "@/shared/models/TtsVoice";
 import type { Platform } from "@/shared/platform/Platform";
 
 interface Props {
@@ -58,6 +66,44 @@ export default function AlertSettingsPanel({
 
     const { voices, loading: voicesLoading } = useTtsVoices();
 
+    const [ttsPreviewText, setTtsPreviewText] = useState("Esta es una prueba de la voz seleccionada.");
+
+    const [previewState, setPreviewState] = useState(TtsPreviewService.getState());
+
+    const [previewSource, setPreviewSource] = useState<"global" | "selector" | null>(null);
+
+    const [previewVoiceId, setPreviewVoiceId] = useState(TtsPreviewService.getVoiceId());
+
+    useEffect(() => {
+        return TtsPreviewService.subscribe((state, voiceId) => {
+            setPreviewState(state);
+
+            setPreviewVoiceId(voiceId);
+        });
+    }, []);
+
+    async function testTtsVoice(voiceId: TikTokVoice, source: "global" | "selector") {
+        const text = ttsPreviewText.trim();
+
+        if (!text) {
+            return;
+        }
+
+        if (previewState === "playing" && previewVoiceId === voiceId && previewSource === source) {
+            TtsPreviewService.stop();
+
+            return;
+        }
+
+        setPreviewSource(source);
+
+        try {
+            await TtsPreviewService.play(text, voiceId);
+        } catch (error) {
+            console.error("[TTS] Error probando voz:", error);
+        }
+    }
+
     const mergedSettings: Record<string, string | undefined> = {
         ...settings,
 
@@ -87,25 +133,6 @@ export default function AlertSettingsPanel({
                       key: "tts.enabled",
                       label: "Activar TTS",
                       type: "boolean"
-                  },
-
-                  {
-                      key: "tts.voice",
-                      label: "Voz",
-                      type: "select",
-                      options: [
-                          {
-                              value: "",
-                              label: voicesLoading ? "Cargando voces..." : "Selecciona una voz..."
-                          },
-
-                          ...voices.map(voice => ({
-                              value: voice.id,
-                              label: `${voice.name} (${voice.language})`
-                          }))
-                      ],
-
-                      disabled: voicesLoading
                   }
               ]
           }
@@ -169,6 +196,85 @@ export default function AlertSettingsPanel({
                         : undefined
                 }
             />
+
+            {EventsWithMessage.includes(alert.id) && (
+                <div className="alert-settings-tts">
+                    <div className="alert-settings-tts-field">
+                        <label>Texto de prueba</label>
+
+                        <div className="alert-settings-tts-test">
+                            <input
+                                type="text"
+                                placeholder="Escribe un texto para probar las voces..."
+                                value={ttsPreviewText}
+                                onChange={event => setTtsPreviewText(event.target.value)}
+                            />
+
+                            <button
+                                type="button"
+                                className="alert-settings-tts-test-button"
+                                disabled={
+                                    !variant.tts?.voice ||
+                                    !ttsPreviewText.trim() ||
+                                    (previewSource === "global" && previewState === "loading")
+                                }
+                                onClick={() => {
+                                    if (variant.tts?.voice) {
+                                        void testTtsVoice(variant.tts.voice, "global");
+                                    }
+                                }}
+                            >
+                                {previewSource === "global" && previewState === "loading" ? (
+                                    <>
+                                        <LoaderCircle
+                                            size={14}
+                                            className="alert-settings-tts-test-button-loader"
+                                        />
+
+                                        {/* <span>Cargando...</span> */}
+                                    </>
+                                ) : previewSource === "global" && previewState === "playing" ? (
+                                    <>
+                                        <Square size={12} />
+
+                                        {/* <span>Parar</span> */}
+                                    </>
+                                ) : (
+                                    <>
+                                        <Play size={14} />
+
+                                        {/* <span>Probar voz</span> */}
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="alert-settings-tts-field">
+                        <label>Voz</label>
+
+                        <TtsVoiceSelector
+                            voices={voices}
+                            value={variant.tts?.voice ?? ""}
+                            testText={ttsPreviewText}
+                            loading={voicesLoading}
+                            previewState={previewState}
+                            previewVoiceId={previewVoiceId}
+                            onChange={voice => {
+                                onVariantChange?.({
+                                    tts: {
+                                        enabled: variant.tts?.enabled ?? false,
+
+                                        voice
+                                    }
+                                });
+                            }}
+                            onPreview={voice => testTtsVoice(voice.id, "selector")}
+                            onStopPreview={() => TtsPreviewService.stop()}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
