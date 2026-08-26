@@ -1,4 +1,5 @@
 // src/hooks/useAudioPreview.ts
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -6,19 +7,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
 function formatTime(seconds: number) {
-    if (!Number.isFinite(seconds)) {
+    if (!Number.isFinite(seconds) || seconds < 0) {
         return "00:00";
     }
 
-    const minutes = Math.floor(seconds / 60);
+    const totalSeconds = Math.round(seconds);
 
-    const secs = Math.floor(seconds % 60);
+    const minutes = Math.floor(totalSeconds / 60);
+
+    const secs = totalSeconds % 60;
 
     return `${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 }
 
 export default function useAudioPreview() {
     const audio = useRef<HTMLAudioElement | null>(null);
+
+    const animationFrame = useRef<number | null>(null);
+
+    const durationRef = useRef(0);
 
     const [playing, setPlaying] = useState<string | null>(null);
 
@@ -28,36 +35,61 @@ export default function useAudioPreview() {
 
     const [duration, setDuration] = useState(0);
 
-    useEffect(() => {
-        const element = audio.current;
+    const cancelAnimation = useCallback(() => {
+        if (animationFrame.current !== null) {
+            cancelAnimationFrame(animationFrame.current);
 
-        return () => {
-            element?.pause();
-
-            if (element) {
-                element.currentTime = 0;
-            }
-        };
+            animationFrame.current = null;
+        }
     }, []);
 
-    const stop = useCallback(() => {
-        if (!audio.current) {
+    const update = useCallback(() => {
+        const element = audio.current;
+
+        if (!element || element.paused || element.ended) {
             return;
         }
 
-        audio.current.pause();
-        audio.current.currentTime = 0;
+        const current = element.currentTime;
 
-        audio.current.ontimeupdate = null;
-        audio.current.onended = null;
+        const total = durationRef.current;
+
+        setCurrentTime(current);
+
+        if (total > 0) {
+            setProgress(Math.min(100, (current / total) * 100));
+        }
+
+        animationFrame.current = requestAnimationFrame(update);
+    }, []);
+
+    const stop = useCallback(() => {
+        cancelAnimation();
+
+        const element = audio.current;
+
+        if (element) {
+            element.pause();
+
+            element.currentTime = 0;
+
+            element.src = "";
+
+            element.load();
+        }
 
         audio.current = null;
 
+        durationRef.current = 0;
+
         setPlaying(null);
+
         setProgress(0);
+
         setCurrentTime(0);
+
         setDuration(0);
-    }, []);
+    }, [cancelAnimation]);
 
     const play = useCallback(
         (path: string) => {
@@ -75,48 +107,98 @@ export default function useAudioPreview() {
                 return;
             }
 
-            const element = new Audio(src);
-            element.onloadedmetadata = () => {
-                setDuration(element.duration);
-            };
+            const element = new Audio();
 
-            element.ontimeupdate = () => {
-                setCurrentTime(element.currentTime);
+            element.preload = "metadata";
 
-                if (element.duration > 0) {
-                    setProgress((element.currentTime / element.duration) * 100);
+            element.src = src;
+
+            audio.current = element;
+
+            function updateDuration() {
+                if (audio.current !== element) {
+                    return;
                 }
-            };
+
+                if (Number.isFinite(element.duration) && element.duration > 0) {
+                    durationRef.current = element.duration;
+
+                    setDuration(element.duration);
+                }
+            }
+
+            element.addEventListener("loadedmetadata", updateDuration);
+
+            element.addEventListener("durationchange", updateDuration);
 
             element.onended = () => {
+                if (audio.current !== element) {
+                    return;
+                }
+
+                cancelAnimation();
+
+                const finalDuration = durationRef.current || element.currentTime;
+
+                setCurrentTime(finalDuration);
+
+                setProgress(100);
+
                 setPlaying(null);
-                setProgress(0);
-                setCurrentTime(0);
-                setDuration(0);
 
                 audio.current = null;
             };
 
-            audio.current = element;
-
             setPlaying(path);
 
-            void element.play();
+            void element
+                .play()
+                .then(() => {
+                    cancelAnimation();
+
+                    animationFrame.current = requestAnimationFrame(update);
+                })
+                .catch(() => {
+                    if (audio.current === element) {
+                        stop();
+                    }
+                });
         },
-        [playing, stop]
+
+        [playing, stop, update, cancelAnimation]
     );
+
+    useEffect(() => {
+        return () => {
+            cancelAnimation();
+
+            if (audio.current) {
+                audio.current.pause();
+
+                audio.current.src = "";
+
+                audio.current.load();
+
+                audio.current = null;
+            }
+        };
+    }, [cancelAnimation]);
 
     return {
         playing,
+
         progress,
 
         currentTime,
+
         duration,
 
         formattedCurrentTime: formatTime(currentTime),
+
         formattedDuration: formatTime(duration),
 
         play,
+
         stop
     };
 }

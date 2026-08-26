@@ -626,24 +626,31 @@
 }
 
 .asset-preview-progress {
+  position: relative;
+
   width: 100%;
+
   height: 6px;
 
   overflow: hidden;
 
   border-radius: 999px;
 
-  background: #1b2433;
+  background: #202d40;
+}
 
-  &-bar {
-    height: 100%;
+.asset-preview-progress-bar {
+  position: absolute;
 
-    border-radius: inherit;
+  inset: 0 auto 0 0;
 
-    background: linear-gradient(90deg, #3978f6, #63a1ff);
+  width: 0;
 
-    transition: width 0.08s linear;
-  }
+  border-radius: inherit;
+
+  background: #3978f6;
+
+  will-change: width;
 }
 
 .asset-preview-progress-info {

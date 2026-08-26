@@ -258,19 +258,19 @@
     cursor: wait;
   }
 
-  &--playing {
-    border-color: #f05b6a;
+  // &--playing {
+  //   border-color: #f05b6a;
 
-    background: rgba(240, 91, 106, 0.1);
+  //   background: rgba(240, 91, 106, 0.1);
 
-    color: #f05b6a;
+  //   color: #f05b6a;
 
-    &:hover {
-      border-color: #ff7180;
+  //   &:hover {
+  //     border-color: #ff7180;
 
-      background: rgba(240, 91, 106, 0.18);
+  //     background: rgba(240, 91, 106, 0.18);
 
-      color: #ff9ba5;
-    }
-  }
+  //     color: #ff9ba5;
+  //   }
+  // }
 }
