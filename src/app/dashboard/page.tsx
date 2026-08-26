@@ -38,6 +38,7 @@ import { Platform } from "@/shared/platform/Platform";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SettingSelect from "@/components/Settings/SettingSelect";
 import type { UserData } from "@/shared/models/UserData";
 
 interface AlertSchedulerStatus {
@@ -399,26 +400,21 @@ export default function Dashboard() {
 
                         <label className="dashboard-alertSelectorLabel">
                             Tipo de alerta
-                            <select
-                                className="form-select"
+                            <SettingSelect
                                 value={selectedAlertType}
-                                onChange={event => setSelectedAlertType(event.target.value)}
-                            >
-                                {alertsForPlatform.map(alert => {
+                                onChange={setSelectedAlertType}
+                                options={alertsForPlatform.map(alert => {
                                     const enabledKey = `streamelements.${selectedEditPlatform}.${getAlertSettingsKey(alert.id)}.enabled`;
 
                                     const enabled = settings[enabledKey] !== "false";
 
-                                    return (
-                                        <option
-                                            key={alert.id}
-                                            value={alert.id}
-                                        >
-                                            {alert.icon} {alert.title} — {enabled ? "Activada" : "Desactivada"}
-                                        </option>
-                                    );
+                                    return {
+                                        value: alert.id,
+                                        label: `${alert.icon} ${alert.title}${enabled ? "" : " [ Desactivada ]"}`,
+                                        description: enabled ? "Activada" : "Desactivada"
+                                    };
                                 })}
-                            </select>
+                            />
                         </label>
                     </div>
 

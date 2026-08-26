@@ -88,11 +88,6 @@ class AlertAudioService {
 
     private async generateTts(text: string, voice: string): Promise<Blob | null> {
         try {
-            console.log("[TTS] Generando:", {
-                text,
-                voice
-            });
-
             const response = await fetch("/api/tts", {
                 method: "POST",
 

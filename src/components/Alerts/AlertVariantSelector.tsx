@@ -3,6 +3,7 @@
 "use client";
 import { Copy, Plus, Trash2 } from "lucide-react";
 
+import SettingSelect from "@/components/Settings/SettingSelect";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 
 interface AlertVariantSelectorProps {
@@ -38,20 +39,14 @@ export default function AlertVariantSelector({
                     <label className="alert-editor-field">
                         <span>Seleccionar variante</span>
 
-                        <select
-                            className="form-select"
+                        <SettingSelect
                             value={selectedVariantId}
-                            onChange={event => onChange(event.target.value)}
-                        >
-                            {variants.map(variant => (
-                                <option
-                                    key={variant.id}
-                                    value={variant.id}
-                                >
-                                    {variant.id === "default" ? "Predeterminada" : `${variant.threshold}+`}
-                                </option>
-                            ))}
-                        </select>
+                            options={variants.map(variant => ({
+                                value: variant.id,
+                                label: variant.id === "default" ? "Predeterminada" : `${variant.threshold}+`
+                            }))}
+                            onChange={onChange}
+                        />
                     </label>
                 </div>
 

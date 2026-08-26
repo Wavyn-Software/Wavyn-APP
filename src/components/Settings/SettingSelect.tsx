@@ -1,39 +1,108 @@
-// src/Components/Settings/SettingSelect.tsx
+// src/components/Settings/SettingSelect.tsx
 
 "use client";
 
-interface SettingSelectOption {
-    value: string;
+import { useEffect, useRef, useState } from "react";
 
-    label: string;
-}
+import { Check, ChevronDown } from "lucide-react";
 
 interface SettingSelectProps {
     value: string;
 
-    options: SettingSelectOption[];
+    options: {
+        value: string;
+
+        label: string;
+    }[];
 
     disabled?: boolean;
 
     onChange(value: string): void;
 }
 
-export default function SettingSelect({ value, options, disabled, onChange }: Readonly<SettingSelectProps>) {
+export default function SettingSelect({
+    value,
+
+    options,
+
+    disabled = false,
+
+    onChange
+}: Readonly<SettingSelectProps>) {
+    const [open, setOpen] = useState(false);
+
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    const selectedOption = options.find(option => option.value === value);
+
+    useEffect(() => {
+        function handlePointerDown(event: PointerEvent) {
+            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+                setOpen(false);
+            }
+        }
+
+        document.addEventListener("pointerdown", handlePointerDown);
+
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+        };
+    }, []);
+
+    function selectOption(optionValue: string) {
+        onChange(optionValue);
+
+        setOpen(false);
+    }
+
     return (
-        <select
-            className="form-select"
-            value={value}
-            disabled={disabled}
-            onChange={event => onChange(event.target.value)}
+        <div
+            ref={containerRef}
+            className={`form-select ${open ? "form-select--open" : ""} ${disabled ? "form-select--disabled" : ""}`}
         >
-            {options.map(option => (
-                <option
-                    key={option.value}
-                    value={option.value}
-                >
-                    {option.label}
-                </option>
-            ))}
-        </select>
+            <button
+                type="button"
+                className="form-select-trigger"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                disabled={disabled}
+                onClick={() => setOpen(current => !current)}
+            >
+                <span className="form-select-value">{selectedOption?.label ?? "Selecciona una opción..."}</span>
+
+                <ChevronDown
+                    size={15}
+                    className="form-select-chevron"
+                />
+            </button>
+
+            {open && (
+                <div className="form-select-dropdown">
+                    <div
+                        className="form-select-options"
+                        role="listbox"
+                    >
+                        {options.map(option => {
+                            const selected = option.value === value;
+
+                            return (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={selected}
+                                    className={`form-select-option ${selected ? "form-select-option--selected" : ""}`}
+                                    onClick={() => selectOption(option.value)}
+                                >
+                                    <span>{option.label}</span>
+
+                                    {selected && <Check size={14} />}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+        </div>
     );
 }

@@ -16,12 +16,6 @@ class TtsService {
     }
 
     async synthesize(text: string, voice: TikTokVoice): Promise<Blob> {
-        console.log("[TTS] Generando:", {
-            text,
-
-            voice
-        });
-
         const response = await fetch("https://tiktok-tts.weilnet.workers.dev/api/generation", {
             method: "POST",
 
