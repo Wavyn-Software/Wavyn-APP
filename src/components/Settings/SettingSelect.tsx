@@ -15,6 +15,8 @@ interface SettingSelectProps {
         label: string;
 
         tag?: string;
+
+        description?: string;
     }[];
 
     disabled?: boolean;
@@ -101,9 +103,15 @@ export default function SettingSelect({
                                     onClick={() => selectOption(option.value)}
                                 >
                                     <span className="form-select-option-content">
-                                        <span>{option.label}</span>
+                                        <span className="form-select-option-header">
+                                            <span className="form-select-option-label">{option.label}</span>
 
-                                        {option.tag && <small>{option.tag}</small>}
+                                            {option.tag && <small className="form-select-option-tag">{option.tag}</small>}
+                                        </span>
+
+                                        {option.description && (
+                                            <span className="form-select-option-description">{option.description}</span>
+                                        )}
                                     </span>
 
                                     {selected && <Check size={14} />}
