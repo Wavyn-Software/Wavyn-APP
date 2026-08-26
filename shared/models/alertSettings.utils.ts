@@ -21,7 +21,7 @@ export function createAlertVariant(threshold = 0): AlertSettingsVariant {
         tts: {
             enabled: false,
 
-            voice: ""
+            voice: undefined
         },
 
         visual: structuredClone(DEFAULT_ALERT_VISUAL_SETTINGS)

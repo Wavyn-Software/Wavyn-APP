@@ -19,7 +19,7 @@ interface Props {
 
     variables: AlertVariable[];
 
-    settings: Record<string, string>;
+    settings: Record<string, string | undefined>;
 
     onChange(key: string, value: string): void;
 

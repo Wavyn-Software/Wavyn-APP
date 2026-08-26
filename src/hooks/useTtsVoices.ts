@@ -4,15 +4,7 @@
 
 import { useEffect, useState } from "react";
 
-export interface TtsVoice {
-    id: string;
-
-    name: string;
-
-    language: string;
-
-    quality: string;
-}
+import type { TtsVoice } from "@/shared/models/TtsVoice";
 
 export default function useTtsVoices() {
     const [voices, setVoices] = useState<TtsVoice[]>([]);

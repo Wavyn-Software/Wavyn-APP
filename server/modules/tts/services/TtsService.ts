@@ -1,65 +1,56 @@
 // server/modules/tts/services/TtsService.ts
 
-import { TtsSession, voices } from "@mintplex-labs/piper-tts-web";
+import { TIKTOK_VOICES, type TtsVoice } from "@/shared/models/TtsVoice";
 
-import type { VoiceId } from "@mintplex-labs/piper-tts-web";
+export type TikTokVoice = (typeof TIKTOK_VOICES)[number]["id"];
+
+interface TikTokTtsResponse {
+    success: boolean;
+
+    data?: string;
+
+    error?: string;
+}
 
 class TtsService {
-    private sessions = new Map<string, Promise<TtsSession>>();
-
-    async getVoices() {
-        const availableVoices = await voices();
-
-        return availableVoices.map(voice => ({
-            id: voice.key,
-            name: voice.name,
-            language: voice.language.name_native,
-            quality: voice.quality
-        }));
+    async getVoices(): Promise<readonly TtsVoice[]> {
+        return TIKTOK_VOICES;
     }
 
-    async synthesize(text: string, voice: string): Promise<ArrayBuffer> {
-        console.log("[TTS] Generando audio");
-        console.log("[TTS] Voz:", voice);
-        console.log("[TTS] Texto:", text);
-
-        const session = await this.getSession(voice as VoiceId);
-
-        console.log("[TTS] Sesión lista");
-
-        const audio = await session.predict(text);
-
-        console.log("[TTS] Audio generado:", audio.size, "bytes");
-
-        return await audio.arrayBuffer();
-    }
-
-    private getSession(voiceId: VoiceId): Promise<TtsSession> {
-        const existing = this.sessions.get(voiceId);
-
-        if (existing) {
-            console.log("[TTS] Reutilizando sesión:", voiceId);
-
-            return existing;
-        }
-
-        console.log("[TTS] Creando sesión:", voiceId);
-
-        const session = TtsSession.create({
-            voiceId,
-
-            logger: message => {
-                console.log("[Piper]", message);
-            }
-        }).catch(error => {
-            this.sessions.delete(voiceId);
-
-            throw error;
+    async synthesize(text: string, voice: TikTokVoice): Promise<Blob> {
+        console.log("[TTS] Generando:", {
+            text,
+            voice
         });
 
-        this.sessions.set(voiceId, session);
+        const response = await fetch("https://tiktok-tts.weilnet.workers.dev/api/generation", {
+            method: "POST",
 
-        return session;
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                text,
+                voice
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const result = (await response.json()) as TikTokTtsResponse;
+
+        if (!result.success || !result.data) {
+            throw new Error(result.error ?? "TikTok no devolvió ningún audio.");
+        }
+
+        const binary = Uint8Array.from(atob(result.data), character => character.charCodeAt(0));
+
+        return new Blob([binary], {
+            type: "audio/mpeg"
+        });
     }
 }
 

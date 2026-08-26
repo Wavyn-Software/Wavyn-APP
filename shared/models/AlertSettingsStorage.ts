@@ -2,6 +2,7 @@
 
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
+import type { TikTokVoice } from "@/server/modules/tts/services/TtsService";
 import type { Platform } from "@/shared/platform/Platform";
 import type { AlertSettingsData } from "./AlertSettings";
 import type { AlertSettingsVariant } from "./AlertSettingsVariant";
@@ -10,7 +11,7 @@ import { DEFAULT_ALERT_VISUAL_SETTINGS, parseAlertVisualSettings, serializeAlert
 const DEFAULT_ALERT_TTS_SETTINGS = {
     enabled: false,
 
-    voice: ""
+    voice: undefined
 };
 
 function supportsTts(alertType: StreamElementsEventType): boolean {
@@ -50,7 +51,7 @@ function createDefaultVariant(
 
             enabled: settings[`${key}.tts.enabled`] === "true",
 
-            voice: settings[`${key}.tts.voice`] ?? ""
+            voice: (settings[`${key}.tts.voice`] ?? undefined) as TikTokVoice | undefined
         };
     }
 

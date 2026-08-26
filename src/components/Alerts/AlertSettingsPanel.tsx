@@ -7,6 +7,7 @@ import { EventsWithMessage } from "@/server/modules/streamelements/StreamElement
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
 import useTtsVoices from "@/hooks/useTtsVoices";
+import type { TikTokVoice } from "@/server/modules/tts/services/TtsService";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { Platform } from "@/shared/platform/Platform";
@@ -57,7 +58,7 @@ export default function AlertSettingsPanel({
 
     const { voices, loading: voicesLoading } = useTtsVoices();
 
-    const mergedSettings: Record<string, string> = {
+    const mergedSettings: Record<string, string | undefined> = {
         ...settings,
 
         [`${alertKey}.title`]: variant.title,
@@ -72,7 +73,7 @@ export default function AlertSettingsPanel({
     if (EventsWithMessage.includes(alert.id)) {
         mergedSettings[`${alertKey}.tts.enabled`] = variant.tts?.enabled ? "true" : "false";
 
-        mergedSettings[`${alertKey}.tts.voice`] = variant.tts?.voice ?? "";
+        mergedSettings[`${alertKey}.tts.voice`] = variant.tts?.voice ?? undefined;
     }
 
     const section: SettingsSection = EventsWithMessage.includes(alert.id)
@@ -127,7 +128,8 @@ export default function AlertSettingsPanel({
                             tts: {
                                 enabled: ttsField === "enabled" ? value === "true" : (variant.tts?.enabled ?? false),
 
-                                voice: ttsField === "voice" ? value : (variant.tts?.voice ?? "")
+                                voice:
+                                    ttsField === "voice" ? (value as TikTokVoice | undefined) : (variant.tts?.voice ?? undefined)
                             }
                         });
 

@@ -5,6 +5,7 @@
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
 import type { AlertView } from "@/shared/models/AlertView";
+import { sleep } from "@/utils/util";
 
 class AlertAudioService {
     private queue: Promise<void> = Promise.resolve();
@@ -34,11 +35,29 @@ class AlertAudioService {
     private async playAlert(alert: AlertView): Promise<void> {
         const soundUrl = resolveAlertAssetUrl(alert.sound, "audio");
 
+        const text = [alert.subtitle, alert.payload?.message].filter(Boolean).join(" ").replace(/_+/g, " ").trim();
+
+        const voice = alert.tts?.voice?.trim();
+
+        // Empezamos a generar el TTS inmediatamente
+        const ttsPromise = text && voice ? this.generateTts(text, voice) : null;
+
+        // Mientras TikTok genera el audio, reproducimos el sonido
         if (soundUrl) {
             await this.playAudio(soundUrl);
         }
 
-        await this.playTts(alert);
+        // Cuando termina el sonido, esperamos al TTS si todavía
+        // no ha terminado y lo reproducimos
+        if (ttsPromise) {
+            await sleep(1000);
+
+            const audioBlob = await ttsPromise;
+
+            if (audioBlob) {
+                await this.playTtsAudio(audioBlob);
+            }
+        }
     }
 
     private async playAudio(url: string): Promise<void> {
@@ -67,49 +86,77 @@ class AlertAudioService {
         });
     }
 
-    private async playTts(alert: AlertView): Promise<void> {
-        if (!alert.tts?.enabled || !alert.tts.voice) {
-            return;
-        }
-
-        const text = [alert.subtitle, alert.payload?.message].filter(Boolean).join(" ");
-
-        console.log("[TTS] Enviando:", {
-            text,
-            voice: alert.tts.voice
-        });
-
-        const response = await fetch("/api/tts", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
+    private async generateTts(text: string, voice: string): Promise<Blob | null> {
+        try {
+            console.log("[TTS] Generando:", {
                 text,
-                voice: alert.tts.voice
-            })
-        });
+                voice
+            });
 
-        if (!response.ok) {
-            const error = await response.text();
+            const response = await fetch("/api/tts", {
+                method: "POST",
 
-            console.error("[TTS] Error:", response.status, error);
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-            return;
+                body: JSON.stringify({
+                    text,
+                    voice
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            return await response.blob();
+        } catch (error) {
+            console.error("[TTS] Error generando:", error);
+
+            return null;
         }
+    }
 
-        const blob = await response.blob();
-
-        const url = URL.createObjectURL(blob);
+    private async playTtsAudio(audioBlob: Blob): Promise<void> {
+        const url = URL.createObjectURL(audioBlob);
 
         const audio = new Audio(url);
 
-        await audio.play();
+        await new Promise<void>((resolve, reject) => {
+            const cleanup = () => {
+                URL.revokeObjectURL(url);
+            };
 
-        audio.addEventListener("ended", () => {
-            URL.revokeObjectURL(url);
+            audio.addEventListener(
+                "ended",
+                () => {
+                    cleanup();
+
+                    resolve();
+                },
+                {
+                    once: true
+                }
+            );
+
+            audio.addEventListener(
+                "error",
+                () => {
+                    cleanup();
+
+                    reject(new Error("No se pudo reproducir el audio TTS."));
+                },
+                {
+                    once: true
+                }
+            );
+
+            void audio.play().catch(error => {
+                cleanup();
+
+                reject(error);
+            });
         });
     }
 }
