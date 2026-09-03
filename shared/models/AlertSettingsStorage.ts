@@ -2,6 +2,7 @@
 
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
+import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
 import type { Platform } from "@/shared/platform/Platform";
 import type { AlertSettingsData } from "./AlertSettings";
@@ -28,11 +29,12 @@ function createDefaultVariant(
     settings: Record<string, string>
 ): AlertSettingsVariant {
     const key = getAlertKey(platform, alertType);
+    const threshold = ALERT_THRESHOLD_MINIMUMS[alertType] ?? 0;
 
     const variant: AlertSettingsVariant = {
         id: "default",
 
-        threshold: 0,
+        threshold,
 
         title: settings[`${key}.title`] ?? "",
 
@@ -152,14 +154,18 @@ export function updateAlertVariant(settings: AlertSettingsData, variant: AlertSe
 }
 
 export function createAlertVariant(settings: AlertSettingsData, id: string): AlertSettingsData {
+    const variants = [settings.default, ...settings.variants];
+
+    const maxThreshold = Math.max(...variants.map(variant => variant.threshold));
+
     return {
         ...settings,
-
         variants: [
             ...settings.variants,
             {
                 ...settings.default,
-                id
+                id,
+                threshold: maxThreshold + 1
             }
         ]
     };
@@ -168,14 +174,18 @@ export function createAlertVariant(settings: AlertSettingsData, id: string): Ale
 export function duplicateAlertVariant(settings: AlertSettingsData, sourceId: string, id: string): AlertSettingsData {
     const source = getAlertVariant(settings, sourceId);
 
+    const variants = [settings.default, ...settings.variants];
+
+    const maxThreshold = Math.max(...variants.map(variant => variant.threshold));
+
     return {
         ...settings,
-
         variants: [
             ...settings.variants,
             {
                 ...source,
-                id
+                id,
+                threshold: maxThreshold + 1
             }
         ]
     };

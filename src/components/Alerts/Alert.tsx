@@ -18,14 +18,22 @@ interface Props {
     playAudio?: boolean;
 }
 
-function resolvePluralText(text: string | undefined, isPlural: boolean) {
+export function resolvePluralText(text: string | undefined, isPlural: boolean) {
     return text?.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, singular: string, plural: string) => (isPlural ? plural : singular));
+}
+
+export function isPlural(alert: AlertView): boolean {
+    const pluralValue =
+        Number(alert.payload?.count ?? 0) ||
+        Number(alert.payload?.months ?? 0) ||
+        Number(alert.payload?.viewers ?? 0) ||
+        Number(alert.payload?.bits ?? 0);
+
+    return pluralValue > 1;
 }
 
 export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     const visual = alert.visual;
-
-    console.log(alert);
 
     const [imageError, setImageError] = useState(false);
 
@@ -66,16 +74,8 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
 
     const icon = iconMap[alert.type] ?? "✨";
 
-    const pluralValue =
-        Number(alert.payload?.count ?? 0) ||
-        Number(alert.payload?.months ?? 0) ||
-        Number(alert.payload?.viewers ?? 0) ||
-        Number(alert.payload?.bits ?? 0);
-
-    const isPlural = pluralValue > 1;
-
-    const alertTitle = resolvePluralText(alert.title, isPlural);
-    const alertSubtitle = resolvePluralText(alert.subtitle, isPlural);
+    const alertTitle = resolvePluralText(alert.title, isPlural(alert));
+    const alertSubtitle = resolvePluralText(alert.subtitle, isPlural(alert));
     const alertMessage = alert.payload?.message ?? null;
 
     const imageUrl = alert.image ? resolveAlertAssetUrl(alert.image, "image") : null;

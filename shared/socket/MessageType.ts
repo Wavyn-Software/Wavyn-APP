@@ -7,8 +7,8 @@ export enum MessageType {
     DashboardRaid = "dashboard.raid",
     DashboardTip = "dashboard.tip",
     DashboardCheer = "dashboard.cheer",
-    DashboardGiftedSubscription = "dashboard.subscribe-gifted",
-    DashboardPrimeSubscription = "dashboard.subscribe-prime",
+    DashboardSubscribeGifted = "dashboard.subscribe-gifted",
+    DashboardSubscribePrime = "dashboard.subscribe-prime",
 
     // Alertas
     AlertShow = "alert.show",

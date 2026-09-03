@@ -6,105 +6,138 @@ import StreamElementsEventType from "@/server/modules/streamelements/StreamEleme
 
 import type { Platform } from "@/shared/platform/Platform";
 
+interface FollowData {
+    platform: Platform;
+    user: string;
+}
+
+interface SubscribeData {
+    platform: Platform;
+    user: string;
+    months: number;
+    tier?: string;
+    message?: string;
+}
+
+interface RaidData {
+    platform: Platform;
+    user: string;
+    viewers: number;
+}
+
+interface TipData {
+    platform: Platform;
+    user: string;
+    amount: number;
+    currency: string;
+    message?: string;
+}
+
+interface CheerData {
+    platform: Platform;
+    user: string;
+    bits: number;
+    message?: string;
+}
+
+interface SubscribeGiftedData {
+    platform: Platform;
+    user: string;
+    count: number;
+}
+
 class DashboardHandler {
-    follow(platform: Platform, user: string) {
+    follow(data: FollowData) {
         EventBus.publish({
             type: StreamElementsEventType.Follow,
 
             payload: {
-                platform,
+                platform: data.platform,
 
-                user
+                user: data.user
             }
         });
     }
 
-    subscribe(platform: Platform, user: string, months: number, tier?: string) {
+    subscribe(data: SubscribeData) {
         EventBus.publish({
             type: StreamElementsEventType.Subscribe,
 
             payload: {
-                platform,
-
-                user,
-
-                months,
-
-                tier
+                platform: data.platform,
+                user: data.user,
+                months: data.months,
+                tier: data.tier,
+                message: data.message
             }
         });
     }
 
-    raid(platform: Platform, user: string, viewers: number) {
+    raid(data: RaidData) {
         EventBus.publish({
             type: StreamElementsEventType.Raid,
 
             payload: {
-                platform,
-
-                user,
-
-                viewers
+                platform: data.platform,
+                user: data.user,
+                viewers: data.viewers
             }
         });
     }
 
-    tip(platform: Platform, user: string, amount: number, currency: string) {
+    tip(data: TipData) {
         EventBus.publish({
             type: StreamElementsEventType.Tip,
 
             payload: {
-                platform,
-
-                user,
-
-                amount,
-
-                currency
+                platform: data.platform,
+                user: data.user,
+                amount: data.amount,
+                currency: data.currency,
+                message: data.message
             }
         });
     }
 
-    cheer(platform: Platform, user: string, bits: number) {
+    cheer(data: CheerData) {
         EventBus.publish({
             type: StreamElementsEventType.Cheer,
 
             payload: {
-                platform,
-
-                user,
-
-                bits
+                platform: data.platform,
+                user: data.user,
+                bits: data.bits,
+                message: data.message
             }
         });
     }
 
-    giftedSubscription(platform: Platform, user: string, count: number) {
+    SubscribeGifted(data: SubscribeGiftedData) {
         EventBus.publish({
             type: StreamElementsEventType.SubscribeGifted,
 
             payload: {
-                platform,
+                platform: data.platform,
 
-                user,
-
-                count
+                user: data.user
             }
         });
     }
 
-    primeSubscription(platform: Platform, user: string, months: number, tier?: string) {
+    SubscribePrime(data: SubscribeData) {
         EventBus.publish({
             type: StreamElementsEventType.SubscribePrime,
 
             payload: {
-                platform,
+                platform: data.platform,
 
-                user,
+                user: data.user,
 
-                months,
+                months: data.months,
 
-                tier
+                tier: data.tier,
+
+                message: data.message
             }
         });
     }

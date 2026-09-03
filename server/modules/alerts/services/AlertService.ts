@@ -11,7 +11,67 @@ import type { UserData } from "@/shared/models/UserData";
 import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
+import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
+
+interface FollowPayload {
+    platform: Platform;
+    user: UserData;
+}
+
+interface SubscribePayload {
+    platform: Platform;
+    user: UserData;
+    months?: number;
+    tier?: string;
+    message?: string;
+}
+
+interface RaidPayload {
+    platform: Platform;
+    user: UserData;
+    viewers: number;
+}
+
+interface CheerPayload {
+    platform: Platform;
+    user: UserData;
+    bits: number;
+    message?: string;
+}
+
+interface TipPayload {
+    platform: Platform;
+    user: UserData;
+    amount: number;
+    currency?: string;
+    message?: string;
+}
+
+interface SubscribeGiftedPayload {
+    platform: Platform;
+    user: UserData;
+    count: number;
+}
+
+interface SubscribePrimePayload {
+    platform: Platform;
+    user: UserData;
+    months?: number;
+    tier?: string;
+    message?: string;
+}
+
 class AlertService {
+    private shouldCreateAlert(type: StreamElementsEventType, value?: number): boolean {
+        if (value === undefined) {
+            return true;
+        }
+
+        const minimum = ALERT_THRESHOLD_MINIMUMS[type] ?? 0;
+
+        return value >= minimum;
+    }
+
     create(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority = 0) {
         const id = randomUUID();
 
@@ -84,166 +144,141 @@ class AlertService {
         return true;
     }
 
-    handleFollow(platform: Platform, user: UserData) {
+    handleFollow(payload: FollowPayload) {
         this.create(
-            platform,
+            payload.platform,
 
             StreamElementsEventType.Follow,
 
             "DashboardTest",
 
             {
-                user
+                user: payload.user
             }
         );
     }
 
-    handleSubscribe(
-        platform: Platform,
-
-        user: UserData,
-
-        options?: {
-            months?: number;
-
-            tier?: string;
-
-            count?: number;
-        }
-    ) {
+    handleSubscribe(payload: SubscribePayload) {
         this.create(
-            platform,
+            payload.platform,
 
             StreamElementsEventType.Subscribe,
 
             "DashboardTest",
 
             {
-                user,
+                user: payload.user,
 
-                months: options?.months ?? 1,
+                months: payload.months ?? 1,
 
-                tier: options?.tier ?? ""
+                tier: payload.tier ?? "",
+
+                message: payload.message ?? ""
             }
         );
     }
 
-    handleRaid(
-        platform: Platform,
+    handleRaid(payload: RaidPayload) {
+        if (!this.shouldCreateAlert(StreamElementsEventType.Raid, payload.viewers)) {
+            return;
+        }
 
-        user: UserData,
-
-        viewers: number
-    ) {
         this.create(
-            platform,
+            payload.platform,
 
             StreamElementsEventType.Raid,
 
             "DashboardTest",
 
             {
-                user,
+                user: payload.user,
 
-                viewers
+                viewers: payload.viewers
             }
         );
     }
 
-    handleTip(
-        platform: Platform,
+    handleTip(payload: TipPayload) {
+        if (!this.shouldCreateAlert(StreamElementsEventType.Tip, payload.amount)) {
+            return;
+        }
 
-        user: UserData,
-
-        amount: number,
-
-        currency = "€"
-    ) {
         this.create(
-            platform,
+            payload.platform,
 
             StreamElementsEventType.Tip,
 
             "DashboardTest",
 
             {
-                user,
+                user: payload.user,
 
-                amount,
+                amount: payload.amount,
 
-                currency
+                currency: payload.currency,
+
+                message: payload.message ?? ""
             }
         );
     }
 
-    handleCheer(
-        platform: Platform,
+    handleCheer(payload: CheerPayload) {
+        if (!this.shouldCreateAlert(StreamElementsEventType.Cheer, payload.bits)) {
+            return;
+        }
 
-        user: UserData,
-
-        bits: number
-    ) {
         this.create(
-            platform,
-
+            payload.platform,
             StreamElementsEventType.Cheer,
 
             "DashboardTest",
 
             {
-                user,
+                user: payload.user,
 
-                bits
+                bits: payload.bits,
+
+                message: payload.message ?? ""
             }
         );
     }
 
-    handleSubscribeGifted(
-        platform: Platform,
+    handleSubscribeGifted(payload: SubscribeGiftedPayload) {
+        if (!this.shouldCreateAlert(StreamElementsEventType.SubscribeGifted, payload.count)) {
+            return;
+        }
 
-        user: UserData,
-
-        count: number
-    ) {
         this.create(
-            platform,
+            payload.platform,
 
             StreamElementsEventType.SubscribeGifted,
 
             "DashboardTest",
 
             {
-                user,
+                user: payload.user,
 
-                count
+                count: payload.count
             }
         );
     }
 
-    handleSubscribePrime(
-        platform: Platform,
-
-        user: UserData,
-
-        options?: {
-            months?: number;
-
-            tier?: string;
-        }
-    ) {
+    handleSubscribePrime(payload: SubscribePrimePayload) {
         this.create(
-            platform,
+            payload.platform,
 
             StreamElementsEventType.SubscribePrime,
 
             "DashboardTest",
 
             {
-                user,
+                user: payload.user,
 
-                months: options?.months ?? 1,
+                months: payload.months ?? 1,
 
-                tier: options?.tier ?? "1"
+                tier: payload.tier ?? "1",
+
+                message: payload.message ?? ""
             }
         );
     }

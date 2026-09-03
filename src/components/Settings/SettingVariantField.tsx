@@ -14,6 +14,7 @@ export default function SettingVariantField({
     variants,
     selectedVariantId,
     threshold,
+    minimumThreshold,
     onVariantChange,
     onThresholdChange,
     onCreate,
@@ -41,7 +42,7 @@ export default function SettingVariantField({
                 label={`A partir de ${rule.label}`}
                 description={`Valor mínimo de ${rule.label.toLowerCase()} para utilizar esta variante.`}
                 type="number"
-                min={rule.min}
+                min={rule.min || minimumThreshold}
                 step={rule.step}
                 disabled={selectedVariantId === "default"}
                 value={String(threshold)}

@@ -2,6 +2,7 @@
 
 "use client";
 
+import { isPlural, resolvePluralText } from "@/components/Alerts/Alert";
 import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
 
 import { sleep } from "@/s.utils/util";
@@ -35,7 +36,11 @@ class AlertAudioService {
     private async playAlert(alert: AlertView): Promise<void> {
         const soundUrl = resolveAlertAssetUrl(alert.sound, "audio");
 
-        const text = [alert.subtitle, alert.payload?.message].filter(Boolean).join(" ").replace(/_+/g, " ").trim();
+        const text = [resolvePluralText(alert.subtitle, isPlural(alert)), alert.payload?.message]
+            .filter(Boolean)
+            .join(" ")
+            .replace(/_+/g, " ")
+            .trim();
 
         const voice = alert.tts?.voice?.trim();
 
@@ -56,6 +61,7 @@ class AlertAudioService {
 
             if (audioBlob) {
                 await this.playTtsAudio(audioBlob);
+                await sleep(1000);
             }
         }
     }

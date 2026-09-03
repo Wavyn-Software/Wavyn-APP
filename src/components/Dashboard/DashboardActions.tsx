@@ -12,8 +12,9 @@ import type { UserData } from "@/shared/models/UserData";
 import { Platform } from "@/shared/platform/Platform";
 
 interface SubscriptionOptions {
-    tier?: "1" | "2" | "3";
+    tier?: "1" | "2" | "3" | "prime";
     months?: number;
+    message?: string;
 }
 
 interface SubscriptionGiftedOptions {
@@ -27,10 +28,12 @@ interface RaidOptions {
 interface TipOptions {
     amount: number;
     currency: string;
+    message?: string;
 }
 
 interface CheerOptions {
     bits: number;
+    message?: string;
 }
 
 interface Props {
@@ -202,7 +205,8 @@ export default function DashboardActions({
                             onClick={() =>
                                 subscribe(userResultData, {
                                     tier: "1",
-                                    months: Math.floor(Math.random() * 12) + 1
+                                    months: Math.floor(Math.random() * 12) + 1,
+                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
                                 })
                             }
                         >
@@ -215,7 +219,8 @@ export default function DashboardActions({
                             onClick={() =>
                                 subscribe(userResultData, {
                                     tier: "2",
-                                    months: Math.floor(Math.random() * 12) + 1
+                                    months: Math.floor(Math.random() * 12) + 1,
+                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
                                 })
                             }
                         >
@@ -240,8 +245,9 @@ export default function DashboardActions({
                             type="button"
                             onClick={() =>
                                 subscribePrime(userResultData, {
-                                    tier: "1",
-                                    months: Math.floor(Math.random() * 12) + 1
+                                    tier: "prime",
+                                    months: Math.floor(Math.random() * 12) + 1,
+                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
                                 })
                             }
                         >
@@ -266,7 +272,8 @@ export default function DashboardActions({
                             onClick={() =>
                                 tip(userResultData, {
                                     amount: Math.floor(Math.random() * 1000) + 1,
-                                    currency: "€"
+                                    currency: "€",
+                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
                                 })
                             }
                         >
@@ -278,7 +285,8 @@ export default function DashboardActions({
                             type="button"
                             onClick={() =>
                                 cheer(userResultData, {
-                                    bits: Math.floor(Math.random() * 10000) + 1
+                                    bits: Math.floor(Math.random() * 10000) + 1,
+                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
                                 })
                             }
                         >

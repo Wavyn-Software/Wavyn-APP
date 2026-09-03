@@ -46,9 +46,9 @@ interface AlertSchedulerStatus {
 }
 
 interface SubscriptionOptions {
-    tier?: "1" | "2" | "3";
-
+    tier?: "1" | "2" | "3" | "prime";
     months?: number;
+    message?: string;
 }
 
 interface SubscriptionGiftOptions {
@@ -62,10 +62,12 @@ interface RaidOptions {
 interface TipOptions {
     amount: number;
     currency: string;
+    message?: string;
 }
 
 interface CheerOptions {
     bits: number;
+    message?: string;
 }
 
 export default function Dashboard() {
@@ -161,7 +163,9 @@ export default function Dashboard() {
 
                 months: options.months ?? 1,
 
-                tier: options.tier
+                tier: options.tier,
+
+                message: options.message ?? ""
             }
         });
     }
@@ -184,7 +188,8 @@ export default function Dashboard() {
                 platform: selectedActionPlatform,
                 user,
                 amount: options.amount,
-                currency: options.currency
+                currency: options.currency,
+                message: options.message ?? ""
             }
         });
     }
@@ -195,14 +200,15 @@ export default function Dashboard() {
             data: {
                 platform: selectedActionPlatform,
                 user,
-                bits: options.bits
+                bits: options.bits,
+                message: options.message ?? ""
             }
         });
     }
 
     function subscribeGifted(user: UserData, options: SubscriptionGiftOptions) {
         socket.send({
-            type: MessageType.DashboardGiftedSubscription,
+            type: MessageType.DashboardSubscribeGifted,
 
             data: {
                 platform: selectedActionPlatform,
@@ -214,7 +220,7 @@ export default function Dashboard() {
 
     function subscribePrime(user: UserData, options: SubscriptionOptions) {
         socket.send({
-            type: MessageType.DashboardPrimeSubscription,
+            type: MessageType.DashboardSubscribePrime,
 
             data: {
                 platform: selectedActionPlatform,

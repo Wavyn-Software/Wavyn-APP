@@ -42,21 +42,18 @@ class TtsPreviewService {
     private cleanup() {
         if (this.audio) {
             this.audio.pause();
-
             this.audio.src = "";
-
             this.audio = null;
         }
 
         if (this.url) {
             URL.revokeObjectURL(this.url);
-
             this.url = null;
         }
 
-        this.voiceId = undefined;
-
         this.setState("idle");
+
+        this.voiceId = undefined;
     }
 
     stop() {
@@ -73,14 +70,11 @@ class TtsPreviewService {
         try {
             const response = await fetch("/api/tts", {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     text,
-
                     voice
                 })
             });

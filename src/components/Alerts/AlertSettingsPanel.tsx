@@ -16,6 +16,7 @@ import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
 import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
+import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
 import type { Platform } from "@/shared/platform/Platform";
@@ -72,13 +73,19 @@ export default function AlertSettingsPanel({
 
     const [previewSource, setPreviewSource] = useState<"global" | "selector" | null>(null);
 
-    const [previewVoiceId, setPreviewVoiceId] = useState(TtsPreviewService.getVoiceId());
+    const [previewVoiceId, setPreviewVoiceId] = useState<TikTokVoice | undefined>(TtsPreviewService.getVoiceId());
 
     useEffect(() => {
         return TtsPreviewService.subscribe((state, voiceId) => {
             setPreviewState(state);
 
-            setPreviewVoiceId(voiceId);
+            if (voiceId) {
+                setPreviewVoiceId(voiceId);
+            }
+
+            if (state === "idle") {
+                setPreviewSource(null);
+            }
         });
     }, []);
 
@@ -89,18 +96,30 @@ export default function AlertSettingsPanel({
             return;
         }
 
-        if (previewState === "playing" && previewVoiceId === voiceId && previewSource === source) {
+        const isCurrentPreview = previewSource === source && previewVoiceId === voiceId;
+
+        if (isCurrentPreview && previewState === "playing") {
             TtsPreviewService.stop();
 
             return;
         }
 
+        if (isCurrentPreview && previewState === "loading") {
+            return;
+        }
+
         setPreviewSource(source);
+        setPreviewVoiceId(voiceId);
 
         try {
             await TtsPreviewService.play(text, voiceId);
         } catch (error) {
             console.error("[TTS] Error probando voz:", error);
+
+            if (previewSource === source && previewVoiceId === voiceId) {
+                setPreviewSource(null);
+                setPreviewState("idle");
+            }
         }
     }
 
@@ -137,6 +156,8 @@ export default function AlertSettingsPanel({
               ]
           }
         : alert.settings;
+
+    const minimumThreshold = ALERT_THRESHOLD_MINIMUMS[alert.id] ?? 0;
 
     return (
         <div className="alert-settings">
@@ -177,18 +198,15 @@ export default function AlertSettingsPanel({
                     alert.variantsRule
                         ? {
                               rule: alert.variantsRule,
-
                               variants,
                               selectedVariantId,
                               threshold: variant.threshold,
-
+                              minimumThreshold,
                               onVariantChange: onSelectedVariantChange,
-
                               onThresholdChange: value =>
                                   onVariantChange?.({
                                       threshold: value
                                   }),
-
                               onCreate: onCreateVariant,
                               onDuplicate: onDuplicateVariant,
                               onRemove: onRemoveVariant

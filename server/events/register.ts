@@ -14,7 +14,7 @@ EventBus.subscribe<{
     StreamElementsEventType.Follow,
 
     payload => {
-        AlertService.handleFollow(payload.platform, payload.user);
+        AlertService.handleFollow(payload);
     }
 );
 
@@ -23,11 +23,12 @@ EventBus.subscribe<{
     user: UserData;
     months?: number;
     tier?: string;
+    message?: string;
 }>(
     StreamElementsEventType.Subscribe,
 
     payload => {
-        AlertService.handleSubscribe(payload.platform, payload.user, payload);
+        AlertService.handleSubscribe(payload);
     }
 );
 
@@ -39,7 +40,7 @@ EventBus.subscribe<{
     StreamElementsEventType.Raid,
 
     payload => {
-        AlertService.handleRaid(payload.platform, payload.user, payload.viewers);
+        AlertService.handleRaid(payload);
     }
 );
 
@@ -52,7 +53,7 @@ EventBus.subscribe<{
     StreamElementsEventType.Tip,
 
     payload => {
-        AlertService.handleTip(payload.platform, payload.user, payload.amount, payload.currency);
+        AlertService.handleTip(payload);
     }
 );
 
@@ -64,7 +65,7 @@ EventBus.subscribe<{
     StreamElementsEventType.Cheer,
 
     payload => {
-        AlertService.handleCheer(payload.platform, payload.user, payload.bits);
+        AlertService.handleCheer(payload);
     }
 );
 
@@ -76,7 +77,7 @@ EventBus.subscribe<{
     StreamElementsEventType.SubscribeGifted,
 
     payload => {
-        AlertService.handleSubscribeGifted(payload.platform, payload.user, payload.count);
+        AlertService.handleSubscribeGifted(payload);
     }
 );
 
@@ -89,6 +90,6 @@ EventBus.subscribe<{
     StreamElementsEventType.SubscribePrime,
 
     payload => {
-        AlertService.handleSubscribePrime(payload.platform, payload.user, payload);
+        AlertService.handleSubscribePrime(payload);
     }
 );

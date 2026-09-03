@@ -4,6 +4,7 @@ import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
+import { sleep } from "@/s.utils/util";
 import AlertEngine from "./AlertEngine";
 
 class AlertScheduler implements Lifecycle {
@@ -53,7 +54,7 @@ class AlertScheduler implements Lifecycle {
                 console.error("[AlertScheduler] Error:", error);
             }
 
-            await this.sleep(100);
+            await sleep(100);
         }
     }
 
@@ -75,10 +76,6 @@ class AlertScheduler implements Lifecycle {
         }
 
         await AlertEngine.play(next.id);
-    }
-
-    private sleep(ms: number) {
-        return new Promise(resolve => setTimeout(resolve, ms));
     }
 }
 
