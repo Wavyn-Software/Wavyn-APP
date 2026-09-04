@@ -14,6 +14,7 @@ import AlertSection from "@/components/Alerts/AlertSection";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
+import { useToast } from "@/contexts/ToastContext";
 import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
@@ -74,6 +75,8 @@ export default function AlertSettingsPanel({
     const [previewSource, setPreviewSource] = useState<"global" | "selector" | null>(null);
 
     const [previewVoiceId, setPreviewVoiceId] = useState<TikTokVoice | undefined>(TtsPreviewService.getVoiceId());
+
+    const { warning } = useToast();
 
     useEffect(() => {
         return TtsPreviewService.subscribe((state, voiceId) => {
@@ -203,10 +206,39 @@ export default function AlertSettingsPanel({
                               threshold: variant.threshold,
                               minimumThreshold,
                               onVariantChange: onSelectedVariantChange,
-                              onThresholdChange: value =>
+                              onThresholdChange: value => {
+                                  if (variant.id === "default") {
+                                      return;
+                                  }
+
+                                  if (value <= minimumThreshold) {
+                                      warning({
+                                          title: "Threshold no válido",
+                                          message: `El valor permitido tiene que ser mayor que ${minimumThreshold}.`
+                                      });
+                                      return;
+                                  }
+
+                                  if (value === variant.threshold) {
+                                      return;
+                                  }
+
+                                  const thresholdExists = variants.some(
+                                      currentVariant => currentVariant.id !== variant.id && currentVariant.threshold === value
+                                  );
+
+                                  if (thresholdExists) {
+                                      warning({
+                                          title: "Threshold no válido",
+                                          message: "Ya existe otra variante con ese threshold."
+                                      });
+                                      return;
+                                  }
+
                                   onVariantChange?.({
                                       threshold: value
-                                  }),
+                                  });
+                              },
                               onCreate: onCreateVariant,
                               onDuplicate: onDuplicateVariant,
                               onRemove: onRemoveVariant
@@ -243,26 +275,14 @@ export default function AlertSettingsPanel({
                                 }}
                             >
                                 {previewSource === "global" && previewState === "loading" ? (
-                                    <>
-                                        <LoaderCircle
-                                            size={14}
-                                            className="alert-settings-tts-test-button-loader"
-                                        />
-
-                                        {/* <span>Cargando...</span> */}
-                                    </>
+                                    <LoaderCircle
+                                        size={14}
+                                        className="alert-settings-tts-test-button-loader"
+                                    />
                                 ) : previewSource === "global" && previewState === "playing" ? (
-                                    <>
-                                        <Square size={12} />
-
-                                        {/* <span>Parar</span> */}
-                                    </>
+                                    <Square size={12} />
                                 ) : (
-                                    <>
-                                        <Play size={14} />
-
-                                        {/* <span>Probar voz</span> */}
-                                    </>
+                                    <Play size={14} />
                                 )}
                             </button>
                         </div>
