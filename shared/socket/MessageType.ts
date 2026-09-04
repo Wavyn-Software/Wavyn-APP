@@ -25,6 +25,10 @@ export enum MessageType {
     // Event
     EventSettingsUpdated = "event.settings.updated",
 
+    // Chat
+    ChatMessage = "chat.message",
+    ChatSettingsUpdated = "chat.settings.updated",
+
     // Status
     ApplicationGetStatus = "application.get-status",
     ApplicationStatus = "application.status"

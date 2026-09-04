@@ -48,7 +48,10 @@ export const SettingsKey = {
     WEBSOCKET_PORT: "server.websocket_port",
 
     // Event overlays
-    EVENT_OVERLAY: "event.overlay"
+    EVENT_OVERLAY: "event.overlay",
+
+    // Chat overlay
+    CHAT_OVERLAY: "chat.overlay"
 } as const;
 
 export type SettingsKey = (typeof SettingsKey)[keyof typeof SettingsKey];

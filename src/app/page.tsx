@@ -12,6 +12,11 @@ const panels = [
         route: "/panel/alerts"
     },
     {
+        name: "Chat",
+        description: "Panel para gestionar y visualizar el chat.",
+        route: "/panel/chat"
+    },
+    {
         name: "Eventos",
         description: "Panel para gestionar y visualizar los eventos.",
         route: "/panel/event"
@@ -23,6 +28,11 @@ const overlays = [
         name: "Alertas",
         description: "Overlay para mostrar las alertas del stream.",
         route: "/alerts"
+    },
+    {
+        name: "Chat",
+        description: "Overlay para mostrar el chat del stream.",
+        route: "/chat"
     },
     {
         name: "Eventos",

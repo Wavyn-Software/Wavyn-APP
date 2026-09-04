@@ -11,8 +11,6 @@ class StreamElementsActivityMapper {
 
         const activityKey = `${platform}.${activity.type}` as const;
 
-        // console.log(`[StreamElementsActivityMapper] Mapeando evento de StreamElements: ${JSON.stringify(activity, null, 4)}`);
-
         switch (activityKey) {
             case "twitch.follow":
             case "kick.follow":
