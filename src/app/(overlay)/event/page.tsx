@@ -37,8 +37,6 @@ export default function EventOverlay() {
 
     const remaining = formatEventCountdown(countdown);
 
-    const countdownText = countdown.finished ? settings.countdownFinishedText : remaining;
-
     const imageUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
 
     return (
@@ -135,9 +133,9 @@ export default function EventOverlay() {
                     </div>
                 )}
 
-                {settings.countdownStyle.visible && countdownText !== "" && (
+                {settings.countdownStyle.visible && (
                     <div
-                        className="event-overlay__countdown"
+                        className={`event-overlay__countdown ${countdown.finished ? "event-overlay__countdown--finished" : ""}`}
                         style={{
                             fontFamily: settings.countdownStyle.fontFamily,
                             fontSize: `${settings.countdownStyle.fontSize}px`,
@@ -146,7 +144,11 @@ export default function EventOverlay() {
                             textAlign: settings.countdownStyle.align
                         }}
                     >
-                        {countdownText}
+                        <span className="event-overlay__countdown-size">{settings.countdownFinishedText}</span>
+
+                        <span className="event-overlay__countdown-remaining">{remaining}</span>
+
+                        <span className="event-overlay__countdown-finished">{settings.countdownFinishedText}</span>
                     </div>
                 )}
             </div>
