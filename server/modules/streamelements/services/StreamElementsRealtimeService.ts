@@ -9,6 +9,8 @@ import ApplicationStatusService from "@/server/services/ApplicationStatusService
 import { Platform } from "@/shared/platform/Platform";
 
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
+
+import StreamElementsChatProcessor from "./StreamElementsChatProcessor";
 import StreamElementsEventProcessor from "./StreamElementsEventProcessor";
 import StreamElementsJwtService from "./StreamElementsJwtService";
 import StreamElementsService from "./StreamElementsService";
@@ -108,7 +110,10 @@ class StreamElementsRealtimeService implements Lifecycle {
 
             switch (packet.type) {
                 case "welcome":
-                    this.subscribe(socket, jwt, channel, platform);
+                    this.subscribe(socket, jwt, channel, platform, "channel.activities");
+
+                    this.subscribe(socket, jwt, channel, platform, "channel.chat.message");
+
                     break;
 
                 case "response":
@@ -126,9 +131,21 @@ class StreamElementsRealtimeService implements Lifecycle {
 
                 case "message":
                     try {
-                        const activity = packet.data as StreamElementsActivity;
+                        switch (packet.topic) {
+                            case "channel.activities": {
+                                const activity = packet.data as StreamElementsActivity;
 
-                        StreamElementsEventProcessor.process(platform, activity);
+                                StreamElementsEventProcessor.process(platform, activity);
+
+                                break;
+                            }
+
+                            case "channel.chat.message": {
+                                StreamElementsChatProcessor.process(platform, packet.data);
+
+                                break;
+                            }
+                        }
                     } catch (error) {
                         console.error(`[SE:${platform}]`, error);
                     }
@@ -164,7 +181,7 @@ class StreamElementsRealtimeService implements Lifecycle {
         };
     }
 
-    private subscribe(socket: WebSocket, jwt: string, channel: string, platform: Platform) {
+    private subscribe(socket: WebSocket, jwt: string, channel: string, platform: Platform, topic: string) {
         const connection = this.#connections.get(platform);
 
         if (connection?.socket !== socket) {
@@ -177,12 +194,9 @@ class StreamElementsRealtimeService implements Lifecycle {
             nonce: crypto.randomUUID(),
 
             data: {
-                topic: "channel.activities",
-
+                topic,
                 room: channel,
-
                 token: jwt,
-
                 token_type: "jwt"
             }
         };
@@ -225,12 +239,14 @@ class StreamElementsRealtimeService implements Lifecycle {
     reconnect(platform?: Platform) {
         if (platform) {
             this.disconnect(platform);
+
             this.initializePlatform(platform);
 
             return;
         }
 
         this.disconnect();
+
         this.initialize();
     }
 

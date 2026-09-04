@@ -35,6 +35,11 @@ const overlays = [
         route: "/chat"
     },
     {
+        name: "Chat (WhatsApp)",
+        description: "Overlay para mostrar el chat con stilo de WhatsApp del stream.",
+        route: "/wa-chat"
+    },
+    {
         name: "Eventos",
         description: "Overlay para mostrar los eventos del stream.",
         route: "/event"

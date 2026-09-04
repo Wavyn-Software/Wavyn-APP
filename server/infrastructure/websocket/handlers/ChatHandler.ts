@@ -1,4 +1,4 @@
-// server/websocket/handlers/ChatHandler.ts
+// server/infrastructure/websocket/handlers/ChatHandler.ts
 
 import manager from "@/server/infrastructure/websocket/manager";
 
