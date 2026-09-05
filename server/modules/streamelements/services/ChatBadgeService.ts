@@ -8,9 +8,12 @@ import TwitchBadgeService from "./TwitchBadgeService";
 
 // import YouTubeBadgeService from "./YouTubeBadgeService";
 
+export const MAX_EMOTES_TYPES = 3;
+
 export interface ChatBadge {
     id: string;
     imageUrl?: string;
+    sort_order?: number;
 }
 
 class ChatBadgeService {
@@ -55,7 +58,7 @@ class ChatBadgeService {
                     return [];
                 }
 
-                return KickBadgeService.resolveAll(broadcasterId, userId);
+                return KickBadgeService.resolveAll(broadcasterId, userId, badges);
 
             default:
                 return [];

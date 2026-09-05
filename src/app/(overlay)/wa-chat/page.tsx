@@ -207,7 +207,7 @@ export default function WaChatOverlay() {
                                         }}
                                     >
                                         {message.fragments?.map((fragment, index) =>
-                                            fragment.imageUrl ? (
+                                            fragment.type === "emote" ? (
                                                 <img
                                                     key={`${message.id}-fragment-${index}`}
                                                     src={fragment.imageUrl}
@@ -215,8 +215,8 @@ export default function WaChatOverlay() {
                                                     title={fragment.text ?? undefined}
                                                     style={{
                                                         display: "inline-block",
-                                                        width: "28px",
-                                                        height: "28px",
+                                                        width: message.isEmoteType ? "80px" : "28px",
+                                                        height: message.isEmoteType ? "80px" : "28px",
                                                         objectFit: "contain",
                                                         flexShrink: 0,
                                                         verticalAlign: "middle"

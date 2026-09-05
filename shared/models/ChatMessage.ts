@@ -26,6 +26,8 @@ export interface ChatMessage {
     isModerator?: boolean;
     isBroadcaster?: boolean;
 
+    isEmoteType?: boolean;
+
     fragments?: {
         type: "text" | "emote" | "mention" | "link";
         id?: string;

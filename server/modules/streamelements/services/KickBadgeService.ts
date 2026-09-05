@@ -1,5 +1,8 @@
 // server/modules/streamelements/services/KickBadgeService.ts
 
+import { access } from "node:fs/promises";
+import path from "node:path";
+
 import type { ChatBadge } from "./ChatBadgeService";
 
 interface KickBadge {
@@ -29,7 +32,6 @@ interface KickIdentityResponse {
         code: number;
         message: string;
     };
-
     data?: {
         identity?: KickIdentity;
     };
@@ -39,12 +41,45 @@ interface KickChannelResponse {
     id?: number;
 }
 
-class KickBadgeService {
-    private channelCache = new Map<string, string>();
+interface BadgeData {
+    set_id?: string;
+    id?: string;
+    type?: string;
+    sort_order?: number;
+}
 
-    private badgeCache = new Map<string, KickIdentity>();
+class KickBadgeService {
+    private readonly channelCache = new Map<string, string>();
+
+    private readonly badgeCache = new Map<string, KickIdentity>();
 
     private readonly globalBadgeBaseUrl = "https://cpwemotes.co.uk/kick/kickBadges";
+
+    // private readonly globalBadgeBaseUrl = "https://www.kickdatabase.com/kickBadges";
+
+    private readonly publicBadgePath = path.join(process.cwd(), "public", "badges", "kick");
+
+    private async getLocalBadgeUrl(badgeId: string): Promise<string | undefined> {
+        const filePath = path.join(this.publicBadgePath, `${badgeId}.svg`);
+
+        try {
+            await access(filePath);
+
+            return `/badges/kick/${encodeURIComponent(badgeId)}.svg`;
+        } catch {
+            return undefined;
+        }
+    }
+
+    private async getBadgeImageUrl(badgeId: string): Promise<string> {
+        const localUrl = await this.getLocalBadgeUrl(badgeId);
+
+        if (localUrl) {
+            return localUrl;
+        }
+
+        return `${this.globalBadgeBaseUrl}/${encodeURIComponent(badgeId)}.svg`;
+    }
 
     private async getChannelId(channelSlug: string): Promise<string | undefined> {
         const cached = this.channelCache.get(channelSlug);
@@ -78,7 +113,11 @@ class KickBadgeService {
         }
     }
 
-    async resolveAll(channelSlug: string, userId: string): Promise<ChatBadge[]> {
+    async resolveAll(
+        channelSlug: string,
+        userId: string,
+        badges?: Array<{ set_id?: string; id?: string }>
+    ): Promise<ChatBadge[]> {
         const broadcasterId = await this.getChannelId(channelSlug);
 
         if (!broadcasterId) {
@@ -121,6 +160,8 @@ class KickBadgeService {
          * Primero badges_v2
          */
         for (const badge of identity.badges_v2 ?? []) {
+            if (Number(badge.metadata?.level ?? 0) <= 1) continue;
+
             const id =
                 badge.name === "level" && badge.metadata?.level !== undefined ? `level:${badge.metadata.level}` : badge.name;
 
@@ -130,23 +171,28 @@ class KickBadgeService {
             });
         }
 
+        const badgeList: BadgeData[] = badges?.length ? badges : (identity.badges ?? []);
+
         /*
          * Después badges normales
          */
-        for (const badge of identity.badges ?? []) {
-            const id = badge.type;
+        for (const badge of badgeList) {
+            const id = (badge?.type ?? badge?.id)!;
 
             if (resolvedBadges.some(item => item.id === id)) {
                 continue;
             }
 
+            const imageUrl = await this.getBadgeImageUrl(id);
+
             resolvedBadges.push({
                 id,
-                imageUrl: `${this.globalBadgeBaseUrl}/${encodeURIComponent(badge.type)}.svg`
+                imageUrl,
+                sort_order: badge?.sort_order
             });
         }
 
-        return resolvedBadges;
+        return resolvedBadges.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
     }
 
     async resolve(channelSlug: string, userId: string, type: string, count?: number): Promise<ChatBadge> {
