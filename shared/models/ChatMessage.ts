@@ -28,6 +28,7 @@ export interface ChatMessage {
 
     fragments?: {
         type: "text" | "emote" | "mention" | "link";
+        id?: string;
         text: string;
         imageUrl?: string;
     }[];

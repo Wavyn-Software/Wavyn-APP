@@ -3,15 +3,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useRef } from "react";
 
-import useChat from "@/hooks/useChat";
+import { useCallback, useEffect, useRef } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
-const EXIT_THRESHOLD = 8;
+import useChat from "@/hooks/useChat";
 
-export default function ChatOverlay() {
+const EXIT_THRESHOLD = 10;
+
+export default function WaChatOverlay() {
     const { messages, remove } = useChat();
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -45,6 +46,7 @@ export default function ChatOverlay() {
 
             if (container) {
                 const containerRect = container.getBoundingClientRect();
+
                 const topLimit = containerRect.top;
 
                 for (const message of messagesRef.current) {
@@ -69,13 +71,16 @@ export default function ChatOverlay() {
 
         return () => {
             running = false;
+
             cancelAnimationFrame(animationFrame);
         };
     }, [remove]);
 
+    console.log("Rendering WaChatOverlay with messages:", messages);
+
     return (
         <main
-            className="overlay-root"
+            className="overlay-root wa-chat"
             style={{
                 position: "relative",
                 width: "100%",
@@ -90,7 +95,6 @@ export default function ChatOverlay() {
                     right: "20px",
                     top: "20px",
                     bottom: "20px",
-
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "flex-end",
@@ -103,6 +107,12 @@ export default function ChatOverlay() {
                             key={message.id}
                             ref={element => {
                                 setMessageRef(message.id, element);
+                            }}
+                            className="wa-chat-message"
+                            style={{
+                                width: "100%",
+                                display: "flex",
+                                justifyContent: message.isBroadcaster ? "flex-end" : "flex-start"
                             }}
                             layout
                             initial={{
@@ -138,30 +148,92 @@ export default function ChatOverlay() {
                                 }
                             }}
                         >
-                            <Bubble variant="secondary">
-                                <BubbleContent>
-                                    <strong
+                            <Bubble
+                                variant="secondary"
+                                align={message.isBroadcaster ? "end" : "start"}
+                                className="wa-chat-bubble"
+                            >
+                                <BubbleContent
+                                    className={
+                                        message.isBroadcaster ? "wa-chat-bubble-content-broadcaster" : "wa-chat-bubble-content"
+                                    }
+                                >
+                                    <div
                                         style={{
-                                            display: "block",
-                                            color: message.user.color,
-                                            fontSize: "16px",
-                                            lineHeight: "20px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: "5px",
+                                            minHeight: "20px",
                                             marginBottom: "2px"
                                         }}
                                     >
-                                        {message.user.displayName}
-                                    </strong>
+                                        {message.badges?.map(badge =>
+                                            badge.imageUrl ? (
+                                                <img
+                                                    key={badge.id}
+                                                    src={badge.imageUrl}
+                                                    alt=""
+                                                    style={{
+                                                        width: "18px",
+                                                        height: "18px",
+                                                        objectFit: "contain",
+                                                        flexShrink: 0
+                                                    }}
+                                                />
+                                            ) : null
+                                        )}
 
-                                    <span
+                                        <strong
+                                            style={{
+                                                color: message.user.color,
+                                                fontSize: "16px",
+                                                lineHeight: "20px",
+                                                fontWeight: 700
+                                            }}
+                                        >
+                                            {message.user.displayName}
+                                        </strong>
+                                    </div>
+
+                                    <div
                                         style={{
-                                            display: "block",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            flexWrap: "wrap",
+                                            gap: "2px",
                                             fontSize: "15px",
-                                            lineHeight: "20px",
+                                            lineHeight: "28px",
                                             wordBreak: "break-word"
                                         }}
                                     >
-                                        {message.fragments?.map(fragment => fragment.text).join("")}
-                                    </span>
+                                        {message.fragments?.map((fragment, index) =>
+                                            fragment.imageUrl ? (
+                                                <img
+                                                    key={`${message.id}-fragment-${index}`}
+                                                    src={fragment.imageUrl}
+                                                    alt={fragment.text ?? ""}
+                                                    title={fragment.text ?? undefined}
+                                                    style={{
+                                                        display: "inline-block",
+                                                        width: "28px",
+                                                        height: "28px",
+                                                        objectFit: "contain",
+                                                        flexShrink: 0,
+                                                        verticalAlign: "middle"
+                                                    }}
+                                                />
+                                            ) : (
+                                                <span
+                                                    key={`${message.id}-fragment-${index}`}
+                                                    style={{
+                                                        whiteSpace: "pre-wrap"
+                                                    }}
+                                                >
+                                                    {fragment.text}
+                                                </span>
+                                            )
+                                        )}
+                                    </div>
                                 </BubbleContent>
                             </Bubble>
                         </motion.div>

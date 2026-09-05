@@ -1,5 +1,5 @@
 // server/events/ServerEventBus.ts
-import type StreamElementsEventType from "../modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 
 type Listener<T = unknown> = (payload: T) => void;
 

@@ -1,7 +1,7 @@
 // server/events/register.ts
 
 import AlertService from "@/server/modules/alerts/services/AlertService";
-import StreamElementsEventType from "../modules/streamelements/StreamElementsEventType";
+import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import EventBus from "./ServerEventBus";
 
 import type { UserData } from "@/shared/models/UserData";
