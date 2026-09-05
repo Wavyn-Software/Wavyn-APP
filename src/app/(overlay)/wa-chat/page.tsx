@@ -3,17 +3,46 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-
 import { useCallback, useEffect, useRef } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
 import useChat from "@/hooks/useChat";
+import useWaChatSettings from "@/hooks/useWaChatSettings";
+
+import useEvent from "@/core/events/useEvent";
+
+import { MessageType } from "@/shared/socket/MessageType";
+import type { WaChatOverlaySettings } from "@/shared/models/WaChatOverlaySettings";
+
+import useFont from "@/hooks/useFont";
 
 const EXIT_THRESHOLD = 10;
 
 export default function WaChatOverlay() {
     const { messages, remove } = useChat();
+
+    const { settings, updateFromServer } = useWaChatSettings();
+
+    useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
+        updateFromServer(updatedSettings);
+    });
+
+    useFont({
+        id: settings.authorStyle.fontId,
+        family: settings.authorStyle.fontFamily,
+        weight: settings.authorStyle.fontWeight
+    });
+
+    useFont({
+        id: settings.messageStyle.fontId,
+        family: settings.messageStyle.fontFamily,
+        weight: settings.messageStyle.fontWeight
+    });
+
+    useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
+        updateFromServer(updatedSettings);
+    });
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +105,56 @@ export default function WaChatOverlay() {
         };
     }, [remove]);
 
-    console.log("Rendering WaChatOverlay with messages:", messages);
+    const visibleMessages = messages.filter(message => {
+        const platform = message.platform;
+
+        if (!platform) {
+            return true;
+        }
+
+        const platformKey = (() => {
+            switch (platform) {
+                case "twitch":
+                    return "Twitch";
+
+                case "kick":
+                    return "Kick";
+
+                case "youtube":
+                    return "YouTube";
+
+                default:
+                    return null;
+            }
+        })();
+
+        if (!platformKey) {
+            return true;
+        }
+
+        // Ignorar comandos según la plataforma.
+        if (settings.ignoreCommands[platformKey]) {
+            const text = message.fragments
+                ?.map(fragment => fragment.text ?? "")
+                .join("")
+                .trim();
+
+            if (text?.startsWith("!")) {
+                return false;
+            }
+        }
+
+        // Ignorar usuarios según la plataforma.
+        const ignoredUsers: string[] = settings.ignoreUsers[platformKey];
+
+        const username = message.user.displayName?.toLowerCase();
+
+        if (username && ignoredUsers.some(user => user.toLowerCase() === username)) {
+            return false;
+        }
+
+        return true;
+    });
 
     return (
         <main
@@ -102,7 +180,7 @@ export default function WaChatOverlay() {
                 }}
             >
                 <AnimatePresence initial={false}>
-                    {messages.map(message => (
+                    {visibleMessages.map(message => (
                         <motion.div
                             key={message.id}
                             ref={element => {
@@ -110,8 +188,6 @@ export default function WaChatOverlay() {
                             }}
                             className="wa-chat-message"
                             style={{
-                                width: "100%",
-                                display: "flex",
                                 justifyContent: message.isBroadcaster ? "flex-end" : "flex-start"
                             }}
                             layout
@@ -152,32 +228,32 @@ export default function WaChatOverlay() {
                                 variant="secondary"
                                 align={message.isBroadcaster ? "end" : "start"}
                                 className="wa-chat-bubble"
+                                style={{
+                                    opacity: settings.bubbleOpacity
+                                }}
                             >
                                 <BubbleContent
                                     className={
                                         message.isBroadcaster ? "wa-chat-bubble-content-broadcaster" : "wa-chat-bubble-content"
                                     }
+                                    style={{
+                                        backgroundColor: message.isBroadcaster
+                                            ? settings.broadcasterBubbleColor
+                                            : settings.bubbleColor
+                                    }}
                                 >
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: "5px",
-                                            minHeight: "20px",
-                                            marginBottom: "2px"
-                                        }}
-                                    >
+                                    <div className="wa-chat-author">
                                         {message.badges?.map(badge =>
                                             badge.imageUrl ? (
                                                 <img
                                                     key={badge.id}
                                                     src={badge.imageUrl}
                                                     alt=""
+                                                    className="wa-chat-badge"
                                                     style={{
-                                                        width: "18px",
-                                                        height: "18px",
-                                                        objectFit: "contain",
-                                                        flexShrink: 0
+                                                        height: message.isBroadcaster
+                                                            ? `${settings.broadcasterBadgeHeight}px`
+                                                            : `${settings.badgeHeight}px`
                                                     }}
                                                 />
                                             ) : null
@@ -186,9 +262,10 @@ export default function WaChatOverlay() {
                                         <strong
                                             style={{
                                                 color: message.user.color,
-                                                fontSize: "16px",
-                                                lineHeight: "20px",
-                                                fontWeight: 700
+                                                fontSize: `${settings.authorStyle.fontSize}px`,
+                                                lineHeight: `${settings.authorStyle.fontSize + 4}px`,
+                                                fontFamily: settings.authorStyle.fontFamily,
+                                                fontWeight: settings.authorStyle.fontWeight
                                             }}
                                         >
                                             {message.user.displayName}
@@ -196,14 +273,13 @@ export default function WaChatOverlay() {
                                     </div>
 
                                     <div
+                                        className="wa-chat-message-content"
                                         style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            flexWrap: "wrap",
-                                            gap: "2px",
-                                            fontSize: "15px",
-                                            lineHeight: "28px",
-                                            wordBreak: "break-word"
+                                            fontSize: `${settings.messageStyle.fontSize}px`,
+                                            lineHeight: `${settings.messageStyle.fontSize + 4}px`,
+                                            fontFamily: settings.messageStyle.fontFamily,
+                                            fontWeight: settings.messageStyle.fontWeight,
+                                            color: settings.messageStyle.fontColor
                                         }}
                                     >
                                         {message.fragments?.map((fragment, index) =>
@@ -213,24 +289,15 @@ export default function WaChatOverlay() {
                                                     src={fragment.imageUrl}
                                                     alt={fragment.text ?? ""}
                                                     title={fragment.text ?? undefined}
+                                                    className="wa-chat-emote"
                                                     style={{
-                                                        display: "inline-block",
-                                                        width: message.isEmoteType ? "80px" : "28px",
-                                                        height: message.isEmoteType ? "80px" : "28px",
-                                                        objectFit: "contain",
-                                                        flexShrink: 0,
-                                                        verticalAlign: "middle"
+                                                        height: message.isEmoteType
+                                                            ? `${settings.emoteTypeImageHeight}px`
+                                                            : `${settings.imageHeight}px`
                                                     }}
                                                 />
                                             ) : (
-                                                <span
-                                                    key={`${message.id}-fragment-${index}`}
-                                                    style={{
-                                                        whiteSpace: "pre-wrap"
-                                                    }}
-                                                >
-                                                    {fragment.text}
-                                                </span>
+                                                <span key={`${message.id}-fragment-${index}`}>{fragment.text}</span>
                                             )
                                         )}
                                     </div>

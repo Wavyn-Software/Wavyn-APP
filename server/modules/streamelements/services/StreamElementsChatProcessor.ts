@@ -1,28 +1,62 @@
 // server/modules/streamelements/services/StreamElementsChatProcessor.ts
 
+import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
 
 import KickChatProcessor from "./KickChatProcessor";
 import TwitchChatProcessor from "./TwitchChatProcessor";
-// import YouTubeChatProcessor from "./YouTubeChatProcessor";
+import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
 
 class StreamElementsChatProcessor {
+    private nextSequence = 0;
+    private nextToEmit = 0;
+
+    private readonly pending = new Map<number, Promise<ChatMessage | null>>();
+
     process(platform: Platform, data: unknown) {
+        const sequence = this.nextSequence++;
+
+        const promise = this.processMessage(platform, data);
+
+        this.pending.set(sequence, promise);
+
+        void this.emitInOrder();
+    }
+
+    private async processMessage(platform: Platform, data: unknown): Promise<ChatMessage | null> {
         switch (platform) {
             case Platform.Twitch:
-                TwitchChatProcessor.process(data);
-                break;
+                return TwitchChatProcessor.process(data);
 
             case Platform.Kick:
-                KickChatProcessor.process(data);
-                break;
+                return KickChatProcessor.process(data);
 
             // case Platform.YouTube:
-            //     YouTubeChatProcessor.process(data);
-            //     break;
+            //     return YouTubeChatProcessor.process(data);
 
             default:
                 console.warn(`[StreamElementsChatProcessor] Unsupported platform: ${platform}`);
+                return null;
+        }
+    }
+
+    private async emitInOrder() {
+        while (this.pending.has(this.nextToEmit)) {
+            const sequence = this.nextToEmit;
+            const promise = this.pending.get(sequence);
+
+            if (!promise) {
+                break;
+            }
+
+            const message = await promise;
+
+            this.pending.delete(sequence);
+            this.nextToEmit++;
+
+            if (message) {
+                ChatHandler.message(message);
+            }
         }
     }
 }

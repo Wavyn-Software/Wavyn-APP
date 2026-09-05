@@ -1,7 +1,5 @@
 // server/modules/streamelements/services/TwitchChatProcessor.ts
 
-import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
-
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import { Platform } from "@/shared/platform/Platform";
@@ -9,9 +7,7 @@ import { Platform } from "@/shared/platform/Platform";
 import ChatBadgeService, { MAX_EMOTES_TYPES } from "./ChatBadgeService";
 
 class TwitchChatProcessor {
-    async process(data: any) {
-        console.log("[TwitchChatProcessor] Processing data:", data.badges);
-
+    async process(data: any): Promise<ChatMessage> {
         const badges = await ChatBadgeService.resolveAll(Platform.Twitch, data.broadcaster_user_id, data.badges ?? []);
 
         const fragments: ChatMessage["fragments"] = data.message.fragments.map((fragment: any) => {
@@ -61,7 +57,7 @@ class TwitchChatProcessor {
             isEmoteType
         };
 
-        ChatHandler.message(message);
+        return message;
     }
 }
 

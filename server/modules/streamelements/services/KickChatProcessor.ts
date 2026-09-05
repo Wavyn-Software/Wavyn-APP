@@ -1,7 +1,5 @@
 // server/modules/streamelements/services/KickChatProcessor.ts
 
-import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
-
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import { Platform } from "@/shared/platform/Platform";
@@ -9,7 +7,7 @@ import { Platform } from "@/shared/platform/Platform";
 import ChatBadgeService, { MAX_EMOTES_TYPES } from "./ChatBadgeService";
 
 class KickChatProcessor {
-    async process(data: any) {
+    async process(data: any): Promise<ChatMessage> {
         const identity = data.sender?.identity;
 
         const userId = String(data.sender?.user_id);
@@ -86,7 +84,7 @@ class KickChatProcessor {
             isEmoteType
         };
 
-        ChatHandler.message(message);
+        return message;
     }
 }
 

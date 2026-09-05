@@ -51,6 +51,7 @@ export const SettingsKey = {
     EVENT_OVERLAY: "event.overlay",
 
     // Chat overlay
+    WACHAT_OVERLAY: "wa-chat.overlay",
     CHAT_OVERLAY: "chat.overlay"
 } as const;
 
