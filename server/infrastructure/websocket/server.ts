@@ -20,6 +20,8 @@ import WaChatHandler from "./handlers/WaChatHandler";
 
 import SchedulerHandler from "./handlers/SchedulerHandler";
 
+import EventBus from "@/core/events/EventBus";
+
 class WebSocketModule implements Lifecycle {
     private server: WebSocketServer | null = null;
 
@@ -30,6 +32,10 @@ class WebSocketModule implements Lifecycle {
 
         this.server = new WebSocketServer({
             port: 5181
+        });
+
+        EventBus.subscribe(event => {
+            manager.broadcast(event);
         });
 
         console.log("🚀 WebSocket iniciado");

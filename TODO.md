@@ -1,4 +1,4 @@
-[ ] Si un mensaje es eliminado, eliminarlo del overlay
+[ ] Copiar la configuración para los widgets de moderación y detectar los mensajes de moderación de StreamElements
 [ ] Emotes de 7tv
 [ ] Chat burbuja personalizable
 [ ] Chat en linea personalizable

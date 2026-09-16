@@ -32,5 +32,8 @@ export enum MessageType {
 
     // Status
     ApplicationGetStatus = "application.get-status",
-    ApplicationStatus = "application.status"
+    ApplicationStatus = "application.status",
+
+    // StreamElements
+    StreamElementsModeration = "streamelements.moderation"
 }

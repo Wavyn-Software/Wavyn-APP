@@ -12,8 +12,8 @@ import useWaChatSettings from "@/hooks/useWaChatSettings";
 
 import useEvent from "@/core/events/useEvent";
 
-import { MessageType } from "@/shared/socket/MessageType";
 import type { WaChatOverlaySettings } from "@/shared/models/WaChatOverlaySettings";
+import { MessageType } from "@/shared/socket/MessageType";
 
 import useFont from "@/hooks/useFont";
 
