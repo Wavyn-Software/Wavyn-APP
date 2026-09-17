@@ -29,7 +29,7 @@ const PLATFORM_MAP: Record<ModalPlatform, WidgetModerationPlatform> = {
     YouTube: "youtube"
 };
 
-export default function WidgetModerationModal({ open, onClose, status }: WidgetModerationModalProps) {
+export default function WidgetModerationModal({ open, onClose, status }: Readonly<WidgetModerationModalProps>) {
     const { success, error } = useToast();
 
     const [platform, setPlatform] = useState<ModalPlatform>("Twitch");
