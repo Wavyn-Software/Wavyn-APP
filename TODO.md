@@ -1,4 +1,5 @@
 [ ] Añadir un botón para eliminar la URL del Widget de moderación en el modal
+[ ] Guardar los datos en Appdata
 [ ] Emotes de 7tv
 [ ] Chat burbuja personalizable
 [ ] Chat en linea personalizable
