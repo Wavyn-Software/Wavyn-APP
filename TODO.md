@@ -1,4 +1,4 @@
-[ ] Copiar la configuración para los widgets de moderación y detectar los mensajes de moderación de StreamElements
+[ ] Añadir un botón para eliminar la URL del Widget de moderación en el modal
 [ ] Emotes de 7tv
 [ ] Chat burbuja personalizable
 [ ] Chat en linea personalizable
