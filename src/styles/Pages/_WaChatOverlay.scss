@@ -1,6 +1,33 @@
 // src/styles/Pages/_WaChat.scss
 
 .wa-chat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  .wa-chat-moderation-widget {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .wa-chat-messages {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 20px;
+    bottom: 20px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
   .wa-chat-message {
     width: 100%;
     display: flex;
@@ -14,8 +41,6 @@
   // Mensajes normales — izquierda
 
   .wa-chat-bubble-content {
-    // background: #202124 !important;
-    // color: #ffffff !important;
     border: none !important;
     border-radius: 12px !important;
     border-top-left-radius: 0 !important;
@@ -28,8 +53,6 @@
   // Mensajes del broadcaster — derecha
 
   .wa-chat-bubble-content-broadcaster {
-    // background: #44464b !important;
-    // color: #ffffff !important;
     border: none !important;
     border-radius: 12px !important;
     border-top-right-radius: 0 !important;

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
+import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChat from "@/hooks/useChat";
 import useWaChatSettings from "@/hooks/useWaChatSettings";
 
@@ -23,6 +24,7 @@ export default function WaChatOverlay() {
     const { messages, remove } = useChat();
 
     const { settings, updateFromServer } = useWaChatSettings();
+    const { status } = useApplicationStatus();
 
     useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
         updateFromServer(updatedSettings);
@@ -38,10 +40,6 @@ export default function WaChatOverlay() {
         id: settings.messageStyle.fontId,
         family: settings.messageStyle.fontFamily,
         weight: settings.messageStyle.fontWeight
-    });
-
-    useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
-        updateFromServer(updatedSettings);
     });
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -156,28 +154,44 @@ export default function WaChatOverlay() {
         return true;
     });
 
+    const moderationWidgets = [
+        {
+            platform: "twitch",
+            url: status?.streamElements.twitch.widgetModerationUrl
+        },
+        {
+            platform: "kick",
+            url: status?.streamElements.kick.widgetModerationUrl
+        },
+        {
+            platform: "youtube",
+            url: status?.streamElements.youtube.widgetModerationUrl
+        }
+    ].filter(
+        (
+            widget
+        ): widget is {
+            platform: string;
+            url: string;
+        } => Boolean(widget.url)
+    );
+
     return (
-        <main
-            className="overlay-root wa-chat"
-            style={{
-                position: "relative",
-                width: "100%",
-                height: "100%"
-            }}
-        >
+        <main className="overlay-root wa-chat">
+            {moderationWidgets.map(widget => (
+                <iframe
+                    key={widget.platform}
+                    src={widget.url}
+                    title={`StreamElements moderation widget - ${widget.platform}`}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    className="wa-chat-moderation-widget"
+                />
+            ))}
+
             <div
                 ref={containerRef}
-                style={{
-                    position: "absolute",
-                    left: "20px",
-                    right: "20px",
-                    top: "20px",
-                    bottom: "20px",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "flex-end",
-                    gap: "8px"
-                }}
+                className="wa-chat-messages"
             >
                 <AnimatePresence initial={false}>
                     {visibleMessages.map(message => (

@@ -35,7 +35,9 @@ class ApplicationStatusService {
 
             user: StreamElementsUserService.get(platform),
 
-            channel: StreamElementsService.getChannel(platform)
+            channel: StreamElementsService.getChannel(platform),
+
+            widgetModerationUrl: StreamElementsService.getWidgetModerationUrl(platform)
         };
     }
 

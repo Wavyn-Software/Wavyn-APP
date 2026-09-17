@@ -26,16 +26,19 @@ export const SettingsKey = {
     STREAMELEMENTS_TWITCH_LOGIN: "streamelements.twitch.login",
     STREAMELEMENTS_TWITCH_DISPLAY_NAME: "streamelements.twitch.display_name",
     STREAMELEMENTS_TWITCH_PROFILE_IMAGE_URL: "streamelements.twitch.profile_image_url",
+    STREAMELEMENTS_TWITCH_WIDGET_MODERATION_URL: "streamelements.twitch.widget_moderation_url",
 
     STREAMELEMENTS_KICK_USER_ID: "streamelements.kick.user_id",
     STREAMELEMENTS_KICK_LOGIN: "streamelements.kick.login",
     STREAMELEMENTS_KICK_DISPLAY_NAME: "streamelements.kick.display_name",
     STREAMELEMENTS_KICK_PROFILE_IMAGE_URL: "streamelements.kick.profile_image_url",
+    STREAMELEMENTS_KICK_WIDGET_MODERATION_URL: "streamelements.kick.widget_moderation_url",
 
     STREAMELEMENTS_YOUTUBE_USER_ID: "streamelements.youtube.user_id",
     STREAMELEMENTS_YOUTUBE_LOGIN: "streamelements.youtube.login",
     STREAMELEMENTS_YOUTUBE_DISPLAY_NAME: "streamelements.youtube.display_name",
     STREAMELEMENTS_YOUTUBE_PROFILE_IMAGE_URL: "streamelements.youtube.profile_image_url",
+    STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_URL: "streamelements.youtube.widget_moderation_url",
 
     // Application
     AUTO_START: "application.auto_start",

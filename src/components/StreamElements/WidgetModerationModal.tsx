@@ -1,0 +1,345 @@
+// src/components/StreamElements/WidgetModerationModal.tsx
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+import { siKick, siTwitch, siYoutube } from "simple-icons";
+
+import { WidgetModerationCode, type WidgetModerationPlatform } from "@/shared/code/widgetModerationCode";
+import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
+
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+
+import { Check, Copy, Save, X } from "lucide-react";
+
+import { useToast } from "@/contexts/ToastContext";
+
+type ModalPlatform = "Twitch" | "Kick" | "YouTube";
+
+interface WidgetModerationModalProps {
+    open: boolean;
+    onClose: () => void;
+    status: ApplicationStatus | null;
+}
+
+const PLATFORM_MAP: Record<ModalPlatform, WidgetModerationPlatform> = {
+    Twitch: "twitch",
+    Kick: "kick",
+    YouTube: "youtube"
+};
+
+export default function WidgetModerationModal({ open, onClose, status }: WidgetModerationModalProps) {
+    const { success, error } = useToast();
+
+    const [platform, setPlatform] = useState<ModalPlatform>("Twitch");
+
+    const [urls, setUrls] = useState({
+        Twitch: status?.streamElements.twitch.widgetModerationUrl ?? "",
+        Kick: status?.streamElements.kick.widgetModerationUrl ?? "",
+        YouTube: status?.streamElements.youtube.widgetModerationUrl ?? ""
+    });
+
+    const [saving, setSaving] = useState(false);
+    const [copied, setCopied] = useState(false);
+
+    useEffect(() => {
+        if (!status) {
+            return;
+        }
+
+        setUrls({
+            Twitch: status.streamElements.twitch.widgetModerationUrl ?? "",
+            Kick: status.streamElements.kick.widgetModerationUrl ?? "",
+            YouTube: status.streamElements.youtube.widgetModerationUrl ?? ""
+        });
+    }, [status]);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        setCopied(false);
+    }, [open, platform]);
+
+    const platformKey = PLATFORM_MAP[platform];
+
+    const code = useMemo(() => WidgetModerationCode[platformKey], [platformKey]);
+
+    const platformData = {
+        Twitch: {
+            icon: siTwitch,
+            color: `#${siTwitch.hex}`
+        },
+        Kick: {
+            icon: siKick,
+            color: `#${siKick.hex}`
+        },
+        YouTube: {
+            icon: siYoutube,
+            color: `#${siYoutube.hex}`
+        }
+    }[platform];
+
+    async function copyCode() {
+        try {
+            await navigator.clipboard.writeText(code);
+
+            setCopied(true);
+
+            success({
+                title: "Código copiado",
+                message: `El código del widget de ${platform} se ha copiado al portapapeles.`,
+                duration: 3000
+            });
+
+            window.setTimeout(() => {
+                setCopied(false);
+            }, 2000);
+        } catch (exception) {
+            console.error("[WidgetModerationModal] Error copiando código:", exception);
+
+            error({
+                title: "Error al copiar",
+                message: "No se pudo copiar el código al portapapeles."
+            });
+        }
+    }
+
+    async function saveUrl() {
+        const url = urls[platform].trim();
+
+        if (!url) {
+            error({
+                title: "URL no válida",
+                message: `Introduce la URL del widget de ${platform}.`
+            });
+
+            return;
+        }
+
+        try {
+            new URL(url);
+        } catch {
+            error({
+                title: "URL no válida",
+                message: "Introduce una URL válida para el widget de StreamElements."
+            });
+
+            return;
+        }
+
+        setSaving(true);
+
+        try {
+            const response = await fetch("/api/streamelements/widget-moderation", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    platform: platformKey,
+                    url
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error ?? "No se pudo guardar la URL.");
+            }
+
+            setUrls(current => ({
+                ...current,
+                [platform]: data.url ?? url
+            }));
+
+            success({
+                title: "URL guardada",
+                message: `La URL del widget de ${platform} se ha guardado correctamente.`,
+                duration: 3000
+            });
+        } catch (exception) {
+            console.error("[WidgetModerationModal] Error guardando URL:", exception);
+
+            error({
+                title: "No se pudo guardar",
+                message: exception instanceof Error ? exception.message : "No se pudo guardar la URL del widget."
+            });
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    if (!open) {
+        return null;
+    }
+
+    return (
+        <div
+            className="widget-moderation-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="widget-moderation-modal-title"
+            onMouseDown={event => {
+                if (event.target === event.currentTarget && !saving) {
+                    onClose();
+                }
+            }}
+        >
+            <div className="widget-moderation-modal__content">
+                <header className="widget-moderation-modal__header">
+                    <div>
+                        <span>StreamElements</span>
+
+                        <h2 id="widget-moderation-modal-title">Widget de moderación</h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="widget-moderation-modal__close"
+                        aria-label="Cerrar"
+                        onClick={onClose}
+                        disabled={saving}
+                    >
+                        <X size={15} />
+                    </button>
+                </header>
+
+                <div className="widget-moderation-modal__tabs">
+                    {(["Twitch", "Kick", "YouTube"] as ModalPlatform[]).map(item => {
+                        const itemData = {
+                            Twitch: siTwitch,
+                            Kick: siKick,
+                            YouTube: siYoutube
+                        }[item];
+
+                        return (
+                            <button
+                                key={item}
+                                type="button"
+                                className={`widget-moderation-modal__tab ${
+                                    platform === item ? "widget-moderation-modal__tab--active" : ""
+                                }`}
+                                style={
+                                    {
+                                        "--platform-color": `#${itemData.hex}`
+                                    } as React.CSSProperties
+                                }
+                                onClick={() => setPlatform(item)}
+                            >
+                                <SimpleIconComponent
+                                    icon={itemData}
+                                    size={18}
+                                />
+
+                                <span>{item}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="widget-moderation-modal__body">
+                    <section className="widget-moderation-modal__section">
+                        <div className="widget-moderation-modal__section-header">
+                            <div>
+                                <span>URL del Widget</span>
+
+                                <h3>
+                                    Configura el widget de{" "}
+                                    <span
+                                        style={{
+                                            color: platformData.color
+                                        }}
+                                    >
+                                        {platform}
+                                    </span>
+                                </h3>
+                            </div>
+                        </div>
+
+                        <p className="widget-moderation-modal__description">
+                            Copia la URL del Custom Widget de StreamElements. Esta URL se utilizará automáticamente para manejar
+                            los eventos de moderación.
+                        </p>
+
+                        <div className="widget-moderation-modal__url">
+                            <input
+                                type="url"
+                                value={urls[platform]}
+                                placeholder="https://streamelements.com/overlay/..."
+                                onChange={event =>
+                                    setUrls(current => ({
+                                        ...current,
+                                        [platform]: event.target.value
+                                    }))
+                                }
+                                disabled={saving}
+                            />
+
+                            <button
+                                type="button"
+                                onClick={saveUrl}
+                                disabled={saving}
+                            >
+                                <Save size={14} />
+
+                                <span>{saving ? "Guardando..." : "Guardar"}</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section className="widget-moderation-modal__section widget-moderation-modal__section--code">
+                        <div className="widget-moderation-modal__section-header">
+                            <div>
+                                <span>Custom Widget</span>
+
+                                <h3>Añade este código a StreamElements</h3>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="widget-moderation-modal__copy"
+                                onClick={copyCode}
+                            >
+                                {copied ? (
+                                    <>
+                                        <Check size={14} />
+                                        <span>Copiado</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Copy size={14} />
+                                        <span>Copiar código</span>
+                                    </>
+                                )}
+                            </button>
+                        </div>
+
+                        <p className="widget-moderation-modal__description">
+                            Crea un Custom Widget en StreamElements y pega el siguiente código en el editor JavaScript.
+                        </p>
+
+                        <div className="widget-moderation-modal__code">
+                            <pre>
+                                <code>{code}</code>
+                            </pre>
+                        </div>
+                    </section>
+
+                    <div className="widget-moderation-modal__platform-info">
+                        <SimpleIconComponent
+                            icon={platformData.icon}
+                            size={18}
+                        />
+
+                        <span>
+                            Este widget está configurado para <strong>{platform.toLowerCase()}</strong>.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

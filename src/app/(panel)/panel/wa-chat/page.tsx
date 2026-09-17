@@ -6,16 +6,23 @@ import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 import ChatField, { ChatFontOptions } from "@/components/Chat/ChatField";
-import useWaChatSettings from "@/hooks/useWaChatSettings";
+import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
+
 import useSocket from "@/core/socket/useSocket";
+import useApplicationStatus from "@/hooks/useApplicationStatus";
+import useAutosaveStatus from "@/hooks/useAutosaveStatus";
+import useWaChatSettings from "@/hooks/useWaChatSettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 import { useState } from "react";
 
 export default function WaChatPanel() {
     const { send } = useSocket();
+
+    const { status } = useApplicationStatus();
+
+    const [widgetModalOpen, setWidgetModalOpen] = useState(false);
 
     const [userInputs, setUserInputs] = useState({
         Twitch: "",
@@ -146,6 +153,23 @@ export default function WaChatPanel() {
             </header>
 
             <div className="wa-chat-panel__fields">
+                <section className="wa-chat-panel__section">
+                    <div className="wa-chat-panel__section-header">
+                        <div>
+                            <h2>Widget de moderación</h2>
+                            <span>Configura el widget de moderación.</span>
+                        </div>
+                    </div>
+
+                    <div className="wa-chat-panel__widget-moderation">
+                        <button
+                            type="button"
+                            onClick={() => setWidgetModalOpen(true)}
+                        >
+                            Configurar widget de moderación
+                        </button>
+                    </div>
+                </section>
                 <section className="wa-chat-panel__section">
                     <div className="wa-chat-panel__section-header">
                         <div>
@@ -707,6 +731,12 @@ export default function WaChatPanel() {
                     </div>
                 </section>
             </div>
+
+            <WidgetModerationModal
+                open={widgetModalOpen}
+                onClose={() => setWidgetModalOpen(false)}
+                status={status}
+            />
         </main>
     );
 }

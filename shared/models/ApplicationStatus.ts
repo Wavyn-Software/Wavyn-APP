@@ -13,6 +13,7 @@ export interface PlatformStatus {
     };
     user: UserProfile | null;
     channel: string | null;
+    widgetModerationUrl: string | null;
 }
 
 export interface ApplicationStatus {

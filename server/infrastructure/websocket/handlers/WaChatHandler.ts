@@ -6,8 +6,6 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 class WaChatHandler {
     settingsUpdated(data: unknown) {
-        console.log("[WaChatHandler] Broadcast de configuración:", data);
-
         manager.broadcast({
             type: MessageType.WaChatSettingsUpdated,
             data

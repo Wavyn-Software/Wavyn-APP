@@ -47,6 +47,19 @@ class StreamElementsService {
         }
     }
 
+    private getWidgetModerationUrlKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_URL;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_URL;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_URL;
+        }
+    }
+
     private getLastRecoveryKey(platform: Platform): SettingsKey {
         switch (platform) {
             case Platform.Twitch:
@@ -110,6 +123,18 @@ class StreamElementsService {
 
     setLastRecovery(platform: Platform, timestamp: number) {
         SettingsRepository.set(this.getLastRecoveryKey(platform), String(timestamp));
+    }
+
+    getWidgetModerationUrl(platform: Platform): string | null {
+        return SettingsRepository.get(this.getWidgetModerationUrlKey(platform));
+    }
+
+    setWidgetModerationUrl(platform: Platform, url: string) {
+        SettingsRepository.set(this.getWidgetModerationUrlKey(platform), url);
+    }
+
+    clearWidgetModerationUrl(platform: Platform) {
+        SettingsRepository.remove(this.getWidgetModerationUrlKey(platform));
     }
 }
 
