@@ -6,6 +6,8 @@
 @use "Components";
 @use "Pages";
 
+@use "./scrollbar";
+
 html,
 body {
   width: 100%;

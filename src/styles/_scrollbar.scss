@@ -1,0 +1,26 @@
+// src/styles/_scrollbar.scss
+
+@use "./variables" as *;
+
+* {
+  scrollbar-width: auto;
+  scrollbar-color: $border transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $border;
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: $primary;
+  }
+}

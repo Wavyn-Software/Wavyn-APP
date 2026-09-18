@@ -1,3 +1,4 @@
+[ ] Revisar la cola de alertas cuando el overlay no esta activo, debe de pasar la alerta igualmente o no pasarse
 [ ] Emotes de 7tv
 [ ] Chat burbuja personalizable
 [ ] Chat en linea personalizable
