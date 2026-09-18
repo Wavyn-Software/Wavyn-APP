@@ -1,269 +1,360 @@
 // server/services/StorageService.ts
-
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 
 import AdmZip from "adm-zip";
 
-import { closeDatabase, reopenDatabase } from "@/server/database/db";
+import { getDatabase } from "@/server/database/db";
+import { ASSETS_PATH } from "@/server/infrastructure/storage/StoragePaths";
 
-import { ASSETS_PATH, DATABASE_PATH, STORAGE_PATH } from "@/server/infrastructure/storage/StoragePaths";
+const DATABASE_ENTRY = "OBS-Stream/Storage/database/streaming.db";
 
-function isPathInside(parent: string, target: string) {
-    const relative = path.relative(parent, target);
-
-    return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
+interface SqliteObject {
+    type: string;
+    name: string;
+    sql: string | null;
 }
 
 class StorageService {
     async import(filePath: string) {
-        const tempPath = `${STORAGE_PATH}.importing`;
+        const tempDirectory = path.join(os.tmpdir(), "OBS-Stream", crypto.randomUUID());
 
-        let databaseClosed = false;
+        const tempDatabaseDirectory = path.join(tempDirectory, "database");
+
+        const tempAssetsDirectory = path.join(tempDirectory, "assets");
+
+        const tempDatabasePath = path.join(tempDatabaseDirectory, "streaming.db");
+
+        let attached = false;
 
         try {
-            if (!fs.existsSync(filePath)) {
-                throw new Error("El archivo de importación no existe.");
-            }
-
             const zip = new AdmZip(filePath);
             const entries = zip.getEntries();
 
-            console.log(
-                "[Storage] Entradas del ZIP:",
-                entries.map(entry => entry.entryName)
+            const databaseEntry = entries.find(entry => entry.entryName.replaceAll("\\", "/") === DATABASE_ENTRY);
+
+            if (!databaseEntry) {
+                throw new Error("El ZIP no contiene la base de datos streaming.db.");
+            }
+
+            const hasAssets = entries.some(entry =>
+                entry.entryName.replaceAll("\\", "/").startsWith("OBS-Stream/Storage/assets/")
             );
 
-            await fs.promises.rm(tempPath, {
-                recursive: true,
-                force: true
-            });
-
-            await fs.promises.mkdir(tempPath, {
-                recursive: true
-            });
-
-            const tempRoot = path.resolve(tempPath);
-
-            const storagePrefix = "OBS-Stream/Storage/";
-
-            let storageFound = false;
+            await fs.promises.mkdir(tempDatabaseDirectory, { recursive: true });
 
             /*
-             * Extraemos el ZIP a una ubicación temporal.
+             * Extraemos únicamente streaming.db al directorio temporal.
              */
-            for (const entry of entries) {
-                const entryPath = entry.entryName.replaceAll("\\", "/").replace(/^\/+/, "");
+            await fs.promises.writeFile(tempDatabasePath, databaseEntry.getData());
 
-                if (entryPath.includes("\0")) {
-                    throw new Error("El ZIP contiene una ruta no válida.");
+            /*
+             * Extraemos los assets al directorio temporal.
+             */
+            if (hasAssets) {
+                for (const entry of entries) {
+                    const entryName = entry.entryName.replaceAll("\\", "/");
+
+                    if (entry.isDirectory || !entryName.startsWith("OBS-Stream/Storage/assets/")) {
+                        continue;
+                    }
+
+                    const relativePath = entryName.slice("OBS-Stream/Storage/assets/".length);
+
+                    const destinationPath = path.join(tempAssetsDirectory, relativePath);
+
+                    await fs.promises.mkdir(path.dirname(destinationPath), { recursive: true });
+
+                    await fs.promises.writeFile(destinationPath, entry.getData());
                 }
+            }
 
-                if (entryPath === "OBS-Stream/Storage" || entryPath === "OBS-Stream/Storage/") {
-                    storageFound = true;
-                    continue;
-                }
+            const db = getDatabase();
 
-                if (!entryPath.startsWith(storagePrefix)) {
-                    continue;
-                }
+            db.prepare("ATTACH DATABASE ? AS imported").run(tempDatabasePath);
 
-                storageFound = true;
+            attached = true;
 
-                const storageRelativePath = entryPath.slice(storagePrefix.length);
+            try {
+                const migrate = db.transaction(() => {
+                    db.pragma("foreign_keys = OFF");
 
-                if (!storageRelativePath) {
-                    continue;
-                }
+                    /*
+                     * Obtener objetos de la BD importada.
+                     */
+                    const importedObjects = db
+                        .prepare(
+                            `
+                            SELECT
+                                type,
+                                name,
+                                sql
+                            FROM imported.sqlite_master
+                            WHERE sql IS NOT NULL
+                              AND name NOT LIKE 'sqlite_%'
+                            ORDER BY
+                                CASE type
+                                    WHEN 'table' THEN 0
+                                    WHEN 'index' THEN 1
+                                    WHEN 'trigger' THEN 2
+                                    WHEN 'view' THEN 3
+                                    ELSE 4
+                                END,
+                                name
+                        `
+                        )
+                        .all() as SqliteObject[];
 
-                /*
-                 * Los archivos auxiliares de SQLite
-                 * nunca se restauran.
-                 */
-                if (storageRelativePath === "database/streaming.db-shm" || storageRelativePath === "database/streaming.db-wal") {
-                    console.log("[Storage] Ignorando archivo SQLite:", storageRelativePath);
+                    /*
+                     * Eliminar triggers.
+                     */
+                    const currentTriggers = db
+                        .prepare(
+                            `
+                            SELECT name
+                            FROM main.sqlite_master
+                            WHERE type = 'trigger'
+                        `
+                        )
+                        .all() as Array<{ name: string }>;
 
-                    continue;
-                }
+                    for (const trigger of currentTriggers) {
+                        db.exec(`DROP TRIGGER IF EXISTS ${this.quote(trigger.name)}`);
+                    }
 
-                /*
-                 * Dentro de database únicamente
-                 * restauramos streaming.db.
-                 */
-                if (storageRelativePath.startsWith("database/") && storageRelativePath !== "database/streaming.db") {
-                    console.log("[Storage] Ignorando archivo de database:", storageRelativePath);
+                    /*
+                     * Eliminar vistas.
+                     */
+                    const currentViews = db
+                        .prepare(
+                            `
+                            SELECT name
+                            FROM main.sqlite_master
+                            WHERE type = 'view'
+                        `
+                        )
+                        .all() as Array<{ name: string }>;
 
-                    continue;
-                }
+                    for (const view of currentViews) {
+                        db.exec(`DROP VIEW IF EXISTS ${this.quote(view.name)}`);
+                    }
 
-                const destination = path.resolve(tempRoot, storageRelativePath);
+                    /*
+                     * Eliminar índices.
+                     */
+                    const currentIndexes = db
+                        .prepare(
+                            `
+                            SELECT name
+                            FROM main.sqlite_master
+                            WHERE type = 'index'
+                              AND name NOT LIKE 'sqlite_%'
+                        `
+                        )
+                        .all() as Array<{ name: string }>;
 
-                if (!isPathInside(tempRoot, destination)) {
-                    throw new Error("El ZIP contiene una ruta no segura.");
-                }
+                    for (const index of currentIndexes) {
+                        db.exec(`DROP INDEX IF EXISTS ${this.quote(index.name)}`);
+                    }
 
-                if (entry.isDirectory) {
-                    await fs.promises.mkdir(destination, {
-                        recursive: true
-                    });
+                    /*
+                     * Eliminar tablas.
+                     */
+                    const currentTables = db
+                        .prepare(
+                            `
+                            SELECT name
+                            FROM main.sqlite_master
+                            WHERE type = 'table'
+                              AND name NOT LIKE 'sqlite_%'
+                        `
+                        )
+                        .all() as Array<{ name: string }>;
 
-                    continue;
-                }
+                    for (const table of currentTables) {
+                        db.exec(`DROP TABLE IF EXISTS ${this.quote(table.name)}`);
+                    }
 
-                await fs.promises.mkdir(path.dirname(destination), {
-                    recursive: true
+                    /*
+                     * Crear las tablas importadas.
+                     */
+                    const importedTables = importedObjects.filter(object => object.type === "table");
+
+                    for (const table of importedTables) {
+                        if (!table.sql) continue;
+
+                        db.exec(table.sql);
+                    }
+
+                    /*
+                     * Copiar los datos.
+                     */
+                    for (const table of importedTables) {
+                        const columns = db
+                            .prepare(
+                                `
+                                SELECT name
+                                FROM imported.pragma_table_info(?)
+                                ORDER BY cid
+                            `
+                            )
+                            .all(table.name) as Array<{
+                            name: string;
+                        }>;
+
+                        if (columns.length === 0) {
+                            continue;
+                        }
+
+                        const columnList = columns.map(column => this.quote(column.name)).join(", ");
+
+                        db.exec(`
+                            INSERT INTO main.${this.quote(table.name)}
+                                (${columnList})
+                            SELECT ${columnList}
+                            FROM imported.${this.quote(table.name)}
+                        `);
+                    }
+
+                    /*
+                     * Restaurar sqlite_sequence si existe.
+                     */
+                    const importedSequence = db
+                        .prepare(
+                            `
+                            SELECT name, seq
+                            FROM imported.sqlite_sequence
+                        `
+                        )
+                        .all() as Array<{
+                        name: string;
+                        seq: number;
+                    }>;
+
+                    for (const sequence of importedSequence) {
+                        db.prepare(
+                            `
+                            UPDATE main.sqlite_sequence
+                            SET seq = ?
+                            WHERE name = ?
+                        `
+                        ).run(sequence.seq, sequence.name);
+                    }
+
+                    /*
+                     * Crear índices.
+                     */
+                    for (const index of importedObjects.filter(object => object.type === "index")) {
+                        if (!index.sql) continue;
+
+                        db.exec(index.sql);
+                    }
+
+                    /*
+                     * Crear triggers.
+                     */
+                    for (const trigger of importedObjects.filter(object => object.type === "trigger")) {
+                        if (!trigger.sql) continue;
+
+                        db.exec(trigger.sql);
+                    }
+
+                    /*
+                     * Crear vistas.
+                     */
+                    for (const view of importedObjects.filter(object => object.type === "view")) {
+                        if (!view.sql) continue;
+
+                        db.exec(view.sql);
+                    }
+
+                    db.pragma("foreign_keys = ON");
+
+                    const integrity = db.prepare("PRAGMA integrity_check").get() as {
+                        integrity_check: string;
+                    };
+
+                    if (integrity.integrity_check !== "ok") {
+                        throw new Error(`La comprobación de integridad ha fallado: ${integrity.integrity_check}`);
+                    }
+
+                    const foreignKeys = db.prepare("PRAGMA foreign_key_check").all();
+
+                    if (foreignKeys.length > 0) {
+                        throw new Error(`La comprobación de foreign keys ha encontrado ${foreignKeys.length} errores.`);
+                    }
                 });
 
-                await fs.promises.writeFile(destination, entry.getData());
-            }
+                migrate();
+            } finally {
+                db.prepare("DETACH DATABASE imported").run();
 
-            if (!storageFound) {
-                throw new Error("El ZIP no contiene una carpeta OBS-Stream/Storage válida.");
-            }
-
-            /*
-             * La base de datos es obligatoria.
-             */
-            const importedDatabaseFile = path.join(tempRoot, "database", "streaming.db");
-
-            if (!fs.existsSync(importedDatabaseFile)) {
-                throw new Error("El ZIP no contiene database/streaming.db.");
+                attached = false;
             }
 
             /*
-             * Assets son opcionales.
+             * Los assets solo se restauran después de que la
+             * migración de la BD haya terminado correctamente.
              */
-            const importedAssetsPath = path.join(tempRoot, "assets");
+            if (hasAssets) {
+                await fs.promises.mkdir(ASSETS_PATH, { recursive: true });
 
-            const hasImportedAssets = fs.existsSync(importedAssetsPath);
-
-            if (hasImportedAssets) {
-                console.log("[Storage] El ZIP contiene assets.");
-            } else {
-                console.log("[Storage] El ZIP no contiene assets. Se conservarán los actuales.");
-            }
-
-            console.log("[Storage] Almacenamiento validado. Cerrando SQLite...");
-
-            /*
-             * IMPORTANTE:
-             *
-             * Este closeDatabase() se ejecuta en
-             * server/index.ts, que es el proceso que
-             * realmente utiliza SQLite.
-             */
-            closeDatabase();
-
-            databaseClosed = true;
-
-            console.log("[Storage] SQLite cerrada.");
-
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            console.log("[Storage] Reemplazando base de datos...");
-
-            await fs.promises.mkdir(DATABASE_PATH, {
-                recursive: true
-            });
-
-            const currentDatabaseFile = path.join(DATABASE_PATH, "streaming.db");
-
-            await fs.promises.rm(currentDatabaseFile, {
-                force: true
-            });
-
-            await fs.promises.cp(importedDatabaseFile, currentDatabaseFile, {
-                force: true
-            });
-
-            console.log("[Storage] Base de datos importada.");
-
-            /*
-             * ------------------------------------------------
-             * ASSETS
-             * ------------------------------------------------
-             *
-             * Si existen en el ZIP, los reemplazamos.
-             * Si no existen, conservamos los actuales.
-             */
-            if (hasImportedAssets) {
-                console.log("[Storage] Reemplazando assets...");
-
-                await fs.promises.rm(ASSETS_PATH, {
+                await fs.promises.cp(tempAssetsDirectory, ASSETS_PATH, {
                     recursive: true,
                     force: true
                 });
-
-                await fs.promises.cp(importedAssetsPath, ASSETS_PATH, {
-                    recursive: true,
-                    force: true
-                });
-
-                console.log("[Storage] Assets importados.");
             }
-
-            /*
-             * Limpiamos el ZIP temporal.
-             */
-            await fs.promises.rm(tempPath, {
-                recursive: true,
-                force: true
-            });
-
-            /*
-             * Eliminamos el archivo ZIP original.
-             */
-            await fs.promises.rm(filePath, {
-                force: true
-            });
-
-            /*
-             * Volvemos a abrir SQLite.
-             */
-            reopenDatabase();
-
-            databaseClosed = false;
-
-            console.log("[Storage] SQLite reabierta correctamente.");
 
             return {
                 success: true,
-                message: "Almacenamiento importado correctamente."
+                message: "El almacenamiento se ha importado correctamente."
             };
         } catch (error) {
             console.error("[Storage] Error importando almacenamiento:", error);
 
-            if (databaseClosed) {
+            throw error;
+        } finally {
+            /*
+             * Por seguridad, si algo falla antes del DETACH,
+             * intentamos desacoplar la BD temporal.
+             */
+            if (attached) {
                 try {
-                    reopenDatabase();
-
-                    databaseClosed = false;
-
-                    console.log("[Storage] SQLite reabierta después del error.");
-                } catch (reopenError) {
-                    console.error("[Storage] Error reabriendo SQLite:", reopenError);
+                    getDatabase().prepare("DETACH DATABASE imported").run();
+                } catch (error) {
+                    console.error("[Storage] Error desacoplando la BD temporal:", error);
                 }
             }
 
-            await fs.promises
-                .rm(tempPath, {
+            /*
+             * Eliminamos todos los archivos extraídos en TEMP.
+             */
+            try {
+                await fs.promises.rm(tempDirectory, {
                     recursive: true,
                     force: true
-                })
-                .catch(() => undefined);
+                });
+            } catch (error) {
+                console.error("[Storage] Error eliminando el directorio temporal:", error);
+            }
 
             /*
-             * El ZIP temporal tampoco debe quedar
-             * después de un error.
+             * Eliminamos el ZIP temporal recibido.
              */
-            await fs.promises
-                .rm(filePath, {
+            try {
+                await fs.promises.rm(filePath, {
                     force: true
-                })
-                .catch(() => undefined);
-
-            throw error;
+                });
+            } catch (error) {
+                console.error("[Storage] Error eliminando el ZIP temporal:", error);
+            }
         }
+    }
+
+    private quote(identifier: string): string {
+        return `"${identifier.replaceAll('"', '""')}"`;
     }
 }
 

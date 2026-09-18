@@ -1,6 +1,7 @@
 // src/app/api/storage/route.ts
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import net from "node:net";
 import crypto from "node:crypto";
@@ -50,7 +51,7 @@ function sendCommand(command: object): Promise<{
         socket.on("end", () => {
             try {
                 resolve(JSON.parse(response));
-            } catch (error) {
+            } catch {
                 reject(new Error("El servidor de comandos devolvió una respuesta no válida."));
             }
         });
@@ -119,9 +120,7 @@ export async function GET() {
             status: 200,
             headers: {
                 "Content-Type": "application/zip",
-
                 "Content-Disposition": `attachment; filename="${getExportFileName()}"`,
-
                 "Content-Length": buffer.length.toString()
             }
         });
@@ -144,7 +143,6 @@ export async function POST(request: Request) {
 
     try {
         const formData = await request.formData();
-
         const file = formData.get("file");
 
         if (!(file instanceof File)) {
@@ -170,19 +168,24 @@ export async function POST(request: Request) {
         }
 
         /*
-         * Creamos un nombre temporal aleatorio.
+         * Los archivos temporales de importación se guardan
+         * en el directorio temporal del sistema.
          *
-         * El archivo se guarda dentro de Storage para que
-         * tanto Next.js como server/index.ts puedan acceder
-         * a él.
+         * Ejemplo en Windows:
+         * C:\Users\...\AppData\Local\Temp\OBS-Stream\
+         */
+        const temporaryDirectory = path.join(os.tmpdir(), "OBS-Stream");
+
+        await fs.promises.mkdir(temporaryDirectory, {
+            recursive: true
+        });
+
+        /*
+         * Creamos un nombre temporal aleatorio.
          */
         const temporaryFileName = `.storage-import-${crypto.randomUUID()}.zip`;
 
-        temporaryFilePath = path.join(STORAGE_PATH, temporaryFileName);
-
-        await fs.promises.mkdir(STORAGE_PATH, {
-            recursive: true
-        });
+        temporaryFilePath = path.join(temporaryDirectory, temporaryFileName);
 
         /*
          * Guardamos el ZIP temporalmente.
@@ -191,14 +194,9 @@ export async function POST(request: Request) {
 
         await fs.promises.writeFile(temporaryFilePath, buffer);
 
-        console.log("[Storage] ZIP temporal creado:", temporaryFilePath);
-
         /*
          * La importación real se ejecuta en el proceso
          * server/index.ts mediante CommandServer.
-         *
-         * De esta forma SQLite es cerrada en el mismo
-         * proceso que la mantiene abierta.
          */
         const response = await sendCommand({
             type: "storage.import",
@@ -223,8 +221,8 @@ export async function POST(request: Request) {
         }
 
         /*
-         * El StorageService es responsable de eliminar
-         * el archivo temporal.
+         * StorageService ya se encarga de eliminar
+         * el ZIP temporal.
          */
         temporaryFilePath = null;
 
