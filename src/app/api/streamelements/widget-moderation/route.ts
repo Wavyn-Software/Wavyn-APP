@@ -61,3 +61,41 @@ export async function POST(request: Request) {
         );
     }
 }
+
+// src/app/api/streamelements/widget-moderation/route.ts
+
+export async function DELETE(request: Request) {
+    try {
+        const body = await request.json();
+
+        const platform = body.platform as Platform;
+
+        if (!Object.values(Platform).includes(platform)) {
+            return Response.json(
+                {
+                    error: "Plataforma no válida."
+                },
+                {
+                    status: 400
+                }
+            );
+        }
+
+        StreamElementsService.clearWidgetModerationUrl(platform);
+
+        return Response.json({
+            success: true
+        });
+    } catch (exception) {
+        console.error("[API] Error eliminando widget de moderación:", exception);
+
+        return Response.json(
+            {
+                error: "No se pudo eliminar la URL del widget."
+            },
+            {
+                status: 500
+            }
+        );
+    }
+}

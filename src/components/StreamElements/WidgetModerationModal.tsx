@@ -11,7 +11,7 @@ import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
-import { Check, Copy, Save, X } from "lucide-react";
+import { Check, Copy, Save, Trash2, X } from "lucide-react";
 
 import { useToast } from "@/contexts/ToastContext";
 
@@ -104,6 +104,54 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                 title: "Error al copiar",
                 message: "No se pudo copiar el código al portapapeles."
             });
+        }
+    }
+
+    async function deleteUrl() {
+        const url = urls[platform].trim();
+
+        if (!url || saving) {
+            return;
+        }
+
+        setSaving(true);
+
+        try {
+            const response = await fetch("/api/streamelements/widget-moderation", {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    platform: platformKey
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error ?? "No se pudo eliminar la URL.");
+            }
+
+            setUrls(current => ({
+                ...current,
+                [platform]: ""
+            }));
+
+            success({
+                title: "URL eliminada",
+                message: `La URL del widget de ${platform} se ha eliminado correctamente.`,
+                duration: 3000
+            });
+        } catch (exception) {
+            console.error("[WidgetModerationModal] Error eliminando URL:", exception);
+
+            error({
+                title: "No se pudo eliminar",
+                message: exception instanceof Error ? exception.message : "No se pudo eliminar la URL del widget."
+            });
+        } finally {
+            setSaving(false);
         }
     }
 
@@ -280,11 +328,22 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
                             <button
                                 type="button"
+                                className="widget-moderation-modal__delete"
+                                onClick={deleteUrl}
+                                disabled={!urls[platform].trim() || saving}
+                                aria-label={`Eliminar URL de ${platform}`}
+                                title={`Eliminar URL de ${platform}`}
+                            >
+                                <Trash2 size={14} />
+                                <span>Eliminar</span>
+                            </button>
+
+                            <button
+                                type="button"
                                 onClick={saveUrl}
                                 disabled={saving}
                             >
                                 <Save size={14} />
-
                                 <span>{saving ? "Guardando..." : "Guardar"}</span>
                             </button>
                         </div>
