@@ -44,15 +44,16 @@ class AssetRepository {
     }
 
     all(): Asset[] {
-        return Database.prepare(
+        const assets = Database.prepare(
             `
-            SELECT *
-
-            FROM assets
-
-            ORDER BY name
-        `
+        SELECT *
+        FROM assets
+        ORDER BY name
+    `
         ).all() as Asset[];
+
+        console.log("[AssetRepository] Assets:", Database.prepare("SELECT COUNT(*) AS count FROM assets").get());
+        return assets;
     }
 
     get(id: string): Asset | null {

@@ -15,6 +15,10 @@ class StreamElementsModule implements Lifecycle {
     async shutdown() {
         StreamElementsRealtimeService.shutdown();
     }
+
+    async reload() {
+        StreamElementsRealtimeService.reconnect();
+    }
 }
 
 export default new StreamElementsModule();

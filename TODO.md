@@ -1,4 +1,3 @@
-[ ] Guardar los datos en Appdata
 [ ] Emotes de 7tv
 [ ] Chat burbuja personalizable
 [ ] Chat en linea personalizable

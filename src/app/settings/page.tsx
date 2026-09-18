@@ -161,8 +161,7 @@ export default function SettingsPage() {
 
             success({
                 title: "Almacenamiento importado",
-                message:
-                    "La copia de seguridad se ha restaurado correctamente. Reinicia OBS-Stream para aplicar los datos importados."
+                message: "La copia de seguridad se ha restaurado correctamente."
             });
         } catch (exception) {
             console.error("[Settings] Error importando almacenamiento:", exception);

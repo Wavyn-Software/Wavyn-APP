@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 
 import { ZipArchive } from "archiver";
 
+import { getDatabase } from "@/server/database/db";
 import { STORAGE_PATH } from "@/server/infrastructure/storage/StoragePaths";
 
 function getExportFileName() {
@@ -63,6 +64,8 @@ function sendCommand(command: object): Promise<{
 }
 
 export async function GET() {
+    let temporaryDatabasePath: string | null = null;
+
     try {
         const archive = new ZipArchive({
             zlib: {
@@ -87,8 +90,6 @@ export async function GET() {
         if (fs.existsSync(STORAGE_PATH)) {
             const assetsPath = path.join(STORAGE_PATH, "assets");
 
-            const databasePath = path.join(STORAGE_PATH, "database");
-
             /*
              * Exportamos todos los assets.
              */
@@ -97,19 +98,28 @@ export async function GET() {
             }
 
             /*
-             * Exportamos únicamente streaming.db.
+             * Creamos una copia independiente y consistente
+             * de SQLite.
              *
-             * No incluimos:
-             * - streaming.db-shm
-             * - streaming.db-wal
+             * No copiamos directamente streaming.db porque
+             * SQLite utiliza WAL y los últimos cambios pueden
+             * encontrarse todavía en streaming.db-wal.
              */
-            const databaseFile = path.join(databasePath, "streaming.db");
+            const temporaryDirectory = path.join(os.tmpdir(), "OBS-Stream");
 
-            if (fs.existsSync(databaseFile)) {
-                archive.file(databaseFile, {
-                    name: "OBS-Stream/Storage/database/streaming.db"
-                });
-            }
+            await fs.promises.mkdir(temporaryDirectory, {
+                recursive: true
+            });
+
+            temporaryDatabasePath = path.join(temporaryDirectory, `export-${crypto.randomUUID()}.db`);
+
+            const db = getDatabase();
+
+            db.prepare("VACUUM INTO ?").run(temporaryDatabasePath);
+
+            archive.file(temporaryDatabasePath, {
+                name: "OBS-Stream/Storage/database/streaming.db"
+            });
         }
 
         await archive.finalize();
@@ -135,6 +145,19 @@ export async function GET() {
                 status: 500
             }
         );
+    } finally {
+        /*
+         * Eliminamos la copia temporal de SQLite.
+         */
+        if (temporaryDatabasePath) {
+            try {
+                await fs.promises.rm(temporaryDatabasePath, {
+                    force: true
+                });
+            } catch (error) {
+                console.error("[Storage] Error eliminando la copia temporal de SQLite:", error);
+            }
+        }
     }
 }
 
@@ -170,9 +193,6 @@ export async function POST(request: Request) {
         /*
          * Los archivos temporales de importación se guardan
          * en el directorio temporal del sistema.
-         *
-         * Ejemplo en Windows:
-         * C:\Users\...\AppData\Local\Temp\OBS-Stream\
          */
         const temporaryDirectory = path.join(os.tmpdir(), "OBS-Stream");
 
@@ -213,8 +233,8 @@ export async function POST(request: Request) {
         }
 
         /*
-         * El StorageService devuelve el resultado de
-         * la importación.
+         * El StorageService devuelve el resultado
+         * de la importación.
          */
         if (response.result?.success === false) {
             throw new Error(response.result.message ?? "No se ha podido importar el almacenamiento.");
