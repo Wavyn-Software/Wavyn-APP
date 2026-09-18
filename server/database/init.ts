@@ -1,8 +1,11 @@
 // server/database/init.ts
-import db from "./db";
+
+import { getDatabase } from "./db";
 import schema from "./schema";
 
 export default function initDatabase() {
+    const db = getDatabase();
+
     for (const sql of schema) {
         db.exec(sql);
     }

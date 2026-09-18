@@ -2,14 +2,26 @@
 
 "use client";
 
-import { House } from "lucide-react";
+import { Download, House, Upload } from "lucide-react";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
 
+import ConfirmModal from "@/components/Modal/ConfirmModal";
+import { useToast } from "@/contexts/ToastContext";
 import useSettings from "@/hooks/useSettings";
 
 export default function SettingsPage() {
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
+
+    const [storageExporting, setStorageExporting] = useState(false);
+    const [storageImporting, setStorageImporting] = useState(false);
+
+    const [importFile, setImportFile] = useState<File | null>(null);
+    const [importModalOpen, setImportModalOpen] = useState(false);
+
+    const importInputRef = useRef<HTMLInputElement>(null);
+
+    const { success, error } = useToast();
 
     const changeSetting = useCallback(
         (key: string, value: string) => {
@@ -31,6 +43,138 @@ export default function SettingsPage() {
         const enabled = settings[key] === "true";
 
         changeSetting(key, enabled ? "false" : "true");
+    }
+
+    async function exportStorage() {
+        if (storageExporting) {
+            return;
+        }
+
+        setStorageExporting(true);
+
+        try {
+            const response = await fetch("/api/storage");
+
+            if (!response.ok) {
+                throw new Error("No se ha podido exportar el almacenamiento.");
+            }
+
+            const blob = await response.blob();
+
+            const contentDisposition = response.headers.get("Content-Disposition");
+
+            const fileNameMatch = contentDisposition?.match(/filename="([^"]+)"/);
+
+            const fileName = fileNameMatch?.[1] ?? "OBS-Stream-backup.zip";
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = fileName;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+            success({
+                title: "Almacenamiento exportado",
+                message: `La copia de seguridad ${fileName} se ha descargado correctamente.`
+            });
+        } catch (exception) {
+            console.error("[Settings] Error exportando almacenamiento:", exception);
+
+            error({
+                title: "Error al exportar",
+                message: exception instanceof Error ? exception.message : "No se ha podido exportar el almacenamiento."
+            });
+        } finally {
+            setStorageExporting(false);
+        }
+    }
+
+    function selectImportFile() {
+        if (storageImporting || storageExporting) {
+            return;
+        }
+
+        importInputRef.current?.click();
+    }
+
+    function handleImportFile(event: React.ChangeEvent<HTMLInputElement>) {
+        const file = event.target.files?.[0];
+
+        event.target.value = "";
+
+        if (!file) {
+            return;
+        }
+
+        if (!file.name.toLowerCase().endsWith(".zip")) {
+            error({
+                title: "Archivo no válido",
+                message: "El archivo seleccionado debe ser un ZIP."
+            });
+
+            return;
+        }
+
+        setImportFile(file);
+        setImportModalOpen(true);
+    }
+
+    function cancelImport() {
+        if (storageImporting) {
+            return;
+        }
+
+        setImportModalOpen(false);
+        setImportFile(null);
+    }
+
+    async function confirmImport() {
+        if (!importFile || storageImporting) {
+            return;
+        }
+
+        setImportModalOpen(false);
+        setStorageImporting(true);
+
+        try {
+            const formData = new FormData();
+
+            formData.append("file", importFile);
+
+            const response = await fetch("/api/storage", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error ?? "No se ha podido importar el almacenamiento.");
+            }
+
+            success({
+                title: "Almacenamiento importado",
+                message:
+                    "La copia de seguridad se ha restaurado correctamente. Reinicia OBS-Stream para aplicar los datos importados."
+            });
+        } catch (exception) {
+            console.error("[Settings] Error importando almacenamiento:", exception);
+
+            error({
+                title: "Error al importar",
+                message: exception instanceof Error ? exception.message : "No se ha podido importar el almacenamiento."
+            });
+        } finally {
+            setStorageImporting(false);
+            setImportFile(null);
+        }
     }
 
     return (
@@ -119,7 +263,85 @@ export default function SettingsPage() {
                         </div>
                     )}
                 </section>
+
+                <section className="dashboard-settings">
+                    <div className="dashboard-sectionHeader">
+                        <div>
+                            <span className="dashboard-sectionEyebrow">Datos</span>
+
+                            <h2>Almacenamiento</h2>
+                        </div>
+                    </div>
+
+                    <div className="settings-panel">
+                        <div className="settings-option">
+                            <div className="settings-option-content">
+                                <strong>Exportar almacenamiento</strong>
+
+                                <small>
+                                    Exporta la carpeta de datos de OBS-Stream a un archivo ZIP para realizar una copia de
+                                    seguridad.
+                                </small>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="settings-action"
+                                disabled={storageExporting || storageImporting}
+                                onClick={exportStorage}
+                            >
+                                <Download size={15} />
+
+                                {storageExporting ? "Exportando..." : "Exportar"}
+                            </button>
+                        </div>
+
+                        <div className="settings-option">
+                            <div className="settings-option-content">
+                                <strong>Importar almacenamiento</strong>
+
+                                <small>
+                                    Restaura una copia de seguridad ZIP de OBS-Stream. Los datos actuales serán sobrescritos.
+                                </small>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="settings-action"
+                                disabled={storageExporting || storageImporting}
+                                onClick={selectImportFile}
+                            >
+                                <Upload size={15} />
+
+                                {storageImporting ? "Importando..." : "Importar"}
+                            </button>
+
+                            <input
+                                ref={importInputRef}
+                                type="file"
+                                accept=".zip,application/zip"
+                                hidden
+                                onChange={handleImportFile}
+                            />
+                        </div>
+                    </div>
+                </section>
             </div>
+
+            <ConfirmModal
+                open={importModalOpen}
+                title="Importar almacenamiento"
+                message={
+                    importFile
+                        ? `La importación de "${importFile.name}" sobrescribirá los datos actuales de OBS-Stream. Se recomienda realizar una exportación antes de continuar. ¿Quieres continuar?`
+                        : "La importación sobrescribirá los datos actuales de OBS-Stream. ¿Quieres continuar?"
+                }
+                confirmText="Importar"
+                cancelText="Cancelar"
+                loading={storageImporting}
+                onConfirm={confirmImport}
+                onCancel={cancelImport}
+            />
         </main>
     );
 }

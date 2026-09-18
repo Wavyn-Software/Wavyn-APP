@@ -1,18 +1,14 @@
+// server/storage/AssetStorage.ts
+
 import path from "node:path";
 
 import type AssetType from "@/shared/models/AssetType";
 
+import { ASSETS_PATH } from "@/server/infrastructure/storage/StoragePaths";
+
 class AssetStorage {
     directory(type: AssetType) {
-        return path.join(
-            process.cwd(),
-
-            "storage",
-
-            "assets",
-
-            type
-        );
+        return path.join(ASSETS_PATH, type);
     }
 }
 

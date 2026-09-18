@@ -11,5 +11,7 @@ export enum CommandType {
 
     ApplicationRestart = "application.restart",
 
-    ApplicationShutdown = "application.shutdown"
+    ApplicationShutdown = "application.shutdown",
+
+    StorageImport = "storage.import"
 }

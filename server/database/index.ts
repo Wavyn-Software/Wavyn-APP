@@ -1,4 +1,4 @@
-export { default as db } from "./db";
+export { getDatabase, closeDatabase, reopenDatabase } from "./db";
 
 export { default as initDatabase } from "./init";
 

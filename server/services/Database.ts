@@ -1,13 +1,14 @@
 // server/services/Database.ts
-import db from "@/server/database/db";
+
+import { getDatabase } from "@/server/database/db";
 
 class DatabaseService {
     exec(sql: string) {
-        return db.exec(sql);
+        return getDatabase().exec(sql);
     }
 
     prepare(sql: string) {
-        return db.prepare(sql);
+        return getDatabase().prepare(sql);
     }
 }
 

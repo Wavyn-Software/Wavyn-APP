@@ -20,6 +20,10 @@ export interface CommandDataMap {
     [CommandType.ApplicationRestart]: undefined;
 
     [CommandType.ApplicationShutdown]: undefined;
+
+    [CommandType.StorageImport]: {
+        filePath: string;
+    };
 }
 
 export type Command<T extends CommandType = CommandType> = {
