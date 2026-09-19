@@ -159,6 +159,14 @@ export default function SettingsPage() {
                 throw new Error(data.error ?? "No se ha podido importar el almacenamiento.");
             }
 
+            const channel = new BroadcastChannel("obs-stream-app");
+
+            channel.postMessage({
+                type: "reload"
+            });
+
+            channel.close();
+
             success({
                 title: "Almacenamiento importado",
                 message: "La copia de seguridad se ha restaurado correctamente."
