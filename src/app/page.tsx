@@ -17,6 +17,11 @@ const panels = [
         route: "/panel/chat"
     },
     {
+        name: "Chat (WhatsApp)",
+        description: "Panel para gestionar y visualizar el chat con estilo de WhatsApp.",
+        route: "/panel/wa-chat"
+    },
+    {
         name: "Eventos",
         description: "Panel para gestionar y visualizar los eventos.",
         route: "/panel/event"

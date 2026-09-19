@@ -4,7 +4,7 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import { Platform } from "@/shared/platform/Platform";
 
-import ChatBadgeService, { MAX_EMOTES_TYPES } from "./ChatBadgeService";
+import ChatBadgeService from "./ChatBadgeService";
 
 class TwitchChatProcessor {
     async process(data: any): Promise<ChatMessage> {
@@ -25,15 +25,6 @@ class TwitchChatProcessor {
             };
         });
 
-        const fragmentsCleaned: ChatMessage["fragments"] = fragments?.filter(
-            fragment => (fragment.type === "text" && fragment.text.trim() !== "") || fragment.type !== "text"
-        );
-
-        const isEmoteType =
-            fragmentsCleaned &&
-            fragmentsCleaned.length <= MAX_EMOTES_TYPES &&
-            fragmentsCleaned.every(fragment => fragment.type === "emote");
-
         const message: ChatMessage = {
             id: data.message_id,
 
@@ -52,9 +43,7 @@ class TwitchChatProcessor {
 
             isBroadcaster: data.badges?.some((badge: any) => badge.set_id === "broadcaster") ?? false,
 
-            fragments,
-
-            isEmoteType
+            fragments
         };
 
         return message;

@@ -78,6 +78,16 @@ export default function WaChatPanel() {
         }));
     }
 
+    function changeEmote(emote: keyof typeof settings.enableEmote) {
+        setSettings(current => ({
+            ...current,
+            enableEmote: {
+                ...current.enableEmote,
+                [emote]: !current.enableEmote[emote]
+            }
+        }));
+    }
+
     function changeIgnoreCommands(platform: keyof typeof settings.ignoreCommands) {
         setSettings(current => ({
             ...current,
@@ -403,9 +413,22 @@ export default function WaChatPanel() {
                     <div className="wa-chat-panel__section-header">
                         <div>
                             <h2>Imágenes</h2>
-
-                            <span>Tamaño de los emotes.</span>
+                            <span>Tamaño y fuentes de los emotes.</span>
                         </div>
+                    </div>
+
+                    <div className="wa-chat-panel__controls">
+                        <label className="chat-panel-switch">
+                            <input
+                                type="checkbox"
+                                checked={settings.enableEmote["7TV"]}
+                                onChange={() => changeEmote("7TV")}
+                            />
+
+                            <span className="chat-panel-switch__slider" />
+
+                            <span>Usar emotes de 7TV</span>
+                        </label>
                     </div>
 
                     <div className="wa-chat-panel__controls wa-chat-panel__controls--images">

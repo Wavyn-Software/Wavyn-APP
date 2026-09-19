@@ -28,6 +28,10 @@ export interface WaChatOverlaySettings {
 
     emoteTypeImageHeight: number;
 
+    enableEmote: {
+        "7TV": boolean;
+    };
+
     ignoreCommands: {
         Twitch: boolean;
         Kick: boolean;
@@ -74,6 +78,10 @@ export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
     imageHeight: 28,
 
     emoteTypeImageHeight: 80,
+
+    enableEmote: {
+        "7TV": false
+    },
 
     ignoreCommands: {
         Twitch: false,

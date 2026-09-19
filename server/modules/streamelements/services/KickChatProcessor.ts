@@ -4,7 +4,7 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import { Platform } from "@/shared/platform/Platform";
 
-import ChatBadgeService, { MAX_EMOTES_TYPES } from "./ChatBadgeService";
+import ChatBadgeService from "./ChatBadgeService";
 
 class KickChatProcessor {
     async process(data: any): Promise<ChatMessage> {
@@ -53,13 +53,6 @@ class KickChatProcessor {
             });
         }
 
-        const fragmentsCleaned: ChatMessage["fragments"] = fragments?.filter(
-            fragment => (fragment.type === "text" && fragment.text.trim() !== "") || fragment.type !== "text"
-        );
-
-        const isEmoteType =
-            fragmentsCleaned.length <= MAX_EMOTES_TYPES && fragmentsCleaned.every(fragment => fragment.type === "emote");
-
         const message: ChatMessage = {
             id: data.message_id,
 
@@ -70,7 +63,7 @@ class KickChatProcessor {
                 username: data.sender.username,
                 displayName: data.sender.username,
                 color: identity?.username_color,
-                profileImageUrl: data.sender.profile_picture
+                profileImageUrl: identity?.profile_picture
             },
 
             timestamp: data.created_at ? new Date(data.created_at).getTime() : Date.now(),
@@ -79,9 +72,7 @@ class KickChatProcessor {
 
             isBroadcaster: identity?.badges?.some((badge: any) => badge.type === "broadcaster") ?? false,
 
-            fragments,
-
-            isEmoteType
+            fragments
         };
 
         return message;

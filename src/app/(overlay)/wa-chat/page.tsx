@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
-import useChat from "@/hooks/useChat";
+import useWaChat from "@/hooks/useWaChat";
 import useWaChatSettings from "@/hooks/useWaChatSettings";
 
 import useEvent from "@/core/events/useEvent";
@@ -21,7 +21,7 @@ import useFont from "@/hooks/useFont";
 const EXIT_THRESHOLD = 10;
 
 export default function WaChatOverlay() {
-    const { messages, remove } = useChat();
+    const { messages, remove } = useWaChat();
 
     const { settings, updateFromServer } = useWaChatSettings();
     const { status } = useApplicationStatus();
@@ -293,7 +293,8 @@ export default function WaChatOverlay() {
                                             lineHeight: `${settings.messageStyle.fontSize + 4}px`,
                                             fontFamily: settings.messageStyle.fontFamily,
                                             fontWeight: settings.messageStyle.fontWeight,
-                                            color: settings.messageStyle.fontColor
+                                            color: settings.messageStyle.fontColor,
+                                            justifyContent: message.isEmoteType ? "center" : "flex-start"
                                         }}
                                     >
                                         {message.fragments?.map((fragment, index) =>
