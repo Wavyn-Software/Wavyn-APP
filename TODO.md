@@ -1,4 +1,5 @@
 [ ] Revisar la cola de alertas cuando el overlay no esta activo, debe de pasar la alerta igualmente o no pasarse
+[ ] Revisar en las alertas de Twitch tambien por tier
 [ ] Añadir al WaChat la posibilidad de que un mensaje desaparezca pasado tambien un tiempo
 [ ] Chat burbuja personalizable
 [ ] Chat en linea personalizable
