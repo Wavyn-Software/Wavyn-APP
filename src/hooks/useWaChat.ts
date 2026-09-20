@@ -33,6 +33,22 @@ type StreamElementsModerationEvent =
           platform: Platform;
       };
 
+function getPlatformSettingKey(platform: Platform): "Twitch" | "Kick" | "YouTube" | null {
+    switch (platform) {
+        case Platform.Twitch:
+            return "Twitch";
+
+        case Platform.Kick:
+            return "Kick";
+
+        case Platform.YouTube:
+            return "YouTube";
+
+        default:
+            return null;
+    }
+}
+
 export default function useWaChat() {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
 
@@ -111,7 +127,33 @@ export default function useWaChat() {
         };
     }, [settings.enableEmote, twitchUserId, kickUserId]);
 
+    useEffect(() => {
+        setMessages(current =>
+            current.filter(message => {
+                if (!message.platform) {
+                    return true;
+                }
+
+                const platformKey = getPlatformSettingKey(message.platform);
+
+                if (!platformKey) {
+                    return true;
+                }
+
+                return settings.enableChats[platformKey];
+            })
+        );
+    }, [settings.enableChats]);
+
     useEvent<ChatMessage>(MessageType.ChatMessage, message => {
+        if (message.platform) {
+            const platformKey = getPlatformSettingKey(message.platform);
+
+            if (platformKey && !settings.enableChats[platformKey]) {
+                return;
+            }
+        }
+
         setMessages(current => [...current, message]);
     });
 

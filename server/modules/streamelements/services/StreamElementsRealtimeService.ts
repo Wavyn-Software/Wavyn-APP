@@ -141,7 +141,6 @@ class StreamElementsRealtimeService implements Lifecycle {
                             }
 
                             case "channel.chat.message": {
-                                console.log(`[SE:${platform}] Chat message received:`, packet.data);
                                 StreamElementsChatProcessor.process(platform, packet.data);
 
                                 break;

@@ -25,6 +25,9 @@ class ChatBadgeService {
             case Platform.Kick:
                 return KickBadgeService.resolve(broadcasterId, setId, badgeId);
 
+            // case Platform.YouTube:
+            //     return YouTubeBadgeService.resolve(broadcasterId, setId, badgeId);
+
             default:
                 return {
                     id: `${setId}:${badgeId}`
