@@ -16,6 +16,10 @@ class ApplicationService {
             type: CommandType.StreamElementsDisconnect
         });
     }
+
+    async shutdown() {
+        await this.disconnectStreamElements();
+    }
 }
 
 export default new ApplicationService();

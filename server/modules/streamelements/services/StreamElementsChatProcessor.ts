@@ -3,9 +3,9 @@
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
 
+import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
 import KickChatProcessor from "./KickChatProcessor";
 import TwitchChatProcessor from "./TwitchChatProcessor";
-import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
 
 class StreamElementsChatProcessor {
     private nextSequence = 0;
@@ -31,8 +31,10 @@ class StreamElementsChatProcessor {
             case Platform.Kick:
                 return KickChatProcessor.process(data);
 
-            // case Platform.YouTube:
-            //     return YouTubeChatProcessor.process(data);
+            case Platform.YouTube:
+                console.log("[StreamElementsChatProcessor] YouTube platform is not yet supported. Data:", data);
+                return null;
+            // return YouTubeChatProcessor.process(data);
 
             default:
                 console.warn(`[StreamElementsChatProcessor] Unsupported platform: ${platform}`);

@@ -52,7 +52,6 @@ class AssetRepository {
     `
         ).all() as Asset[];
 
-        console.log("[AssetRepository] Assets:", Database.prepare("SELECT COUNT(*) AS count FROM assets").get());
         return assets;
     }
 
