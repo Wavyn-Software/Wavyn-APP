@@ -13,7 +13,15 @@ class StreamElementsModule implements Lifecycle {
     }
 
     async shutdown() {
+        console.log("[StreamElementsModule] shutdown() INICIO");
+
+        console.log("[StreamElementsModule] Llamando a StreamElementsRealtimeService.shutdown()...");
+
         StreamElementsRealtimeService.shutdown();
+
+        console.log("[StreamElementsModule] StreamElementsRealtimeService.shutdown() terminó");
+
+        console.log("[StreamElementsModule] shutdown() FIN");
     }
 
     async reload() {
