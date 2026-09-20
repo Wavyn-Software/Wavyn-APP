@@ -6,7 +6,7 @@ import { Platform } from "@/shared/platform/Platform";
 import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
 import KickChatProcessor from "./KickChatProcessor";
 import TwitchChatProcessor from "./TwitchChatProcessor";
-import YouTubeChatProcessor from "./YoutubeChatProcessor";
+import YouTubeChatProcessor from "./YouTubeChatProcessor";
 
 class StreamElementsChatProcessor {
     private nextSequence = 0;

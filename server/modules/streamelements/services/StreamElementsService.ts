@@ -73,6 +73,45 @@ class StreamElementsService {
         }
     }
 
+    private getWidgetModerationAccessTokenKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_ACCESS_TOKEN;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_ACCESS_TOKEN;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_ACCESS_TOKEN;
+        }
+    }
+
+    private getWidgetModerationRefreshTokenKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_REFRESH_TOKEN;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_REFRESH_TOKEN;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_REFRESH_TOKEN;
+        }
+    }
+
+    private getWidgetModerationExpiresAtKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_EXPIRES_AT;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_EXPIRES_AT;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_EXPIRES_AT;
+        }
+    }
+
     getChannel(platform: Platform): string | null {
         return SettingsRepository.get(this.getChannelKey(platform));
     }
@@ -135,6 +174,42 @@ class StreamElementsService {
 
     clearWidgetModerationUrl(platform: Platform) {
         SettingsRepository.remove(this.getWidgetModerationUrlKey(platform));
+    }
+
+    getWidgetModerationAccessToken(platform: Platform): string | null {
+        return SettingsRepository.get(this.getWidgetModerationAccessTokenKey(platform));
+    }
+
+    setWidgetModerationAccessToken(platform: Platform, accessToken: string) {
+        SettingsRepository.set(this.getWidgetModerationAccessTokenKey(platform), accessToken);
+    }
+
+    clearWidgetModerationAccessToken(platform: Platform) {
+        SettingsRepository.remove(this.getWidgetModerationAccessTokenKey(platform));
+    }
+
+    getWidgetModerationRefreshToken(platform: Platform): string | null {
+        return SettingsRepository.get(this.getWidgetModerationRefreshTokenKey(platform));
+    }
+
+    setWidgetModerationRefreshToken(platform: Platform, refreshToken: string) {
+        SettingsRepository.set(this.getWidgetModerationRefreshTokenKey(platform), refreshToken);
+    }
+
+    clearWidgetModerationRefreshToken(platform: Platform) {
+        SettingsRepository.remove(this.getWidgetModerationRefreshTokenKey(platform));
+    }
+
+    getWidgetModerationExpiresAt(platform: Platform): number | null {
+        return Number(SettingsRepository.get(this.getWidgetModerationExpiresAtKey(platform)) ?? null);
+    }
+
+    setWidgetModerationExpiresAt(platform: Platform, expiresAt: number) {
+        SettingsRepository.set(this.getWidgetModerationExpiresAtKey(platform), String(expiresAt));
+    }
+
+    clearWidgetModerationExpiresAt(platform: Platform) {
+        SettingsRepository.remove(this.getWidgetModerationExpiresAtKey(platform));
     }
 }
 

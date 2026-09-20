@@ -157,15 +157,15 @@ export default function WaChatOverlay() {
     const moderationWidgets = [
         {
             platform: "twitch",
-            url: status?.streamElements.twitch.widgetModerationUrl
+            url: status?.streamElements.twitch.widgetModeration?.url
         },
         {
             platform: "kick",
-            url: status?.streamElements.kick.widgetModerationUrl
+            url: status?.streamElements.kick.widgetModeration?.url
         },
         {
             platform: "youtube",
-            url: status?.streamElements.youtube.widgetModerationUrl
+            url: status?.streamElements.youtube.widgetModeration?.url
         }
     ].filter(
         (

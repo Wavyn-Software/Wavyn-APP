@@ -37,7 +37,12 @@ class ApplicationStatusService {
 
             channel: StreamElementsService.getChannel(platform),
 
-            widgetModerationUrl: StreamElementsService.getWidgetModerationUrl(platform)
+            widgetModeration: {
+                url: StreamElementsService.getWidgetModerationUrl(platform),
+                accessToken: StreamElementsService.getWidgetModerationAccessToken(platform),
+                refreshToken: StreamElementsService.getWidgetModerationRefreshToken(platform),
+                expiresAt: StreamElementsService.getWidgetModerationExpiresAt(platform)
+            }
         };
     }
 

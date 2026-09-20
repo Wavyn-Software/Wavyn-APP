@@ -13,7 +13,12 @@ export interface PlatformStatus {
     };
     user: UserProfile | null;
     channel: string | null;
-    widgetModerationUrl: string | null;
+    widgetModeration: {
+        url?: string | null;
+        accessToken?: string | null;
+        refreshToken?: string | null;
+        expiresAt?: number | null;
+    } | null;
 }
 
 export interface ApplicationStatus {
