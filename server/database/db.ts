@@ -1,6 +1,5 @@
 // server/database/db.ts
 import path from "node:path";
-import fs from "node:fs";
 import Database from "better-sqlite3";
 import { DATABASE_PATH } from "@/server/infrastructure/storage/StoragePaths";
 
@@ -20,7 +19,6 @@ export function getDatabase() {
 
 export function closeDatabase() {
     if (!db) {
-        console.log("[Database] No había una conexión SQLite abierta.");
         return;
     }
 
@@ -32,26 +30,11 @@ export function closeDatabase() {
 
     db.close();
     db = null;
-
-    console.log("[Database] SQLite cerrada. Comprobando acceso al archivo...");
-
-    const databaseFile = path.join(DATABASE_PATH, "streaming.db");
-
-    try {
-        const handle = fs.openSync(databaseFile, "r+");
-        fs.closeSync(handle);
-
-        console.log("[Database] El archivo SQLite se puede abrir después de close().");
-    } catch (error) {
-        console.error("[Database] El archivo SQLite SIGUE bloqueado después de close():", error);
-    }
 }
 
 export function reopenDatabase() {
     closeDatabase();
     db = createDatabase();
-
-    console.log(`[Database] SQLite abierta (PID ${process.pid})`);
 
     return db;
 }

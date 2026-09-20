@@ -3,14 +3,9 @@
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
 class AssetsModule implements Lifecycle {
-    async initialize() {
-        console.log("[AssetsModule] initialize()");
-    }
+    async initialize() {}
 
-    async shutdown() {
-        console.log("[AssetsModule] shutdown() INICIO");
-        console.log("[AssetsModule] shutdown() FIN");
-    }
+    async shutdown() {}
 }
 
 export default new AssetsModule();

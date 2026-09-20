@@ -6,23 +6,15 @@ import { bootstrap } from "@/server/application/bootstrap";
 
 let shutdownStarted = false;
 
-async function shutdown(signal: string) {
-    console.log(`\n🛑 Recibida señal ${signal}.`);
-
+async function shutdown() {
     if (shutdownStarted) {
-        console.log("⚠️ El cierre ya estaba en progreso. Ignorando señal adicional.");
         return;
     }
 
     shutdownStarted = true;
 
-    console.log("⏳ Ejecutando ApplicationHost.stop()...");
-
     try {
         await ApplicationHost.stop();
-
-        console.log("✅ ApplicationHost.stop() terminado.");
-        console.log("✅ Aplicación cerrada correctamente.");
 
         process.exit(0);
     } catch (error) {
@@ -32,11 +24,11 @@ async function shutdown(signal: string) {
 }
 
 process.on("SIGINT", () => {
-    void shutdown("SIGINT");
+    void shutdown();
 });
 
 process.on("SIGTERM", () => {
-    void shutdown("SIGTERM");
+    void shutdown();
 });
 
 void bootstrap()

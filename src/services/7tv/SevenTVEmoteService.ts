@@ -100,15 +100,6 @@ class SevenTVEmoteService {
                 expiresAt: Date.now() + CACHE_TTL
             });
 
-            console.log("[7TV] Emotes cargados", {
-                platform,
-                userId,
-                global: globalEmotes.size,
-                channel: channelEmotes.size,
-                total: emotes.size,
-                gayge: emotes.get("gayge")
-            });
-
             return emotes;
         } catch (error) {
             console.error(`[7TV] Error cargando emotes de ${platform}:${userId}`, error);

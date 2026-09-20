@@ -206,12 +206,8 @@ class StreamElementsRealtimeService implements Lifecycle {
     }
 
     disconnect(platform?: Platform) {
-        console.log(`[SE:Realtime] disconnect() ${platform ?? "todas las plataformas"}`);
-
         if (platform) {
             this.disconnectPlatform(platform);
-
-            console.log(`[SE:Realtime] ${platform} desconectada`);
 
             ApplicationStatusService.notifyChanged();
 
@@ -219,35 +215,26 @@ class StreamElementsRealtimeService implements Lifecycle {
         }
 
         for (const currentPlatform of Object.values(Platform)) {
-            console.log(`[SE:Realtime] Desconectando ${currentPlatform}...`);
-
             this.disconnectPlatform(currentPlatform);
-
-            console.log(`[SE:Realtime] ${currentPlatform} desconectada`);
         }
 
-        console.log("[SE:Realtime] Todas las plataformas desconectadas");
-
         ApplicationStatusService.notifyChanged();
-
-        console.log("[SE:Realtime] disconnect() terminado");
     }
 
     private disconnectPlatform(platform: Platform) {
-        console.log(`[SE:Realtime] disconnectPlatform(${platform})`);
-
         const connection = this.#connections.get(platform);
 
         if (!connection?.socket) {
-            console.log(`[SE:Realtime] ${platform}: no hay socket`);
             return;
         }
+
+        const socket = connection.socket;
 
         connection.socket = null;
         connection.connected = false;
         connection.authenticated = false;
 
-        console.log(`[SE:Realtime] ${platform}: WebSocket desconectado internamente`);
+        socket.close();
     }
 
     reconnect(platform?: Platform) {

@@ -92,23 +92,16 @@ class StreamElementsModerationService {
     }
 
     async shutdown() {
-        console.log("[StreamElements Moderation] shutdown() INICIO");
-
         const ws = this.ws;
 
         if (!ws) {
-            console.log("[StreamElements Moderation] No hay WebSocket activo");
             return;
         }
 
         this.ws = null;
 
         if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
-            console.log("[StreamElements Moderation] Ejecutando ws.terminate()...");
-
-            ws.terminate();
-
-            console.log("[StreamElements Moderation] ws.terminate() terminado");
+            ws.close();
         }
 
         console.log("[StreamElements Moderation] Redis WS desconectado");

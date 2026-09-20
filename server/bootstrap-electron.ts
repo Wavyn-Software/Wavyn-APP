@@ -3,16 +3,6 @@ import { bootstrap } from "./application/bootstrap";
 import ModuleManager from "./core/ModuleManager";
 
 async function start() {
-    // indicate startup has been requested (this will always print)
-    console.log("Iniciando backend para Electron...");
-
-    // Instrument process events to debug unexpected shutdowns
-    process.on("exit", (code) => console.log("process.exit event, code=", code));
-    process.on("beforeExit", (code) => console.log("process.beforeExit, code=", code));
-    process.on("disconnect", () => console.log("process.disconnect"));
-    process.on("SIGINT", () => console.log("received SIGINT"));
-    process.on("SIGTERM", () => console.log("received SIGTERM"));
-
     // Start bootstrap asynchronously so we don't block attaching handlers
     const bootstrapPromise = bootstrap()
         .then(() => {
@@ -25,8 +15,6 @@ async function start() {
 
     // Keep process alive until explicit shutdown (Electron controls lifecycle).
     const stop = async () => {
-        console.log("Shutting down backend...");
-
         try {
             await ModuleManager.shutdown();
         } catch (err) {

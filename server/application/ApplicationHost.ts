@@ -17,24 +17,12 @@ class ApplicationHost {
     }
 
     async stopApplication() {
-        console.log("⏳ Cerrando ApplicationService...");
-
         await ApplicationService.shutdown();
-
-        console.log("✅ ApplicationService cerrado.");
     }
 
     async stop() {
-        console.log("⏳ ApplicationHost.stop() iniciado.");
-
         await this.stopApplication();
-
-        console.log("⏳ Cerrando CommandServer...");
-
         await CommandServer.shutdown();
-
-        console.log("✅ CommandServer cerrado.");
-        console.log("✅ ApplicationHost.stop() terminado.");
     }
 
     async restart() {

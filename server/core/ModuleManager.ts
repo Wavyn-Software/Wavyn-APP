@@ -42,23 +42,13 @@ class ModuleManager {
 
         let shutdownError: unknown = null;
 
-        console.log(`[ModuleManager] Cerrando ${this.modules.length} módulos...`);
-
-        for (const [index, module] of [...this.modules].reverse().entries()) {
-            const moduleName = module.constructor?.name ?? "UnknownModule";
-
-            console.log(`[ModuleManager] ⏳ Cerrando módulo ${index + 1}/${this.modules.length}: ${moduleName}`);
-
+        for (const module of [...this.modules].reverse()) {
             try {
                 await module.shutdown();
-
-                console.log(`[ModuleManager] ← shutdown() resolvió para ${moduleName}`);
-
-                console.log(`[ModuleManager] ✅ ${moduleName} cerrado.`);
             } catch (error) {
                 shutdownError ??= error;
 
-                console.error(`[ModuleManager] ❌ Error apagando ${moduleName}:`, error);
+                console.error("[ModuleManager] Error apagando módulo:", error);
             }
         }
 
@@ -67,8 +57,6 @@ class ModuleManager {
         if (shutdownError) {
             throw shutdownError;
         }
-
-        console.log("[ModuleManager] ✅ Todos los módulos cerrados.");
     }
 }
 
