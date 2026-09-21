@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -14,6 +14,7 @@ import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { Check, Copy, Save, Trash2, X } from "lucide-react";
 
 import { useToast } from "@/contexts/ToastContext";
+import { sleep } from "@/s.utils/util";
 import Link from "next/link";
 
 type ModalPlatform = "Twitch" | "Kick" | "YouTube";
@@ -43,6 +44,8 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
 
+    const youtubeConnected = status?.streamElements.youtube.widgetModeration?.connected ?? false;
+
     useEffect(() => {
         if (!status) {
             return;
@@ -63,35 +66,39 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         setCopied(false);
     }, [open, platform]);
 
+    const previousYouTubeConnected = useRef(youtubeConnected);
+
     useEffect(() => {
-        function handleOAuthMessage(event: MessageEvent) {
-            console.log("[WidgetModerationModal] event.data:", JSON.stringify(event.data, null, 2));
+        const wasConnected = previousYouTubeConnected.current;
 
-            console.log("[WidgetModerationModal] event.origin:", event.origin);
+        previousYouTubeConnected.current = youtubeConnected;
 
-            if (event.origin !== window.location.origin) {
+        if (wasConnected || !youtubeConnected) {
+            return;
+        }
+
+        let cancelled = false;
+
+        const notifyYouTubeConnected = async () => {
+            await sleep(3000);
+
+            if (cancelled) {
                 return;
             }
-
-            if (event.data?.type !== "youtube-oauth-success") {
-                return;
-            }
-
-            console.log("[WidgetModerationModal] OAuth de YouTube completado");
 
             success({
                 title: "YouTube conectado",
                 message: "La cuenta de YouTube se ha conectado correctamente.",
                 duration: 3000
             });
-        }
+        };
 
-        window.addEventListener("message", handleOAuthMessage);
+        notifyYouTubeConnected();
 
         return () => {
-            window.removeEventListener("message", handleOAuthMessage);
+            cancelled = true;
         };
-    }, [success]);
+    }, [youtubeConnected, success]);
 
     const platformKey = PLATFORM_MAP[platform];
 
@@ -117,8 +124,6 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
             color: `#${siYoutube.hex}`
         }
     }[platform];
-
-    const youtubeConnected = status?.streamElements.youtube.widgetModeration?.connected ?? false;
 
     async function disconnectYouTube() {
         if (saving) {

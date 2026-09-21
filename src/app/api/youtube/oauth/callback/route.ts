@@ -1,6 +1,6 @@
 // src/app/api/youtube/oauth/callback/route.ts
 
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import ApplicationStatusService from "@/server/services/ApplicationStatusService";
@@ -52,21 +52,6 @@ function successResponse() {
 
     <script>
         window.setTimeout(() => {
-            console.log("[YouTube OAuth] Enviando mensaje al opener:", window.opener);
-
-            if (window.opener && !window.opener.closed) {
-                window.opener.postMessage(
-                    {
-                        type: "youtube-oauth-success"
-                    },
-                    "http://localhost:5180"
-                );
-
-                console.log("[YouTube OAuth] Mensaje enviado");
-            } else {
-                console.warn("[YouTube OAuth] No existe window.opener");
-            }
-
             window.close();
         }, 3000);
     </script>
