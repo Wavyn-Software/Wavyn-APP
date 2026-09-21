@@ -63,6 +63,41 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         setCopied(false);
     }, [open, platform]);
 
+    useEffect(() => {
+        function handleOAuthMessage(event: MessageEvent) {
+            console.log("[WidgetModerationModal] Mensaje recibido:", {
+                origin: event.origin,
+                data: event.data
+            });
+
+            if (event.origin !== window.location.origin) {
+                console.log("[WidgetModerationModal] Origin rechazado:", event.origin);
+
+                return;
+            }
+
+            if (event.data?.type !== "youtube-oauth-success") {
+                console.log("[WidgetModerationModal] Tipo de mensaje ignorado:", event.data?.type);
+
+                return;
+            }
+
+            console.log("[WidgetModerationModal] OAuth de YouTube completado");
+
+            success({
+                title: "YouTube conectado",
+                message: "La cuenta de YouTube se ha conectado correctamente.",
+                duration: 3000
+            });
+        }
+
+        window.addEventListener("message", handleOAuthMessage);
+
+        return () => {
+            window.removeEventListener("message", handleOAuthMessage);
+        };
+    }, [success]);
+
     const platformKey = PLATFORM_MAP[platform];
 
     const code = useMemo(() => {
@@ -87,6 +122,43 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
             color: `#${siYoutube.hex}`
         }
     }[platform];
+
+    const youtubeConnected = status?.streamElements.youtube.widgetModeration?.connected ?? false;
+
+    async function disconnectYouTube() {
+        if (saving) {
+            return;
+        }
+
+        setSaving(true);
+
+        try {
+            const response = await fetch("/api/youtube/oauth/callback", {
+                method: "DELETE"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error ?? "No se pudo desconectar YouTube.");
+            }
+
+            success({
+                title: "YouTube desconectado",
+                message: "La cuenta de YouTube se ha desconectado correctamente.",
+                duration: 3000
+            });
+        } catch (exception) {
+            console.error("[WidgetModerationModal] Error desconectando YouTube:", exception);
+
+            error({
+                title: "No se pudo desconectar",
+                message: exception instanceof Error ? exception.message : "No se pudo desconectar YouTube."
+            });
+        } finally {
+            setSaving(false);
+        }
+    }
 
     async function copyCode() {
         if (!code) {
@@ -453,18 +525,45 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                                     </span>
                                 </div>
 
-                                <Link
-                                    href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=obs-streaming"
-                                    target="_blank"
-                                    className="widget-moderation-modal__youtube-login"
-                                >
-                                    <SimpleIconComponent
-                                        icon={siYoutube}
-                                        size={18}
-                                    />
+                                {youtubeConnected ? (
+                                    <div className="widget-moderation-modal__youtube-login-container">
+                                        <button
+                                            type="button"
+                                            className="widget-moderation-modal__youtube-login widget-moderation-modal__youtube-login--connected"
+                                            disabled
+                                        >
+                                            <Check size={18} />
 
-                                    <span>Iniciar sesión con YouTube</span>
-                                </Link>
+                                            <span>YouTube conectado</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="widget-moderation-modal__youtube-disconnect"
+                                            onClick={disconnectYouTube}
+                                            disabled={saving}
+                                        >
+                                            <Trash2 size={16} />
+
+                                            <span>{saving ? "Desconectando..." : "Desconectar YouTube"}</span>
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="widget-moderation-modal__youtube-login-container">
+                                        <Link
+                                            href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=obs-streaming"
+                                            target="_blank"
+                                            className="widget-moderation-modal__youtube-login"
+                                        >
+                                            <SimpleIconComponent
+                                                icon={siYoutube}
+                                                size={18}
+                                            />
+
+                                            <span>Iniciar sesión con YouTube</span>
+                                        </Link>
+                                    </div>
+                                )}
                             </div>
                         </section>
                     )}

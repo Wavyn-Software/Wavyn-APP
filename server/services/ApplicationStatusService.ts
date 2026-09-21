@@ -22,6 +22,12 @@ class ApplicationStatusService {
     }
 
     private getPlatformStatus(platform: Platform) {
+        const url = StreamElementsService.getWidgetModerationUrl(platform);
+
+        const accessToken = StreamElementsService.getWidgetModerationAccessToken(platform);
+
+        const refreshToken = StreamElementsService.getWidgetModerationRefreshToken(platform);
+
         return {
             configured: StreamElementsJwtService.isConfigured(platform),
 
@@ -38,9 +44,10 @@ class ApplicationStatusService {
             channel: StreamElementsService.getChannel(platform),
 
             widgetModeration: {
-                url: StreamElementsService.getWidgetModerationUrl(platform),
-                accessToken: StreamElementsService.getWidgetModerationAccessToken(platform),
-                refreshToken: StreamElementsService.getWidgetModerationRefreshToken(platform),
+                connected: Boolean(url) || (Boolean(accessToken) && Boolean(refreshToken)),
+                url,
+                accessToken,
+                refreshToken,
                 expiresAt: StreamElementsService.getWidgetModerationExpiresAt(platform)
             }
         };

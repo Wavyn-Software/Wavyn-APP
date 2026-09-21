@@ -7,13 +7,17 @@ export type ApplicationState = "starting" | "running" | "restarting" | "stopping
 export interface PlatformStatus {
     configured: boolean;
     connected: boolean;
+
     realtime: {
         connected: boolean;
         authenticated: boolean;
     };
+
     user: UserProfile | null;
     channel: string | null;
+
     widgetModeration: {
+        connected: boolean;
         url?: string | null;
         accessToken?: string | null;
         refreshToken?: string | null;

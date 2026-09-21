@@ -526,18 +526,25 @@
   color: var(--platform-color);
 }
 
-.widget-moderation-modal__youtube-login {
+.widget-moderation-modal__youtube-login-container {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 0 auto;
-  margin-bottom: 18px;
+
+  margin-bottom: 20px;
+}
+
+.widget-moderation-modal__youtube-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 
   width: fit-content;
-  min-height: 48px;
+  min-height: 46px;
 
-  padding: 0 18px;
+  padding: 0 24px;
 
   border: 1px solid var(--platform-color);
   border-radius: 8px;
@@ -548,6 +555,7 @@
 
   font-size: 14px;
   font-weight: 600;
+
   text-decoration: none;
 
   cursor: pointer;
@@ -561,6 +569,7 @@
 
 .widget-moderation-modal__youtube-login:hover {
   background: var(--platform-color);
+  border-color: var(--platform-color);
   color: #ffffff;
 }
 
@@ -575,4 +584,71 @@
 
 .widget-moderation-modal__youtube-login svg {
   flex: 0 0 auto;
+}
+
+.widget-moderation-modal__youtube-login--connected {
+  border-color: #3ba55d;
+
+  background: rgb(59 165 93 / 10%);
+
+  color: #3ba55d;
+
+  cursor: default;
+}
+
+.widget-moderation-modal__youtube-login--connected:hover {
+  background: rgb(59 165 93 / 10%);
+  border-color: #3ba55d;
+  color: #3ba55d;
+}
+
+.widget-moderation-modal__youtube-login--connected:hover svg {
+  color: #3ba55d;
+  fill: none;
+}
+
+.widget-moderation-modal__youtube-disconnect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 46px;
+
+  padding: 0 18px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: #202d40;
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.widget-moderation-modal__youtube-disconnect:hover {
+  border-color: #e74c3c;
+
+  background: rgb(231 76 60 / 10%);
+
+  color: #e74c3c;
+}
+
+.widget-moderation-modal__youtube-disconnect:active {
+  transform: translateY(1px);
+}
+
+.widget-moderation-modal__youtube-disconnect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
