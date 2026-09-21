@@ -65,20 +65,15 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
     useEffect(() => {
         function handleOAuthMessage(event: MessageEvent) {
-            console.log("[WidgetModerationModal] Mensaje recibido:", {
-                origin: event.origin,
-                data: event.data
-            });
+            console.log("[WidgetModerationModal] event.data:", JSON.stringify(event.data, null, 2));
+
+            console.log("[WidgetModerationModal] event.origin:", event.origin);
 
             if (event.origin !== window.location.origin) {
-                console.log("[WidgetModerationModal] Origin rechazado:", event.origin);
-
                 return;
             }
 
             if (event.data?.type !== "youtube-oauth-success") {
-                console.log("[WidgetModerationModal] Tipo de mensaje ignorado:", event.data?.type);
-
                 return;
             }
 
