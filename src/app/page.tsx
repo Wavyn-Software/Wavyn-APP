@@ -1,53 +1,43 @@
 // src/app/page.tsx
 
 import { ExternalLink, Monitor, Settings } from "lucide-react";
+
 import Link from "next/link";
 
 import CopyButton from "@/components/CopyButton/CopyButton";
 
-const panels = [
+const pages = [
     {
         name: "Alertas",
-        description: "Panel para gestionar y visualizar las alertas.",
-        route: "/panel/alerts"
+        description: "Sistema de alertas del stream.",
+        routes: {
+            overlay: "/alerts",
+            panel: "/panel/alerts"
+        }
     },
     {
         name: "Chat",
-        description: "Panel para gestionar y visualizar el chat.",
-        route: "/panel/chat"
+        description: "Chat principal del stream.",
+        routes: {
+            overlay: "/chat",
+            panel: "/panel/chat"
+        }
     },
     {
         name: "Chat (WhatsApp)",
-        description: "Panel para gestionar y visualizar el chat con estilo de WhatsApp.",
-        route: "/panel/wa-chat"
+        description: "Chat con formato de WhatsApp para el stream.",
+        routes: {
+            overlay: "/wa-chat",
+            panel: "/panel/wa-chat"
+        }
     },
     {
         name: "Eventos",
-        description: "Panel para gestionar y visualizar los eventos.",
-        route: "/panel/event"
-    }
-];
-
-const overlays = [
-    {
-        name: "Alertas",
-        description: "Overlay para mostrar las alertas del stream.",
-        route: "/alerts"
-    },
-    {
-        name: "Chat",
-        description: "Overlay para mostrar el chat del stream.",
-        route: "/chat"
-    },
-    {
-        name: "Chat (WhatsApp)",
-        description: "Overlay para mostrar el chat con stilo de WhatsApp del stream.",
-        route: "/wa-chat"
-    },
-    {
-        name: "Eventos",
-        description: "Overlay para mostrar los eventos del stream.",
-        route: "/event"
+        description: "Eventos para mostrar en el stream.",
+        routes: {
+            overlay: "/event",
+            panel: "/panel/event"
+        }
     }
 ];
 
@@ -56,7 +46,6 @@ export default function HomePage() {
         <main className="home">
             <header className="home-header">
                 <h1>Streaming</h1>
-
                 <p>Centro de control de la aplicación.</p>
             </header>
 
@@ -92,79 +81,66 @@ export default function HomePage() {
                 </Link>
             </section>
 
-            <div className="home-cards">
-                <section className="home-overlays">
-                    <div className="home-overlays-header">
-                        <h2>Paneles</h2>
+            <section className="home-pages">
+                <div className="home-pages-header">
+                    <h2>Componentes</h2>
 
-                        <p>Copia la URL o abre directamente cualquier panel.</p>
-                    </div>
+                    <p>Accede a los overlays y paneles de cada componente del stream.</p>
+                </div>
 
-                    <div className="home-overlay-list">
-                        {panels.map(panel => (
-                            <div
-                                key={panel.route}
-                                className="home-overlay"
-                            >
-                                <div className="home-overlay-info">
-                                    <strong>{panel.name}</strong>
+                <div className="home-page-list">
+                    {pages.map(page => (
+                        <article
+                            key={page.name}
+                            className="home-page"
+                        >
+                            <div className="home-page-info">
+                                <strong>{page.name}</strong>
 
-                                    <span>{panel.description}</span>
+                                <span>{page.description}</span>
+                            </div>
+
+                            <div className="home-page-columns">
+                                <div className="home-page-column">
+                                    <span className="home-page-column-title">Overlay</span>
+
+                                    <div className="home-page-column-actions">
+                                        <CopyButton value={`http://localhost:5180${page.routes.overlay}`} />
+
+                                        <a
+                                            href={page.routes.overlay}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="home-page-action"
+                                        >
+                                            <ExternalLink size={15} />
+                                            Abrir
+                                        </a>
+                                    </div>
                                 </div>
 
-                                <div className="home-overlay-actions">
-                                    <CopyButton value={`http://localhost:5180${panel.route}`} />
+                                <div className="home-page-column">
+                                    <span className="home-page-column-title">Panel</span>
 
-                                    <a
-                                        href={panel.route}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
-                                        <ExternalLink size={16} />
-                                        Abrir
-                                    </a>
+                                    <div className="home-page-column-actions">
+                                        <CopyButton value={`http://localhost:5180${page.routes.panel}`} />
+
+                                        <a
+                                            href={page.routes.panel}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="home-page-action"
+                                        >
+                                            <ExternalLink size={15} />
+                                            Abrir
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                </section>
-
-                <section className="home-overlays">
-                    <div className="home-overlays-header">
-                        <h2>Overlays</h2>
-
-                        <p>Copia la URL o abre directamente cualquier overlay.</p>
-                    </div>
-
-                    <div className="home-overlay-list">
-                        {overlays.map(overlay => (
-                            <div
-                                key={overlay.route}
-                                className="home-overlay"
-                            >
-                                <div className="home-overlay-info">
-                                    <strong>{overlay.name}</strong>
-
-                                    <span>{overlay.description}</span>
-                                </div>
-
-                                <div className="home-overlay-actions">
-                                    <CopyButton value={`http://localhost:5180${overlay.route}`} />
-
-                                    <a
-                                        href={overlay.route}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
-                                        <ExternalLink size={16} />
-                                        Abrir
-                                    </a>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
         </main>
     );
 }

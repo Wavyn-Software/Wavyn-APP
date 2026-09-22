@@ -15,16 +15,6 @@ interface YouTubeModerationDeleteMessage {
     platform: Platform;
 }
 
-interface YouTubeLiveBroadcast {
-    id?: string;
-    snippet?: {
-        liveChatId?: string;
-    };
-    status?: {
-        lifeCycleStatus?: string;
-    };
-}
-
 interface StreamListRequest {
     live_chat_id: string;
     part: string[];
@@ -50,8 +40,6 @@ class YouTubeChatDeletionService {
 
     private abortController: AbortController | null = null;
 
-    private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-
     private accessToken: string | null = null;
 
     private expiresAt: number | null = null;
@@ -73,22 +61,64 @@ class YouTubeChatDeletionService {
 
         this.expiresAt = StreamElementsService.getWidgetModerationExpiresAt(Platform.YouTube);
 
-        if (!this.accessToken) {
-            this.running = false;
-            return;
-        }
-
-        await this.connect();
+        console.log("[YouTubeChatDeletion] Servicio inicializado. Esperando mensajes de chat.");
     }
 
     async shutdown() {
         this.running = false;
 
-        if (this.reconnectTimer) {
-            clearTimeout(this.reconnectTimer);
-            this.reconnectTimer = null;
+        this.disconnectCurrentChat();
+
+        this.accessToken = null;
+        this.expiresAt = null;
+        this.liveChatId = null;
+
+        this.messageCache.clear();
+    }
+
+    /**
+     * Se llama cuando StreamElements recibe un mensaje de chat de YouTube.
+     *
+     * Si ya estamos conectados al mismo chat:
+     *   - No hacemos nada.
+     *
+     * Si llega un chatId diferente:
+     *   - Desconectamos el stream actual.
+     *   - Conectamos al nuevo chat.
+     */
+    connectFromChat(chatId: string) {
+        if (!this.running) {
+            return;
         }
 
+        if (!chatId) {
+            return;
+        }
+
+        if (this.liveChatId === chatId && this.abortController) {
+            return;
+        }
+
+        console.log(`[YouTubeChatDeletion] Nuevo chatId recibido: ${chatId}`);
+
+        if (this.liveChatId && this.liveChatId !== chatId) {
+            console.log(`[YouTubeChatDeletion] Cambiando de chat: ${this.liveChatId} -> ${chatId}`);
+
+            this.disconnectCurrentChat();
+        }
+
+        this.liveChatId = chatId;
+
+        void this.connect(chatId);
+    }
+
+    /**
+     * Desconecta el stream actual sin detener el servicio.
+     *
+     * El servicio queda esperando a que llegue otro mensaje de chat
+     * para volver a conectarse.
+     */
+    private disconnectCurrentChat() {
         this.abortController?.abort();
         this.abortController = null;
 
@@ -96,11 +126,15 @@ class YouTubeChatDeletionService {
         this.grpcClient = null;
 
         this.liveChatId = null;
-
-        this.messageCache.clear();
     }
 
-    private async connect() {
+    /**
+     * Conecta streamList directamente al liveChatId recibido
+     * desde el evento de chat de StreamElements.
+     *
+     * No realiza ninguna petición para buscar el directo.
+     */
+    private async connect(chatId: string) {
         if (!this.running) {
             return;
         }
@@ -109,22 +143,18 @@ class YouTubeChatDeletionService {
             await this.ensureAccessToken();
 
             if (!this.accessToken) {
-                this.scheduleReconnect();
+                console.warn("[YouTubeChatDeletion] No hay access token disponible para conectar al chat.");
+
+                if (this.liveChatId === chatId) {
+                    this.liveChatId = null;
+                }
+
                 return;
             }
 
-            if (!this.liveChatId) {
-                this.liveChatId = await this.getActiveLiveChatId();
+            console.log(`[YouTubeChatDeletion] Conectando mediante streamList: ${chatId}`);
 
-                if (!this.liveChatId) {
-                    this.scheduleReconnect();
-                    return;
-                }
-            } else {
-                console.log(`[YouTubeChatDeletion] Reutilizando liveChatId: ${this.liveChatId}`);
-            }
-
-            await this.listen(this.liveChatId);
+            await this.listen(chatId);
         } catch (error) {
             if (!this.running) {
                 return;
@@ -143,15 +173,19 @@ class YouTubeChatDeletionService {
             });
 
             if (this.isStreamListRateLimit(error)) {
-                console.warn("[YouTubeChatDeletion] streamList limitado por YouTube. Reintentando en 60 segundos.");
-
-                this.scheduleReconnect(60_000);
-                return;
+                console.warn("[YouTubeChatDeletion] streamList limitado por YouTube.");
             }
 
-            console.error("[YouTubeChatDeletion] Error:", error);
-
-            this.scheduleReconnect();
+            /*
+             * Solo limpiamos el chat si seguimos conectados
+             * al mismo chat que produjo este connect().
+             *
+             * Esto evita que un stream antiguo que termine después
+             * pueda borrar un chatId nuevo.
+             */
+            if (this.liveChatId === chatId) {
+                this.liveChatId = null;
+            }
         }
     }
 
@@ -208,53 +242,7 @@ class YouTubeChatDeletionService {
         StreamElementsService.setWidgetModerationExpiresAt(Platform.YouTube, data.expiresAt);
     }
 
-    private async getActiveLiveChatId(): Promise<string | null> {
-        if (!this.accessToken) {
-            return null;
-        }
-
-        const url = new URL("https://www.googleapis.com/youtube/v3/liveBroadcasts");
-
-        url.searchParams.set("part", "id,snippet,status");
-        url.searchParams.set("mine", "true");
-
-        const response = await fetch(url, {
-            headers: {
-                Authorization: `Bearer ${this.accessToken}`,
-                Accept: "application/json"
-            }
-        });
-
-        if (!response.ok) {
-            const body = await response.text();
-
-            throw new Error(`YouTube liveBroadcasts failed: ${response.status} ${response.statusText} - ${body}`);
-        }
-
-        const data = (await response.json()) as {
-            items?: YouTubeLiveBroadcast[];
-        };
-
-        const liveBroadcast = data.items?.find(
-            broadcast => broadcast.snippet?.liveChatId && broadcast.status?.lifeCycleStatus === "live"
-        );
-
-        if (!liveBroadcast?.snippet?.liveChatId) {
-            console.log("[YouTubeChatDeletion] No hay ningún directo activo.");
-
-            return null;
-        }
-
-        console.log(
-            `[YouTubeChatDeletion] Directo activo encontrado: ${
-                liveBroadcast.id ?? "unknown"
-            } | liveChatId: ${liveBroadcast.snippet.liveChatId}`
-        );
-
-        return liveBroadcast.snippet.liveChatId;
-    }
-
-    private async listen(liveChatId: string) {
+    private async listen(chatId: string) {
         this.abortController?.abort();
 
         const controller = new AbortController();
@@ -263,22 +251,16 @@ class YouTubeChatDeletionService {
 
         this.messageCache.clear();
 
-        console.log(`[YouTubeChatDeletion] Conectando mediante streamList: ${liveChatId}`);
-
         await this.ensureAccessToken();
 
         if (!this.accessToken) {
             throw new Error("YouTube access token unavailable");
         }
 
-        await this.consumeStream(liveChatId, undefined, controller.signal);
+        await this.consumeStream(chatId, undefined, controller.signal);
     }
 
-    private async consumeStream(
-        liveChatId: string,
-        pageToken: string | undefined,
-        signal: AbortSignal
-    ): Promise<string | undefined> {
+    private async consumeStream(chatId: string, pageToken: string | undefined, signal: AbortSignal): Promise<string | undefined> {
         if (!this.accessToken) {
             throw new Error("YouTube access token unavailable");
         }
@@ -329,7 +311,7 @@ class YouTubeChatDeletionService {
         metadata.set("authorization", `Bearer ${this.accessToken}`);
 
         const request: StreamListRequest = {
-            live_chat_id: liveChatId,
+            live_chat_id: chatId,
             part: ["id", "snippet"]
         };
 
@@ -489,18 +471,6 @@ class YouTubeChatDeletionService {
             grpcError.message.includes("rateLimitExceeded") ||
             grpcError.details?.includes("Resource has been exhausted") === true
         );
-    }
-
-    private scheduleReconnect(delay = 5000) {
-        if (!this.running || this.reconnectTimer) {
-            return;
-        }
-
-        this.reconnectTimer = setTimeout(() => {
-            this.reconnectTimer = null;
-
-            void this.connect();
-        }, delay);
     }
 }
 

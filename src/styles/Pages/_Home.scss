@@ -98,14 +98,9 @@
     }
   }
 
-  &-cards {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 20px;
-  }
+  // Componentes
 
-  &-overlays {
+  &-pages {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
@@ -131,18 +126,18 @@
     }
   }
 
-  &-overlay-list {
+  &-page-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  &-overlay {
-    display: flex;
+  &-page {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(440px, 2fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 14px 16px;
+    gap: 24px;
+    padding: 16px;
     border: 1px solid $border;
     border-radius: 10px;
     background: $surface-raised;
@@ -158,12 +153,12 @@
     &-info {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
 
       strong {
         color: $text;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 650;
       }
 
@@ -174,64 +169,111 @@
       }
     }
 
-    &-actions {
+    &-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    &-column {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-
-      a {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 11px;
-        border: 1px solid $border;
-        border-radius: 7px;
-        background: $surface;
-        color: $text-secondary;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        transition:
-          background 0.15s ease,
-          border-color 0.15s ease,
-          color 0.15s ease;
-
-        &:hover {
-          background: $surface-hover;
-          border-color: rgba($primary, 0.4);
-          color: $text;
-        }
-      }
-    }
-  }
-
-  @media (max-width: 800px) {
-    padding: 32px 20px;
-
-    &-grid {
-      grid-template-columns: 1fr;
-    }
-
-    &-overlay {
-      align-items: flex-start;
       flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid $border;
+      border-radius: 8px;
+      background: $surface;
+
+      &-title {
+        color: $text-secondary;
+        font-size: 11px;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
 
       &-actions {
-        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
       }
     }
-  }
 
-  @media (max-width: 500px) {
-    padding: 24px 14px;
+    /*
+     * Botones de Overlay / Panel
+     */
+    &-action,
+    &-column-actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      box-sizing: border-box;
+      border: 1px solid $border;
+      border-radius: 7px;
+      background: $surface-raised;
+      color: $text-secondary;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
 
-    &-overlays {
-      padding: 18px;
+      &:hover {
+        background: $surface-hover;
+        border-color: rgba($primary, 0.4);
+        color: $text;
+      }
+
+      &:active {
+        transform: translateY(1px);
+      }
     }
 
-    &-overlay-actions {
-      flex-wrap: wrap;
+    /*
+     * Iconos de los botones
+     */
+    &-action svg,
+    &-column-actions button svg {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+    }
+
+    /*
+     * Copiar
+     */
+    &-column-actions button {
+      color: $text;
+      background: rgba($primary, 0.08);
+      border-color: rgba($primary, 0.2);
+
+      &:hover {
+        color: $text;
+        background: rgba($primary, 0.14);
+        border-color: rgba($primary, 0.45);
+      }
+    }
+
+    /*
+     * Abrir
+     */
+    &-action {
+      color: $text-secondary;
+      background: $surface-raised;
+
+      &:hover {
+        color: $text;
+        background: $surface-hover;
+      }
     }
   }
 }
