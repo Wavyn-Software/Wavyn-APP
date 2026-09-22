@@ -2,10 +2,10 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
+import useChatPersistent from "@/hooks/useChatPersistent";
 import useWaChatSettings from "@/hooks/useWaChatSettings";
 
 import SevenTVEmoteService from "@/services/7tv/SevenTVEmoteService";
@@ -17,21 +17,9 @@ import type { WaChatOverlaySettings } from "@/shared/models/WaChatOverlaySetting
 import { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
-const MAX_EMOTES_TYPES = 3;
+import useEvent from "@/core/events/useEvent";
 
-type StreamElementsModerationEvent =
-    | {
-          type: "delete-message";
-          messageId: string;
-          broadcast: string;
-          platform: Platform;
-      }
-    | {
-          type: "delete-messages";
-          userId: string;
-          broadcast: string;
-          platform: Platform;
-      };
+const MAX_EMOTES_TYPES = 3;
 
 function getPlatformSettingKey(platform: Platform): "Twitch" | "Kick" | "YouTube" | null {
     switch (platform) {
@@ -50,47 +38,27 @@ function getPlatformSettingKey(platform: Platform): "Twitch" | "Kick" | "YouTube
 }
 
 export default function useWaChat() {
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
-
     const { status } = useApplicationStatus();
     const { settings, updateFromServer } = useWaChatSettings();
 
-    /*
-     * useWaChat tiene su propia instancia de useWaChatSettings().
-     *
-     * Por eso debemos escuchar aquí también el evento que envía
-     * el panel cuando guarda la configuración.
-     */
+    const { messages, remove, removeByUserId, clear } = useChatPersistent({
+        onMessageDeleted: message => {
+            console.log(`[useWaChat] Mensaje eliminado: ${message.id}`);
+        }
+    });
+
     useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
         updateFromServer(updatedSettings);
     });
-
-    const twitchBroadcast = status?.streamElements[Platform.Twitch]?.user?.login ?? null;
-
-    const kickBroadcast = status?.streamElements[Platform.Kick]?.user?.login ?? null;
-
-    const youtubeBroadcast = status?.streamElements[Platform.YouTube]?.user?.login ?? null;
 
     const twitchUserId = status?.streamElements[Platform.Twitch]?.user?.id ?? null;
 
     const kickUserId = status?.streamElements[Platform.Kick]?.user?.id ?? null;
 
-    const broadcasters = useMemo(
-        () => ({
-            [Platform.Twitch]: twitchBroadcast,
-            [Platform.Kick]: kickBroadcast,
-            [Platform.YouTube]: youtubeBroadcast
-        }),
-        [twitchBroadcast, kickBroadcast, youtubeBroadcast]
-    );
-
     const [twitch7TVEmotes, setTwitch7TVEmotes] = useState<Map<string, SevenTVEmote>>(new Map());
 
     const [kick7TVEmotes, setKick7TVEmotes] = useState<Map<string, SevenTVEmote>>(new Map());
 
-    /*
-     * Carga los emotes de 7TV solamente cuando están activados.
-     */
     useEffect(() => {
         if (!settings.enableEmote["7TV"]) {
             setTwitch7TVEmotes(new Map());
@@ -127,110 +95,67 @@ export default function useWaChat() {
         };
     }, [settings.enableEmote, twitchUserId, kickUserId]);
 
-    useEffect(() => {
-        setMessages(current =>
-            current.filter(message => {
-                if (!message.platform) {
-                    return true;
-                }
+    /*
+     * useWaChat solamente decide qué mensajes de la cache
+     * quiere mostrar.
+     */
+    const visibleMessages = useMemo(() => {
+        return messages.filter(message => {
+            if (!message.platform) {
+                return true;
+            }
 
-                const platformKey = getPlatformSettingKey(message.platform);
-
-                if (!platformKey) {
-                    return true;
-                }
-
-                return settings.enableChats[platformKey];
-            })
-        );
-    }, [settings.enableChats]);
-
-    useEvent<ChatMessage>(MessageType.ChatMessage, message => {
-        if (message.platform) {
             const platformKey = getPlatformSettingKey(message.platform);
 
-            if (platformKey && !settings.enableChats[platformKey]) {
-                return;
-            }
-        }
-
-        setMessages(current => [...current, message]);
-    });
-
-    const remove = useCallback((id: string) => {
-        setMessages(current => current.filter(message => message.id !== id));
-    }, []);
-
-    const removeByUserId = useCallback((userId: string) => {
-        setMessages(current => current.filter(message => message.user.id !== userId));
-    }, []);
-
-    const clear = useCallback(() => {
-        setMessages([]);
-    }, []);
-
-    const handleModeration = useCallback(
-        (event: StreamElementsModerationEvent) => {
-            console.log("[useWaChat] StreamElementsModeration recibido:", event);
-
-            const configuredBroadcast = broadcasters[event.platform];
-
-            if (!configuredBroadcast) {
-                console.log("[useWaChat] Ignorado: no hay broadcast configurado para", event.platform);
-
-                return;
+            if (!platformKey) {
+                return true;
             }
 
-            if (event.broadcast !== configuredBroadcast) {
-                console.log("[useWaChat] Ignorado: broadcast diferente", {
-                    eventBroadcast: event.broadcast,
-                    configuredBroadcast,
-                    platform: event.platform
-                });
-
-                return;
+            if (!settings.enableChats[platformKey]) {
+                return false;
             }
 
-            console.log("[useWaChat] Moderación aceptada:", event);
+            if (settings.ignoreCommands[platformKey]) {
+                const text = message.fragments
+                    ?.map(fragment => fragment.text ?? "")
+                    .join("")
+                    .trim();
 
-            if (event.type === "delete-message") {
-                console.log(`[useWaChat] Eliminando mensaje: ${event.messageId}`);
-
-                remove(event.messageId);
-                return;
+                if (text?.startsWith("!")) {
+                    return false;
+                }
             }
 
-            if (event.type === "delete-messages") {
-                console.log(`[useWaChat] Eliminando mensajes del usuario: ${event.userId}`);
+            const ignoredUsers = settings.ignoreUsers[platformKey];
 
-                removeByUserId(event.userId);
+            const username = message.user.displayName?.toLowerCase();
+
+            if (username && ignoredUsers.some(user => user.toLowerCase() === username)) {
+                return false;
             }
-        },
-        [broadcasters, remove, removeByUserId]
-    );
 
-    useEvent<StreamElementsModerationEvent>(MessageType.StreamElementsModeration, handleModeration);
+            return true;
+        });
+    }, [messages, settings.enableChats, settings.ignoreCommands, settings.ignoreUsers]);
 
     /*
      * Añade los emotes 7TV únicamente para la
      * representación del WA-Chat.
-     *
-     * Los mensajes originales de `messages` nunca
-     * se modifican.
      */
     const waMessages = useMemo(() => {
         if (!settings.enableEmote["7TV"]) {
-            /*
-             * Aunque 7TV esté desactivado, calculamos igualmente
-             * isEmoteType a partir de los emotes nativos.
-             */
-            return messages.map(message => ({
+            return visibleMessages.map(message => ({
                 ...message,
                 isEmoteType: calculateIsEmoteType(message.fragments)
             }));
         }
 
-        return messages.map(message => {
+        console.log(
+            "fragments",
+            messages.map(message => message.fragments)
+        );
+
+        return visibleMessages.map(message => {
             let emotes: Map<string, SevenTVEmote> | null = null;
 
             if (message.platform === Platform.Twitch) {
@@ -256,10 +181,6 @@ export default function useWaChat() {
             const fragments: ChatMessage["fragments"] = [];
 
             for (const fragment of message.fragments) {
-                /*
-                 * Los emotes nativos, mentions y links
-                 * no se modifican.
-                 */
                 if (fragment.type !== "text") {
                     fragments.push(fragment);
                     continue;
@@ -268,21 +189,18 @@ export default function useWaChat() {
                 fragments.push(...parse7TVText(fragment.text, emotes));
             }
 
-            /*
-             * IMPORTANTE:
-             *
-             * El cálculo se hace DESPUÉS de añadir los
-             * emotes 7TV.
-             */
-            const isEmoteType = calculateIsEmoteType(fragments);
-
             return {
                 ...message,
                 fragments,
-                isEmoteType
+                isEmoteType: calculateIsEmoteType(fragments)
             };
         });
-    }, [messages, settings.enableEmote, twitch7TVEmotes, kick7TVEmotes]);
+    }, [visibleMessages, settings.enableEmote, twitch7TVEmotes, kick7TVEmotes]);
+
+    console.log(
+        "[useWaChat] Mensajes WA-Chat:",
+        waMessages.map(message => message.fragments)
+    );
 
     return {
         messages: waMessages,
@@ -309,18 +227,26 @@ function calculateIsEmoteType(fragments: ChatMessage["fragments"]): boolean {
 }
 
 function parse7TVText(text: string, emotes: Map<string, SevenTVEmote>): NonNullable<ChatMessage["fragments"]> {
-    const result: NonNullable<ChatMessage["fragments"]> = [];
+    const fragments: NonNullable<ChatMessage["fragments"]> = [];
 
     const tokenRegex = /\S+/g;
 
     let lastIndex = 0;
 
+    /*
+     * Primero procesamos el texto y detectamos
+     * los emotes 7TV.
+     */
     for (const match of text.matchAll(tokenRegex)) {
         const token = match[0];
+
         const index = match.index ?? 0;
 
+        /*
+         * Texto que hay antes del token.
+         */
         if (index > lastIndex) {
-            result.push({
+            fragments.push({
                 type: "text",
                 text: text.slice(lastIndex, index)
             });
@@ -328,28 +254,52 @@ function parse7TVText(text: string, emotes: Map<string, SevenTVEmote>): NonNulla
 
         const emote = emotes.get(token.toLowerCase());
 
-        if (!emote) {
-            result.push({
-                type: "text",
-                text: token
-            });
-        } else {
-            result.push({
+        if (emote) {
+            fragments.push({
                 type: "emote",
                 id: `7tv:${emote.id}`,
                 text: emote.name,
                 imageUrl: emote.imageUrl
+            });
+        } else {
+            /*
+             * El token no es un emote.
+             */
+            fragments.push({
+                type: "text",
+                text: token
             });
         }
 
         lastIndex = index + token.length;
     }
 
+    /*
+     * Texto restante después del último token.
+     */
     if (lastIndex < text.length) {
-        result.push({
+        fragments.push({
             type: "text",
             text: text.slice(lastIndex)
         });
+    }
+
+    /*
+     * Ahora que ya hemos procesado TODOS los emotes,
+     * juntamos los fragments de texto consecutivos.
+     */
+    const result: NonNullable<ChatMessage["fragments"]> = [];
+
+    for (const fragment of fragments) {
+        const previous = result[result.length - 1];
+
+        if (fragment.type === "text" && previous?.type === "text") {
+            previous.text += fragment.text;
+
+            continue;
+        }
+
+        result.push(fragment);
     }
 
     return result;

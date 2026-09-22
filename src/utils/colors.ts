@@ -41,7 +41,7 @@ export function getColorSimilarity(color1: string, color2: string) {
     const g2 = (value2 >> 8) & 255;
     const b2 = value2 & 255;
 
-    const distance = Math.sqrt(Math.pow(r1 - r2, 2) + Math.pow(g1 - g2, 2) + Math.pow(b1 - b2, 2));
+    const distance = Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
 
     const maxDistance = Math.sqrt(255 ** 2 * 3);
 

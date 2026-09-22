@@ -26,6 +26,11 @@ export enum MessageType {
     EventSettingsUpdated = "event.settings.updated",
 
     // Chat
+    ChatCacheGet = "chat.cache.get",
+    ChatCacheState = "chat.cache.state",
+    ChatCacheRemove = "chat.cache.remove",
+    ChatCacheRemoveByUser = "chat.cache.remove-by-user",
+    ChatCacheClear = "chat.cache.clear",
     ChatMessage = "chat.message",
     ChatSettingsUpdated = "chat.settings.updated",
     LinealChatSettingsUpdated = "lineal-chat.settings.updated",

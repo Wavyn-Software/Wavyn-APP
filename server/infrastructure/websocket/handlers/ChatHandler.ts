@@ -1,6 +1,6 @@
 // server/infrastructure/websocket/handlers/ChatHandler.ts
 
-import manager from "@/server/infrastructure/websocket/manager";
+import EventBus from "@/server/core/events/EventBus";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -8,7 +8,7 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 class ChatHandler {
     message(message: ChatMessage) {
-        manager.broadcast({
+        EventBus.publish({
             type: MessageType.ChatMessage,
             data: message
         });

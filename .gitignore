@@ -55,3 +55,6 @@ next-env.d.ts
 
 # temporary files
 /tmp
+
+# cache
+/server/data/chat-cache.*

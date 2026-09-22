@@ -20,9 +20,15 @@ import WaChatHandler from "./handlers/WaChatHandler";
 
 import SchedulerHandler from "./handlers/SchedulerHandler";
 
-import EventBus from "@/core/events/EventBus";
+import EventBus from "@/server/core/events/EventBus";
+
+import ChatCache from "@/server/cache/ChatCache";
+
+import CoreEventBus from "@/core/events/EventBus";
 
 import { AppConfig } from "@/config/app";
+
+import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 class WebSocketModule implements Lifecycle {
     private server: WebSocketServer | null = null;
@@ -58,11 +64,43 @@ class WebSocketModule implements Lifecycle {
 
         this.server = websocketServer;
 
+        /*
+         * Eventos SocketMessage.
+         */
         EventBus.subscribe(event => {
+            if (event.type === MessageType.ChatMessage) {
+                ChatCache.add(event.data as ChatMessage);
+            }
+
+            manager.broadcast(event);
+        });
+
+        /*
+         * Eventos internos del sistema.
+         */
+        CoreEventBus.subscribe(event => {
+            if (event.type === MessageType.StreamElementsModeration) {
+                const moderation = event.data as {
+                    type: "delete-message" | "delete-messages";
+                    messageId?: string;
+                    userId?: string;
+                    platform?: ChatMessage["platform"];
+                };
+
+                if (moderation.type === "delete-message" && moderation.messageId && moderation.platform) {
+                    ChatCache.remove(moderation.platform, moderation.messageId);
+                }
+
+                if (moderation.type === "delete-messages" && moderation.userId && moderation.platform) {
+                    ChatCache.removeByUser(moderation.platform, moderation.userId);
+                }
+            }
+
             manager.broadcast(event);
         });
 
         console.log("🚀 WebSocket iniciado");
+
         console.log(AppConfig.websocket);
 
         const dashboardHandlers: Record<string, (data: any) => void> = {
@@ -96,48 +134,88 @@ class WebSocketModule implements Lifecycle {
 
                 if (dashboardHandler) {
                     dashboardHandler(event.data);
+
                     return;
                 }
 
                 switch (event.type) {
+                    // Chat
+
+                    case MessageType.ChatCacheGet: {
+                        socket.send(
+                            JSON.stringify({
+                                type: MessageType.ChatCacheState,
+                                data: ChatCache.getAll()
+                            })
+                        );
+
+                        break;
+                    }
+
+                    case MessageType.ChatCacheRemove: {
+                        ChatCache.removeById(event.data.messageId);
+
+                        break;
+                    }
+
+                    case MessageType.ChatCacheRemoveByUser: {
+                        ChatCache.removeByUserId(event.data.userId);
+
+                        break;
+                    }
+
+                    case MessageType.ChatCacheClear: {
+                        ChatCache.clear();
+
+                        break;
+                    }
+
                     // Alertas
 
                     case MessageType.AlertAudioEnded:
                         AlertEngine.audioEnded(event.data.id);
+
                         break;
 
                     // Scheduler
 
                     case MessageType.AlertSchedulerPause:
                         SchedulerHandler.pause();
+
                         break;
 
                     case MessageType.AlertSchedulerResume:
                         SchedulerHandler.resume();
+
                         break;
 
                     case MessageType.AlertSchedulerGetStatus:
                         SchedulerHandler.getStatus(socket);
+
                         break;
 
                     // Application
 
                     case MessageType.ApplicationGetStatus:
                         ApplicationHandler.getStatus(socket);
+
                         break;
 
                     case MessageType.ApplicationStatusUpdated:
                         ApplicationHandler.statusUpdated(event.data);
+
                         break;
 
                     // Broadcast
 
                     case MessageType.EventSettingsUpdated:
                         EventHandler.settingsUpdated(event.data);
+
                         break;
 
                     case MessageType.WaChatSettingsUpdated:
                         WaChatHandler.settingsUpdated(event.data);
+
                         break;
                 }
             });

@@ -1,5 +1,6 @@
 // server/core/events/EventBus.ts
-import type { SocketMessage } from "@/server/socket/types";
+
+import type { SocketMessage } from "@/shared/socket/SocketMessage";
 
 type Listener = (event: SocketMessage) => void;
 
