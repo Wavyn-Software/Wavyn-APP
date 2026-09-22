@@ -112,20 +112,34 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         return WidgetModerationCode[platformKey];
     }, [platformKey]);
 
-    const platformData = {
-        Twitch: {
-            icon: siTwitch,
-            color: `#${siTwitch.hex}`
-        },
-        Kick: {
-            icon: siKick,
-            color: `#${siKick.hex}`
-        },
-        YouTube: {
-            icon: siYoutube,
-            color: `#${siYoutube.hex}`
+    function getPlatformIcon() {
+        switch (platform) {
+            case "Twitch":
+                return siTwitch;
+
+            case "Kick":
+                return siKick;
+
+            case "YouTube":
+                return siYoutube;
         }
-    }[platform];
+    }
+
+    function getPlatformColor() {
+        switch (platform) {
+            case "Twitch":
+                return `#${siTwitch.hex}`;
+
+            case "Kick":
+                return `#${siKick.hex}`;
+
+            case "YouTube":
+                return `#${siYoutube.hex}`;
+        }
+    }
+
+    const platformIcon = getPlatformIcon();
+    const platformColor = getPlatformColor();
 
     async function disconnectYouTube() {
         if (saving) {
@@ -312,6 +326,222 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         }
     }
 
+    function renderPlatformContent() {
+        switch (platform) {
+            case "Twitch":
+                // case "Kick":
+                return (
+                    <>
+                        <section className="widget-moderation-modal__section">
+                            <div className="widget-moderation-modal__section-header">
+                                <div>
+                                    <span>URL del Widget</span>
+
+                                    <h3>
+                                        Configura el widget de{" "}
+                                        <span
+                                            style={{
+                                                color: platformColor
+                                            }}
+                                        >
+                                            {platform}
+                                        </span>
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <p className="widget-moderation-modal__description">
+                                Copia la URL del Custom Widget de StreamElements. Esta URL se utilizará automáticamente para
+                                manejar los eventos de moderación.
+                            </p>
+
+                            <div className="widget-moderation-modal__url">
+                                <input
+                                    type="url"
+                                    value={urls[platform]}
+                                    placeholder="https://streamelements.com/overlay/..."
+                                    onChange={event =>
+                                        setUrls(current => ({
+                                            ...current,
+                                            [platform]: event.target.value
+                                        }))
+                                    }
+                                    disabled={saving}
+                                />
+
+                                <button
+                                    type="button"
+                                    className="widget-moderation-modal__delete"
+                                    onClick={deleteUrl}
+                                    disabled={!urls[platform].trim() || saving}
+                                    aria-label={`Eliminar URL de ${platform}`}
+                                    title={`Eliminar URL de ${platform}`}
+                                >
+                                    <Trash2 size={14} />
+                                    <span>Eliminar</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={saveUrl}
+                                    disabled={saving}
+                                >
+                                    <Save size={14} />
+                                    <span>{saving ? "Guardando..." : "Guardar"}</span>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section className="widget-moderation-modal__section widget-moderation-modal__section--code">
+                            <div className="widget-moderation-modal__section-header">
+                                <div>
+                                    <span>Custom Widget</span>
+
+                                    <h3>Añade este código a StreamElements</h3>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="widget-moderation-modal__copy"
+                                    onClick={copyCode}
+                                >
+                                    {copied ? (
+                                        <>
+                                            <Check size={14} />
+                                            <span>Copiado</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Copy size={14} />
+                                            <span>Copiar código</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+
+                            <p className="widget-moderation-modal__description">
+                                Crea un Custom Widget en StreamElements y pega el siguiente código en el editor JavaScript.
+                            </p>
+
+                            <div className="widget-moderation-modal__code">
+                                <pre>
+                                    <code>{code}</code>
+                                </pre>
+                            </div>
+                        </section>
+
+                        <div className="widget-moderation-modal__platform-info">
+                            <SimpleIconComponent
+                                icon={platformIcon}
+                                size={18}
+                            />
+
+                            <span>
+                                Este widget está configurado para <strong>{platform.toLowerCase()}</strong>.
+                            </span>
+                        </div>
+                    </>
+                );
+
+            case "Kick":
+                return (
+                    <section className="widget-moderation-modal__section">
+                        <div className="widget-moderation-modal__section-header">
+                            <div>
+                                <span>Kick</span>
+                                <h3>Aún no disponible para Kick</h3>
+
+                                <p
+                                    className="widget-moderation-modal__description"
+                                    style={{ padding: "11px 0 0" }}
+                                >
+                                    Actualmente, la función de moderación de chat no está disponible para Kick.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                );
+
+            case "YouTube":
+                return (
+                    <section className="widget-moderation-modal__section">
+                        <div className="widget-moderation-modal__section-header">
+                            <div>
+                                <span>YouTube</span>
+
+                                <h3>Conecta tu cuenta de YouTube</h3>
+                            </div>
+                        </div>
+
+                        <div
+                            className="widget-moderation-modal__youtube-info"
+                            style={
+                                {
+                                    "--platform-color": platformColor
+                                } as React.CSSProperties
+                            }
+                        >
+                            <p className="widget-moderation-modal__youtube-description">
+                                Conecta tu cuenta de YouTube para permitir que OBS-Stream acceda a las funciones de moderación del
+                                chat.
+                            </p>
+
+                            <div className="widget-moderation-modal__youtube-notice">
+                                <SimpleIconComponent
+                                    icon={platformIcon}
+                                    size={18}
+                                />
+
+                                <span>
+                                    Necesitas iniciar sesión con la cuenta de YouTube que administra el canal que quieres moderar.
+                                </span>
+                            </div>
+
+                            {youtubeConnected ? (
+                                <div className="widget-moderation-modal__youtube-login-container">
+                                    <button
+                                        type="button"
+                                        className="widget-moderation-modal__youtube-login widget-moderation-modal__youtube-login--connected"
+                                        disabled
+                                    >
+                                        <Check size={18} />
+
+                                        <span>YouTube conectado</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="widget-moderation-modal__youtube-disconnect"
+                                        onClick={disconnectYouTube}
+                                        disabled={saving}
+                                    >
+                                        <Trash2 size={16} />
+
+                                        <span>{saving ? "Desconectando..." : "Desconectar YouTube"}</span>
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="widget-moderation-modal__youtube-login-container">
+                                    <Link
+                                        href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=obs-streaming"
+                                        target="_blank"
+                                        className="widget-moderation-modal__youtube-login"
+                                    >
+                                        <SimpleIconComponent
+                                            icon={siYoutube}
+                                            size={18}
+                                        />
+
+                                        <span>Iniciar sesión con YouTube</span>
+                                    </Link>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                );
+        }
+    }
+
     if (!open) {
         return null;
     }
@@ -349,11 +579,18 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
                 <div className="widget-moderation-modal__tabs">
                     {(["Twitch", "Kick", "YouTube"] as ModalPlatform[]).map(item => {
-                        const itemData = {
-                            Twitch: siTwitch,
-                            Kick: siKick,
-                            YouTube: siYoutube
-                        }[item];
+                        const itemData = (() => {
+                            switch (item) {
+                                case "Twitch":
+                                    return siTwitch;
+
+                                case "Kick":
+                                    return siKick;
+
+                                case "YouTube":
+                                    return siYoutube;
+                            }
+                        })();
 
                         return (
                             <button
@@ -380,196 +617,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                     })}
                 </div>
 
-                <div className="widget-moderation-modal__body">
-                    {platformKey ? (
-                        <>
-                            <section className="widget-moderation-modal__section">
-                                <div className="widget-moderation-modal__section-header">
-                                    <div>
-                                        <span>URL del Widget</span>
-
-                                        <h3>
-                                            Configura el widget de{" "}
-                                            <span
-                                                style={{
-                                                    color: platformData.color
-                                                }}
-                                            >
-                                                {platform}
-                                            </span>
-                                        </h3>
-                                    </div>
-                                </div>
-
-                                <p className="widget-moderation-modal__description">
-                                    Copia la URL del Custom Widget de StreamElements. Esta URL se utilizará automáticamente para
-                                    manejar los eventos de moderación.
-                                </p>
-
-                                <div className="widget-moderation-modal__url">
-                                    <input
-                                        type="url"
-                                        value={urls[platform]}
-                                        placeholder="https://streamelements.com/overlay/..."
-                                        onChange={event =>
-                                            setUrls(current => ({
-                                                ...current,
-                                                [platform]: event.target.value
-                                            }))
-                                        }
-                                        disabled={saving}
-                                    />
-
-                                    <button
-                                        type="button"
-                                        className="widget-moderation-modal__delete"
-                                        onClick={deleteUrl}
-                                        disabled={!urls[platform].trim() || saving}
-                                        aria-label={`Eliminar URL de ${platform}`}
-                                        title={`Eliminar URL de ${platform}`}
-                                    >
-                                        <Trash2 size={14} />
-                                        <span>Eliminar</span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={saveUrl}
-                                        disabled={saving}
-                                    >
-                                        <Save size={14} />
-                                        <span>{saving ? "Guardando..." : "Guardar"}</span>
-                                    </button>
-                                </div>
-                            </section>
-
-                            <section className="widget-moderation-modal__section widget-moderation-modal__section--code">
-                                <div className="widget-moderation-modal__section-header">
-                                    <div>
-                                        <span>Custom Widget</span>
-
-                                        <h3>Añade este código a StreamElements</h3>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        className="widget-moderation-modal__copy"
-                                        onClick={copyCode}
-                                    >
-                                        {copied ? (
-                                            <>
-                                                <Check size={14} />
-                                                <span>Copiado</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Copy size={14} />
-                                                <span>Copiar código</span>
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-
-                                <p className="widget-moderation-modal__description">
-                                    Crea un Custom Widget en StreamElements y pega el siguiente código en el editor JavaScript.
-                                </p>
-
-                                <div className="widget-moderation-modal__code">
-                                    <pre>
-                                        <code>{code}</code>
-                                    </pre>
-                                </div>
-                            </section>
-
-                            <div className="widget-moderation-modal__platform-info">
-                                <SimpleIconComponent
-                                    icon={platformData.icon}
-                                    size={18}
-                                />
-
-                                <span>
-                                    Este widget está configurado para <strong>{platform.toLowerCase()}</strong>.
-                                </span>
-                            </div>
-                        </>
-                    ) : (
-                        <section className="widget-moderation-modal__section">
-                            <div className="widget-moderation-modal__section-header">
-                                <div>
-                                    <span>YouTube</span>
-
-                                    <h3>Conecta tu cuenta de YouTube</h3>
-                                </div>
-                            </div>
-
-                            <div
-                                className="widget-moderation-modal__youtube-info"
-                                style={
-                                    {
-                                        "--platform-color": platformData.color
-                                    } as React.CSSProperties
-                                }
-                            >
-                                <p className="widget-moderation-modal__youtube-description">
-                                    Conecta tu cuenta de YouTube para permitir que OBS-Stream acceda a las funciones de moderación
-                                    del chat.
-                                </p>
-
-                                <div className="widget-moderation-modal__youtube-notice">
-                                    <SimpleIconComponent
-                                        icon={platformData.icon}
-                                        size={18}
-                                    />
-
-                                    <span>
-                                        Necesitas iniciar sesión con la cuenta de YouTube que administra el canal que quieres
-                                        moderar.
-                                    </span>
-                                </div>
-
-                                {youtubeConnected ? (
-                                    <div className="widget-moderation-modal__youtube-login-container">
-                                        <button
-                                            type="button"
-                                            className="widget-moderation-modal__youtube-login widget-moderation-modal__youtube-login--connected"
-                                            disabled
-                                        >
-                                            <Check size={18} />
-
-                                            <span>YouTube conectado</span>
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            className="widget-moderation-modal__youtube-disconnect"
-                                            onClick={disconnectYouTube}
-                                            disabled={saving}
-                                        >
-                                            <Trash2 size={16} />
-
-                                            <span>{saving ? "Desconectando..." : "Desconectar YouTube"}</span>
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div className="widget-moderation-modal__youtube-login-container">
-                                        <Link
-                                            href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=obs-streaming"
-                                            target="_blank"
-                                            className="widget-moderation-modal__youtube-login"
-                                        >
-                                            <SimpleIconComponent
-                                                icon={siYoutube}
-                                                size={18}
-                                            />
-
-                                            <span>Iniciar sesión con YouTube</span>
-                                        </Link>
-                                    </div>
-                                )}
-                            </div>
-                        </section>
-                    )}
-                </div>
+                <div className="widget-moderation-modal__body">{renderPlatformContent()}</div>
             </div>
         </div>
     );
