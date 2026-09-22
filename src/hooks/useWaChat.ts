@@ -171,22 +171,38 @@ export default function useWaChat() {
 
     const handleModeration = useCallback(
         (event: StreamElementsModerationEvent) => {
+            console.log("[useWaChat] StreamElementsModeration recibido:", event);
+
             const configuredBroadcast = broadcasters[event.platform];
 
             if (!configuredBroadcast) {
+                console.log("[useWaChat] Ignorado: no hay broadcast configurado para", event.platform);
+
                 return;
             }
 
             if (event.broadcast !== configuredBroadcast) {
+                console.log("[useWaChat] Ignorado: broadcast diferente", {
+                    eventBroadcast: event.broadcast,
+                    configuredBroadcast,
+                    platform: event.platform
+                });
+
                 return;
             }
 
+            console.log("[useWaChat] Moderación aceptada:", event);
+
             if (event.type === "delete-message") {
+                console.log(`[useWaChat] Eliminando mensaje: ${event.messageId}`);
+
                 remove(event.messageId);
                 return;
             }
 
             if (event.type === "delete-messages") {
+                console.log(`[useWaChat] Eliminando mensajes del usuario: ${event.userId}`);
+
                 removeByUserId(event.userId);
             }
         },

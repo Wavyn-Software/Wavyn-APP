@@ -11,3 +11,4 @@
 [ ] Añadir que se inicie al iniciar el sistema
 
 [ ] ¿Refresh token para que no se desloguee? Hasta que no vuelvan a activarse las aplicaciones OAuth no se puede crear el backend
+[ ] Kick aun no envía los eventos de mensaje eliminado, por lo que no es posible obtenmerlos, el widget esta preparado para cuando lo incluyan

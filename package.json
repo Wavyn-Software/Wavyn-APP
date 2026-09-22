@@ -14,6 +14,7 @@
     },
     "dependencies": {
         "@base-ui/react": "^1.7.0",
+        "@grpc/grpc-js": "^1.14.5",
         "@hookform/resolvers": "^5.4.0",
         "archiver": "^8.0.0",
         "class-variance-authority": "^0.7.1",
@@ -28,6 +29,7 @@
         "ioredis": "^6.0.0",
         "lucide-react": "^1.28.0",
         "next": "16.2.12",
+        "protobufjs": "^8.8.0",
         "react": "19.2.8",
         "react-dom": "19.2.8",
         "react-hook-form": "^7.80.0",
