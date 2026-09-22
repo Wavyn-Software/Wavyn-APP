@@ -76,6 +76,8 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
             try {
                 const event = JSON.parse(message.data) as SocketMessage;
 
+                console.log("[SocketProvider] Evento recibido:", event.type, event);
+
                 EventBus.publish(event);
 
                 switch (event.type) {

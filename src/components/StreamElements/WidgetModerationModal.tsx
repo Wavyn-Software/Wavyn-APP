@@ -4,17 +4,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import useEvent from "@/core/events/useEvent";
+import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
+import { MessageType } from "@/shared/socket/MessageType";
+
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import { WidgetModerationCode, type WidgetModerationPlatform } from "@/shared/code/widgetModerationCode";
-import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
 import { Check, Copy, Save, Trash2, X } from "lucide-react";
 
 import { useToast } from "@/contexts/ToastContext";
-import { sleep } from "@/s.utils/util";
 import Link from "next/link";
 
 type ModalPlatform = "Twitch" | "Kick" | "YouTube";
@@ -41,15 +43,25 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         YouTube: ""
     });
 
+    const [applicationStatus, setApplicationStatus] = useState<ApplicationStatus | null>(status ?? null);
+
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    const youtubeConnected = status?.streamElements.youtube.widgetModeration?.connected ?? false;
+    const youtubeConnected = applicationStatus?.streamElements.youtube.widgetModeration?.connected ?? false;
+
+    useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, updatedStatus => {
+        console.log("[WidgetModerationModal] ApplicationStatus actualizado:", updatedStatus);
+
+        setApplicationStatus(updatedStatus);
+    });
 
     useEffect(() => {
         if (!status) {
             return;
         }
+
+        setApplicationStatus(status);
 
         setUrls({
             Twitch: status.streamElements.twitch.widgetModeration?.url ?? "",
@@ -77,26 +89,16 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
             return;
         }
 
-        let cancelled = false;
-
-        const notifyYouTubeConnected = async () => {
-            await sleep(3000);
-
-            if (cancelled) {
-                return;
-            }
-
+        const timeout = window.setTimeout(() => {
             success({
                 title: "YouTube conectado",
                 message: "La cuenta de YouTube se ha conectado correctamente.",
                 duration: 3000
             });
-        };
-
-        notifyYouTubeConnected();
+        }, 3000);
 
         return () => {
-            cancelled = true;
+            window.clearTimeout(timeout);
         };
     }, [youtubeConnected, success]);
 

@@ -19,6 +19,13 @@
             "@/s.utils/*": ["../utils/*"]
         }
     },
-    "include": ["**/*.ts", "**/*.mts", "../shared/**/*.ts", "../config/**/*.ts", "../utils/**/*.ts"],
+    "include": [
+        "**/*.ts",
+        "**/*.mts",
+        "../shared/**/*.ts",
+        "../config/**/*.ts",
+        "../utils/**/*.ts",
+        "../src/services/ApplicationStatusService/ApplicationNotifier.ts"
+    ],
     "exclude": ["../node_modules"]
 }

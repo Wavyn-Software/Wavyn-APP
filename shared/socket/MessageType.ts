@@ -28,11 +28,13 @@ export enum MessageType {
     // Chat
     ChatMessage = "chat.message",
     ChatSettingsUpdated = "chat.settings.updated",
+    LinealChatSettingsUpdated = "lineal-chat.settings.updated",
     WaChatSettingsUpdated = "wa-chat.settings.updated",
 
     // Status
     ApplicationGetStatus = "application.get-status",
     ApplicationStatus = "application.status",
+    ApplicationStatusUpdated = "application.status.updated",
 
     // StreamElements
     StreamElementsModeration = "streamelements.moderation"

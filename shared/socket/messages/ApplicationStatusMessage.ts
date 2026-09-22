@@ -9,3 +9,10 @@ export function createApplicationStatusMessage(status: ApplicationStatus) {
         data: status
     };
 }
+
+export function createApplicationStatusUpdatedMessage(status: ApplicationStatus) {
+    return {
+        type: MessageType.ApplicationStatusUpdated,
+        data: status
+    };
+}

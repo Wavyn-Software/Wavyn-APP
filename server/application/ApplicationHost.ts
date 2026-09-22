@@ -1,7 +1,6 @@
 // server/application/ApplicationHost.ts
 
 import CommandServer from "@/server/infrastructure/tcp/CommandServer";
-
 import ApplicationService from "@/server/services/ApplicationService";
 
 class ApplicationHost {

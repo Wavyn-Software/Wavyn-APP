@@ -22,24 +22,48 @@ import SchedulerHandler from "./handlers/SchedulerHandler";
 
 import EventBus from "@/core/events/EventBus";
 
+import { AppConfig } from "@/config/app";
+
 class WebSocketModule implements Lifecycle {
     private server: WebSocketServer | null = null;
 
-    initialize() {
+    getServer() {
+        return this.server;
+    }
+
+    async initialize() {
         if (this.server) {
             return;
         }
 
-        this.server = new WebSocketServer({
-            port: 5181
+        const port = AppConfig.websocket.split(":").pop();
+
+        if (!port) {
+            throw new Error("Invalid websocket URL");
+        }
+
+        const websocketServer = new WebSocketServer({
+            port: Number(port)
         });
+
+        await new Promise<void>((resolve, reject) => {
+            websocketServer.once("listening", () => {
+                resolve();
+            });
+
+            websocketServer.once("error", error => {
+                reject(error);
+            });
+        });
+
+        this.server = websocketServer;
 
         EventBus.subscribe(event => {
             manager.broadcast(event);
         });
 
         console.log("🚀 WebSocket iniciado");
-        console.log("ws://localhost:5181");
+        console.log(AppConfig.websocket);
 
         const dashboardHandlers: Record<string, (data: any) => void> = {
             [MessageType.DashboardFollow]: data => DashboardHandler.follow(data),
@@ -72,7 +96,6 @@ class WebSocketModule implements Lifecycle {
 
                 if (dashboardHandler) {
                     dashboardHandler(event.data);
-
                     return;
                 }
 
@@ -103,15 +126,15 @@ class WebSocketModule implements Lifecycle {
                         ApplicationHandler.getStatus(socket);
                         break;
 
+                    case MessageType.ApplicationStatusUpdated:
+                        ApplicationHandler.statusUpdated(event.data);
+                        break;
+
                     // Broadcast
 
                     case MessageType.EventSettingsUpdated:
                         EventHandler.settingsUpdated(event.data);
                         break;
-
-                    // case MessageType.ChatSettingsUpdated:
-                    //     EventHandler.chatSettingsUpdated(event.data);
-                    //     break;
 
                     case MessageType.WaChatSettingsUpdated:
                         WaChatHandler.settingsUpdated(event.data);
@@ -138,7 +161,6 @@ class WebSocketModule implements Lifecycle {
             server.close(error => {
                 if (error) {
                     reject(error);
-
                     return;
                 }
 
