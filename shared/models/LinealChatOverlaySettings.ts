@@ -3,6 +3,8 @@
 export interface LinealChatOverlaySettings {
     backgroundColor: string;
     backgroundOpacity: number;
+    backgroundHeight: number;
+    backgroundPosition: "top" | "bottom" | "center";
 
     authorStyle: {
         fontSize: number;
@@ -49,6 +51,8 @@ export interface LinealChatOverlaySettings {
 export const DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS: LinealChatOverlaySettings = {
     backgroundColor: "#000000",
     backgroundOpacity: 0.5,
+    backgroundHeight: 50,
+    backgroundPosition: "top",
 
     authorStyle: {
         fontSize: 16,

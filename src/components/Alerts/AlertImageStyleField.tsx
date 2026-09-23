@@ -2,7 +2,7 @@
 
 "use client";
 
-import AlignmentBottons from "@/components/Event/AlignmentBottons";
+import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
 

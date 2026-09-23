@@ -20,7 +20,7 @@ import useSocket from "@/core/socket/useSocket";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import AlignmentBottons from "@/components/Event/AlignmentBottons";
+import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 import { formatEventDate } from "@/utils/eventFormatters";
 
 function formatNumber(value: number) {

@@ -1,0 +1,138 @@
+// src/styles/Pages/_LinealChat.scss
+
+.lineal-chat {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+.lineal-chat-container {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+}
+
+.lineal-chat-position-top {
+  top: 0;
+}
+
+.lineal-chat-position-center {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lineal-chat-position-bottom {
+  bottom: 0;
+}
+
+.lineal-chat-background {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+}
+
+.lineal-chat-messages {
+  position: relative;
+
+  z-index: 1;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 0 12px;
+
+  box-sizing: border-box;
+
+  gap: 12px;
+
+  overflow: hidden;
+
+  white-space: nowrap;
+}
+
+.lineal-chat-message {
+  flex: 0 0 auto;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-width: max-content;
+
+  white-space: nowrap;
+}
+
+.lineal-chat-author {
+  display: inline-flex;
+  align-items: center;
+
+  margin-left: 10px;
+
+  gap: 4px;
+
+  flex: 0 0 auto;
+
+  white-space: nowrap;
+}
+
+.lineal-chat-badge {
+  display: inline-block;
+
+  width: auto;
+
+  object-fit: contain;
+
+  flex: 0 0 auto;
+}
+
+.lineal-chat-message-content {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 2px;
+
+  flex: 0 0 auto;
+
+  white-space: nowrap;
+}
+
+.lineal-chat-emote {
+  display: inline-block;
+
+  width: auto;
+  max-width: none;
+
+  object-fit: contain;
+
+  vertical-align: middle;
+
+  flex: 0 0 auto;
+}
+
+.lineal-chat-moderation-widget {
+  display: none;
+}

@@ -2,8 +2,8 @@
 
 "use client";
 
-import AlignmentBottons from "@/components/Event/AlignmentBottons";
 import FontSelector from "@/components/Fonts/FontSelector";
+import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import type { AlertTextStyle } from "@/shared/models/AlertVisualSettings";
 
@@ -127,6 +127,7 @@ export default function AlertTextStyleField({ title, value, onChange }: Readonly
                         <span>Alineación</span>
 
                         <AlignmentBottons
+                            isTextAlign
                             value={value.align}
                             onChange={align =>
                                 onChange({

@@ -15,6 +15,7 @@ import useLinealChatSettings from "@/hooks/useLinealChatSettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
+import VerticalAlignmentBottons from "@/components/Panel/VerticalAlignmentBottons";
 import { useState } from "react";
 
 export default function LinealChatPanel() {
@@ -33,7 +34,7 @@ export default function LinealChatPanel() {
     const { settings, setSettings, loading, saving } = useLinealChatSettings({
         onSaved: savedSettings => {
             send({
-                type: MessageType.ChatSettingsUpdated,
+                type: MessageType.LinealChatSettingsUpdated,
                 data: savedSettings
             });
         }
@@ -310,6 +311,21 @@ export default function LinealChatPanel() {
                                     />
                                 </div>
                             </label>
+
+                            <label className="lineal-chat-panel__control">
+                                <span>Altura del fondo</span>
+
+                                <div className="lineal-chat-panel__number">
+                                    <input
+                                        className="lineal-chat-panel__input"
+                                        type="number"
+                                        min="0"
+                                        value={settings.backgroundHeight}
+                                        onChange={event => change("backgroundHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                            </label>
                         </div>
 
                         <div>
@@ -336,6 +352,19 @@ export default function LinealChatPanel() {
                                         }
                                     />
                                 </div>
+                            </label>
+                        </div>
+
+                        <div>
+                            <h3>Posición</h3>
+
+                            <label className="chat-panel__control">
+                                <span>Posición del chat</span>
+
+                                <VerticalAlignmentBottons
+                                    value={settings.backgroundPosition}
+                                    onChange={value => change("backgroundPosition", value)}
+                                />
                             </label>
                         </div>
                     </div>

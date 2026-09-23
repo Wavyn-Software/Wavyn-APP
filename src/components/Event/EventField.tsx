@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 
 import FontSelector from "@/components/Fonts/FontSelector";
-import AlignmentBottons from "./AlignmentBottons";
+import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
 
@@ -148,6 +148,7 @@ export default function EventField({
                             <span>Alineación</span>
 
                             <AlignmentBottons
+                                isTextAlign
                                 value={align!}
                                 onChange={onAlignChange!}
                             />

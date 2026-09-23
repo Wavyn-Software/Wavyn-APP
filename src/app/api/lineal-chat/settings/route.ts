@@ -71,6 +71,10 @@ export async function PUT(request: Request) {
 
         backgroundOpacity: body.backgroundOpacity ?? current.backgroundOpacity,
 
+        backgroundHeight: body.backgroundHeight ?? current.backgroundHeight,
+
+        backgroundPosition: body.backgroundPosition ?? current.backgroundPosition,
+
         authorStyle: {
             ...current.authorStyle,
             ...body.authorStyle

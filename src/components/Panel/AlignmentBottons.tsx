@@ -1,18 +1,27 @@
-// src/components/Event/AlignmentBottons.tsx
+// src/components/Panel/AlignmentBottons.tsx
 
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
+import {
+    AlignCenter,
+    AlignHorizontalJustifyCenter,
+    AlignHorizontalJustifyEnd,
+    AlignHorizontalJustifyStart,
+    AlignLeft,
+    AlignRight
+} from "lucide-react";
 
-import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
+type AlignmentBottonsType = "left" | "center" | "right";
 
 interface Props {
     value: AlignmentBottonsType;
 
+    isTextAlign?: boolean;
+
     onChange(value: AlignmentBottonsType): void;
 }
 
-export default function AlignmentBottons({ value, onChange }: Readonly<Props>) {
+export default function AlignmentBottons({ value, onChange, isTextAlign = false }: Readonly<Props>) {
     return (
         <div className="alignment-bottons">
             <button
@@ -22,7 +31,7 @@ export default function AlignmentBottons({ value, onChange }: Readonly<Props>) {
                 aria-label="Alinear a la izquierda"
                 onClick={() => onChange("left")}
             >
-                <AlignLeft size={15} />
+                {isTextAlign ? <AlignLeft size={15} /> : <AlignHorizontalJustifyStart size={15} />}
             </button>
 
             <button
@@ -32,7 +41,7 @@ export default function AlignmentBottons({ value, onChange }: Readonly<Props>) {
                 aria-label="Centrar"
                 onClick={() => onChange("center")}
             >
-                <AlignCenter size={15} />
+                {isTextAlign ? <AlignCenter size={15} /> : <AlignHorizontalJustifyCenter size={15} />}
             </button>
 
             <button
@@ -42,7 +51,7 @@ export default function AlignmentBottons({ value, onChange }: Readonly<Props>) {
                 aria-label="Alinear a la derecha"
                 onClick={() => onChange("right")}
             >
-                <AlignRight size={15} />
+                {isTextAlign ? <AlignRight size={15} /> : <AlignHorizontalJustifyEnd size={15} />}
             </button>
         </div>
     );
