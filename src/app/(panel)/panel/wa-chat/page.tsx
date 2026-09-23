@@ -359,6 +359,33 @@ export default function WaChatPanel() {
                     </div>
                 </section>
 
+                <section className="wa-chat-panel__section">
+                    <div className="wa-chat-panel__section-header">
+                        <div>
+                            <h2>Eliminar mensajes después de un tiempo</h2>
+
+                            <span>Establece el tiempo de vida de los mensajes. 0 = ∞ (no se elimina)</span>
+                        </div>
+                    </div>
+
+                    <div className="wa-chat-panel__controls wa-chat-panel__controls--timeout">
+                        <label className="wa-chat-panel__control">
+                            <span>Tiempo de vida de los mensajes</span>
+
+                            <div className="wa-chat-panel__number">
+                                <input
+                                    className="wa-chat-panel__input"
+                                    type="number"
+                                    min="0"
+                                    value={settings.messageTimeout}
+                                    onChange={event => change("messageTimeout", Number(event.target.value))}
+                                />
+                                <span>segundos</span>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+
                 <ChatField title="Autor">
                     <ChatFontOptions
                         fontId={settings.authorStyle.fontId}

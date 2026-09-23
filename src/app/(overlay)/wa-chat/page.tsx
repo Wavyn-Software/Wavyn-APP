@@ -36,11 +36,6 @@ function getAuthorColor(authorColor: string, backgroundColor: string) {
 export default function WaChatOverlay() {
     const { messages, remove } = useWaChat();
 
-    console.log(
-        "[WaChatOverlay] Mensajes WA-Chat:",
-        messages.map(message => message.fragments)
-    );
-
     const { settings, updateFromServer } = useWaChatSettings();
     const { status } = useApplicationStatus();
 
@@ -218,8 +213,6 @@ export default function WaChatOverlay() {
                             : settings.bubbleColor;
 
                         const authorColor = getAuthorColor(message.user.color || "#000000", bubbleBackgroundColor);
-
-                        console.log("[WaChatOverlay] Mensaje renderizado:", message.fragments);
 
                         return (
                             <motion.div

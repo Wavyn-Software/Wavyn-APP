@@ -41,11 +41,23 @@ export default function useWaChat() {
     const { status } = useApplicationStatus();
     const { settings, updateFromServer } = useWaChatSettings();
 
-    const { messages, remove, removeByUserId, clear } = useChatPersistent({
-        onMessageDeleted: message => {
-            console.log(`[useWaChat] Mensaje eliminado: ${message.id}`);
+    const { messages, remove, removeByUserId, clear } = useChatPersistent();
+
+    const [now, setNow] = useState(() => Date.now());
+
+    useEffect(() => {
+        if (settings.messageTimeout <= 0) {
+            return;
         }
-    });
+
+        const interval = window.setInterval(() => {
+            setNow(Date.now());
+        }, 1000);
+
+        return () => {
+            window.clearInterval(interval);
+        };
+    }, [settings.messageTimeout]);
 
     useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
         updateFromServer(updatedSettings);
@@ -143,19 +155,19 @@ export default function useWaChat() {
      * representación del WA-Chat.
      */
     const waMessages = useMemo(() => {
+        const timeout = settings.messageTimeout;
+
+        const timeoutMessages =
+            timeout > 0 ? visibleMessages.filter(message => now - message.timestamp < timeout * 1000) : visibleMessages;
+
         if (!settings.enableEmote["7TV"]) {
-            return visibleMessages.map(message => ({
+            return timeoutMessages.map(message => ({
                 ...message,
                 isEmoteType: calculateIsEmoteType(message.fragments)
             }));
         }
 
-        console.log(
-            "fragments",
-            messages.map(message => message.fragments)
-        );
-
-        return visibleMessages.map(message => {
+        return timeoutMessages.map(message => {
             let emotes: Map<string, SevenTVEmote> | null = null;
 
             if (message.platform === Platform.Twitch) {
@@ -195,12 +207,7 @@ export default function useWaChat() {
                 isEmoteType: calculateIsEmoteType(fragments)
             };
         });
-    }, [visibleMessages, settings.enableEmote, twitch7TVEmotes, kick7TVEmotes]);
-
-    console.log(
-        "[useWaChat] Mensajes WA-Chat:",
-        waMessages.map(message => message.fragments)
-    );
+    }, [visibleMessages, settings.enableEmote, settings.messageTimeout, twitch7TVEmotes, kick7TVEmotes, now]);
 
     return {
         messages: waMessages,

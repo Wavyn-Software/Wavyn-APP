@@ -49,6 +49,8 @@ export interface WaChatOverlaySettings {
         Kick: boolean;
         YouTube: boolean;
     };
+
+    messageTimeout: number;
 }
 
 export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
@@ -99,5 +101,7 @@ export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
         Twitch: true,
         Kick: true,
         YouTube: true
-    }
+    },
+
+    messageTimeout: 0
 };

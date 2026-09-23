@@ -29,7 +29,8 @@ interface WidgetModerationModalProps {
 
 const PLATFORM_MAP: Partial<Record<ModalPlatform, WidgetModerationPlatform>> = {
     Twitch: "twitch",
-    Kick: "kick"
+    Kick: "kick",
+    YouTube: "youtube"
 };
 
 export default function WidgetModerationModal({ open, onClose, status }: Readonly<WidgetModerationModalProps>) {
@@ -330,6 +331,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         switch (platform) {
             case "Twitch":
                 // case "Kick":
+                // case "YouTube":
                 return (
                     <>
                         <section className="widget-moderation-modal__section">
@@ -482,8 +484,8 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                             }
                         >
                             <p className="widget-moderation-modal__youtube-description">
-                                Conecta tu cuenta de YouTube para permitir que OBS-Stream acceda a las funciones de moderación del
-                                chat.
+                                Conecta tu cuenta de YouTube para permitir que OBS-Streaming acceda a las funciones de moderación
+                                del chat.
                             </p>
 
                             <div className="widget-moderation-modal__youtube-notice">
