@@ -6,18 +6,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { type ChatOverlaySettings, DEFAULT_CHAT_OVERLAY_SETTINGS } from "@/shared/models/ChatOverlaySettings";
 
-interface UseChatSettingsOptions {
-    onSaved?(settings: ChatOverlaySettings): void;
-}
-
 const AUTOSAVE_DELAY = 500;
 
+interface UseChatSettingsOptions {
+    onSaved?: (settings: ChatOverlaySettings) => void;
+}
+
 export default function useChatSettings(options: UseChatSettingsOptions = {}) {
-    const [settings, setSettings] = useState<ChatOverlaySettings>(DEFAULT_CHAT_OVERLAY_SETTINGS);
+    const [settingsState, setSettingsState] = useState<ChatOverlaySettings>(DEFAULT_CHAT_OVERLAY_SETTINGS);
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
     const loaded = useRef(false);
+    const skipNextSave = useRef(false);
+    const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
     const onSavedRef = useRef(options.onSaved);
 
     useEffect(() => {
@@ -28,7 +32,7 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
         setLoading(true);
 
         try {
-            const response = await fetch("/api/chat", {
+            const response = await fetch("/api/wa-chat/settings", {
                 cache: "no-store"
             });
 
@@ -38,8 +42,12 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
 
             const data = (await response.json()) as ChatOverlaySettings;
 
-            setSettings(data);
+            skipNextSave.current = true;
+            setSettingsState(data);
+
             loaded.current = true;
+        } catch (error) {
+            console.error("[useChatSettings] Error cargando configuración:", error);
         } finally {
             setLoading(false);
         }
@@ -47,6 +55,13 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
 
     useEffect(() => {
         void load();
+
+        return () => {
+            if (saveTimeout.current) {
+                clearTimeout(saveTimeout.current);
+                saveTimeout.current = null;
+            }
+        };
     }, [load]);
 
     useEffect(() => {
@@ -54,20 +69,30 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
             return;
         }
 
-        const timeout = window.setTimeout(async () => {
+        if (skipNextSave.current) {
+            skipNextSave.current = false;
+            return;
+        }
+
+        if (saveTimeout.current) {
+            clearTimeout(saveTimeout.current);
+        }
+
+        saveTimeout.current = setTimeout(async () => {
+            saveTimeout.current = null;
             setSaving(true);
 
             try {
-                const response = await fetch("/api/chat", {
+                const response = await fetch("/api/wa-chat/settings", {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify(settings)
+                    body: JSON.stringify(settingsState)
                 });
 
                 if (!response.ok) {
-                    throw new Error("No se pudo guardar la configuración del chat.");
+                    throw new Error("No se pudo guardar la configuración de Chat.");
                 }
 
                 const data = (await response.json()) as {
@@ -77,23 +102,36 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
 
                 onSavedRef.current?.(data.settings);
             } catch (error) {
-                console.error("Error guardando configuración del chat:", error);
+                console.error("[useChatSettings] Error guardando configuración:", error);
             } finally {
                 setSaving(false);
             }
         }, AUTOSAVE_DELAY);
 
         return () => {
-            window.clearTimeout(timeout);
+            if (saveTimeout.current) {
+                clearTimeout(saveTimeout.current);
+                saveTimeout.current = null;
+            }
         };
-    }, [settings, loading]);
+    }, [settingsState, loading]);
 
-    const updateFromServer = useCallback((settings: ChatOverlaySettings) => {
-        setSettings(settings);
+    const setSettings = useCallback((value: ChatOverlaySettings | ((current: ChatOverlaySettings) => ChatOverlaySettings)) => {
+        setSettingsState(value);
+    }, []);
+
+    const updateFromServer = useCallback((updatedSettings: ChatOverlaySettings) => {
+        if (saveTimeout.current) {
+            clearTimeout(saveTimeout.current);
+            saveTimeout.current = null;
+        }
+
+        skipNextSave.current = true;
+        setSettingsState(updatedSettings);
     }, []);
 
     return {
-        settings,
+        settings: settingsState,
         setSettings,
         loading,
         saving,

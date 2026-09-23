@@ -1,6 +1,6 @@
 // shared/models/EventOverlaySettings.ts
 
-export type EventAlignment = "left" | "center" | "right";
+export type AlignmentBottons = "left" | "center" | "right";
 
 export interface EventTextStyle {
     visible: boolean;
@@ -11,7 +11,7 @@ export interface EventTextStyle {
     fontWeight: number;
     color: string;
 
-    align: EventAlignment;
+    align: AlignmentBottons;
 }
 
 export interface EventOverlaySettings {
@@ -19,7 +19,7 @@ export interface EventOverlaySettings {
 
     image: string;
     imageVisible: boolean;
-    imageAlign: EventAlignment;
+    imageAlign: AlignmentBottons;
 
     title: string;
     subtitle: string;

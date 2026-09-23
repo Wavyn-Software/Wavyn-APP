@@ -2,7 +2,7 @@
 
 "use client";
 
-import EventAlignment from "@/components/Event/EventAlignment";
+import AlignmentBottons from "@/components/Event/AlignmentBottons";
 
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
 
@@ -82,7 +82,7 @@ export default function AlertImageStyleField({ value, onChange }: Readonly<Props
                 <div className="alert-editor-field">
                     <span>Alineación</span>
 
-                    <EventAlignment
+                    <AlignmentBottons
                         value={value.align}
                         onChange={align =>
                             onChange({

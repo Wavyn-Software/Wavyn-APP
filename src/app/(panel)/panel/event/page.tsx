@@ -20,7 +20,7 @@ import useSocket from "@/core/socket/useSocket";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import EventAlignment from "@/components/Event/EventAlignment";
+import AlignmentBottons from "@/components/Event/AlignmentBottons";
 import { formatEventDate } from "@/utils/eventFormatters";
 
 function formatNumber(value: number) {
@@ -168,7 +168,7 @@ export default function EventPanel() {
                         <div className="event-panel-image__alignment">
                             <span>Alineación</span>
 
-                            <EventAlignment
+                            <AlignmentBottons
                                 value={settings.imageAlign}
                                 onChange={imageAlign => change("imageAlign", imageAlign)}
                             />

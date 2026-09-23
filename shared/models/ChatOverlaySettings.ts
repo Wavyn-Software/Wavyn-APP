@@ -1,53 +1,121 @@
 // shared/models/ChatOverlaySettings.ts
 
-import type { EventAlignment } from "./EventOverlaySettings";
-
-export interface AuthorChatTextStyle {
-    fontId: string;
-    fontFamily: string;
-    fontSize: number;
-    fontWeight: number;
-    align: EventAlignment;
-}
-
-export interface ChatTextStyle {
-    fontId: string;
-    fontFamily: string;
-    fontSize: number;
-    fontWeight: number;
-    color: string;
-    align: EventAlignment;
-}
+type Position = "left" | "center" | "right";
 
 export interface ChatOverlaySettings {
-    visible: boolean;
-    messageDuration: number;
-    messageGap: number;
-    authorStyle: AuthorChatTextStyle;
-    messageStyle: ChatTextStyle;
+    broadcasterBubbleColor: string;
+    broadcasterBadgeHeight: number;
+    broadcasterBubbleOpacity: number;
+    broadcasterBubblePosition: Position;
+
+    viewerBubbleColor: string;
+    viewerBadgeHeight: number;
+    viewerBubbleOpacity: number;
+    viewerBubblePosition: Position;
+
+    messageBubbleColor: string;
+    messageBubbleOpacity: number;
+    messageBubblePosition: Position;
+
+    authorStyle: {
+        fontSize: number;
+        fontFamily: string;
+        fontId: string;
+        fontWeight: number;
+    };
+
+    messageStyle: {
+        fontSize: number;
+        fontFamily: string;
+        fontId: string;
+        fontWeight: number;
+        fontColor: string;
+    };
+
+    imageHeight: number;
+
+    emoteTypeImageHeight: number;
+
+    enableEmote: {
+        "7TV": boolean;
+    };
+
+    ignoreCommands: {
+        Twitch: boolean;
+        Kick: boolean;
+        YouTube: boolean;
+    };
+
+    ignoreUsers: {
+        Twitch: string[];
+        Kick: string[];
+        YouTube: string[];
+    };
+
+    enableChats: {
+        Twitch: boolean;
+        Kick: boolean;
+        YouTube: boolean;
+    };
+
+    messageTimeout: number;
 }
 
 export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
-    visible: true,
+    broadcasterBubbleColor: "#1475E1",
+    broadcasterBadgeHeight: 18,
+    broadcasterBubbleOpacity: 1,
+    broadcasterBubblePosition: "left",
 
-    messageDuration: 10,
+    viewerBubbleColor: "#f1f1f1",
+    viewerBadgeHeight: 18,
+    viewerBubbleOpacity: 1,
+    viewerBubblePosition: "left",
 
-    messageGap: 10,
+    messageBubbleColor: "#202020",
+    messageBubbleOpacity: 1,
+    messageBubblePosition: "left",
 
     authorStyle: {
-        fontId: "",
-        fontFamily: "Arial",
-        fontSize: 24,
-        fontWeight: 700,
-        align: "left"
+        fontSize: 16,
+        fontFamily: "Inter",
+        fontId: "inter",
+        fontWeight: 700
     },
 
     messageStyle: {
-        fontId: "",
-        fontFamily: "Arial",
-        fontSize: 24,
+        fontSize: 15,
+        fontFamily: "Inter",
+        fontId: "inter",
         fontWeight: 400,
-        color: "#ffffff",
-        align: "left"
-    }
+        fontColor: "#FFFFFF"
+    },
+
+    imageHeight: 28,
+
+    emoteTypeImageHeight: 80,
+
+    enableEmote: {
+        "7TV": false
+    },
+
+    ignoreCommands: {
+        Twitch: false,
+        Kick: false,
+        YouTube: false
+    },
+
+    ignoreUsers: {
+        Twitch: [],
+        Kick: [],
+        YouTube: []
+    },
+
+    enableChats: {
+        Twitch: true,
+        Kick: true,
+        YouTube: true
+    },
+
+    messageTimeout: 0
 };

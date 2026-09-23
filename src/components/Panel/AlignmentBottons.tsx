@@ -1,23 +1,23 @@
-// src/components/Event/EventAlignment.tsx
+// src/components/Event/AlignmentBottons.tsx
 
 "use client";
 
 import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
 
-import type { EventAlignment as EventAlignmentType } from "@/shared/models/EventOverlaySettings";
+import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
 
 interface Props {
-    value: EventAlignmentType;
+    value: AlignmentBottonsType;
 
-    onChange(value: EventAlignmentType): void;
+    onChange(value: AlignmentBottonsType): void;
 }
 
-export default function EventAlignment({ value, onChange }: Readonly<Props>) {
+export default function AlignmentBottons({ value, onChange }: Readonly<Props>) {
     return (
-        <div className="event-panel-alignment">
+        <div className="alignment-bottons">
             <button
                 type="button"
-                className={value === "left" ? "event-panel-alignment__button--active" : ""}
+                className={value === "left" ? "alignment-bottons__button--active" : ""}
                 title="Alinear a la izquierda"
                 aria-label="Alinear a la izquierda"
                 onClick={() => onChange("left")}
@@ -27,7 +27,7 @@ export default function EventAlignment({ value, onChange }: Readonly<Props>) {
 
             <button
                 type="button"
-                className={value === "center" ? "event-panel-alignment__button--active" : ""}
+                className={value === "center" ? "alignment-bottons__button--active" : ""}
                 title="Centrar"
                 aria-label="Centrar"
                 onClick={() => onChange("center")}
@@ -37,7 +37,7 @@ export default function EventAlignment({ value, onChange }: Readonly<Props>) {
 
             <button
                 type="button"
-                className={value === "right" ? "event-panel-alignment__button--active" : ""}
+                className={value === "right" ? "alignment-bottons__button--active" : ""}
                 title="Alinear a la derecha"
                 aria-label="Alinear a la derecha"
                 onClick={() => onChange("right")}

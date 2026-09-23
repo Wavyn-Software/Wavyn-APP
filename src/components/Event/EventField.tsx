@@ -5,9 +5,9 @@
 import type { ReactNode } from "react";
 
 import FontSelector from "@/components/Fonts/FontSelector";
-import EventAlignment from "./EventAlignment";
+import AlignmentBottons from "./AlignmentBottons";
 
-import type { EventAlignment as EventAlignmentType } from "@/shared/models/EventOverlaySettings";
+import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
 
 interface Props {
     title: string;
@@ -26,7 +26,7 @@ interface Props {
 
     color: string;
 
-    align?: EventAlignmentType;
+    align?: AlignmentBottonsType;
 
     onVisibilityChange(value: boolean): void;
 
@@ -38,7 +38,7 @@ interface Props {
 
     onColorChange(value: string): void;
 
-    onAlignChange?(value: EventAlignmentType): void;
+    onAlignChange?(value: AlignmentBottonsType): void;
 
     disbaleAlign?: boolean;
 }
@@ -147,7 +147,7 @@ export default function EventField({
                         <div className="event-panel-field__option event-panel-field__option--align">
                             <span>Alineación</span>
 
-                            <EventAlignment
+                            <AlignmentBottons
                                 value={align!}
                                 onChange={onAlignChange!}
                             />
