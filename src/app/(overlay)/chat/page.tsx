@@ -3,7 +3,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
@@ -13,6 +13,7 @@ import useChatSettings from "@/hooks/useChatSettings";
 
 import useEvent from "@/core/events/useEvent";
 
+import type { ChatMessage } from "@/shared/models/ChatMessage";
 import type { ChatOverlaySettings } from "@/shared/models/ChatOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -34,10 +35,14 @@ function getAuthorColor(authorColor: string, backgroundColor: string) {
 }
 
 export default function ChatOverlay() {
-    const { messages, remove } = useChat();
+    const { messages } = useChat();
 
     const { settings, updateFromServer } = useChatSettings();
     const { status } = useApplicationStatus();
+
+    const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
+
+    const hiddenMessageIds = useRef(new Set<string>());
 
     useEvent<ChatOverlaySettings>(MessageType.ChatSettingsUpdated, updatedSettings => {
         updateFromServer(updatedSettings);
@@ -59,11 +64,11 @@ export default function ChatOverlay() {
 
     const messageRefs = useRef(new Map<string, HTMLDivElement>());
 
-    const messagesRef = useRef(messages);
+    const displayMessagesRef = useRef<ChatMessage[]>([]);
 
     useEffect(() => {
-        messagesRef.current = messages;
-    }, [messages]);
+        displayMessagesRef.current = displayMessages;
+    }, [displayMessages]);
 
     const setMessageRef = useCallback((id: string, element: HTMLDivElement | null) => {
         if (element) {
@@ -73,6 +78,134 @@ export default function ChatOverlay() {
         }
     }, []);
 
+    const visibleMessages = useMemo(() => {
+        return messages.filter(message => {
+            const platform = message.platform;
+
+            if (!platform) {
+                return true;
+            }
+
+            const platformKey = (() => {
+                switch (platform) {
+                    case "twitch":
+                        return "Twitch";
+
+                    case "kick":
+                        return "Kick";
+
+                    case "youtube":
+                        return "YouTube";
+
+                    default:
+                        return null;
+                }
+            })();
+
+            if (!platformKey) {
+                return true;
+            }
+
+            // Ignorar comandos según la plataforma.
+            if (settings.ignoreCommands[platformKey]) {
+                const text = message.fragments
+                    ?.map(fragment => fragment.text ?? "")
+                    .join("")
+                    .trim();
+
+                if (text?.startsWith("!")) {
+                    return false;
+                }
+            }
+
+            // Ignorar usuarios según la plataforma.
+            const ignoredUsers: string[] = settings.ignoreUsers[platformKey];
+
+            const username = message.user.displayName?.toLowerCase();
+
+            if (username && ignoredUsers.some(user => user.toLowerCase() === username)) {
+                return false;
+            }
+
+            return true;
+        });
+    }, [messages, settings.ignoreCommands, settings.ignoreUsers]);
+
+    /*
+     * Sincronizamos los mensajes nuevos con la lista
+     * que se está mostrando.
+     *
+     * Los mensajes que están en hiddenMessageIds no
+     * vuelven a entrar aunque sigan existiendo en la caché.
+     */
+    useEffect(() => {
+        setDisplayMessages(current => {
+            const currentIds = new Set(current.map(message => message.id));
+
+            const newMessages = visibleMessages.filter(
+                message => !currentIds.has(message.id) && !hiddenMessageIds.current.has(message.id)
+            );
+
+            if (newMessages.length === 0) {
+                return current;
+            }
+
+            const nextMessages = [...current, ...newMessages];
+
+            displayMessagesRef.current = nextMessages;
+
+            return nextMessages;
+        });
+    }, [visibleMessages]);
+
+    /*
+     * Si un mensaje desaparece realmente de messages
+     * (por moderación, clear, etc.), también lo quitamos
+     * de la lista visual.
+     *
+     * Esto NO ocurre cuando simplemente sale por arriba,
+     * porque en ese caso sigue existiendo en messages.
+     */
+    useEffect(() => {
+        const messageIds = new Set(visibleMessages.map(message => message.id));
+
+        setDisplayMessages(current => {
+            const nextMessages = current.filter(
+                message => messageIds.has(message.id) || hiddenMessageIds.current.has(message.id)
+            );
+
+            if (nextMessages.length === current.length) {
+                return current;
+            }
+
+            displayMessagesRef.current = nextMessages;
+
+            return nextMessages;
+        });
+    }, [visibleMessages]);
+
+    /*
+     * Limpieza de IDs que ya no existen en la caché.
+     *
+     * Esto evita que hiddenMessageIds crezca
+     * indefinidamente durante una sesión.
+     */
+    useEffect(() => {
+        const messageIds = new Set(messages.map(message => message.id));
+
+        for (const id of hiddenMessageIds.current) {
+            if (!messageIds.has(id)) {
+                hiddenMessageIds.current.delete(id);
+            }
+        }
+    }, [messages]);
+
+    /*
+     * Detectar cuándo un mensaje sale por la parte superior.
+     *
+     * Solo se elimina de displayMessages.
+     * NO se toca useChat() ni la caché.
+     */
     useEffect(() => {
         let animationFrame = 0;
         let running = true;
@@ -89,7 +222,9 @@ export default function ChatOverlay() {
 
                 const topLimit = containerRect.top;
 
-                for (const message of messagesRef.current) {
+                const messagesToHide: string[] = [];
+
+                for (const message of displayMessagesRef.current) {
                     const element = messageRefs.current.get(message.id);
 
                     if (!element) {
@@ -99,8 +234,24 @@ export default function ChatOverlay() {
                     const rect = element.getBoundingClientRect();
 
                     if (rect.top <= topLimit + EXIT_THRESHOLD) {
-                        remove(message.id);
+                        messagesToHide.push(message.id);
                     }
+                }
+
+                if (messagesToHide.length > 0) {
+                    for (const id of messagesToHide) {
+                        hiddenMessageIds.current.add(id);
+                    }
+
+                    const idsToHide = new Set(messagesToHide);
+
+                    setDisplayMessages(current => {
+                        const nextMessages = current.filter(message => !idsToHide.has(message.id));
+
+                        displayMessagesRef.current = nextMessages;
+
+                        return nextMessages;
+                    });
                 }
             }
 
@@ -114,58 +265,7 @@ export default function ChatOverlay() {
 
             cancelAnimationFrame(animationFrame);
         };
-    }, [remove]);
-
-    const visibleMessages = messages.filter(message => {
-        const platform = message.platform;
-
-        if (!platform) {
-            return true;
-        }
-
-        const platformKey = (() => {
-            switch (platform) {
-                case "twitch":
-                    return "Twitch";
-
-                case "kick":
-                    return "Kick";
-
-                case "youtube":
-                    return "YouTube";
-
-                default:
-                    return null;
-            }
-        })();
-
-        if (!platformKey) {
-            return true;
-        }
-
-        // Ignorar comandos según la plataforma.
-        if (settings.ignoreCommands[platformKey]) {
-            const text = message.fragments
-                ?.map(fragment => fragment.text ?? "")
-                .join("")
-                .trim();
-
-            if (text?.startsWith("!")) {
-                return false;
-            }
-        }
-
-        // Ignorar usuarios según la plataforma.
-        const ignoredUsers: string[] = settings.ignoreUsers[platformKey];
-
-        const username = message.user.displayName?.toLowerCase();
-
-        if (username && ignoredUsers.some(user => user.toLowerCase() === username)) {
-            return false;
-        }
-
-        return true;
-    });
+    }, []);
 
     const moderationWidgets = [
         {
@@ -193,10 +293,13 @@ export default function ChatOverlay() {
         switch (position) {
             case "left":
                 return "flex-start";
+
             case "center":
                 return "center";
+
             case "right":
                 return "flex-end";
+
             default:
                 return "flex-start";
         }
@@ -220,7 +323,7 @@ export default function ChatOverlay() {
                 className="chat-messages"
             >
                 <AnimatePresence initial={false}>
-                    {visibleMessages.map(message => {
+                    {displayMessages.map(message => {
                         const bubbleBackgroundColor = message.isBroadcaster
                             ? settings.broadcasterBubbleColor
                             : settings.viewerBubbleColor;
@@ -237,7 +340,6 @@ export default function ChatOverlay() {
                                 style={{
                                     alignItems: Position(settings.messageBubblePosition)
                                 }}
-
                                 layout
                                 initial={{
                                     opacity: 0,
@@ -293,7 +395,7 @@ export default function ChatOverlay() {
                                         }}
                                     >
                                         <BubbleContent
-                                            className={"chat-bubble-content"}
+                                            className="chat-bubble-content"
                                             style={{
                                                 backgroundColor: bubbleBackgroundColor
                                             }}
@@ -329,6 +431,7 @@ export default function ChatOverlay() {
                                             </div>
                                         </BubbleContent>
                                     </Bubble>
+
                                     <Bubble
                                         variant="secondary"
                                         className="chat-bubble chat-message-bubble"
