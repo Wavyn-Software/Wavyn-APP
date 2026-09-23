@@ -1,13 +1,13 @@
 // shared/models/WaChatOverlaySettings.ts
 
 export interface WaChatOverlaySettings {
-    bubbleOpacity: number;
-
+    broadcasterBubbleOpacity: number;
     broadcasterBubbleColor: string;
     broadcasterBadgeHeight: number;
 
-    bubbleColor: string;
-    badgeHeight: number;
+    viewerBubbleOpacity: number;
+    viewerBubbleColor: string;
+    viewerBadgeHeight: number;
 
     authorStyle: {
         fontSize: number;
@@ -54,13 +54,13 @@ export interface WaChatOverlaySettings {
 }
 
 export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
-    bubbleOpacity: 1,
-
+    broadcasterBubbleOpacity: 1,
     broadcasterBubbleColor: "#1475E1",
     broadcasterBadgeHeight: 18,
 
-    bubbleColor: "#202020",
-    badgeHeight: 18,
+    viewerBubbleOpacity: 1,
+    viewerBubbleColor: "#202020",
+    viewerBadgeHeight: 18,
 
     authorStyle: {
         fontSize: 16,

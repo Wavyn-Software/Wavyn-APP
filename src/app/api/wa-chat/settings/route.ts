@@ -67,11 +67,13 @@ export async function PUT(request: Request) {
 
         ...body,
 
-        bubbleOpacity: Number(body.bubbleOpacity ?? current.bubbleOpacity),
-
-        bubbleColor: String(body.bubbleColor ?? current.bubbleColor),
+        broadcasterBubbleOpacity: Number(body.broadcasterBubbleOpacity ?? current.broadcasterBubbleOpacity),
 
         broadcasterBubbleColor: String(body.broadcasterBubbleColor ?? current.broadcasterBubbleColor),
+
+        viewerBubbleOpacity: Number(body.viewerBubbleOpacity ?? current.viewerBubbleOpacity),
+
+        viewerBubbleColor: String(body.viewerBubbleColor ?? current.viewerBubbleColor),
 
         imageHeight: Number(body.imageHeight ?? current.imageHeight),
 

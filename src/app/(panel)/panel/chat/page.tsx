@@ -4,8 +4,6 @@
 
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
-import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
-
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 import ChatField, { ChatFontOptions } from "@/components/Chat/ChatField";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
@@ -320,6 +318,130 @@ export default function ChatPanel() {
                                 <AlignmentBottons
                                     value={settings.broadcasterBubblePosition}
                                     onChange={value => change("broadcasterBubblePosition", value)}
+                                />
+                            </label>
+                        </div>
+
+                        <div>
+                            <h3> Burbuja de los usuarios</h3>
+                            <label className="chat-panel__control">
+                                <span>Opacidad</span>
+                                <div className="chat-panel__range">
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="1"
+                                        step="0.01"
+                                        value={settings.viewerBubbleOpacity}
+                                        onChange={event => change("viewerBubbleOpacity", Number(event.target.value))}
+                                    />
+
+                                    <div className="chat-panel__number">
+                                        <input
+                                            className="chat-panel__input"
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                            value={Math.round(settings.viewerBubbleOpacity * 100)}
+                                            onChange={event => {
+                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                change("viewerBubbleOpacity", value / 100);
+                                            }}
+                                        />
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label className="chat-panel__control">
+                                <span>Color de la burbuja</span>
+
+                                <div className="chat-panel__color">
+                                    <input
+                                        type="color"
+                                        value={settings.viewerBubbleColor}
+                                        onChange={event => change("viewerBubbleColor", event.target.value)}
+                                    />
+
+                                    <input
+                                        className="chat-panel__input"
+                                        type="text"
+                                        value={settings.viewerBubbleColor}
+                                        onChange={event => change("viewerBubbleColor", event.target.value)}
+                                    />
+                                </div>
+                            </label>
+
+                            <label className="chat-panel__control">
+                                <span>Posición de la burbuja</span>
+
+                                <AlignmentBottons
+                                    value={settings.viewerBubblePosition}
+                                    onChange={value => change("viewerBubblePosition", value)}
+                                />
+                            </label>
+                        </div>
+
+                        <div>
+                            <h3> Burbuja de los mensajes</h3>
+                            <label className="chat-panel__control">
+                                <span>Opacidad</span>
+                                <div className="chat-panel__range">
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="1"
+                                        step="0.01"
+                                        value={settings.messageBubbleOpacity}
+                                        onChange={event => change("messageBubbleOpacity", Number(event.target.value))}
+                                    />
+
+                                    <div className="chat-panel__number">
+                                        <input
+                                            className="chat-panel__input"
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                            value={Math.round(settings.messageBubbleOpacity * 100)}
+                                            onChange={event => {
+                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                change("messageBubbleOpacity", value / 100);
+                                            }}
+                                        />
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label className="chat-panel__control">
+                                <span>Color de la burbuja</span>
+
+                                <div className="chat-panel__color">
+                                    <input
+                                        type="color"
+                                        value={settings.messageBubbleColor}
+                                        onChange={event => change("messageBubbleColor", event.target.value)}
+                                    />
+
+                                    <input
+                                        className="chat-panel__input"
+                                        type="text"
+                                        value={settings.messageBubbleColor}
+                                        onChange={event => change("messageBubbleColor", event.target.value)}
+                                    />
+                                </div>
+                            </label>
+
+                            <label className="chat-panel__control">
+                                <span>Posición de la burbuja</span>
+
+                                <AlignmentBottons
+                                    value={settings.messageBubblePosition}
+                                    onChange={value => change("messageBubblePosition", value)}
                                 />
                             </label>
                         </div>

@@ -261,101 +261,140 @@ export default function WaChatPanel() {
                     </div>
 
                     <div className="wa-chat-panel__controls wa-chat-panel__controls--colors">
-                        <label className="wa-chat-panel__control">
-                            <span>Opacidad</span>
-                            <div className="wa-chat-panel__range">
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="1"
-                                    step="0.01"
-                                    value={settings.bubbleOpacity}
-                                    onChange={event => change("bubbleOpacity", Number(event.target.value))}
-                                />
+                        <div>
+                            <h3> Burbuja del broadcaster</h3>
+                            <label className="wa-chat-panel__control">
+                                <span>Opacidad</span>
+                                <div className="wa-chat-panel__range">
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="1"
+                                        step="0.01"
+                                        value={settings.broadcasterBubbleOpacity}
+                                        onChange={event => change("broadcasterBubbleOpacity", Number(event.target.value))}
+                                    />
 
-                                <div className="wa-chat-panel__number">
+                                    <div className="wa-chat-panel__number">
+                                        <input
+                                            className="wa-chat-panel__input"
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                            value={Math.round(settings.broadcasterBubbleOpacity * 100)}
+                                            onChange={event => {
+                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                change("broadcasterBubbleOpacity", value / 100);
+                                            }}
+                                        />
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label className="wa-chat-panel__control">
+                                <span>Color del broadcaster</span>
+
+                                <div className="wa-chat-panel__color">
+                                    <input
+                                        type="color"
+                                        value={settings.broadcasterBubbleColor}
+                                        onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                    />
+
                                     <input
                                         className="wa-chat-panel__input"
-                                        type="number"
-                                        min="0"
-                                        max="100"
-                                        step="1"
-                                        value={Math.round(settings.bubbleOpacity * 100)}
-                                        onChange={event => {
-                                            const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                            change("bubbleOpacity", value / 100);
-                                        }}
+                                        type="text"
+                                        value={settings.broadcasterBubbleColor}
+                                        onChange={event => change("broadcasterBubbleColor", event.target.value)}
                                     />
-                                    <span>%</span>
                                 </div>
-                            </div>
-                        </label>
+                            </label>
+                        </div>
 
-                        <label className="wa-chat-panel__control">
-                            <span>Color del broadcaster</span>
+                        <div>
+                            <h3> Burbuja de los usuarios</h3>
+                            <label className="wa-chat-panel__control">
+                                <span>Opacidad</span>
+                                <div className="wa-chat-panel__range">
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="1"
+                                        step="0.01"
+                                        value={settings.viewerBubbleOpacity}
+                                        onChange={event => change("viewerBubbleOpacity", Number(event.target.value))}
+                                    />
 
-                            <div className="wa-chat-panel__color">
-                                <input
-                                    type="color"
-                                    value={settings.broadcasterBubbleColor}
-                                    onChange={event => change("broadcasterBubbleColor", event.target.value)}
-                                />
+                                    <div className="wa-chat-panel__number">
+                                        <input
+                                            className="wa-chat-panel__input"
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                            value={Math.round(settings.viewerBubbleOpacity * 100)}
+                                            onChange={event => {
+                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
 
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="text"
-                                    value={settings.broadcasterBubbleColor}
-                                    onChange={event => change("broadcasterBubbleColor", event.target.value)}
-                                />
-                            </div>
-                        </label>
+                                                change("viewerBubbleOpacity", value / 100);
+                                            }}
+                                        />
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                            </label>
+                            <label className="wa-chat-panel__control">
+                                <span>Color de usuarios</span>
 
-                        <label className="wa-chat-panel__control">
-                            <span>Color de usuarios</span>
+                                <div className="wa-chat-panel__color">
+                                    <input
+                                        type="color"
+                                        value={settings.viewerBubbleColor}
+                                        onChange={event => change("viewerBubbleColor", event.target.value)}
+                                    />
 
-                            <div className="wa-chat-panel__color">
-                                <input
-                                    type="color"
-                                    value={settings.bubbleColor}
-                                    onChange={event => change("bubbleColor", event.target.value)}
-                                />
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="text"
+                                        value={settings.viewerBubbleColor}
+                                        onChange={event => change("viewerBubbleColor", event.target.value)}
+                                    />
+                                </div>
+                            </label>
+                        </div>
 
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="text"
-                                    value={settings.bubbleColor}
-                                    onChange={event => change("bubbleColor", event.target.value)}
-                                />
-                            </div>
-                        </label>
+                        <div>
+                            <h3> Mensajes</h3>
+                            <label className="wa-chat-panel__control">
+                                <span>Color del texto de los mensajes</span>
 
-                        <label className="wa-chat-panel__control">
-                            <span>Color del texto de los mensajes</span>
+                                <div className="wa-chat-panel__color">
+                                    <input
+                                        type="color"
+                                        value={settings.messageStyle.fontColor}
+                                        onChange={event =>
+                                            changeMessageStyle({
+                                                fontColor: event.target.value
+                                            })
+                                        }
+                                    />
 
-                            <div className="wa-chat-panel__color">
-                                <input
-                                    type="color"
-                                    value={settings.messageStyle.fontColor}
-                                    onChange={event =>
-                                        changeMessageStyle({
-                                            fontColor: event.target.value
-                                        })
-                                    }
-                                />
-
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="text"
-                                    value={settings.messageStyle.fontColor}
-                                    onChange={event =>
-                                        changeMessageStyle({
-                                            fontColor: event.target.value
-                                        })
-                                    }
-                                />
-                            </div>
-                        </label>
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="text"
+                                        value={settings.messageStyle.fontColor}
+                                        onChange={event =>
+                                            changeMessageStyle({
+                                                fontColor: event.target.value
+                                            })
+                                        }
+                                    />
+                                </div>
+                            </label>
+                        </div>
                     </div>
                 </section>
 
@@ -482,8 +521,8 @@ export default function WaChatPanel() {
                                     className="wa-chat-panel__input"
                                     type="number"
                                     min="1"
-                                    value={settings.badgeHeight}
-                                    onChange={event => change("badgeHeight", Number(event.target.value))}
+                                    value={settings.viewerBadgeHeight}
+                                    onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
                                 />
                                 <span>px</span>
                             </div>

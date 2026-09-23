@@ -25,8 +25,8 @@ const EXIT_THRESHOLD = 10;
 function getAuthorColor(authorColor: string, backgroundColor: string) {
     const similarity = getColorSimilarity(authorColor, backgroundColor);
 
-    // 85% o más de similitud → invertir.
-    if (similarity >= 0.85) {
+    // 75% o más de similitud → invertir.
+    if (similarity >= 0.75) {
         return invertColor(authorColor);
     }
 
@@ -189,8 +189,21 @@ export default function ChatOverlay() {
         } => Boolean(widget.url)
     );
 
+    const Position = (position: "left" | "center" | "right" = "left") => {
+        switch (position) {
+            case "left":
+                return "flex-start";
+            case "center":
+                return "center";
+            case "right":
+                return "flex-end";
+            default:
+                return "flex-start";
+        }
+    };
+
     return (
-        <main className="overlay-root wa-chat">
+        <main className="overlay-root chat">
             {moderationWidgets.map(widget => (
                 <iframe
                     key={widget.platform}
@@ -198,13 +211,13 @@ export default function ChatOverlay() {
                     title={`StreamElements moderation widget - ${widget.platform}`}
                     aria-hidden="true"
                     tabIndex={-1}
-                    className="wa-chat-moderation-widget"
+                    className="chat-moderation-widget"
                 />
             ))}
 
             <div
                 ref={containerRef}
-                className="wa-chat-messages"
+                className="chat-messages"
             >
                 <AnimatePresence initial={false}>
                     {visibleMessages.map(message => {
@@ -220,10 +233,11 @@ export default function ChatOverlay() {
                                 ref={element => {
                                     setMessageRef(message.id, element);
                                 }}
-                                className="wa-chat-message"
+                                className="chat-message"
                                 style={{
-                                    justifyContent: message.isBroadcaster ? "flex-end" : "flex-start"
+                                    alignItems: Position(settings.messageBubblePosition)
                                 }}
+
                                 layout
                                 initial={{
                                     opacity: 0,
@@ -258,88 +272,113 @@ export default function ChatOverlay() {
                                     }
                                 }}
                             >
-                                <Bubble
-                                    variant="secondary"
-                                    align={message.isBroadcaster ? "end" : "start"}
-                                    className="wa-chat-bubble"
+                                <div
+                                    className="chat-bubbles"
                                     style={{
-                                        opacity: message.isBroadcaster
-                                            ? settings.broadcasterBubbleOpacity
-                                            : settings.viewerBubbleOpacity
+                                        alignItems: Position(
+                                            message.isBroadcaster
+                                                ? settings.broadcasterBubblePosition
+                                                : settings.viewerBubblePosition
+                                        )
                                     }}
                                 >
-                                    <BubbleContent
-                                        className={
-                                            message.isBroadcaster
-                                                ? "wa-chat-bubble-content-broadcaster"
-                                                : "wa-chat-bubble-content"
-                                        }
+                                    <Bubble
+                                        variant="secondary"
+                                        className="chat-bubble chat-author-bubble"
                                         style={{
-                                            backgroundColor: bubbleBackgroundColor
+                                            opacity: message.isBroadcaster
+                                                ? settings.broadcasterBubbleOpacity
+                                                : settings.viewerBubbleOpacity,
+                                            zIndex: 1
                                         }}
                                     >
-                                        <div className="wa-chat-author">
-                                            {message.badges?.map(badge =>
-                                                badge.imageUrl ? (
-                                                    <img
-                                                        key={badge.id}
-                                                        src={badge.imageUrl}
-                                                        alt=""
-                                                        className="wa-chat-badge"
-                                                        style={{
-                                                            height: message.isBroadcaster
-                                                                ? `${settings.broadcasterBadgeHeight}px`
-                                                                : `${settings.viewerBadgeHeight}px`
-                                                        }}
-                                                    />
-                                                ) : null
-                                            )}
-
-                                            <strong
-                                                style={{
-                                                    color: authorColor,
-                                                    fontSize: `${settings.authorStyle.fontSize}px`,
-                                                    lineHeight: `${settings.authorStyle.fontSize + 4}px`,
-                                                    fontFamily: settings.authorStyle.fontFamily,
-                                                    fontWeight: settings.authorStyle.fontWeight
-                                                }}
-                                            >
-                                                {message.user.displayName}
-                                            </strong>
-                                        </div>
-
-                                        <div
-                                            className="wa-chat-message-content"
+                                        <BubbleContent
+                                            className={"chat-bubble-content"}
                                             style={{
-                                                fontSize: `${settings.messageStyle.fontSize}px`,
-                                                lineHeight: `${settings.messageStyle.fontSize + 4}px`,
-                                                fontFamily: settings.messageStyle.fontFamily,
-                                                fontWeight: settings.messageStyle.fontWeight,
-                                                color: settings.messageStyle.fontColor,
-                                                justifyContent: message.isEmoteType ? "center" : "flex-start"
+                                                backgroundColor: bubbleBackgroundColor
                                             }}
                                         >
-                                            {message.fragments?.map((fragment, index) =>
-                                                fragment.type === "emote" ? (
-                                                    <img
-                                                        key={`${message.id}-fragment-${index}`}
-                                                        src={fragment.imageUrl}
-                                                        alt={fragment.text ?? ""}
-                                                        title={fragment.text ?? undefined}
-                                                        className="wa-chat-emote"
-                                                        style={{
-                                                            height: message.isEmoteType
-                                                                ? `${settings.emoteTypeImageHeight}px`
-                                                                : `${settings.imageHeight}px`
-                                                        }}
-                                                    />
-                                                ) : (
-                                                    <span key={`${message.id}-fragment-${index}`}>{fragment.text}</span>
-                                                )
-                                            )}
-                                        </div>
-                                    </BubbleContent>
-                                </Bubble>
+                                            <div className="chat-author">
+                                                {message.badges?.map(badge =>
+                                                    badge.imageUrl ? (
+                                                        <img
+                                                            key={badge.id}
+                                                            src={badge.imageUrl}
+                                                            alt=""
+                                                            className="chat-badge"
+                                                            style={{
+                                                                height: message.isBroadcaster
+                                                                    ? `${settings.broadcasterBadgeHeight}px`
+                                                                    : `${settings.viewerBadgeHeight}px`
+                                                            }}
+                                                        />
+                                                    ) : null
+                                                )}
+
+                                                <strong
+                                                    style={{
+                                                        color: authorColor,
+                                                        fontSize: `${settings.authorStyle.fontSize}px`,
+                                                        lineHeight: `${settings.authorStyle.fontSize + 4}px`,
+                                                        fontFamily: settings.authorStyle.fontFamily,
+                                                        fontWeight: settings.authorStyle.fontWeight
+                                                    }}
+                                                >
+                                                    {message.user.displayName}
+                                                </strong>
+                                            </div>
+                                        </BubbleContent>
+                                    </Bubble>
+                                    <Bubble
+                                        variant="secondary"
+                                        className="chat-bubble chat-message-bubble"
+                                        style={{
+                                            opacity: message.isBroadcaster
+                                                ? settings.broadcasterBubbleOpacity
+                                                : settings.viewerBubbleOpacity,
+                                            marginTop: "-5px",
+                                            zIndex: -1
+                                        }}
+                                    >
+                                        <BubbleContent
+                                            className="chat-bubble-content"
+                                            style={{
+                                                backgroundColor: settings.messageBubbleColor
+                                            }}
+                                        >
+                                            <div
+                                                className="chat-message-content"
+                                                style={{
+                                                    fontSize: `${settings.messageStyle.fontSize}px`,
+                                                    lineHeight: `${settings.messageStyle.fontSize + 4}px`,
+                                                    fontFamily: settings.messageStyle.fontFamily,
+                                                    fontWeight: settings.messageStyle.fontWeight,
+                                                    color: settings.messageStyle.fontColor,
+                                                    justifyContent: message.isEmoteType ? "center" : "flex-start"
+                                                }}
+                                            >
+                                                {message.fragments?.map((fragment, index) =>
+                                                    fragment.type === "emote" ? (
+                                                        <img
+                                                            key={`${message.id}-fragment-${index}`}
+                                                            src={fragment.imageUrl}
+                                                            alt={fragment.text ?? ""}
+                                                            title={fragment.text ?? undefined}
+                                                            className="chat-emote"
+                                                            style={{
+                                                                height: message.isEmoteType
+                                                                    ? `${settings.emoteTypeImageHeight}px`
+                                                                    : `${settings.imageHeight}px`
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <span key={`${message.id}-fragment-${index}`}>{fragment.text}</span>
+                                                    )
+                                                )}
+                                            </div>
+                                        </BubbleContent>
+                                    </Bubble>
+                                </div>
                             </motion.div>
                         );
                     })}

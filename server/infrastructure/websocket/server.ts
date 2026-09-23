@@ -16,6 +16,7 @@ import DashboardHandler from "./handlers/DashboardHandler";
 
 import EventHandler from "./handlers/EventHandler";
 
+import ChatHandler from "./handlers/ChatHandler";
 import WaChatHandler from "./handlers/WaChatHandler";
 
 import SchedulerHandler from "./handlers/SchedulerHandler";
@@ -215,6 +216,11 @@ class WebSocketModule implements Lifecycle {
 
                     case MessageType.WaChatSettingsUpdated:
                         WaChatHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    case MessageType.ChatSettingsUpdated:
+                        ChatHandler.settingsUpdated(event.data);
 
                         break;
                 }

@@ -25,8 +25,8 @@ const EXIT_THRESHOLD = 10;
 function getAuthorColor(authorColor: string, backgroundColor: string) {
     const similarity = getColorSimilarity(authorColor, backgroundColor);
 
-    // 85% o más de similitud → invertir.
-    if (similarity >= 0.85) {
+    // 75% o más de similitud → invertir.
+    if (similarity >= 0.75) {
         return invertColor(authorColor);
     }
 
@@ -210,7 +210,7 @@ export default function WaChatOverlay() {
                     {visibleMessages.map(message => {
                         const bubbleBackgroundColor = message.isBroadcaster
                             ? settings.broadcasterBubbleColor
-                            : settings.bubbleColor;
+                            : settings.viewerBubbleColor;
 
                         const authorColor = getAuthorColor(message.user.color || "#000000", bubbleBackgroundColor);
 
@@ -263,7 +263,9 @@ export default function WaChatOverlay() {
                                     align={message.isBroadcaster ? "end" : "start"}
                                     className="wa-chat-bubble"
                                     style={{
-                                        opacity: settings.bubbleOpacity
+                                        opacity: message.isBroadcaster
+                                            ? settings.broadcasterBubbleOpacity
+                                            : settings.viewerBubbleOpacity
                                     }}
                                 >
                                     <BubbleContent
@@ -287,7 +289,7 @@ export default function WaChatOverlay() {
                                                         style={{
                                                             height: message.isBroadcaster
                                                                 ? `${settings.broadcasterBadgeHeight}px`
-                                                                : `${settings.badgeHeight}px`
+                                                                : `${settings.viewerBadgeHeight}px`
                                                         }}
                                                     />
                                                 ) : null

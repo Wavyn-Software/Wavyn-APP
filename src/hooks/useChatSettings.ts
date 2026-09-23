@@ -32,7 +32,7 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
         setLoading(true);
 
         try {
-            const response = await fetch("/api/wa-chat/settings", {
+            const response = await fetch("/api/chat/settings", {
                 cache: "no-store"
             });
 
@@ -83,7 +83,7 @@ export default function useChatSettings(options: UseChatSettingsOptions = {}) {
             setSaving(true);
 
             try {
-                const response = await fetch("/api/wa-chat/settings", {
+                const response = await fetch("/api/chat/settings", {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json"
