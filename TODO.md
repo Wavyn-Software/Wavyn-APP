@@ -6,6 +6,7 @@
 [ ] Crear una forma de modificar el diseño y el estilo de las alertas.
 [ ] Añadir que se inicie al iniciar el sistema
 [ ] Multichat
+[ ] Arreglar el que hay fuentes que no carga por el peso, ya que no esta disponible
 
 [ ] ¿Refresh token para que no se desloguee? Hasta que no vuelvan a activarse las aplicaciones OAuth no se puede crear el backend
 [ ] Kick aun no envía los eventos de mensaje eliminado, por lo que no es posible obtenmerlos, el widget esta preparado para cuando lo incluyan
