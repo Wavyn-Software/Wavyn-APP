@@ -911,3 +911,47 @@
     }
   }
 }
+
+/* Reset controls */
+.lineal-chat-panel__number-with-reset,
+.lineal-chat-panel__color-with-reset,
+.lineal-chat-panel__range-with-reset,
+.lineal-chat-panel__alignment-with-reset,
+.lineal-chat-panel__switch-with-reset,
+.lineal-chat-panel__font-with-reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.lineal-chat-panel__number-with-reset > .lineal-chat-panel__number,
+.lineal-chat-panel__color-with-reset > .lineal-chat-panel__color,
+.lineal-chat-panel__range-with-reset > .lineal-chat-panel__range,
+.lineal-chat-panel__alignment-with-reset > :first-child,
+.lineal-chat-panel__font-with-reset > .lineal-chat-panel-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lineal-chat-panel__switch-with-reset {
+  justify-content: space-between;
+}
+
+.lineal-chat-panel__ignored-users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lineal-chat-panel__ignored-users-header .lineal-chat-panel__ignored-users-label {
+  min-width: 0;
+}
+.lineal-chat-panel__font-with-reset {
+  align-items: stretch;
+}
+@media (max-width: 650px) {
+  .lineal-chat-panel__font-with-reset {
+    flex-direction: column;
+  }
+}

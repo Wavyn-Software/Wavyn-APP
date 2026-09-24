@@ -2,6 +2,7 @@
 
 "use client";
 
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
@@ -17,6 +18,10 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 import VerticalAlignmentBottons from "@/components/Panel/VerticalAlignmentBottons";
 import { useState } from "react";
+
+import Loading from "@/components/Panel/Loading";
+import ResetButton from "@/components/Panel/ResetButton";
+import { DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/LinealChatOverlaySettings";
 
 export default function LinealChatPanel() {
     const { send } = useSocket();
@@ -141,10 +146,20 @@ export default function LinealChatPanel() {
         }));
     }
 
+    function clearIgnoredUsers(platform: keyof typeof settings.ignoreUsers) {
+        setSettings(current => ({
+            ...current,
+            ignoreUsers: {
+                ...current.ignoreUsers,
+                [platform]: []
+            }
+        }));
+    }
+
     if (loading) {
         return (
             <main className="lineal-chat-panel">
-                <div className="lineal-chat-panel__loading">Cargando configuración...</div>
+                <Loading message="Cargando configuración ..." />
             </main>
         );
     }
@@ -199,13 +214,10 @@ export default function LinealChatPanel() {
                             aria-pressed={settings.enableChats.Twitch}
                             onClick={() => changeChatPlatform("Twitch")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="lineal-chat-panel__platform-icon"
-                            >
-                                <path d={siTwitch.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siTwitch}
+                                size={20}
+                            />
 
                             <span>Twitch</span>
                         </button>
@@ -217,13 +229,10 @@ export default function LinealChatPanel() {
                             aria-pressed={settings.enableChats.Kick}
                             onClick={() => changeChatPlatform("Kick")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="lineal-chat-panel__platform-icon"
-                            >
-                                <path d={siKick.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siKick}
+                                size={20}
+                            />
 
                             <span>Kick</span>
                         </button>
@@ -237,13 +246,10 @@ export default function LinealChatPanel() {
                             aria-pressed={settings.enableChats.YouTube}
                             onClick={() => changeChatPlatform("YouTube")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="lineal-chat-panel__platform-icon"
-                            >
-                                <path d={siYoutube.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siYoutube}
+                                size={20}
+                            />
 
                             <span>YouTube</span>
                         </button>
@@ -264,66 +270,94 @@ export default function LinealChatPanel() {
                             <h3>Fondo</h3>
                             <label className="lineal-chat-panel__control">
                                 <span>Opacidad</span>
-                                <div className="lineal-chat-panel__range">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                        value={settings.backgroundOpacity}
-                                        onChange={event => change("backgroundOpacity", Number(event.target.value))}
-                                    />
-
-                                    <div className="lineal-chat-panel__number">
+                                <div className="lineal-chat-panel__range-with-reset">
+                                    <div className="lineal-chat-panel__range">
                                         <input
-                                            className="lineal-chat-panel__input"
-                                            type="number"
+                                            type="range"
                                             min="0"
-                                            max="100"
-                                            step="1"
-                                            value={Math.round(settings.backgroundOpacity * 100)}
-                                            onChange={event => {
-                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                                change("backgroundOpacity", value / 100);
-                                            }}
+                                            max="1"
+                                            step="0.01"
+                                            value={settings.backgroundOpacity}
+                                            onChange={event => change("backgroundOpacity", Number(event.target.value))}
                                         />
-                                        <span>%</span>
+
+                                        <div className="lineal-chat-panel__number">
+                                            <input
+                                                className="lineal-chat-panel__input"
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value={Math.round(settings.backgroundOpacity * 100)}
+                                                onChange={event => {
+                                                    const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                    change("backgroundOpacity", value / 100);
+                                                }}
+                                            />
+                                            <span>%</span>
+                                        </div>
+                                        <ResetButton
+                                            value={settings.backgroundOpacity}
+                                            defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundOpacity}
+                                            onReset={() =>
+                                                change(
+                                                    "backgroundOpacity",
+                                                    DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundOpacity
+                                                )
+                                            }
+                                        />
                                     </div>
                                 </div>
                             </label>
 
                             <label className="lineal-chat-panel__control">
                                 <span>Color del fondo</span>
+                                <div className="lineal-chat-panel__color-with-reset">
+                                    <div className="lineal-chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.backgroundColor}
+                                            onChange={event => change("backgroundColor", event.target.value)}
+                                        />
 
-                                <div className="lineal-chat-panel__color">
-                                    <input
-                                        type="color"
+                                        <input
+                                            className="lineal-chat-panel__input"
+                                            type="text"
+                                            value={settings.backgroundColor}
+                                            onChange={event => change("backgroundColor", event.target.value)}
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.backgroundColor}
-                                        onChange={event => change("backgroundColor", event.target.value)}
-                                    />
-
-                                    <input
-                                        className="lineal-chat-panel__input"
-                                        type="text"
-                                        value={settings.backgroundColor}
-                                        onChange={event => change("backgroundColor", event.target.value)}
+                                        defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundColor}
+                                        onReset={() =>
+                                            change("backgroundColor", DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundColor)
+                                        }
                                     />
                                 </div>
                             </label>
 
                             <label className="lineal-chat-panel__control">
                                 <span>Altura del fondo</span>
-
-                                <div className="lineal-chat-panel__number">
-                                    <input
-                                        className="lineal-chat-panel__input"
-                                        type="number"
-                                        min="0"
+                                <div className="lineal-chat-panel__number-with-reset">
+                                    <div className="lineal-chat-panel__number">
+                                        <input
+                                            className="lineal-chat-panel__input"
+                                            type="number"
+                                            min="0"
+                                            value={settings.backgroundHeight}
+                                            onChange={event => change("backgroundHeight", Number(event.target.value))}
+                                        />
+                                        <span>px</span>
+                                    </div>
+                                    <ResetButton
                                         value={settings.backgroundHeight}
-                                        onChange={event => change("backgroundHeight", Number(event.target.value))}
+                                        defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundHeight}
+                                        onReset={() =>
+                                            change("backgroundHeight", DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundHeight)
+                                        }
                                     />
-                                    <span>px</span>
                                 </div>
                             </label>
                         </div>
@@ -333,22 +367,39 @@ export default function LinealChatPanel() {
 
                             <label className="lineal-chat-panel__control">
                                 <span>Contenido del mensaje</span>
+                                <div className="lineal-chat-panel__color-with-reset">
+                                    <div className="lineal-chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.messageStyle.fontColor}
+                                            onChange={event =>
+                                                change("messageStyle", {
+                                                    ...settings.messageStyle,
+                                                    fontColor: event.target.value
+                                                })
+                                            }
+                                        />
 
-                                <div className="lineal-chat-panel__color">
-                                    <input
-                                        type="color"
+                                        <input
+                                            className="lineal-chat-panel__input"
+                                            type="text"
+                                            value={settings.messageStyle.fontColor}
+                                            onChange={event =>
+                                                change("messageStyle", {
+                                                    ...settings.messageStyle,
+                                                    fontColor: event.target.value
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.messageStyle.fontColor}
-                                        onChange={event =>
-                                            change("messageStyle", { ...settings.messageStyle, fontColor: event.target.value })
-                                        }
-                                    />
-
-                                    <input
-                                        className="lineal-chat-panel__input"
-                                        type="text"
-                                        value={settings.messageStyle.fontColor}
-                                        onChange={event =>
-                                            change("messageStyle", { ...settings.messageStyle, fontColor: event.target.value })
+                                        defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontColor}
+                                        onReset={() =>
+                                            change("messageStyle", {
+                                                ...settings.messageStyle,
+                                                fontColor: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontColor
+                                            })
                                         }
                                     />
                                 </div>
@@ -360,11 +411,19 @@ export default function LinealChatPanel() {
 
                             <label className="chat-panel__control">
                                 <span>Posición del chat</span>
-
-                                <VerticalAlignmentBottons
-                                    value={settings.backgroundPosition}
-                                    onChange={value => change("backgroundPosition", value)}
-                                />
+                                <div className="lineal-chat-panel__alignment-with-reset">
+                                    <VerticalAlignmentBottons
+                                        value={settings.backgroundPosition}
+                                        onChange={value => change("backgroundPosition", value)}
+                                    />
+                                    <ResetButton
+                                        value={settings.backgroundPosition}
+                                        defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundPosition}
+                                        onReset={() =>
+                                            change("backgroundPosition", DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.backgroundPosition)
+                                        }
+                                    />
+                                </div>
                             </label>
                         </div>
                     </div>
@@ -382,22 +441,37 @@ export default function LinealChatPanel() {
                     <div className="lineal-chat-panel__controls chat-panel__controls--timeout">
                         <label className="lineal-chat-panel__control">
                             <span>Tiempo de vida de los mensajes</span>
-
-                            <div className="lineal-chat-panel__number">
-                                <input
-                                    className="lineal-chat-panel__input"
-                                    type="number"
-                                    min="0"
+                            <div className="lineal-chat-panel__number-with-reset">
+                                <div className="lineal-chat-panel__number">
+                                    <input
+                                        className="lineal-chat-panel__input"
+                                        type="number"
+                                        min="0"
+                                        value={settings.messageTimeout}
+                                        onChange={event => change("messageTimeout", Number(event.target.value))}
+                                    />
+                                    <span>segundos</span>
+                                </div>
+                                <ResetButton
                                     value={settings.messageTimeout}
-                                    onChange={event => change("messageTimeout", Number(event.target.value))}
+                                    defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageTimeout}
+                                    onReset={() => change("messageTimeout", DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageTimeout)}
                                 />
-                                <span>segundos</span>
                             </div>
                         </label>
                     </div>
                 </section>
 
-                <ChatField title="Autor">
+                <ChatField
+                    title="Autor"
+                    headerAction={
+                        <ResetButton
+                            value={settings.authorStyle}
+                            defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.authorStyle}
+                            onReset={() => changeAuthorStyle(DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.authorStyle)}
+                        />
+                    }
+                >
                     <ChatFontOptions
                         fontId={settings.authorStyle.fontId}
                         fontFamily={settings.authorStyle.fontFamily}
@@ -422,7 +496,16 @@ export default function LinealChatPanel() {
                     />
                 </ChatField>
 
-                <ChatField title="Mensaje">
+                <ChatField
+                    title="Mensaje"
+                    headerAction={
+                        <ResetButton
+                            value={settings.messageStyle}
+                            defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle}
+                            onReset={() => changeMessageStyle(DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle)}
+                        />
+                    }
+                >
                     <ChatFontOptions
                         fontId={settings.messageStyle.fontId}
                         fontFamily={settings.messageStyle.fontFamily}
@@ -472,16 +555,22 @@ export default function LinealChatPanel() {
                     <div className="lineal-chat-panel__controls chat-panel__controls--images">
                         <label className="lineal-chat-panel__control">
                             <span>Altura de los emotes en el mensaje</span>
-
-                            <div className="lineal-chat-panel__number">
-                                <input
-                                    className="lineal-chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="lineal-chat-panel__number-with-reset">
+                                <div className="lineal-chat-panel__number">
+                                    <input
+                                        className="lineal-chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.imageHeight}
+                                        onChange={event => change("imageHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.imageHeight}
-                                    onChange={event => change("imageHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.imageHeight}
+                                    onReset={() => change("imageHeight", DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.imageHeight)}
                                 />
-                                <span>px</span>
                             </div>
                         </label>
                     </div>
@@ -503,13 +592,10 @@ export default function LinealChatPanel() {
                             style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
                         >
                             <div className="lineal-chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="lineal-chat-panel__message-platform-icon"
-                                >
-                                    <path d={siTwitch.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siTwitch}
+                                    size={20}
+                                />
 
                                 <span>Twitch</span>
                             </div>
@@ -527,7 +613,14 @@ export default function LinealChatPanel() {
                             </label>
 
                             <div className="lineal-chat-panel__ignored-users">
-                                <span className="lineal-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="lineal-chat-panel__ignored-users-header">
+                                    <span className="lineal-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.Twitch}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("Twitch")}
+                                    />
+                                </div>
 
                                 <div className="lineal-chat-panel__ignored-users-add">
                                     <input
@@ -585,13 +678,10 @@ export default function LinealChatPanel() {
                             style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
                         >
                             <div className="lineal-chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="lineal-chat-panel__message-platform-icon"
-                                >
-                                    <path d={siKick.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siKick}
+                                    size={20}
+                                />
 
                                 <span>Kick</span>
                             </div>
@@ -609,7 +699,14 @@ export default function LinealChatPanel() {
                             </label>
 
                             <div className="lineal-chat-panel__ignored-users">
-                                <span className="lineal-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="lineal-chat-panel__ignored-users-header">
+                                    <span className="lineal-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.Kick}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("Kick")}
+                                    />
+                                </div>
 
                                 <div className="lineal-chat-panel__ignored-users-add">
                                     <input
@@ -667,13 +764,10 @@ export default function LinealChatPanel() {
                             style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
                         >
                             <div className="lineal-chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="lineal-chat-panel__message-platform-icon"
-                                >
-                                    <path d={siYoutube.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siYoutube}
+                                    size={20}
+                                />
 
                                 <span>YouTube</span>
                             </div>
@@ -691,7 +785,14 @@ export default function LinealChatPanel() {
                             </label>
 
                             <div className="lineal-chat-panel__ignored-users">
-                                <span className="lineal-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="lineal-chat-panel__ignored-users-header">
+                                    <span className="lineal-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.YouTube}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("YouTube")}
+                                    />
+                                </div>
 
                                 <div className="lineal-chat-panel__ignored-users-add">
                                     <input

@@ -582,26 +582,9 @@ export default function ChatPanel() {
                         title="Autor"
                         headerAction={
                             <ResetButton
-                                value={{
-                                    fontId: settings.authorStyle.fontId,
-                                    fontFamily: settings.authorStyle.fontFamily,
-                                    fontSize: settings.authorStyle.fontSize,
-                                    fontWeight: settings.authorStyle.fontWeight
-                                }}
-                                defaultValue={{
-                                    fontId: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontId,
-                                    fontFamily: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontFamily,
-                                    fontSize: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontSize,
-                                    fontWeight: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontWeight
-                                }}
-                                onReset={() =>
-                                    changeAuthorStyle({
-                                        fontId: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontId,
-                                        fontFamily: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontFamily,
-                                        fontSize: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontSize,
-                                        fontWeight: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontWeight
-                                    })
-                                }
+                                value={settings.authorStyle}
+                                defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle}
+                                onReset={() => changeAuthorStyle(DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle)}
                             />
                         }
                     >

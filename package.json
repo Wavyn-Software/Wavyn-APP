@@ -68,5 +68,5 @@
         "turbo": "^2.11.3",
         "typescript": "^5"
     },
-    "packageManager": "pnpm@12.5.1"
+    "packageManager": "pnpm@12.6.0"
 }
