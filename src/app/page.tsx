@@ -32,6 +32,14 @@ const pages = [
         }
     },
     {
+        name: "Chat (Lineal)",
+        description: "Chat en horizontal para el stream.",
+        routes: {
+            overlay: "/lineal-chat",
+            panel: "/panel/lineal-chat"
+        }
+    },
+    {
         name: "Eventos",
         description: "Eventos para mostrar en el stream.",
         routes: {

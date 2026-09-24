@@ -11,6 +11,7 @@ interface Props {
     children?: ReactNode;
     visible?: boolean;
     onVisibilityChange?: (value: boolean) => void;
+    headerAction?: ReactNode;
 }
 
 interface FontProps {
@@ -40,25 +41,27 @@ interface NumberProps {
     onChange: (value: number) => void;
 }
 
-export default function ChatField({ title, children, visible, onVisibilityChange }: Readonly<Props>) {
+export default function ChatField({ title, children, visible, onVisibilityChange, headerAction }: Readonly<Props>) {
     return (
         <section className={`chat-panel-field ${visible === false ? "chat-panel-field--hidden" : ""}`}>
             <div className="chat-panel-field__header">
                 <h2>{title}</h2>
 
-                {visible !== undefined && onVisibilityChange && (
-                    <label className="chat-panel-switch">
-                        <input
-                            type="checkbox"
-                            checked={visible}
-                            onChange={event => onVisibilityChange(event.target.checked)}
-                        />
+                <div className="chat-panel-field__header-actions">
+                    {visible !== undefined && onVisibilityChange && (
+                        <label className="chat-panel-switch">
+                            <input
+                                type="checkbox"
+                                checked={visible}
+                                onChange={event => onVisibilityChange(event.target.checked)}
+                            />
+                            <span className="chat-panel-switch__slider" />
+                            <span>{visible ? "Visible" : "Oculto"}</span>
+                        </label>
+                    )}
 
-                        <span className="chat-panel-switch__slider" />
-
-                        <span>{visible ? "Visible" : "Oculto"}</span>
-                    </label>
-                )}
+                    {headerAction}
+                </div>
             </div>
 
             <div className="chat-panel-field__content">{children}</div>

@@ -263,37 +263,30 @@ export default function LinealChatOverlay() {
                                 <motion.div
                                     key={message.id}
                                     className="lineal-chat-message"
-                                    layout
+                                    layout="position"
                                     initial={{
                                         opacity: 0,
-                                        x: 30,
-                                        scale: 0.96
+                                        x: 30
                                     }}
                                     animate={{
                                         opacity: 1,
-                                        x: 0,
-                                        scale: 1
+                                        x: 0
                                     }}
                                     exit={{
                                         opacity: 0,
-                                        x: -30,
-                                        scale: 0.96
+                                        x: -30
                                     }}
                                     transition={{
                                         layout: {
-                                            duration: 0.35,
+                                            duration: 0.12,
                                             ease: "easeOut"
                                         },
                                         opacity: {
-                                            duration: 0.25,
-                                            ease: "easeOut"
-                                        },
-                                        scale: {
-                                            duration: 0.25,
+                                            duration: 0.12,
                                             ease: "easeOut"
                                         },
                                         x: {
-                                            duration: 0.35,
+                                            duration: 0.12,
                                             ease: "easeOut"
                                         }
                                     }}

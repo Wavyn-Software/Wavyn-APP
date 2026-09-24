@@ -2,6 +2,7 @@
 
 "use client";
 
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
@@ -17,6 +18,10 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 import { useState } from "react";
+
+import Loading from "@/components/Panel/Loading";
+import ResetButton from "@/components/Panel/ResetButton";
+import { DEFAULT_CHAT_OVERLAY_SETTINGS } from "@/shared/models/ChatOverlaySettings";
 
 export default function ChatPanel() {
     const { send } = useSocket();
@@ -141,10 +146,20 @@ export default function ChatPanel() {
         }));
     }
 
+    function clearIgnoredUsers(platform: keyof typeof settings.ignoreUsers) {
+        setSettings(current => ({
+            ...current,
+            ignoreUsers: {
+                ...current.ignoreUsers,
+                [platform]: []
+            }
+        }));
+    }
+
     if (loading) {
         return (
             <main className="chat-panel">
-                <div className="chat-panel__loading">Cargando configuración...</div>
+                <Loading message="Cargando configuración..." />
             </main>
         );
     }
@@ -199,13 +214,10 @@ export default function ChatPanel() {
                             aria-pressed={settings.enableChats.Twitch}
                             onClick={() => changeChatPlatform("Twitch")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="chat-panel__platform-icon"
-                            >
-                                <path d={siTwitch.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siTwitch}
+                                size={20}
+                            />
 
                             <span>Twitch</span>
                         </button>
@@ -217,13 +229,10 @@ export default function ChatPanel() {
                             aria-pressed={settings.enableChats.Kick}
                             onClick={() => changeChatPlatform("Kick")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="chat-panel__platform-icon"
-                            >
-                                <path d={siKick.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siKick}
+                                size={20}
+                            />
 
                             <span>Kick</span>
                         </button>
@@ -237,13 +246,10 @@ export default function ChatPanel() {
                             aria-pressed={settings.enableChats.YouTube}
                             onClick={() => changeChatPlatform("YouTube")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="chat-panel__platform-icon"
-                            >
-                                <path d={siYoutube.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siYoutube}
+                                size={20}
+                            />
 
                             <span>YouTube</span>
                         </button>
@@ -264,31 +270,43 @@ export default function ChatPanel() {
                             <h3> Burbuja del broadcaster</h3>
                             <label className="chat-panel__control">
                                 <span>Opacidad</span>
-                                <div className="chat-panel__range">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                        value={settings.broadcasterBubbleOpacity}
-                                        onChange={event => change("broadcasterBubbleOpacity", Number(event.target.value))}
-                                    />
-
-                                    <div className="chat-panel__number">
+                                <div className="chat-panel__range-with-reset">
+                                    <div className="chat-panel__range">
                                         <input
-                                            className="chat-panel__input"
-                                            type="number"
+                                            type="range"
                                             min="0"
-                                            max="100"
-                                            step="1"
-                                            value={Math.round(settings.broadcasterBubbleOpacity * 100)}
-                                            onChange={event => {
-                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                                change("broadcasterBubbleOpacity", value / 100);
-                                            }}
+                                            max="1"
+                                            step="0.01"
+                                            value={settings.broadcasterBubbleOpacity}
+                                            onChange={event => change("broadcasterBubbleOpacity", Number(event.target.value))}
                                         />
-                                        <span>%</span>
+
+                                        <div className="chat-panel__number">
+                                            <input
+                                                className="chat-panel__input"
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value={Math.round(settings.broadcasterBubbleOpacity * 100)}
+                                                onChange={event => {
+                                                    const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                    change("broadcasterBubbleOpacity", value / 100);
+                                                }}
+                                            />
+                                            <span>%</span>
+                                        </div>
+                                        <ResetButton
+                                            value={settings.broadcasterBubbleOpacity}
+                                            defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBubbleOpacity}
+                                            onReset={() =>
+                                                change(
+                                                    "broadcasterBubbleOpacity",
+                                                    DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBubbleOpacity
+                                                )
+                                            }
+                                        />
                                     </div>
                                 </div>
                             </label>
@@ -296,18 +314,27 @@ export default function ChatPanel() {
                             <label className="chat-panel__control">
                                 <span>Color de la burbuja</span>
 
-                                <div className="chat-panel__color">
-                                    <input
-                                        type="color"
-                                        value={settings.broadcasterBubbleColor}
-                                        onChange={event => change("broadcasterBubbleColor", event.target.value)}
-                                    />
+                                <div className="chat-panel__color-with-reset">
+                                    <div className="chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.broadcasterBubbleColor}
+                                            onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                        />
 
-                                    <input
-                                        className="chat-panel__input"
-                                        type="text"
+                                        <input
+                                            className="chat-panel__input"
+                                            type="text"
+                                            value={settings.broadcasterBubbleColor}
+                                            onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.broadcasterBubbleColor}
-                                        onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                        defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBubbleColor}
+                                        onReset={() =>
+                                            change("broadcasterBubbleColor", DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBubbleColor)
+                                        }
                                     />
                                 </div>
                             </label>
@@ -315,10 +342,22 @@ export default function ChatPanel() {
                             <label className="chat-panel__control">
                                 <span>Posición de la burbuja</span>
 
-                                <AlignmentBottons
-                                    value={settings.broadcasterBubblePosition}
-                                    onChange={value => change("broadcasterBubblePosition", value)}
-                                />
+                                <div className="chat-panel__alignment-with-reset">
+                                    <AlignmentBottons
+                                        value={settings.broadcasterBubblePosition}
+                                        onChange={value => change("broadcasterBubblePosition", value)}
+                                    />
+                                    <ResetButton
+                                        value={settings.broadcasterBubblePosition}
+                                        defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBubblePosition}
+                                        onReset={() =>
+                                            change(
+                                                "broadcasterBubblePosition",
+                                                DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBubblePosition
+                                            )
+                                        }
+                                    />
+                                </div>
                             </label>
                         </div>
 
@@ -326,31 +365,40 @@ export default function ChatPanel() {
                             <h3> Burbuja de los usuarios</h3>
                             <label className="chat-panel__control">
                                 <span>Opacidad</span>
-                                <div className="chat-panel__range">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                        value={settings.viewerBubbleOpacity}
-                                        onChange={event => change("viewerBubbleOpacity", Number(event.target.value))}
-                                    />
-
-                                    <div className="chat-panel__number">
+                                <div className="chat-panel__range-with-reset">
+                                    <div className="chat-panel__range">
                                         <input
-                                            className="chat-panel__input"
-                                            type="number"
+                                            type="range"
                                             min="0"
-                                            max="100"
-                                            step="1"
-                                            value={Math.round(settings.viewerBubbleOpacity * 100)}
-                                            onChange={event => {
-                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                                change("viewerBubbleOpacity", value / 100);
-                                            }}
+                                            max="1"
+                                            step="0.01"
+                                            value={settings.viewerBubbleOpacity}
+                                            onChange={event => change("viewerBubbleOpacity", Number(event.target.value))}
                                         />
-                                        <span>%</span>
+
+                                        <div className="chat-panel__number">
+                                            <input
+                                                className="chat-panel__input"
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value={Math.round(settings.viewerBubbleOpacity * 100)}
+                                                onChange={event => {
+                                                    const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                    change("viewerBubbleOpacity", value / 100);
+                                                }}
+                                            />
+                                            <span>%</span>
+                                        </div>
+                                        <ResetButton
+                                            value={settings.viewerBubbleOpacity}
+                                            defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBubbleOpacity}
+                                            onReset={() =>
+                                                change("viewerBubbleOpacity", DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBubbleOpacity)
+                                            }
+                                        />
                                     </div>
                                 </div>
                             </label>
@@ -358,18 +406,27 @@ export default function ChatPanel() {
                             <label className="chat-panel__control">
                                 <span>Color de la burbuja</span>
 
-                                <div className="chat-panel__color">
-                                    <input
-                                        type="color"
-                                        value={settings.viewerBubbleColor}
-                                        onChange={event => change("viewerBubbleColor", event.target.value)}
-                                    />
+                                <div className="chat-panel__color-with-reset">
+                                    <div className="chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.viewerBubbleColor}
+                                            onChange={event => change("viewerBubbleColor", event.target.value)}
+                                        />
 
-                                    <input
-                                        className="chat-panel__input"
-                                        type="text"
+                                        <input
+                                            className="chat-panel__input"
+                                            type="text"
+                                            value={settings.viewerBubbleColor}
+                                            onChange={event => change("viewerBubbleColor", event.target.value)}
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.viewerBubbleColor}
-                                        onChange={event => change("viewerBubbleColor", event.target.value)}
+                                        defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBubbleColor}
+                                        onReset={() =>
+                                            change("viewerBubbleColor", DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBubbleColor)
+                                        }
                                     />
                                 </div>
                             </label>
@@ -377,10 +434,19 @@ export default function ChatPanel() {
                             <label className="chat-panel__control">
                                 <span>Posición de la burbuja</span>
 
-                                <AlignmentBottons
-                                    value={settings.viewerBubblePosition}
-                                    onChange={value => change("viewerBubblePosition", value)}
-                                />
+                                <div className="chat-panel__alignment-with-reset">
+                                    <AlignmentBottons
+                                        value={settings.viewerBubblePosition}
+                                        onChange={value => change("viewerBubblePosition", value)}
+                                    />
+                                    <ResetButton
+                                        value={settings.viewerBubblePosition}
+                                        defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBubblePosition}
+                                        onReset={() =>
+                                            change("viewerBubblePosition", DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBubblePosition)
+                                        }
+                                    />
+                                </div>
                             </label>
                         </div>
 
@@ -388,31 +454,40 @@ export default function ChatPanel() {
                             <h3> Burbuja de los mensajes</h3>
                             <label className="chat-panel__control">
                                 <span>Opacidad</span>
-                                <div className="chat-panel__range">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                        value={settings.messageBubbleOpacity}
-                                        onChange={event => change("messageBubbleOpacity", Number(event.target.value))}
-                                    />
-
-                                    <div className="chat-panel__number">
+                                <div className="chat-panel__range-with-reset">
+                                    <div className="chat-panel__range">
                                         <input
-                                            className="chat-panel__input"
-                                            type="number"
+                                            type="range"
                                             min="0"
-                                            max="100"
-                                            step="1"
-                                            value={Math.round(settings.messageBubbleOpacity * 100)}
-                                            onChange={event => {
-                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                                change("messageBubbleOpacity", value / 100);
-                                            }}
+                                            max="1"
+                                            step="0.01"
+                                            value={settings.messageBubbleOpacity}
+                                            onChange={event => change("messageBubbleOpacity", Number(event.target.value))}
                                         />
-                                        <span>%</span>
+
+                                        <div className="chat-panel__number">
+                                            <input
+                                                className="chat-panel__input"
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value={Math.round(settings.messageBubbleOpacity * 100)}
+                                                onChange={event => {
+                                                    const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                    change("messageBubbleOpacity", value / 100);
+                                                }}
+                                            />
+                                            <span>%</span>
+                                        </div>
+                                        <ResetButton
+                                            value={settings.messageBubbleOpacity}
+                                            defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.messageBubbleOpacity}
+                                            onReset={() =>
+                                                change("messageBubbleOpacity", DEFAULT_CHAT_OVERLAY_SETTINGS.messageBubbleOpacity)
+                                            }
+                                        />
                                     </div>
                                 </div>
                             </label>
@@ -420,18 +495,27 @@ export default function ChatPanel() {
                             <label className="chat-panel__control">
                                 <span>Color de la burbuja</span>
 
-                                <div className="chat-panel__color">
-                                    <input
-                                        type="color"
-                                        value={settings.messageBubbleColor}
-                                        onChange={event => change("messageBubbleColor", event.target.value)}
-                                    />
+                                <div className="chat-panel__color-with-reset">
+                                    <div className="chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.messageBubbleColor}
+                                            onChange={event => change("messageBubbleColor", event.target.value)}
+                                        />
 
-                                    <input
-                                        className="chat-panel__input"
-                                        type="text"
+                                        <input
+                                            className="chat-panel__input"
+                                            type="text"
+                                            value={settings.messageBubbleColor}
+                                            onChange={event => change("messageBubbleColor", event.target.value)}
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.messageBubbleColor}
-                                        onChange={event => change("messageBubbleColor", event.target.value)}
+                                        defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.messageBubbleColor}
+                                        onReset={() =>
+                                            change("messageBubbleColor", DEFAULT_CHAT_OVERLAY_SETTINGS.messageBubbleColor)
+                                        }
                                     />
                                 </div>
                             </label>
@@ -439,10 +523,19 @@ export default function ChatPanel() {
                             <label className="chat-panel__control">
                                 <span>Posición de la burbuja</span>
 
-                                <AlignmentBottons
-                                    value={settings.messageBubblePosition}
-                                    onChange={value => change("messageBubblePosition", value)}
-                                />
+                                <div className="chat-panel__alignment-with-reset">
+                                    <AlignmentBottons
+                                        value={settings.messageBubblePosition}
+                                        onChange={value => change("messageBubblePosition", value)}
+                                    />
+                                    <ResetButton
+                                        value={settings.messageBubblePosition}
+                                        defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.messageBubblePosition}
+                                        onReset={() =>
+                                            change("messageBubblePosition", DEFAULT_CHAT_OVERLAY_SETTINGS.messageBubblePosition)
+                                        }
+                                    />
+                                </div>
                             </label>
                         </div>
                     </div>
@@ -461,69 +554,134 @@ export default function ChatPanel() {
                         <label className="chat-panel__control">
                             <span>Tiempo de vida de los mensajes</span>
 
-                            <div className="chat-panel__number">
-                                <input
-                                    className="chat-panel__input"
-                                    type="number"
-                                    min="0"
+                            <div className="chat-panel__number-with-reset">
+                                <div className="chat-panel__number">
+                                    <input
+                                        className="chat-panel__input"
+                                        type="number"
+                                        min="0"
+                                        value={settings.messageTimeout}
+                                        onChange={event => change("messageTimeout", Number(event.target.value))}
+                                    />
+
+                                    <span>segundos</span>
+                                </div>
+
+                                <ResetButton
                                     value={settings.messageTimeout}
-                                    onChange={event => change("messageTimeout", Number(event.target.value))}
+                                    defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.messageTimeout}
+                                    onReset={() => change("messageTimeout", DEFAULT_CHAT_OVERLAY_SETTINGS.messageTimeout)}
                                 />
-                                <span>segundos</span>
                             </div>
                         </label>
                     </div>
                 </section>
 
-                <ChatField title="Autor">
-                    <ChatFontOptions
-                        fontId={settings.authorStyle.fontId}
-                        fontFamily={settings.authorStyle.fontFamily}
-                        fontSize={settings.authorStyle.fontSize}
-                        fontWeight={settings.authorStyle.fontWeight}
-                        onFontChange={(fontId, fontFamily) =>
-                            changeAuthorStyle({
-                                fontId,
-                                fontFamily
-                            })
+                <div className="chat-panel__font-with-reset">
+                    <ChatField
+                        title="Autor"
+                        headerAction={
+                            <ResetButton
+                                value={{
+                                    fontId: settings.authorStyle.fontId,
+                                    fontFamily: settings.authorStyle.fontFamily,
+                                    fontSize: settings.authorStyle.fontSize,
+                                    fontWeight: settings.authorStyle.fontWeight
+                                }}
+                                defaultValue={{
+                                    fontId: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontId,
+                                    fontFamily: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontFamily,
+                                    fontSize: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontSize,
+                                    fontWeight: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontWeight
+                                }}
+                                onReset={() =>
+                                    changeAuthorStyle({
+                                        fontId: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontId,
+                                        fontFamily: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontFamily,
+                                        fontSize: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontSize,
+                                        fontWeight: DEFAULT_CHAT_OVERLAY_SETTINGS.authorStyle.fontWeight
+                                    })
+                                }
+                            />
                         }
-                        onFontSizeChange={fontSize =>
-                            changeAuthorStyle({
-                                fontSize
-                            })
-                        }
-                        onFontWeightChange={fontWeight =>
-                            changeAuthorStyle({
-                                fontWeight
-                            })
-                        }
-                    />
-                </ChatField>
+                    >
+                        <ChatFontOptions
+                            fontId={settings.authorStyle.fontId}
+                            fontFamily={settings.authorStyle.fontFamily}
+                            fontSize={settings.authorStyle.fontSize}
+                            fontWeight={settings.authorStyle.fontWeight}
+                            onFontChange={(fontId, fontFamily) =>
+                                changeAuthorStyle({
+                                    fontId,
+                                    fontFamily
+                                })
+                            }
+                            onFontSizeChange={fontSize =>
+                                changeAuthorStyle({
+                                    fontSize
+                                })
+                            }
+                            onFontWeightChange={fontWeight =>
+                                changeAuthorStyle({
+                                    fontWeight
+                                })
+                            }
+                        />
+                    </ChatField>
+                </div>
 
-                <ChatField title="Mensaje">
-                    <ChatFontOptions
-                        fontId={settings.messageStyle.fontId}
-                        fontFamily={settings.messageStyle.fontFamily}
-                        fontSize={settings.messageStyle.fontSize}
-                        fontWeight={settings.messageStyle.fontWeight}
-                        onFontChange={(fontId, fontFamily) => {
-                            changeMessageStyle({
-                                fontId,
-                                fontFamily
-                            });
-                        }}
-                        onFontSizeChange={fontSize =>
-                            changeMessageStyle({
-                                fontSize
-                            })
+                <div className="chat-panel__font-with-reset">
+                    <ChatField
+                        title="Mensaje"
+                        headerAction={
+                            <ResetButton
+                                value={{
+                                    fontId: settings.messageStyle.fontId,
+                                    fontFamily: settings.messageStyle.fontFamily,
+                                    fontSize: settings.messageStyle.fontSize,
+                                    fontWeight: settings.messageStyle.fontWeight
+                                }}
+                                defaultValue={{
+                                    fontId: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontId,
+                                    fontFamily: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontFamily,
+                                    fontSize: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontSize,
+                                    fontWeight: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontWeight
+                                }}
+                                onReset={() =>
+                                    changeMessageStyle({
+                                        fontId: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontId,
+                                        fontFamily: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontFamily,
+                                        fontSize: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontSize,
+                                        fontWeight: DEFAULT_CHAT_OVERLAY_SETTINGS.messageStyle.fontWeight
+                                    })
+                                }
+                            />
                         }
-                        onFontWeightChange={fontWeight =>
-                            changeMessageStyle({
-                                fontWeight
-                            })
-                        }
-                    />
-                </ChatField>
+                    >
+                        <ChatFontOptions
+                            fontId={settings.messageStyle.fontId}
+                            fontFamily={settings.messageStyle.fontFamily}
+                            fontSize={settings.messageStyle.fontSize}
+                            fontWeight={settings.messageStyle.fontWeight}
+                            onFontChange={(fontId, fontFamily) => {
+                                changeMessageStyle({
+                                    fontId,
+                                    fontFamily
+                                });
+                            }}
+                            onFontSizeChange={fontSize =>
+                                changeMessageStyle({
+                                    fontSize
+                                })
+                            }
+                            onFontWeightChange={fontWeight =>
+                                changeMessageStyle({
+                                    fontWeight
+                                })
+                            }
+                        />
+                    </ChatField>
+                </div>
 
                 <section className="chat-panel__section">
                     <div className="chat-panel__section-header">
@@ -534,47 +692,63 @@ export default function ChatPanel() {
                     </div>
 
                     <div className="chat-panel__controls">
-                        <label className="chat-panel-switch">
-                            <input
-                                type="checkbox"
-                                checked={settings.enableEmote["7TV"]}
-                                onChange={() => changeEmote("7TV")}
-                            />
-
-                            <span className="chat-panel-switch__slider" />
-
-                            <span>Usar emotes de 7TV</span>
-                        </label>
+                        <div className="chat-panel__switch-row">
+                            <label className="chat-panel-switch">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.enableEmote["7TV"]}
+                                    onChange={() => changeEmote("7TV")}
+                                />
+                                <span className="chat-panel-switch__slider" />
+                                <span>Usar emotes de 7TV</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div className="chat-panel__controls chat-panel__controls--images">
                         <label className="chat-panel__control">
                             <span>Altura de los badges del broadcaster</span>
 
-                            <div className="chat-panel__number">
-                                <input
-                                    className="chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="chat-panel__number-with-reset">
+                                <div className="chat-panel__number">
+                                    <input
+                                        className="chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.broadcasterBadgeHeight}
+                                        onChange={event => change("broadcasterBadgeHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.broadcasterBadgeHeight}
-                                    onChange={event => change("broadcasterBadgeHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBadgeHeight}
+                                    onReset={() =>
+                                        change("broadcasterBadgeHeight", DEFAULT_CHAT_OVERLAY_SETTINGS.broadcasterBadgeHeight)
+                                    }
                                 />
-                                <span>px</span>
                             </div>
                         </label>
 
                         <label className="chat-panel__control">
                             <span>Altura de los badges de los usuarios</span>
 
-                            <div className="chat-panel__number">
-                                <input
-                                    className="chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="chat-panel__number-with-reset">
+                                <div className="chat-panel__number">
+                                    <input
+                                        className="chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.viewerBadgeHeight}
+                                        onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.viewerBadgeHeight}
-                                    onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBadgeHeight}
+                                    onReset={() => change("viewerBadgeHeight", DEFAULT_CHAT_OVERLAY_SETTINGS.viewerBadgeHeight)}
                                 />
-                                <span>px</span>
                             </div>
                         </label>
                     </div>
@@ -583,30 +757,46 @@ export default function ChatPanel() {
                         <label className="chat-panel__control">
                             <span>Altura de los emotes en el mensaje</span>
 
-                            <div className="chat-panel__number">
-                                <input
-                                    className="chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="chat-panel__number-with-reset">
+                                <div className="chat-panel__number">
+                                    <input
+                                        className="chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.imageHeight}
+                                        onChange={event => change("imageHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.imageHeight}
-                                    onChange={event => change("imageHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.imageHeight}
+                                    onReset={() => change("imageHeight", DEFAULT_CHAT_OVERLAY_SETTINGS.imageHeight)}
                                 />
-                                <span>px</span>
                             </div>
                         </label>
 
                         <label className="chat-panel__control">
                             <span>Altura de los emotes de solo emote</span>
 
-                            <div className="chat-panel__number">
-                                <input
-                                    className="chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="chat-panel__number-with-reset">
+                                <div className="chat-panel__number">
+                                    <input
+                                        className="chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.emoteTypeImageHeight}
+                                        onChange={event => change("emoteTypeImageHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.emoteTypeImageHeight}
-                                    onChange={event => change("emoteTypeImageHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.emoteTypeImageHeight}
+                                    onReset={() =>
+                                        change("emoteTypeImageHeight", DEFAULT_CHAT_OVERLAY_SETTINGS.emoteTypeImageHeight)
+                                    }
                                 />
-                                <span>px</span>
                             </div>
                         </label>
                     </div>
@@ -628,31 +818,36 @@ export default function ChatPanel() {
                             style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
                         >
                             <div className="chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="chat-panel__message-platform-icon"
-                                >
-                                    <path d={siTwitch.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siTwitch}
+                                    size={20}
+                                />
 
                                 <span>Twitch</span>
                             </div>
 
-                            <label className="chat-panel-switch">
-                                <input
-                                    type="checkbox"
-                                    checked={settings.ignoreCommands.Twitch}
-                                    onChange={() => changeIgnoreCommands("Twitch")}
-                                />
-
-                                <span className="chat-panel-switch__slider" />
-
-                                <span>Ignorar comandos</span>
-                            </label>
+                            <div className="chat-panel__switch-row">
+                                <label className="chat-panel-switch">
+                                    <input
+                                        type="checkbox"
+                                        checked={settings.ignoreCommands.Twitch}
+                                        onChange={() => changeIgnoreCommands("Twitch")}
+                                    />
+                                    <span className="chat-panel-switch__slider" />
+                                    <span>Ignorar comandos</span>
+                                </label>
+                            </div>
 
                             <div className="chat-panel__ignored-users">
-                                <span className="chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="chat-panel__ignored-users-header">
+                                    <span className="chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.Twitch}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("Twitch")}
+                                        label="Vaciar usuarios ignorados"
+                                    />
+                                </div>
 
                                 <div className="chat-panel__ignored-users-add">
                                     <input
@@ -710,31 +905,36 @@ export default function ChatPanel() {
                             style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
                         >
                             <div className="chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="chat-panel__message-platform-icon"
-                                >
-                                    <path d={siKick.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siKick}
+                                    size={20}
+                                />
 
                                 <span>Kick</span>
                             </div>
 
-                            <label className="chat-panel-switch">
-                                <input
-                                    type="checkbox"
-                                    checked={settings.ignoreCommands.Kick}
-                                    onChange={() => changeIgnoreCommands("Kick")}
-                                />
-
-                                <span className="chat-panel-switch__slider" />
-
-                                <span>Ignorar comandos</span>
-                            </label>
+                            <div className="chat-panel__switch-row">
+                                <label className="chat-panel-switch">
+                                    <input
+                                        type="checkbox"
+                                        checked={settings.ignoreCommands.Kick}
+                                        onChange={() => changeIgnoreCommands("Kick")}
+                                    />
+                                    <span className="chat-panel-switch__slider" />
+                                    <span>Ignorar comandos</span>
+                                </label>
+                            </div>
 
                             <div className="chat-panel__ignored-users">
-                                <span className="chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="chat-panel__ignored-users-header">
+                                    <span className="chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.Kick}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("Kick")}
+                                        label="Vaciar usuarios ignorados"
+                                    />
+                                </div>
 
                                 <div className="chat-panel__ignored-users-add">
                                     <input
@@ -792,31 +992,36 @@ export default function ChatPanel() {
                             style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
                         >
                             <div className="chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="chat-panel__message-platform-icon"
-                                >
-                                    <path d={siYoutube.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siYoutube}
+                                    size={20}
+                                />
 
                                 <span>YouTube</span>
                             </div>
 
-                            <label className="chat-panel-switch">
-                                <input
-                                    type="checkbox"
-                                    checked={settings.ignoreCommands.YouTube}
-                                    onChange={() => changeIgnoreCommands("YouTube")}
-                                />
-
-                                <span className="chat-panel-switch__slider" />
-
-                                <span>Ignorar comandos</span>
-                            </label>
+                            <div className="chat-panel__switch-row">
+                                <label className="chat-panel-switch">
+                                    <input
+                                        type="checkbox"
+                                        checked={settings.ignoreCommands.YouTube}
+                                        onChange={() => changeIgnoreCommands("YouTube")}
+                                    />
+                                    <span className="chat-panel-switch__slider" />
+                                    <span>Ignorar comandos</span>
+                                </label>
+                            </div>
 
                             <div className="chat-panel__ignored-users">
-                                <span className="chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="chat-panel__ignored-users-header">
+                                    <span className="chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.YouTube}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("YouTube")}
+                                        label="Vaciar usuarios ignorados"
+                                    />
+                                </div>
 
                                 <div className="chat-panel__ignored-users-add">
                                     <input
