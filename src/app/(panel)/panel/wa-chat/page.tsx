@@ -2,6 +2,7 @@
 
 "use client";
 
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
@@ -16,6 +17,10 @@ import useWaChatSettings from "@/hooks/useWaChatSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
 import { useState } from "react";
+
+import Loading from "@/components/Panel/Loading";
+import ResetButton from "@/components/Panel/ResetButton";
+import { DEFAULT_WACHAT_OVERLAY_SETTINGS } from "@/shared/models/WaChatOverlaySettings";
 
 export default function WaChatPanel() {
     const { send } = useSocket();
@@ -148,6 +153,16 @@ export default function WaChatPanel() {
         );
     }
 
+    function clearIgnoredUsers(platform: keyof typeof settings.ignoreUsers) {
+        setSettings(current => ({
+            ...current,
+            ignoreUsers: {
+                ...current.ignoreUsers,
+                [platform]: []
+            }
+        }));
+    }
+
     return (
         <main className="wa-chat-panel">
             <header className="wa-chat-panel__header">
@@ -198,13 +213,10 @@ export default function WaChatPanel() {
                             aria-pressed={settings.enableChats.Twitch}
                             onClick={() => changeChatPlatform("Twitch")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="wa-chat-panel__platform-icon"
-                            >
-                                <path d={siTwitch.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siTwitch}
+                                size={20}
+                            />
 
                             <span>Twitch</span>
                         </button>
@@ -218,13 +230,10 @@ export default function WaChatPanel() {
                             aria-pressed={settings.enableChats.Kick}
                             onClick={() => changeChatPlatform("Kick")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="wa-chat-panel__platform-icon"
-                            >
-                                <path d={siKick.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siKick}
+                                size={20}
+                            />
 
                             <span>Kick</span>
                         </button>
@@ -238,13 +247,10 @@ export default function WaChatPanel() {
                             aria-pressed={settings.enableChats.YouTube}
                             onClick={() => changeChatPlatform("YouTube")}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                                className="wa-chat-panel__platform-icon"
-                            >
-                                <path d={siYoutube.path} />
-                            </svg>
+                            <SimpleIconComponent
+                                icon={siYoutube}
+                                size={20}
+                            />
 
                             <span>YouTube</span>
                         </button>
@@ -265,50 +271,73 @@ export default function WaChatPanel() {
                             <h3> Burbuja del broadcaster</h3>
                             <label className="wa-chat-panel__control">
                                 <span>Opacidad</span>
-                                <div className="wa-chat-panel__range">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                        value={settings.broadcasterBubbleOpacity}
-                                        onChange={event => change("broadcasterBubbleOpacity", Number(event.target.value))}
-                                    />
-
-                                    <div className="wa-chat-panel__number">
+                                <div className="wa-chat-panel__range-with-reset">
+                                    <div className="wa-chat-panel__range">
                                         <input
-                                            className="wa-chat-panel__input"
-                                            type="number"
+                                            type="range"
                                             min="0"
-                                            max="100"
-                                            step="1"
-                                            value={Math.round(settings.broadcasterBubbleOpacity * 100)}
-                                            onChange={event => {
-                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                                change("broadcasterBubbleOpacity", value / 100);
-                                            }}
+                                            max="1"
+                                            step="0.01"
+                                            value={settings.broadcasterBubbleOpacity}
+                                            onChange={event => change("broadcasterBubbleOpacity", Number(event.target.value))}
                                         />
-                                        <span>%</span>
+
+                                        <div className="wa-chat-panel__number">
+                                            <input
+                                                className="wa-chat-panel__input"
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value={Math.round(settings.broadcasterBubbleOpacity * 100)}
+                                                onChange={event => {
+                                                    const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                    change("broadcasterBubbleOpacity", value / 100);
+                                                }}
+                                            />
+                                            <span>%</span>
+                                        </div>
                                     </div>
+                                    <ResetButton
+                                        value={settings.broadcasterBubbleOpacity}
+                                        defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.broadcasterBubbleOpacity}
+                                        onReset={() =>
+                                            change(
+                                                "broadcasterBubbleOpacity",
+                                                DEFAULT_WACHAT_OVERLAY_SETTINGS.broadcasterBubbleOpacity
+                                            )
+                                        }
+                                    />
                                 </div>
                             </label>
 
                             <label className="wa-chat-panel__control">
                                 <span>Color del broadcaster</span>
+                                <div className="wa-chat-panel__color-with-reset">
+                                    <div className="wa-chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.broadcasterBubbleColor.toUpperCase()}
+                                            onChange={event => change("broadcasterBubbleColor", event.target.value.toUpperCase())}
+                                        />
 
-                                <div className="wa-chat-panel__color">
-                                    <input
-                                        type="color"
+                                        <input
+                                            className="wa-chat-panel__input"
+                                            type="text"
+                                            value={settings.broadcasterBubbleColor.toUpperCase()}
+                                            onChange={event => change("broadcasterBubbleColor", event.target.value.toUpperCase())}
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.broadcasterBubbleColor}
-                                        onChange={event => change("broadcasterBubbleColor", event.target.value)}
-                                    />
-
-                                    <input
-                                        className="wa-chat-panel__input"
-                                        type="text"
-                                        value={settings.broadcasterBubbleColor}
-                                        onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                        defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.broadcasterBubbleColor}
+                                        onReset={() =>
+                                            change(
+                                                "broadcasterBubbleColor",
+                                                DEFAULT_WACHAT_OVERLAY_SETTINGS.broadcasterBubbleColor
+                                            )
+                                        }
                                     />
                                 </div>
                             </label>
@@ -318,49 +347,66 @@ export default function WaChatPanel() {
                             <h3> Burbuja de los usuarios</h3>
                             <label className="wa-chat-panel__control">
                                 <span>Opacidad</span>
-                                <div className="wa-chat-panel__range">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                        value={settings.viewerBubbleOpacity}
-                                        onChange={event => change("viewerBubbleOpacity", Number(event.target.value))}
-                                    />
-
-                                    <div className="wa-chat-panel__number">
+                                <div className="wa-chat-panel__range-with-reset">
+                                    <div className="wa-chat-panel__range">
                                         <input
-                                            className="wa-chat-panel__input"
-                                            type="number"
+                                            type="range"
                                             min="0"
-                                            max="100"
-                                            step="1"
-                                            value={Math.round(settings.viewerBubbleOpacity * 100)}
-                                            onChange={event => {
-                                                const value = Math.min(100, Math.max(0, Number(event.target.value)));
-
-                                                change("viewerBubbleOpacity", value / 100);
-                                            }}
+                                            max="1"
+                                            step="0.01"
+                                            value={settings.viewerBubbleOpacity}
+                                            onChange={event => change("viewerBubbleOpacity", Number(event.target.value))}
                                         />
-                                        <span>%</span>
+
+                                        <div className="wa-chat-panel__number">
+                                            <input
+                                                className="wa-chat-panel__input"
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value={Math.round(settings.viewerBubbleOpacity * 100)}
+                                                onChange={event => {
+                                                    const value = Math.min(100, Math.max(0, Number(event.target.value)));
+
+                                                    change("viewerBubbleOpacity", value / 100);
+                                                }}
+                                            />
+                                            <span>%</span>
+                                        </div>
                                     </div>
+                                    <ResetButton
+                                        value={settings.viewerBubbleOpacity}
+                                        defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.viewerBubbleOpacity}
+                                        onReset={() =>
+                                            change("viewerBubbleOpacity", DEFAULT_WACHAT_OVERLAY_SETTINGS.viewerBubbleOpacity)
+                                        }
+                                    />
                                 </div>
                             </label>
                             <label className="wa-chat-panel__control">
                                 <span>Color de usuarios</span>
+                                <div className="wa-chat-panel__color-with-reset">
+                                    <div className="wa-chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.viewerBubbleColor.toUpperCase()}
+                                            onChange={event => change("viewerBubbleColor", event.target.value.toUpperCase())}
+                                        />
 
-                                <div className="wa-chat-panel__color">
-                                    <input
-                                        type="color"
+                                        <input
+                                            className="wa-chat-panel__input"
+                                            type="text"
+                                            value={settings.viewerBubbleColor.toUpperCase()}
+                                            onChange={event => change("viewerBubbleColor", event.target.value.toUpperCase())}
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.viewerBubbleColor}
-                                        onChange={event => change("viewerBubbleColor", event.target.value)}
-                                    />
-
-                                    <input
-                                        className="wa-chat-panel__input"
-                                        type="text"
-                                        value={settings.viewerBubbleColor}
-                                        onChange={event => change("viewerBubbleColor", event.target.value)}
+                                        defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.viewerBubbleColor}
+                                        onReset={() =>
+                                            change("viewerBubbleColor", DEFAULT_WACHAT_OVERLAY_SETTINGS.viewerBubbleColor)
+                                        }
                                     />
                                 </div>
                             </label>
@@ -370,25 +416,35 @@ export default function WaChatPanel() {
                             <h3> Mensajes</h3>
                             <label className="wa-chat-panel__control">
                                 <span>Color del texto de los mensajes</span>
+                                <div className="wa-chat-panel__color-with-reset">
+                                    <div className="wa-chat-panel__color">
+                                        <input
+                                            type="color"
+                                            value={settings.messageStyle.fontColor.toUpperCase()}
+                                            onChange={event =>
+                                                changeMessageStyle({
+                                                    fontColor: event.target.value.toUpperCase()
+                                                })
+                                            }
+                                        />
 
-                                <div className="wa-chat-panel__color">
-                                    <input
-                                        type="color"
+                                        <input
+                                            className="wa-chat-panel__input"
+                                            type="text"
+                                            value={settings.messageStyle.fontColor.toUpperCase()}
+                                            onChange={event =>
+                                                changeMessageStyle({
+                                                    fontColor: event.target.value.toUpperCase()
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <ResetButton
                                         value={settings.messageStyle.fontColor}
-                                        onChange={event =>
+                                        defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontColor}
+                                        onReset={() =>
                                             changeMessageStyle({
-                                                fontColor: event.target.value
-                                            })
-                                        }
-                                    />
-
-                                    <input
-                                        className="wa-chat-panel__input"
-                                        type="text"
-                                        value={settings.messageStyle.fontColor}
-                                        onChange={event =>
-                                            changeMessageStyle({
-                                                fontColor: event.target.value
+                                                fontColor: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontColor
                                             })
                                         }
                                     />
@@ -410,22 +466,37 @@ export default function WaChatPanel() {
                     <div className="wa-chat-panel__controls wa-chat-panel__controls--timeout">
                         <label className="wa-chat-panel__control">
                             <span>Tiempo de vida de los mensajes</span>
-
-                            <div className="wa-chat-panel__number">
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="number"
-                                    min="0"
+                            <div className="wa-chat-panel__number-with-reset">
+                                <div className="wa-chat-panel__number">
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="number"
+                                        min="0"
+                                        value={settings.messageTimeout}
+                                        onChange={event => change("messageTimeout", Number(event.target.value))}
+                                    />
+                                    <span>segundos</span>
+                                </div>
+                                <ResetButton
                                     value={settings.messageTimeout}
-                                    onChange={event => change("messageTimeout", Number(event.target.value))}
+                                    defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.messageTimeout}
+                                    onReset={() => change("messageTimeout", DEFAULT_WACHAT_OVERLAY_SETTINGS.messageTimeout)}
                                 />
-                                <span>segundos</span>
                             </div>
                         </label>
                     </div>
                 </section>
 
-                <ChatField title="Autor">
+                <ChatField
+                    title="Autor"
+                    headerAction={
+                        <ResetButton
+                            value={settings.authorStyle}
+                            defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.authorStyle}
+                            onReset={() => changeAuthorStyle(DEFAULT_WACHAT_OVERLAY_SETTINGS.authorStyle)}
+                        />
+                    }
+                >
                     <ChatFontOptions
                         fontId={settings.authorStyle.fontId}
                         fontFamily={settings.authorStyle.fontFamily}
@@ -450,7 +521,33 @@ export default function WaChatPanel() {
                     />
                 </ChatField>
 
-                <ChatField title="Mensaje">
+                <ChatField
+                    title="Mensaje"
+                    headerAction={
+                        <ResetButton
+                            value={{
+                                fontId: settings.messageStyle.fontId,
+                                fontFamily: settings.messageStyle.fontFamily,
+                                fontSize: settings.messageStyle.fontSize,
+                                fontWeight: settings.messageStyle.fontWeight
+                            }}
+                            defaultValue={{
+                                fontId: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontId,
+                                fontFamily: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontFamily,
+                                fontSize: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontSize,
+                                fontWeight: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontWeight
+                            }}
+                            onReset={() =>
+                                changeMessageStyle({
+                                    fontId: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontId,
+                                    fontFamily: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontFamily,
+                                    fontSize: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontSize,
+                                    fontWeight: DEFAULT_WACHAT_OVERLAY_SETTINGS.messageStyle.fontWeight
+                                })
+                            }
+                        />
+                    }
+                >
                     <ChatFontOptions
                         fontId={settings.messageStyle.fontId}
                         fontFamily={settings.messageStyle.fontFamily}
@@ -500,31 +597,45 @@ export default function WaChatPanel() {
                     <div className="wa-chat-panel__controls wa-chat-panel__controls--images">
                         <label className="wa-chat-panel__control">
                             <span>Altura de los badges del broadcaster</span>
-
-                            <div className="wa-chat-panel__number">
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="wa-chat-panel__number-with-reset">
+                                <div className="wa-chat-panel__number">
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.broadcasterBadgeHeight}
+                                        onChange={event => change("broadcasterBadgeHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.broadcasterBadgeHeight}
-                                    onChange={event => change("broadcasterBadgeHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.broadcasterBadgeHeight}
+                                    onReset={() =>
+                                        change("broadcasterBadgeHeight", DEFAULT_WACHAT_OVERLAY_SETTINGS.broadcasterBadgeHeight)
+                                    }
                                 />
-                                <span>px</span>
                             </div>
                         </label>
 
                         <label className="wa-chat-panel__control">
                             <span>Altura de los badges de los usuarios</span>
-
-                            <div className="wa-chat-panel__number">
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="wa-chat-panel__number-with-reset">
+                                <div className="wa-chat-panel__number">
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.viewerBadgeHeight}
+                                        onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.viewerBadgeHeight}
-                                    onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.viewerBadgeHeight}
+                                    onReset={() => change("viewerBadgeHeight", DEFAULT_WACHAT_OVERLAY_SETTINGS.viewerBadgeHeight)}
                                 />
-                                <span>px</span>
                             </div>
                         </label>
                     </div>
@@ -532,31 +643,45 @@ export default function WaChatPanel() {
                     <div className="wa-chat-panel__controls wa-chat-panel__controls--images">
                         <label className="wa-chat-panel__control">
                             <span>Altura de los emotes en el mensaje</span>
-
-                            <div className="wa-chat-panel__number">
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="wa-chat-panel__number-with-reset">
+                                <div className="wa-chat-panel__number">
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.imageHeight}
+                                        onChange={event => change("imageHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.imageHeight}
-                                    onChange={event => change("imageHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.imageHeight}
+                                    onReset={() => change("imageHeight", DEFAULT_WACHAT_OVERLAY_SETTINGS.imageHeight)}
                                 />
-                                <span>px</span>
                             </div>
                         </label>
 
                         <label className="wa-chat-panel__control">
                             <span>Altura de los emotes de solo emote</span>
-
-                            <div className="wa-chat-panel__number">
-                                <input
-                                    className="wa-chat-panel__input"
-                                    type="number"
-                                    min="1"
+                            <div className="wa-chat-panel__number-with-reset">
+                                <div className="wa-chat-panel__number">
+                                    <input
+                                        className="wa-chat-panel__input"
+                                        type="number"
+                                        min="1"
+                                        value={settings.emoteTypeImageHeight}
+                                        onChange={event => change("emoteTypeImageHeight", Number(event.target.value))}
+                                    />
+                                    <span>px</span>
+                                </div>
+                                <ResetButton
                                     value={settings.emoteTypeImageHeight}
-                                    onChange={event => change("emoteTypeImageHeight", Number(event.target.value))}
+                                    defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.emoteTypeImageHeight}
+                                    onReset={() =>
+                                        change("emoteTypeImageHeight", DEFAULT_WACHAT_OVERLAY_SETTINGS.emoteTypeImageHeight)
+                                    }
                                 />
-                                <span>px</span>
                             </div>
                         </label>
                     </div>
@@ -578,13 +703,10 @@ export default function WaChatPanel() {
                             style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
                         >
                             <div className="wa-chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="wa-chat-panel__message-platform-icon"
-                                >
-                                    <path d={siTwitch.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siTwitch}
+                                    size={20}
+                                />
 
                                 <span>Twitch</span>
                             </div>
@@ -602,7 +724,15 @@ export default function WaChatPanel() {
                             </label>
 
                             <div className="wa-chat-panel__ignored-users">
-                                <span className="wa-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="wa-chat-panel__ignored-users-header">
+                                    <span className="wa-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.Twitch}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("Twitch")}
+                                        label="Vaciar usuarios ignorados"
+                                    />
+                                </div>
 
                                 <div className="wa-chat-panel__ignored-users-add">
                                     <input
@@ -660,13 +790,10 @@ export default function WaChatPanel() {
                             style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
                         >
                             <div className="wa-chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="wa-chat-panel__message-platform-icon"
-                                >
-                                    <path d={siKick.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siKick}
+                                    size={20}
+                                />
 
                                 <span>Kick</span>
                             </div>
@@ -684,7 +811,15 @@ export default function WaChatPanel() {
                             </label>
 
                             <div className="wa-chat-panel__ignored-users">
-                                <span className="wa-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="wa-chat-panel__ignored-users-header">
+                                    <span className="wa-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.Kick}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("Kick")}
+                                        label="Vaciar usuarios ignorados"
+                                    />
+                                </div>
 
                                 <div className="wa-chat-panel__ignored-users-add">
                                     <input
@@ -742,13 +877,10 @@ export default function WaChatPanel() {
                             style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
                         >
                             <div className="wa-chat-panel__message-platform-header">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                    className="wa-chat-panel__message-platform-icon"
-                                >
-                                    <path d={siYoutube.path} />
-                                </svg>
+                                <SimpleIconComponent
+                                    icon={siYoutube}
+                                    size={20}
+                                />
 
                                 <span>YouTube</span>
                             </div>
@@ -766,7 +898,15 @@ export default function WaChatPanel() {
                             </label>
 
                             <div className="wa-chat-panel__ignored-users">
-                                <span className="wa-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                <div className="wa-chat-panel__ignored-users-header">
+                                    <span className="wa-chat-panel__ignored-users-label">Usuarios ignorados</span>
+                                    <ResetButton
+                                        value={settings.ignoreUsers.YouTube}
+                                        defaultValue={[]}
+                                        onReset={() => clearIgnoredUsers("YouTube")}
+                                        label="Vaciar usuarios ignorados"
+                                    />
+                                </div>
 
                                 <div className="wa-chat-panel__ignored-users-add">
                                     <input

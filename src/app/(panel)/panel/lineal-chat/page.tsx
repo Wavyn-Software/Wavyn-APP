@@ -317,15 +317,15 @@ export default function LinealChatPanel() {
                                     <div className="lineal-chat-panel__color">
                                         <input
                                             type="color"
-                                            value={settings.backgroundColor}
-                                            onChange={event => change("backgroundColor", event.target.value)}
+                                            value={settings.backgroundColor.toUpperCase()}
+                                            onChange={event => change("backgroundColor", event.target.value.toUpperCase())}
                                         />
 
                                         <input
                                             className="lineal-chat-panel__input"
                                             type="text"
-                                            value={settings.backgroundColor}
-                                            onChange={event => change("backgroundColor", event.target.value)}
+                                            value={settings.backgroundColor.toUpperCase()}
+                                            onChange={event => change("backgroundColor", event.target.value.toUpperCase())}
                                         />
                                     </div>
                                     <ResetButton
@@ -371,11 +371,11 @@ export default function LinealChatPanel() {
                                     <div className="lineal-chat-panel__color">
                                         <input
                                             type="color"
-                                            value={settings.messageStyle.fontColor}
+                                            value={settings.messageStyle.fontColor.toUpperCase()}
                                             onChange={event =>
                                                 change("messageStyle", {
                                                     ...settings.messageStyle,
-                                                    fontColor: event.target.value
+                                                    fontColor: event.target.value.toUpperCase()
                                                 })
                                             }
                                         />
@@ -383,11 +383,11 @@ export default function LinealChatPanel() {
                                         <input
                                             className="lineal-chat-panel__input"
                                             type="text"
-                                            value={settings.messageStyle.fontColor}
+                                            value={settings.messageStyle.fontColor.toUpperCase()}
                                             onChange={event =>
                                                 change("messageStyle", {
                                                     ...settings.messageStyle,
-                                                    fontColor: event.target.value
+                                                    fontColor: event.target.value.toUpperCase()
                                                 })
                                             }
                                         />
@@ -500,9 +500,26 @@ export default function LinealChatPanel() {
                     title="Mensaje"
                     headerAction={
                         <ResetButton
-                            value={settings.messageStyle}
-                            defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle}
-                            onReset={() => changeMessageStyle(DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle)}
+                            value={{
+                                fontId: settings.messageStyle.fontId,
+                                fontFamily: settings.messageStyle.fontFamily,
+                                fontSize: settings.messageStyle.fontSize,
+                                fontWeight: settings.messageStyle.fontWeight
+                            }}
+                            defaultValue={{
+                                fontId: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontId,
+                                fontFamily: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontFamily,
+                                fontSize: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontSize,
+                                fontWeight: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontWeight
+                            }}
+                            onReset={() =>
+                                changeMessageStyle({
+                                    fontId: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontId,
+                                    fontFamily: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontFamily,
+                                    fontSize: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontSize,
+                                    fontWeight: DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.messageStyle.fontWeight
+                                })
+                            }
                         />
                     }
                 >
@@ -619,6 +636,7 @@ export default function LinealChatPanel() {
                                         value={settings.ignoreUsers.Twitch}
                                         defaultValue={[]}
                                         onReset={() => clearIgnoredUsers("Twitch")}
+                                        label="Vaciar usuarios ignorados"
                                     />
                                 </div>
 
@@ -705,6 +723,7 @@ export default function LinealChatPanel() {
                                         value={settings.ignoreUsers.Kick}
                                         defaultValue={[]}
                                         onReset={() => clearIgnoredUsers("Kick")}
+                                        label="Vaciar usuarios ignorados"
                                     />
                                 </div>
 
@@ -791,6 +810,7 @@ export default function LinealChatPanel() {
                                         value={settings.ignoreUsers.YouTube}
                                         defaultValue={[]}
                                         onReset={() => clearIgnoredUsers("YouTube")}
+                                        label="Vaciar usuarios ignorados"
                                     />
                                 </div>
 

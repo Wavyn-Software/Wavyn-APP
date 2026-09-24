@@ -135,8 +135,8 @@ export default function EventField({
                         <div className="event-panel-color">
                             <input
                                 type="color"
-                                value={color}
-                                onChange={event => onColorChange(event.target.value)}
+                                value={color.toUpperCase()}
+                                onChange={event => onColorChange(event.target.value.toUpperCase())}
                             />
 
                             <code>{color}</code>

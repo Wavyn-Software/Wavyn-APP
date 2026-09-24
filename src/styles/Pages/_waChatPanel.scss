@@ -911,3 +911,47 @@
     }
   }
 }
+
+/* Reset controls */
+.wa-chat-panel__number-with-reset,
+.wa-chat-panel__color-with-reset,
+.wa-chat-panel__range-with-reset,
+.wa-chat-panel__alignment-with-reset,
+.wa-chat-panel__switch-with-reset,
+.wa-chat-panel__font-with-reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.wa-chat-panel__number-with-reset > .wa-chat-panel__number,
+.wa-chat-panel__color-with-reset > .wa-chat-panel__color,
+.wa-chat-panel__range-with-reset > .wa-chat-panel__range,
+.wa-chat-panel__alignment-with-reset > :first-child,
+.wa-chat-panel__font-with-reset > .wa-chat-panel-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wa-chat-panel__switch-with-reset {
+  justify-content: space-between;
+}
+
+.wa-chat-panel__ignored-users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wa-chat-panel__ignored-users-header .wa-chat-panel__ignored-users-label {
+  min-width: 0;
+}
+.wa-chat-panel__font-with-reset {
+  align-items: stretch;
+}
+@media (max-width: 650px) {
+  .wa-chat-panel__font-with-reset {
+    flex-direction: column;
+  }
+}

@@ -154,8 +154,8 @@ export function ChatColorOption({ color, onChange }: Readonly<ColorProps>) {
             <div className="chat-panel-color">
                 <input
                     type="color"
-                    value={color}
-                    onChange={event => onChange(event.target.value)}
+                    value={color.toUpperCase()}
+                    onChange={event => onChange(event.target.value.toUpperCase())}
                 />
 
                 <code>{color}</code>

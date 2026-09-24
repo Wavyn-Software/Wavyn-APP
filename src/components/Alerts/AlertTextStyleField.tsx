@@ -109,12 +109,12 @@ export default function AlertTextStyleField({ title, value, onChange }: Readonly
                         <div className="event-panel-color">
                             <input
                                 type="color"
-                                value={value.color}
+                                value={value.color.toUpperCase()}
                                 onChange={event =>
                                     onChange({
                                         ...value,
 
-                                        color: event.target.value
+                                        color: event.target.value.toUpperCase()
                                     })
                                 }
                             />

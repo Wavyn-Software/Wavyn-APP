@@ -318,15 +318,15 @@ export default function ChatPanel() {
                                     <div className="chat-panel__color">
                                         <input
                                             type="color"
-                                            value={settings.broadcasterBubbleColor}
-                                            onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                            value={settings.broadcasterBubbleColor.toUpperCase()}
+                                            onChange={event => change("broadcasterBubbleColor", event.target.value.toUpperCase())}
                                         />
 
                                         <input
                                             className="chat-panel__input"
                                             type="text"
-                                            value={settings.broadcasterBubbleColor}
-                                            onChange={event => change("broadcasterBubbleColor", event.target.value)}
+                                            value={settings.broadcasterBubbleColor.toUpperCase()}
+                                            onChange={event => change("broadcasterBubbleColor", event.target.value.toUpperCase())}
                                         />
                                     </div>
                                     <ResetButton
@@ -410,15 +410,15 @@ export default function ChatPanel() {
                                     <div className="chat-panel__color">
                                         <input
                                             type="color"
-                                            value={settings.viewerBubbleColor}
-                                            onChange={event => change("viewerBubbleColor", event.target.value)}
+                                            value={settings.viewerBubbleColor.toUpperCase()}
+                                            onChange={event => change("viewerBubbleColor", event.target.value.toUpperCase())}
                                         />
 
                                         <input
                                             className="chat-panel__input"
                                             type="text"
-                                            value={settings.viewerBubbleColor}
-                                            onChange={event => change("viewerBubbleColor", event.target.value)}
+                                            value={settings.viewerBubbleColor.toUpperCase()}
+                                            onChange={event => change("viewerBubbleColor", event.target.value.toUpperCase())}
                                         />
                                     </div>
                                     <ResetButton
@@ -499,15 +499,15 @@ export default function ChatPanel() {
                                     <div className="chat-panel__color">
                                         <input
                                             type="color"
-                                            value={settings.messageBubbleColor}
-                                            onChange={event => change("messageBubbleColor", event.target.value)}
+                                            value={settings.messageBubbleColor.toUpperCase()}
+                                            onChange={event => change("messageBubbleColor", event.target.value.toUpperCase())}
                                         />
 
                                         <input
                                             className="chat-panel__input"
                                             type="text"
-                                            value={settings.messageBubbleColor}
-                                            onChange={event => change("messageBubbleColor", event.target.value)}
+                                            value={settings.messageBubbleColor.toUpperCase()}
+                                            onChange={event => change("messageBubbleColor", event.target.value.toUpperCase())}
                                         />
                                     </div>
                                     <ResetButton
