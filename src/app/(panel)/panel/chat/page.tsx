@@ -216,7 +216,8 @@ export default function ChatPanel() {
                         >
                             <SimpleIconComponent
                                 icon={siTwitch}
-                                size={20}
+                                size={24}
+                                color={settings.enableChats.Twitch ? `#${siTwitch.hex}` : "#69778d"}
                             />
 
                             <span>Twitch</span>
@@ -231,7 +232,8 @@ export default function ChatPanel() {
                         >
                             <SimpleIconComponent
                                 icon={siKick}
-                                size={20}
+                                size={24}
+                                color={settings.enableChats.Kick ? `#${siKick.hex}` : "#69778d"}
                             />
 
                             <span>Kick</span>
@@ -248,7 +250,8 @@ export default function ChatPanel() {
                         >
                             <SimpleIconComponent
                                 icon={siYoutube}
-                                size={20}
+                                size={24}
+                                color={settings.enableChats.YouTube ? `#${siYoutube.hex}` : "#69778d"}
                             />
 
                             <span>YouTube</span>
