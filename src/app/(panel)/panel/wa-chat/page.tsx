@@ -73,6 +73,40 @@ export default function WaChatPanel() {
         }));
     }
 
+    function changeFont(type: "author" | "message", fontId: string, fontFamily: string, fontWeights: number[]) {
+        setSettings(current => {
+            const fontWeight = fontWeights.includes(
+                type === "author" ? current.authorStyle.fontWeight : current.messageStyle.fontWeight
+            )
+                ? type === "author"
+                    ? current.authorStyle.fontWeight
+                    : current.messageStyle.fontWeight
+                : (fontWeights[0] ?? 400);
+
+            if (type === "author") {
+                return {
+                    ...current,
+                    authorStyle: {
+                        ...current.authorStyle,
+                        fontId,
+                        fontFamily,
+                        fontWeight
+                    }
+                };
+            }
+
+            return {
+                ...current,
+                messageStyle: {
+                    ...current.messageStyle,
+                    fontId,
+                    fontFamily,
+                    fontWeight
+                }
+            };
+        });
+    }
+
     function changeChatPlatform(platform: keyof typeof settings.enableChats) {
         setSettings(current => ({
             ...current,
@@ -145,14 +179,6 @@ export default function WaChatPanel() {
         }));
     }
 
-    if (loading) {
-        return (
-            <main className="wa-chat-panel">
-                <div className="wa-chat-panel__loading">Cargando configuración...</div>
-            </main>
-        );
-    }
-
     function clearIgnoredUsers(platform: keyof typeof settings.ignoreUsers) {
         setSettings(current => ({
             ...current,
@@ -161,6 +187,14 @@ export default function WaChatPanel() {
                 [platform]: []
             }
         }));
+    }
+
+    if (loading) {
+        return (
+            <main className="wa-chat-panel">
+                <Loading message="Cargando configuración..." />
+            </main>
+        );
     }
 
     return (
@@ -505,12 +539,7 @@ export default function WaChatPanel() {
                         fontFamily={settings.authorStyle.fontFamily}
                         fontSize={settings.authorStyle.fontSize}
                         fontWeight={settings.authorStyle.fontWeight}
-                        onFontChange={(fontId, fontFamily) =>
-                            changeAuthorStyle({
-                                fontId,
-                                fontFamily
-                            })
-                        }
+                        onFontChange={(fontId, fontFamily, fontWeights) => changeFont("author", fontId, fontFamily, fontWeights)}
                         onFontSizeChange={fontSize =>
                             changeAuthorStyle({
                                 fontSize
@@ -556,12 +585,7 @@ export default function WaChatPanel() {
                         fontFamily={settings.messageStyle.fontFamily}
                         fontSize={settings.messageStyle.fontSize}
                         fontWeight={settings.messageStyle.fontWeight}
-                        onFontChange={(fontId, fontFamily) => {
-                            changeMessageStyle({
-                                fontId,
-                                fontFamily
-                            });
-                        }}
+                        onFontChange={(fontId, fontFamily, fontWeights) => changeFont("message", fontId, fontFamily, fontWeights)}
                         onFontSizeChange={fontSize =>
                             changeMessageStyle({
                                 fontSize

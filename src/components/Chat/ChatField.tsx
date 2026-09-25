@@ -6,6 +6,22 @@ import type { ReactNode } from "react";
 
 import FontSelector from "@/components/Fonts/FontSelector";
 
+import SettingSelect from "@/components/Settings/SettingSelect";
+
+import useFonts from "@/hooks/useFonts";
+
+const WEIGHT_NAMES: Record<number, string> = {
+    100: "Thin",
+    200: "Extra Light",
+    300: "Light",
+    400: "Regular",
+    500: "Medium",
+    600: "Semi Bold",
+    700: "Bold",
+    800: "Extra Bold",
+    900: "Black"
+};
+
 interface Props {
     title: string;
     children?: ReactNode;
@@ -20,7 +36,7 @@ interface FontProps {
     fontSize: number;
     fontWeight: number;
     textWidth?: number;
-    onFontChange: (fontId: string, fontFamily: string) => void;
+    onFontChange: (fontId: string, fontFamily: string, fontWeights: number[]) => void;
     onFontSizeChange: (value: number) => void;
     onFontWeightChange: (value: number) => void;
     onTextWidthChange?: (value: number) => void;
@@ -80,6 +96,12 @@ export function ChatFontOptions({
     onFontWeightChange,
     onTextWidthChange
 }: Readonly<FontProps>) {
+    const { fonts } = useFonts();
+
+    const SYSTEM_FONT_WEIGHTS = [400, 600, 800];
+
+    const fontWeights = fontId ? (fonts.find(font => font.id === fontId)?.weights ?? [400]) : SYSTEM_FONT_WEIGHTS;
+
     return (
         <div className="chat-panel-field__options">
             <div className="chat-panel-field__option chat-panel-field__option--font">
@@ -112,16 +134,14 @@ export function ChatFontOptions({
             <label className="chat-panel-field__option chat-panel-field__option--weight">
                 <span>Peso</span>
 
-                <div className="chat-panel-number">
-                    <input
-                        type="number"
-                        min={100}
-                        max={900}
-                        step={100}
-                        value={fontWeight}
-                        onChange={event => onFontWeightChange(Number(event.target.value))}
-                    />
-                </div>
+                <SettingSelect
+                    value={String(fontWeight)}
+                    options={fontWeights.map(weight => ({
+                        value: String(weight),
+                        label: `${weight} — ${WEIGHT_NAMES[weight] ?? `Peso ${weight}`}`
+                    }))}
+                    onChange={value => onFontWeightChange(Number(value))}
+                />
             </label>
 
             {onTextWidthChange && textWidth !== undefined && (

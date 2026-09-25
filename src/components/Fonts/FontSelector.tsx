@@ -12,7 +12,7 @@ interface Props {
 
     fontFamily: string;
 
-    onChange(fontId: string, fontFamily: string): void;
+    onChange(fontId: string, fontFamily: string, fontWeights: number[]): void;
 }
 
 const SYSTEM_FONTS = ["Arial", "Verdana", "Georgia", "Times New Roman", "Trebuchet MS", "Courier New"];
@@ -74,8 +74,8 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
         });
     }, [open]);
 
-    function selectFont(id: string, family: string) {
-        onChange(id, family);
+    function selectFont(id: string, family: string, weights: number[] = []) {
+        onChange(id, family, weights);
 
         setOpen(false);
         setSearch("");
@@ -144,7 +144,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                             role="option"
                                             aria-selected={selected}
                                             className={`font-selector-option ${selected ? "font-selector-option--selected" : ""}`}
-                                            onClick={() => selectFont("", family)}
+                                            onClick={() => selectFont("", family, [400, 600, 800])}
                                         >
                                             <div className="font-selector-option-content">
                                                 <span
@@ -179,7 +179,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                             role="option"
                                             aria-selected={selected}
                                             className={`font-selector-option ${selected ? "font-selector-option--selected" : ""}`}
-                                            onClick={() => selectFont(font.id, font.family)}
+                                            onClick={() => selectFont(font.id, font.family, font.weights)}
                                         >
                                             <div className="font-selector-option-content">
                                                 <span>{font.family}</span>
