@@ -457,6 +457,7 @@ export default function ChatOverlay() {
                                                     fontFamily: settings.messageStyle.fontFamily,
                                                     fontWeight: settings.messageStyle.fontWeight,
                                                     color: settings.messageStyle.fontColor,
+                                                    paddingTop: message.isEmoteType ? "5px" : "0px",
                                                     justifyContent: message.isEmoteType ? "center" : "flex-start"
                                                 }}
                                             >
