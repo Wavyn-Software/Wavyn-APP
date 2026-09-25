@@ -18,6 +18,7 @@ import EventHandler from "./handlers/EventHandler";
 
 import ChatHandler from "./handlers/ChatHandler";
 import LinealChatHandler from "./handlers/LinealChatHandler";
+import MultiChatHandler from "./handlers/MultiChatHandler";
 import WaChatHandler from "./handlers/WaChatHandler";
 
 import SchedulerHandler from "./handlers/SchedulerHandler";
@@ -227,6 +228,11 @@ class WebSocketModule implements Lifecycle {
 
                     case MessageType.LinealChatSettingsUpdated:
                         LinealChatHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    case MessageType.MultiChatSettingsUpdated:
+                        MultiChatHandler.settingsUpdated(event.data);
 
                         break;
                 }

@@ -266,7 +266,7 @@ export default function LinealChatOverlay() {
                                     layout="position"
                                     initial={{
                                         opacity: 0,
-                                        x: 30
+                                        x: 8
                                     }}
                                     animate={{
                                         opacity: 1,
@@ -274,7 +274,7 @@ export default function LinealChatOverlay() {
                                     }}
                                     exit={{
                                         opacity: 0,
-                                        x: -30
+                                        x: -8
                                     }}
                                     transition={{
                                         layout: {

@@ -63,8 +63,10 @@ export const SettingsKey = {
     EVENT_OVERLAY: "event.overlay",
 
     // Chat overlay
-    WACHAT_OVERLAY: "wa-chat.overlay",
-    CHAT_OVERLAY: "chat.overlay"
+    CHAT_OVERLAY: "chat.overlay",
+    WA_CHAT_OVERLAY: "wa-chat.overlay",
+    LINEAL_CHAT_OVERLAY: "lineal-chat.overlay",
+    MULTI_CHAT_OVERLAY: "multi-chat.overlay"
 } as const;
 
 export type SettingsKey = (typeof SettingsKey)[keyof typeof SettingsKey];

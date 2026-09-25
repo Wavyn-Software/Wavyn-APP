@@ -52,7 +52,7 @@ function parseSettings(value: string | null): LinealChatOverlaySettings {
 }
 
 export async function GET() {
-    const value = SettingsRepository.get(SettingsKey.CHAT_OVERLAY);
+    const value = SettingsRepository.get(SettingsKey.LINEAL_CHAT_OVERLAY);
 
     return NextResponse.json(parseSettings(value));
 }
@@ -60,7 +60,7 @@ export async function GET() {
 export async function PUT(request: Request) {
     const body = (await request.json()) as Partial<LinealChatOverlaySettings>;
 
-    const current = parseSettings(SettingsRepository.get(SettingsKey.CHAT_OVERLAY));
+    const current = parseSettings(SettingsRepository.get(SettingsKey.LINEAL_CHAT_OVERLAY));
 
     const settings: LinealChatOverlaySettings = {
         ...current,
@@ -96,7 +96,7 @@ export async function PUT(request: Request) {
         }
     };
 
-    SettingsRepository.set(SettingsKey.CHAT_OVERLAY, JSON.stringify(settings));
+    SettingsRepository.set(SettingsKey.LINEAL_CHAT_OVERLAY, JSON.stringify(settings));
 
     return NextResponse.json({
         ok: true,

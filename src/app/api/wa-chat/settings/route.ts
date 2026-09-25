@@ -52,7 +52,7 @@ function parseSettings(value: string | null): WaChatOverlaySettings {
 }
 
 export async function GET() {
-    const value = SettingsRepository.get(SettingsKey.WACHAT_OVERLAY);
+    const value = SettingsRepository.get(SettingsKey.WA_CHAT_OVERLAY);
 
     return NextResponse.json(parseSettings(value));
 }
@@ -60,7 +60,7 @@ export async function GET() {
 export async function PUT(request: Request) {
     const body = (await request.json()) as Partial<WaChatOverlaySettings>;
 
-    const current = parseSettings(SettingsRepository.get(SettingsKey.WACHAT_OVERLAY));
+    const current = parseSettings(SettingsRepository.get(SettingsKey.WA_CHAT_OVERLAY));
 
     const settings: WaChatOverlaySettings = {
         ...current,
@@ -100,7 +100,7 @@ export async function PUT(request: Request) {
         }
     };
 
-    SettingsRepository.set(SettingsKey.WACHAT_OVERLAY, JSON.stringify(settings));
+    SettingsRepository.set(SettingsKey.WA_CHAT_OVERLAY, JSON.stringify(settings));
 
     return NextResponse.json({
         ok: true,

@@ -2,7 +2,9 @@
 
 "use client";
 
-import { MessageSquareText, Trash2 } from "lucide-react";
+import { ArrowDown, MessageSquareText, Pause, Trash2 } from "lucide-react";
+
+import { AnimatePresence, motion } from "framer-motion";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
@@ -16,12 +18,15 @@ import useMultiChatSettings from "@/hooks/useMultiChatSettings";
 
 import { useEffect, useRef, useState } from "react";
 
+import { MessageType } from "@/shared/socket/MessageType";
+
 import Loading from "@/components/Panel/Loading";
 
 import useMultiChat from "@/hooks/useMultiChat";
 
 import { getColorSimilarity, invertColor } from "@/utils/colors";
 
+import useSocket from "@/core/socket/useSocket";
 import { Platform } from "@/shared/platform/Platform";
 
 function getAuthorColor(authorColor: string, backgroundColor: string) {
@@ -46,7 +51,7 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
                     <SimpleIconComponent
                         icon={siTwitch}
                         color="#ffffff"
-                        size={12}
+                        size={15}
                     />
                 </div>
             );
@@ -60,7 +65,7 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
                     <SimpleIconComponent
                         icon={siKick}
                         color={`#${siKick.hex}`}
-                        size={12}
+                        size={15}
                     />
                 </div>
             );
@@ -74,7 +79,7 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
                     <SimpleIconComponent
                         icon={siYoutube}
                         color="#ffffff"
-                        size={12}
+                        size={15}
                     />
                 </div>
             );
@@ -85,17 +90,118 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
 };
 
 export default function MultiChatPanel() {
+    const { send } = useSocket();
+
     const { status } = useApplicationStatus();
 
     const [widgetModalOpen, setWidgetModalOpen] = useState(false);
 
-    const { settings, setSettings, loading, saving } = useMultiChatSettings();
+    const { settings, setSettings, loading, saving } = useMultiChatSettings({
+        onSaved: savedSettings => {
+            send({
+                type: MessageType.MultiChatSettingsUpdated,
+                data: savedSettings
+            });
+        }
+    });
 
     const { messages } = useMultiChat();
 
     const chatRef = useRef<HTMLDivElement>(null);
+    const isProgrammaticScrollRef = useRef(false);
 
     const autosaveStatus = useAutosaveStatus(saving);
+
+    const [chatPaused, setChatPaused] = useState(false);
+    const [hasNewMessages, setHasNewMessages] = useState(false);
+    const [newMessagesCount, setNewMessagesCount] = useState(0);
+    const [pausedReason, setPausedReason] = useState<"scroll" | "cursor" | null>(null);
+
+    const previousMessageCountRef = useRef(messages.length);
+
+    const isAtBottom = () => {
+        const chat = chatRef.current;
+
+        if (!chat) {
+            return true;
+        }
+
+        const threshold = 4;
+
+        return chat.scrollHeight - chat.scrollTop - chat.clientHeight <= threshold;
+    };
+
+    const scrollToBottom = (smooth = true) => {
+        const chat = chatRef.current;
+
+        if (!chat) {
+            return;
+        }
+
+        isProgrammaticScrollRef.current = true;
+
+        chat.scrollTo({
+            top: chat.scrollHeight,
+            behavior: smooth ? "smooth" : "auto"
+        });
+
+        if (!smooth) {
+            isProgrammaticScrollRef.current = false;
+
+            setChatPaused(false);
+            setHasNewMessages(false);
+            setNewMessagesCount(0);
+            setPausedReason(null);
+
+            return;
+        }
+
+        const startTime = performance.now();
+
+        const waitForBottom = () => {
+            const currentChat = chatRef.current;
+
+            if (!currentChat) {
+                isProgrammaticScrollRef.current = false;
+                return;
+            }
+
+            const atBottom = currentChat.scrollHeight - currentChat.scrollTop - currentChat.clientHeight <= 4;
+
+            const elapsed = performance.now() - startTime;
+
+            if (atBottom || elapsed >= 1000) {
+                isProgrammaticScrollRef.current = false;
+
+                setChatPaused(false);
+                setHasNewMessages(false);
+                setNewMessagesCount(0);
+                setPausedReason(null);
+
+                return;
+            }
+
+            requestAnimationFrame(waitForBottom);
+        };
+
+        requestAnimationFrame(waitForBottom);
+    };
+
+    const handleChatScroll = () => {
+        if (isProgrammaticScrollRef.current) {
+            return;
+        }
+
+        if (isAtBottom()) {
+            setChatPaused(false);
+            setHasNewMessages(false);
+            setNewMessagesCount(0);
+            setPausedReason(null);
+        } else {
+            setChatPaused(true);
+            setPausedReason("scroll");
+        }
+    };
 
     useEffect(() => {
         const chat = chatRef.current;
@@ -104,8 +210,20 @@ export default function MultiChatPanel() {
             return;
         }
 
-        chat.scrollTop = chat.scrollHeight;
-    }, [messages]);
+        const previousCount = previousMessageCountRef.current;
+        const currentCount = messages.length;
+
+        if (!chatPaused) {
+            chat.scrollTop = chat.scrollHeight;
+            setNewMessagesCount(0);
+            setHasNewMessages(false);
+        } else if (currentCount > previousCount) {
+            setNewMessagesCount(current => current + (currentCount - previousCount));
+            setHasNewMessages(true);
+        }
+
+        previousMessageCountRef.current = currentCount;
+    }, [messages, chatPaused]);
 
     function changeChatPlatform(platform: keyof typeof settings.enableChats) {
         setSettings(current => ({
@@ -140,7 +258,7 @@ export default function MultiChatPanel() {
             </header>
 
             <div className="multi-chat-panel__fields">
-                <section className="multi-chat-panel__section">
+                {/* <section className="multi-chat-panel__section">
                     <div className="multi-chat-panel__section-header">
                         <div>
                             <h2>Widget de moderación</h2>
@@ -218,94 +336,156 @@ export default function MultiChatPanel() {
                             <span>YouTube</span>
                         </button>
                     </div>
-                </section>
+                </section> */}
 
-                <section
-                    className="multi-chat-panel__section"
-                    style={{ height: "100%" }}
-                >
+                <section className="multi-chat-panel__section">
                     <div className="multi-chat-panel__section-header">
                         <div>
                             <h2>Chat</h2>
                         </div>
                     </div>
+                    <div className="multi-chat-panel__chat-wrapper">
+                        <div
+                            ref={chatRef}
+                            className="multi-chat-panel__chat"
+                            onScroll={handleChatScroll}
+                        >
+                            <AnimatePresence initial={false}>
+                                {messages.map(message => (
+                                    <motion.div
+                                        key={message.id}
+                                        layout="position"
+                                        initial={{
+                                            opacity: 0,
+                                            y: 8
+                                        }}
+                                        animate={{
+                                            opacity: 1,
+                                            y: 0
+                                        }}
+                                        exit={{
+                                            opacity: 0,
+                                            y: -8
+                                        }}
+                                        transition={{
+                                            opacity: {
+                                                duration: 0.15
+                                            },
+                                            y: {
+                                                duration: 0.2,
+                                                ease: "easeOut"
+                                            },
+                                            layout: {
+                                                duration: 0.22,
+                                                ease: "easeOut"
+                                            }
+                                        }}
+                                        className="multi-chat-panel__message"
+                                    >
+                                        <div className="multi-chat-panel__message-content">
+                                            <div className="multi-chat-panel__author">
+                                                <PlatformBadge platform={message.platform} />
+                                                <div className="multi-chat-panel__separator" />
+                                                {message.badges?.map(badge =>
+                                                    badge.imageUrl ? (
+                                                        <img
+                                                            key={badge.id}
+                                                            src={badge.imageUrl}
+                                                            alt=""
+                                                            className="multi-chat-panel__badge"
+                                                        />
+                                                    ) : null
+                                                )}
 
-                    <div
-                        ref={chatRef}
-                        className="multi-chat-panel__chat"
-                    >
-                        {messages.map(message => (
-                            <div
-                                key={message.id}
-                                className="multi-chat-panel__message"
-                            >
-                                <div className="multi-chat-panel__message-content">
-                                    <div className="multi-chat-panel__author">
-                                        <PlatformBadge platform={message.platform} />
-                                        <div className="multi-chat-panel__separator" />
-                                        {message.badges?.map(badge =>
-                                            badge.imageUrl ? (
-                                                <img
-                                                    key={badge.id}
-                                                    src={badge.imageUrl}
-                                                    alt=""
-                                                    className="multi-chat-panel__badge"
-                                                />
-                                            ) : null
-                                        )}
+                                                <strong
+                                                    className="multi-chat-panel__author-name"
+                                                    style={{
+                                                        color: getAuthorColor(message.user.color ?? "#000000", "#0e1623")
+                                                    }}
+                                                >
+                                                    {message.user.displayName}
+                                                    {":"}
+                                                </strong>
+                                            </div>
 
-                                        <strong
-                                            className="multi-chat-panel__author-name"
-                                            style={{
-                                                color: getAuthorColor(message.user.color ?? "#000000", "#0e1623")
+                                            <div className="multi-chat-panel__message-text">
+                                                {message.fragments?.map((fragment, index) => {
+                                                    if (fragment.type === "text") {
+                                                        return (
+                                                            <span
+                                                                key={`${fragment.id}-${index}`}
+                                                                className="multi-chat-panel__fragment"
+                                                            >
+                                                                {fragment.text}
+                                                            </span>
+                                                        );
+                                                    }
+
+                                                    if (fragment.type === "emote") {
+                                                        return (
+                                                            <img
+                                                                key={`${fragment.id}-${index}`}
+                                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
+                                                                src={fragment.imageUrl}
+                                                                alt={fragment.id}
+                                                            />
+                                                        );
+                                                    }
+
+                                                    return null;
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className="multi-chat-panel__message-delete"
+                                            aria-label={`Eliminar mensaje de ${message.user.displayName}`}
+                                            onClick={event => {
+                                                event.stopPropagation();
                                             }}
                                         >
-                                            {message.user.displayName}
-                                            {":"}
-                                        </strong>
-                                    </div>
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </motion.div>
+                                ))}
+                            </AnimatePresence>
+                        </div>
+                        {chatPaused && (
+                            <button
+                                type="button"
+                                className="multi-chat-panel__scroll-paused"
+                                onClick={() => {
+                                    scrollToBottom(true);
+                                }}
+                            >
+                                <span className="multi-chat-panel__scroll-paused-status">
+                                    {pausedReason === "scroll" && (
+                                        <>
+                                            <Pause
+                                                size={12}
+                                                fill="#a5b0c2"
+                                            />
 
-                                    <div className="multi-chat-panel__message-text">
-                                        {message.fragments?.map((fragment, index) => {
-                                            if (fragment.type === "text") {
-                                                return (
-                                                    <span
-                                                        key={`${fragment.id}-${index}`}
-                                                        className="multi-chat-panel__fragment"
-                                                    >
-                                                        {fragment.text}
-                                                    </span>
-                                                );
-                                            }
+                                            <span className="multi-chat-panel__scroll-paused-label">
+                                                Chat pausado por el desplazamiento
+                                            </span>
+                                        </>
+                                    )}
 
-                                            if (fragment.type === "emote") {
-                                                return (
-                                                    <img
-                                                        key={`${fragment.id}-${index}`}
-                                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
-                                                        src={fragment.imageUrl}
-                                                        alt={fragment.id}
-                                                    />
-                                                );
-                                            }
+                                    {hasNewMessages && (
+                                        <span className="multi-chat-panel__scroll-paused-count">
+                                            {newMessagesCount} mensajes nuevos
+                                        </span>
+                                    )}
+                                </span>
 
-                                            return null;
-                                        })}
-                                    </div>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className="multi-chat-panel__message-delete"
-                                    aria-label={`Eliminar mensaje de ${message.user.displayName}`}
-                                    onClick={event => {
-                                        event.stopPropagation();
-                                    }}
-                                >
-                                    <Trash2 size={14} />
-                                </button>
-                            </div>
-                        ))}
+                                <span className="multi-chat-panel__scroll-paused-hover">
+                                    <ArrowDown size={12} />
+                                    <span>Desplazarse al final del chat</span>
+                                </span>
+                            </button>
+                        )}
                     </div>
                 </section>
             </div>
