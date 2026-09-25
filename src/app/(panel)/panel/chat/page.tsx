@@ -202,7 +202,7 @@ export default function ChatPanel() {
         <main className="chat-panel">
             <header className="chat-panel__header">
                 <div>
-                    <span>Overlay</span>
+                    <span>Panel</span>
 
                     <h1>Chat</h1>
                 </div>

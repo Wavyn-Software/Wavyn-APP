@@ -202,7 +202,7 @@ export default function LinealChatPanel() {
         <main className="lineal-chat-panel">
             <header className="lineal-chat-panel__header">
                 <div>
-                    <span>Overlay</span>
+                    <span>Panel</span>
 
                     <h1>Lineal Chat</h1>
                 </div>

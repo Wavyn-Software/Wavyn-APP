@@ -16,6 +16,13 @@ const pages = [
         }
     },
     {
+        name: "Multi Chat",
+        description: "Gestor de múltiples chats para el stream.",
+        routes: {
+            panel: "/panel/multi-chat"
+        }
+    },
+    {
         name: "Chat",
         description: "Chat principal del stream.",
         routes: {
@@ -109,41 +116,49 @@ export default function HomePage() {
                             </div>
 
                             <div className="home-page-columns">
-                                <div className="home-page-column">
-                                    <span className="home-page-column-title">Overlay</span>
+                                {page.routes.overlay ? (
+                                    <div className="home-page-column">
+                                        <span className="home-page-column-title">Overlay</span>
 
-                                    <div className="home-page-column-actions">
-                                        <CopyButton value={`http://localhost:5180${page.routes.overlay}`} />
+                                        <div className="home-page-column-actions">
+                                            <CopyButton value={`http://localhost:5180${page.routes.overlay}`} />
 
-                                        <a
-                                            href={page.routes.overlay}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="home-page-action"
-                                        >
-                                            <ExternalLink size={15} />
-                                            Abrir
-                                        </a>
+                                            <a
+                                                href={page.routes.overlay}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="home-page-action"
+                                            >
+                                                <ExternalLink size={15} />
+                                                Abrir
+                                            </a>
+                                        </div>
                                     </div>
-                                </div>
+                                ) : (
+                                    <div />
+                                )}
 
-                                <div className="home-page-column">
-                                    <span className="home-page-column-title">Panel</span>
+                                {page.routes.panel ? (
+                                    <div className="home-page-column">
+                                        <span className="home-page-column-title">Panel</span>
 
-                                    <div className="home-page-column-actions">
-                                        <CopyButton value={`http://localhost:5180${page.routes.panel}`} />
+                                        <div className="home-page-column-actions">
+                                            <CopyButton value={`http://localhost:5180${page.routes.panel}`} />
 
-                                        <a
-                                            href={page.routes.panel}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="home-page-action"
-                                        >
-                                            <ExternalLink size={15} />
-                                            Abrir
-                                        </a>
+                                            <a
+                                                href={page.routes.panel}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="home-page-action"
+                                            >
+                                                <ExternalLink size={15} />
+                                                Abrir
+                                            </a>
+                                        </div>
                                     </div>
-                                </div>
+                                ) : (
+                                    <div />
+                                )}
                             </div>
                         </article>
                     ))}

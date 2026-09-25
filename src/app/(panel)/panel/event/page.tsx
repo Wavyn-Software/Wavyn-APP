@@ -78,7 +78,7 @@ export default function EventPanel() {
         <main className="event-panel">
             <header className="event-panel__header">
                 <div>
-                    <span>Overlay</span>
+                    <span>Panel</span>
 
                     <h1>Evento</h1>
                 </div>

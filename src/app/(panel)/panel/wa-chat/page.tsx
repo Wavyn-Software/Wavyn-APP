@@ -201,7 +201,7 @@ export default function WaChatPanel() {
         <main className="wa-chat-panel">
             <header className="wa-chat-panel__header">
                 <div>
-                    <span>Overlay</span>
+                    <span>Panel</span>
 
                     <h1>WA Chat</h1>
                 </div>
