@@ -1,5 +1,5 @@
 // src/styles/Pages/_AlertsPanel.scss
-.obs-alert-panel {
+.alert-panel {
   width: 100%;
   height: 100vh;
 
@@ -206,7 +206,7 @@
 
       background: #35c98f;
 
-      animation: obs-alert-live 1.2s ease-in-out infinite;
+      animation: alert-live 1.2s ease-in-out infinite;
     }
   }
 
@@ -226,7 +226,7 @@
     align-items: center;
     justify-content: space-between;
 
-    .obs-alert-panel__section-title {
+    .alert-panel__section-title {
       margin: 0;
     }
   }
@@ -267,8 +267,8 @@
 
       background: rgba(240, 169, 78, 0.07);
 
-      .obs-alert-panel__item-status,
-      .obs-alert-panel__item-label {
+      .alert-panel__item-status,
+      .alert-panel__item-label {
         color: #f0a94e;
       }
     }
@@ -278,7 +278,7 @@
 
       opacity: 0.72;
 
-      .obs-alert-panel__item-status {
+      .alert-panel__item-status {
         color: #35c98f;
       }
     }
@@ -553,7 +553,7 @@
   }
 }
 
-@keyframes obs-alert-live {
+@keyframes alert-live {
   0%,
   100% {
     opacity: 1;

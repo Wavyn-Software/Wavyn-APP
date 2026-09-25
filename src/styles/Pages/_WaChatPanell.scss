@@ -1,62 +1,43 @@
 // src/styles/Pages/_WaChatPanel.scss
 
 .wa-chat-panel {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
   width: 100%;
-  height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 18px;
+  height: 100vh;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
   background: #080d16;
+
   color: #edf2fa;
+
   font-family: Inter, system-ui, sans-serif;
-  scrollbar-width: thin;
-  scrollbar-color: #344258 transparent;
-
-  &::-webkit-scrollbar {
-    width: 7px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #344258;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: #46566f;
-  }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
+
+    flex-shrink: 0;
+
+    padding: 12px 14px;
+
     border-bottom: 1px solid #202d40;
 
-    > div {
-      > span {
-        display: block;
-        margin-bottom: 3px;
-        color: #69778d;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
+    background: #0e1623;
+  }
 
-      h1 {
-        margin: 0;
-        font-size: 20px;
-      }
-    }
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    font-weight: 700;
   }
 
   &__header-status {
@@ -66,9 +47,11 @@
   }
 
   &__fields {
+    padding: 13px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    overflow: auto;
   }
 
   &__section {

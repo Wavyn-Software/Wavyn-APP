@@ -2,6 +2,8 @@
 
 "use client";
 
+import { MessageCircle } from "lucide-react";
+
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -201,10 +203,10 @@ export default function ChatPanel() {
     return (
         <main className="chat-panel">
             <header className="chat-panel__header">
-                <div>
-                    <span>Panel</span>
+                <div className="alert-panel__title">
+                    <MessageCircle size={17} />
 
-                    <h1>Chat</h1>
+                    <span>Chat</span>
                 </div>
 
                 <div className="chat-panel__header-status">

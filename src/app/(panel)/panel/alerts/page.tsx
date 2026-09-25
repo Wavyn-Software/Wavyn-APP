@@ -231,7 +231,7 @@ export default function AlertsPanel() {
         }
 
         return (
-            <div className="obs-alert-panel__pagination">
+            <div className="alert-panel__pagination">
                 <button
                     type="button"
                     disabled={page === 1}
@@ -252,7 +252,7 @@ export default function AlertsPanel() {
                     <ChevronLeft size={14} />
                 </button>
 
-                <div className="obs-alert-panel__pagination-page">
+                <div className="alert-panel__pagination-page">
                     <input
                         type="number"
                         min={1}
@@ -297,20 +297,20 @@ export default function AlertsPanel() {
     }
 
     return (
-        <main className="obs-alert-panel">
-            <header className="obs-alert-panel__header">
-                <div className="obs-alert-panel__title">
+        <main className="alert-panel">
+            <header className="alert-panel__header">
+                <div className="alert-panel__title">
                     <Radio size={17} />
 
                     <span>Alertas</span>
                 </div>
 
-                <div className="obs-alert-panel__controls">
+                <div className="alert-panel__controls">
                     <span
                         className={
                             paused
-                                ? "obs-alert-panel__status obs-alert-panel__status--paused"
-                                : "obs-alert-panel__status obs-alert-panel__status--active"
+                                ? "alert-panel__status alert-panel__status--paused"
+                                : "alert-panel__status alert-panel__status--active"
                         }
                     >
                         <span />
@@ -320,7 +320,7 @@ export default function AlertsPanel() {
 
                     <button
                         type="button"
-                        className="obs-alert-panel__toggle"
+                        className="alert-panel__toggle"
                         title={paused ? "Reanudar alertas" : "Pausar alertas"}
                         onClick={togglePause}
                     >
@@ -329,14 +329,14 @@ export default function AlertsPanel() {
                 </div>
             </header>
 
-            <section className="obs-alert-panel__playing">
-                <span className="obs-alert-panel__section-title">Reproduciendo</span>
+            <section className="alert-panel__playing">
+                <span className="alert-panel__section-title">Reproduciendo</span>
 
                 {alerts.playing ? (
-                    <div className="obs-alert-panel__playing-card">
-                        <div className="obs-alert-panel__icon">{getAlertIcon(alerts.playing.type)}</div>
+                    <div className="alert-panel__playing-card">
+                        <div className="alert-panel__icon">{getAlertIcon(alerts.playing.type)}</div>
 
-                        <div className="obs-alert-panel__info">
+                        <div className="alert-panel__info">
                             <strong>{String((alerts.playing.payload as Record<string, unknown>)?.user ?? "Sistema")}</strong>
 
                             <span>
@@ -351,51 +351,51 @@ export default function AlertsPanel() {
                             </span>
 
                             <time
-                                className="obs-alert-panel__date"
+                                className="alert-panel__date"
                                 dateTime={new Date(getAlertTimestamp(alerts.playing)).toISOString()}
                             >
                                 {formatAlertDate(getAlertTimestamp(alerts.playing))}
                             </time>
                         </div>
 
-                        <span className="obs-alert-panel__live">
+                        <span className="alert-panel__live">
                             <span />
                             REPRODUCIENDO
                         </span>
                     </div>
                 ) : (
-                    <div className="obs-alert-panel__empty">Ninguna alerta reproduciéndose</div>
+                    <div className="alert-panel__empty">Ninguna alerta reproduciéndose</div>
                 )}
             </section>
 
-            <section className="obs-alert-panel__activity">
-                <div className="obs-alert-panel__activity-header">
-                    <span className="obs-alert-panel__section-title">Actividad</span>
+            <section className="alert-panel__activity">
+                <div className="alert-panel__activity-header">
+                    <span className="alert-panel__section-title">Actividad</span>
 
-                    <span className="obs-alert-panel__count">{alerts.pending.length} pendientes</span>
+                    <span className="alert-panel__count">{alerts.pending.length} pendientes</span>
                 </div>
 
                 {renderPagination()}
 
                 {activity.length === 0 ? (
-                    <div className="obs-alert-panel__empty">No hay actividad</div>
+                    <div className="alert-panel__empty">No hay actividad</div>
                 ) : (
-                    <div className="obs-alert-panel__list">
+                    <div className="alert-panel__list">
                         {paginatedActivity.map(({ alert, status }) => {
                             const payload = (alert.payload ?? {}) as Record<string, unknown>;
 
                             return (
                                 <div
                                     key={`${status}-${alert.id}`}
-                                    className={`obs-alert-panel__item obs-alert-panel__item--${status}`}
+                                    className={`alert-panel__item alert-panel__item--${status}`}
                                 >
-                                    <div className="obs-alert-panel__item-status">
+                                    <div className="alert-panel__item-status">
                                         {status === "pending" ? <Clock3 size={14} /> : <Check size={14} />}
                                     </div>
 
-                                    <div className="obs-alert-panel__icon">{getAlertIcon(alert.type)}</div>
+                                    <div className="alert-panel__icon">{getAlertIcon(alert.type)}</div>
 
-                                    <div className="obs-alert-panel__info">
+                                    <div className="alert-panel__info">
                                         <strong>{String(payload.user ?? "Sistema")}</strong>
 
                                         <span>
@@ -410,22 +410,22 @@ export default function AlertsPanel() {
                                         </span>
 
                                         <time
-                                            className="obs-alert-panel__date"
+                                            className="alert-panel__date"
                                             dateTime={new Date(getAlertTimestamp(alert)).toISOString()}
                                         >
                                             {formatAlertDate(getAlertTimestamp(alert))}
                                         </time>
                                     </div>
 
-                                    <span className="obs-alert-panel__item-label">
+                                    <span className="alert-panel__item-label">
                                         {status === "pending" ? "Pendiente" : "Mostrada"}
                                     </span>
 
-                                    <div className="obs-alert-panel__item-actions">
+                                    <div className="alert-panel__item-actions">
                                         {status === "pending" ? (
                                             <button
                                                 type="button"
-                                                className="obs-alert-panel__action obs-alert-panel__action--remove"
+                                                className="alert-panel__action alert-panel__action--remove"
                                                 title="Quitar de la cola"
                                                 aria-label="Quitar de la cola"
                                                 onClick={() => cancelAlert(alert)}
@@ -435,7 +435,7 @@ export default function AlertsPanel() {
                                         ) : (
                                             <button
                                                 type="button"
-                                                className="obs-alert-panel__action obs-alert-panel__action--requeue"
+                                                className="alert-panel__action alert-panel__action--requeue"
                                                 title="Volver a añadir a la cola"
                                                 aria-label="Volver a añadir a la cola"
                                                 onClick={() => replayAlert(alert)}

@@ -2,6 +2,8 @@
 
 "use client";
 
+import { MessagesSquare } from "lucide-react";
+
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -200,10 +202,10 @@ export default function WaChatPanel() {
     return (
         <main className="wa-chat-panel">
             <header className="wa-chat-panel__header">
-                <div>
-                    <span>Panel</span>
+                <div className="wa-chat-panel__title">
+                    <MessagesSquare size={17} />
 
-                    <h1>WA Chat</h1>
+                    <span>Chat</span>
                 </div>
 
                 <div className="wa-chat-panel__header-status">

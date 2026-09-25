@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { CalendarClock, Eye, EyeOff } from "lucide-react";
 
 import AssetSelector from "@/components/Assets/AssetSelector";
 import EventField from "@/components/Event/EventField";
@@ -77,10 +77,10 @@ export default function EventPanel() {
     return (
         <main className="event-panel">
             <header className="event-panel__header">
-                <div>
-                    <span>Panel</span>
+                <div className="event-panel__title">
+                    <CalendarClock size={17} />
 
-                    <h1>Evento</h1>
+                    <span>Evento</span>
                 </div>
 
                 <div className="event-panel__header-status">
