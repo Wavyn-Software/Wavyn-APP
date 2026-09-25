@@ -1,62 +1,43 @@
 // src/styles/Pages/_MultiChatPanel.scss
 
 .multi-chat-panel {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
   width: 100%;
-  height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 18px;
+  height: 100vh;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
   background: #080d16;
+
   color: #edf2fa;
+
   font-family: Inter, system-ui, sans-serif;
-  scrollbar-width: thin;
-  scrollbar-color: #344258 transparent;
-
-  &::-webkit-scrollbar {
-    width: 7px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #344258;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: #46566f;
-  }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
+
+    flex-shrink: 0;
+
+    padding: 12px 14px;
+
     border-bottom: 1px solid #202d40;
 
-    > div {
-      > span {
-        display: block;
-        margin-bottom: 3px;
-        color: #69778d;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
+    background: #0e1623;
+  }
 
-      h1 {
-        margin: 0;
-        font-size: 20px;
-      }
-    }
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    font-weight: 700;
   }
 
   &__header-status {
@@ -66,6 +47,8 @@
   }
 
   &__fields {
+    height: 100%;
+    padding: 13px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -646,5 +629,202 @@
 }
 
 .multi-chat-panel__chat {
+  width: 100%;
   height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 2px;
+
+  padding: 8px 10px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #344258 transparent;
+}
+
+.multi-chat-panel__message {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 7px 32px 7px 8px;
+
+  border-radius: 6px;
+
+  color: #edf2fa;
+  font-size: 12px;
+  line-height: 1.4;
+
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #182334;
+
+    .multi-chat-panel__message-delete {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+.multi-chat-panel__message-content {
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 3px;
+
+  overflow-wrap: anywhere;
+
+  min-width: 0;
+  flex: 1 1 auto;
+
+  display: block;
+}
+
+.multi-chat-panel__fragment {
+  display: inline;
+  vertical-align: middle;
+}
+
+.multi-chat-panel__fragment--emote {
+  display: inline-block;
+
+  width: auto;
+  height: 22px;
+
+  max-width: 100%;
+
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.multi-chat-panel__message-delete {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 5px;
+
+  background: transparent;
+  color: #69778d;
+
+  opacity: 0;
+  pointer-events: none;
+
+  cursor: pointer;
+
+  transform: translateY(-50%);
+
+  transition:
+    opacity 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: #202d40;
+    color: #edf2fa;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+
+    outline: none;
+
+    background: #202d40;
+    color: #edf2fa;
+  }
+}
+
+.multi-chat-panel__section:last-child {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  .multi-chat-panel__chat {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.multi-chat-panel__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  margin-right: 5px;
+
+  vertical-align: middle;
+}
+
+.multi-chat-panel__badge {
+  width: auto;
+  height: 20px;
+
+  flex-shrink: 0;
+
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.multi-chat-panel__author-name {
+  color: #edf2fa;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.multi-chat-panel__message-text {
+  display: inline;
+
+  color: #a5b0c2;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.platform-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  height: 20px;
+
+  border-radius: 4px;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.multi-chat-panel__separator {
+  width: 1px;
+  height: 12px;
+  flex-shrink: 0;
+  margin: 0 4px;
+  background: #202d40;
 }

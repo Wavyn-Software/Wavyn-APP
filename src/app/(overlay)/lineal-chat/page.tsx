@@ -8,8 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useFont from "@/hooks/useFont";
-import useLinealChat from "@/hooks/useLinealChat";
 import useLinealChatSettings from "@/hooks/useLinealChatSettings";
+import useLinealChat from "@/hooks/useMultiChat";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 import type { LinealChatOverlaySettings } from "@/shared/models/LinealChatOverlaySettings";

@@ -35,6 +35,7 @@ export enum MessageType {
     ChatSettingsUpdated = "chat.settings.updated",
     LinealChatSettingsUpdated = "lineal-chat.settings.updated",
     WaChatSettingsUpdated = "wa-chat.settings.updated",
+    MultiChatSettingsUpdated = "multi-chat.settings.updated",
 
     // Status
     ApplicationGetStatus = "application.get-status",

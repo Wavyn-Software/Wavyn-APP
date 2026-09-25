@@ -2,6 +2,8 @@
 
 "use client";
 
+import { MessageSquareMore } from "lucide-react";
+
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -201,10 +203,10 @@ export default function LinealChatPanel() {
     return (
         <main className="lineal-chat-panel">
             <header className="lineal-chat-panel__header">
-                <div>
-                    <span>Panel</span>
+                <div className="lineal-chat-panel__title">
+                    <MessageSquareMore size={17} />
 
-                    <h1>Lineal Chat</h1>
+                    <span>Lineal Chat</span>
                 </div>
 
                 <div className="lineal-chat-panel__header-status">
@@ -583,14 +585,14 @@ export default function LinealChatPanel() {
                     </div>
 
                     <div className="lineal-chat-panel__controls">
-                        <label className="lineal-chat-panel-switch">
+                        <label className="chat-panel-switch">
                             <input
                                 type="checkbox"
                                 checked={settings.enableEmote["7TV"]}
                                 onChange={() => changeEmote("7TV")}
                             />
 
-                            <span className="lineal-chat-panel-switch__slider" />
+                            <span className="chat-panel-switch__slider" />
 
                             <span>Usar emotes de 7TV</span>
                         </label>
@@ -644,14 +646,14 @@ export default function LinealChatPanel() {
                                 <span>Twitch</span>
                             </div>
 
-                            <label className="lineal-chat-panel-switch">
+                            <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
                                     checked={settings.ignoreCommands.Twitch}
                                     onChange={() => changeIgnoreCommands("Twitch")}
                                 />
 
-                                <span className="lineal-chat-panel-switch__slider" />
+                                <span className="chat-panel-switch__slider" />
 
                                 <span>Ignorar comandos</span>
                             </label>
@@ -731,14 +733,14 @@ export default function LinealChatPanel() {
                                 <span>Kick</span>
                             </div>
 
-                            <label className="lineal-chat-panel-switch">
+                            <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
                                     checked={settings.ignoreCommands.Kick}
                                     onChange={() => changeIgnoreCommands("Kick")}
                                 />
 
-                                <span className="lineal-chat-panel-switch__slider" />
+                                <span className="chat-panel-switch__slider" />
 
                                 <span>Ignorar comandos</span>
                             </label>
@@ -818,14 +820,14 @@ export default function LinealChatPanel() {
                                 <span>YouTube</span>
                             </div>
 
-                            <label className="lineal-chat-panel-switch">
+                            <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
                                     checked={settings.ignoreCommands.YouTube}
                                     onChange={() => changeIgnoreCommands("YouTube")}
                                 />
 
-                                <span className="lineal-chat-panel-switch__slider" />
+                                <span className="chat-panel-switch__slider" />
 
                                 <span>Ignorar comandos</span>
                             </label>

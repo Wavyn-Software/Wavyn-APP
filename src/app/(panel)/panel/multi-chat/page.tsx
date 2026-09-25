@@ -2,6 +2,8 @@
 
 "use client";
 
+import { MessageSquareText, Trash2 } from "lucide-react";
+
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -12,11 +14,75 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 import useMultiChatSettings from "@/hooks/useMultiChatSettings";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Loading from "@/components/Panel/Loading";
 
-import useChatPersistent from "@/hooks/useChatPersistent";
+import useMultiChat from "@/hooks/useMultiChat";
+
+import { getColorSimilarity, invertColor } from "@/utils/colors";
+
+import { Platform } from "@/shared/platform/Platform";
+
+function getAuthorColor(authorColor: string, backgroundColor: string) {
+    const similarity = getColorSimilarity(authorColor, backgroundColor);
+
+    // 75% o más de similitud → invertir.
+    if (similarity >= 0.75) {
+        return invertColor(authorColor);
+    }
+
+    return authorColor;
+}
+
+const PlatformBadge = ({ platform }: { platform: Platform }) => {
+    switch (platform) {
+        case Platform.Twitch:
+            return (
+                <div
+                    className="platform-badge"
+                    style={{ backgroundColor: `#${siTwitch.hex}` }}
+                >
+                    <SimpleIconComponent
+                        icon={siTwitch}
+                        color="#ffffff"
+                        size={12}
+                    />
+                </div>
+            );
+
+        case Platform.Kick:
+            return (
+                <div
+                    className="platform-badge"
+                    style={{ backgroundColor: "#000000" }}
+                >
+                    <SimpleIconComponent
+                        icon={siKick}
+                        color={`#${siKick.hex}`}
+                        size={12}
+                    />
+                </div>
+            );
+
+        case Platform.YouTube:
+            return (
+                <div
+                    className="platform-badge"
+                    style={{ backgroundColor: `#${siYoutube.hex}` }}
+                >
+                    <SimpleIconComponent
+                        icon={siYoutube}
+                        color="#ffffff"
+                        size={12}
+                    />
+                </div>
+            );
+
+        default:
+            return null;
+    }
+};
 
 export default function MultiChatPanel() {
     const { status } = useApplicationStatus();
@@ -25,9 +91,21 @@ export default function MultiChatPanel() {
 
     const { settings, setSettings, loading, saving } = useMultiChatSettings();
 
-    const { messages } = useChatPersistent();
+    const { messages } = useMultiChat();
+
+    const chatRef = useRef<HTMLDivElement>(null);
 
     const autosaveStatus = useAutosaveStatus(saving);
+
+    useEffect(() => {
+        const chat = chatRef.current;
+
+        if (!chat) {
+            return;
+        }
+
+        chat.scrollTop = chat.scrollHeight;
+    }, [messages]);
 
     function changeChatPlatform(platform: keyof typeof settings.enableChats) {
         setSettings(current => ({
@@ -50,10 +128,10 @@ export default function MultiChatPanel() {
     return (
         <main className="multi-chat-panel">
             <header className="multi-chat-panel__header">
-                <div>
-                    <span>Panel</span>
+                <div className="multi-chat-panel__title">
+                    <MessageSquareText size={17} />
 
-                    <h1>Multi-chat</h1>
+                    <span>Multi-Chat</span>
                 </div>
 
                 <div className="multi-chat-panel__header-status">
@@ -62,7 +140,7 @@ export default function MultiChatPanel() {
             </header>
 
             <div className="multi-chat-panel__fields">
-                {/* <section className="multi-chat-panel__section">
+                <section className="multi-chat-panel__section">
                     <div className="multi-chat-panel__section-header">
                         <div>
                             <h2>Widget de moderación</h2>
@@ -140,7 +218,7 @@ export default function MultiChatPanel() {
                             <span>YouTube</span>
                         </button>
                     </div>
-                </section> */}
+                </section>
 
                 <section
                     className="multi-chat-panel__section"
@@ -152,33 +230,80 @@ export default function MultiChatPanel() {
                         </div>
                     </div>
 
-                    <div className="multi-chat-panel__chat">
+                    <div
+                        ref={chatRef}
+                        className="multi-chat-panel__chat"
+                    >
                         {messages.map(message => (
                             <div
                                 key={message.id}
                                 className="multi-chat-panel__message"
                             >
-                                {message.fragments?.map((fragment, index) => {
-                                    if (fragment.type === "text")
-                                        return (
-                                            <span
-                                                key={`${fragment.id}-${index}`}
-                                                className="multi-chat-panel__fragment"
-                                            >
-                                                {fragment.text}
-                                            </span>
-                                        );
+                                <div className="multi-chat-panel__message-content">
+                                    <div className="multi-chat-panel__author">
+                                        <PlatformBadge platform={message.platform} />
+                                        <div className="multi-chat-panel__separator" />
+                                        {message.badges?.map(badge =>
+                                            badge.imageUrl ? (
+                                                <img
+                                                    key={badge.id}
+                                                    src={badge.imageUrl}
+                                                    alt=""
+                                                    className="multi-chat-panel__badge"
+                                                />
+                                            ) : null
+                                        )}
 
-                                    if (fragment.type === "emote")
-                                        return (
-                                            <img
-                                                key={`${fragment.id}-${index}`}
-                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
-                                                src={fragment.imageUrl}
-                                                alt={fragment.id}
-                                            />
-                                        );
-                                })}
+                                        <strong
+                                            className="multi-chat-panel__author-name"
+                                            style={{
+                                                color: getAuthorColor(message.user.color ?? "#000000", "#0e1623")
+                                            }}
+                                        >
+                                            {message.user.displayName}
+                                            {":"}
+                                        </strong>
+                                    </div>
+
+                                    <div className="multi-chat-panel__message-text">
+                                        {message.fragments?.map((fragment, index) => {
+                                            if (fragment.type === "text") {
+                                                return (
+                                                    <span
+                                                        key={`${fragment.id}-${index}`}
+                                                        className="multi-chat-panel__fragment"
+                                                    >
+                                                        {fragment.text}
+                                                    </span>
+                                                );
+                                            }
+
+                                            if (fragment.type === "emote") {
+                                                return (
+                                                    <img
+                                                        key={`${fragment.id}-${index}`}
+                                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
+                                                        src={fragment.imageUrl}
+                                                        alt={fragment.id}
+                                                    />
+                                                );
+                                            }
+
+                                            return null;
+                                        })}
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="multi-chat-panel__message-delete"
+                                    aria-label={`Eliminar mensaje de ${message.user.displayName}`}
+                                    onClick={event => {
+                                        event.stopPropagation();
+                                    }}
+                                >
+                                    <Trash2 size={14} />
+                                </button>
                             </div>
                         ))}
                     </div>
