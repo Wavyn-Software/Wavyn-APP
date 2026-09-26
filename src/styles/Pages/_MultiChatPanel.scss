@@ -748,9 +748,7 @@
   min-width: 0;
   flex: 1 1 auto;
 
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: block;
 
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -761,6 +759,7 @@
 
 .multi-chat-panel__fragment {
   display: inline;
+  vertical-align: middle;
 }
 
 .multi-chat-panel__fragment--emote {
@@ -771,11 +770,15 @@
   max-width: 100%;
 
   object-fit: contain;
+
+  vertical-align: middle;
 }
 
 .multi-chat-panel__fragment--link {
   min-width: 0;
   flex: 1 1 auto;
+
+  vertical-align: middle;
 
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -863,9 +866,13 @@
   align-items: center;
   gap: 4px;
 
+  flex: 0 0 auto;
+
   margin-right: 5px;
 
   line-height: 20px;
+
+  vertical-align: middle;
 }
 
 .multi-chat-panel__author-name {
