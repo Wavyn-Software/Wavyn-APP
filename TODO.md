@@ -1,3 +1,4 @@
+[ ] Cuando se pone un filtro, y se quitar, los mensajes no aparecen en el orden correcto
 [ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
 [ ] Alertas tambián variantes los tiers de Twitch
 [ ] Revisar la cola de alertas cuando el overlay no esta activo, debe de pasar la alerta igualmente o no pasarse
