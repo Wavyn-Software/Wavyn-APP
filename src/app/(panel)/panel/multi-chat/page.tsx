@@ -2,7 +2,7 @@
 
 "use client";
 
-import { ArrowDown, MessageSquareText, Pause, Trash2 } from "lucide-react";
+import { ArrowDown, Eye, EyeOff, MessageSquareText, Pause, Trash2 } from "lucide-react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -107,12 +107,14 @@ export default function MultiChatPanel() {
         }
     });
 
-    const { messages } = useMultiChat();
+    const { messages, remove } = useMultiChat();
 
     const chatRef = useRef<HTMLDivElement>(null);
     const isProgrammaticScrollRef = useRef(false);
 
     const autosaveStatus = useAutosaveStatus(saving);
+
+    const [showConfigurationPanel, setShowConfigurationPanel] = useState(false);
 
     const [chatPaused, setChatPaused] = useState(false);
     const [hasNewMessages, setHasNewMessages] = useState(false);
@@ -330,6 +332,10 @@ export default function MultiChatPanel() {
         previousMessageCountRef.current = currentCount;
     }, [messages, chatPaused]);
 
+    function handleRemoveMessage(messageId: string) {
+        remove(messageId);
+    }
+
     function changeChatPlatform(platform: keyof typeof settings.enableChats) {
         setSettings(current => ({
             ...current,
@@ -359,89 +365,114 @@ export default function MultiChatPanel() {
 
                 <div className="multi-chat-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
+
+                    <button
+                        type="button"
+                        className={`multi-chat-panel__visibility ${
+                            showConfigurationPanel
+                                ? "multi-chat-panel__visibility--visible"
+                                : "multi-chat-panel__visibility--hidden"
+                        }`}
+                        title={showConfigurationPanel ? "Ocultar configuración" : "Mostrar configuración"}
+                        onClick={() => {
+                            setShowConfigurationPanel(!showConfigurationPanel);
+
+                            if (!pausedReason) {
+                                scrollToBottom(true);
+                            }
+                        }}
+                    >
+                        {showConfigurationPanel ? <Eye size={15} /> : <EyeOff size={15} />}
+
+                        {"Configuración"}
+                    </button>
                 </div>
             </header>
 
             <div className="multi-chat-panel__fields">
-                {/* <section className="multi-chat-panel__section">
-                    <div className="multi-chat-panel__section-header">
-                        <div>
-                            <h2>Widget de moderación</h2>
-                            <span>Configura el widget de moderación.</span>
-                        </div>
-                    </div>
+                {showConfigurationPanel && (
+                    <>
+                        <section className="multi-chat-panel__section">
+                            <div className="multi-chat-panel__section-header">
+                                <div>
+                                    <h2>Widget de moderación</h2>
+                                    <span>Configura el widget de moderación.</span>
+                                </div>
+                            </div>
 
-                    <div className="multi-chat-panel__widget-moderation">
-                        <button
-                            type="button"
-                            onClick={() => setWidgetModalOpen(true)}
-                        >
-                            Configurar widget de moderación
-                        </button>
-                    </div>
-                </section>
-                <section className="multi-chat-panel__section">
-                    <div className="multi-chat-panel__section-header">
-                        <div>
-                            <h2>Plataformas</h2>
-                            <span>Selecciona las plataformas que aparecerán en el chat.</span>
-                        </div>
-                    </div>
+                            <div className="multi-chat-panel__widget-moderation">
+                                <button
+                                    type="button"
+                                    onClick={() => setWidgetModalOpen(true)}
+                                >
+                                    Configurar widget de moderación
+                                </button>
+                            </div>
+                        </section>
+                        <section className="multi-chat-panel__section">
+                            <div className="multi-chat-panel__section-header">
+                                <div>
+                                    <h2>Plataformas</h2>
+                                    <span>Selecciona las plataformas que aparecerán en el chat.</span>
+                                </div>
+                            </div>
 
-                    <div className="multi-chat-panel__platforms">
-                        <button
-                            type="button"
-                            className={`chat-panel__platform ${
-                                settings.enableChats.Twitch ? "multi-chat-panel__platform--active" : ""
-                            }`}
-                            style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
-                            aria-pressed={settings.enableChats.Twitch}
-                            onClick={() => changeChatPlatform("Twitch")}
-                        >
-                            <SimpleIconComponent
-                                icon={siTwitch}
-                                size={24}
-                                color={settings.enableChats.Twitch ? `#${siTwitch.hex}` : "#69778d"}
-                            />
+                            <div className="multi-chat-panel__platforms">
+                                <button
+                                    type="button"
+                                    className={`chat-panel__platform ${
+                                        settings.enableChats.Twitch ? "multi-chat-panel__platform--active" : ""
+                                    }`}
+                                    style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
+                                    aria-pressed={settings.enableChats.Twitch}
+                                    onClick={() => changeChatPlatform("Twitch")}
+                                >
+                                    <SimpleIconComponent
+                                        icon={siTwitch}
+                                        size={24}
+                                        color={settings.enableChats.Twitch ? `#${siTwitch.hex}` : "#69778d"}
+                                    />
 
-                            <span>Twitch</span>
-                        </button>
+                                    <span>Twitch</span>
+                                </button>
 
-                        <button
-                            type="button"
-                            className={`chat-panel__platform ${settings.enableChats.Kick ? "multi-chat-panel__platform--active" : ""}`}
-                            style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
-                            aria-pressed={settings.enableChats.Kick}
-                            onClick={() => changeChatPlatform("Kick")}
-                        >
-                            <SimpleIconComponent
-                                icon={siKick}
-                                size={24}
-                                color={settings.enableChats.Kick ? `#${siKick.hex}` : "#69778d"}
-                            />
+                                <button
+                                    type="button"
+                                    className={`chat-panel__platform ${settings.enableChats.Kick ? "multi-chat-panel__platform--active" : ""}`}
+                                    style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
+                                    aria-pressed={settings.enableChats.Kick}
+                                    onClick={() => changeChatPlatform("Kick")}
+                                >
+                                    <SimpleIconComponent
+                                        icon={siKick}
+                                        size={24}
+                                        color={settings.enableChats.Kick ? `#${siKick.hex}` : "#69778d"}
+                                    />
 
-                            <span>Kick</span>
-                        </button>
+                                    <span>Kick</span>
+                                </button>
 
-                        <button
-                            type="button"
-                            className={`chat-panel__platform ${
-                                settings.enableChats.YouTube ? "multi-chat-panel__platform--active" : ""
-                            }`}
-                            style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
-                            aria-pressed={settings.enableChats.YouTube}
-                            onClick={() => changeChatPlatform("YouTube")}
-                        >
-                            <SimpleIconComponent
-                                icon={siYoutube}
-                                size={24}
-                                color={settings.enableChats.YouTube ? `#${siYoutube.hex}` : "#69778d"}
-                            />
+                                <button
+                                    type="button"
+                                    className={`chat-panel__platform ${
+                                        settings.enableChats.YouTube ? "multi-chat-panel__platform--active" : ""
+                                    }`}
+                                    style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
+                                    aria-pressed={settings.enableChats.YouTube}
+                                    onClick={() => changeChatPlatform("YouTube")}
+                                >
+                                    <SimpleIconComponent
+                                        icon={siYoutube}
+                                        size={24}
+                                        color={settings.enableChats.YouTube ? `#${siYoutube.hex}` : "#69778d"}
+                                    />
 
-                            <span>YouTube</span>
-                        </button>
-                    </div>
-                </section> */}
+                                    <span>YouTube</span>
+                                </button>
+                            </div>
+                        </section>
+                    </>
+                )}
 
                 <section className="multi-chat-panel__section">
                     <div className="multi-chat-panel__section-header">
@@ -550,6 +581,7 @@ export default function MultiChatPanel() {
                                             aria-label={`Eliminar mensaje de ${message.user.displayName}`}
                                             onClick={event => {
                                                 event.stopPropagation();
+                                                handleRemoveMessage(message.id);
                                             }}
                                         >
                                             <Trash2 size={14} />
