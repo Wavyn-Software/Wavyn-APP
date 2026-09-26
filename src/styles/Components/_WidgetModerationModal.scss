@@ -893,3 +893,22 @@
 
   cursor: not-allowed;
 }
+
+@media (max-width: 480px) {
+  .widget-moderation-modal__platform-login-container {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .widget-moderation-modal__platform-login {
+    width: 100%;
+  }
+
+  .widget-moderation-modal__platform-login--connected {
+    width: 100%;
+  }
+
+  .widget-moderation-modal__platform-disconnect {
+    width: 100%;
+  }
+}
