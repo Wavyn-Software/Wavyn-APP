@@ -1226,3 +1226,19 @@
     display: none;
   }
 }
+
+@media (max-width: 420px) {
+  .multi-chat-panel {
+    &__visibility {
+      width: 32px;
+      height: 30px;
+
+      padding: 0;
+
+      gap: 0;
+
+      // Oculta el texto del botón pero mantiene el icono
+      font-size: 0;
+    }
+  }
+}
