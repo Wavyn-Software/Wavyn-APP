@@ -1,4 +1,3 @@
-[ ] Arreglar espaciado entre texto y emotes
 [ ] Multichat convertir los enlaces
 [ ] Resposive de los paneles
 [ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream

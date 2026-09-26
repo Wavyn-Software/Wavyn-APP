@@ -2,7 +2,7 @@
 
 "use client";
 
-import { ArrowDown, Eye, EyeOff, MessageSquareText, Pause, Trash2 } from "lucide-react";
+import { ArrowDown, MessageSquareText, Pause, Settings, Trash2 } from "lucide-react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -382,7 +382,7 @@ export default function MultiChatPanel() {
                             }
                         }}
                     >
-                        {showConfigurationPanel ? <Eye size={15} /> : <EyeOff size={15} />}
+                        <Settings size={15} />
 
                         {"Configuración"}
                     </button>
@@ -584,7 +584,7 @@ export default function MultiChatPanel() {
                                                 handleRemoveMessage(message.id);
                                             }}
                                         >
-                                            <Trash2 size={14} />
+                                            <Trash2 size={15} />
                                         </button>
                                     </motion.div>
                                 ))}
