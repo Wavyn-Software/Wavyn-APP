@@ -28,6 +28,7 @@ import { getColorSimilarity, invertColor } from "@/utils/colors";
 
 import useSocket from "@/core/socket/useSocket";
 import { Platform } from "@/shared/platform/Platform";
+import Link from "next/link";
 
 type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;
 
@@ -346,6 +347,26 @@ export default function MultiChatPanel() {
         }));
     }
 
+    const openChatLink = async (url: string) => {
+        try {
+            const response = await fetch("/api/open-url", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    url
+                })
+            });
+
+            if (!response.ok) {
+                console.error("[MultiChat] No se pudo abrir el enlace");
+            }
+        } catch (error) {
+            console.error("[MultiChat] Error abriendo enlace:", error);
+        }
+    };
+
     if (loading) {
         return (
             <main className="multi-chat-panel">
@@ -376,6 +397,8 @@ export default function MultiChatPanel() {
                         title={showConfigurationPanel ? "Ocultar configuración" : "Mostrar configuración"}
                         onClick={() => {
                             setShowConfigurationPanel(!showConfigurationPanel);
+
+                            console.log("pausedReason", pausedReason);
 
                             if (!pausedReason) {
                                 scrollToBottom(true);
@@ -567,6 +590,19 @@ export default function MultiChatPanel() {
                                                                 src={fragment.imageUrl}
                                                                 alt={fragment.id}
                                                             />
+                                                        );
+                                                    }
+
+                                                    if (fragment.type === "link") {
+                                                        return (
+                                                            <button
+                                                                key={`${fragment.id}-${index}`}
+                                                                type="button"
+                                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
+                                                                onClick={() => void openChatLink(fragment.text)}
+                                                            >
+                                                                {fragment.text}
+                                                            </button>
                                                         );
                                                     }
 

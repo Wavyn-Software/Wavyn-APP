@@ -191,7 +191,9 @@ function calculateIsEmoteType(fragments: ChatMessage["fragments"]): boolean {
 
 function parse7TVText(text: string, emotes: Map<string, SevenTVEmote>): NonNullable<ChatMessage["fragments"]> {
     const fragments: NonNullable<ChatMessage["fragments"]> = [];
+
     const tokenRegex = /\S+/g;
+
     let lastIndex = 0;
 
     for (const match of text.matchAll(tokenRegex)) {
@@ -215,10 +217,7 @@ function parse7TVText(text: string, emotes: Map<string, SevenTVEmote>): NonNulla
                 imageUrl: emote.imageUrl
             });
         } else {
-            fragments.push({
-                type: "text",
-                text: token
-            });
+            fragments.push(...parseLinksText(token));
         }
 
         lastIndex = index + token.length;
@@ -272,6 +271,59 @@ function parseEmojiText(text: string): NonNullable<ChatMessage["fragments"]> {
     }
 
     return mergeTextFragments(fragments);
+}
+
+function parseLinksText(text: string): NonNullable<ChatMessage["fragments"]> {
+    const fragments: NonNullable<ChatMessage["fragments"]> = [];
+
+    const URL_REGEX = /https?:\/\/[^\s<]+|www\.[^\s<]+/gi;
+
+    let lastIndex = 0;
+
+    for (const match of text.matchAll(URL_REGEX)) {
+        const rawUrl = match[0];
+        const index = match.index ?? 0;
+
+        if (index > lastIndex) {
+            fragments.push({
+                type: "text",
+                text: text.slice(lastIndex, index)
+            });
+        }
+
+        // Quitamos puntuación que normalmente pertenece al texto
+        // y no a la URL.
+        const trailingMatch = rawUrl.match(/[.,!?;:)\]}]+$/);
+        const url = trailingMatch ? rawUrl.slice(0, -trailingMatch[0].length) : rawUrl;
+
+        const trailing = trailingMatch?.[0] ?? "";
+
+        if (url) {
+            fragments.push({
+                type: "link",
+                text: url,
+                url: url.startsWith("www.") ? `https://${url}` : url
+            });
+        }
+
+        if (trailing) {
+            fragments.push({
+                type: "text",
+                text: trailing
+            });
+        }
+
+        lastIndex = index + rawUrl.length;
+    }
+
+    if (lastIndex < text.length) {
+        fragments.push({
+            type: "text",
+            text: text.slice(lastIndex)
+        });
+    }
+
+    return fragments;
 }
 
 function mergeTextFragments(fragments: NonNullable<ChatMessage["fragments"]>): NonNullable<ChatMessage["fragments"]> {

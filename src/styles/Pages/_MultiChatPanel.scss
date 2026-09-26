@@ -748,18 +748,19 @@
   min-width: 0;
   flex: 1 1 auto;
 
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
   overflow-wrap: anywhere;
   word-break: break-word;
 
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
-
-  display: block;
 }
 
 .multi-chat-panel__fragment {
   display: inline;
-  vertical-align: middle;
 }
 
 .multi-chat-panel__fragment--emote {
@@ -770,8 +771,26 @@
   max-width: 100%;
 
   object-fit: contain;
+}
 
-  vertical-align: middle;
+.multi-chat-panel__fragment--link {
+  min-width: 0;
+  flex: 1 1 auto;
+
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  font-size: 15px;
+  line-height: 20px;
+
+  color: #3978f6;
+
+  cursor: pointer;
+
+  &:hover {
+    color: #4d87f7;
+    text-decoration: underline;
+  }
 }
 
 .multi-chat-panel__message-delete {
@@ -846,7 +865,6 @@
 
   margin-right: 5px;
 
-  vertical-align: middle;
   line-height: 20px;
 }
 
@@ -863,8 +881,6 @@
   flex-shrink: 0;
 
   object-fit: contain;
-
-  vertical-align: middle;
 }
 
 .multi-chat-panel__message-text {
@@ -874,8 +890,6 @@
 
   font-size: 15px;
   line-height: 20px;
-
-  vertical-align: middle;
 }
 
 .platform-badge {
