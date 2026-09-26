@@ -29,6 +29,8 @@ import { getColorSimilarity, invertColor } from "@/utils/colors";
 import useSocket from "@/core/socket/useSocket";
 import { Platform } from "@/shared/platform/Platform";
 
+type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;
+
 function getAuthorColor(authorColor: string, backgroundColor: string) {
     const similarity = getColorSimilarity(authorColor, backgroundColor);
 
@@ -115,7 +117,15 @@ export default function MultiChatPanel() {
     const [chatPaused, setChatPaused] = useState(false);
     const [hasNewMessages, setHasNewMessages] = useState(false);
     const [newMessagesCount, setNewMessagesCount] = useState(0);
-    const [pausedReason, setPausedReason] = useState<"scroll" | "cursor" | null>(null);
+    const [pausedReason, setPausedReason] = useState<PausedReason>(null);
+
+    const [cursorCountdown, setCursorCountdown] = useState(0);
+    const [cursorAnimationKey, setCursorAnimationKey] = useState(0);
+
+    const cursorPauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const cursorCountdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const hoveredMessageRef = useRef<string | null>(null);
+    const pendingMouseLeaveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const previousMessageCountRef = useRef(messages.length);
 
@@ -129,6 +139,101 @@ export default function MultiChatPanel() {
         const threshold = 4;
 
         return chat.scrollHeight - chat.scrollTop - chat.clientHeight <= threshold;
+    };
+
+    const clearCursorPause = () => {
+        if (cursorPauseTimeoutRef.current) {
+            clearTimeout(cursorPauseTimeoutRef.current);
+            cursorPauseTimeoutRef.current = null;
+        }
+
+        if (cursorCountdownIntervalRef.current) {
+            clearInterval(cursorCountdownIntervalRef.current);
+            cursorCountdownIntervalRef.current = null;
+        }
+
+        setCursorCountdown(0);
+    };
+
+    const handleMessageMouseEnter = (messageId: string) => {
+        if (pausedReason === "cursor" || pausedReason === "scroll") return;
+
+        hoveredMessageRef.current = messageId;
+
+        clearCursorPause();
+
+        // Nueva animación del círculo
+        setCursorAnimationKey(current => current + 1);
+
+        // Pausar inmediatamente por hover
+        setChatPaused(true);
+        setPausedReason("temporary_cursor");
+        setCursorCountdown(5);
+
+        const startTime = Date.now();
+
+        cursorCountdownIntervalRef.current = setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, 5000 - elapsed);
+
+            setCursorCountdown(Math.ceil(remaining / 1000));
+
+            if (remaining <= 0) {
+                if (cursorCountdownIntervalRef.current) {
+                    clearInterval(cursorCountdownIntervalRef.current);
+                    cursorCountdownIntervalRef.current = null;
+                }
+
+                setCursorCountdown(0);
+                setPausedReason("cursor");
+            }
+        }, 100);
+
+        cursorPauseTimeoutRef.current = setTimeout(() => {
+            setPausedReason("cursor");
+            setCursorCountdown(0);
+        }, 5000);
+    };
+
+    const handleMessageMouseLeave = (messageId: string) => {
+        // No cancelamos inmediatamente.
+        // Primero damos oportunidad al siguiente mouseenter
+        // de cancelar este leave.
+        if (pendingMouseLeaveRef.current) {
+            clearTimeout(pendingMouseLeaveRef.current);
+        }
+
+        pendingMouseLeaveRef.current = setTimeout(() => {
+            pendingMouseLeaveRef.current = null;
+
+            // Si ya estamos sobre otro mensaje, este leave
+            // pertenecía al mensaje anterior y no debe hacer nada.
+            if (hoveredMessageRef.current !== messageId) {
+                return;
+            }
+
+            hoveredMessageRef.current = null;
+
+            if (pausedReason === "temporary_cursor") {
+                clearCursorPause();
+
+                setChatPaused(false);
+                setPausedReason(null);
+
+                requestAnimationFrame(() => {
+                    scrollToBottom(true);
+                });
+
+                return;
+            }
+
+            if (pausedReason === "cursor") {
+                clearCursorPause();
+
+                setChatPaused(true);
+                setPausedReason("cursor");
+            }
+        }, 0);
     };
 
     const scrollToBottom = (smooth = true) => {
@@ -381,6 +486,8 @@ export default function MultiChatPanel() {
                                             }
                                         }}
                                         className="multi-chat-panel__message"
+                                        onMouseEnter={() => handleMessageMouseEnter(message.id)}
+                                        onMouseLeave={() => handleMessageMouseLeave(message.id)}
                                     >
                                         <div className="multi-chat-panel__message-content">
                                             <div className="multi-chat-panel__author">
@@ -469,6 +576,51 @@ export default function MultiChatPanel() {
 
                                             <span className="multi-chat-panel__scroll-paused-label">
                                                 Chat pausado por el desplazamiento
+                                            </span>
+                                        </>
+                                    )}
+
+                                    {pausedReason === "temporary_cursor" && (
+                                        <>
+                                            <span className="multi-chat-panel__cursor-count">
+                                                <svg
+                                                    key={cursorAnimationKey}
+                                                    className="multi-chat-panel__cursor-count-ring"
+                                                    viewBox="0 0 20 20"
+                                                    aria-hidden="true"
+                                                >
+                                                    <circle
+                                                        className="multi-chat-panel__cursor-count-ring-bg"
+                                                        cx="10"
+                                                        cy="10"
+                                                        r="8"
+                                                    />
+                                                    <circle
+                                                        className="multi-chat-panel__cursor-count-ring-progress"
+                                                        cx="10"
+                                                        cy="10"
+                                                        r="8"
+                                                    />
+                                                </svg>
+
+                                                <span className="multi-chat-panel__cursor-count-value">{cursorCountdown}</span>
+                                            </span>
+
+                                            <span className="multi-chat-panel__scroll-paused-label">
+                                                Chat pausado por el cursor del ratón
+                                            </span>
+                                        </>
+                                    )}
+
+                                    {pausedReason === "cursor" && (
+                                        <>
+                                            <Pause
+                                                size={12}
+                                                fill="#a5b0c2"
+                                            />
+
+                                            <span className="multi-chat-panel__scroll-paused-label">
+                                                Chat pausado por el cursor del ratón
                                             </span>
                                         </>
                                     )}
