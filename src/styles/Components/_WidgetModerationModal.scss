@@ -16,23 +16,33 @@
   &__content {
     width: min(900px, 100%);
     height: min(760px, calc(100vh - 48px));
+    max-height: calc(100vh - 48px);
+
     display: flex;
     flex-direction: column;
+
     overflow: hidden;
+
     border: 1px solid #202d40;
     border-radius: 10px;
+
     background: #0e1623;
     color: #edf2fa;
+
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   }
 
   &__header {
     flex: 0 0 auto;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     gap: 16px;
+
     padding: 14px 16px;
+
     border-bottom: 1px solid #202d40;
 
     > div {
@@ -40,17 +50,23 @@
 
       > span {
         display: block;
+
         margin-bottom: 3px;
+
         color: #69778d;
+
         font-size: 10px;
         font-weight: 700;
+
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
 
       h2 {
         margin: 0;
+
         color: #edf2fa;
+
         font-size: 16px;
         font-weight: 700;
       }
@@ -60,16 +76,23 @@
   &__close {
     width: 30px;
     height: 30px;
+
     flex: 0 0 30px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     padding: 0;
+
     border: 1px solid #202d40;
     border-radius: 6px;
+
     background: #080d16;
     color: #69778d;
+
     cursor: pointer;
+
     transition:
       color 0.15s ease,
       border-color 0.15s ease,
@@ -77,29 +100,40 @@
 
     &:hover:not(:disabled) {
       border-color: #344258;
+
       background: #182334;
+
       color: #edf2fa;
     }
 
     &:focus-visible {
       outline: none;
+
       border-color: #3978f6;
+
       box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
     }
 
     &:disabled {
       opacity: 0.45;
+
       cursor: not-allowed;
     }
   }
 
   &__tabs {
     flex: 0 0 auto;
+
     display: grid;
+
     grid-template-columns: repeat(3, minmax(0, 1fr));
+
     gap: 8px;
+
     padding: 12px 13px;
+
     border-bottom: 1px solid #202d40;
+
     background: #0a111d;
   }
 
@@ -108,19 +142,27 @@
 
     min-width: 0;
     height: 42px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     gap: 8px;
+
     padding: 0 12px;
+
     border: 1px solid #202d40;
     border-radius: 7px;
+
     background: #080d16;
     color: #69778d;
+
     font: inherit;
     font-size: 11px;
     font-weight: 700;
+
     cursor: pointer;
+
     transition:
       color 0.15s ease,
       border-color 0.15s ease,
@@ -129,67 +171,122 @@
 
     svg {
       flex: 0 0 18px;
+
       fill: currentColor;
     }
 
     &:hover {
       border-color: #344258;
+
       color: #a5b0c2;
     }
 
     &--active {
       border-color: var(--platform-color);
+
       background: color-mix(in srgb, var(--platform-color) 10%, #080d16);
+
       color: var(--platform-color);
+
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--platform-color) 15%, transparent);
 
       &:hover {
         border-color: var(--platform-color);
+
         background: color-mix(in srgb, var(--platform-color) 15%, #080d16);
+
         color: var(--platform-color);
       }
     }
 
     &:focus-visible {
       outline: none;
+
       border-color: var(--platform-color);
+
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--platform-color) 15%, transparent);
     }
   }
 
   &__body {
     min-height: 0;
+
     flex: 1 1 auto;
+
     display: flex;
     flex-direction: column;
+
     gap: 12px;
+
     padding: 13px;
-    overflow: hidden;
+
+    /*
+     * Permite hacer scroll al contenido completo del modal
+     * cuando no cabe verticalmente.
+     */
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color: #344258 transparent;
+
+    &::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: #344258;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: #46566f;
+    }
   }
 
   &__section {
     min-height: 0;
+
     flex: 0 0 auto;
+
     overflow: hidden;
+
     border: 1px solid #202d40;
     border-radius: 8px;
+
     background: #080d16;
 
     &--code {
-      flex: 1 1 auto;
+      /*
+       * Ya no ocupa todo el espacio disponible.
+       * El contenido del modal puede crecer y hacer scroll.
+       */
+      flex: 0 0 auto;
+
       min-height: 0;
+
       display: flex;
       flex-direction: column;
+
+      overflow: hidden;
     }
   }
 
   &__section-header {
     flex: 0 0 auto;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     gap: 16px;
+
     padding: 11px 13px;
+
     border-bottom: 1px solid #202d40;
 
     > div {
@@ -198,17 +295,23 @@
 
     > div > span {
       display: block;
+
       margin-bottom: 3px;
+
       color: #69778d;
+
       font-size: 10px;
       font-weight: 700;
+
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
     h3 {
       margin: 0;
+
       color: #edf2fa;
+
       font-size: 12px;
       font-weight: 700;
     }
@@ -216,33 +319,48 @@
 
   &__description {
     flex: 0 0 auto;
+
     margin: 0;
+
     padding: 11px 13px 0;
+
     color: #69778d;
+
     font-size: 10px;
     line-height: 1.5;
   }
 
   &__url {
     flex: 0 0 auto;
+
     display: flex;
     align-items: stretch;
+
     gap: 7px;
+
     padding: 11px 13px 13px;
 
     input {
       min-width: 0;
+
       width: 100%;
       height: 38px;
+
       box-sizing: border-box;
+
       padding: 0 10px;
+
       border: 1px solid #202d40;
       border-radius: 7px;
+
       outline: none;
+
       background: #050a11;
       color: #edf2fa;
+
       font: inherit;
       font-size: 11px;
+
       transition: border-color 0.15s ease;
 
       &::placeholder {
@@ -255,27 +373,37 @@
 
       &:disabled {
         opacity: 0.55;
+
         cursor: not-allowed;
       }
     }
 
     button {
       flex: 0 0 auto;
+
       height: 38px;
       min-width: 90px;
+
       display: flex;
       align-items: center;
       justify-content: center;
+
       gap: 6px;
+
       padding: 0 13px;
+
       border: 1px solid #3978f6;
       border-radius: 7px;
+
       background: #3978f6;
       color: #ffffff;
+
       font: inherit;
       font-size: 11px;
       font-weight: 700;
+
       cursor: pointer;
+
       transition:
         background 0.15s ease,
         border-color 0.15s ease,
@@ -287,16 +415,19 @@
 
       &:hover:not(:disabled) {
         border-color: #4d87f7;
+
         background: #4d87f7;
       }
 
       &:focus-visible {
         outline: none;
+
         box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
       }
 
       &:disabled {
         opacity: 0.55;
+
         cursor: not-allowed;
       }
     }
@@ -305,14 +436,21 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+
       gap: 6px;
+
       flex: 0 0 auto;
+
       background: #f44336;
       color: #ffffff;
+
       font-size: 11px;
       font-weight: 700;
+
       cursor: pointer;
+
       transition: background 0.15s ease;
+
       border: 1px solid #f44336;
 
       &:hover:not(:disabled) {
@@ -322,6 +460,7 @@
 
       &:disabled {
         opacity: 0.4;
+
         cursor: not-allowed;
       }
     }
@@ -329,20 +468,29 @@
 
   &__copy {
     flex: 0 0 auto;
+
     height: 32px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     gap: 6px;
+
     padding: 0 11px;
+
     border: 1px solid #202d40;
     border-radius: 6px;
+
     background: #182334;
     color: #a5b0c2;
+
     font: inherit;
     font-size: 10px;
     font-weight: 700;
+
     cursor: pointer;
+
     transition:
       color 0.15s ease,
       border-color 0.15s ease,
@@ -354,24 +502,39 @@
 
     &:hover {
       border-color: #3978f6;
+
       background: color-mix(in srgb, #3978f6 10%, #182334);
+
       color: #3978f6;
     }
 
     &:focus-visible {
       outline: none;
+
       border-color: #3978f6;
+
       box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
     }
   }
 
   &__code {
-    min-height: 0;
-    flex: 1 1 auto;
+    /*
+     * El bloque de código tiene su propio scroll.
+     * Al limitar la altura evitamos que crezca indefinidamente.
+     */
+    flex: 0 0 auto;
+
+    width: auto;
+
+    max-height: 280px;
+
     margin: 11px 13px 13px;
+
     overflow: auto;
+
     border: 1px solid #202d40;
     border-radius: 7px;
+
     background: #050a11;
 
     scrollbar-width: thin;
@@ -388,6 +551,7 @@
 
     &::-webkit-scrollbar-thumb {
       border-radius: 999px;
+
       background: #344258;
     }
 
@@ -397,40 +561,56 @@
 
     pre {
       min-width: max-content;
-      min-height: 100%;
+
+      min-height: 0;
+
       margin: 0;
+
       padding: 12px;
+
       box-sizing: border-box;
     }
 
     code {
       color: #a5b0c2;
+
       font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+
       font-size: 10px;
+
       line-height: 1.55;
+
       white-space: pre;
     }
   }
 
   &__platform-info {
     flex: 0 0 auto;
+
     display: flex;
     align-items: center;
+
     gap: 8px;
+
     padding: 10px 12px;
+
     border: 1px solid #202d40;
     border-radius: 7px;
+
     background: #0e1623;
     color: #69778d;
+
     font-size: 10px;
 
     svg {
       flex: 0 0 18px;
+
       fill: currentColor;
     }
 
     strong {
       color: #a5b0c2;
+
       font-weight: 700;
     }
   }
@@ -442,6 +622,8 @@
 
     &__content {
       height: calc(100vh - 24px);
+
+      max-height: calc(100vh - 24px);
     }
 
     &__header {
@@ -450,17 +632,22 @@
 
     &__tabs {
       gap: 6px;
+
       padding: 10px;
     }
 
     &__tab {
       height: 40px;
+
       gap: 6px;
+
       padding: 0 8px;
 
       span {
         overflow: hidden;
+
         text-overflow: ellipsis;
+
         white-space: nowrap;
       }
     }
@@ -471,7 +658,9 @@
 
     &__section-header {
       align-items: flex-start;
+
       flex-direction: column;
+
       gap: 9px;
     }
 
@@ -486,27 +675,61 @@
         width: 100%;
       }
     }
+
+    &__code {
+      max-height: 220px;
+    }
   }
 }
 
-.widget-moderation-modal__youtube-info {
+.widget-moderation-modal__platform-infopanel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  margin-top: 18px;
+
+  padding: 18px 15px;
+
+  flex: 0 0 auto;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: #69778d;
+
+  font-size: 10px;
+
+  text-align: center;
+
+  svg {
+    flex: 0 0 18px;
+
+    fill: currentColor;
+  }
+
+  strong {
+    color: #a5b0c2;
+
+    font-size: 14px;
+    font-weight: 700;
+  }
 }
 
-.widget-moderation-modal__youtube-description {
+.widget-moderation-modal__platform-description {
   margin: 0;
+
   padding: 0 14px;
+
   color: var(--text-secondary);
-  font-size: 13px;
+
+  font-size: 16px;
+
   line-height: 1.6;
 }
 
-.widget-moderation-modal__youtube-notice {
+.widget-moderation-modal__platform-notice {
   display: flex;
   align-items: center;
+
   gap: 10px;
 
   padding: 12px 14px;
@@ -517,31 +740,35 @@
   background: var(--background-secondary);
 
   color: var(--text-secondary);
-  font-size: 12px;
+
+  font-size: 13px;
+
   line-height: 1.5;
 }
 
-.widget-moderation-modal__youtube-notice svg {
+.widget-moderation-modal__platform-notice svg {
   flex: 0 0 auto;
+
   color: var(--platform-color);
 }
 
-.widget-moderation-modal__youtube-login-container {
+.widget-moderation-modal__platform-login-container {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
 
-  margin-bottom: 20px;
+  gap: 10px;
 }
 
-.widget-moderation-modal__youtube-login {
+.widget-moderation-modal__platform-login {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   gap: 10px;
 
   width: fit-content;
+
   min-height: 46px;
 
   padding: 0 24px;
@@ -567,26 +794,29 @@
     transform 0.15s ease;
 }
 
-.widget-moderation-modal__youtube-login:hover {
+.widget-moderation-modal__platform-login:hover {
   background: var(--platform-color);
+
   border-color: var(--platform-color);
+
   color: #ffffff;
 }
 
-.widget-moderation-modal__youtube-login:hover svg {
+.widget-moderation-modal__platform-login:hover svg {
   color: #ffffff;
+
   fill: #ffffff;
 }
 
-.widget-moderation-modal__youtube-login:active {
+.widget-moderation-modal__platform-login:active {
   transform: translateY(1px);
 }
 
-.widget-moderation-modal__youtube-login svg {
+.widget-moderation-modal__platform-login svg {
   flex: 0 0 auto;
 }
 
-.widget-moderation-modal__youtube-login--connected {
+.widget-moderation-modal__platform-login--connected {
   border-color: #3ba55d;
 
   background: rgb(59 165 93 / 10%);
@@ -594,23 +824,33 @@
   color: #3ba55d;
 
   cursor: default;
+
+  svg {
+    color: #3ba55d;
+
+    fill: none;
+  }
 }
 
-.widget-moderation-modal__youtube-login--connected:hover {
+.widget-moderation-modal__platform-login--connected:hover {
   background: rgb(59 165 93 / 10%);
+
   border-color: #3ba55d;
+
   color: #3ba55d;
 }
 
-.widget-moderation-modal__youtube-login--connected:hover svg {
+.widget-moderation-modal__platform-login--connected:hover svg {
   color: #3ba55d;
+
   fill: none;
 }
 
-.widget-moderation-modal__youtube-disconnect {
+.widget-moderation-modal__platform-disconnect {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   gap: 8px;
 
   min-height: 46px;
@@ -636,7 +876,7 @@
     transform 0.15s ease;
 }
 
-.widget-moderation-modal__youtube-disconnect:hover {
+.widget-moderation-modal__platform-disconnect:hover {
   border-color: #e74c3c;
 
   background: rgb(231 76 60 / 10%);
@@ -644,11 +884,12 @@
   color: #e74c3c;
 }
 
-.widget-moderation-modal__youtube-disconnect:active {
+.widget-moderation-modal__platform-disconnect:active {
   transform: translateY(1px);
 }
 
-.widget-moderation-modal__youtube-disconnect:disabled {
+.widget-moderation-modal__platform-disconnect:disabled {
   opacity: 0.6;
+
   cursor: not-allowed;
 }

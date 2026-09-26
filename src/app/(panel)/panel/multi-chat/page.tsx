@@ -398,9 +398,7 @@ export default function MultiChatPanel() {
                         onClick={() => {
                             setShowConfigurationPanel(!showConfigurationPanel);
 
-                            console.log("pausedReason", pausedReason);
-
-                            if (!pausedReason) {
+                            if (pausedReason === null) {
                                 scrollToBottom(true);
                             }
                         }}

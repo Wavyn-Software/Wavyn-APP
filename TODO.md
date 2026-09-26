@@ -1,5 +1,3 @@
-[ ] Multichat convertir los enlaces
-[ ] Resposive de los paneles
 [ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
 [ ] Alertas tambián variantes los tiers de Twitch
 [ ] Revisar la cola de alertas cuando el overlay no esta activo, debe de pasar la alerta igualmente o no pasarse

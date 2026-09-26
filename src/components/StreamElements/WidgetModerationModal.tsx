@@ -49,6 +49,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
 
+    const twitchConnected = applicationStatus?.streamElements.twitch.widgetModeration?.connected ?? false;
     const youtubeConnected = applicationStatus?.streamElements.youtube.widgetModeration?.connected ?? false;
 
     useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, updatedStatus => {
@@ -141,6 +142,41 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
     const platformIcon = getPlatformIcon();
     const platformColor = getPlatformColor();
+
+    async function disconnectTwitch() {
+        if (saving) {
+            return;
+        }
+
+        setSaving(true);
+
+        try {
+            const response = await fetch("/api/twitch/oauth/callback", {
+                method: "DELETE"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error ?? "No se pudo desconectar Twitch.");
+            }
+
+            success({
+                title: "Twitch desconectado",
+                message: "La cuenta de Twitch se ha desconectado correctamente.",
+                duration: 3000
+            });
+        } catch (exception) {
+            console.error("[WidgetModerationModal] Error desconectando Twitch:", exception);
+
+            error({
+                title: "No se pudo desconectar",
+                message: exception instanceof Error ? exception.message : "No se pudo desconectar Twitch."
+            });
+        } finally {
+            setSaving(false);
+        }
+    }
 
     async function disconnectYouTube() {
         if (saving) {
@@ -330,10 +366,85 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
     function renderPlatformContent() {
         switch (platform) {
             case "Twitch":
-                // case "Kick":
-                // case "YouTube":
                 return (
                     <>
+                        <section className="widget-moderation-modal__section">
+                            <div className="widget-moderation-modal__section-header">
+                                <div>
+                                    <span>Twitch</span>
+
+                                    <h3>Conecta tu cuenta de Twitch</h3>
+                                </div>
+                            </div>
+
+                            <div
+                                className="widget-moderation-modal__platform-infopanel"
+                                style={
+                                    {
+                                        "--platform-color": platformColor
+                                    } as React.CSSProperties
+                                }
+                            >
+                                <p className="widget-moderation-modal__platform-description">
+                                    Conecta tu cuenta de Twitch para permitir que OBS-Streaming acceda a las funciones de
+                                    moderación del chat.
+                                </p>
+
+                                <strong>
+                                    La función de eliminar mensajes del chat de Twitch no esta implmentada en StreamElements
+                                    actualmente. Cuando esté disponible, se eliminará este login.
+                                </strong>
+
+                                <div className="widget-moderation-modal__platform-notice">
+                                    <span>
+                                        Necesitas iniciar sesión con la cuenta de Twitch que administra el canal que quieres
+                                        moderar.
+                                    </span>
+                                </div>
+
+                                {twitchConnected ? (
+                                    <div className="widget-moderation-modal__platform-login-container">
+                                        <button
+                                            type="button"
+                                            className="widget-moderation-modal__platform-login widget-moderation-modal__platform-login--connected"
+                                            disabled
+                                        >
+                                            <Check size={18} />
+
+                                            <span>Twitch conectado</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="widget-moderation-modal__platform-disconnect"
+                                            onClick={disconnectTwitch}
+                                            disabled={saving}
+                                        >
+                                            <Trash2 size={16} />
+
+                                            <span>{saving ? "Desconectando..." : "Desconectar Twitch"}</span>
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="widget-moderation-modal__platform-login-container">
+                                        <Link
+                                            href="https://bcknd.xtomanuel.dev/twitch-oauth/authorize?origin=obs-streaming"
+                                            target="_blank"
+                                            className="widget-moderation-modal__platform-login"
+                                        >
+                                            <SimpleIconComponent
+                                                icon={platformIcon}
+                                                size={18}
+                                                color={platformColor}
+                                            />
+
+                                            <span>Iniciar sesión con Twitch</span>
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+
                         <section className="widget-moderation-modal__section">
                             <div className="widget-moderation-modal__section-header">
                                 <div>
@@ -452,14 +563,19 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                             <div>
                                 <span>Kick</span>
                                 <h3>Aún no disponible para Kick</h3>
-
-                                <p
-                                    className="widget-moderation-modal__description"
-                                    style={{ padding: "11px 0 0" }}
-                                >
-                                    Actualmente, la función de moderación de chat no está disponible para Kick.
-                                </p>
                             </div>
+                        </div>
+                        <div
+                            className="widget-moderation-modal__platform-infopanel"
+                            style={
+                                {
+                                    "--platform-color": platformColor
+                                } as React.CSSProperties
+                            }
+                        >
+                            <p className="widget-moderation-modal__platform-description">
+                                Actualmente, la función de moderación de chat no está disponible para Kick.
+                            </p>
                         </div>
                     </section>
                 );
@@ -476,34 +592,34 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                         </div>
 
                         <div
-                            className="widget-moderation-modal__youtube-info"
+                            className="widget-moderation-modal__platform-infopanel"
                             style={
                                 {
                                     "--platform-color": platformColor
                                 } as React.CSSProperties
                             }
                         >
-                            <p className="widget-moderation-modal__youtube-description">
+                            <p className="widget-moderation-modal__platform-description">
                                 Conecta tu cuenta de YouTube para permitir que OBS-Streaming acceda a las funciones de moderación
                                 del chat.
                             </p>
 
-                            <div className="widget-moderation-modal__youtube-notice">
-                                <SimpleIconComponent
-                                    icon={platformIcon}
-                                    size={18}
-                                />
+                            <strong>
+                                Actualmente, StreamElements no recibe los eventos de eliminación de mensajes del chat de YouTube.
+                                Cuando esté disponible, se eliminará este login.
+                            </strong>
 
+                            <div className="widget-moderation-modal__platform-notice">
                                 <span>
                                     Necesitas iniciar sesión con la cuenta de YouTube que administra el canal que quieres moderar.
                                 </span>
                             </div>
 
                             {youtubeConnected ? (
-                                <div className="widget-moderation-modal__youtube-login-container">
+                                <div className="widget-moderation-modal__platform-login-container">
                                     <button
                                         type="button"
-                                        className="widget-moderation-modal__youtube-login widget-moderation-modal__youtube-login--connected"
+                                        className="widget-moderation-modal__platform-login widget-moderation-modal__platform-login--connected"
                                         disabled
                                     >
                                         <Check size={18} />
@@ -513,7 +629,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
                                     <button
                                         type="button"
-                                        className="widget-moderation-modal__youtube-disconnect"
+                                        className="widget-moderation-modal__platform-disconnect"
                                         onClick={disconnectYouTube}
                                         disabled={saving}
                                     >
@@ -523,14 +639,14 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                                     </button>
                                 </div>
                             ) : (
-                                <div className="widget-moderation-modal__youtube-login-container">
+                                <div className="widget-moderation-modal__platform-login-container">
                                     <Link
                                         href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=obs-streaming"
                                         target="_blank"
-                                        className="widget-moderation-modal__youtube-login"
+                                        className="widget-moderation-modal__platform-login"
                                     >
                                         <SimpleIconComponent
-                                            icon={siYoutube}
+                                            icon={platformIcon}
                                             size={18}
                                         />
 

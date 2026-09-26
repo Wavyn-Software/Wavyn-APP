@@ -44,7 +44,7 @@ class ApplicationStatusService {
             channel: StreamElementsService.getChannel(platform),
 
             widgetModeration: {
-                connected: Boolean(url) || (Boolean(accessToken) && Boolean(refreshToken)),
+                connected: Boolean(accessToken) && Boolean(refreshToken),
                 url,
                 accessToken,
                 refreshToken,
