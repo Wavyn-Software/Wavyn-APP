@@ -81,28 +81,43 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
     }, [open, platform]);
 
     const previousYouTubeConnected = useRef(youtubeConnected);
+    const previousTwitchConnected = useRef(twitchConnected);
 
     useEffect(() => {
-        const wasConnected = previousYouTubeConnected.current;
+        const wasTwitchConnected = previousTwitchConnected.current;
+        const wasYouTubeConnected = previousYouTubeConnected.current;
 
+        previousTwitchConnected.current = twitchConnected;
         previousYouTubeConnected.current = youtubeConnected;
 
-        if (wasConnected || !youtubeConnected) {
-            return;
+        let timeoutTwitch: number | null = null;
+        let timeoutYouTube: number | null = null;
+
+        if (!wasTwitchConnected && twitchConnected) {
+            timeoutTwitch = window.setTimeout(() => {
+                success({
+                    title: "Twitch conectado",
+                    message: "La cuenta de Twitch se ha conectado correctamente.",
+                    duration: 3000
+                });
+            }, 3000);
         }
 
-        const timeout = window.setTimeout(() => {
-            success({
-                title: "YouTube conectado",
-                message: "La cuenta de YouTube se ha conectado correctamente.",
-                duration: 3000
-            });
-        }, 3000);
+        if (!wasYouTubeConnected && youtubeConnected) {
+            timeoutYouTube = window.setTimeout(() => {
+                success({
+                    title: "YouTube conectado",
+                    message: "La cuenta de YouTube se ha conectado correctamente.",
+                    duration: 3000
+                });
+            }, 3000);
+        }
 
         return () => {
-            window.clearTimeout(timeout);
+            timeoutTwitch && window.clearTimeout(timeoutTwitch);
+            timeoutYouTube && window.clearTimeout(timeoutYouTube);
         };
-    }, [youtubeConnected, success]);
+    }, [youtubeConnected, twitchConnected, success]);
 
     const platformKey = PLATFORM_MAP[platform];
 
