@@ -666,8 +666,40 @@
 .lineal-chat-panel__font-with-reset {
   align-items: stretch;
 }
-@media (max-width: 650px) {
+
+@media (max-width: 750px) {
   .lineal-chat-panel__font-with-reset {
     flex-direction: column;
+  }
+
+  .lineal-chat-panel__controls--colors {
+    grid-template-columns: 1fr;
+  }
+
+  .lineal-chat-panel__controls--timeout {
+    grid-template-columns: 1fr;
+  }
+
+  .lineal-chat-panel__controls--images {
+    grid-template-columns: 1fr;
+  }
+
+  .lineal-chat-panel__message-settings {
+    grid-template-columns: 1fr;
+  }
+
+  .lineal-chat-panel__message-platform {
+    padding: 13px 0;
+
+    &:not(:first-child) {
+      border-left: 0;
+      border-top: 1px solid #202d40;
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .lineal-chat-panel__platforms span {
+    display: none;
   }
 }

@@ -304,7 +304,7 @@ export default function LinealChatPanel() {
                         </div>
                     </div>
 
-                    <div className="lineal-chat-panel__controls chat-panel__controls--colors">
+                    <div className="lineal-chat-panel__controls lineal-chat-panel__controls--colors">
                         <div>
                             <h3>Fondo</h3>
                             <label className="lineal-chat-panel__control">
@@ -477,7 +477,7 @@ export default function LinealChatPanel() {
                         </div>
                     </div>
 
-                    <div className="lineal-chat-panel__controls chat-panel__controls--timeout">
+                    <div className="lineal-chat-panel__controls lineal-chat-panel__controls--timeout">
                         <label className="lineal-chat-panel__control">
                             <span>Tiempo de vida de los mensajes</span>
                             <div className="lineal-chat-panel__number-with-reset">
@@ -598,7 +598,7 @@ export default function LinealChatPanel() {
                         </label>
                     </div>
 
-                    <div className="lineal-chat-panel__controls chat-panel__controls--images">
+                    <div className="lineal-chat-panel__controls lineal-chat-panel__controls--images">
                         <label className="lineal-chat-panel__control">
                             <span>Altura de los emotes en el mensaje</span>
                             <div className="lineal-chat-panel__number-with-reset">

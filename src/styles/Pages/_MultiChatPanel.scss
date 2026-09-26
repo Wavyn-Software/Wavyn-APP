@@ -543,19 +543,6 @@
     &:not(:first-child) {
       border-left: 1px solid #202d40;
     }
-
-    .multi-chat-panel-switch {
-      color: #a5b0c2;
-    }
-
-    .multi-chat-panel-switch input:checked + .multi-chat-panel-switch__slider {
-      border-color: var(--platform-color);
-      background: var(--platform-color);
-    }
-
-    .multi-chat-panel-switch input:focus-visible + .multi-chat-panel-switch__slider {
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--platform-color) 15%, transparent);
-    }
   }
 
   &__message-platform-header {
@@ -1231,5 +1218,11 @@
 
   to {
     stroke-dashoffset: 50.27;
+  }
+}
+
+@media (max-width: 400px) {
+  .multi-chat-panel__platforms span {
+    display: none;
   }
 }
