@@ -54,6 +54,24 @@ const getMetadata = (path: string): AppMetadata => {
                 description: "Eventos para mostrar en el stream."
             };
 
+        case "/starting-soon":
+            return {
+                title: "Starting Soon | OBS - Streaming",
+                description: "Overlay de 'Starting Soon' para el stream."
+            };
+
+        case "/be-right-back":
+            return {
+                title: "Be Right Back | OBS - Streaming",
+                description: "Overlay de 'Be Right Back' para el stream."
+            };
+
+        case "/ending":
+            return {
+                title: "Ending | OBS - Streaming",
+                description: "Overlay de 'Ending' para el stream."
+            };
+
         case "/panel/alerts":
             return {
                 title: "Panel de Alertas | OBS - Streaming",
@@ -87,6 +105,24 @@ const getMetadata = (path: string): AppMetadata => {
         case "/panel/event":
             return {
                 title: "Panel de Eventos | OBS - Streaming",
+                description: ""
+            };
+
+        case "/panel/starting-soon":
+            return {
+                title: "Panel de Starting Soon | OBS - Streaming",
+                description: ""
+            };
+
+        case "/panel/be-right-back":
+            return {
+                title: "Panel de Be Right Back | OBS - Streaming",
+                description: ""
+            };
+
+        case "/panel/ending":
+            return {
+                title: "Panel de Ending | OBS - Streaming",
                 description: ""
             };
 
