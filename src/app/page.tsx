@@ -69,6 +69,33 @@ const pages = [
             overlay: "/event",
             panel: "/panel/event"
         }
+    },
+    {
+        name: "Starting Soon",
+        isInDevelopment: true,
+        description: "Overlay de 'Starting Soon' para el stream.",
+        routes: {
+            // overlay: "/starting-soon",
+            // panel: "/panel/starting-soon"
+        }
+    },
+    {
+        name: "Be Right Back",
+        isInDevelopment: true,
+        description: "Overlay de 'Be Right Back' para el stream.",
+        routes: {
+            // overlay: "/be-right-back",
+            // panel: "/panel/be-right-back"
+        }
+    },
+    {
+        name: "Ending",
+        isInDevelopment: true,
+        description: "Overlay de 'Ending' para el stream.",
+        routes: {
+            // overlay: "/ending",
+            // panel: "/panel/ending"
+        }
     }
 ] as Page[];
 
