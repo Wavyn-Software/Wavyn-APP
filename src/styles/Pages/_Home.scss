@@ -701,3 +701,23 @@
     }
   }
 }
+
+@media (max-width: 800px) {
+  .home {
+    padding: 32px 16px;
+
+    &-grid {
+      grid-template-columns: 1fr;
+    }
+
+    &-page {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .home-page-column-actions {
+    grid-template-columns: 1fr;
+  }
+}
