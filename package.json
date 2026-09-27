@@ -10,7 +10,7 @@
         "start": "next start",
         "lint": "eslint",
         "electron:build": "tsc -p tsconfig.electron.json && tsc-alias -p tsconfig.electron.json && node scripts/fix-electron-import.mjs",
-        "electron:dev": "pnpm electron:build && electron dist/electron/electron/main.js"
+        "electron:dev": "pnpm electron:build && electron dist/electron/electron/main-dev.js"
     },
     "dependencies": {
         "@base-ui/react": "^1.7.0",

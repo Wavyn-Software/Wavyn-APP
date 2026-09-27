@@ -559,7 +559,7 @@ export default function MultiChatPanel() {
                                                 <strong
                                                     className="multi-chat-panel__author-name"
                                                     style={{
-                                                        color: getAuthorColor(message.user.color ?? "#000000", "#0e1623")
+                                                        color: getAuthorColor(message.user.color ?? "#000000", "#0f141c")
                                                     }}
                                                 >
                                                     {message.user.displayName}

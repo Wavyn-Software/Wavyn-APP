@@ -1,5 +1,7 @@
 // src/styles/Components/_AutosaveStatus.scss
 
+@use "../variables" as *;
+
 .autosave-status-slot {
   position: relative;
 
@@ -27,9 +29,9 @@
   box-sizing: border-box;
 
   border: 1px solid;
-  border-radius: 8px;
+  border-radius: $radius-sm;
 
-  color: #a5b0c2;
+  color: $text-secondary;
 
   font-size: 11px;
   font-weight: 600;
@@ -37,15 +39,13 @@
   white-space: nowrap;
 
   &--saving {
-    border-color: rgba(240, 169, 78, 0.2);
-
-    background: rgba(240, 169, 78, 0.06);
+    border-color: rgba($warning, 0.2);
+    background: rgba($warning, 0.06);
   }
 
   &--saved {
-    border-color: rgba(53, 201, 143, 0.2);
-
-    background: rgba(53, 201, 143, 0.06);
+    border-color: rgba($success, 0.2);
+    background: rgba($success, 0.06);
   }
 
   &__spinner {
@@ -56,8 +56,9 @@
 
     box-sizing: border-box;
 
-    border: 2px solid rgba(240, 169, 78, 0.25);
-    border-top-color: #f0a94e;
+    border: 2px solid rgba($warning, 0.25);
+    border-top-color: $warning;
+
     border-radius: 50%;
 
     animation: autosave-status-spin 0.7s linear infinite;
@@ -75,9 +76,9 @@
 
     border-radius: 50%;
 
-    background: rgba(53, 201, 143, 0.15);
+    background: rgba($success, 0.15);
 
-    color: #35c98f;
+    color: $success;
 
     font-size: 9px;
     font-weight: 800;

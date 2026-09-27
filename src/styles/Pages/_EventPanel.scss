@@ -1,4 +1,5 @@
 // src/styles/Pages/_EventPanel.scss
+@use "../variables" as *;
 
 .event-panel {
   width: 100%;
@@ -11,9 +12,9 @@
   display: flex;
   flex-direction: column;
 
-  background: #080d16;
+  background: radial-gradient(circle at 50% -20%, rgba($primary, 0.08), transparent 38%), $bg;
 
-  color: #edf2fa;
+  color: $text;
 
   font-family: Inter, system-ui, sans-serif;
 
@@ -26,9 +27,28 @@
 
     padding: 12px 14px;
 
-    border-bottom: 1px solid #202d40;
+    position: relative;
 
-    background: #0e1623;
+    border-bottom: 1px solid $glass-border-soft;
+
+    background: linear-gradient(135deg, rgba($text, 0.055), rgba($text, 0.018));
+
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    overflow: hidden;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% 0%, rgba($primary, 0.07), transparent 32%);
+      pointer-events: none;
+    }
   }
 
   &__title {
@@ -46,6 +66,9 @@
     flex-direction: column;
 
     gap: 12px;
+    flex: 1 1 auto;
+    min-height: 0;
+
     overflow: auto;
   }
 
@@ -74,12 +97,15 @@
 
     padding: 0 11px;
 
-    border: 1px solid #202d40;
-    border-radius: 7px;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
 
-    background: #131d2c;
+    background: $glass-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
 
-    color: #a5b0c2;
+    color: $text-secondary;
 
     font-size: 10px;
     font-weight: 650;
@@ -92,30 +118,30 @@
       color 0.15s ease;
 
     &--visible {
-      border-color: rgba(53, 201, 143, 0.3);
+      border-color: rgba($success, 0.3);
 
-      background: rgba(53, 201, 143, 0.07);
+      background: rgba($success, 0.07);
 
-      color: #35c98f;
+      color: $success;
 
       &:hover {
-        border-color: rgba(53, 201, 143, 0.5);
+        border-color: rgba($success, 0.5);
 
-        background: rgba(53, 201, 143, 0.12);
+        background: rgba($success, 0.12);
       }
     }
 
     &--hidden {
-      border-color: rgba(240, 169, 78, 0.3);
+      border-color: rgba($warning, 0.3);
 
-      background: rgba(240, 169, 78, 0.07);
+      background: rgba($warning, 0.07);
 
-      color: #f0a94e;
+      color: $warning;
 
       &:hover {
-        border-color: rgba(240, 169, 78, 0.5);
+        border-color: rgba($warning, 0.5);
 
-        background: rgba(240, 169, 78, 0.12);
+        background: rgba($warning, 0.12);
       }
     }
   }
@@ -127,19 +153,26 @@
 
     min-height: 200px;
 
-    color: #69778d;
+    color: $text-muted;
 
     font-size: 12px;
   }
 }
 
 .event-panel-field {
-  overflow: visible;
+  position: relative;
 
-  border: 1px solid #202d40;
-  border-radius: 10px;
+  flex: 0 0 auto;
 
-  background: #0e1623;
+  overflow: hidden;
+
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
+  box-shadow: $glass-shadow;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 
   transition: opacity 0.15s ease;
 
@@ -156,12 +189,16 @@
 
     padding: 11px 13px;
 
-    border-bottom: 1px solid #202d40;
+    position: relative;
+
+    border-bottom: 1px solid rgba($text, 0.065);
+
+    background: rgba($text, 0.012);
 
     h2 {
       margin: 0;
 
-      color: #edf2fa;
+      color: $text;
 
       font-size: 12px;
       font-weight: 700;
@@ -213,7 +250,7 @@
     gap: 6px;
 
     > span {
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 10px;
       font-weight: 650;
@@ -233,14 +270,17 @@
 
   padding: 0 11px;
 
-  border: 1px solid #202d40;
-  border-radius: 7px;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius-sm;
 
   outline: none;
 
-  background: #080d16;
+  background: $input-bg;
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
 
-  color: #edf2fa;
+  color: $text;
 
   font: inherit;
   font-size: 12px;
@@ -250,9 +290,9 @@
     box-shadow 0.15s ease;
 
   &:focus {
-    border-color: #3978f6;
+    border-color: $primary;
 
-    box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.1);
+    box-shadow: 0 0 0 3px rgba($primary, 0.1);
   }
 
   &[type="date"],
@@ -272,15 +312,18 @@
 
   overflow: hidden;
 
-  border: 1px solid #202d40;
-  border-radius: 7px;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius-sm;
 
-  background: #080d16;
+  background: $input-bg;
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
 
   transition: border-color 0.15s ease;
 
   &:focus-within {
-    border-color: #3978f6;
+    border-color: $primary;
   }
 
   input {
@@ -298,7 +341,7 @@
 
     background: transparent;
 
-    color: #edf2fa;
+    color: $text;
 
     font: inherit;
     font-size: 12px;
@@ -309,7 +352,7 @@
 
     padding-right: 8px;
 
-    color: #69778d;
+    color: $text-muted;
 
     font-size: 10px;
   }
@@ -321,7 +364,7 @@
 
   gap: 7px;
 
-  color: #69778d;
+  color: $text-muted;
 
   font-size: 10px;
   font-weight: 600;
@@ -339,9 +382,9 @@
     pointer-events: none;
 
     &:checked + .event-panel-switch__slider {
-      border-color: #3978f6;
+      border-color: $primary;
 
-      background: #3978f6;
+      background: $primary;
 
       &::after {
         transform: translate(14px, -50%);
@@ -349,7 +392,7 @@
     }
 
     &:focus-visible + .event-panel-switch__slider {
-      box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
+      box-shadow: 0 0 0 3px rgba($primary, 0.15);
     }
   }
 
@@ -363,10 +406,13 @@
 
     box-sizing: border-box;
 
-    border: 1px solid #344258;
+    border: 1px solid $border-hover;
     border-radius: 999px;
 
-    background: #182334;
+    background: rgba($text, 0.035);
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 
     transition:
       background 0.15s ease,
@@ -384,7 +430,7 @@
 
       border-radius: 50%;
 
-      background: #edf2fa;
+      background: $text;
 
       content: "";
 
@@ -398,10 +444,13 @@
 .event-panel-countdown-preview {
   padding: 12px;
 
-  border: 1px solid rgba(57, 120, 246, 0.2);
+  border: 1px solid rgba($primary, 0.2);
   border-radius: 7px;
 
-  background: rgba(57, 120, 246, 0.05);
+  background: linear-gradient(135deg, rgba($primary, 0.08), rgba($text, 0.018));
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 
   font-size: 20px;
   font-weight: 700;
@@ -412,16 +461,20 @@
 }
 
 .event-panel-image {
-  width: 100%;
+  position: relative;
 
+  width: 100%;
   box-sizing: border-box;
 
-  overflow: visible;
+  overflow: hidden;
 
-  border: 1px solid #202d40;
-  border-radius: 10px;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius;
 
-  background: #0e1623;
+  background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
+  box-shadow: $glass-shadow;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 
   &__header {
     display: flex;
@@ -432,12 +485,12 @@
 
     padding: 11px 13px;
 
-    border-bottom: 1px solid #202d40;
+    border-bottom: 1px solid $border;
 
     h2 {
       margin: 0;
 
-      color: #edf2fa;
+      color: $text;
 
       font-size: 12px;
       font-weight: 700;
@@ -448,7 +501,7 @@
 
       margin-top: 3px;
 
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 10px;
     }
@@ -490,7 +543,7 @@
     gap: 6px;
 
     > span {
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 10px;
       font-weight: 650;
@@ -537,10 +590,13 @@
 
   padding: 5px 7px;
 
-  border: 1px solid #202d40;
-  border-radius: 7px;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius-sm;
 
-  background: #080d16;
+  background: $input-bg;
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
 
   input {
     width: 26px;
@@ -562,7 +618,7 @@
 
     overflow: hidden;
 
-    color: #a5b0c2;
+    color: $text-secondary;
 
     font-size: 10px;
 
@@ -581,12 +637,15 @@
 .event-panel-value-preview {
   padding: 8px 10px;
 
-  border: 1px solid rgba(57, 120, 246, 0.18);
+  border: 1px solid rgba($primary, 0.18);
   border-radius: 7px;
 
-  background: rgba(57, 120, 246, 0.05);
+  background: linear-gradient(135deg, rgba($primary, 0.08), rgba($text, 0.018));
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 
-  color: #a5b0c2;
+  color: $text-secondary;
 
   font-size: 11px;
   font-weight: 500;
@@ -608,7 +667,7 @@
   gap: 5px;
 
   > span {
-    color: #69778d;
+    color: $text-muted;
 
     font-size: 10px;
     font-weight: 650;
@@ -628,12 +687,12 @@
   code {
     padding: 3px 5px;
 
-    border: 1px solid #202d40;
+    border: 1px solid $border;
     border-radius: 4px;
 
-    background: #080d16;
+    background: $bg;
 
-    color: #a5b0c2;
+    color: $text-secondary;
 
     font-size: 9px;
   }

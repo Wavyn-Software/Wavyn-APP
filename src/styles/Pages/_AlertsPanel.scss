@@ -1,22 +1,27 @@
 // src/styles/Pages/_AlertsPanel.scss
+
+@use "../variables" as *;
+
 .alert-panel {
   width: 100%;
   height: 100vh;
-
   box-sizing: border-box;
-
   overflow: hidden;
-
   display: flex;
   flex-direction: column;
 
-  background: #080d16;
+  background: radial-gradient(circle at 50% -20%, rgba($primary, 0.08), transparent 38%), $bg;
 
-  color: #edf2fa;
-
+  color: $text;
   font-family: Inter, system-ui, sans-serif;
 
+  // ================================================================
+  // Header
+  // ================================================================
+
   &__header {
+    position: relative;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -25,9 +30,25 @@
 
     padding: 12px 14px;
 
-    border-bottom: 1px solid #202d40;
+    border-bottom: 1px solid $glass-border-soft;
+    background: $glass-bg-strong;
+    box-shadow: $glass-shadow;
 
-    background: #0e1623;
+    backdrop-filter: blur($glass-blur);
+    -webkit-backdrop-filter: blur($glass-blur);
+
+    overflow: hidden;
+
+    &::before {
+      position: absolute;
+      inset: 0;
+
+      content: "";
+
+      background: radial-gradient(circle at 0% 0%, rgba($primary, 0.07), transparent 32%);
+
+      pointer-events: none;
+    }
   }
 
   &__title {
@@ -45,33 +66,39 @@
     gap: 8px;
   }
 
+  // ================================================================
+  // Status
+  // ================================================================
+
   &__status {
     display: flex;
     align-items: center;
     gap: 6px;
 
-    color: #a5b0c2;
-
+    color: $text-secondary;
     font-size: 11px;
     font-weight: 600;
 
     > span {
       width: 7px;
       height: 7px;
-
       border-radius: 50%;
+      flex-shrink: 0;
     }
 
     &--active > span {
-      background: #35c98f;
-
-      box-shadow: 0 0 8px rgba(53, 201, 143, 0.5);
+      background: $success;
+      box-shadow: 0 0 8px rgba($success, 0.5);
     }
 
     &--paused > span {
-      background: #f0a94e;
+      background: $warning;
     }
   }
+
+  // ================================================================
+  // Toggle
+  // ================================================================
 
   &__toggle {
     display: flex;
@@ -81,35 +108,42 @@
     width: 30px;
     height: 30px;
 
-    border: 1px solid #202d40;
-    border-radius: 6px;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
 
-    background: #131d2c;
+    background: $glass-bg;
+    box-shadow: $glass-shadow-inset;
 
-    color: #a5b0c2;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+
+    color: $text-secondary;
 
     cursor: pointer;
 
     transition:
       background 0.15s ease,
       color 0.15s ease,
-      border-color 0.15s ease;
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
 
     &:hover {
-      border-color: #3978f6;
-
-      background: #182437;
-
-      color: #edf2fa;
+      border-color: $glass-border-hover;
+      background: $glass-bg-hover;
+      color: $text;
     }
   }
+
+  // ================================================================
+  // Currently playing
+  // ================================================================
 
   &__playing {
     flex-shrink: 0;
 
     padding: 12px 14px;
 
-    border-bottom: 1px solid #202d40;
+    border-bottom: 1px solid $glass-border-soft;
   }
 
   &__section-title {
@@ -117,15 +151,17 @@
 
     margin-bottom: 8px;
 
-    color: #69778d;
+    color: $text-muted;
 
     font-size: 10px;
     font-weight: 700;
-
     letter-spacing: 0.08em;
-
     text-transform: uppercase;
   }
+
+  // ================================================================
+  // Cards / Items
+  // ================================================================
 
   &__playing-card,
   &__item {
@@ -134,40 +170,50 @@
 
     min-width: 0;
 
-    border: 1px solid #202d40;
-    border-radius: 8px;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-md;
+
+    background: $glass-bg;
+    box-shadow: $glass-shadow-inset;
+
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
   }
 
   &__playing-card {
     gap: 10px;
-
     padding: 10px;
 
-    background: #131d2c;
+    background: linear-gradient(135deg, rgba($primary, 0.1), rgba($text, 0.018));
 
-    border-color: rgba(57, 120, 246, 0.5);
+    border-color: rgba($primary, 0.5);
+
+    box-shadow:
+      $glass-shadow-inset,
+      0 4px 16px rgba($primary, 0.08);
   }
+
+  // ================================================================
+  // Item icon / information
+  // ================================================================
 
   &__icon {
     flex-shrink: 0;
-
     font-size: 18px;
   }
 
   &__info {
     min-width: 0;
-
     flex: 1;
 
     display: flex;
     flex-direction: column;
-
     gap: 2px;
 
     strong {
       overflow: hidden;
 
-      color: #edf2fa;
+      color: $text;
 
       font-size: 12px;
       font-weight: 650;
@@ -179,7 +225,7 @@
     span {
       overflow: hidden;
 
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 10px;
 
@@ -188,12 +234,16 @@
     }
   }
 
+  // ================================================================
+  // Live indicator
+  // ================================================================
+
   &__live {
     display: flex;
     align-items: center;
     gap: 5px;
 
-    color: #35c98f;
+    color: $success;
 
     font-size: 9px;
     font-weight: 800;
@@ -203,16 +253,18 @@
       height: 6px;
 
       border-radius: 50%;
-
-      background: #35c98f;
+      background: $success;
 
       animation: alert-live 1.2s ease-in-out infinite;
     }
   }
 
+  // ================================================================
+  // Activity
+  // ================================================================
+
   &__activity {
     min-height: 0;
-
     flex: 1;
 
     display: flex;
@@ -232,10 +284,13 @@
   }
 
   &__count {
-    color: #69778d;
-
+    color: $text-muted;
     font-size: 10px;
   }
+
+  // ================================================================
+  // List
+  // ================================================================
 
   &__list {
     min-height: 0;
@@ -246,40 +301,45 @@
 
     display: flex;
     flex-direction: column;
-
     gap: 5px;
 
     padding-right: 3px;
 
     scrollbar-width: thin;
-    scrollbar-color: #202d40 transparent;
+    scrollbar-color: $glass-border-strong transparent;
   }
+
+  // ================================================================
+  // Alert item
+  // ================================================================
 
   &__item {
     flex-shrink: 0;
 
     gap: 8px;
-
     padding: 8px 9px;
 
-    &--pending {
-      border-color: rgba(240, 169, 78, 0.25);
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease;
 
-      background: rgba(240, 169, 78, 0.07);
+    &--pending {
+      border-color: rgba($warning, 0.25);
+      background: rgba($warning, 0.07);
 
       .alert-panel__item-status,
       .alert-panel__item-label {
-        color: #f0a94e;
+        color: $warning;
       }
     }
 
     &--shown {
-      background: #0e1623;
-
+      background: rgba($text, 0.02);
       opacity: 0.72;
 
       .alert-panel__item-status {
-        color: #35c98f;
+        color: $success;
       }
     }
   }
@@ -292,13 +352,13 @@
     display: flex;
     justify-content: center;
 
-    color: #69778d;
+    color: $text-muted;
   }
 
   &__item-label {
     flex-shrink: 0;
 
-    color: #69778d;
+    color: $text-muted;
 
     font-size: 9px;
     font-weight: 650;
@@ -313,6 +373,10 @@
     gap: 4px;
   }
 
+  // ================================================================
+  // Item actions
+  // ================================================================
+
   &__action {
     width: 25px;
     height: 25px;
@@ -325,124 +389,82 @@
 
     padding: 0;
 
-    border: 1px solid #202d40;
-    border-radius: 6px;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
 
-    background: #131d2c;
+    background: $glass-bg;
+    box-shadow: $glass-shadow-inset;
 
-    color: #69778d;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+
+    color: $text-muted;
 
     cursor: pointer;
 
     transition:
       background 0.15s ease,
       color 0.15s ease,
-      border-color 0.15s ease;
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover {
+      background: $glass-bg-hover;
+      border-color: $glass-border-hover;
+      color: $text;
+    }
 
     &--remove {
       &:hover {
-        border-color: rgba(240, 91, 106, 0.45);
-
-        background: rgba(240, 91, 106, 0.1);
-
-        color: #f05b6a;
+        border-color: rgba($danger, 0.45);
+        background: rgba($danger, 0.1);
+        color: $danger;
       }
     }
 
     &--replay {
       &:hover {
-        border-color: rgba(57, 120, 246, 0.5);
-
-        background: rgba(57, 120, 246, 0.1);
-
-        color: #548cff;
+        border-color: rgba($primary, 0.5);
+        background: rgba($primary, 0.1);
+        color: $primary-hover;
       }
     }
   }
 
+  // ================================================================
+  // Empty state
+  // ================================================================
+
   &__empty {
     padding: 16px;
 
-    border: 1px dashed #202d40;
-    border-radius: 8px;
+    border: 1px dashed $glass-border;
+    border-radius: $radius-md;
 
-    color: #69778d;
+    background: rgba($text, 0.018);
+
+    color: $text-muted;
 
     font-size: 11px;
-
     text-align: center;
   }
+
+  // ================================================================
+  // Date
+  // ================================================================
 
   &__date {
     margin-top: 2px;
 
-    color: #4f5d72;
+    color: $text-muted;
 
     font-size: 9px;
     font-variant-numeric: tabular-nums;
   }
 
-  &__pagination {
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    padding-top: 9px;
-
-    > span {
-      min-width: 40px;
-
-      color: #69778d;
-
-      font-size: 10px;
-
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-
-    > button {
-      width: 25px;
-      height: 25px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      padding: 0;
-
-      border: 1px solid #202d40;
-      border-radius: 6px;
-
-      background: #131d2c;
-
-      color: #a5b0c2;
-
-      cursor: pointer;
-
-      transition:
-        background 0.15s ease,
-        color 0.15s ease,
-        border-color 0.15s ease;
-
-      &:hover:not(:disabled) {
-        border-color: #3978f6;
-
-        background: #182437;
-
-        color: #edf2fa;
-      }
-
-      &:disabled {
-        opacity: 0.35;
-
-        cursor: default;
-      }
-    }
-  }
+  // ================================================================
+  // Pagination
+  // ================================================================
 
   &__pagination {
     flex-shrink: 0;
@@ -455,47 +477,67 @@
 
     padding: 8px 0;
 
+    > span {
+      min-width: 40px;
+
+      color: $text-muted;
+
+      font-size: 10px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
     > button {
       width: 25px;
       height: 25px;
+
+      flex-shrink: 0;
 
       display: flex;
       align-items: center;
       justify-content: center;
 
-      flex-shrink: 0;
-
       padding: 0;
 
-      border: 1px solid #202d40;
-      border-radius: 6px;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
 
-      background: #131d2c;
+      background: $glass-bg;
+      box-shadow: $glass-shadow-inset;
 
-      color: #a5b0c2;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+
+      color: $text-secondary;
 
       cursor: pointer;
 
       transition:
         background 0.15s ease,
         color 0.15s ease,
-        border-color 0.15s ease;
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
 
       &:hover:not(:disabled) {
-        border-color: #3978f6;
+        border-color: $glass-border-hover;
+        background: $glass-bg-hover;
+        color: $text;
 
-        background: #182437;
-
-        color: #edf2fa;
+        box-shadow:
+          $glass-shadow-inset,
+          0 3px 10px rgba($primary, 0.08);
       }
 
       &:disabled {
         opacity: 0.3;
-
         cursor: default;
       }
     }
   }
+
+  // ================================================================
+  // Pagination page input
+  // ================================================================
 
   &__pagination-page {
     display: flex;
@@ -513,45 +555,57 @@
 
       padding: 0 5px;
 
-      border: 1px solid #202d40;
-      border-radius: 6px;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
 
       outline: none;
 
-      background: #0e1623;
+      background: $input-bg;
 
-      color: #edf2fa;
+      color: $text;
 
       font-size: 10px;
       font-variant-numeric: tabular-nums;
-
       text-align: center;
 
       appearance: textfield;
 
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+
       &::-webkit-inner-spin-button,
       &::-webkit-outer-spin-button {
         margin: 0;
-
         appearance: none;
       }
 
       &:focus {
-        border-color: #3978f6;
+        border-color: $primary;
+        background: $input-bg-focus;
 
-        background: #131d2c;
+        box-shadow:
+          0 0 0 2px rgba($primary, 0.12),
+          $glass-shadow-inset;
       }
     }
 
     span {
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 10px;
-
       white-space: nowrap;
     }
   }
 }
+
+// ================================================================
+// Live animation
+// ================================================================
 
 @keyframes alert-live {
   0%,

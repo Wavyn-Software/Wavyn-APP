@@ -6,9 +6,20 @@ import Link from "next/link";
 
 import CopyButton from "@/components/CopyButton/CopyButton";
 
+interface Page {
+    name: string;
+    isInDevelopment?: boolean;
+    description?: string;
+    routes: {
+        overlay?: string;
+        panel?: string;
+    };
+}
+
 const pages = [
     {
         name: "Alertas",
+        isInDevelopment: true,
         description: "Sistema de alertas del stream.",
         routes: {
             overlay: "/alerts",
@@ -17,6 +28,7 @@ const pages = [
     },
     {
         name: "Multi Chat",
+        isInDevelopment: true,
         description: "Gestor de múltiples chats para el stream.",
         routes: {
             panel: "/panel/multi-chat"
@@ -24,6 +36,7 @@ const pages = [
     },
     {
         name: "Chat",
+        isInDevelopment: true,
         description: "Chat principal del stream.",
         routes: {
             overlay: "/chat",
@@ -32,6 +45,7 @@ const pages = [
     },
     {
         name: "Chat (WhatsApp)",
+        isInDevelopment: true,
         description: "Chat con formato de WhatsApp para el stream.",
         routes: {
             overlay: "/wa-chat",
@@ -40,6 +54,7 @@ const pages = [
     },
     {
         name: "Chat (Lineal)",
+        isInDevelopment: true,
         description: "Chat en horizontal para el stream.",
         routes: {
             overlay: "/lineal-chat",
@@ -48,20 +63,25 @@ const pages = [
     },
     {
         name: "Eventos",
+        isInDevelopment: false,
         description: "Eventos para mostrar en el stream.",
         routes: {
             overlay: "/event",
             panel: "/panel/event"
         }
     }
-];
+] as Page[];
 
 export default function HomePage() {
     return (
         <main className="home">
             <header className="home-header">
-                <h1>Streaming</h1>
-                <p>Centro de control de la aplicación.</p>
+                <div className="home-header-title">
+                    <h1>OBS - Streaming</h1>
+                    <p>Centro de control de la aplicación.</p>
+                </div>
+
+                <div className="home-header-version">v{process.env.NEXT_PUBLIC_APP_VERSION}</div>
             </header>
 
             <section className="home-grid">
@@ -112,7 +132,7 @@ export default function HomePage() {
                             <div className="home-page-info">
                                 <strong>{page.name}</strong>
 
-                                <span>{page.description}</span>
+                                {page.description && <span>{page.description}</span>}
                             </div>
 
                             <div className="home-page-columns">

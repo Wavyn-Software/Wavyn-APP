@@ -1,3 +1,7 @@
+// src/styles/Components/_Assets.scss
+
+@use "../variables" as *;
+
 .asset-selector {
   display: flex;
   flex-direction: column;
@@ -14,12 +18,12 @@
 
     padding: 9px 12px;
 
-    border: 1px solid #2a3a52;
+    border: 1px solid $border-hover;
     border-radius: 7px;
 
-    background: #182437;
+    background: $surface-raised;
 
-    color: #dfe6f1;
+    color: $text;
 
     font-size: 12px;
     font-weight: 600;
@@ -31,18 +35,18 @@
       background 0.15s ease;
 
     &:hover {
-      border-color: #3978f6;
-      background: #202e44;
+      border-color: $primary;
+      background: $surface-hover;
     }
   }
 
   &-empty {
     padding: 20px;
 
-    border: 1px dashed #26354b;
+    border: 1px dashed $border-hover;
     border-radius: 8px;
 
-    color: #69778d;
+    color: $text-muted;
 
     font-size: 12px;
     text-align: center;
@@ -68,12 +72,12 @@
 
   padding: 6px 10px;
 
-  border: 1px solid rgba(240, 91, 106, 0.35);
+  border: 1px solid rgba($danger, 0.35);
   border-radius: 6px;
 
-  background: rgba(240, 91, 106, 0.08);
+  background: rgba($danger, 0.08);
 
-  color: #f05b6a;
+  color: $danger;
 
   font-size: 11px;
   font-weight: 600;
@@ -86,11 +90,11 @@
     color 0.15s ease;
 
   &:hover {
-    border-color: rgba(240, 91, 106, 0.65);
+    border-color: rgba($danger, 0.65);
 
-    background: rgba(240, 91, 106, 0.15);
+    background: rgba($danger, 0.15);
 
-    color: #ff7180;
+    color: $danger-hover;
   }
 }
 
@@ -105,23 +109,23 @@
 
     padding: 9px 11px;
 
-    border: 1px solid #202d40;
+    border: 1px solid $border;
     border-radius: 7px;
 
     outline: none;
 
-    background: #0b121e;
+    background: $surface;
 
-    color: #edf2fa;
+    color: $text;
 
     font-size: 12px;
 
     &::placeholder {
-      color: #536176;
+      color: $text-muted;
     }
 
     &:focus {
-      border-color: #3978f6;
+      border-color: $primary;
     }
   }
 }
@@ -139,11 +143,9 @@
 
   padding-right: 4px;
 
-  /* Firefox */
   scrollbar-width: thin;
-  scrollbar-color: #3b4f6f #101927;
+  scrollbar-color: $border-hover $surface-raised;
 
-  /* Chrome / Edge / Safari */
   &::-webkit-scrollbar {
     width: 10px;
   }
@@ -151,24 +153,24 @@
   &::-webkit-scrollbar-track {
     border-radius: 999px;
 
-    background: #101927;
+    background: $surface-raised;
   }
 
   &::-webkit-scrollbar-thumb {
-    border: 2px solid #101927;
+    border: 2px solid $surface-raised;
     border-radius: 999px;
 
-    background: #32445f;
+    background: $border-hover;
 
     transition: background 0.15s ease;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: #4b6fa3;
+    background: $text-muted;
   }
 
   &::-webkit-scrollbar-thumb:active {
-    background: #3978f6;
+    background: $primary;
   }
 
   &::-webkit-scrollbar-corner {
@@ -185,10 +187,10 @@
 
   overflow: hidden;
 
-  border: 1px solid #202d40;
+  border: 1px solid $border;
   border-radius: 9px;
 
-  background: #101927;
+  background: $surface-raised;
 
   transition:
     border-color 0.15s ease,
@@ -197,9 +199,8 @@
     transform 0.1s ease;
 
   &:hover {
-    border-color: #334765;
-
-    background: #152033;
+    border-color: $border-hover;
+    background: $surface-hover;
 
     .asset-card-delete {
       opacity: 1;
@@ -208,33 +209,30 @@
     }
 
     .asset-card-icon {
-      border-color: #334765;
-
-      background: #1b2940;
+      border-color: $border-hover;
+      background: $surface-hover;
     }
   }
 
   &:focus-within {
-    border-color: #3978f6;
+    border-color: $primary;
 
-    box-shadow: 0 0 0 2px rgba(57, 120, 246, 0.12);
+    box-shadow: 0 0 0 2px rgba($primary, 0.12);
   }
 
   &--selected {
-    border-color: #3978f6;
+    border-color: $primary;
 
-    background: rgba(57, 120, 246, 0.09);
+    background: rgba($primary, 0.09);
 
     box-shadow:
-      inset 0 0 0 1px rgba(57, 120, 246, 0.12),
-      0 0 0 1px rgba(57, 120, 246, 0.05);
+      inset 0 0 0 1px rgba($primary, 0.12),
+      0 0 0 1px rgba($primary, 0.05);
 
     .asset-card-icon {
-      border-color: rgba(57, 120, 246, 0.35);
-
-      background: rgba(57, 120, 246, 0.14);
-
-      color: #6d9cff;
+      border-color: rgba($primary, 0.35);
+      background: rgba($primary, 0.14);
+      color: $primary-hover;
     }
   }
 
@@ -249,7 +247,6 @@
     padding: 10px 36px 10px 10px;
 
     cursor: pointer;
-
     user-select: none;
   }
 
@@ -277,10 +274,10 @@
 
     border-radius: 7px;
 
-    background: #141d2d;
+    background: $surface;
 
     &--image {
-      background: #080d16;
+      background: $bg;
     }
 
     svg {
@@ -317,7 +314,7 @@
     strong {
       overflow: hidden;
 
-      color: #dfe6f1;
+      color: $text;
 
       font-size: 11px;
       font-weight: 600;
@@ -330,7 +327,7 @@
     small {
       overflow: hidden;
 
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 9px;
       line-height: 1.2;
@@ -343,7 +340,7 @@
   &-size {
     grid-area: size;
 
-    color: #536176;
+    color: $text-muted;
 
     font-size: 9px;
     line-height: 1;
@@ -353,10 +350,10 @@
 .asset-preview {
   overflow: hidden;
 
-  border: 1px solid #202d40;
+  border: 1px solid $border;
   border-radius: 8px;
 
-  background: #0b121e;
+  background: $surface;
 
   &-header {
     display: flex;
@@ -367,10 +364,10 @@
 
     padding: 8px 10px;
 
-    border-bottom: 1px solid #202d40;
+    border-bottom: 1px solid $border;
 
     span {
-      color: #69778d;
+      color: $text-muted;
 
       font-size: 10px;
       font-weight: 600;
@@ -381,7 +378,7 @@
     strong {
       overflow: hidden;
 
-      color: #a5b0c2;
+      color: $text-secondary;
 
       font-size: 10px;
 
@@ -426,7 +423,7 @@
 }
 
 .asset-selector-pagination-info {
-  color: #69778d;
+  color: $text-muted;
 
   font-size: 10px;
 }
@@ -440,7 +437,7 @@
   > span {
     min-width: 45px;
 
-    color: #a5b0c2;
+    color: $text-secondary;
 
     font-size: 10px;
 
@@ -457,12 +454,12 @@
 
     padding: 0;
 
-    border: 1px solid #202d40;
+    border: 1px solid $border;
     border-radius: 6px;
 
-    background: #131d2c;
+    background: $surface-raised;
 
-    color: #a5b0c2;
+    color: $text-secondary;
 
     cursor: pointer;
 
@@ -472,16 +469,13 @@
       color 0.15s ease;
 
     &:hover:not(:disabled) {
-      border-color: #3978f6;
-
-      background: #182437;
-
-      color: #edf2fa;
+      border-color: $primary;
+      background: $surface-hover;
+      color: $text;
     }
 
     &:disabled {
       opacity: 0.35;
-
       cursor: default;
     }
   }
@@ -500,39 +494,39 @@
 
   border-radius: 999px;
 
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba($text, 0.08);
 
   &-bar {
     height: 100%;
 
     border-radius: inherit;
 
-    background: linear-gradient(90deg, #3978f6, #64a2ff);
+    background: linear-gradient(90deg, $primary, $primary-hover);
 
     transition: width 0.08s linear;
   }
 }
 
 .asset-card--playing {
-  border-color: #3978f6;
+  border-color: $primary;
 
-  box-shadow: 0 0 0 2px rgba(57, 120, 246, 0.15);
+  box-shadow: 0 0 0 2px rgba($primary, 0.15);
 
   .asset-card-icon {
-    color: #6fa1ff;
+    color: $primary-hover;
   }
 
   .asset-card-info strong {
-    color: #6fa1ff;
+    color: $primary-hover;
   }
 }
 
 .asset-card-play--playing {
-  border-color: #3978f6;
+  border-color: $primary;
 
-  background: rgba(57, 120, 246, 0.12);
+  background: rgba($primary, 0.12);
 
-  color: #6fa1ff;
+  color: $primary-hover;
 }
 
 .asset-card-audio-button {
@@ -543,12 +537,12 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid #202d40;
+  border: 1px solid $border;
   border-radius: inherit;
 
-  background: #080d16;
+  background: $bg;
 
-  color: #a5b0c2;
+  color: $text-secondary;
 
   cursor: pointer;
 
@@ -558,15 +552,15 @@
     color 0.15s ease;
 
   &:hover {
-    border-color: #3978f6;
-    background: #182437;
-    color: #edf2fa;
+    border-color: $primary;
+    background: $surface-hover;
+    color: $text;
   }
 
   &--playing {
-    border-color: #3978f6;
-    background: rgba(57, 120, 246, 0.12);
-    color: #6fa1ff;
+    border-color: $primary;
+    background: rgba($primary, 0.12);
+    color: $primary-hover;
   }
 }
 
@@ -594,12 +588,12 @@
 
   padding: 0 18px;
 
-  border: 1px solid #2b5fd7;
+  border: 1px solid rgba($primary, 0.65);
   border-radius: 8px;
 
-  background: rgba(57, 120, 246, 0.08);
+  background: rgba($primary, 0.08);
 
-  color: #edf2fa;
+  color: $text;
 
   font-size: 13px;
   font-weight: 600;
@@ -612,7 +606,7 @@
     transform 0.1s ease;
 
   &:hover {
-    background: rgba(57, 120, 246, 0.18);
+    background: rgba($primary, 0.18);
   }
 
   &:active {
@@ -629,14 +623,13 @@
   position: relative;
 
   width: 100%;
-
   height: 6px;
 
   overflow: hidden;
 
   border-radius: 999px;
 
-  background: #202d40;
+  background: $border;
 }
 
 .asset-preview-progress-bar {
@@ -648,7 +641,7 @@
 
   border-radius: inherit;
 
-  background: #3978f6;
+  background: $primary;
 
   will-change: width;
 }
@@ -660,7 +653,7 @@
   align-items: center;
   justify-content: space-between;
 
-  color: #8a98ae;
+  color: $text-secondary;
 
   font-size: 11px;
   font-weight: 600;
@@ -713,9 +706,9 @@
   border: 1px solid transparent;
   border-radius: 6px;
 
-  background: #182437;
+  background: $surface-raised;
 
-  color: #69778d;
+  color: $text-muted;
 
   cursor: pointer;
 
@@ -738,24 +731,24 @@
 }
 
 .asset-card-rename:hover {
-  border-color: rgba(59, 130, 246, 0.35);
+  border-color: rgba($primary, 0.35);
 
-  background: rgba(59, 130, 246, 0.12);
+  background: rgba($primary, 0.12);
 
-  color: #60a5fa;
+  color: $primary-hover;
 }
 
 .asset-card-delete:hover {
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: rgba($danger, 0.35);
 
-  background: rgba(239, 68, 68, 0.12);
+  background: rgba($danger, 0.12);
 
-  color: #f87171;
+  color: $danger-hover;
 }
 
 .asset-card-rename:focus-visible,
 .asset-card-delete:focus-visible {
-  outline: 2px solid rgba(57, 120, 246, 0.35);
+  outline: 2px solid rgba($primary, 0.35);
 
   outline-offset: 1px;
 }

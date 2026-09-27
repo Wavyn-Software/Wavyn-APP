@@ -51,7 +51,7 @@
 
     min-width: 0;
 
-    color: $alert-text;
+    color: $text;
 
     h2 {
       margin: 0;
@@ -63,7 +63,7 @@
     svg {
       flex-shrink: 0;
 
-      color: $alert-text-muted;
+      color: $text-muted;
     }
   }
 
@@ -79,12 +79,12 @@
 
     box-sizing: border-box;
 
-    border: 1px solid $alert-border;
+    border: 1px solid $border;
     border-radius: 999px;
 
-    background: #0b121e;
+    background: $input-bg;
 
-    color: $alert-text-muted;
+    color: $text-muted;
 
     font-size: 10px;
     font-weight: 700;
@@ -104,10 +104,10 @@
 
     box-sizing: border-box;
 
-    border: 1px dashed #26354b;
+    border: 1px dashed $border;
     border-radius: 8px;
 
-    color: $alert-text-muted;
+    color: $text-muted;
 
     font-size: 11px;
     text-align: center;
@@ -133,7 +133,7 @@
     padding-right: 4px;
 
     scrollbar-width: thin;
-    scrollbar-color: #26354b transparent;
+    scrollbar-color: $border-hover transparent;
 
     &::-webkit-scrollbar {
       width: 5px;
@@ -146,7 +146,7 @@
     &::-webkit-scrollbar-thumb {
       border-radius: 999px;
 
-      background: #26354b;
+      background: $border-hover;
     }
   }
 }
@@ -174,7 +174,7 @@
 
     background: rgba($alert-primary, 0.08);
 
-    color: #6d9cff;
+    color: $primary-hover;
 
     font-size: 8px;
     font-weight: 750;
@@ -211,10 +211,10 @@
 
     box-sizing: border-box;
 
-    border: 1px dashed #26354b;
+    border: 1px dashed $border;
     border-radius: 10px;
 
-    background: radial-gradient(circle at center, rgba($alert-primary, 0.055), transparent 65%), #0d1521;
+    background: radial-gradient(circle at center, rgba($alert-primary, 0.055), transparent 65%), $surface;
 
     text-align: center;
 
@@ -228,18 +228,18 @@
 
       margin-bottom: 10px;
 
-      border: 1px solid #26354b;
+      border: 1px solid $border;
       border-radius: 10px;
 
-      background: #131e2e;
+      background: $surface-raised;
 
-      color: #536176;
+      color: $text-muted;
     }
 
     strong {
       margin-bottom: 4px;
 
-      color: $alert-text-secondary;
+      color: $text-secondary;
 
       font-size: 11px;
       font-weight: 650;
@@ -248,7 +248,7 @@
     span {
       max-width: 190px;
 
-      color: $alert-text-muted;
+      color: $text-muted;
 
       font-size: 9px;
       line-height: 1.45;
@@ -283,7 +283,7 @@
     padding-right: 4px;
 
     scrollbar-width: thin;
-    scrollbar-color: #26354b transparent;
+    scrollbar-color: $border-hover transparent;
   }
 }
 
@@ -332,9 +332,9 @@
 
     border-radius: 8px;
 
-    background: #182437;
+    background: $surface-hover;
 
-    color: #8494aa;
+    color: $text-secondary;
 
     svg {
       width: 17px;
@@ -360,7 +360,7 @@
     strong {
       overflow: hidden;
 
-      color: $alert-text;
+      color: $text;
 
       font-size: 11px;
       font-weight: 650;
@@ -372,7 +372,7 @@
     time {
       flex-shrink: 0;
 
-      color: $alert-text-muted;
+      color: $text-muted;
 
       font-size: 9px;
     }
@@ -388,14 +388,14 @@
 
     margin-bottom: 6px;
 
-    color: $alert-text-secondary;
+    color: $text-secondary;
 
     font-size: 10px;
 
     svg {
       flex-shrink: 0;
 
-      color: $alert-text-muted;
+      color: $text-muted;
     }
 
     span {
@@ -418,12 +418,12 @@
   &-detail {
     padding: 3px 6px;
 
-    border: 1px solid #26354b;
+    border: 1px solid $border;
     border-radius: 5px;
 
-    background: #0b121e;
+    background: $input-bg;
 
-    color: #8494aa;
+    color: $text-secondary;
 
     font-size: 9px;
     line-height: 1;
@@ -442,7 +442,7 @@
   &-provider {
     overflow: hidden;
 
-    color: #536176;
+    color: $text-muted;
 
     font-size: 9px;
 
@@ -532,12 +532,12 @@
 
     padding: 0;
 
-    border: 1px solid #26354b;
+    border: 1px solid $border;
     border-radius: 6px;
 
-    background: #182437;
+    background: $surface-hover;
 
-    color: #8494aa;
+    color: $text-secondary;
 
     cursor: pointer;
 
@@ -557,7 +557,7 @@
 
     background: rgba($alert-primary, 0.12);
 
-    color: #6d9cff;
+    color: $primary-hover;
   }
 
   &-cancel:hover {
@@ -602,12 +602,12 @@
 
       padding: 0;
 
-      border: 1px solid #26354b;
+      border: 1px solid $border;
       border-radius: 6px;
 
       background: $alert-bg;
 
-      color: #8494aa;
+      color: $text-secondary;
 
       cursor: pointer;
 
@@ -621,7 +621,7 @@
 
         background: rgba($alert-primary, 0.1);
 
-        color: #6d9cff;
+        color: $primary-hover;
       }
 
       &:disabled {
@@ -650,14 +650,14 @@
 
       padding: 0 5px;
 
-      border: 1px solid #26354b;
+      border: 1px solid $border;
       border-radius: 6px;
 
       outline: none;
 
-      background: #0b121e;
+      background: $input-bg;
 
-      color: $alert-text;
+      color: $text;
 
       font-size: 10px;
       text-align: center;
@@ -682,6 +682,10 @@
   }
 }
 
+// ============================================================
+// COLA
+// ============================================================
+
 .alert-queue-toggle {
   display: inline-flex;
   align-items: center;
@@ -694,12 +698,12 @@
 
   padding: 0 10px;
 
-  border: 1px solid #26354b;
+  border: 1px solid $border;
   border-radius: 7px;
 
-  background: #182437;
+  background: $surface-hover;
 
-  color: #8494aa;
+  color: $text-secondary;
 
   font-size: 10px;
   font-weight: 650;

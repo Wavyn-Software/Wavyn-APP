@@ -1,5 +1,7 @@
 // src/styles/Components/_AlignmentBottons.scss
 
+@use "../variables" as *;
+
 .alignment-bottons {
   display: flex;
   align-items: center;
@@ -11,10 +13,10 @@
 
   overflow: hidden;
 
-  border: 1px solid #202d40;
+  border: 1px solid $border;
   border-radius: 7px;
 
-  background: #080d16;
+  background: $bg;
 
   button {
     display: flex;
@@ -29,11 +31,10 @@
     padding: 0;
 
     border: 0;
-    border-right: 1px solid #202d40;
+    border-right: 1px solid $border;
 
     background: transparent;
-
-    color: #69778d;
+    color: $text-muted;
 
     cursor: pointer;
 
@@ -46,28 +47,25 @@
     }
 
     &:hover {
-      background: #131d2c;
-
-      color: #a5b0c2;
+      background: $surface-raised;
+      color: $text-secondary;
     }
 
     &:focus-visible {
       position: relative;
 
-      outline: 2px solid #3978f6;
+      outline: 2px solid $primary;
       outline-offset: -2px;
     }
   }
 
   &__button--active {
-    background: rgba(57, 120, 246, 0.12) !important;
-
-    color: #3978f6 !important;
+    background: rgba($primary, 0.12) !important;
+    color: $primary !important;
 
     &:hover {
-      background: rgba(57, 120, 246, 0.18) !important;
-
-      color: #548cff !important;
+      background: rgba($primary, 0.18) !important;
+      color: $primary-hover !important;
     }
   }
 }

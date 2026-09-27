@@ -1,4 +1,5 @@
 // src/styles/Pages/_MultiChatPanel.scss
+@use "../variables" as *;
 
 .multi-chat-panel {
   width: 100%;
@@ -11,9 +12,9 @@
   display: flex;
   flex-direction: column;
 
-  background: #080d16;
+  background: radial-gradient(circle at 50% -20%, rgba($primary, 0.08), transparent 38%), $bg;
 
-  color: #edf2fa;
+  color: $text;
 
   font-family: Inter, system-ui, sans-serif;
 
@@ -26,9 +27,28 @@
 
     padding: 12px 14px;
 
-    border-bottom: 1px solid #202d40;
+    position: relative;
 
-    background: #0e1623;
+    border-bottom: 1px solid $glass-border-soft;
+
+    background: linear-gradient(135deg, rgba($text, 0.055), rgba($text, 0.018));
+
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    overflow: hidden;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% 0%, rgba($primary, 0.07), transparent 32%);
+      pointer-events: none;
+    }
   }
 
   &__title {
@@ -57,12 +77,15 @@
 
     padding: 0 11px;
 
-    border: 1px solid #202d40;
-    border-radius: 7px;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
 
-    background: #131d2c;
+    background: $glass-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
 
-    color: #a5b0c2;
+    color: $text-secondary;
 
     font-size: 10px;
     font-weight: 650;
@@ -75,30 +98,30 @@
       color 0.15s ease;
 
     &--visible {
-      border-color: rgba(53, 201, 143, 0.3);
+      border-color: rgba($success, 0.3);
 
-      background: rgba(53, 201, 143, 0.07);
+      background: rgba($success, 0.07);
 
-      color: #35c98f;
+      color: $success;
 
       &:hover {
-        border-color: rgba(53, 201, 143, 0.5);
+        border-color: rgba($success, 0.5);
 
-        background: rgba(53, 201, 143, 0.12);
+        background: rgba($success, 0.12);
       }
     }
 
     &--hidden {
-      border-color: rgba(240, 169, 78, 0.3);
+      border-color: rgba($warning, 0.3);
 
-      background: rgba(240, 169, 78, 0.07);
+      background: rgba($warning, 0.07);
 
-      color: #f0a94e;
+      color: $warning;
 
       &:hover {
-        border-color: rgba(240, 169, 78, 0.5);
+        border-color: rgba($warning, 0.5);
 
-        background: rgba(240, 169, 78, 0.12);
+        background: rgba($warning, 0.12);
       }
     }
   }
@@ -120,10 +143,30 @@
   }
 
   &__section {
-    overflow: visible;
-    border: 1px solid #202d40;
-    border-radius: 10px;
-    background: #0e1623;
+    position: relative;
+
+    flex: 0 0 auto;
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius;
+
+    background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
+
+    box-shadow: $glass-shadow;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, $glass-highlight, transparent 40%);
+      pointer-events: none;
+    }
   }
 
   &__section-header {
@@ -132,11 +175,15 @@
     justify-content: space-between;
     gap: 16px;
     padding: 11px 13px;
-    border-bottom: 1px solid #202d40;
+    position: relative;
+
+    border-bottom: 1px solid rgba($text, 0.065);
+
+    background: rgba($text, 0.012);
 
     h2 {
       margin: 0;
-      color: #edf2fa;
+      color: $text;
       font-size: 12px;
       font-weight: 700;
     }
@@ -144,7 +191,7 @@
     span {
       display: block;
       margin-top: 3px;
-      color: #69778d;
+      color: $text-muted;
       font-size: 10px;
     }
   }
@@ -159,7 +206,7 @@
   }
 
   &__platform {
-    --platform-color: #69778d;
+    --platform-color: $text-muted;
 
     min-width: 0;
     height: 46px;
@@ -168,10 +215,15 @@
     justify-content: center;
     gap: 9px;
     padding: 0 12px;
-    border: 1px solid #202d40;
-    border-radius: 7px;
-    background: #080d16;
-    color: #69778d;
+    border: 1px solid rgba($text, 0.07);
+    border-radius: $radius-sm;
+    background: rgba($text, 0.025);
+    color: $text-muted;
+
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     font: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -183,19 +235,19 @@
       box-shadow 0.15s ease;
 
     &:hover {
-      border-color: #344258;
-      color: #a5b0c2;
+      border-color: $border-hover;
+      color: $text-secondary;
     }
 
     &--active {
       border-color: var(--platform-color);
-      background: color-mix(in srgb, var(--platform-color) 10%, #080d16);
+      background: color-mix(in srgb, var(--platform-color) 10%, $bg);
       color: var(--platform-color);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--platform-color) 15%, transparent);
 
       &:hover {
         border-color: var(--platform-color);
-        background: color-mix(in srgb, var(--platform-color) 15%, #080d16);
+        background: color-mix(in srgb, var(--platform-color) 15%, $bg);
         color: var(--platform-color);
       }
     }
@@ -225,11 +277,14 @@
       width: 100%;
       height: 38px;
       box-sizing: border-box;
-      border: 1px solid #202d40;
-      border-radius: 7px;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
       padding: 0 14px;
-      background: #182334;
-      color: #a5b0c2;
+      background: $glass-bg;
+      box-shadow: $glass-shadow-inset;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+      color: $text-secondary;
       font: inherit;
       font-size: 11px;
       font-weight: 700;
@@ -241,19 +296,19 @@
         box-shadow 0.15s ease;
 
       &:hover {
-        border-color: #3978f6;
-        background: color-mix(in srgb, #3978f6 10%, #182334);
-        color: #3978f6;
+        border-color: $primary;
+        background: color-mix(in srgb, $primary 10%, $surface-hover);
+        color: $primary;
       }
 
       &:focus-visible {
         outline: none;
-        border-color: #3978f6;
-        box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.15);
       }
 
       &:active {
-        background: color-mix(in srgb, #3978f6 15%, #182334);
+        background: color-mix(in srgb, $primary 15%, $surface-hover);
       }
     }
   }
@@ -280,10 +335,12 @@
       flex-direction: column;
       gap: 12px;
       padding: 14px;
-      border: 1px solid #202d40;
-      border-radius: 9px;
-      background: #0a111d;
+      border: 1px solid rgba($text, 0.065);
+      border-radius: $radius-md;
+      background: linear-gradient(135deg, rgba($text, 0.035), rgba($text, 0.012));
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       transition:
         border-color 0.15s ease,
         background 0.15s ease,
@@ -291,7 +348,7 @@
 
       &:hover {
         border-color: #2d3b51;
-        background: #0c1421;
+        background: rgba($text, 0.045);
       }
 
       > h3 {
@@ -299,22 +356,22 @@
         align-items: center;
         gap: 8px;
         margin: 0 0 2px;
-        color: #edf2fa;
+        color: $text;
         font-size: 12px;
         font-weight: 700;
         line-height: 1.2;
       }
 
       &:nth-child(1) > h3::before {
-        background: #3978f6;
+        background: $primary;
       }
 
       &:nth-child(2) > h3::before {
-        background: #69778d;
+        background: $text-muted;
       }
 
       &:nth-child(3) > h3::before {
-        background: #a5b0c2;
+        background: $text-secondary;
       }
     }
   }
@@ -323,7 +380,7 @@
     gap: 7px;
 
     > span {
-      color: #69778d;
+      color: $text-muted;
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.07em;
@@ -337,7 +394,7 @@
     input[type="range"] {
       height: 4px;
       border-radius: 999px;
-      accent-color: #3978f6;
+      accent-color: $primary;
     }
 
     .multi-chat-panel__number {
@@ -355,8 +412,11 @@
   &__controls--colors &__color {
     height: 36px;
     padding: 4px 7px;
-    border-radius: 7px;
-    background: #080d16;
+    border-radius: $radius-sm;
+    background: $input-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
 
     input[type="color"] {
       width: 26px;
@@ -394,7 +454,7 @@
     gap: 6px;
 
     > span {
-      color: #69778d;
+      color: $text-muted;
       font-size: 10px;
       font-weight: 650;
       letter-spacing: 0.04em;
@@ -416,7 +476,7 @@
       width: 0;
       height: 4px;
       margin: 0;
-      accent-color: #3978f6;
+      accent-color: $primary;
       cursor: pointer;
     }
 
@@ -428,7 +488,7 @@
     > span {
       flex: 0 0 auto;
       min-width: 38px;
-      color: #a5b0c2;
+      color: $text-secondary;
       font-size: 11px;
       font-variant-numeric: tabular-nums;
       text-align: right;
@@ -443,13 +503,18 @@
     align-items: center;
     gap: 7px;
     padding: 5px 7px;
-    border: 1px solid #202d40;
-    border-radius: 7px;
-    background: #080d16;
-    transition: border-color 0.15s ease;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
+    background: $input-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
 
     &:focus-within {
-      border-color: #3978f6;
+      border-color: $primary;
     }
 
     input[type="color"] {
@@ -472,7 +537,7 @@
     border: 0;
     outline: none;
     background: transparent;
-    color: #edf2fa;
+    color: $text;
     font: inherit;
     font-size: 12px;
   }
@@ -485,13 +550,18 @@
     justify-content: space-between;
     align-items: center;
     overflow: hidden;
-    border: 1px solid #202d40;
-    border-radius: 7px;
-    background: #080d16;
-    transition: border-color 0.15s ease;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
+    background: $input-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
 
     &:focus-within {
-      border-color: #3978f6;
+      border-color: $primary;
     }
 
     .multi-chat-panel__input {
@@ -503,7 +573,7 @@
       border: 0;
       outline: none;
       background: transparent;
-      color: #edf2fa;
+      color: $text;
       font: inherit;
       font-size: 12px;
     }
@@ -511,7 +581,7 @@
     > span {
       flex-shrink: 0;
       padding-right: 8px;
-      color: #69778d;
+      color: $text-muted;
       font-size: 10px;
     }
   }
@@ -521,7 +591,7 @@
     align-items: center;
     justify-content: center;
     min-height: 200px;
-    color: #69778d;
+    color: $text-muted;
     font-size: 12px;
   }
 
@@ -535,13 +605,13 @@
   }
 
   &__message-platform {
-    --platform-color: #69778d;
+    --platform-color: $text-muted;
 
     min-width: 0;
     padding: 0 13px;
 
     &:not(:first-child) {
-      border-left: 1px solid #202d40;
+      border-left: 1px solid rgba($text, 0.065);
     }
   }
 
@@ -570,7 +640,7 @@
   }
 
   &__ignored-users-label {
-    color: #69778d;
+    color: $text-muted;
     font-size: 10px;
     font-weight: 650;
     letter-spacing: 0.04em;
@@ -588,11 +658,14 @@
       height: 34px;
       box-sizing: border-box;
       padding: 0 8px;
-      border: 1px solid #202d40;
-      border-radius: 7px;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
       outline: none;
-      background: #080d16;
-      color: #edf2fa;
+      background: $input-bg;
+      box-shadow: $glass-shadow-inset;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+      color: $text;
       font: inherit;
       font-size: 11px;
       transition: border-color 0.15s ease;
@@ -610,10 +683,13 @@
       flex: 0 0 auto;
       height: 34px;
       padding: 0 10px;
-      border: 1px solid #202d40;
-      border-radius: 7px;
-      background: #182334;
-      color: #a5b0c2;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
+      background: $glass-bg;
+      box-shadow: $glass-shadow-inset;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+      color: $text-secondary;
       font: inherit;
       font-size: 10px;
       font-weight: 700;
@@ -625,7 +701,7 @@
 
       &:hover {
         border-color: var(--platform-color);
-        background: color-mix(in srgb, var(--platform-color) 10%, #182334);
+        background: color-mix(in srgb, var(--platform-color) 10%, $surface-hover);
         color: var(--platform-color);
       }
     }
@@ -644,10 +720,13 @@
     gap: 5px;
     max-width: 100%;
     padding: 4px 5px 4px 8px;
-    border: 1px solid #202d40;
-    border-radius: 5px;
-    background: #080d16;
-    color: #a5b0c2;
+    border: 1px solid rgba($text, 0.065);
+    border-radius: $radius-sm;
+    background: rgba($text, 0.025);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: $text-secondary;
     font-size: 10px;
 
     span {
@@ -665,14 +744,14 @@
       border: 0;
       border-radius: 4px;
       background: transparent;
-      color: #69778d;
+      color: $text-muted;
       font-size: 14px;
       line-height: 16px;
       cursor: pointer;
 
       &:hover {
-        background: #202d40;
-        color: #edf2fa;
+        background: $border;
+        color: $text;
       }
     }
   }
@@ -700,7 +779,7 @@
   padding: 8px 5px;
 
   scrollbar-width: thin;
-  scrollbar-color: #344258 transparent;
+  scrollbar-color: $border-hover transparent;
 }
 
 .multi-chat-panel__messages {
@@ -727,7 +806,7 @@
 
   border-radius: 6px;
 
-  color: #edf2fa;
+  color: $text;
 
   font-size: 12px;
   line-height: 20px;
@@ -735,7 +814,7 @@
   transition: background 0.15s ease;
 
   &:hover {
-    background: #182334;
+    background: rgba($text, 0.035);
 
     .multi-chat-panel__message-delete {
       opacity: 1;
@@ -751,7 +830,6 @@
   display: block;
 
   overflow-wrap: anywhere;
-  word-break: break-word;
 
   font-size: 15px;
   line-height: 20px;
@@ -781,12 +859,11 @@
   vertical-align: middle;
 
   overflow-wrap: anywhere;
-  word-break: break-word;
 
   font-size: 15px;
   line-height: 20px;
 
-  color: #3978f6;
+  color: $primary;
 
   cursor: pointer;
 
@@ -814,7 +891,7 @@
   border-radius: 5px;
 
   background: transparent;
-  color: #69778d;
+  color: $text-muted;
 
   opacity: 0;
   pointer-events: none;
@@ -829,8 +906,8 @@
     color 0.15s ease;
 
   &:hover {
-    background: #202d40;
-    color: #edf2fa;
+    background: $border;
+    color: $text;
   }
 
   &:focus-visible {
@@ -839,8 +916,8 @@
 
     outline: none;
 
-    background: #202d40;
-    color: #edf2fa;
+    background: $border;
+    color: $text;
   }
 }
 
@@ -937,10 +1014,10 @@
 
   padding: 4px;
 
-  border: 1px solid #344258;
+  border: 1px solid $border-hover;
   border-radius: 999px;
 
-  background: #0e1623;
+  background: $surface;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 
   pointer-events: none;
@@ -956,7 +1033,7 @@
 
   border-radius: 999px;
 
-  color: #a5b0c2;
+  color: $text-secondary;
 
   font-size: 10px;
   font-weight: 700;
@@ -972,10 +1049,10 @@
 
   padding: 0 10px;
 
-  border: 1px solid #3978f6;
+  border: 1px solid $primary;
   border-radius: 999px;
 
-  background: #3978f6;
+  background: $primary;
   color: #ffffff;
 
   font: inherit;
@@ -1013,11 +1090,11 @@
   display: grid;
   place-items: center;
 
-  border: 1px solid #344258;
+  border: 1px solid $border-hover;
   border-radius: 999px;
 
-  background: #0e1623;
-  color: #a5b0c2;
+  background: $surface;
+  color: $text-secondary;
 
   font: inherit;
   font-size: 10px;
@@ -1056,9 +1133,9 @@
   }
 
   &:hover {
-    border-color: #3978f6;
-    background: #182334;
-    color: #edf2fa;
+    border-color: $primary;
+    background: rgba($text, 0.035);
+    color: $text;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 
     .multi-chat-panel__scroll-paused-status {
@@ -1072,8 +1149,8 @@
 
   &:focus-visible {
     outline: none;
-    border-color: #3978f6;
-    box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, 0.15);
   }
 }
 
@@ -1105,7 +1182,7 @@
 
   border-radius: 999px;
 
-  background: #3978f6;
+  background: $primary;
   color: #ffffff;
 
   font-size: 9px;
@@ -1143,11 +1220,11 @@
 
   padding: 0 11px;
 
-  border: 1px solid #344258;
+  border: 1px solid $border-hover;
   border-radius: 999px;
 
-  background: #0e1623;
-  color: #a5b0c2;
+  background: $surface;
+  color: $text-secondary;
 
   font-size: 10px;
   font-weight: 600;
@@ -1166,18 +1243,18 @@
     box-shadow 0.15s ease;
 
   &:hover {
-    border-color: #3978f6;
-    background: #182334;
-    color: #edf2fa;
+    border-color: $primary;
+    background: rgba($text, 0.035);
+    color: $text;
 
     box-shadow: 0 5px 16px rgba(0, 0, 0, 0.35);
   }
 
   &:focus-visible {
     outline: none;
-    border-color: #3978f6;
+    border-color: $primary;
     box-shadow:
-      0 0 0 3px rgba(57, 120, 246, 0.15),
+      0 0 0 3px rgba($primary, 0.15),
       0 4px 12px rgba(0, 0, 0, 0.25);
   }
 
@@ -1212,13 +1289,13 @@
 
 .multi-chat-panel__cursor-count-ring-bg {
   fill: none;
-  stroke: #202d40;
+  stroke: $border;
   stroke-width: 1.5;
 }
 
 .multi-chat-panel__cursor-count-ring-progress {
   fill: none;
-  stroke: #a5b0c2;
+  stroke: $text-secondary;
   stroke-width: 1.5;
 
   stroke-linecap: round;
@@ -1233,7 +1310,7 @@
   position: relative;
   z-index: 1;
 
-  color: #a5b0c2;
+  color: $text-secondary;
 
   font-size: 9px;
   font-weight: 700;
