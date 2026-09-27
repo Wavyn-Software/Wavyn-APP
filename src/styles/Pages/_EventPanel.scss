@@ -566,28 +566,6 @@
   }
 }
 
-@media (max-width: 650px) {
-  .event-panel-field {
-    &__options {
-      grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr);
-
-      .event-panel-field__option--font {
-        grid-column: 1 / -1;
-      }
-
-      .event-panel-field__option--color {
-        grid-column: 1 / 2;
-      }
-
-      .event-panel-field__option--align {
-        grid-column: 2 / 3;
-      }
-    }
-  }
-}
-
 .event-panel-color {
   width: 100%;
   height: 38px;
@@ -706,5 +684,27 @@
     color: $text-secondary;
 
     font-size: 9px;
+  }
+}
+
+@media (max-width: 750px) {
+  .event-panel-field {
+    &__options {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+      .event-panel-field__option--font {
+        grid-column: 1 / -1;
+      }
+
+      .event-panel-field__option--color {
+        grid-column: 1 / 2;
+      }
+
+      .event-panel-field__option--align {
+        grid-column: 2 / 3;
+      }
+    }
   }
 }

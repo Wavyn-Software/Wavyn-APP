@@ -1,6 +1,6 @@
 // src/app/page.tsx
 
-import { ExternalLink, Monitor, Settings } from "lucide-react";
+import { Construction, ExternalLink, Monitor, Settings } from "lucide-react";
 
 import Link from "next/link";
 
@@ -77,12 +77,33 @@ export default function HomePage() {
         <main className="home">
             <header className="home-header">
                 <div className="home-header-title">
-                    <h1>OBS - Streaming</h1>
-                    <p>Centro de control de la aplicación.</p>
+                    <img
+                        src="/OBS-Streaming.png"
+                        alt="OBS - Streaming"
+                    />
+                    <div>
+                        <h1>OBS - Streaming</h1>
+                        <p>Centro de control de la aplicación.</p>
+                    </div>
                 </div>
 
                 <div className="home-header-version">v{process.env.NEXT_PUBLIC_APP_VERSION}</div>
             </header>
+
+            <div className="home-message-development">
+                <div className="home-message-development-icon">
+                    <Construction size={40} />
+                </div>
+
+                <div className="home-message-development-content">
+                    <strong>Aplicación en desarrollo</strong>
+
+                    <p>
+                        La aplicación se encuentra en fase de desarrollo. Muchos de los componentes aún no están disponibles, y
+                        algunos pueden no funcionar correctamente.
+                    </p>
+                </div>
+            </div>
 
             <section className="home-grid">
                 <Link
@@ -129,6 +150,7 @@ export default function HomePage() {
                             key={page.name}
                             className="home-page"
                         >
+                            {page.isInDevelopment && <div className="home-page-tag">En Desarrollo</div>}
                             <div className="home-page-info">
                                 <strong>{page.name}</strong>
 

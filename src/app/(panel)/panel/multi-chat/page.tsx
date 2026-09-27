@@ -2,7 +2,7 @@
 
 "use client";
 
-import { ArrowDown, MessageSquareText, Pause, Settings, Trash2 } from "lucide-react";
+import { ArrowDown, MessageSquareText, Pause, Trash2, Wrench, WrenchOff } from "lucide-react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -28,7 +28,6 @@ import { getColorSimilarity, invertColor } from "@/utils/colors";
 
 import useSocket from "@/core/socket/useSocket";
 import { Platform } from "@/shared/platform/Platform";
-import Link from "next/link";
 
 type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;
 
@@ -403,7 +402,7 @@ export default function MultiChatPanel() {
                             }
                         }}
                     >
-                        <Settings size={15} />
+                        {showConfigurationPanel ? <Wrench size={15} /> : <WrenchOff size={15} />}
 
                         {"Configuración"}
                     </button>

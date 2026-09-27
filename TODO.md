@@ -1,5 +1,11 @@
-[ ] Cuando se pone un filtro, y se quitar, los mensajes no aparecen en el orden correcto
+[ ] Mejorar el diseño del WA-Chat
+[ ] Mejor diseño para las alertas
 [ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
+[ ] Crear un autoupdate, cuando se inicie la palicación
+[ ] Crear el icono para la app
+[ ] Crear una versión beta
+
+[ ] Cuando se pone un filtro, y se quitar, los mensajes no aparecen en el orden correcto
 [ ] Alertas tambián variantes los tiers de Twitch
 [ ] Revisar la cola de alertas cuando el overlay no esta activo, debe de pasar la alerta igualmente o no pasarse
 [ ] Añadir overlay y banner de redes sociales
