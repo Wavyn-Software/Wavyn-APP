@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, History } from 
 
 import type { Alert } from "@/shared/models/Alert";
 
+import NumberInput from "../Panel/NumberInput";
 import AlertCard from "./AlertCard";
 
 interface Props {
@@ -89,8 +90,7 @@ export default function AlertHistory({ alerts, page, total, totalPages, onPageCh
                 </div>
 
                 <div className="alert-pagination-page">
-                    <input
-                        type="number"
+                    <NumberInput
                         min={1}
                         max={totalPages}
                         value={pageInput}

@@ -21,6 +21,7 @@ import { MessageType } from "@/shared/socket/MessageType";
 import { useState } from "react";
 
 import Loading from "@/components/Panel/Loading";
+import NumberInput from "@/components/Panel/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 import { DEFAULT_WACHAT_OVERLAY_SETTINGS } from "@/shared/models/WaChatOverlaySettings";
 
@@ -322,9 +323,8 @@ export default function WaChatPanel() {
                                         />
 
                                         <div className="wa-chat-panel__number">
-                                            <input
+                                            <NumberInput
                                                 className="wa-chat-panel__input"
-                                                type="number"
                                                 min="0"
                                                 max="100"
                                                 step="1"
@@ -398,9 +398,8 @@ export default function WaChatPanel() {
                                         />
 
                                         <div className="wa-chat-panel__number">
-                                            <input
+                                            <NumberInput
                                                 className="wa-chat-panel__input"
-                                                type="number"
                                                 min="0"
                                                 max="100"
                                                 step="1"
@@ -507,9 +506,8 @@ export default function WaChatPanel() {
                             <span>Tiempo de vida de los mensajes</span>
                             <div className="wa-chat-panel__number-with-reset">
                                 <div className="wa-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="wa-chat-panel__input"
-                                        type="number"
                                         min="0"
                                         value={settings.messageTimeout}
                                         onChange={event => change("messageTimeout", Number(event.target.value))}
@@ -628,9 +626,8 @@ export default function WaChatPanel() {
                             <span>Altura de los badges del broadcaster</span>
                             <div className="wa-chat-panel__number-with-reset">
                                 <div className="wa-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="wa-chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.broadcasterBadgeHeight}
                                         onChange={event => change("broadcasterBadgeHeight", Number(event.target.value))}
@@ -651,9 +648,8 @@ export default function WaChatPanel() {
                             <span>Altura de los badges de los usuarios</span>
                             <div className="wa-chat-panel__number-with-reset">
                                 <div className="wa-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="wa-chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.viewerBadgeHeight}
                                         onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
@@ -674,9 +670,8 @@ export default function WaChatPanel() {
                             <span>Altura de los emotes en el mensaje</span>
                             <div className="wa-chat-panel__number-with-reset">
                                 <div className="wa-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="wa-chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.imageHeight}
                                         onChange={event => change("imageHeight", Number(event.target.value))}
@@ -695,9 +690,8 @@ export default function WaChatPanel() {
                             <span>Altura de los emotes de solo emote</span>
                             <div className="wa-chat-panel__number-with-reset">
                                 <div className="wa-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="wa-chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.emoteTypeImageHeight}
                                         onChange={event => change("emoteTypeImageHeight", Number(event.target.value))}

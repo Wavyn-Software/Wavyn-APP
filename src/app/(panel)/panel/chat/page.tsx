@@ -22,6 +22,7 @@ import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 import { useState } from "react";
 
 import Loading from "@/components/Panel/Loading";
+import NumberInput from "@/components/Panel/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 import { DEFAULT_CHAT_OVERLAY_SETTINGS } from "@/shared/models/ChatOverlaySettings";
 
@@ -321,9 +322,8 @@ export default function ChatPanel() {
                                         />
 
                                         <div className="chat-panel__number">
-                                            <input
+                                            <NumberInput
                                                 className="chat-panel__input"
-                                                type="number"
                                                 min="0"
                                                 max="100"
                                                 step="1"
@@ -416,9 +416,8 @@ export default function ChatPanel() {
                                         />
 
                                         <div className="chat-panel__number">
-                                            <input
+                                            <NumberInput
                                                 className="chat-panel__input"
-                                                type="number"
                                                 min="0"
                                                 max="100"
                                                 step="1"
@@ -505,9 +504,8 @@ export default function ChatPanel() {
                                         />
 
                                         <div className="chat-panel__number">
-                                            <input
+                                            <NumberInput
                                                 className="chat-panel__input"
-                                                type="number"
                                                 min="0"
                                                 max="100"
                                                 step="1"
@@ -595,9 +593,8 @@ export default function ChatPanel() {
 
                             <div className="chat-panel__number-with-reset">
                                 <div className="chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="chat-panel__input"
-                                        type="number"
                                         min="0"
                                         value={settings.messageTimeout}
                                         onChange={event => change("messageTimeout", Number(event.target.value))}
@@ -727,9 +724,8 @@ export default function ChatPanel() {
 
                             <div className="chat-panel__number-with-reset">
                                 <div className="chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.broadcasterBadgeHeight}
                                         onChange={event => change("broadcasterBadgeHeight", Number(event.target.value))}
@@ -751,9 +747,8 @@ export default function ChatPanel() {
 
                             <div className="chat-panel__number-with-reset">
                                 <div className="chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.viewerBadgeHeight}
                                         onChange={event => change("viewerBadgeHeight", Number(event.target.value))}
@@ -775,9 +770,8 @@ export default function ChatPanel() {
 
                             <div className="chat-panel__number-with-reset">
                                 <div className="chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.imageHeight}
                                         onChange={event => change("imageHeight", Number(event.target.value))}
@@ -797,9 +791,8 @@ export default function ChatPanel() {
 
                             <div className="chat-panel__number-with-reset">
                                 <div className="chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.emoteTypeImageHeight}
                                         onChange={event => change("emoteTypeImageHeight", Number(event.target.value))}

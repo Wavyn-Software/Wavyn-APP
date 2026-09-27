@@ -9,6 +9,7 @@ import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import useFonts from "@/hooks/useFonts";
 import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
+import NumberInput from "../Panel/NumberInput";
 import SettingSelect from "../Settings/SettingSelect";
 
 const WEIGHT_NAMES: Record<number, string> = {
@@ -121,8 +122,7 @@ export default function EventField({
                         <span>Tamaño</span>
 
                         <div className="event-panel-number">
-                            <input
-                                type="number"
+                            <NumberInput
                                 min={8}
                                 max={200}
                                 step={1}

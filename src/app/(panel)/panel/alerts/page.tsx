@@ -21,6 +21,7 @@ import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
 import useAlerts from "@/hooks/useAlerts";
 
+import NumberInput from "@/components/Panel/NumberInput";
 import type { Alert } from "@/shared/models/Alert";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -253,8 +254,7 @@ export default function AlertsPanel() {
                 </button>
 
                 <div className="alert-panel__pagination-page">
-                    <input
-                        type="number"
+                    <NumberInput
                         min={1}
                         max={totalPages}
                         value={pageInput}

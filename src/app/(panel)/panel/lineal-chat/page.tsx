@@ -22,6 +22,7 @@ import VerticalAlignmentBottons from "@/components/Panel/VerticalAlignmentBotton
 import { useState } from "react";
 
 import Loading from "@/components/Panel/Loading";
+import NumberInput from "@/components/Panel/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 import { DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/LinealChatOverlaySettings";
 
@@ -321,9 +322,8 @@ export default function LinealChatPanel() {
                                         />
 
                                         <div className="lineal-chat-panel__number">
-                                            <input
+                                            <NumberInput
                                                 className="lineal-chat-panel__input"
-                                                type="number"
                                                 min="0"
                                                 max="100"
                                                 step="1"
@@ -381,9 +381,8 @@ export default function LinealChatPanel() {
                                 <span>Altura del fondo</span>
                                 <div className="lineal-chat-panel__number-with-reset">
                                     <div className="lineal-chat-panel__number">
-                                        <input
+                                        <NumberInput
                                             className="lineal-chat-panel__input"
-                                            type="number"
                                             min="0"
                                             value={settings.backgroundHeight}
                                             onChange={event => change("backgroundHeight", Number(event.target.value))}
@@ -482,9 +481,8 @@ export default function LinealChatPanel() {
                             <span>Tiempo de vida de los mensajes</span>
                             <div className="lineal-chat-panel__number-with-reset">
                                 <div className="lineal-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="lineal-chat-panel__input"
-                                        type="number"
                                         min="0"
                                         value={settings.messageTimeout}
                                         onChange={event => change("messageTimeout", Number(event.target.value))}
@@ -603,9 +601,8 @@ export default function LinealChatPanel() {
                             <span>Altura de los emotes en el mensaje</span>
                             <div className="lineal-chat-panel__number-with-reset">
                                 <div className="lineal-chat-panel__number">
-                                    <input
+                                    <NumberInput
                                         className="lineal-chat-panel__input"
-                                        type="number"
                                         min="1"
                                         value={settings.imageHeight}
                                         onChange={event => change("imageHeight", Number(event.target.value))}

@@ -5,6 +5,7 @@ import AssetSelector from "@/components/Assets/AssetSelector";
 
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
+import NumberInput from "../Panel/NumberInput";
 import SettingSelect from "./SettingSelect";
 import SettingVariantField from "./SettingVariantField";
 
@@ -45,9 +46,8 @@ export default function SettingField({
 
             case "number":
                 return (
-                    <input
+                    <NumberInput
                         className="setting-field-control"
-                        type="number"
                         value={value}
                         placeholder={placeholder}
                         disabled={disabled}

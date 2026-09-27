@@ -13,6 +13,7 @@ import AlertImageStyleField from "./AlertImageStyleField";
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
+import NumberInput from "../Panel/NumberInput";
 
 interface AlertVisualEditorProps {
     alertType: StreamElementsEventType;
@@ -60,8 +61,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                             <span>Ancho máximo</span>
 
                             <div className="alert-editor-number">
-                                <input
-                                    type="number"
+                                <NumberInput
                                     min={100}
                                     step={10}
                                     value={visual.maxWidth}
@@ -82,8 +82,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                             <span>Alto máximo</span>
 
                             <div className="alert-editor-number">
-                                <input
-                                    type="number"
+                                <NumberInput
                                     min={100}
                                     step={10}
                                     value={visual.maxHeight}

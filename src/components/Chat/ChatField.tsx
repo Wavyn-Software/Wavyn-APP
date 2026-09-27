@@ -9,6 +9,7 @@ import FontSelector from "@/components/Fonts/FontSelector";
 import SettingSelect from "@/components/Settings/SettingSelect";
 
 import useFonts from "@/hooks/useFonts";
+import NumberInput from "../Panel/NumberInput";
 
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
@@ -118,8 +119,7 @@ export function ChatFontOptions({
                 <span>Tamaño</span>
 
                 <div className="chat-panel-number">
-                    <input
-                        type="number"
+                    <NumberInput
                         min={8}
                         max={200}
                         step={1}
@@ -149,8 +149,7 @@ export function ChatFontOptions({
                     <span>Text width</span>
 
                     <div className="chat-panel-number">
-                        <input
-                            type="number"
+                        <NumberInput
                             min={50}
                             max={200}
                             step={1}
@@ -190,8 +189,7 @@ export function ChatNumberOption({ label, value, min = 0, max = 200, step = 1, u
             <span>{label}</span>
 
             <div className="chat-panel-number">
-                <input
-                    type="number"
+                <NumberInput
                     min={min}
                     max={max}
                     step={step}

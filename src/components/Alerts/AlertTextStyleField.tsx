@@ -6,6 +6,7 @@ import FontSelector from "@/components/Fonts/FontSelector";
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import type { AlertTextStyle } from "@/shared/models/AlertVisualSettings";
+import NumberInput from "../Panel/NumberInput";
 
 interface Props {
     title: string;
@@ -63,8 +64,7 @@ export default function AlertTextStyleField({ title, value, onChange }: Readonly
                         <span>Tamaño</span>
 
                         <div className="event-panel-number">
-                            <input
-                                type="number"
+                            <NumberInput
                                 min={8}
                                 max={200}
                                 step={1}
@@ -86,8 +86,7 @@ export default function AlertTextStyleField({ title, value, onChange }: Readonly
                         <span>Peso</span>
 
                         <div className="event-panel-number">
-                            <input
-                                type="number"
+                            <NumberInput
                                 min={100}
                                 max={900}
                                 step={100}

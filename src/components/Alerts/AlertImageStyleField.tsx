@@ -5,6 +5,7 @@
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
+import NumberInput from "../Panel/NumberInput";
 
 interface Props {
     value: AlertImageStyle;
@@ -41,8 +42,7 @@ export default function AlertImageStyleField({ value, onChange }: Readonly<Props
                     <span>Ancho máximo</span>
 
                     <div className="alert-editor-number">
-                        <input
-                            type="number"
+                        <NumberInput
                             min={1}
                             step={10}
                             value={value.maxWidth}
@@ -62,8 +62,7 @@ export default function AlertImageStyleField({ value, onChange }: Readonly<Props
                     <span>Alto máximo</span>
 
                     <div className="alert-editor-number">
-                        <input
-                            type="number"
+                        <NumberInput
                             min={1}
                             step={10}
                             value={value.maxHeight}
