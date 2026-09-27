@@ -25,6 +25,14 @@ body {
   position: relative;
 }
 
+input {
+  padding: 0 8px;
+}
+
+input[type="number"] {
+  padding: 0;
+}
+
 .overlay-root {
   position: fixed;
 

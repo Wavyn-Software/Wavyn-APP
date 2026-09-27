@@ -534,7 +534,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0;
-    padding: 13px;
+    padding: 13px 0;
   }
 
   &__message-platform {
@@ -760,6 +760,7 @@
 
   .chat-panel__message-settings {
     grid-template-columns: 1fr;
+    padding: 0 13px;
   }
 
   .chat-panel__message-platform {
