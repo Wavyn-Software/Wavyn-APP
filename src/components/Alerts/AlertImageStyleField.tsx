@@ -4,8 +4,8 @@
 
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
+import NumberInput from "@/components/Panel/NumberInput";
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
-import NumberInput from "../Panel/NumberInput";
 
 interface Props {
     value: AlertImageStyle;

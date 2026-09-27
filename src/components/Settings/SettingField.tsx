@@ -3,9 +3,9 @@
 
 import AssetSelector from "@/components/Assets/AssetSelector";
 
+import NumberInput from "@/components/Panel/NumberInput";
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
-import NumberInput from "../Panel/NumberInput";
 import SettingSelect from "./SettingSelect";
 import SettingVariantField from "./SettingVariantField";
 

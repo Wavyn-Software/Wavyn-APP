@@ -10,10 +10,10 @@ import AlertTextStyleField from "./AlertTextStyleField";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "./AlertImageStyleField";
 
+import NumberInput from "@/components/Panel/NumberInput";
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
-import NumberInput from "../Panel/NumberInput";
 
 interface AlertVisualEditorProps {
     alertType: StreamElementsEventType;

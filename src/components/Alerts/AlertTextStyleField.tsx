@@ -5,8 +5,8 @@
 import FontSelector from "@/components/Fonts/FontSelector";
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
+import NumberInput from "@/components/Panel/NumberInput";
 import type { AlertTextStyle } from "@/shared/models/AlertVisualSettings";
-import NumberInput from "../Panel/NumberInput";
 
 interface Props {
     title: string;

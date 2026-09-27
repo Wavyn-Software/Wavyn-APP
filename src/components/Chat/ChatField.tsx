@@ -8,8 +8,8 @@ import FontSelector from "@/components/Fonts/FontSelector";
 
 import SettingSelect from "@/components/Settings/SettingSelect";
 
+import NumberInput from "@/components/Panel/NumberInput";
 import useFonts from "@/hooks/useFonts";
-import NumberInput from "../Panel/NumberInput";
 
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",

@@ -206,7 +206,7 @@ export default function WaChatPanel() {
                 <div className="wa-chat-panel__title">
                     <MessagesSquare size={17} />
 
-                    <span>Chat</span>
+                    <span>WA - Chat</span>
                 </div>
 
                 <div className="wa-chat-panel__header-status">

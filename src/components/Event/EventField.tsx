@@ -7,10 +7,10 @@ import type { ReactNode } from "react";
 import FontSelector from "@/components/Fonts/FontSelector";
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
+import NumberInput from "@/components/Panel/NumberInput";
+import SettingSelect from "@/components/Settings/SettingSelect";
 import useFonts from "@/hooks/useFonts";
 import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
-import NumberInput from "../Panel/NumberInput";
-import SettingSelect from "../Settings/SettingSelect";
 
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",

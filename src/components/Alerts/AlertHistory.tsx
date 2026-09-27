@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, History } from 
 
 import type { Alert } from "@/shared/models/Alert";
 
-import NumberInput from "../Panel/NumberInput";
+import NumberInput from "@/components/Panel/NumberInput";
 import AlertCard from "./AlertCard";
 
 interface Props {
