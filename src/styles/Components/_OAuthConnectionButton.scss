@@ -1,5 +1,7 @@
 // src/styles/Components/_OAuthConnectionButton.scss
 
+@use "../variables" as *;
+
 .oauth-connection-button {
   display: inline-flex;
   align-items: center;
@@ -10,7 +12,9 @@
 
   padding: 0 1rem;
 
-  border: 1px solid transparent;
+  border: 1px solid $glass-border-soft;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
   border-radius: 0.5rem;
 
   cursor: pointer;
@@ -59,19 +63,21 @@
   &--disconnect {
     color: #ef4444;
 
-    background: transparent;
+    background: rgba($danger, 0.055);
 
-    border-color: rgb(239 68 68 / 35%);
+    border-color: rgba($danger, 0.35);
 
     &:hover:not(:disabled) {
-      background: rgb(239 68 68 / 8%);
+      background: rgba($danger, 0.08);
+      box-shadow: $glass-shadow-inset;
     }
   }
 
   &--loading {
     color: var(--text-secondary);
 
-    background: var(--surface-secondary);
+    background: $glass-bg-strong;
+    border-color: $glass-border;
   }
 
   &-spinner {

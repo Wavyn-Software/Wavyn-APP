@@ -1,5 +1,7 @@
 // src/styles/Components/_CopyButton.scss
 
+@use "../variables" as *;
+
 .copy-button {
   height: 2.25rem;
 
@@ -10,12 +12,16 @@
 
   padding: 0 1rem;
 
-  border: 1px solid var(--border-color);
+  border: 1px solid $glass-border;
   border-radius: 0.6rem;
 
-  background: var(--surface-secondary);
+  background: $glass-bg-strong;
 
-  color: var(--text-primary);
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
+
+  color: $text;
 
   font-size: 0.875rem;
   font-weight: 600;
@@ -28,9 +34,9 @@
     transform 0.15s;
 
   &:hover {
-    background: color-mix(in srgb, var(--surface-secondary) 85%, white);
+    background: $glass-bg-hover;
 
-    border-color: var(--accent-color);
+    border-color: $primary;
 
     transform: translateY(-1px);
   }

@@ -7,7 +7,21 @@ import type { ReactNode } from "react";
 import FontSelector from "@/components/Fonts/FontSelector";
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
+import useFonts from "@/hooks/useFonts";
 import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
+import SettingSelect from "../Settings/SettingSelect";
+
+const WEIGHT_NAMES: Record<number, string> = {
+    100: "Thin",
+    200: "Extra Light",
+    300: "Light",
+    400: "Regular",
+    500: "Medium",
+    600: "Semi Bold",
+    700: "Bold",
+    800: "Extra Bold",
+    900: "Black"
+};
 
 interface Props {
     title: string;
@@ -65,6 +79,12 @@ export default function EventField({
         throw new Error("EventField: 'align' y 'onAlignChange' son obligatorios cuando disbaleAlign es false.");
     }
 
+    const { fonts } = useFonts();
+
+    const SYSTEM_FONT_WEIGHTS = [400, 600, 800];
+
+    const fontWeights = fontId ? (fonts.find(font => font.id === fontId)?.weights ?? [400]) : SYSTEM_FONT_WEIGHTS;
+
     return (
         <section className={`event-panel-field ${!visible ? "event-panel-field--hidden" : ""}`}>
             <div className="event-panel-field__header">
@@ -117,16 +137,14 @@ export default function EventField({
                     <label className="event-panel-field__option event-panel-field__option--weight">
                         <span>Peso</span>
 
-                        <div className="event-panel-number">
-                            <input
-                                type="number"
-                                min={100}
-                                max={900}
-                                step={100}
-                                value={fontWeight}
-                                onChange={event => onFontWeightChange(Number(event.target.value))}
-                            />
-                        </div>
+                        <SettingSelect
+                            value={String(fontWeight)}
+                            options={fontWeights.map(weight => ({
+                                value: String(weight),
+                                label: `${weight} — ${WEIGHT_NAMES[weight] ?? `Peso ${weight}`}`
+                            }))}
+                            onChange={value => onFontWeightChange(Number(value))}
+                        />
                     </label>
 
                     <label className="event-panel-field__option event-panel-field__option--color">

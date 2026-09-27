@@ -1,5 +1,7 @@
 // src/styles/Components/_ResetButton.scss
 
+@use "../variables" as *;
+
 .panel-reset-button {
   width: 30px;
   height: 30px;
@@ -12,10 +14,13 @@
 
   padding: 0;
 
-  border: 1px solid #202d40;
+  border: 1px solid $glass-border-soft;
   border-radius: 6px;
 
-  background: #182334;
+  background: $glass-bg-strong;
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
   color: #69778d;
 
   cursor: pointer;

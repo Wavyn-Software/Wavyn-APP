@@ -232,7 +232,7 @@
     grid-template-columns:
       minmax(140px, 1fr)
       80px
-      60px
+      150px
       90px
       110px;
 
@@ -256,8 +256,21 @@
       font-weight: 650;
 
       letter-spacing: 0.04em;
-
       text-transform: uppercase;
+    }
+
+    &--font {
+      min-width: 0;
+    }
+
+    &--size,
+    &--weight,
+    &--text-width {
+      min-width: 0;
+    }
+
+    &--color {
+      min-width: 0;
     }
   }
 }

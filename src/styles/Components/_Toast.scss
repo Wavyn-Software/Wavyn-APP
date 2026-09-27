@@ -33,9 +33,14 @@
   border: 1px solid $border;
   border-radius: 10px;
 
-  background: $surface;
+  background: $glass-bg-strong;
+
+  border-color: $glass-border;
 
   color: $text;
+
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
 
   font-family:
     Inter,
@@ -46,8 +51,8 @@
     sans-serif;
 
   box-shadow:
-    0 10px 30px rgb(0 0 0 / 30%),
-    0 2px 8px rgb(0 0 0 / 20%);
+    $glass-shadow,
+    0 10px 30px rgb(0 0 0 / 25%);
 
   pointer-events: auto;
 

@@ -1,4 +1,7 @@
+// src/styles/Components/_Assets.scss
+
 @use "../variables" as *;
+
 .asset-selector {
   display: flex;
   flex-direction: column;
@@ -103,7 +106,7 @@
   }
   &::-webkit-scrollbar-track {
     border-radius: 999px;
-    background: #101927;
+    background: $glass-bg-strong;
   }
   &::-webkit-scrollbar-thumb {
     border: 2px solid #101927;
@@ -197,7 +200,7 @@
     background: $glass-bg-strong;
     box-shadow: $glass-shadow-inset;
     &--image {
-      background: #080d16;
+      background: $input-bg;
     }
     svg {
       width: 22px;
