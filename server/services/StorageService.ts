@@ -11,7 +11,7 @@ import { getDatabase } from "@/server/database/db";
 import { ASSETS_PATH } from "@/server/infrastructure/path/appplicationPath";
 import StreamElementsModule from "@/server/modules/streamelements/StreamElementsModule";
 
-const DATABASE_ENTRY = "OBS-Stream/Storage/database/application.db";
+const DATABASE_ENTRY = "Wavyn-APP/Database/application.db";
 
 interface SqliteObject {
     type: string;
