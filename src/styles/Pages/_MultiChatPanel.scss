@@ -127,8 +127,7 @@
   }
 
   &__fields {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 0 0 auto;
 
     width: 100%;
     box-sizing: border-box;
@@ -139,7 +138,9 @@
     flex-direction: column;
     gap: 12px;
 
-    overflow: hidden;
+    overflow: visible;
+
+    border-bottom: 1px solid $glass-border-strong;
   }
 
   &__section {
@@ -437,14 +438,6 @@
 
   &__controls--images {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  // La sección de imágenes utiliza toda la anchura
-  // repartida entre sus dos controles.
-  &__section:last-child {
-    .multi-chat-panel__controls {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   &__control {
@@ -792,10 +785,12 @@
 
   width: 100%;
   min-width: 0;
+  flex: 0 0 auto;
   box-sizing: border-box;
 
   display: flex;
   align-items: center;
+  align-content: center;
 
   gap: 8px;
 
@@ -812,11 +807,6 @@
 
   &:hover {
     background: rgba($text, 0.035);
-
-    .multi-chat-panel__message-delete {
-      opacity: 1;
-      pointer-events: auto;
-    }
   }
 }
 
@@ -824,12 +814,82 @@
   min-width: 0;
   flex: 1 1 auto;
 
-  display: block;
+  display: inline-flex;
 
   overflow-wrap: anywhere;
 
   font-size: 15px;
   line-height: 20px;
+
+  vertical-align: middle;
+}
+
+.multi-chat-panel__message-moderation {
+  min-width: 0;
+
+  flex: 0 0 auto;
+
+  display: inline-flex;
+  align-items: center;
+  align-content: center;
+
+  &-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 2px;
+
+    border-radius: $radius-sm;
+    background: transparent;
+
+    color: $text-muted;
+
+    cursor: pointer;
+
+    transition:
+      background 0.12s ease,
+      border-color 0.12s ease,
+      color 0.12s ease,
+      box-shadow 0.12s ease;
+
+    &:hover {
+      background: $glass-bg-hover;
+
+      border-color: $glass-border-soft;
+
+      color: $text;
+
+      box-shadow: $glass-shadow-inset;
+    }
+
+    &:active {
+      background: rgba($primary, 0.12);
+
+      border-color: rgba($primary, 0.25);
+
+      color: $primary;
+
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      border-color: rgba($primary, 0.4);
+
+      box-shadow: 0 0 0 2px rgba($primary, 0.1);
+
+      color: $text;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+
+      cursor: default;
+      pointer-events: none;
+    }
+  }
 }
 
 .multi-chat-panel__fragment {
@@ -867,71 +927,6 @@
   &:hover {
     color: #4d87f7;
     text-decoration: underline;
-  }
-}
-
-.multi-chat-panel__message-delete {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-
-  width: 20px;
-  height: 20px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0;
-
-  border: 0;
-  border-radius: 5px;
-
-  background: transparent;
-  color: $text-muted;
-
-  opacity: 0;
-  pointer-events: none;
-
-  cursor: pointer;
-
-  transform: translateY(-50%);
-
-  transition:
-    opacity 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease;
-
-  &:hover {
-    background: $border;
-    color: $text;
-  }
-
-  &:focus-visible {
-    opacity: 1;
-    pointer-events: auto;
-
-    outline: none;
-
-    background: $border;
-    color: $text;
-  }
-}
-
-.multi-chat-panel__section:last-child {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-
-  display: flex;
-  flex-direction: column;
-
-  overflow: hidden;
-
-  .multi-chat-panel__chat {
-    flex: 1 1 auto;
-    min-height: 0;
-    width: 100%;
   }
 }
 

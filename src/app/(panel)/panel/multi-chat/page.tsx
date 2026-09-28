@@ -2,7 +2,7 @@
 
 "use client";
 
-import { ArrowDown, MessageSquareText, Pause, Trash2, Wrench, WrenchOff } from "lucide-react";
+import { AlertTriangle, ArrowDown, Ban, Clock, MessageSquareText, Pause, Trash2, Wrench, WrenchOff } from "lucide-react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -16,7 +16,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 import useMultiChatSettings from "@/hooks/useMultiChatSettings";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -27,6 +27,7 @@ import useMultiChat from "@/hooks/useMultiChat";
 import { getColorSimilarity, invertColor } from "@/utils/colors";
 
 import useSocket from "@/core/socket/useSocket";
+import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
 
 type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;
@@ -130,6 +131,7 @@ export default function MultiChatPanel() {
     const pendingMouseLeaveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const previousMessageCountRef = useRef(messages.length);
+    const wasAtBottomBeforeConfigurationRef = useRef(false);
 
     const isAtBottom = () => {
         const chat = chatRef.current;
@@ -142,6 +144,22 @@ export default function MultiChatPanel() {
 
         return chat.scrollHeight - chat.scrollTop - chat.clientHeight <= threshold;
     };
+
+    useLayoutEffect(() => {
+        if (!wasAtBottomBeforeConfigurationRef.current) {
+            return;
+        }
+
+        const chat = chatRef.current;
+
+        if (!chat) {
+            return;
+        }
+
+        chat.scrollTop = chat.scrollHeight;
+
+        wasAtBottomBeforeConfigurationRef.current = false;
+    }, [showConfigurationPanel]);
 
     const clearCursorPause = () => {
         if (cursorPauseTimeoutRef.current) {
@@ -294,6 +312,18 @@ export default function MultiChatPanel() {
         requestAnimationFrame(waitForBottom);
     };
 
+    useEffect(() => {
+        if (pausedReason !== null) {
+            return;
+        }
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                scrollToBottom(false);
+            });
+        });
+    }, [showConfigurationPanel]);
+
     const handleChatScroll = () => {
         if (isProgrammaticScrollRef.current) {
             return;
@@ -322,18 +352,27 @@ export default function MultiChatPanel() {
 
         if (!chatPaused) {
             chat.scrollTop = chat.scrollHeight;
+
             setNewMessagesCount(0);
             setHasNewMessages(false);
         } else if (currentCount > previousCount) {
-            setNewMessagesCount(current => current + (currentCount - previousCount));
+            const newCount = currentCount - previousCount;
+
+            setNewMessagesCount(current => current + newCount);
             setHasNewMessages(true);
         }
 
         previousMessageCountRef.current = currentCount;
     }, [messages, chatPaused]);
 
-    function handleRemoveMessage(messageId: string) {
-        remove(messageId);
+    function handleBanMessage(message: ChatMessage) {}
+
+    function handleTimeoutMessage(message: ChatMessage) {}
+
+    function handleWarnMessage(message: ChatMessage) {}
+
+    function handleRemoveMessage(message: ChatMessage) {
+        remove(message.id);
     }
 
     function changeChatPlatform(platform: keyof typeof settings.enableChats) {
@@ -395,11 +434,9 @@ export default function MultiChatPanel() {
                         }`}
                         title={showConfigurationPanel ? "Ocultar configuración" : "Mostrar configuración"}
                         onClick={() => {
-                            setShowConfigurationPanel(!showConfigurationPanel);
+                            wasAtBottomBeforeConfigurationRef.current = isAtBottom();
 
-                            if (pausedReason === null) {
-                                scrollToBottom(true);
-                            }
+                            setShowConfigurationPanel(current => !current);
                         }}
                     >
                         {showConfigurationPanel ? <Wrench size={15} /> : <WrenchOff size={15} />}
@@ -409,303 +446,313 @@ export default function MultiChatPanel() {
                 </div>
             </header>
 
-            <div className="multi-chat-panel__fields">
-                {showConfigurationPanel && (
-                    <>
-                        <section className="multi-chat-panel__section">
-                            <div className="multi-chat-panel__section-header">
-                                <div>
-                                    <h2>Widget de moderación</h2>
-                                    <span>Configura el widget de moderación.</span>
-                                </div>
+            {showConfigurationPanel && (
+                <div className="multi-chat-panel__fields">
+                    <section className="multi-chat-panel__section">
+                        <div className="multi-chat-panel__section-header">
+                            <div>
+                                <h2>Widget de moderación</h2>
+                                <span>Configura el widget de moderación.</span>
                             </div>
-
-                            <div className="multi-chat-panel__widget-moderation">
-                                <button
-                                    type="button"
-                                    onClick={() => setWidgetModalOpen(true)}
-                                >
-                                    Configurar widget de moderación
-                                </button>
-                            </div>
-                        </section>
-                        <section className="multi-chat-panel__section">
-                            <div className="multi-chat-panel__section-header">
-                                <div>
-                                    <h2>Plataformas</h2>
-                                    <span>Selecciona las plataformas que aparecerán en el chat.</span>
-                                </div>
-                            </div>
-
-                            <div className="multi-chat-panel__platforms">
-                                <button
-                                    type="button"
-                                    className={`chat-panel__platform ${
-                                        settings.enableChats.Twitch ? "multi-chat-panel__platform--active" : ""
-                                    }`}
-                                    style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
-                                    aria-pressed={settings.enableChats.Twitch}
-                                    onClick={() => changeChatPlatform("Twitch")}
-                                >
-                                    <SimpleIconComponent
-                                        icon={siTwitch}
-                                        size={24}
-                                        color={settings.enableChats.Twitch ? `#${siTwitch.hex}` : "#69778d"}
-                                    />
-
-                                    <span>Twitch</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className={`chat-panel__platform ${settings.enableChats.Kick ? "multi-chat-panel__platform--active" : ""}`}
-                                    style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
-                                    aria-pressed={settings.enableChats.Kick}
-                                    onClick={() => changeChatPlatform("Kick")}
-                                >
-                                    <SimpleIconComponent
-                                        icon={siKick}
-                                        size={24}
-                                        color={settings.enableChats.Kick ? `#${siKick.hex}` : "#69778d"}
-                                    />
-
-                                    <span>Kick</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className={`chat-panel__platform ${
-                                        settings.enableChats.YouTube ? "multi-chat-panel__platform--active" : ""
-                                    }`}
-                                    style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
-                                    aria-pressed={settings.enableChats.YouTube}
-                                    onClick={() => changeChatPlatform("YouTube")}
-                                >
-                                    <SimpleIconComponent
-                                        icon={siYoutube}
-                                        size={24}
-                                        color={settings.enableChats.YouTube ? `#${siYoutube.hex}` : "#69778d"}
-                                    />
-
-                                    <span>YouTube</span>
-                                </button>
-                            </div>
-                        </section>
-                    </>
-                )}
-
-                <section className="multi-chat-panel__section">
-                    <div className="multi-chat-panel__section-header">
-                        <div>
-                            <h2>Chat</h2>
                         </div>
-                    </div>
-                    <div className="multi-chat-panel__chat-wrapper">
-                        <div
-                            ref={chatRef}
-                            className="multi-chat-panel__chat"
-                            onScroll={handleChatScroll}
-                        >
-                            <AnimatePresence initial={false}>
-                                {messages.map(message => (
-                                    <motion.div
-                                        key={message.id}
-                                        layout="position"
-                                        initial={{
-                                            opacity: 0,
-                                            y: 8
-                                        }}
-                                        animate={{
-                                            opacity: 1,
-                                            y: 0
-                                        }}
-                                        exit={{
-                                            opacity: 0,
-                                            y: -8
-                                        }}
-                                        transition={{
-                                            opacity: {
-                                                duration: 0.15
-                                            },
-                                            y: {
-                                                duration: 0.2,
-                                                ease: "easeOut"
-                                            },
-                                            layout: {
-                                                duration: 0.22,
-                                                ease: "easeOut"
-                                            }
-                                        }}
-                                        className="multi-chat-panel__message"
-                                        onMouseEnter={() => handleMessageMouseEnter(message.id)}
-                                        onMouseLeave={() => handleMessageMouseLeave(message.id)}
-                                    >
-                                        <div className="multi-chat-panel__message-content">
-                                            <div className="multi-chat-panel__author">
-                                                <PlatformBadge platform={message.platform} />
-                                                <div className="multi-chat-panel__separator" />
-                                                {message.badges?.map(badge =>
-                                                    badge.imageUrl ? (
-                                                        <img
-                                                            key={badge.id}
-                                                            src={badge.imageUrl}
-                                                            alt=""
-                                                            className="multi-chat-panel__badge"
-                                                        />
-                                                    ) : null
-                                                )}
 
-                                                <strong
-                                                    className="multi-chat-panel__author-name"
-                                                    style={{
-                                                        color: getAuthorColor(message.user.color ?? "#000000", "#0f141c")
-                                                    }}
-                                                >
-                                                    {message.user.displayName}
-                                                    {":"}
-                                                </strong>
-                                            </div>
-
-                                            <div className="multi-chat-panel__message-text">
-                                                {message.fragments?.map((fragment, index) => {
-                                                    if (fragment.type === "text") {
-                                                        return (
-                                                            <span
-                                                                key={`${fragment.id}-${index}`}
-                                                                className="multi-chat-panel__fragment"
-                                                            >
-                                                                {fragment.text}
-                                                            </span>
-                                                        );
-                                                    }
-
-                                                    if (fragment.type === "emote") {
-                                                        return (
-                                                            <img
-                                                                key={`${fragment.id}-${index}`}
-                                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
-                                                                src={fragment.imageUrl}
-                                                                alt={fragment.id}
-                                                            />
-                                                        );
-                                                    }
-
-                                                    if (fragment.type === "link") {
-                                                        return (
-                                                            <button
-                                                                key={`${fragment.id}-${index}`}
-                                                                type="button"
-                                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
-                                                                onClick={() => void openChatLink(fragment.text)}
-                                                            >
-                                                                {fragment.text}
-                                                            </button>
-                                                        );
-                                                    }
-
-                                                    return null;
-                                                })}
-                                            </div>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            className="multi-chat-panel__message-delete"
-                                            aria-label={`Eliminar mensaje de ${message.user.displayName}`}
-                                            onClick={event => {
-                                                event.stopPropagation();
-                                                handleRemoveMessage(message.id);
-                                            }}
-                                        >
-                                            <Trash2 size={15} />
-                                        </button>
-                                    </motion.div>
-                                ))}
-                            </AnimatePresence>
-                        </div>
-                        {chatPaused && (
+                        <div className="multi-chat-panel__widget-moderation">
                             <button
                                 type="button"
-                                className="multi-chat-panel__scroll-paused"
-                                onClick={() => {
-                                    scrollToBottom(true);
-                                }}
+                                onClick={() => setWidgetModalOpen(true)}
                             >
-                                <span className="multi-chat-panel__scroll-paused-status">
-                                    {pausedReason === "scroll" && (
-                                        <>
-                                            <Pause
-                                                size={12}
-                                                fill="#a5b0c2"
-                                            />
-
-                                            <span className="multi-chat-panel__scroll-paused-label">
-                                                Chat pausado por el desplazamiento
-                                            </span>
-                                        </>
-                                    )}
-
-                                    {pausedReason === "temporary_cursor" && (
-                                        <>
-                                            <span className="multi-chat-panel__cursor-count">
-                                                <svg
-                                                    key={cursorAnimationKey}
-                                                    className="multi-chat-panel__cursor-count-ring"
-                                                    viewBox="0 0 20 20"
-                                                    aria-hidden="true"
-                                                >
-                                                    <circle
-                                                        className="multi-chat-panel__cursor-count-ring-bg"
-                                                        cx="10"
-                                                        cy="10"
-                                                        r="8"
-                                                    />
-                                                    <circle
-                                                        className="multi-chat-panel__cursor-count-ring-progress"
-                                                        cx="10"
-                                                        cy="10"
-                                                        r="8"
-                                                    />
-                                                </svg>
-
-                                                <span className="multi-chat-panel__cursor-count-value">{cursorCountdown}</span>
-                                            </span>
-
-                                            <span className="multi-chat-panel__scroll-paused-label">
-                                                Chat pausado por el cursor del ratón
-                                            </span>
-                                        </>
-                                    )}
-
-                                    {pausedReason === "cursor" && (
-                                        <>
-                                            <Pause
-                                                size={12}
-                                                fill="#a5b0c2"
-                                            />
-
-                                            <span className="multi-chat-panel__scroll-paused-label">
-                                                Chat pausado por el cursor del ratón
-                                            </span>
-                                        </>
-                                    )}
-
-                                    {hasNewMessages && (
-                                        <span className="multi-chat-panel__scroll-paused-count">
-                                            {newMessagesCount} mensajes nuevos
-                                        </span>
-                                    )}
-                                </span>
-
-                                <span className="multi-chat-panel__scroll-paused-hover">
-                                    <ArrowDown size={12} />
-                                    <span>Desplazarse al final del chat</span>
-                                </span>
+                                Configurar widget de moderación
                             </button>
-                        )}
-                    </div>
-                </section>
+                        </div>
+                    </section>
+                    <section className="multi-chat-panel__section">
+                        <div className="multi-chat-panel__section-header">
+                            <div>
+                                <h2>Plataformas</h2>
+                                <span>Selecciona las plataformas que aparecerán en el chat.</span>
+                            </div>
+                        </div>
+
+                        <div className="multi-chat-panel__platforms">
+                            <button
+                                type="button"
+                                className={`chat-panel__platform ${
+                                    settings.enableChats.Twitch ? "multi-chat-panel__platform--active" : ""
+                                }`}
+                                style={{ "--platform-color": `#${siTwitch.hex}` } as React.CSSProperties}
+                                aria-pressed={settings.enableChats.Twitch}
+                                onClick={() => changeChatPlatform("Twitch")}
+                            >
+                                <SimpleIconComponent
+                                    icon={siTwitch}
+                                    size={24}
+                                    color={settings.enableChats.Twitch ? `#${siTwitch.hex}` : "#69778d"}
+                                />
+
+                                <span>Twitch</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`chat-panel__platform ${settings.enableChats.Kick ? "multi-chat-panel__platform--active" : ""}`}
+                                style={{ "--platform-color": `#${siKick.hex}` } as React.CSSProperties}
+                                aria-pressed={settings.enableChats.Kick}
+                                onClick={() => changeChatPlatform("Kick")}
+                            >
+                                <SimpleIconComponent
+                                    icon={siKick}
+                                    size={24}
+                                    color={settings.enableChats.Kick ? `#${siKick.hex}` : "#69778d"}
+                                />
+
+                                <span>Kick</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`chat-panel__platform ${
+                                    settings.enableChats.YouTube ? "multi-chat-panel__platform--active" : ""
+                                }`}
+                                style={{ "--platform-color": `#${siYoutube.hex}` } as React.CSSProperties}
+                                aria-pressed={settings.enableChats.YouTube}
+                                onClick={() => changeChatPlatform("YouTube")}
+                            >
+                                <SimpleIconComponent
+                                    icon={siYoutube}
+                                    size={24}
+                                    color={settings.enableChats.YouTube ? `#${siYoutube.hex}` : "#69778d"}
+                                />
+
+                                <span>YouTube</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            )}
+
+            <div className="multi-chat-panel__chat-wrapper">
+                <div
+                    ref={chatRef}
+                    className="multi-chat-panel__chat"
+                    onScroll={handleChatScroll}
+                >
+                    <AnimatePresence initial={false}>
+                        {messages.map(message => (
+                            <motion.div
+                                key={message.id}
+                                layout="position"
+                                initial={{
+                                    opacity: 0,
+                                    y: 8
+                                }}
+                                animate={{
+                                    opacity: 1,
+                                    y: 0
+                                }}
+                                exit={{
+                                    opacity: 0,
+                                    y: -8
+                                }}
+                                transition={{
+                                    opacity: {
+                                        duration: 0.15
+                                    },
+                                    y: {
+                                        duration: 0.2,
+                                        ease: "easeOut"
+                                    },
+                                    layout: {
+                                        duration: 0.22,
+                                        ease: "easeOut"
+                                    }
+                                }}
+                                className="multi-chat-panel__message"
+                                onMouseEnter={() => handleMessageMouseEnter(message.id)}
+                                onMouseLeave={() => handleMessageMouseLeave(message.id)}
+                            >
+                                <div className="multi-chat-panel__message-content">
+                                    <div className="multi-chat-panel__author">
+                                        <div className="multi-chat-panel__message-moderation">
+                                            {!message.isBroadcaster && (
+                                                <>
+                                                    <button
+                                                        className="multi-chat-panel__message-moderation-button"
+                                                        type="button"
+                                                        onClick={() => handleBanMessage(message)}
+                                                    >
+                                                        <Ban size={15} />
+                                                    </button>
+                                                    <button
+                                                        className="multi-chat-panel__message-moderation-button"
+                                                        type="button"
+                                                        onClick={() => handleTimeoutMessage(message)}
+                                                    >
+                                                        <Clock size={15} />
+                                                    </button>
+                                                    <button
+                                                        className="multi-chat-panel__message-moderation-button"
+                                                        type="button"
+                                                        onClick={() => handleWarnMessage(message)}
+                                                    >
+                                                        <AlertTriangle size={15} />
+                                                    </button>
+                                                </>
+                                            )}
+                                            <button
+                                                className="multi-chat-panel__message-moderation-button"
+                                                type="button"
+                                                onClick={() => handleRemoveMessage(message)}
+                                            >
+                                                <Trash2 size={15} />
+                                            </button>
+                                        </div>
+                                        <PlatformBadge platform={message.platform} />
+                                        <div className="multi-chat-panel__separator" />
+                                        {message.badges?.map(badge =>
+                                            badge.imageUrl ? (
+                                                <img
+                                                    key={badge.id}
+                                                    src={badge.imageUrl}
+                                                    alt=""
+                                                    className="multi-chat-panel__badge"
+                                                />
+                                            ) : null
+                                        )}
+
+                                        <strong
+                                            className="multi-chat-panel__author-name"
+                                            style={{
+                                                color: getAuthorColor(message.user.color ?? "#000000", "#0f141c")
+                                            }}
+                                        >
+                                            {message.user.displayName}
+                                            {":"}
+                                        </strong>
+                                    </div>
+
+                                    <div className="multi-chat-panel__message-text">
+                                        {message.fragments?.map((fragment, index) => {
+                                            if (fragment.type === "text") {
+                                                return (
+                                                    <span
+                                                        key={`${fragment.id}-${index}`}
+                                                        className="multi-chat-panel__fragment"
+                                                    >
+                                                        {fragment.text}
+                                                    </span>
+                                                );
+                                            }
+
+                                            if (fragment.type === "emote") {
+                                                return (
+                                                    <img
+                                                        key={`${fragment.id}-${index}`}
+                                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
+                                                        src={fragment.imageUrl}
+                                                        alt={fragment.id}
+                                                    />
+                                                );
+                                            }
+
+                                            if (fragment.type === "link") {
+                                                return (
+                                                    <button
+                                                        key={`${fragment.id}-${index}`}
+                                                        type="button"
+                                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
+                                                        onClick={() => void openChatLink(fragment.text)}
+                                                    >
+                                                        {fragment.text}
+                                                    </button>
+                                                );
+                                            }
+
+                                            return null;
+                                        })}
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </AnimatePresence>
+                </div>
             </div>
+
+            {chatPaused && (
+                <button
+                    type="button"
+                    className="multi-chat-panel__scroll-paused"
+                    onClick={() => {
+                        scrollToBottom(true);
+                    }}
+                >
+                    <span className="multi-chat-panel__scroll-paused-status">
+                        {pausedReason === "scroll" && (
+                            <>
+                                <Pause
+                                    size={12}
+                                    fill="#a5b0c2"
+                                />
+
+                                <span className="multi-chat-panel__scroll-paused-label">Chat pausado por el desplazamiento</span>
+                            </>
+                        )}
+
+                        {pausedReason === "temporary_cursor" && (
+                            <>
+                                <span className="multi-chat-panel__cursor-count">
+                                    <svg
+                                        key={cursorAnimationKey}
+                                        className="multi-chat-panel__cursor-count-ring"
+                                        viewBox="0 0 20 20"
+                                        aria-hidden="true"
+                                    >
+                                        <circle
+                                            className="multi-chat-panel__cursor-count-ring-bg"
+                                            cx="10"
+                                            cy="10"
+                                            r="8"
+                                        />
+                                        <circle
+                                            className="multi-chat-panel__cursor-count-ring-progress"
+                                            cx="10"
+                                            cy="10"
+                                            r="8"
+                                        />
+                                    </svg>
+
+                                    <span className="multi-chat-panel__cursor-count-value">{cursorCountdown}</span>
+                                </span>
+
+                                <span className="multi-chat-panel__scroll-paused-label">
+                                    Chat pausado por el cursor del ratón
+                                </span>
+                            </>
+                        )}
+
+                        {pausedReason === "cursor" && (
+                            <>
+                                <Pause
+                                    size={12}
+                                    fill="#a5b0c2"
+                                />
+
+                                <span className="multi-chat-panel__scroll-paused-label">
+                                    Chat pausado por el cursor del ratón
+                                </span>
+                            </>
+                        )}
+
+                        {hasNewMessages && (
+                            <span className="multi-chat-panel__scroll-paused-count">{newMessagesCount} mensajes nuevos</span>
+                        )}
+                    </span>
+
+                    <span className="multi-chat-panel__scroll-paused-hover">
+                        <ArrowDown size={12} />
+                        <span>Desplazarse al final del chat</span>
+                    </span>
+                </button>
+            )}
 
             <WidgetModerationModal
                 open={widgetModalOpen}
