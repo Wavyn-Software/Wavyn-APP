@@ -5,14 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
 const root = path.resolve(__dirname, "..");
 
 const sourceNodeModules = path.join(root, "server", "node_modules");
-const destinationNodeModules = path.join(root, "dist", "electron", "node_modules");
+const destinationElectron = path.join(root, "dist", "electron");
+const destinationNodeModules = path.join(destinationElectron, "node_modules");
 
 const sourceNodeExecutable = process.execPath;
-const destinationNodeExecutable = path.join(root, "dist", "electron", "node.exe");
+const destinationNodeExecutable = path.join(destinationElectron, "node.exe");
 
 if (!fs.existsSync(sourceNodeModules)) {
     throw new Error(`No se encontró server/node_modules: ${sourceNodeModules}`);
@@ -108,7 +108,7 @@ function copyPackage(name, fromDirectory) {
         dereference: true
     });
 
-    /*
+    /**
      * Resolver las dependencias del paquete desde SU propio contexto.
      */
     const dependencies = {
@@ -121,11 +121,10 @@ function copyPackage(name, fromDirectory) {
     }
 }
 
-/*
+/**
  * Dependencias directas del servidor.
  */
 const serverPackagePath = path.join(root, "server", "package.json");
-
 const serverPackage = JSON.parse(fs.readFileSync(serverPackagePath, "utf8"));
 
 const dependencies = Object.keys(serverPackage.dependencies ?? {});
@@ -137,9 +136,13 @@ for (const dependency of dependencies) {
 }
 
 console.log("");
+
 console.log(`✅ ${copied.size} dependencias copiadas a:`);
 console.log(destinationNodeModules);
 
+/**
+ * Copiar Node.js incluido en la aplicación.
+ */
 if (process.platform === "win32") {
     console.log(`🟢 Copiando Node.js: ${sourceNodeExecutable}`);
 

@@ -27,7 +27,7 @@ import EventBus from "@/server/core/events/EventBus";
 
 import ChatCache from "@/server/cache/ChatCache";
 
-import CoreEventBus from "@/core/events/EventBus";
+import CoreEventBus from "@/shared/core/events/EventBus";
 
 import { AppConfig } from "@/config/app";
 

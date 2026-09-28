@@ -6,7 +6,7 @@ import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, us
 
 import { AppConfig } from "@/config/app";
 import { AlertContext } from "@/core/alerts/AlertContext";
-import EventBus from "@/core/events/EventBus";
+import EventBus from "@/shared/core/events/EventBus";
 
 import type { AlertView } from "@/shared/models/AlertView";
 import { MessageType } from "@/shared/socket/MessageType";

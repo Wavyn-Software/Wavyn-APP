@@ -23,6 +23,21 @@ extraResources:
   - from: dist/next
     to: next
 
+  - from: dist/electron/shared
+    to: shared
+
+  - from: dist/electron/public
+    to: public
+
+  - from: dist/electron/utils
+    to: utils
+
+  - from: dist/electron/config
+    to: config
+
+  - from: dist/electron/node_modules
+    to: node_modules
+
 win:
   target:
     - nsis
