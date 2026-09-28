@@ -21,11 +21,11 @@ interface SqliteObject {
 
 class StorageService {
     async import(filePath: string) {
-        const tempDirectory = path.join(os.tmpdir(), "OBS-Stream", crypto.randomUUID());
+        const tempDirectory = path.join(os.tmpdir(), "Wavyn-APP", crypto.randomUUID());
 
-        const tempDatabaseDirectory = path.join(tempDirectory, "database");
+        const tempDatabaseDirectory = path.join(tempDirectory, "Database");
 
-        const tempAssetsDirectory = path.join(tempDirectory, "assets");
+        const tempAssetsDirectory = path.join(tempDirectory, "Storage", "Assets");
 
         const tempDatabasePath = path.join(tempDatabaseDirectory, "application.db");
 
@@ -42,7 +42,7 @@ class StorageService {
             }
 
             const hasAssets = entries.some(entry =>
-                entry.entryName.replaceAll("\\", "/").startsWith("OBS-Stream/Storage/assets/")
+                entry.entryName.replaceAll("\\", "/").startsWith("Wavyn-APP/Storage/Assets/")
             );
 
             await fs.promises.mkdir(tempDatabaseDirectory, {
@@ -61,11 +61,11 @@ class StorageService {
                 for (const entry of entries) {
                     const entryName = entry.entryName.replaceAll("\\", "/");
 
-                    if (entry.isDirectory || !entryName.startsWith("OBS-Stream/Storage/assets/")) {
+                    if (entry.isDirectory || !entryName.startsWith("Wavyn-APP/Storage/Assets/")) {
                         continue;
                     }
 
-                    const relativePath = entryName.slice("OBS-Stream/Storage/assets/".length);
+                    const relativePath = entryName.slice("Wavyn-APP/Storage/Assets/".length);
 
                     const destinationPath = path.join(tempAssetsDirectory, relativePath);
 

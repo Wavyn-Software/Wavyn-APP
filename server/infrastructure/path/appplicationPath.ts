@@ -9,7 +9,7 @@ if (!appDataPath) {
     throw new Error("No se ha podido determinar la carpeta AppData.");
 }
 
-export const MAIN_PATH = path.join(appDataPath, "OBS-Stream");
+export const MAIN_PATH = path.join(appDataPath, "Wavyn-APP");
 
 export const STORAGE_PATH = path.join(MAIN_PATH, "Storage");
 

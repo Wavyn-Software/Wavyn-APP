@@ -156,7 +156,7 @@ function waitForNext() {
 function createTray() {
     const iconsPath = path.join(app.getAppPath(), "icons");
 
-    const iconPath = path.join(iconsPath, "OBS-Streaming.ico");
+    const iconPath = path.join(iconsPath, "Wavyn-APP.ico");
 
     tray = new Tray(iconPath);
 
@@ -166,13 +166,13 @@ function createTray() {
             height: 16
         });
 
-    tray.setToolTip("OBS-Streaming");
+    tray.setToolTip("Wavyn - APP");
 
     const contextMenu = Menu.buildFromTemplate([
         {
-            label: "OBS-Streaming",
+            label: "Wavyn - APP",
             enabled: false,
-            icon: menuIcon("OBS-Streaming.ico"),
+            icon: menuIcon("Wavyn-APP.ico"),
             type: "header"
         },
 
@@ -181,7 +181,7 @@ function createTray() {
         },
 
         {
-            label: "Abrir OBS-Streaming",
+            label: "Abrir Wavyn - APP",
             icon: menuIcon("external-link.png"),
             click: () => {
                 void shell.openExternal(URL);

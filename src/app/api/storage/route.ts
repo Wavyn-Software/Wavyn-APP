@@ -20,7 +20,7 @@ function getExportFileName() {
 
     const time = [pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join("-");
 
-    return `OBS-Stream-${date}_${time}.zip`;
+    return `Wavyn-APP-${date}_${time}.zip`;
 }
 
 function sendCommand(command: object): Promise<{
@@ -88,13 +88,13 @@ export async function GET() {
         });
 
         if (fs.existsSync(STORAGE_PATH)) {
-            const assetsPath = path.join(STORAGE_PATH, "assets");
+            const assetsPath = path.join(STORAGE_PATH, "Assets");
 
             /*
              * Exportamos todos los assets.
              */
             if (fs.existsSync(assetsPath)) {
-                archive.directory(assetsPath, "OBS-Stream/Storage/assets");
+                archive.directory(assetsPath, "Wavyn-APP/Storage/Assets");
             }
 
             /*
@@ -105,7 +105,7 @@ export async function GET() {
              * SQLite utiliza WAL y los últimos cambios pueden
              * encontrarse todavía en application.db-wal.
              */
-            const temporaryDirectory = path.join(os.tmpdir(), "OBS-Stream");
+            const temporaryDirectory = path.join(os.tmpdir(), "Wavyn-APP", "Database");
 
             await fs.promises.mkdir(temporaryDirectory, {
                 recursive: true
@@ -118,7 +118,7 @@ export async function GET() {
             db.prepare("VACUUM INTO ?").run(temporaryDatabasePath);
 
             archive.file(temporaryDatabasePath, {
-                name: "OBS-Stream/Storage/database/application.db"
+                name: "Wavyn-APP/Database/application.db"
             });
         }
 
@@ -194,7 +194,7 @@ export async function POST(request: Request) {
          * Los archivos temporales de importación se guardan
          * en el directorio temporal del sistema.
          */
-        const temporaryDirectory = path.join(os.tmpdir(), "OBS-Stream");
+        const temporaryDirectory = path.join(os.tmpdir(), "Wavyn-APP");
 
         await fs.promises.mkdir(temporaryDirectory, {
             recursive: true

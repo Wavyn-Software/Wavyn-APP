@@ -105,11 +105,11 @@ export default function HomePage() {
             <header className="home-header">
                 <div className="home-header-title">
                     <img
-                        src="/OBS-Streaming.png"
-                        alt="OBS - Streaming"
+                        src="/Wavyn-APP.png"
+                        alt="Wavyn - APP"
                     />
                     <div>
-                        <h1>OBS - Streaming</h1>
+                        <h1>Wavyn - APP</h1>
                         <p>Centro de control de la aplicación.</p>
                     </div>
                 </div>

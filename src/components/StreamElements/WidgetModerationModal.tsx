@@ -401,8 +401,8 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                                 }
                             >
                                 <p className="widget-moderation-modal__platform-description">
-                                    Conecta tu cuenta de Twitch para permitir que OBS-Streaming acceda a las funciones de
-                                    moderación del chat.
+                                    Conecta tu cuenta de Twitch para permitir que Wavyn - APP acceda a las funciones de moderación
+                                    del chat.
                                 </p>
 
                                 <strong>
@@ -615,7 +615,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                             }
                         >
                             <p className="widget-moderation-modal__platform-description">
-                                Conecta tu cuenta de YouTube para permitir que OBS-Streaming acceda a las funciones de moderación
+                                Conecta tu cuenta de YouTube para permitir que Wavyn - APP acceda a las funciones de moderación
                                 del chat.
                             </p>
 

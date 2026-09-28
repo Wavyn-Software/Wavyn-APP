@@ -1,8 +1,8 @@
 // config/app.ts
 export const AppConfig = {
-    name: "OBS - Streaming",
+    name: "Wavyn - APP",
 
-    version: "1.0.0",
+    version: "0.1.0",
 
     websocket: "ws://localhost:5181",
 

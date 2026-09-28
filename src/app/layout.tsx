@@ -60,7 +60,7 @@ export default function RootLayout({
             document.head.appendChild(icon);
         }
 
-        icon.setAttribute("href", "/OBS-Streaming.png");
+        icon.setAttribute("href", "/Wavyn-APP.png");
     }, [pathname]);
 
     return (

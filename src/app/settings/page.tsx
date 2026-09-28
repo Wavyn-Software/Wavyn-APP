@@ -65,7 +65,7 @@ export default function SettingsPage() {
 
             const fileNameMatch = contentDisposition?.match(/filename="([^"]+)"/);
 
-            const fileName = fileNameMatch?.[1] ?? "OBS-Stream-backup.zip";
+            const fileName = fileNameMatch?.[1] ?? "Wavyn-APP-backup.zip";
 
             const url = URL.createObjectURL(blob);
 
@@ -286,7 +286,7 @@ export default function SettingsPage() {
                                 <strong>Exportar almacenamiento</strong>
 
                                 <small>
-                                    Exporta la carpeta de datos de OBS-Stream a un archivo ZIP para realizar una copia de
+                                    Exporta la carpeta de datos de Wavyn - APP a un archivo ZIP para realizar una copia de
                                     seguridad.
                                 </small>
                             </div>
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                                 <strong>Importar almacenamiento</strong>
 
                                 <small>
-                                    Restaura una copia de seguridad ZIP de OBS-Stream. Los datos actuales serán sobrescritos.
+                                    Restaura una copia de seguridad ZIP de Wavyn - APP. Los datos actuales serán sobrescritos.
                                 </small>
                             </div>
 
@@ -340,8 +340,8 @@ export default function SettingsPage() {
                 title="Importar almacenamiento"
                 message={
                     importFile
-                        ? `La importación de "${importFile.name}" sobrescribirá los datos actuales de OBS-Stream. Se recomienda realizar una exportación antes de continuar. ¿Quieres continuar?`
-                        : "La importación sobrescribirá los datos actuales de OBS-Stream. ¿Quieres continuar?"
+                        ? `La importación de "${importFile.name}" sobrescribirá los datos actuales de Wavyn - APP. Se recomienda realizar una exportación antes de continuar. ¿Quieres continuar?`
+                        : "La importación sobrescribirá los datos actuales de Wavyn - APP. ¿Quieres continuar?"
                 }
                 confirmText="Importar"
                 cancelText="Cancelar"

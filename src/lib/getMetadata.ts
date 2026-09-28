@@ -6,7 +6,7 @@ interface AppMetadata {
 }
 
 const DEFAULT_METADATA: AppMetadata = {
-    title: "OBS - Streaming",
+    title: "Wavyn - APP",
     description: "Centro de control de la aplicación."
 };
 
@@ -14,115 +14,115 @@ const getMetadata = (path: string): AppMetadata => {
     switch (path) {
         case "/dashboard":
             return {
-                title: "Dashboard | OBS - Streaming",
+                title: "Dashboard | Wavyn - APP",
                 description: "Configura, prueba y supervisa tus alertas."
             };
 
         case "/settings":
             return {
-                title: "Configuración | OBS - Streaming",
+                title: "Configuración | Wavyn - APP",
                 description: "Configura el comportamiento de la aplicación."
             };
 
         case "/alerts":
             return {
-                title: "Alertas | OBS - Streaming",
+                title: "Alertas | Wavyn - APP",
                 description: "Sistema de alertas del stream."
             };
 
         case "/chat":
             return {
-                title: "Chat | OBS - Streaming",
+                title: "Chat | Wavyn - APP",
                 description: "Chat principal del stream."
             };
 
         case "/wa-chat":
             return {
-                title: "WA - Chat | OBS - Streaming",
+                title: "WA - Chat | Wavyn - APP",
                 description: "Chat con formato de WhatsApp para el stream."
             };
 
         case "/lineal-chat":
             return {
-                title: "Lineal Chat | OBS - Streaming",
+                title: "Lineal Chat | Wavyn - APP",
                 description: "Chat en horizontal para el stream."
             };
 
         case "/event":
             return {
-                title: "Eventos | OBS - Streaming",
+                title: "Eventos | Wavyn - APP",
                 description: "Eventos para mostrar en el stream."
             };
 
         case "/starting-soon":
             return {
-                title: "Starting Soon | OBS - Streaming",
+                title: "Starting Soon | Wavyn - APP",
                 description: "Overlay de 'Starting Soon' para el stream."
             };
 
         case "/be-right-back":
             return {
-                title: "Be Right Back | OBS - Streaming",
+                title: "Be Right Back | Wavyn - APP",
                 description: "Overlay de 'Be Right Back' para el stream."
             };
 
         case "/ending":
             return {
-                title: "Ending | OBS - Streaming",
+                title: "Ending | Wavyn - APP",
                 description: "Overlay de 'Ending' para el stream."
             };
 
         case "/panel/alerts":
             return {
-                title: "Panel de Alertas | OBS - Streaming",
+                title: "Panel de Alertas | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/multi-chat":
             return {
-                title: "Panel de Multi Chat | OBS - Streaming",
+                title: "Panel de Multi Chat | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/chat":
             return {
-                title: "Panel de Chat | OBS - Streaming",
+                title: "Panel de Chat | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/wa-chat":
             return {
-                title: "Panel de WA - Chat | OBS - Streaming",
+                title: "Panel de WA - Chat | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/lineal-chat":
             return {
-                title: "Panel de Lineal Chat | OBS - Streaming",
+                title: "Panel de Lineal Chat | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/event":
             return {
-                title: "Panel de Eventos | OBS - Streaming",
+                title: "Panel de Eventos | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/starting-soon":
             return {
-                title: "Panel de Starting Soon | OBS - Streaming",
+                title: "Panel de Starting Soon | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/be-right-back":
             return {
-                title: "Panel de Be Right Back | OBS - Streaming",
+                title: "Panel de Be Right Back | Wavyn - APP",
                 description: ""
             };
 
         case "/panel/ending":
             return {
-                title: "Panel de Ending | OBS - Streaming",
+                title: "Panel de Ending | Wavyn - APP",
                 description: ""
             };
 
