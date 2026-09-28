@@ -48,7 +48,7 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
         case Platform.Twitch:
             return (
                 <div
-                    className="platform-badge"
+                    className="multi-chat-panel__platform-badge"
                     style={{ backgroundColor: `#${siTwitch.hex}` }}
                 >
                     <SimpleIconComponent
@@ -62,7 +62,7 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
         case Platform.Kick:
             return (
                 <div
-                    className="platform-badge"
+                    className="multi-chat-panel__platform-badge"
                     style={{ backgroundColor: "#000000" }}
                 >
                     <SimpleIconComponent
@@ -76,7 +76,7 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
         case Platform.YouTube:
             return (
                 <div
-                    className="platform-badge"
+                    className="multi-chat-panel__platform-badge"
                     style={{ backgroundColor: `#${siYoutube.hex}` }}
                 >
                     <SimpleIconComponent

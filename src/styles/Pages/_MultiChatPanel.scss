@@ -814,7 +814,8 @@
   min-width: 0;
   flex: 1 1 auto;
 
-  display: inline-flex;
+  display: block;
+  transform: translateY(-1.5px);
 
   overflow-wrap: anywhere;
 
@@ -924,6 +925,8 @@
 
   cursor: pointer;
 
+  text-align: left;
+
   &:hover {
     color: #4d87f7;
     text-decoration: underline;
@@ -968,13 +971,18 @@
   line-height: 20px;
 }
 
-.platform-badge {
+.multi-chat-panel__platform-badge {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+
+  box-sizing: border-box;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  width: 20px;
-  height: 20px;
 
   border-radius: 4px;
 
