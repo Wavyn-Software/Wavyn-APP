@@ -3,6 +3,9 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import http from "node:http";
 import net from "node:net";
+import path from "node:path";
+
+import packageJson from "../package.json";
 
 import { Menu, Tray, app, nativeImage, shell } from "electron";
 
@@ -19,7 +22,7 @@ let shuttingDown = false;
 const nodeExecutable = process.env.npm_node_execpath ?? "node";
 
 function startServer() {
-    const tsxCommand = `${process.cwd()}\\node_modules\\.bin\\tsx.cmd`;
+    const tsxCommand = String.raw`${process.cwd()}\node_modules\.bin\tsx.cmd`;
 
     console.log("🚀 Iniciando backend...");
 
@@ -104,7 +107,15 @@ function waitForNext() {
 }
 
 function createTray() {
-    const icon = nativeImage.createEmpty();
+    const iconPath = path.join(app.getAppPath(), String.raw`icons\OBS-Streaming.ico`);
+
+    console.log("📁 app.getAppPath():", app.getAppPath());
+    console.log("🖼️ iconPath:", iconPath);
+
+    const icon = nativeImage.createFromPath(iconPath);
+
+    console.log("🖼️ Icono vacío:", icon.isEmpty());
+    console.log("🖼️ Tamaño:", icon.getSize());
 
     tray = new Tray(icon);
 
@@ -113,31 +124,45 @@ function createTray() {
     const contextMenu = Menu.buildFromTemplate([
         {
             label: "OBS-Streaming",
-            enabled: false
+            enabled: false,
+            icon: icon
         },
+
         {
             type: "separator"
         },
+
         {
-            label: "Abrir",
+            label: "Abrir OBS-Streaming",
+            icon: icon,
             click: () => {
                 void shell.openExternal(URL);
             }
         },
+
         {
-            type: "separator"
-        },
-        {
-            label: "Reiniciar",
+            label: "Reiniciar aplicación",
             click: () => {
                 void requestRestart();
             }
         },
+
+        {
+            type: "separator"
+        },
+
+        {
+            label: `Versión ${packageJson.version}`,
+            enabled: false
+        },
+
+        {
+            type: "separator"
+        },
+
         {
             label: "Salir",
-            click: () => {
-                void shutdown();
-            }
+            role: "quit"
         }
     ]);
 

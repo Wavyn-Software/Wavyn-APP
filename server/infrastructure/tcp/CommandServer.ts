@@ -25,7 +25,9 @@ class CommandServer implements Lifecycle {
             });
 
             socket.on("data", buffer => {
-                void this.handleCommand(socket, buffer);
+                const data = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+
+                void this.handleCommand(socket, data);
             });
         });
 
