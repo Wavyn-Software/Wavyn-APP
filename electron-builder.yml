@@ -1,5 +1,6 @@
 appId: com.xtomanuel.wavyn-app
 productName: Wavyn - APP
+icon: icons/Wavyn-APP.ico
 
 directories:
   output: release
