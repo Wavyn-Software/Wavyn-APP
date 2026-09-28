@@ -1,6 +1,6 @@
 // electron/main.ts - TypeScript entry for Electron
 
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, execFile } from "node:child_process";
 import http from "node:http";
 import net from "node:net";
 import path from "node:path";
@@ -21,15 +21,31 @@ let shuttingDown = false;
 
 const nodeExecutable = process.env.npm_node_execpath ?? "node";
 
+function killProcessTree(child: ChildProcess | null, name: string) {
+    if (!child?.pid) {
+        return;
+    }
+
+    console.log(`🛑 Cerrando ${name} (PID ${child.pid})...`);
+
+    if (process.platform === "win32") {
+        spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+            stdio: "ignore",
+            windowsHide: true
+        });
+    } else {
+        child.kill("SIGTERM");
+    }
+}
+
 function startServer() {
-    const tsxCommand = String.raw`${process.cwd()}\node_modules\.bin\tsx.cmd`;
+    const tsxCli = path.join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
 
     console.log("🚀 Iniciando backend...");
 
-    serverProcess = spawn(tsxCommand, ["watch", "server/index.ts"], {
+    serverProcess = spawn(nodeExecutable, [tsxCli, "watch", "server/index.ts"], {
         stdio: "inherit",
         cwd: process.cwd(),
-        shell: true,
         windowsHide: true
     });
 
@@ -107,17 +123,17 @@ function waitForNext() {
 }
 
 function createTray() {
-    const iconPath = path.join(app.getAppPath(), String.raw`icons\OBS-Streaming.ico`);
+    const iconsPath = path.join(app.getAppPath(), "icons");
 
-    console.log("📁 app.getAppPath():", app.getAppPath());
-    console.log("🖼️ iconPath:", iconPath);
+    const iconPath = path.join(iconsPath, "OBS-Streaming.ico");
 
-    const icon = nativeImage.createFromPath(iconPath);
+    tray = new Tray(iconPath);
 
-    console.log("🖼️ Icono vacío:", icon.isEmpty());
-    console.log("🖼️ Tamaño:", icon.getSize());
-
-    tray = new Tray(icon);
+    const menuIcon = (name: string) =>
+        nativeImage.createFromPath(path.join(iconsPath, name)).resize({
+            width: 16,
+            height: 16
+        });
 
     tray.setToolTip("OBS-Streaming");
 
@@ -125,7 +141,8 @@ function createTray() {
         {
             label: "OBS-Streaming",
             enabled: false,
-            icon: icon
+            icon: menuIcon("OBS-Streaming.ico"),
+            type: "header"
         },
 
         {
@@ -134,7 +151,7 @@ function createTray() {
 
         {
             label: "Abrir OBS-Streaming",
-            icon: icon,
+            icon: menuIcon("external-link.png"),
             click: () => {
                 void shell.openExternal(URL);
             }
@@ -142,6 +159,7 @@ function createTray() {
 
         {
             label: "Reiniciar aplicación",
+            icon: menuIcon("rotate-ccw.png"),
             click: () => {
                 void requestRestart();
             }
@@ -153,7 +171,8 @@ function createTray() {
 
         {
             label: `Versión ${packageJson.version}`,
-            enabled: false
+            enabled: false,
+            icon: menuIcon("info.png")
         },
 
         {
@@ -162,7 +181,8 @@ function createTray() {
 
         {
             label: "Salir",
-            role: "quit"
+            role: "quit",
+            icon: menuIcon("x.png")
         }
     ]);
 
@@ -268,19 +288,11 @@ async function shutdown() {
 
     console.log("🛑 Cerrando launcher...");
 
-    if (serverProcess) {
-        console.log("🛑 Cerrando backend...");
+    killProcessTree(serverProcess, "backend");
+    serverProcess = null;
 
-        serverProcess.kill();
-        serverProcess = null;
-    }
-
-    if (nextProcess) {
-        console.log("🛑 Cerrando Next.js...");
-
-        nextProcess.kill();
-        nextProcess = null;
-    }
+    killProcessTree(nextProcess, "Next.js");
+    nextProcess = null;
 
     if (tray) {
         tray.destroy();
