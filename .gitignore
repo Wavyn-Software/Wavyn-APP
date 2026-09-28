@@ -58,3 +58,6 @@ next-env.d.ts
 
 # cache
 /server/data/chat-cache.*
+
+#release
+/release
