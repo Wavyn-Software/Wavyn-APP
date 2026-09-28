@@ -2,7 +2,7 @@
 
 "use client";
 
-import { AlertTriangle, ArrowDown, Ban, Clock, MessageSquareText, Pause, Trash2, Wrench, WrenchOff } from "lucide-react";
+import { AlertTriangle, ArrowDown, Ban, Broom, Clock, MessageSquareText, Pause, Trash2, Wrench, WrenchOff } from "lucide-react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -108,7 +108,7 @@ export default function MultiChatPanel() {
         }
     });
 
-    const { messages, remove } = useMultiChat();
+    const { messages, remove, clear } = useMultiChat();
 
     const chatRef = useRef<HTMLDivElement>(null);
     const isProgrammaticScrollRef = useRef(false);
@@ -527,6 +527,17 @@ export default function MultiChatPanel() {
                             </button>
                         </div>
                     </section>
+
+                    <div className="multi-chat-panel__clear">
+                        <button
+                            type="button"
+                            onClick={() => clear()}
+                        >
+                            <Broom size={15} />
+                            Limpiar chat
+                            <span>Esto no elimina los mensajes del stream, solo del overlay</span>
+                        </button>
+                    </div>
                 </div>
             )}
 

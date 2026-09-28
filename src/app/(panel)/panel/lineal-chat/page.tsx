@@ -2,7 +2,7 @@
 
 "use client";
 
-import { MessageSquareMore } from "lucide-react";
+import { Broom, MessageSquareMore } from "lucide-react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
@@ -25,11 +25,14 @@ import Loading from "@/components/Panel/Loading";
 import NumberInput from "@/components/Panel/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 import { DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/LinealChatOverlaySettings";
+import useLinealChat from "@/hooks/useLinealChat";
 
 export default function LinealChatPanel() {
     const { send } = useSocket();
 
     const { status } = useApplicationStatus();
+
+    const { clear } = useLinealChat();
 
     const [widgetModalOpen, setWidgetModalOpen] = useState(false);
 
@@ -295,6 +298,17 @@ export default function LinealChatPanel() {
                         </button>
                     </div>
                 </section>
+
+                <div className="lineal-chat-panel__clear">
+                    <button
+                        type="button"
+                        onClick={() => clear()}
+                    >
+                        <Broom size={15} />
+                        Limpiar chat
+                        <span>Esto no elimina los mensajes del stream, solo del overlay</span>
+                    </button>
+                </div>
 
                 <section className="lineal-chat-panel__section">
                     <div className="lineal-chat-panel__section-header">

@@ -25,10 +25,12 @@ minimumReleaseAgeExclude:
   - eslint-config-next@16.2.12
   - next@16.2.12
   - lucide-react@1.27.0
-  - '@turbo/darwin-64@2.11.4'
-  - '@turbo/darwin-arm64@2.11.4'
-  - '@turbo/linux-64@2.11.4'
-  - '@turbo/linux-arm64@2.11.4'
-  - '@turbo/windows-64@2.11.4'
-  - '@turbo/windows-arm64@2.11.4'
-  - turbo@2.11.4
+  - '@turbo/darwin-64@2.11.4 || 2.11.5'
+  - '@turbo/darwin-arm64@2.11.4 || 2.11.5'
+  - '@turbo/linux-64@2.11.4 || 2.11.5'
+  - '@turbo/linux-arm64@2.11.4 || 2.11.5'
+  - '@turbo/windows-64@2.11.4 || 2.11.5'
+  - '@turbo/windows-arm64@2.11.4 || 2.11.5'
+  - turbo@2.11.4 || 2.11.5
+  - emoji-picker-react@4.22.3
+  - simple-icons@16.33.0

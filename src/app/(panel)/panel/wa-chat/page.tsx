@@ -2,7 +2,7 @@
 
 "use client";
 
-import { MessagesSquare } from "lucide-react";
+import { Broom, MessagesSquare } from "lucide-react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
@@ -24,11 +24,14 @@ import Loading from "@/components/Panel/Loading";
 import NumberInput from "@/components/Panel/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 import { DEFAULT_WACHAT_OVERLAY_SETTINGS } from "@/shared/models/WaChatOverlaySettings";
+import useWaChat from "@/hooks/useWaChat";
 
 export default function WaChatPanel() {
     const { send } = useSocket();
 
     const { status } = useApplicationStatus();
+
+    const { clear } = useWaChat();
 
     const [widgetModalOpen, setWidgetModalOpen] = useState(false);
 
@@ -296,6 +299,17 @@ export default function WaChatPanel() {
                         </button>
                     </div>
                 </section>
+
+                <div className="wa-chat-panel__clear">
+                    <button
+                        type="button"
+                        onClick={() => clear()}
+                    >
+                        <Broom size={15} />
+                        Limpiar chat
+                        <span>Esto no elimina los mensajes del stream, solo del overlay</span>
+                    </button>
+                </div>
 
                 <section className="wa-chat-panel__section">
                     <div className="wa-chat-panel__section-header">
