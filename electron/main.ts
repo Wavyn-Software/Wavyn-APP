@@ -20,7 +20,7 @@ let shuttingDown = false;
 
 function getNodeExecutable(): string {
     if (app.isPackaged) {
-        return path.join(process.resourcesPath, "app", "dist", "electron", "node.exe");
+        return path.join(process.resourcesPath, "node.exe");
     }
     return process.env.npm_node_execpath ?? "node";
 }
@@ -80,7 +80,7 @@ function startServer() {
     console.log("🚀 Iniciando backend...");
 
     if (app.isPackaged) {
-        const serverPath = path.join(process.resourcesPath, "app", "dist", "electron", "server", "index.js");
+        const serverPath = path.join(process.resourcesPath, "server", "index.js");
 
         console.log(`📦 Backend producción: ${serverPath}`);
 

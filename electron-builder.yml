@@ -15,7 +15,13 @@ files:
 
 extraResources:
   - from: dist/electron/node.exe
-    to: app.asar/dist/electron/node.exe
+    to: node.exe
+
+  - from: dist/electron/server
+    to: server
+
+  - from: dist/next
+    to: next
 
 win:
   target:
