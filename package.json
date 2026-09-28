@@ -1,5 +1,10 @@
 {
-    "name": "obs-streaming",
+    "name": "wavyn-app",
+    "description": "Gestión de overlays para streamings usando OBS Studio.",
+    "author": {
+        "name": "XtoManuel",
+        "url": "https://github.com/XtoManuel"
+    },
     "version": "0.1.0",
     "private": true,
     "main": "dist/electron/electron/main.js",

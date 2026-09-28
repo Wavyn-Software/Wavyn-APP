@@ -159,7 +159,7 @@ export default function SettingsPage() {
                 throw new Error(data.error ?? "No se ha podido importar el almacenamiento.");
             }
 
-            const channel = new BroadcastChannel("obs-stream-app");
+            const channel = new BroadcastChannel("wavyn-app");
 
             channel.postMessage({
                 type: "reload"

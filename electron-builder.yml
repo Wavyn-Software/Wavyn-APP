@@ -1,5 +1,5 @@
-appId: com.xtomanuel.obs-streaming
-productName: OBS-Streaming
+appId: com.xtomanuel.wavyn-app
+productName: Wavyn - APP
 
 directories:
   output: release

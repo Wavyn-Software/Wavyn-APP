@@ -4,7 +4,7 @@
 
 import { useEffect } from "react";
 
-const CHANNEL_NAME = "obs-stream-app";
+const CHANNEL_NAME = "wavyn-app";
 
 export default function AppReloadListener() {
     useEffect(() => {

@@ -443,7 +443,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                                 ) : (
                                     <div className="widget-moderation-modal__platform-login-container">
                                         <Link
-                                            href="https://bcknd.xtomanuel.dev/twitch-oauth/authorize?origin=obs-streaming"
+                                            href="https://bcknd.xtomanuel.dev/twitch-oauth/authorize?origin=wavyn-app"
                                             target="_blank"
                                             className="widget-moderation-modal__platform-login"
                                         >
@@ -656,7 +656,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                             ) : (
                                 <div className="widget-moderation-modal__platform-login-container">
                                     <Link
-                                        href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=obs-streaming"
+                                        href="https://bcknd.xtomanuel.dev/youtube-oauth/authorize?origin=wavyn-app"
                                         target="_blank"
                                         className="widget-moderation-modal__platform-login"
                                     >

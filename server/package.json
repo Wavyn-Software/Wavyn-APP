@@ -1,5 +1,5 @@
 {
-    "name": "obs-streaming-server",
+    "name": "wavyn-app-server",
     "private": true,
     "scripts": {
         "dev": "node ../node_modules/tsx/dist/cli.mjs watch --tsconfig tsconfig.json index.ts"
