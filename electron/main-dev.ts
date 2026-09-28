@@ -1,8 +1,11 @@
 // electron/main.ts - TypeScript entry for Electron
 
-import { type ChildProcess, spawn, execFile } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
+
 import http from "node:http";
+
 import net from "node:net";
+
 import path from "node:path";
 
 import packageJson from "../package.json";
@@ -10,9 +13,11 @@ import packageJson from "../package.json";
 import { Menu, Tray, app, nativeImage, shell } from "electron";
 
 const PORT = 5180;
+
 const URL = `http://localhost:${PORT}`;
 
 let nextProcess: ChildProcess | null = null;
+
 let serverProcess: ChildProcess | null = null;
 
 let tray: Tray | null = null;
@@ -21,21 +26,47 @@ let shuttingDown = false;
 
 const nodeExecutable = process.env.npm_node_execpath ?? "node";
 
-function killProcessTree(child: ChildProcess | null, name: string) {
+function killProcessTree(child: ChildProcess | null, name: string): Promise<void> {
     if (!child?.pid) {
-        return;
+        return Promise.resolve();
     }
 
-    console.log(`🛑 Cerrando ${name} (PID ${child.pid})...`);
+    const pid = child.pid;
+
+    console.log(`🛑 Cerrando ${name} (PID ${pid})...`);
 
     if (process.platform === "win32") {
-        spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
-            stdio: "ignore",
-            windowsHide: true
+        return new Promise(resolve => {
+            execFile(
+                "taskkill",
+                ["/PID", String(pid), "/T", "/F"],
+                {
+                    windowsHide: true
+                },
+                error => {
+                    if (error) {
+                        console.error(`❌ Error cerrando ${name} (PID ${pid}):`, error.message);
+                    } else {
+                        console.log(`✅ ${name} y sus procesos hijos cerrados.`);
+                    }
+
+                    resolve();
+                }
+            );
         });
-    } else {
-        child.kill("SIGTERM");
     }
+
+    return new Promise(resolve => {
+        child.once("exit", () => {
+            resolve();
+        });
+
+        child.kill("SIGTERM");
+
+        setTimeout(() => {
+            resolve();
+        }, 2_000);
+    });
 }
 
 function startServer() {
@@ -288,11 +319,18 @@ async function shutdown() {
 
     console.log("🛑 Cerrando launcher...");
 
-    killProcessTree(serverProcess, "backend");
-    serverProcess = null;
+    /*
+     * Primero cerramos los procesos hijos.
+     * Promise.all permite cerrar ambos árboles en paralelo
+     * y esperar a que taskkill termine.
+     */
 
-    killProcessTree(nextProcess, "Next.js");
+    await Promise.all([killProcessTree(serverProcess, "backend"), killProcessTree(nextProcess, "Next.js")]);
+
+    serverProcess = null;
     nextProcess = null;
+
+    console.log("✅ Procesos secundarios cerrados.");
 
     if (tray) {
         tray.destroy();
@@ -342,6 +380,25 @@ app.on("before-quit", event => {
     }
 
     event.preventDefault();
+
+    void shutdown();
+});
+
+/*
+ * Señales recibidas durante desarrollo.
+ *
+ * Ctrl+C desde la terminal puede terminar Electron
+ * directamente, por lo que intentamos ejecutar el mismo
+ * cierre ordenado que utiliza el botón "Salir".
+ */
+process.on("SIGINT", () => {
+    console.log("🛑 SIGINT recibido.");
+
+    void shutdown();
+});
+
+process.on("SIGTERM", () => {
+    console.log("🛑 SIGTERM recibido.");
 
     void shutdown();
 });

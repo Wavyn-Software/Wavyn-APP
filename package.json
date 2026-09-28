@@ -2,20 +2,23 @@
     "name": "obs-streaming",
     "version": "0.1.0",
     "private": true,
-    "main": "dist/electron/main.js",
+    "main": "dist/electron/electron/main.js",
     "scripts": {
         "turbo": "node node_modules/turbo/bin/turbo run dev",
         "dev": "node scripts/next-dev.mjs",
-        "build": "next build",
+        "build": "node scripts/clean-next-build.mjs && next build && node scripts/copy-next-standalone.mjs",
         "start": "next start",
         "lint": "eslint",
-        "electron:build": "tsc -p tsconfig.electron.json && tsc-alias -p tsconfig.electron.json && node scripts/fix-electron-import.mjs",
-        "electron:dev": "pnpm electron:build && electron dist/electron/electron/main-dev.js"
+        "electron:build": "tsc -p tsconfig.electron.json && tsc-alias -p tsconfig.electron.json && node scripts/fix-electron-import.mjs && node scripts/copy-electron-dependencies.mjs",
+        "electron:dev": "pnpm electron:build && electron dist/electron/electron/main-dev.js",
+        "electron:package": "pnpm build && pnpm electron:build && electron-builder",
+        "electron:dist": "pnpm electron:package"
     },
     "dependencies": {
         "@base-ui/react": "^1.8.0",
         "@grpc/grpc-js": "^1.14.5",
         "@hookform/resolvers": "^5.9.1",
+        "@swc/helpers": "^0.5.23",
         "archiver": "^8.0.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",

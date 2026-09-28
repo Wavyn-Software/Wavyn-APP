@@ -4,7 +4,7 @@ import path from "node:path";
 
 import type AssetType from "@/shared/models/AssetType";
 
-import { ASSETS_PATH } from "@/server/infrastructure/storage/StoragePaths";
+import { ASSETS_PATH } from "@/server/infrastructure/path/appplicationPath";
 
 class AssetStorage {
     directory(type: AssetType) {

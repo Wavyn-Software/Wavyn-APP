@@ -1,7 +1,5 @@
 // server/cache/ChatCache.ts
 
-import fs from "node:fs";
-
 import path from "node:path";
 
 import Database from "better-sqlite3";
@@ -10,19 +8,15 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import type { Platform } from "@/shared/platform/Platform";
 
+import { DATABASE_PATH } from "@/server/infrastructure/path/appplicationPath";
+
 class ChatCache {
     private static readonly MAX_MESSAGES = 500;
 
     private readonly database: Database.Database;
 
     constructor() {
-        const dataDirectory = path.resolve(process.cwd(), "data");
-
-        fs.mkdirSync(dataDirectory, {
-            recursive: true
-        });
-
-        const databasePath = path.join(dataDirectory, "chat-cache.db");
+        const databasePath = path.join(DATABASE_PATH, "chat-cache.db");
 
         this.database = new Database(databasePath);
 

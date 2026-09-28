@@ -1,12 +1,12 @@
 // server/database/db.ts
 import path from "node:path";
 import Database from "better-sqlite3";
-import { DATABASE_PATH } from "@/server/infrastructure/storage/StoragePaths";
+import { DATABASE_PATH } from "@/server/infrastructure/path/appplicationPath";
 
 let db: Database.Database | null = null;
 
 function createDatabase() {
-    const database = new Database(path.join(DATABASE_PATH, "streaming.db"));
+    const database = new Database(path.join(DATABASE_PATH, "application.db"));
     database.pragma("journal_mode = WAL");
     database.pragma("foreign_keys = ON");
     return database;

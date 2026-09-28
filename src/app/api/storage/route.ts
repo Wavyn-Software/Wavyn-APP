@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 import { ZipArchive } from "archiver";
 
 import { getDatabase } from "@/server/database/db";
-import { STORAGE_PATH } from "@/server/infrastructure/storage/StoragePaths";
+import { STORAGE_PATH } from "@/server/infrastructure/path/appplicationPath";
 
 function getExportFileName() {
     const now = new Date();
@@ -101,9 +101,9 @@ export async function GET() {
              * Creamos una copia independiente y consistente
              * de SQLite.
              *
-             * No copiamos directamente streaming.db porque
+             * No copiamos directamente application.db porque
              * SQLite utiliza WAL y los últimos cambios pueden
-             * encontrarse todavía en streaming.db-wal.
+             * encontrarse todavía en application.db-wal.
              */
             const temporaryDirectory = path.join(os.tmpdir(), "OBS-Stream");
 
@@ -118,7 +118,7 @@ export async function GET() {
             db.prepare("VACUUM INTO ?").run(temporaryDatabasePath);
 
             archive.file(temporaryDatabasePath, {
-                name: "OBS-Stream/Storage/database/streaming.db"
+                name: "OBS-Stream/Storage/database/application.db"
             });
         }
 

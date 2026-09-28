@@ -8,10 +8,10 @@ import crypto from "node:crypto";
 import AdmZip from "adm-zip";
 
 import { getDatabase } from "@/server/database/db";
-import { ASSETS_PATH } from "@/server/infrastructure/storage/StoragePaths";
+import { ASSETS_PATH } from "@/server/infrastructure/path/appplicationPath";
 import StreamElementsModule from "@/server/modules/streamelements/StreamElementsModule";
 
-const DATABASE_ENTRY = "OBS-Stream/Storage/database/streaming.db";
+const DATABASE_ENTRY = "OBS-Stream/Storage/database/application.db";
 
 interface SqliteObject {
     type: string;
@@ -27,7 +27,7 @@ class StorageService {
 
         const tempAssetsDirectory = path.join(tempDirectory, "assets");
 
-        const tempDatabasePath = path.join(tempDatabaseDirectory, "streaming.db");
+        const tempDatabasePath = path.join(tempDatabaseDirectory, "application.db");
 
         let attached = false;
 
@@ -38,7 +38,7 @@ class StorageService {
             const databaseEntry = entries.find(entry => entry.entryName.replaceAll("\\", "/") === DATABASE_ENTRY);
 
             if (!databaseEntry) {
-                throw new Error("El ZIP no contiene la base de datos streaming.db.");
+                throw new Error("El ZIP no contiene la base de datos application.db.");
             }
 
             const hasAssets = entries.some(entry =>
@@ -50,7 +50,7 @@ class StorageService {
             });
 
             /*
-             * Extraemos únicamente streaming.db al directorio temporal.
+             * Extraemos únicamente application.db al directorio temporal.
              */
             await fs.promises.writeFile(tempDatabasePath, databaseEntry.getData());
 

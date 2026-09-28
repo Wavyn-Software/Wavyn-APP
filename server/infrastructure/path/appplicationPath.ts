@@ -1,4 +1,4 @@
-// server/infrastructure/storage/StoragePaths.ts
+// server/infrastructure/path/appplicationPath.ts
 
 import fs from "node:fs";
 import path from "node:path";
@@ -9,11 +9,13 @@ if (!appDataPath) {
     throw new Error("No se ha podido determinar la carpeta AppData.");
 }
 
-export const STORAGE_PATH = path.join(appDataPath, "OBS-Stream", "Storage");
+export const MAIN_PATH = path.join(appDataPath, "OBS-Stream");
 
-export const DATABASE_PATH = path.join(STORAGE_PATH, "database");
+export const STORAGE_PATH = path.join(MAIN_PATH, "Storage");
 
-export const ASSETS_PATH = path.join(STORAGE_PATH, "assets");
+export const DATABASE_PATH = path.join(MAIN_PATH, "Database");
+
+export const ASSETS_PATH = path.join(STORAGE_PATH, "Assets");
 
 fs.mkdirSync(DATABASE_PATH, {
     recursive: true
