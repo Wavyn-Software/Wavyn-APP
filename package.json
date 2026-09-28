@@ -16,6 +16,7 @@
         "lint": "eslint",
         "electron:build": "tsc -p tsconfig.electron.json && tsc-alias -p tsconfig.electron.json && node scripts/fix-electron-import.mjs && node scripts/copy-electron-dependencies.mjs",
         "electron:dev": "pnpm electron:build && electron dist/electron/electron/main-dev.js",
+        "electron:builder": "electron-builder",
         "electron:package": "pnpm build && pnpm electron:build && electron-builder",
         "electron:dist": "pnpm electron:package"
     },

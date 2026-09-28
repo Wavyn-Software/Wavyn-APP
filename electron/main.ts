@@ -1,5 +1,6 @@
 // electron/main.ts - TypeScript entry for Electron
 
+import fs from "node:fs";
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import http from "node:http";
 import net from "node:net";
@@ -17,7 +18,20 @@ let serverProcess: ChildProcess | null = null;
 let tray: Tray | null = null;
 let shuttingDown = false;
 
-const nodeExecutable = process.env.npm_node_execpath ?? "node";
+function getNodeExecutable(): string {
+    if (app.isPackaged) {
+        return path.join(process.resourcesPath, "app", "dist", "electron", "node.exe");
+    }
+    return process.env.npm_node_execpath ?? "node";
+}
+
+const nodeExecutable = getNodeExecutable();
+
+console.log(`🟢 Node runtime: ${nodeExecutable}`);
+
+if (app.isPackaged && !fs.existsSync(nodeExecutable)) {
+    console.error(`❌ No se encontró el runtime de Node incluido: ${nodeExecutable}`);
+}
 
 function killProcessTree(child: ChildProcess | null, name: string): Promise<void> {
     if (!child?.pid) {

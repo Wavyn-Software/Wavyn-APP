@@ -11,6 +11,11 @@ files:
   - public/**
   - package.json
   - node_modules/**
+  - "!dist/electron/node.exe"
+
+extraResources:
+  - from: dist/electron/node.exe
+    to: app.asar/dist/electron/node.exe
 
 win:
   target:

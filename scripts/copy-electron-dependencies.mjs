@@ -11,6 +11,9 @@ const root = path.resolve(__dirname, "..");
 const sourceNodeModules = path.join(root, "server", "node_modules");
 const destinationNodeModules = path.join(root, "dist", "electron", "node_modules");
 
+const sourceNodeExecutable = process.execPath;
+const destinationNodeExecutable = path.join(root, "dist", "electron", "node.exe");
+
 if (!fs.existsSync(sourceNodeModules)) {
     throw new Error(`No se encontró server/node_modules: ${sourceNodeModules}`);
 }
@@ -136,3 +139,11 @@ for (const dependency of dependencies) {
 console.log("");
 console.log(`✅ ${copied.size} dependencias copiadas a:`);
 console.log(destinationNodeModules);
+
+if (process.platform === "win32") {
+    console.log(`🟢 Copiando Node.js: ${sourceNodeExecutable}`);
+
+    fs.copyFileSync(sourceNodeExecutable, destinationNodeExecutable);
+
+    console.log(`✅ Node.js copiado a: ${destinationNodeExecutable}`);
+}
