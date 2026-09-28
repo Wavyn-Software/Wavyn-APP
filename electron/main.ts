@@ -182,7 +182,7 @@ function waitForNext() {
 }
 
 function createTray() {
-    const iconsPath = path.join(app.getAppPath(), "icons");
+    const iconsPath = app.isPackaged ? path.join(process.resourcesPath, "icons") : path.join(app.getAppPath(), "icons");
     const iconPath = path.join(iconsPath, "Wavyn-APP.ico");
 
     tray = new Tray(iconPath);

@@ -141,6 +141,33 @@ console.log(`✅ ${copied.size} dependencias copiadas a:`);
 console.log(destinationNodeModules);
 
 /**
+ * Copiar directorios compartidos necesarios por el backend.
+ */
+const directoriesToCopy = ["public"];
+
+for (const directory of directoriesToCopy) {
+    const source = path.join(root, directory);
+    const destination = path.join(root, "dist", "electron", directory);
+
+    if (!fs.existsSync(source)) {
+        console.warn(`⚠️ No existe ${directory}: ${source}`);
+        continue;
+    }
+
+    fs.rmSync(destination, {
+        recursive: true,
+        force: true
+    });
+
+    fs.cpSync(source, destination, {
+        recursive: true,
+        dereference: true
+    });
+
+    console.log(`📁 Copiado: ${directory}`);
+}
+
+/**
  * Copiar Node.js incluido en la aplicación.
  */
 if (process.platform === "win32") {

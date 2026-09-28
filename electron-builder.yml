@@ -35,6 +35,9 @@ extraResources:
   - from: dist/electron/config
     to: config
 
+  - from: dist/electron/electron/icons
+    to: icons
+
   - from: dist/electron/node_modules
     to: node_modules
 
