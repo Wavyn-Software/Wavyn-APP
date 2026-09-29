@@ -19,11 +19,16 @@ fs.rmSync(destination, {
     force: true
 });
 
-fs.cpSync(source, destination, {
+fs.mkdirSync(destination, {
     recursive: true
 });
 
-/*
+fs.cpSync(source, destination, {
+    recursive: true,
+    dereference: true
+});
+
+/**
  * Dependencias que pueden no quedar incluidas correctamente
  * por el tracing de Next.js standalone.
  */
@@ -31,6 +36,7 @@ const extraDependencies = ["@swc/helpers"];
 
 for (const dependency of extraDependencies) {
     const sourceDependency = path.join(root, "node_modules", dependency);
+
     const destinationDependency = path.join(destination, "node_modules", dependency);
 
     if (!fs.existsSync(sourceDependency)) {
@@ -47,7 +53,8 @@ for (const dependency of extraDependencies) {
     });
 
     fs.cpSync(sourceDependency, destinationDependency, {
-        recursive: true
+        recursive: true,
+        dereference: true
     });
 
     console.log(`📦 Dependencia adicional copiada: ${dependency}`);
