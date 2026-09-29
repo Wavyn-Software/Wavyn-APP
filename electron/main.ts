@@ -19,6 +19,7 @@ let tray: Tray | null = null;
 
 let shuttingDown = false;
 let shutdownStarted = false;
+let shutdownPromise: Promise<void> | null = null;
 
 function getNodeExecutable(): string {
     if (app.isPackaged) {
@@ -482,57 +483,55 @@ function requestConfiguration() {
  * creados por Node.
  */
 async function shutdown() {
-    if (shutdownStarted) {
-        return;
+    if (shutdownPromise) {
+        return shutdownPromise;
     }
 
-    shutdownStarted = true;
     shuttingDown = true;
 
-    console.log("🛑 Cerrando launcher...");
+    shutdownPromise = (async () => {
+        console.log("🛑 Cerrando launcher...");
 
-    /*
-     * Guardamos las referencias ANTES de comenzar a
-     * cerrar procesos.
-     *
-     * Esto evita que los eventos "exit" nos cambien
-     * las variables mientras estamos haciendo shutdown.
-     */
-    const server = serverProcess;
-    const next = nextProcess;
+        /*
+         * Guardamos las referencias antes de ponerlas a null.
+         */
+        const currentServerProcess = serverProcess;
+        const currentNextProcess = nextProcess;
 
-    /*
-     * Desconectamos las referencias inmediatamente.
-     */
-    serverProcess = null;
-    nextProcess = null;
+        serverProcess = null;
+        nextProcess = null;
 
-    /*
-     * Cerramos ambos árboles.
-     */
-    await Promise.all([killProcessTree(server, "backend"), killProcessTree(next, "Next.js")]);
+        /*
+         * Cerramos backend y Next.js incluyendo todos sus
+         * procesos hijos.
+         */
+        await Promise.all([killProcessTree(currentServerProcess, "backend"), killProcessTree(currentNextProcess, "Next.js")]);
 
-    console.log("✅ Backend y Next.js cerrados.");
+        console.log("✅ Procesos secundarios cerrados.");
 
-    /*
-     * Destruimos tray.
-     */
-    if (tray) {
-        try {
+        /*
+         * Destruimos el tray.
+         */
+        if (tray) {
             tray.destroy();
-        } catch {
-            // Ya destruido.
+            tray = null;
         }
 
-        tray = null;
-    }
+        console.log("🛑 Cerrando proceso principal de Electron...");
 
-    console.log("🛑 Cerrando Electron...");
+        /*
+         * IMPORTANTE:
+         *
+         * app.quit() puede dejar Electron vivo mientras termina
+         * algún evento del event loop.
+         *
+         * Como ya hemos cerrado todos los procesos secundarios,
+         * hacemos una salida definitiva.
+         */
+        app.exit(0);
+    })();
 
-    /*
-     * Finalmente dejamos que Electron termine.
-     */
-    app.quit();
+    return shutdownPromise;
 }
 
 /**
