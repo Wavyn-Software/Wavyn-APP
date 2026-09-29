@@ -49,18 +49,6 @@ export default function RootLayout({
         }
 
         description.setAttribute("content", appMetadata.description);
-
-        let icon = document.querySelector('link[rel="icon"]');
-
-        if (!icon) {
-            icon = document.createElement("link");
-
-            icon.setAttribute("rel", "icon");
-
-            document.head.appendChild(icon);
-        }
-
-        icon.setAttribute("href", "/Wavyn-APP.png");
     }, [pathname]);
 
     return (
