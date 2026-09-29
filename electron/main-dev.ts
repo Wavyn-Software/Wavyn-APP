@@ -337,7 +337,7 @@ async function shutdown() {
         tray = null;
     }
 
-    app.quit();
+    app.exit(0);
 }
 
 async function start() {
