@@ -374,6 +374,9 @@ importers:
 
   server:
     dependencies:
+      '@grpc/grpc-js':
+        specifier: ^1.14.5
+        version: 1.14.5
       adm-zip:
         specifier: ^0.6.1
         version: 0.6.1

@@ -5,6 +5,7 @@
         "dev": "node ../node_modules/tsx/dist/cli.mjs watch --tsconfig tsconfig.json index.ts"
     },
     "dependencies": {
+        "@grpc/grpc-js": "^1.14.5",
         "adm-zip": "^0.6.1",
         "better-sqlite3": "^12.11.1",
         "ws": "^8.22.0"

@@ -16,12 +16,15 @@ const URL = `http://localhost:${PORT}`;
 let nextProcess: ChildProcess | null = null;
 let serverProcess: ChildProcess | null = null;
 let tray: Tray | null = null;
+
 let shuttingDown = false;
+let shutdownStarted = false;
 
 function getNodeExecutable(): string {
     if (app.isPackaged) {
         return path.join(process.resourcesPath, "node.exe");
     }
+
     return process.env.npm_node_execpath ?? "node";
 }
 
@@ -33,6 +36,59 @@ if (app.isPackaged && !fs.existsSync(nodeExecutable)) {
     console.error(`❌ No se encontró el runtime de Node incluido: ${nodeExecutable}`);
 }
 
+/**
+ * Comprueba si un proceso sigue existiendo.
+ */
+function isProcessRunning(pid: number): Promise<boolean> {
+    if (process.platform !== "win32") {
+        return Promise.resolve(false);
+    }
+
+    return new Promise(resolve => {
+        execFile(
+            "tasklist",
+            ["/FI", `PID eq ${pid}`, "/NH"],
+            {
+                windowsHide: true
+            },
+            (_error, stdout) => {
+                const output = stdout.toString();
+
+                resolve(output.includes(` ${pid} `) || output.includes(`\t${pid}\t`) || output.includes(`"${pid}"`));
+            }
+        );
+    });
+}
+
+/**
+ * Espera hasta que un PID desaparezca realmente.
+ */
+async function waitForProcessExit(pid: number, timeout = 5_000): Promise<void> {
+    const startTime = Date.now();
+
+    while (Date.now() - startTime < timeout) {
+        const running = await isProcessRunning(pid);
+
+        if (!running) {
+            return;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    console.warn(`⚠️ El proceso ${pid} sigue apareciendo después de ${timeout} ms.`);
+}
+
+/**
+ * Mata un proceso y TODO su árbol de procesos.
+ *
+ * En Windows utilizamos:
+ *
+ * taskkill /PID <pid> /T /F
+ *
+ * /T = incluye procesos hijos
+ * /F = fuerza el cierre
+ */
 function killProcessTree(child: ChildProcess | null, name: string): Promise<void> {
     if (!child?.pid) {
         return Promise.resolve();
@@ -52,7 +108,19 @@ function killProcessTree(child: ChildProcess | null, name: string): Promise<void
                 },
                 error => {
                     if (error) {
-                        console.error(`❌ Error cerrando ${name} (PID ${pid}):`, error.message);
+                        /*
+                         * Si el proceso ya ha terminado, taskkill devuelve
+                         * error. No debemos considerar esto un fallo real.
+                         */
+                        if (
+                            error.message.includes("no se encontró el proceso") ||
+                            error.message.includes("not found") ||
+                            error.message.includes("no existe")
+                        ) {
+                            console.log(`ℹ️ ${name} (PID ${pid}) ya había terminado.`);
+                        } else {
+                            console.warn(`⚠️ taskkill no pudo cerrar ${name} (PID ${pid}):`, error.message);
+                        }
                     } else {
                         console.log(`✅ ${name} y sus procesos hijos cerrados.`);
                     }
@@ -64,18 +132,40 @@ function killProcessTree(child: ChildProcess | null, name: string): Promise<void
     }
 
     return new Promise(resolve => {
-        child.once("exit", () => {
-            resolve();
-        });
+        let resolved = false;
 
-        child.kill("SIGTERM");
+        const finish = () => {
+            if (resolved) {
+                return;
+            }
+
+            resolved = true;
+            resolve();
+        };
+
+        child.once("exit", finish);
+        child.once("close", finish);
+
+        try {
+            child.kill("SIGTERM");
+        } catch (error) {
+            console.warn(`⚠️ No se pudo enviar SIGTERM a ${name}:`, error);
+            finish();
+            return;
+        }
 
         setTimeout(() => {
-            resolve();
+            if (!resolved) {
+                console.warn(`⚠️ ${name} no terminó después de 2 segundos.`);
+                finish();
+            }
         }, 2_000);
     });
 }
 
+/**
+ * Inicia el backend.
+ */
 function startServer() {
     console.log("🚀 Iniciando backend...");
 
@@ -101,21 +191,36 @@ function startServer() {
         });
     }
 
-    serverProcess.on("error", error => {
+    const currentProcess = serverProcess;
+
+    currentProcess.on("error", error => {
         console.error("❌ Error iniciando backend:", error);
     });
 
-    serverProcess.on("exit", (code, signal) => {
+    currentProcess.on("exit", (code, signal) => {
         console.log(`[Electron] Backend finalizó (code=${code}, signal=${signal})`);
 
-        serverProcess = null;
+        /*
+         * Solo limpiamos la referencia si sigue siendo
+         * exactamente el mismo proceso.
+         */
+        if (serverProcess === currentProcess) {
+            serverProcess = null;
+        }
 
+        /*
+         * Si el backend muere inesperadamente, cerramos
+         * también Electron y Next.js.
+         */
         if (!shuttingDown) {
             void shutdown();
         }
     });
 }
 
+/**
+ * Inicia Next.js.
+ */
 function startNext() {
     const nextRoot = app.isPackaged ? path.join(process.resourcesPath, "next") : path.join(process.cwd(), "dist", "next");
 
@@ -134,32 +239,51 @@ function startNext() {
         windowsHide: true
     });
 
-    nextProcess.on("error", error => {
+    const currentProcess = nextProcess;
+
+    currentProcess.on("error", error => {
         console.error("❌ Error iniciando Next.js:", error);
     });
 
-    nextProcess.on("exit", (code, signal) => {
+    currentProcess.on("exit", (code, signal) => {
         console.log(`[Electron] Next finalizó (code=${code}, signal=${signal})`);
 
-        nextProcess = null;
+        if (nextProcess === currentProcess) {
+            nextProcess = null;
+        }
 
+        /*
+         * Si Next muere inesperadamente, cerramos toda
+         * la aplicación.
+         */
         if (!shuttingDown) {
             void shutdown();
         }
     });
 }
 
-function waitForNext() {
-    return new Promise<void>((resolve, reject) => {
+/**
+ * Espera a que Next.js responda.
+ */
+function waitForNext(): Promise<void> {
+    return new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
             reject(new Error("Next.js no inició a tiempo."));
         }, 30_000);
 
         const check = () => {
+            if (shuttingDown) {
+                clearTimeout(timeout);
+                return;
+            }
+
             const request = http.get(URL, response => {
                 response.resume();
 
                 clearTimeout(timeout);
+
+                console.log(`✅ Next.js responde en ${URL}`);
+
                 resolve();
             });
 
@@ -181,8 +305,12 @@ function waitForNext() {
     });
 }
 
+/**
+ * Crea el icono de la bandeja.
+ */
 function createTray() {
     const iconsPath = app.isPackaged ? path.join(process.resourcesPath, "icons") : path.join(app.getAppPath(), "icons");
+
     const iconPath = path.join(iconsPath, "Wavyn-APP.ico");
 
     tray = new Tray(iconPath);
@@ -202,9 +330,11 @@ function createTray() {
             icon: menuIcon("Wavyn-APP.ico"),
             type: "header"
         },
+
         {
             type: "separator"
         },
+
         {
             label: "Abrir Wavyn - APP",
             icon: menuIcon("external-link.png"),
@@ -212,6 +342,7 @@ function createTray() {
                 void shell.openExternal(URL);
             }
         },
+
         {
             label: "Reiniciar aplicación",
             icon: menuIcon("rotate-ccw.png"),
@@ -219,17 +350,21 @@ function createTray() {
                 void requestRestart();
             }
         },
+
         {
             type: "separator"
         },
+
         {
             label: `Versión ${packageJson.version}`,
             enabled: false,
             icon: menuIcon("info.png")
         },
+
         {
             type: "separator"
         },
+
         {
             label: "Salir",
             role: "quit",
@@ -246,6 +381,9 @@ function createTray() {
     console.log("🔔 Tray iniciado.");
 }
 
+/**
+ * Solicita al backend el reinicio.
+ */
 function requestRestart() {
     return new Promise<void>(resolve => {
         const client = net.createConnection(
@@ -282,6 +420,9 @@ function requestRestart() {
     });
 }
 
+/**
+ * Obtiene la configuración del backend.
+ */
 function requestConfiguration() {
     return new Promise<{
         autoOpenBrowser: boolean;
@@ -330,36 +471,73 @@ function requestConfiguration() {
     });
 }
 
+/**
+ * Cierra completamente la aplicación.
+ *
+ * IMPORTANTE:
+ * No utilizamos directamente childProcess.kill()
+ * en Windows.
+ *
+ * taskkill /T /F elimina también los procesos hijos
+ * creados por Node.
+ */
 async function shutdown() {
-    if (shuttingDown) {
+    if (shutdownStarted) {
         return;
     }
 
+    shutdownStarted = true;
     shuttingDown = true;
 
     console.log("🛑 Cerrando launcher...");
 
     /*
-     * Primero cerramos los procesos hijos.
+     * Guardamos las referencias ANTES de comenzar a
+     * cerrar procesos.
      *
-     * Promise.all permite cerrar ambos árboles en paralelo
-     * y esperar a que taskkill termine.
+     * Esto evita que los eventos "exit" nos cambien
+     * las variables mientras estamos haciendo shutdown.
      */
-    await Promise.all([killProcessTree(serverProcess, "backend"), killProcessTree(nextProcess, "Next.js")]);
+    const server = serverProcess;
+    const next = nextProcess;
 
+    /*
+     * Desconectamos las referencias inmediatamente.
+     */
     serverProcess = null;
     nextProcess = null;
 
-    console.log("✅ Procesos secundarios cerrados.");
+    /*
+     * Cerramos ambos árboles.
+     */
+    await Promise.all([killProcessTree(server, "backend"), killProcessTree(next, "Next.js")]);
 
+    console.log("✅ Backend y Next.js cerrados.");
+
+    /*
+     * Destruimos tray.
+     */
     if (tray) {
-        tray.destroy();
+        try {
+            tray.destroy();
+        } catch {
+            // Ya destruido.
+        }
+
         tray = null;
     }
 
+    console.log("🛑 Cerrando Electron...");
+
+    /*
+     * Finalmente dejamos que Electron termine.
+     */
     app.quit();
 }
 
+/**
+ * Inicio principal.
+ */
 async function start() {
     console.log("🚀 Iniciando launcher...");
 
@@ -385,6 +563,9 @@ async function start() {
     console.log("🛡️ Launcher ejecutándose en segundo plano.");
 }
 
+/**
+ * Electron listo.
+ */
 app.whenReady().then(() => {
     void start().catch(error => {
         console.error("❌ Error iniciando launcher:", error);
@@ -393,8 +574,14 @@ app.whenReady().then(() => {
     });
 });
 
+/**
+ * Cierre solicitado por Electron.
+ *
+ * Evitamos que Electron termine antes de cerrar
+ * los procesos secundarios.
+ */
 app.on("before-quit", event => {
-    if (shuttingDown) {
+    if (shutdownStarted) {
         return;
     }
 
@@ -403,12 +590,8 @@ app.on("before-quit", event => {
     void shutdown();
 });
 
-/*
- * Señales recibidas durante desarrollo.
- *
- * Ctrl+C desde la terminal puede terminar Electron
- * directamente, por lo que intentamos ejecutar el mismo
- * cierre ordenado que utiliza el botón "Salir".
+/**
+ * Ctrl+C durante desarrollo.
  */
 process.on("SIGINT", () => {
     console.log("🛑 SIGINT recibido.");
