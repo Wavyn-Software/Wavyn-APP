@@ -7,6 +7,8 @@ export const AppConfig = {
 
     version: packajeJson.version,
 
+    description: packajeJson.description,
+
     websocket: "ws://localhost:5181",
 
     overlay: {

@@ -308,10 +308,13 @@ jobs:
 
                   # Crear CHANGELOG.json si no existe
                   if [ ! -f CHANGELOG.json ]; then
+                      echo "📝 CHANGELOG.json no existe. Creándolo..."
                       echo "[]" > CHANGELOG.json
+                  else
+                      echo "📖 CHANGELOG.json encontrado. Añadiendo nueva versión..."
                   fi
 
-                  # Añadir la nueva versión al principio
+                  # Añadir la nueva versión al principio del CHANGELOG
                   jq \
                     --arg version "$new_version" \
                     --arg type "$bump_type" \
