@@ -34,6 +34,9 @@ extraResources:
   - from: dist/electron/server
     to: server
 
+  - from: dist/next/CHANGELOG.json
+    to: CHANGELOG.json
+
   # ─────────────────────────────────────────
   # Next.js
   # ─────────────────────────────────────────

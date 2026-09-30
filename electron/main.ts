@@ -8,10 +8,14 @@ import path from "node:path";
 
 import packageJson from "../package.json";
 
-import { Menu, Tray, app, nativeImage, shell } from "electron";
+import { Menu, Notification, Tray, app, nativeImage, shell } from "electron";
 
 const PORT = 5180;
 const URL = `http://localhost:${PORT}`;
+
+const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
+const UPDATE_DOWNLOAD_URL = "https://bcknd.xtomanuel.dev/wavyn-app/download";
+const UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
 
 let nextProcess: ChildProcess | null = null;
 let serverProcess: ChildProcess | null = null;
@@ -37,47 +41,101 @@ if (app.isPackaged && !fs.existsSync(nodeExecutable)) {
     console.error(`❌ No se encontró el runtime de Node incluido: ${nodeExecutable}`);
 }
 
-/**
- * Comprueba si un proceso sigue existiendo.
- */
-function isProcessRunning(pid: number): Promise<boolean> {
-    if (process.platform !== "win32") {
-        return Promise.resolve(false);
+function parseVersion(version: string): number[] | null {
+    const match = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version.trim());
+
+    if (!match) {
+        return null;
     }
 
-    return new Promise(resolve => {
-        execFile(
-            "tasklist",
-            ["/FI", `PID eq ${pid}`, "/NH"],
-            {
-                windowsHide: true
-            },
-            (_error, stdout) => {
-                const output = stdout.toString();
-
-                resolve(output.includes(` ${pid} `) || output.includes(`\t${pid}\t`) || output.includes(`"${pid}"`));
-            }
-        );
-    });
+    return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-/**
- * Espera hasta que un PID desaparezca realmente.
- */
-async function waitForProcessExit(pid: number, timeout = 5_000): Promise<void> {
-    const startTime = Date.now();
+function isRemoteVersionHigher(localVersion: string, remoteVersion: string): boolean {
+    const local = parseVersion(localVersion);
+    const remote = parseVersion(remoteVersion);
 
-    while (Date.now() - startTime < timeout) {
-        const running = await isProcessRunning(pid);
+    if (!local || !remote) {
+        return false;
+    }
 
-        if (!running) {
+    for (let index = 0; index < 3; index++) {
+        if (remote[index] > local[index]) {
+            return true;
+        }
+
+        if (remote[index] < local[index]) {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+async function checkForUpdates() {
+    try {
+        console.log("🔎 Comprobando actualizaciones...");
+
+        const response = await fetch(UPDATE_VERSION_URL, {
+            headers: {
+                Accept: "application/json",
+                "User-Agent": "Wavyn-APP"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Backend respondió HTTP ${response.status}`);
+        }
+
+        const data = (await response.json()) as {
+            version?: unknown;
+        };
+
+        if (typeof data.version !== "string" || !data.version.trim()) {
+            throw new Error("El backend no devolvió una versión válida.");
+        }
+
+        const localVersion = packageJson.version;
+        const remoteVersion = data.version;
+
+        console.log(`📦 Versión local: v${localVersion}`);
+        console.log(`🌐 Versión remota: v${remoteVersion}`);
+
+        if (!isRemoteVersionHigher(localVersion, remoteVersion)) {
+            console.log("✅ Wavyn APP está actualizado.");
+
             return;
         }
 
-        await new Promise(resolve => setTimeout(resolve, 100));
+        console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
+
+        showUpdateNotification(remoteVersion);
+    } catch (error) {
+        console.warn("⚠️ No se pudo comprobar si existe una actualización:", error);
+    }
+}
+
+function showUpdateNotification(remoteVersion: string) {
+    const notification = new Notification({
+        title: "Nueva versión de Wavyn - APP",
+        body: `La versión v${remoteVersion} ya está disponible.`,
+        icon: getUpdateNotificationIcon(),
+        silent: false
+    });
+
+    notification.on("click", () => {
+        void shell.openExternal(UPDATE_DOWNLOAD_URL);
+    });
+
+    notification.show();
+}
+
+function getUpdateNotificationIcon(): string {
+    if (app.isPackaged) {
+        return path.join(process.resourcesPath, "icons", "Wavyn-APP.ico");
     }
 
-    console.warn(`⚠️ El proceso ${pid} sigue apareciendo después de ${timeout} ms.`);
+    return path.join(app.getAppPath(), "icons", "Wavyn-APP.ico");
 }
 
 /**
@@ -559,13 +617,20 @@ async function start() {
         console.log("🌐 Navegador abierto.");
     }
 
+    console.log("🔎 Comprobando actualizaciones...");
+    void checkForUpdates();
+
+    setInterval(() => {
+        void checkForUpdates();
+    }, UPDATE_CHECK_INTERVAL);
+
     console.log("🛡️ Launcher ejecutándose en segundo plano.");
 }
 
 /**
  * Electron listo.
  */
-app.whenReady().then(() => {
+void app.whenReady().then(() => {
     void start().catch(error => {
         console.error("❌ Error iniciando launcher:", error);
 
