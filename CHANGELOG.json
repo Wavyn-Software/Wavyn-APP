@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "version": "0.5.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update auto version bump workflow and initialize CHANGELOG.json\n",
+    "date": "2026-09-30"
+  }
+]
