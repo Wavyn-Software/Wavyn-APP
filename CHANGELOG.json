@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.12.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.12.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  redesign update page with new layout and styles for better user experience\n-  enhance package management by updating dist script and adding remove-exe-files script for cleanup\n",
+    "date": "2026-09-30"
+  },
+  {
     "version": "0.11.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.11.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add ssh2-sftp-client for SFTP uploads and integrate WebSocket for update notifications\n",
