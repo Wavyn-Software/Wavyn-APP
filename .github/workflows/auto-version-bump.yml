@@ -281,6 +281,56 @@ jobs:
 
                   echo "✅ README.md updated with version $new_version"
 
+            - name: Update CHANGELOG.json
+              if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
+              run: |
+                  new_version="${{ steps.bump_version.outputs.new_version }}"
+                  bump_type="${{ steps.bump_version.outputs.bump_type }}"
+                  short_summary="${{ steps.changelog.outputs.short_summary }}"
+                  detailed_changes="${{ steps.changelog.outputs.detailed_changes }}"
+                  current_date=$(date -u +"%Y-%m-%d")
+
+                  # Determinar el título de la versión
+                  case $bump_type in
+                    "major")
+                      version_title="# 🚨 MAJOR: Bump version to $new_version"
+                      ;;
+                    "minor")
+                      version_title="# ✨ MINOR: Bump version to $new_version"
+                      ;;
+                    *)
+                      version_title="# 🔧 PATCH: Bump version to $new_version"
+                      ;;
+                  esac
+
+                  # Construir la descripción completa
+                  description="${version_title}"$'\n'"${short_summary}"$'\n\n'"${detailed_changes}"
+
+                  # Crear CHANGELOG.json si no existe
+                  if [ ! -f CHANGELOG.json ]; then
+                      echo "[]" > CHANGELOG.json
+                  fi
+
+                  # Añadir la nueva versión al principio
+                  jq \
+                    --arg version "$new_version" \
+                    --arg type "$bump_type" \
+                    --arg description "$description" \
+                    --arg date "$current_date" \
+                    '[
+                        {
+                            version: $version,
+                            type: $type,
+                            description: $description,
+                            date: $date
+                        }
+                    ] + .' \
+                    CHANGELOG.json > CHANGELOG.tmp.json
+
+                  mv CHANGELOG.tmp.json CHANGELOG.json
+
+                  echo "✅ CHANGELOG.json actualizado con la versión $new_version"
+
             - name: Commit version bump
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               run: |
@@ -296,6 +346,16 @@ jobs:
                       git add package.json
                       changed_files="$changed_files package.json"
                       echo "✅ package.json added to commit"
+                  fi
+
+                  if [ -f CHANGELOG.json ]; then
+                      if git diff --quiet CHANGELOG.json; then
+                          echo "⚠️ CHANGELOG.json has not changed"
+                      else
+                          git add CHANGELOG.json
+                          changed_files="$changed_files CHANGELOG.json"
+                          echo "✅ CHANGELOG.json added to commit"
+                      fi
                   fi
 
                   if [ -f README.md ]; then

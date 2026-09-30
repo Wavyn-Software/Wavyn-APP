@@ -1,8 +1,11 @@
 // config/app.ts
+
+import packajeJson from "../package.json";
+
 export const AppConfig = {
     name: "Wavyn - APP",
 
-    version: "0.1.0",
+    version: packajeJson.version,
 
     websocket: "ws://localhost:5181",
 
