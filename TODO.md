@@ -2,7 +2,6 @@
 [ ] Mejorar el diseño del WA-Chat
 [ ] Mejor diseño para las alertas
 [ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
-[ ] Crear un autoupdate, cuando se inicie la palicación
 
 [ ] Cuando se pone un filtro, y se quitar, los mensajes no aparecen en el orden correcto
 [ ] Alertas tambián variantes los tiers de Twitch

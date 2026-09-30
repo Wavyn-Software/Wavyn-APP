@@ -1,16 +1,15 @@
 // server/services/ApplicationService.ts
 
 import ModuleManager from "@/server/core/ModuleManager";
-import ApplicationEventBus from "@/server/events/ApplicationEventBus";
 
-export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped" | "updating";
+import ApplicationEventBus from "@/server/events/ApplicationEventBus";
+import UpdateService from "@/server/services/UpdateService";
+import { ApplicationState } from "@/shared/models/ApplicationStatus";
 
 class ApplicationService {
     private state: ApplicationState = "stopped";
 
     private restarting = false;
-
-    private updating = false;
 
     private shutdownRequested = false;
 
@@ -73,7 +72,7 @@ class ApplicationService {
     }
 
     async restart() {
-        if (this.restarting || this.updating) {
+        if (this.restarting) {
             return;
         }
 
@@ -101,37 +100,50 @@ class ApplicationService {
     }
 
     async update() {
-        if (this.updating || this.restarting || this.state === "stopping" || this.state === "stopped") {
+        if (this.state === "updating") {
             return;
         }
-
-        this.updating = true;
 
         this.setState("updating");
 
         try {
-            console.log("🔄 Preparando aplicación para actualizar...");
+            console.log("🔄 Iniciando actualización...");
 
-            await ModuleManager.shutdown();
-
-            console.log("✅ Aplicación preparada para actualizar.");
-
-            // La descarga/instalación la gestionará UpdateService.
+            return await UpdateService.start();
         } catch (error) {
-            this.setState("stopped");
-
-            this.updating = false;
-
+            this.setState("running");
             throw error;
         }
     }
 
-    isRestarting(): boolean {
-        return this.restarting;
+    async installUpdate() {
+        const installerPath = UpdateService.getInstallerPath();
+
+        if (!installerPath) {
+            throw new Error("No hay ningún instalador preparado.");
+        }
+
+        UpdateService.markInstalling();
+
+        return {
+            installerPath
+        };
     }
 
-    isUpdating(): boolean {
-        return this.updating;
+    getUpdateStatus() {
+        return UpdateService.getState();
+    }
+
+    getUpdateInstallerPath() {
+        return UpdateService.getInstallerPath();
+    }
+
+    markUpdateInstalling() {
+        UpdateService.markInstalling();
+    }
+
+    isRestarting(): boolean {
+        return this.restarting;
     }
 
     isShutdownRequested(): boolean {

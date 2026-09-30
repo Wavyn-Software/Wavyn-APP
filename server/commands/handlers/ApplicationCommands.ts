@@ -1,10 +1,8 @@
 // server/commands/handlers/ApplicationCommands.ts
 
 import ApplicationHost from "@/server/application/ApplicationHost";
-
 import CommandBus from "@/server/commands/CommandBus";
 import { CommandType } from "@/server/commands/CommandType";
-
 import SettingsService from "@/server/services/SettingsService";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
@@ -24,9 +22,22 @@ export function registerApplicationCommands() {
     });
 
     CommandBus.register(CommandType.ApplicationUpdate, async () => {
+        await ApplicationHost.update();
+
+        return ApplicationHost.getUpdateStatus();
+    });
+
+    CommandBus.register(CommandType.ApplicationUpdateStatus, () => {
+        return ApplicationHost.getUpdateStatus();
+    });
+
+    CommandBus.register(CommandType.ApplicationUpdateInstall, async () => {
+        return await ApplicationHost.installUpdate();
+    });
+
+    CommandBus.register(CommandType.ApplicationStatusRefresh, () => {
         return {
-            success: true,
-            action: "update"
+            state: ApplicationHost.getUpdateStatus()
         };
     });
 }

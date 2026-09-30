@@ -2,15 +2,16 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-type UpdateStatus = "idle" | "downloading" | "installing" | "completed" | "error";
+type UpdateStatus = "idle" | "downloading" | "ready" | "installing" | "completed" | "error";
 
 type UpdateInfo = {
     status: UpdateStatus;
     progress: number;
     downloaded: number;
     total: number;
+    installerPath?: string;
     error?: string;
 };
 
@@ -23,7 +24,10 @@ const INITIAL_STATUS: UpdateInfo = {
 
 export default function UpdatePage() {
     const [update, setUpdate] = useState<UpdateInfo>(INITIAL_STATUS);
+
     const [started, setStarted] = useState(false);
+
+    const installingRef = useRef(false);
 
     useEffect(() => {
         if (started) {
@@ -36,7 +40,17 @@ export default function UpdatePage() {
     }, [started]);
 
     useEffect(() => {
-        if (update.status !== "downloading") {
+        if (update.status !== "downloading" && update.status !== "ready") {
+            return;
+        }
+
+        if (update.status === "ready") {
+            if (!installingRef.current) {
+                installingRef.current = true;
+
+                void installUpdate();
+            }
+
             return;
         }
 
@@ -80,7 +94,7 @@ export default function UpdatePage() {
 
     async function fetchUpdateStatus() {
         try {
-            const response = await fetch("/api/update", {
+            const response = await fetch("/api/update/status", {
                 method: "GET",
                 cache: "no-store"
             });
@@ -94,6 +108,40 @@ export default function UpdatePage() {
             setUpdate(data);
         } catch (error) {
             console.error("❌ Error obteniendo progreso:", error);
+        }
+    }
+
+    async function installUpdate() {
+        try {
+            setUpdate(current => ({
+                ...current,
+                status: "installing"
+            }));
+
+            const response = await fetch("/api/update/install", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = (await response.json()) as UpdateInfo;
+
+            setUpdate(data);
+        } catch (error) {
+            console.error("❌ Error instalando actualización:", error);
+
+            installingRef.current = false;
+
+            setUpdate(current => ({
+                ...current,
+                status: "error",
+                error: error instanceof Error ? error.message : String(error)
+            }));
         }
     }
 
@@ -129,6 +177,8 @@ export default function UpdatePage() {
 
                     <p>
                         {update.status === "downloading" && "Descargando la nueva versión..."}
+
+                        {update.status === "ready" && "Actualización descargada."}
 
                         {update.status === "installing" && "Instalando la nueva versión..."}
 
@@ -177,6 +227,8 @@ export default function UpdatePage() {
                     </>
                 )}
 
+                {update.status === "ready" && <p>Preparando la instalación...</p>}
+
                 {update.status === "installing" && (
                     <div>
                         <p>Preparando la instalación...</p>
@@ -211,6 +263,8 @@ export default function UpdatePage() {
                         <button
                             type="button"
                             onClick={() => {
+                                installingRef.current = false;
+
                                 setStarted(false);
                                 setUpdate(INITIAL_STATUS);
                             }}

@@ -29,7 +29,23 @@ class ApplicationHost {
     }
 
     async update() {
-        await ApplicationService.update();
+        return await ApplicationService.update();
+    }
+
+    async installUpdate() {
+        return await ApplicationService.installUpdate();
+    }
+
+    getUpdateStatus() {
+        return ApplicationService.getUpdateStatus();
+    }
+
+    getUpdateInstallerPath() {
+        return ApplicationService.getUpdateInstallerPath();
+    }
+
+    markUpdateInstalling() {
+        ApplicationService.markUpdateInstalling();
     }
 }
 

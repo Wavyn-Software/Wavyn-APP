@@ -2,7 +2,7 @@
 
 import type { UserProfile } from "./UserProfile";
 
-export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped";
+export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped" | "updating";
 
 export interface PlatformStatus {
     configured: boolean;
