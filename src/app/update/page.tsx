@@ -1,8 +1,6 @@
-// src/app/update/page.tsx
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 type UpdateStatus = "idle" | "downloading" | "ready" | "installing" | "completed" | "error";
 
@@ -24,33 +22,15 @@ const INITIAL_STATUS: UpdateInfo = {
 
 export default function UpdatePage() {
     const [update, setUpdate] = useState<UpdateInfo>(INITIAL_STATUS);
-
-    const [started, setStarted] = useState(false);
-
-    const installingRef = useRef(false);
+    const [checking, setChecking] = useState(true);
+    const [updating, setUpdating] = useState(false);
 
     useEffect(() => {
-        if (started) {
-            return;
-        }
-
-        setStarted(true);
-
-        void startUpdate();
-    }, [started]);
+        void checkUpdateStatus();
+    }, []);
 
     useEffect(() => {
-        if (update.status !== "downloading" && update.status !== "ready") {
-            return;
-        }
-
-        if (update.status === "ready") {
-            if (!installingRef.current) {
-                installingRef.current = true;
-
-                void installUpdate();
-            }
-
+        if (update.status !== "downloading") {
             return;
         }
 
@@ -63,8 +43,45 @@ export default function UpdatePage() {
         };
     }, [update.status]);
 
-    async function startUpdate() {
+    async function checkUpdateStatus() {
         try {
+            setChecking(true);
+
+            const response = await fetch("/api/update/status", {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = (await response.json()) as UpdateInfo;
+
+            setUpdate(data);
+        } catch (error) {
+            console.error("❌ Error comprobando actualización:", error);
+
+            setUpdate({
+                status: "error",
+                progress: 0,
+                downloaded: 0,
+                total: 0,
+                error: error instanceof Error ? error.message : String(error)
+            });
+        } finally {
+            setChecking(false);
+        }
+    }
+
+    async function startUpdate() {
+        if (updating) {
+            return;
+        }
+
+        try {
+            setUpdating(true);
+
             const response = await fetch("/api/update", {
                 method: "POST",
                 headers: {
@@ -81,6 +98,8 @@ export default function UpdatePage() {
             setUpdate(data);
         } catch (error) {
             console.error("❌ Error iniciando actualización:", error);
+
+            setUpdating(false);
 
             setUpdate({
                 status: "error",
@@ -106,6 +125,10 @@ export default function UpdatePage() {
             const data = (await response.json()) as UpdateInfo;
 
             setUpdate(data);
+
+            if (data.status === "ready") {
+                await installUpdate();
+            }
         } catch (error) {
             console.error("❌ Error obteniendo progreso:", error);
         }
@@ -135,7 +158,7 @@ export default function UpdatePage() {
         } catch (error) {
             console.error("❌ Error instalando actualización:", error);
 
-            installingRef.current = false;
+            setUpdating(false);
 
             setUpdate(current => ({
                 ...current,
@@ -168,37 +191,53 @@ export default function UpdatePage() {
                     textAlign: "center"
                 }}
             >
-                <div
-                    style={{
-                        marginBottom: "32px"
-                    }}
-                >
-                    <h1>Actualizando Wavyn - APP</h1>
+                {checking && (
+                    <>
+                        <h1>Wavyn - APP</h1>
 
-                    <p>
-                        {update.status === "downloading" && "Descargando la nueva versión..."}
+                        <p>Comprobando si hay una nueva versión...</p>
+                    </>
+                )}
 
-                        {update.status === "ready" && "Actualización descargada."}
+                {!checking && update.status === "idle" && (
+                    <>
+                        <h1>No hay actualizaciones</h1>
 
-                        {update.status === "installing" && "Instalando la nueva versión..."}
+                        <p>Wavyn - APP ya está utilizando la última versión disponible.</p>
+                    </>
+                )}
 
-                        {update.status === "completed" && "Actualización completada."}
+                {!checking && update.status === "ready" && !updating && (
+                    <>
+                        <h1>Nueva versión disponible</h1>
 
-                        {update.status === "error" && "No se pudo completar la actualización."}
+                        <p>Hay una nueva versión de Wavyn - APP disponible.</p>
 
-                        {update.status === "idle" && "Preparando actualización..."}
-                    </p>
-                </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                void startUpdate();
+                            }}
+                        >
+                            Actualizar
+                        </button>
+                    </>
+                )}
 
                 {update.status === "downloading" && (
                     <>
+                        <h1>Actualizando Wavyn - APP</h1>
+
+                        <p>Descargando la nueva versión...</p>
+
                         <div
                             style={{
                                 width: "100%",
                                 height: "12px",
                                 borderRadius: "999px",
                                 overflow: "hidden",
-                                background: "rgba(255,255,255,0.1)"
+                                background: "rgba(255,255,255,0.1)",
+                                marginTop: "32px"
                             }}
                         >
                             <div
@@ -227,10 +266,12 @@ export default function UpdatePage() {
                     </>
                 )}
 
-                {update.status === "ready" && <p>Preparando la instalación...</p>}
-
                 {update.status === "installing" && (
-                    <div>
+                    <>
+                        <h1>Instalando actualización</h1>
+
+                        <p>La nueva versión se ha descargado correctamente.</p>
+
                         <p>Preparando la instalación...</p>
 
                         <div
@@ -239,7 +280,8 @@ export default function UpdatePage() {
                                 height: "12px",
                                 borderRadius: "999px",
                                 overflow: "hidden",
-                                background: "rgba(255,255,255,0.1)"
+                                background: "rgba(255,255,255,0.1)",
+                                marginTop: "32px"
                             }}
                         >
                             <div
@@ -251,27 +293,34 @@ export default function UpdatePage() {
                         </div>
 
                         <p>La aplicación se cerrará automáticamente.</p>
-                    </div>
+                    </>
                 )}
 
-                {update.status === "completed" && <p>La actualización se ha instalado correctamente.</p>}
+                {update.status === "completed" && (
+                    <>
+                        <h1>Actualización completada</h1>
+
+                        <p>La actualización se ha instalado correctamente.</p>
+                    </>
+                )}
 
                 {update.status === "error" && (
-                    <div>
-                        <p>{update.error ?? "Ha ocurrido un error desconocido."}</p>
+                    <>
+                        <h1>Error</h1>
+
+                        <p>{update.error ?? "No se pudo completar la actualización."}</p>
 
                         <button
                             type="button"
                             onClick={() => {
-                                installingRef.current = false;
+                                setUpdating(false);
 
-                                setStarted(false);
-                                setUpdate(INITIAL_STATUS);
+                                void checkUpdateStatus();
                             }}
                         >
                             Reintentar
                         </button>
-                    </div>
+                    </>
                 )}
             </section>
         </main>

@@ -1,16 +1,17 @@
-// server/infrastructure/tcp/CommandServer.ts
-
 import net from "node:net";
 
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import type { Command } from "@/server/commands/Command";
+
 import CommandBus from "@/server/commands/CommandBus";
 
 import { CommandType } from "@/server/commands/CommandType";
 
 class CommandServer implements Lifecycle {
     private server: net.Server | null = null;
+
+    private electronSocket: net.Socket | null = null;
 
     private shutdownListener: (() => void) | null = null;
 
@@ -20,8 +21,24 @@ class CommandServer implements Lifecycle {
         }
 
         const server = net.createServer(socket => {
+            console.log("[CommandServer] Nueva conexión TCP.");
+
+            if (!this.electronSocket) {
+                this.electronSocket = socket;
+
+                console.log("[CommandServer] Electron conectado.");
+            }
+
             socket.on("error", error => {
                 console.error("[CommandServer] Error en conexión:", error);
+            });
+
+            socket.on("close", () => {
+                if (this.electronSocket === socket) {
+                    this.electronSocket = null;
+
+                    console.log("[CommandServer] Electron desconectado.");
+                }
             });
 
             socket.on("data", buffer => {
@@ -83,6 +100,16 @@ class CommandServer implements Lifecycle {
         }
     }
 
+    sendToElectron(command: Command) {
+        if (!this.electronSocket || this.electronSocket.destroyed) {
+            throw new Error("Electron no está conectado al Command Server.");
+        }
+
+        this.electronSocket.write(JSON.stringify(command));
+
+        console.log(`[CommandServer] Comando enviado a Electron: ${command.type}`);
+    }
+
     async shutdown() {
         const server = this.server;
 
@@ -91,6 +118,11 @@ class CommandServer implements Lifecycle {
         }
 
         this.server = null;
+
+        if (this.electronSocket) {
+            this.electronSocket.destroy();
+            this.electronSocket = null;
+        }
 
         await new Promise<void>(resolve => {
             server.close(error => {

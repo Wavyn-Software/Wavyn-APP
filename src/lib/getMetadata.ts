@@ -24,6 +24,12 @@ const getMetadata = (path: string): AppMetadata => {
                 description: "Configura el comportamiento de la aplicación."
             };
 
+        case "/update":
+            return {
+                title: "Actualizaciones | Wavyn - APP",
+                description: "Actualiza la aplicación a la última versión."
+            };
+
         case "/alerts":
             return {
                 title: "Alertas | Wavyn - APP",

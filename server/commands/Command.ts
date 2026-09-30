@@ -25,7 +25,9 @@ export interface CommandDataMap {
 
     [CommandType.ApplicationUpdateStatus]: undefined;
 
-    [CommandType.ApplicationUpdateInstall]: undefined;
+    [CommandType.ApplicationUpdateInstall]: {
+        installerPath: string;
+    };
 
     [CommandType.StorageImport]: {
         filePath: string;

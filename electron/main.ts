@@ -15,7 +15,6 @@ const URL = `http://localhost:${PORT}`;
 
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
 const UPDATE_PAGE_URL = `${URL}/update`;
-const UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
 
 let lastNotifiedVersion: string | null = null;
 
@@ -26,30 +25,193 @@ let tray: Tray | null = null;
 let shuttingDown = false;
 let shutdownPromise: Promise<void> | null = null;
 
-let updateInstallStarted = false;
+let updateSubscription: WebSocket | null = null;
+let commandSocket: net.Socket | null = null;
+let commandBuffer = "";
 
-async function monitorUpdate() {
-    if (updateInstallStarted || shuttingDown) {
+function connectCommandServer() {
+    if (shuttingDown) {
         return;
     }
 
-    try {
-        const result = (await sendCommand("application.update.status")) as {
-            status?: string;
-        };
+    console.log("📡 Conectando con Command Server...");
 
-        if (result.status !== "ready") {
+    const socket = net.createConnection(
+        {
+            host: "127.0.0.1",
+            port: 5182
+        },
+        () => {
+            console.log("✅ Conectado con Command Server.");
+        }
+    );
+
+    commandSocket = socket;
+
+    socket.setEncoding("utf8");
+
+    socket.on("data", data => {
+        commandBuffer += data;
+
+        try {
+            const command = JSON.parse(commandBuffer) as {
+                type?: string;
+                data?: unknown;
+            };
+
+            commandBuffer = "";
+
+            void handleServerCommand(command);
+        } catch {
+            // Todavía no tenemos un JSON completo.
+        }
+    });
+
+    socket.on("error", error => {
+        console.error("❌ Error en conexión con Command Server:", error);
+    });
+
+    socket.on("close", () => {
+        if (commandSocket === socket) {
+            commandSocket = null;
+        }
+
+        commandBuffer = "";
+
+        if (shuttingDown) {
             return;
         }
 
-        updateInstallStarted = true;
+        console.warn("⚠️ Conexión con Command Server cerrada. Reconectando...");
 
-        console.log("📦 Actualización descargada y lista para instalar.");
+        setTimeout(() => {
+            connectCommandServer();
+        }, 1_000);
+    });
+}
 
-        await installDownloadedUpdate();
-    } catch (error) {
-        console.warn("⚠️ No se pudo consultar el estado de la actualización:", error);
+async function handleServerCommand(command: { type?: string; data?: unknown }) {
+    if (command.type !== "application.update.install") {
+        return;
     }
+
+    const data = command.data as {
+        installerPath?: string;
+    };
+
+    if (!data?.installerPath) {
+        console.error("❌ Comando de instalación sin installerPath.");
+
+        return;
+    }
+
+    console.log(`📦 Instalador recibido: ${data.installerPath}`);
+
+    try {
+        await installDownloadedUpdate(data.installerPath);
+    } catch (error) {
+        console.error("❌ Error ejecutando actualización:", error);
+    }
+}
+
+async function installDownloadedUpdate(installerPath: string): Promise<void> {
+    if (!fs.existsSync(installerPath)) {
+        throw new Error(`No existe el instalador: ${installerPath}`);
+    }
+
+    console.log(`🚀 Ejecutando instalador: ${installerPath}`);
+
+    spawn(installerPath, ["--updated", String(process.pid)], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+    }).unref();
+
+    console.log("✅ Instalador iniciado.");
+
+    await shutdown();
+}
+
+function connectUpdateSubscription() {
+    const url = "wss://redis.xtomanuel.dev/?mode=sub&channel=wavyn-app:update";
+
+    console.log("📡 Conectando al canal de actualizaciones...");
+
+    updateSubscription = new WebSocket(url);
+
+    updateSubscription.onopen = () => {
+        console.log("✅ Suscrito a wavyn-app:update.");
+    };
+
+    updateSubscription.onmessage = event => {
+        try {
+            const payload = JSON.parse(event.data.toString()) as {
+                channel?: string;
+                message?: string;
+            };
+
+            if (payload.channel !== "wavyn-app:update" || !payload.message) {
+                return;
+            }
+
+            const message = JSON.parse(payload.message) as {
+                type?: string;
+                version?: string;
+                fileName?: string;
+                timestamp?: number;
+            };
+
+            if (message.type !== "update.available") {
+                return;
+            }
+
+            if (!message.version) {
+                console.warn("⚠️ Evento de actualización sin versión.");
+
+                return;
+            }
+
+            console.log(`🆕 Nueva versión anunciada: v${message.version}`);
+
+            if (!isRemoteVersionHigher(packageJson.version, message.version)) {
+                console.log(`ℹ️ La versión v${message.version} no es superior a v${packageJson.version}.`);
+
+                return;
+            }
+
+            if (lastNotifiedVersion === message.version) {
+                console.log(`ℹ️ La versión v${message.version} ya ha sido notificada.`);
+
+                return;
+            }
+
+            lastNotifiedVersion = message.version;
+
+            showUpdateNotification(message.version);
+        } catch (error) {
+            console.error("❌ Error procesando actualización:", error);
+        }
+    };
+
+    updateSubscription.onerror = error => {
+        console.error("❌ Error en la suscripción de actualizaciones:", error);
+    };
+
+    updateSubscription.onclose = () => {
+        updateSubscription = null;
+
+        if (shuttingDown) {
+            return;
+        }
+
+        console.warn("⚠️ Suscripción de actualizaciones cerrada. Reconectando...");
+
+        setTimeout(() => {
+            if (!shuttingDown) {
+                connectUpdateSubscription();
+            }
+        }, 5_000);
+    };
 }
 
 /**
@@ -69,82 +231,6 @@ console.log(`🟢 Node runtime: ${nodeExecutable}`);
 
 if (app.isPackaged && !fs.existsSync(nodeExecutable)) {
     console.error(`❌ No se encontró el runtime de Node incluido: ${nodeExecutable}`);
-}
-
-function sendCommand(type: string, data?: unknown): Promise<unknown> {
-    return new Promise((resolve, reject) => {
-        const client = net.createConnection(
-            {
-                host: "127.0.0.1",
-                port: 5182
-            },
-            () => {
-                client.write(
-                    JSON.stringify({
-                        type,
-                        data
-                    })
-                );
-            }
-        );
-
-        let response = "";
-
-        client.setEncoding("utf8");
-
-        client.on("data", data => {
-            response += data;
-        });
-
-        client.on("end", () => {
-            try {
-                const result = JSON.parse(response);
-
-                if (!result.success) {
-                    reject(new Error(result.error ?? "El comando ha fallado."));
-
-                    return;
-                }
-
-                resolve(result.result);
-            } catch (error) {
-                reject(error);
-            }
-        });
-
-        client.on("error", error => {
-            reject(error);
-        });
-    });
-}
-
-async function installDownloadedUpdate(): Promise<void> {
-    try {
-        const result = (await sendCommand("application.update.install")) as {
-            installerPath: string;
-        };
-
-        const installerPath = result.installerPath;
-
-        if (!fs.existsSync(installerPath)) {
-            throw new Error(`No existe el instalador: ${installerPath}`);
-        }
-
-        console.log(`🚀 Ejecutando instalador: ${installerPath}`);
-
-        spawn(installerPath, ["--updated", String(process.pid)], {
-            detached: true,
-            stdio: "ignore",
-            windowsHide: false
-        }).unref();
-
-        console.log("✅ Instalador iniciado.");
-
-        await shutdown();
-    } catch (error) {
-        console.error("❌ Error instalando actualización:", error);
-        updateInstallStarted = false;
-    }
 }
 
 /**
@@ -678,6 +764,13 @@ async function shutdown() {
             tray = null;
         }
 
+        if (updateSubscription) {
+            console.log("📡 Cerrando suscripción de actualizaciones...");
+
+            updateSubscription.close();
+            updateSubscription = null;
+        }
+
         console.log("🛑 Cerrando proceso principal de Electron...");
 
         app.exit(0);
@@ -699,6 +792,8 @@ async function start() {
 
     console.log(`🌐 Next.js disponible en ${URL}`);
 
+    connectCommandServer();
+
     const configuration = await requestConfiguration();
 
     console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
@@ -715,13 +810,7 @@ async function start() {
 
     void checkForUpdates();
 
-    setInterval(() => {
-        void checkForUpdates();
-    }, UPDATE_CHECK_INTERVAL);
-
-    setInterval(() => {
-        void monitorUpdate();
-    }, 1_000);
+    connectUpdateSubscription();
 
     console.log("🛡️ Launcher ejecutándose en segundo plano.");
 }

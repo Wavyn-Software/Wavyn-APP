@@ -6,6 +6,8 @@ import { CommandType } from "@/server/commands/CommandType";
 import SettingsService from "@/server/services/SettingsService";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
+import CommandServer from "@/server/infrastructure/tcp/CommandServer";
+
 export function registerApplicationCommands() {
     CommandBus.register(CommandType.ApplicationGetConfiguration, () => {
         return {
@@ -32,7 +34,16 @@ export function registerApplicationCommands() {
     });
 
     CommandBus.register(CommandType.ApplicationUpdateInstall, async () => {
-        return await ApplicationHost.installUpdate();
+        const result = await ApplicationHost.installUpdate();
+
+        CommandServer.sendToElectron({
+            type: CommandType.ApplicationUpdateInstall,
+            data: {
+                installerPath: result.installerPath
+            }
+        });
+
+        return result;
     });
 
     CommandBus.register(CommandType.ApplicationStatusRefresh, () => {
