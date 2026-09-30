@@ -68,6 +68,10 @@ extraResources:
   - from: dist/next/package.json
     to: next/package.json
 
+  # CHANGELOG
+  - from: dist/next/CHANGELOG.json
+    to: next/CHANGELOG.json
+
   # ─────────────────────────────────────────
   # Recursos compartidos
   # ─────────────────────────────────────────
