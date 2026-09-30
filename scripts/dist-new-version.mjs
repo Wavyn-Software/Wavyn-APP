@@ -5,9 +5,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import packageJson from "../package.json" with { type: "json" };
+import WebSocket from "ws";
+import SftpClient from "ssh2-sftp-client";
 
-const wavynAppUploadToken = process.env.WAVYN_APP_UPLOAD_TOKEN;
 const wavynAppGithubToken = process.env.WAVYN_APP_GITHUB_TOKEN;
+
+const wavynAppSftpHost = process.env.WAVYN_APP_SFTP_HOST;
+const wavynAppSftpPort = Number(process.env.WAVYN_APP_SFTP_PORT ?? 22);
+const wavynAppSftpUser = process.env.WAVYN_APP_SFTP_USER;
+const wavynAppSftpPassword = process.env.WAVYN_APP_SFTP_PASSWORD;
+const wavynAppSftpDirectory = process.env.WAVYN_APP_SFTP_DIRECTORY;
+
+const redisWsUrl = process.env.REDIS_WS_URL;
+const redisToken = process.env.REDIS_TOKEN;
 
 const GITHUB_REPOSITORY = execFileSync("git", ["config", "--get", "remote.origin.url"], { encoding: "utf8" })
     .trim()
@@ -17,10 +27,6 @@ const GITHUB_REPOSITORY = execFileSync("git", ["config", "--get", "remote.origin
 
 if (!wavynAppGithubToken) {
     throw new Error("Falta WAVYN_APP_GITHUB_TOKEN.");
-}
-
-if (!wavynAppUploadToken) {
-    throw new Error("Falta WAVYN_APP_UPLOAD_TOKEN.");
 }
 
 const version = packageJson.version;
@@ -119,101 +125,43 @@ async function mergeDevIntoMain() {
 }
 
 async function uploadInstaller() {
-    console.log("⬆️ Subiendo instalador al backend...");
+    console.log("⬆️ Subiendo instalador por SFTP...");
 
-    const stat = await fs.promises.stat(installerPath);
-
-    const totalChunks = Math.ceil(stat.size / CHUNK_SIZE);
-
-    console.log(`📊 Tamaño: ${(stat.size / 1024 / 1024).toFixed(1)} MB`);
-    console.log(`🧩 Chunks: ${totalChunks}`);
-    console.log(`📦 Tamaño por chunk: 10 MB`);
-
-    // 1. Iniciar upload
-    const startResponse = await fetch("https://bcknd.xtomanuel.dev/wavyn-app/upload/start", {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${wavynAppUploadToken}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            fileName: path.basename(installerPath),
-            totalChunks
-        })
-    });
-
-    const startText = await startResponse.text();
-
-    if (!startResponse.ok) {
-        throw new Error(`Backend respondió HTTP ${startResponse.status}: ${startText}`);
-    }
-
-    const startData = JSON.parse(startText);
-
-    const uploadId = startData.uploadId;
-
-    console.log(`🆔 Upload ID: ${uploadId}`);
-
-    // 2. Subir chunks
-    const fileHandle = await fs.promises.open(installerPath, "r");
+    const sftp = new SftpClient();
 
     try {
-        for (let index = 0; index < totalChunks; index++) {
-            const start = index * CHUNK_SIZE;
-            const end = Math.min(start + CHUNK_SIZE, stat.size);
-            const size = end - start;
+        await sftp.connect({
+            host: wavynAppSftpHost,
+            port: wavynAppSftpPort,
+            username: wavynAppSftpUser,
+            password: wavynAppSftpPassword
+        });
 
-            const buffer = Buffer.allocUnsafe(size);
+        console.log(`🔌 Conectado por SFTP a ${wavynAppSftpHost}:${wavynAppSftpPort}`);
 
-            await fileHandle.read(buffer, 0, size, start);
+        const fileName = path.basename(installerPath);
+        const remotePath = `${wavynAppSftpDirectory}/${fileName}`;
 
-            console.log(`⬆️ Chunk ${index + 1}/${totalChunks} ` + `(${(size / 1024 / 1024).toFixed(1)} MB)`);
+        // Buscar instaladores anteriores
+        const files = await sftp.list(wavynAppSftpDirectory);
 
-            const response = await fetch("https://bcknd.xtomanuel.dev/wavyn-app/upload/chunk", {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${wavynAppUploadToken}`,
-                    "Content-Type": "application/octet-stream",
-                    "Content-Length": String(buffer.length),
-                    "X-Upload-Id": uploadId,
-                    "X-Chunk-Index": String(index)
-                },
-                body: buffer
-            });
+        for (const file of files) {
+            if (file.type === "-" && file.name.toLowerCase().endsWith(".exe")) {
+                console.log(`🗑️ Eliminando instalador anterior: ${file.name}`);
 
-            const text = await response.text();
-
-            if (!response.ok) {
-                throw new Error(`Error en chunk ${index}: ` + `HTTP ${response.status}: ${text}`);
+                await sftp.delete(`${wavynAppSftpDirectory}/${file.name}`);
             }
         }
+
+        // Subir nuevo instalador
+        console.log(`⬆️ Subiendo: ${fileName}`);
+
+        await sftp.put(installerPath, remotePath);
+
+        console.log(`✅ Instalador subido: ${remotePath}`);
     } finally {
-        await fileHandle.close();
+        await sftp.end();
     }
-
-    console.log("✅ Todos los chunks subidos.");
-
-    // 3. Completar
-    const completeResponse = await fetch("https://bcknd.xtomanuel.dev/wavyn-app/upload/complete", {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${wavynAppUploadToken}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            uploadId,
-            fileName: path.basename(installerPath),
-            totalChunks
-        })
-    });
-
-    const completeText = await completeResponse.text();
-
-    if (!completeResponse.ok) {
-        throw new Error(`Backend respondió HTTP ${completeResponse.status}: ${completeText}`);
-    }
-
-    console.log("✅ Instalador subido y reconstruido correctamente.");
 }
 
 async function verifyLastDevCommit() {
@@ -231,7 +179,6 @@ async function verifyLastDevCommit() {
     const commitSha = commit.sha;
 
     console.log(`📝 Último commit de dev: ${commitSha}`);
-    console.log(`📦 Versión: ${version}`);
     console.log(`👤 Autor GitHub: ${authorLogin ?? "desconocido"}`);
 
     if (authorLogin !== "actions-user") {
@@ -239,6 +186,39 @@ async function verifyLastDevCommit() {
     }
 
     console.log("✅ El último commit de dev pertenece a actions-user.");
+}
+
+async function publishUpdate() {
+    const fileName = path.basename(installerPath);
+
+    const message = JSON.stringify({
+        channel: "wavyn-app:update",
+        message: JSON.stringify({
+            type: "update.available",
+            fileName,
+            version: version,
+            timestamp: Date.now()
+        })
+    });
+
+    await new Promise((resolve, reject) => {
+        const ws = new WebSocket(`${redisWsUrl}/?mode=pub&token=${encodeURIComponent(redisToken)}`);
+
+        ws.once("open", () => {
+            ws.send(message, error => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+
+                console.log("📡 Actualización publicada en Redis.");
+                ws.close();
+                resolve();
+            });
+        });
+
+        ws.once("error", reject);
+    });
 }
 
 async function main() {
@@ -249,6 +229,8 @@ async function main() {
     await mergeDevIntoMain();
 
     await uploadInstaller();
+
+    await publishUpdate();
 
     console.log(`🎉 Wavyn-APP v${version} publicada correctamente.`);
 }
