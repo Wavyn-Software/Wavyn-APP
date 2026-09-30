@@ -175,153 +175,145 @@ export default function UpdatePage() {
     const totalMB = update.total > 0 ? (update.total / 1024 / 1024).toFixed(1) : null;
 
     return (
-        <main
-            style={{
-                minHeight: "100vh",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "24px"
-            }}
-        >
-            <section
-                style={{
-                    width: "100%",
-                    maxWidth: "520px",
-                    textAlign: "center"
-                }}
-            >
-                {checking && (
-                    <>
-                        <h1>Wavyn - APP</h1>
+        <main className="update-page">
+            <section className="update-card">
+                <div className="update-brand">
+                    <div className="update-brand__icon">W</div>
 
-                        <p>Comprobando si hay una nueva versión...</p>
-                    </>
-                )}
+                    <span>Wavyn - APP</span>
+                </div>
 
-                {!checking && update.status === "idle" && (
-                    <>
-                        <h1>No hay actualizaciones</h1>
+                <div className="update-content">
+                    {checking && (
+                        <div className="update-state update-state--checking">
+                            <div className="update-spinner" />
 
-                        <p>Wavyn - APP ya está utilizando la última versión disponible.</p>
-                    </>
-                )}
+                            <h1>Comprobando actualizaciones</h1>
 
-                {!checking && update.status === "ready" && !updating && (
-                    <>
-                        <h1>Nueva versión disponible</h1>
+                            <p>Estamos comprobando si existe una nueva versión disponible.</p>
+                        </div>
+                    )}
 
-                        <p>Hay una nueva versión de Wavyn - APP disponible.</p>
+                    {!checking && update.status === "idle" && (
+                        <div className="update-state update-state--success">
+                            <div className="update-icon update-icon--success">✓</div>
 
-                        <button
-                            type="button"
-                            onClick={() => {
-                                void startUpdate();
-                            }}
-                        >
-                            Actualizar
-                        </button>
-                    </>
-                )}
+                            <h1>Todo está actualizado</h1>
 
-                {update.status === "downloading" && (
-                    <>
-                        <h1>Actualizando Wavyn - APP</h1>
+                            <p>Wavyn - APP ya está utilizando la última versión disponible.</p>
+                        </div>
+                    )}
 
-                        <p>Descargando la nueva versión...</p>
+                    {!checking && update.status === "ready" && !updating && (
+                        <div className="update-state update-state--available">
+                            <div className="update-icon update-icon--update">↑</div>
 
-                        <div
-                            style={{
-                                width: "100%",
-                                height: "12px",
-                                borderRadius: "999px",
-                                overflow: "hidden",
-                                background: "rgba(255,255,255,0.1)",
-                                marginTop: "32px"
-                            }}
-                        >
-                            <div
-                                style={{
-                                    width: `${progress}%`,
-                                    height: "100%",
-                                    transition: "width 200ms ease"
+                            <span className="update-badge">NUEVA VERSIÓN</span>
+
+                            <h1>Hay una actualización disponible</h1>
+
+                            <p>Hemos encontrado una nueva versión de Wavyn - APP. Puedes instalarla ahora.</p>
+
+                            <button
+                                className="update-button"
+                                type="button"
+                                onClick={() => {
+                                    void startUpdate();
                                 }}
-                            />
+                            >
+                                <span>Actualizar ahora</span>
+                                <span className="update-button__arrow">→</span>
+                            </button>
                         </div>
+                    )}
 
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                marginTop: "12px"
-                            }}
-                        >
-                            <span>{progress.toFixed(0)}%</span>
+                    {update.status === "downloading" && (
+                        <div className="update-state update-state--downloading">
+                            <div className="update-icon update-icon--update">↓</div>
 
-                            <span>
-                                {downloadedMB} MB
-                                {totalMB ? ` / ${totalMB} MB` : ""}
-                            </span>
+                            <h1>Descargando actualización</h1>
+
+                            <p>La nueva versión de Wavyn - APP se está descargando.</p>
+
+                            <div className="update-progress">
+                                <div className="update-progress__header">
+                                    <span>Descargando</span>
+
+                                    <strong>{progress.toFixed(0)}%</strong>
+                                </div>
+
+                                <div className="update-progress__track">
+                                    <div
+                                        className="update-progress__bar"
+                                        style={{
+                                            width: `${progress}%`
+                                        }}
+                                    />
+                                </div>
+
+                                <div className="update-progress__footer">
+                                    <span>{downloadedMB} MB</span>
+
+                                    <span>{totalMB ? `${totalMB} MB` : "Calculando..."}</span>
+                                </div>
+                            </div>
                         </div>
-                    </>
-                )}
+                    )}
 
-                {update.status === "installing" && (
-                    <>
-                        <h1>Instalando actualización</h1>
+                    {update.status === "installing" && (
+                        <div className="update-state update-state--installing">
+                            <div className="update-spinner" />
 
-                        <p>La nueva versión se ha descargado correctamente.</p>
+                            <h1>Instalando actualización</h1>
 
-                        <p>Preparando la instalación...</p>
+                            <p>La nueva versión se ha descargado correctamente.</p>
 
-                        <div
-                            style={{
-                                width: "100%",
-                                height: "12px",
-                                borderRadius: "999px",
-                                overflow: "hidden",
-                                background: "rgba(255,255,255,0.1)",
-                                marginTop: "32px"
-                            }}
-                        >
-                            <div
-                                style={{
-                                    width: "100%",
-                                    height: "100%"
+                            <div className="update-install-status">
+                                <span className="update-install-status__dot" />
+                                Preparando la instalación...
+                            </div>
+
+                            <p className="update-state__hint">La aplicación se cerrará automáticamente.</p>
+                        </div>
+                    )}
+
+                    {update.status === "completed" && (
+                        <div className="update-state update-state--success">
+                            <div className="update-icon update-icon--success">✓</div>
+
+                            <h1>Actualización completada</h1>
+
+                            <p>Wavyn - APP se ha actualizado correctamente.</p>
+                        </div>
+                    )}
+
+                    {update.status === "error" && (
+                        <div className="update-state update-state--error">
+                            <div className="update-icon update-icon--error">!</div>
+
+                            <h1>No se pudo actualizar</h1>
+
+                            <p>{update.error ?? "No se pudo completar la actualización."}</p>
+
+                            <button
+                                className="update-button update-button--secondary"
+                                type="button"
+                                onClick={() => {
+                                    setUpdating(false);
+                                    void checkUpdateStatus();
                                 }}
-                            />
+                            >
+                                Intentar de nuevo
+                            </button>
                         </div>
+                    )}
+                </div>
 
-                        <p>La aplicación se cerrará automáticamente.</p>
-                    </>
-                )}
-
-                {update.status === "completed" && (
-                    <>
-                        <h1>Actualización completada</h1>
-
-                        <p>La actualización se ha instalado correctamente.</p>
-                    </>
-                )}
-
-                {update.status === "error" && (
-                    <>
-                        <h1>Error</h1>
-
-                        <p>{update.error ?? "No se pudo completar la actualización."}</p>
-
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setUpdating(false);
-
-                                void checkUpdateStatus();
-                            }}
-                        >
-                            Reintentar
-                        </button>
-                    </>
-                )}
+                <footer className="update-footer">
+                    <span>Wavyn - APP</span>
+                    <span>•</span>
+                    <span>Actualizaciones automáticas</span>
+                </footer>
             </section>
         </main>
     );
