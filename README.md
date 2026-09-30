@@ -1,6 +1,6 @@
 <div align="center">
 
-![GitHub package.json version](https://img.shields.io/github/package-json/v/xtomanuel/wavyn-app)
+[![version](https://img.shields.io/badge/version-0.5.0-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/download/wavyn-app)
 
 </div>
 
