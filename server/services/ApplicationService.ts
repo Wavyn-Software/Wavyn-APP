@@ -3,12 +3,14 @@
 import ModuleManager from "@/server/core/ModuleManager";
 import ApplicationEventBus from "@/server/events/ApplicationEventBus";
 
-export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped";
+export type ApplicationState = "starting" | "running" | "restarting" | "stopping" | "stopped" | "updating";
 
 class ApplicationService {
     private state: ApplicationState = "stopped";
 
     private restarting = false;
+
+    private updating = false;
 
     private shutdownRequested = false;
 
@@ -71,7 +73,7 @@ class ApplicationService {
     }
 
     async restart() {
-        if (this.restarting) {
+        if (this.restarting || this.updating) {
             return;
         }
 
@@ -98,8 +100,38 @@ class ApplicationService {
         }
     }
 
+    async update() {
+        if (this.updating || this.restarting || this.state === "stopping" || this.state === "stopped") {
+            return;
+        }
+
+        this.updating = true;
+
+        this.setState("updating");
+
+        try {
+            console.log("🔄 Preparando aplicación para actualizar...");
+
+            await ModuleManager.shutdown();
+
+            console.log("✅ Aplicación preparada para actualizar.");
+
+            // La descarga/instalación la gestionará UpdateService.
+        } catch (error) {
+            this.setState("stopped");
+
+            this.updating = false;
+
+            throw error;
+        }
+    }
+
     isRestarting(): boolean {
         return this.restarting;
+    }
+
+    isUpdating(): boolean {
+        return this.updating;
     }
 
     isShutdownRequested(): boolean {

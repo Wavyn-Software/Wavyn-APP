@@ -21,6 +21,10 @@ export interface CommandDataMap {
 
     [CommandType.ApplicationShutdown]: undefined;
 
+    [CommandType.ApplicationUpdate]: undefined;
+
+    [CommandType.ApplicationUpdateStatus]: undefined;
+
     [CommandType.StorageImport]: {
         filePath: string;
     };

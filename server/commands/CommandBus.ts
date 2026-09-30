@@ -1,6 +1,6 @@
 // server/commands/CommandBus.ts
 
-import type { Command, CommandDataMap } from "./Command";
+import type { Command } from "./Command";
 import type { CommandType } from "./CommandType";
 
 type Listener = (command: Command) => void | Promise<void>;

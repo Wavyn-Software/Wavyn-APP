@@ -27,6 +27,10 @@ class ApplicationHost {
     async restart() {
         await ApplicationService.restart();
     }
+
+    async update() {
+        await ApplicationService.update();
+    }
 }
 
 export default new ApplicationHost();

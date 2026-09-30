@@ -5,6 +5,7 @@ import { type ChildProcess, execFile, spawn } from "node:child_process";
 import http from "node:http";
 import net from "node:net";
 import path from "node:path";
+import os from "node:os";
 
 import packageJson from "../package.json";
 
@@ -15,7 +16,9 @@ const URL = `http://localhost:${PORT}`;
 
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
 const UPDATE_DOWNLOAD_URL = "https://bcknd.xtomanuel.dev/wavyn-app/download";
+const UPDATE_PAGE_URL = `${URL}/update`;
 const UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
+let lastNotifiedVersion: string | null = null;
 
 let nextProcess: ChildProcess | null = null;
 let serverProcess: ChildProcess | null = null;
@@ -63,10 +66,6 @@ function isRemoteVersionHigher(localVersion: string, remoteVersion: string): boo
         if (remote[index] > local[index]) {
             return true;
         }
-
-        if (remote[index] < local[index]) {
-            return false;
-        }
     }
 
     return false;
@@ -107,6 +106,14 @@ async function checkForUpdates() {
             return;
         }
 
+        if (lastNotifiedVersion === remoteVersion) {
+            console.log(`ℹ️ La versión v${remoteVersion} ya ha sido notificada.`);
+
+            return;
+        }
+
+        lastNotifiedVersion = remoteVersion;
+
         console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
 
         showUpdateNotification(remoteVersion);
@@ -124,7 +131,7 @@ function showUpdateNotification(remoteVersion: string) {
     });
 
     notification.on("click", () => {
-        void shell.openExternal(UPDATE_DOWNLOAD_URL);
+        void shell.openExternal(UPDATE_PAGE_URL);
     });
 
     notification.show();
@@ -136,6 +143,95 @@ function getUpdateNotificationIcon(): string {
     }
 
     return path.join(app.getAppPath(), "icons", "Wavyn-APP.ico");
+}
+
+async function downloadUpdate(): Promise<string> {
+    console.log("📥 Descargando actualización...");
+
+    const response = await fetch(UPDATE_DOWNLOAD_URL);
+
+    if (!response.ok) {
+        throw new Error(`No se pudo descargar la actualización. HTTP ${response.status}`);
+    }
+
+    const contentLength = response.headers.get("content-length");
+
+    if (!response.body) {
+        throw new Error("La respuesta no contiene datos.");
+    }
+
+    const tempDirectory = path.join(os.tmpdir(), "wavyn-app-update");
+
+    fs.mkdirSync(tempDirectory, {
+        recursive: true
+    });
+
+    const installerPath = path.join(tempDirectory, "Wavyn-APP-Update.exe");
+
+    const fileHandle = await fs.promises.open(installerPath, "w");
+
+    try {
+        const reader = response.body.getReader();
+
+        let downloaded = 0;
+
+        while (true) {
+            const { done, value } = await reader.read();
+
+            if (done) {
+                break;
+            }
+
+            await fileHandle.write(value);
+
+            downloaded += value.byteLength;
+
+            if (contentLength) {
+                const total = Number(contentLength);
+                const percentage = Math.round((downloaded / total) * 100);
+
+                console.log(`📥 Actualización: ${percentage}%`);
+            }
+        }
+    } finally {
+        await fileHandle.close();
+    }
+
+    console.log(`✅ Actualización descargada: ${installerPath}`);
+
+    return installerPath;
+}
+
+async function installUpdate() {
+    try {
+        console.log("🔄 Preparando actualización...");
+
+        const installerPath = await downloadUpdate();
+
+        console.log(`🚀 Lanzando instalador: ${installerPath}`);
+
+        if (!fs.existsSync(installerPath)) {
+            throw new Error("El instalador no existe después de la descarga.");
+        }
+
+        const currentPid = process.pid;
+
+        spawn(installerPath, ["--updated", String(currentPid)], {
+            detached: true,
+            stdio: "ignore",
+            windowsHide: false
+        }).unref();
+
+        console.log("✅ Instalador iniciado.");
+
+        /*
+         * A partir de aquí el instalador se encarga
+         * de esperar a que terminemos.
+         */
+        await shutdown();
+    } catch (error) {
+        console.error("❌ Error durante la actualización:", error);
+    }
 }
 
 /**

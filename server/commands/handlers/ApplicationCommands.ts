@@ -22,4 +22,11 @@ export function registerApplicationCommands() {
     CommandBus.register(CommandType.ApplicationShutdown, async () => {
         await ApplicationHost.stopApplication();
     });
+
+    CommandBus.register(CommandType.ApplicationUpdate, async () => {
+        return {
+            success: true,
+            action: "update"
+        };
+    });
 }
