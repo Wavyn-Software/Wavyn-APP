@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.8.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.8.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality with status tracking and installer integration\n",
+    "date": "2026-09-30"
+  },
+  {
     "version": "0.7.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.7.0\n3 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality and UI integration\n-  add CHANGELOG.json copying functionality in build process\n\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
