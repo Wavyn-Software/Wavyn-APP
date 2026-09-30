@@ -1,0 +1,157 @@
+// src/app/(overlay)/event/page.tsx
+
+"use client";
+
+import useEventCountdown from "@/hooks/useEventCountdown";
+import useEventSettings from "@/hooks/useEventSettings";
+
+import useEvent from "@/core/events/useEvent";
+
+import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
+import { MessageType } from "@/shared/socket/MessageType";
+
+import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
+
+import { formatEventCountdown, formatEventDate } from "@/utils/eventFormatters";
+
+export default function EventOverlay() {
+    const { settings, loading, updateFromServer } = useEventSettings();
+
+    useEvent<EventOverlaySettings>(
+        MessageType.EventSettingsUpdated,
+
+        updatedSettings => {
+            updateFromServer(updatedSettings);
+        }
+    );
+
+    const countdown = useEventCountdown(
+        settings.date,
+
+        settings.time
+    );
+
+    if (loading || !settings.visible) {
+        return null;
+    }
+
+    const remaining = formatEventCountdown(countdown);
+
+    const imageUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
+
+    return (
+        <main className="event-overlay">
+            {settings.hashtagStyle.visible && settings.hashtag && (
+                <div
+                    className="event-overlay__hashtag"
+                    style={{
+                        fontFamily: settings.hashtagStyle.fontFamily,
+                        fontSize: `${settings.hashtagStyle.fontSize}px`,
+                        fontWeight: settings.hashtagStyle.fontWeight,
+                        color: settings.hashtagStyle.color
+                    }}
+                >
+                    {settings.hashtag}
+                </div>
+            )}
+            <div className="event-overlay__content">
+                {settings.imageVisible && imageUrl && (
+                    <div
+                        className="event-overlay__image-container"
+                        style={{
+                            justifyContent:
+                                settings.imageAlign === "left"
+                                    ? "flex-start"
+                                    : settings.imageAlign === "right"
+                                      ? "flex-end"
+                                      : "center"
+                        }}
+                    >
+                        <img
+                            className="event-overlay__image"
+                            src={imageUrl}
+                            alt=""
+                        />
+                    </div>
+                )}
+
+                {settings.titleStyle.visible && settings.title && (
+                    <h1
+                        style={{
+                            fontFamily: settings.titleStyle.fontFamily,
+                            fontSize: `${settings.titleStyle.fontSize}px`,
+                            fontWeight: settings.titleStyle.fontWeight,
+                            color: settings.titleStyle.color,
+                            textAlign: settings.titleStyle.align
+                        }}
+                    >
+                        {settings.title}
+                    </h1>
+                )}
+
+                {settings.subtitleStyle.visible && settings.subtitle && (
+                    <h2
+                        style={{
+                            fontFamily: settings.subtitleStyle.fontFamily,
+                            fontSize: `${settings.subtitleStyle.fontSize}px`,
+                            fontWeight: settings.subtitleStyle.fontWeight,
+                            color: settings.subtitleStyle.color,
+                            textAlign: settings.subtitleStyle.align
+                        }}
+                    >
+                        {settings.subtitle}
+                    </h2>
+                )}
+
+                {settings.dateStyle.visible && settings.date && (
+                    <div
+                        className="event-overlay__date"
+                        style={{
+                            fontFamily: settings.dateStyle.fontFamily,
+                            fontSize: `${settings.dateStyle.fontSize}px`,
+                            fontWeight: settings.dateStyle.fontWeight,
+                            color: settings.dateStyle.color,
+                            textAlign: settings.dateStyle.align
+                        }}
+                    >
+                        {formatEventDate(settings.date, settings.dateFormat)}
+                    </div>
+                )}
+
+                {settings.timeStyle.visible && settings.time && (
+                    <div
+                        className="event-overlay__time"
+                        style={{
+                            fontFamily: settings.timeStyle.fontFamily,
+                            fontSize: `${settings.timeStyle.fontSize}px`,
+                            fontWeight: settings.timeStyle.fontWeight,
+                            color: settings.timeStyle.color,
+                            textAlign: settings.timeStyle.align
+                        }}
+                    >
+                        {settings.time}
+                    </div>
+                )}
+
+                {settings.countdownStyle.visible && (
+                    <div
+                        className={`event-overlay__countdown ${countdown.finished ? "event-overlay__countdown--finished" : ""}`}
+                        style={{
+                            fontFamily: settings.countdownStyle.fontFamily,
+                            fontSize: `${settings.countdownStyle.fontSize}px`,
+                            fontWeight: settings.countdownStyle.fontWeight,
+                            color: settings.countdownStyle.color,
+                            textAlign: settings.countdownStyle.align
+                        }}
+                    >
+                        <span className="event-overlay__countdown-size">{settings.countdownFinishedText}</span>
+
+                        <span className="event-overlay__countdown-remaining">{remaining}</span>
+
+                        <span className="event-overlay__countdown-finished">{settings.countdownFinishedText}</span>
+                    </div>
+                )}
+            </div>
+        </main>
+    );
+}

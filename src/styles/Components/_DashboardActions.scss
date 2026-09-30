@@ -1,0 +1,77 @@
+// src/styles/Components/_DashboardActions.scss
+
+.dashboard-actions {
+  &-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+  }
+
+  &-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    h2 {
+      margin: 4px 0 0;
+
+      color: #edf2fa;
+
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+
+      color: #69778d;
+
+      font-size: 12px;
+    }
+  }
+
+  &-tests {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  &-groups {
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+
+    gap: 8px;
+  }
+
+  &-group {
+    display: contents;
+  }
+
+  @media (max-width: 1000px) {
+    &-groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    &-header {
+      align-items: flex-start;
+      flex-direction: column;
+
+      gap: 6px;
+    }
+
+    &-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    &-groups {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -1,0 +1,67 @@
+// src/styles/Components/_AutosaveStatus.scss
+
+@use "../variables" as *;
+
+.autosave-status-slot {
+  position: relative;
+  width: 230px;
+  height: 31px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.autosave-status {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 8px;
+  color: $text-secondary;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: $glass-shadow-inset;
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
+  &--saving {
+    border-color: rgba($warning, 0.2);
+    background: rgba($warning, 0.06);
+  }
+  &--saved {
+    border-color: rgba($success, 0.2);
+    background: rgba($success, 0.06);
+  }
+  &__spinner {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border: 2px solid rgba($warning, 0.25);
+    border-top-color: $warning;
+    border-radius: 50%;
+    animation: autosave-status-spin 0.7s linear infinite;
+  }
+  &__check {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba($success, 0.15);
+    color: $success;
+    font-size: 9px;
+    font-weight: 800;
+  }
+}
+@keyframes autosave-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

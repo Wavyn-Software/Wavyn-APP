@@ -1,0 +1,290 @@
+// src/components/Assets/AssetSelector.tsx
+
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
+
+import AssetGrid from "@/components/Assets/AssetGrid";
+import AssetPreview from "@/components/Assets/AssetPreview";
+import AssetSearch from "@/components/Assets/AssetSearch";
+import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsset";
+
+import ConfirmModal from "@/components/Modal/ConfirmModal";
+import RenameAssetModal from "@/components/Modal/RenameAssetModal";
+
+import useAssets from "@/hooks/useAssets";
+import useAudioPreview from "@/hooks/useAudioPreview";
+
+import type { Asset } from "@/shared/models/Asset";
+import type AssetType from "@/shared/models/AssetType";
+
+interface Props {
+    type: AssetType;
+
+    value: string;
+
+    onChange(value: string): void;
+}
+
+const ITEMS_PER_PAGE = 8;
+
+export default function AssetSelector({ type, value, onChange }: Readonly<Props>) {
+    const { assets, reload } = useAssets();
+
+    const { playing, progress, formattedCurrentTime, formattedDuration, play, stop } = useAudioPreview();
+
+    const [search, setSearch] = useState("");
+
+    const [page, setPage] = useState(1);
+
+    const [deleteAsset, setDeleteAsset] = useState<Asset | null>(null);
+
+    const [renameAsset, setRenameAsset] = useState<Asset | null>(null);
+
+    const [deleting, setDeleting] = useState(false);
+
+    const [renaming, setRenaming] = useState(false);
+
+    const upload = useRef<UploadAssetRef>(null);
+
+    const selected = useMemo(() => assets.find(asset => asset.path === value) ?? null, [assets, value]);
+
+    const filtered = useMemo(() => {
+        return assets
+            .filter(asset => asset.type === type)
+            .filter(asset => asset.name.toLowerCase().includes(search.toLowerCase()))
+            .sort((a, b) => a.name.localeCompare(b.name));
+    }, [assets, search, type]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+
+    const paginatedAssets = useMemo(() => {
+        const start = (page - 1) * ITEMS_PER_PAGE;
+
+        return filtered.slice(start, start + ITEMS_PER_PAGE);
+    }, [filtered, page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [search, type]);
+
+    useEffect(() => {
+        if (page > totalPages) {
+            setPage(totalPages);
+        }
+    }, [page, totalPages]);
+
+    function goToPage(value: number) {
+        setPage(Math.min(Math.max(1, value), totalPages));
+    }
+
+    async function rename(name: string) {
+        if (!renameAsset) {
+            return;
+        }
+
+        setRenaming(true);
+
+        try {
+            const response = await fetch(`/api/assets/rename/${renameAsset.id}`, {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    name
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("No se pudo renombrar el archivo.");
+            }
+
+            setRenameAsset(null);
+
+            await reload();
+        } catch (error) {
+            console.error("Error renombrando asset:", error);
+        } finally {
+            setRenaming(false);
+        }
+    }
+
+    async function removeAsset() {
+        if (!deleteAsset) {
+            return;
+        }
+
+        setDeleting(true);
+
+        try {
+            const response = await fetch(`/api/assets/delete/${deleteAsset.id}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("No se pudo eliminar el archivo.");
+            }
+
+            if (value === deleteAsset.path) {
+                onChange("");
+            }
+
+            if (playing === deleteAsset.path) {
+                stop();
+            }
+
+            setDeleteAsset(null);
+
+            await reload();
+        } catch (error) {
+            console.error("Error eliminando asset:", error);
+        } finally {
+            setDeleting(false);
+        }
+    }
+
+    return (
+        <div className="asset-selector">
+            <div className="asset-selector-toolbar">
+                <AssetSearch
+                    value={search}
+                    onChange={setSearch}
+                />
+
+                <button
+                    type="button"
+                    className="asset-selector-upload"
+                    onClick={() => upload.current?.open()}
+                >
+                    + Subir archivo
+                </button>
+            </div>
+
+            {filtered.length > 0 && (
+                <div className="asset-selector-pagination">
+                    <span className="asset-selector-pagination-info">{filtered.length} archivos</span>
+
+                    <div className="asset-selector-pagination-controls">
+                        <button
+                            type="button"
+                            title="Primera página"
+                            disabled={page <= 1}
+                            onClick={() => goToPage(1)}
+                        >
+                            <ChevronsLeft size={14} />
+                        </button>
+
+                        <button
+                            type="button"
+                            title="Página anterior"
+                            disabled={page <= 1}
+                            onClick={() => goToPage(page - 1)}
+                        >
+                            <ChevronLeft size={14} />
+                        </button>
+
+                        <span>
+                            {page} / {totalPages}
+                        </span>
+
+                        <button
+                            type="button"
+                            title="Página siguiente"
+                            disabled={page >= totalPages}
+                            onClick={() => goToPage(page + 1)}
+                        >
+                            <ChevronRight size={14} />
+                        </button>
+
+                        <button
+                            type="button"
+                            title="Última página"
+                            disabled={page >= totalPages}
+                            onClick={() => goToPage(totalPages)}
+                        >
+                            <ChevronsRight size={14} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <AssetGrid
+                assets={paginatedAssets}
+                value={value}
+                playing={playing}
+                onPlay={play}
+                onChange={onChange}
+                onRename={setRenameAsset}
+                onDelete={setDeleteAsset}
+            />
+
+            {filtered.length === 0 && <div className="asset-selector-empty">No se encontraron archivos.</div>}
+
+            {selected && (
+                <div className="asset-selector-selected">
+                    <AssetPreview
+                        asset={selected}
+                        playing={playing === selected.path}
+                        progress={progress}
+                        currentTime={formattedCurrentTime}
+                        duration={formattedDuration}
+                        onPlay={() => play(selected.path)}
+                    />
+
+                    <button
+                        type="button"
+                        className="asset-selector-clear"
+                        title="Quitar archivo seleccionado"
+                        onClick={() => {
+                            stop();
+
+                            onChange("");
+                        }}
+                    >
+                        <X size={13} />
+                        Quitar selección
+                    </button>
+                </div>
+            )}
+
+            <UploadAsset
+                ref={upload}
+                type={type}
+                onUploaded={reload}
+            />
+
+            <RenameAssetModal
+                open={renameAsset !== null}
+                value={renameAsset?.name ?? ""}
+                loading={renaming}
+                onCancel={() => {
+                    if (!renaming) {
+                        setRenameAsset(null);
+                    }
+                }}
+                onConfirm={rename}
+            />
+
+            <ConfirmModal
+                open={deleteAsset !== null}
+                title="Eliminar archivo"
+                message={
+                    deleteAsset ? `¿Seguro que quieres eliminar "${deleteAsset.name}"? Esta acción no se puede deshacer.` : ""
+                }
+                confirmText="Eliminar"
+                loading={deleting}
+                onCancel={() => {
+                    if (!deleting) {
+                        setDeleteAsset(null);
+                    }
+                }}
+                onConfirm={removeAsset}
+            />
+        </div>
+    );
+}

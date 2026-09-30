@@ -1,0 +1,708 @@
+// src/styles/Pages/_Dashboard.scss
+
+@use "../variables" as *;
+
+.dashboard {
+  min-height: 100vh;
+  height: 100vh;
+
+  overflow-y: auto;
+
+  padding: 32px;
+
+  box-sizing: border-box;
+
+  background: radial-gradient(circle at 50% -20%, rgba($primary, 0.12), transparent 38%), $bg;
+
+  color: $text;
+
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    max-width: 1600px;
+
+    margin: 0 auto 24px;
+  }
+
+  &-title {
+    margin: 0;
+
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  &-subtitle {
+    margin: 6px 0 0;
+
+    color: $text-secondary;
+
+    font-size: 14px;
+  }
+
+  &-connection {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border: 1px solid $glass-border;
+    border-radius: 999px;
+
+    background: $glass-bg;
+
+    color: $text-secondary;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    box-shadow: $glass-shadow-inset;
+
+    backdrop-filter: blur($glass-blur);
+    -webkit-backdrop-filter: blur($glass-blur);
+
+    &-dot {
+      width: 7px;
+      height: 7px;
+
+      flex-shrink: 0;
+
+      border-radius: 50%;
+    }
+
+    &--online &-dot {
+      background: $success;
+
+      box-shadow: 0 0 10px rgba($success, 0.55);
+    }
+
+    &--offline &-dot {
+      background: $danger;
+    }
+  }
+
+  // ================================================================
+  // Main action panel
+  // ================================================================
+
+  &-actions {
+    max-width: 1600px;
+
+    margin: 0 auto 24px;
+
+    padding: 20px;
+
+    border: 1px solid $glass-border;
+    border-radius: $radius;
+
+    background: $glass-bg;
+
+    box-shadow: $glass-shadow;
+
+    backdrop-filter: blur($glass-blur);
+    -webkit-backdrop-filter: blur($glass-blur);
+  }
+
+  // ================================================================
+  // Workspace
+  // ================================================================
+
+  &-workspace {
+    display: grid;
+
+    grid-template-columns:
+      minmax(320px, 420px)
+      minmax(0, 1fr);
+
+    gap: 24px;
+
+    max-width: 1600px;
+
+    margin: 0 auto;
+  }
+
+  &-settings,
+  &-editor {
+    border: 1px solid $glass-border;
+
+    border-radius: $radius;
+
+    background: $glass-bg;
+
+    box-shadow: $glass-shadow;
+
+    backdrop-filter: blur($glass-blur);
+    -webkit-backdrop-filter: blur($glass-blur);
+  }
+
+  &-settings {
+    display: flex;
+    flex-direction: column;
+
+    padding: 20px;
+
+    &-saveButton {
+      flex-shrink: 0;
+
+      padding: 9px 14px;
+
+      border: 1px solid rgba($primary, 0.35);
+      border-radius: $radius-sm;
+
+      background: $primary;
+
+      color: #fff;
+
+      font-size: 12px;
+      font-weight: 650;
+
+      white-space: nowrap;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 4px 14px rgba($primary, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.1s ease;
+
+      &:hover {
+        background: $primary-hover;
+
+        border-color: rgba($primary-hover, 0.5);
+
+        box-shadow:
+          0 5px 18px rgba($primary, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+  &-editor {
+    min-width: 0;
+
+    padding: 20px;
+  }
+
+  // ================================================================
+  // Section headers
+  // ================================================================
+
+  &-sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    margin-bottom: 20px;
+
+    h2 {
+      margin: 4px 0 0;
+
+      color: $text;
+
+      font-size: 18px;
+    }
+  }
+
+  &-sectionEyebrow {
+    color: $primary-hover;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.09em;
+
+    text-transform: uppercase;
+  }
+
+  // ================================================================
+  // Alert selector
+  // ================================================================
+
+  &-alertSelector {
+    padding-bottom: 20px;
+
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid $glass-border-soft;
+
+    &Label {
+      display: flex;
+      flex-direction: column;
+
+      gap: 8px;
+
+      color: $text-secondary;
+
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+
+  // ================================================================
+  // Activity
+  // ================================================================
+
+  &-activity {
+    max-width: 1600px;
+
+    margin: 24px auto 0;
+
+    padding: 20px;
+
+    border: 1px solid $glass-border;
+
+    border-radius: $radius;
+
+    background: $glass-bg;
+
+    box-shadow: $glass-shadow;
+
+    backdrop-filter: blur($glass-blur);
+    -webkit-backdrop-filter: blur($glass-blur);
+
+    &-header {
+      margin-bottom: 18px;
+
+      h2 {
+        margin: 4px 0 0;
+
+        color: $text;
+
+        font-size: 18px;
+      }
+    }
+  }
+
+  // ================================================================
+  // Alerts
+  // ================================================================
+
+  &-alerts {
+    display: grid;
+
+    grid-template-columns:
+      minmax(260px, 0.8fr)
+      minmax(300px, 1fr)
+      minmax(380px, 1.2fr);
+
+    align-items: start;
+
+    gap: 16px;
+
+    &-playing,
+    &-pending,
+    &-history {
+      min-width: 0;
+
+      padding: 16px;
+
+      border: 1px solid $glass-border-soft;
+
+      border-radius: $radius-md;
+
+      background: $glass-bg-strong;
+
+      box-shadow: $glass-shadow-inset;
+
+      backdrop-filter: blur($glass-blur);
+      -webkit-backdrop-filter: blur($glass-blur);
+
+      h2 {
+        margin: 0;
+
+        color: $text;
+
+        font-size: 14px;
+      }
+    }
+
+    // La alerta que se está reproduciendo nunca debe
+    // estirarse hasta la altura de las otras columnas.
+    &-playing {
+      align-self: start;
+
+      height: fit-content;
+    }
+
+    // Las pendientes pueden crecer, pero no indefinidamente.
+    &-pending {
+      align-self: start;
+
+      max-height: 520px;
+
+      overflow-y: auto;
+    }
+
+    // El historial tiene su propio límite de altura.
+    // El paginator permanece dentro del panel.
+    &-history {
+      align-self: start;
+
+      max-height: 620px;
+
+      overflow: hidden;
+
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  // ================================================================
+  // Responsive
+  // ================================================================
+
+  @media (max-width: 1100px) {
+    &-workspace {
+      grid-template-columns: 1fr;
+    }
+
+    &-alerts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 700px) {
+    padding: 20px 14px;
+
+    &-header {
+      align-items: flex-start;
+
+      gap: 16px;
+    }
+  }
+}
+
+// ==================================================================
+// Header
+// ==================================================================
+
+.dashboard-header-status {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.dashboard-header-left {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+}
+
+.dashboard-header-home {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 8px 12px;
+
+  border: 1px solid $glass-border;
+
+  border-radius: $radius-sm;
+
+  background: $glass-bg;
+
+  color: $text-secondary;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  box-shadow: $glass-shadow-inset;
+
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background: $glass-bg-hover;
+
+    border-color: $glass-border-hover;
+
+    color: $text;
+
+    box-shadow:
+      $glass-shadow-inset,
+      0 0 18px rgba($primary, 0.04);
+  }
+}
+
+// ==================================================================
+// OAuth
+// ==================================================================
+
+.oauth-connection-button {
+  height: 36px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 0 13px;
+
+  border: 1px solid rgba($primary, 0.35);
+
+  border-radius: $radius-sm;
+
+  background: $primary;
+
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 14px rgba($primary, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: $primary-hover;
+
+    border-color: rgba($primary-hover, 0.5);
+
+    box-shadow:
+      0 5px 18px rgba($primary, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+  }
+
+  &--disconnect {
+    background: rgba($primary, 0.8);
+
+    &:hover {
+      background: $primary-hover;
+    }
+  }
+}
+
+// ==================================================================
+// Application platform status
+// ==================================================================
+
+.application-platform-status {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 116px;
+
+  overflow: hidden;
+
+  border: 1px solid $glass-border;
+
+  border-radius: $radius-md;
+
+  background: $glass-bg;
+
+  box-shadow: $glass-shadow-inset;
+
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
+
+  .dashboard-connection {
+    border: 0;
+
+    border-radius: 0;
+
+    background: transparent;
+  }
+}
+
+.application-platform-realtime {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-height: 24px;
+
+  padding: 0 11px;
+
+  border-top: 1px solid $glass-border-soft;
+
+  background: rgba(0, 0, 0, 0.08);
+
+  color: $text-secondary;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.application-platform-realtime-dot {
+  width: 5px;
+  height: 5px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  &--online {
+    background: $success;
+
+    box-shadow: 0 0 7px rgba($success, 0.55);
+  }
+
+  &--offline {
+    background: $danger;
+  }
+}
+
+.application-status-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding-left: 4px;
+}
+
+// ==================================================================
+// Platform selectors
+// ==================================================================
+
+.dashboard-actions-platforms {
+  display: flex;
+
+  gap: 8px;
+
+  margin-bottom: 16px;
+
+  padding-bottom: 16px;
+
+  border-bottom: 1px solid $glass-border-soft;
+}
+
+.dashboard-editor-platforms {
+  display: flex;
+
+  gap: 8px;
+
+  margin-bottom: 18px;
+}
+
+// ==================================================================
+// Dashboard buttons
+// ==================================================================
+
+.dashboard-actions button,
+.dashboard-editor-platform,
+.dashboard-actions-platform {
+  flex: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 38px;
+
+  padding: 0 12px;
+
+  border: 1px solid $glass-border;
+
+  border-radius: $radius-sm;
+
+  background: $glass-bg-strong;
+
+  color: $text-secondary;
+
+  font-family: inherit;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  box-shadow: $glass-shadow-inset;
+
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    background: $glass-bg-hover;
+
+    border-color: $glass-border-hover;
+
+    color: $text;
+
+    box-shadow:
+      $glass-shadow-inset,
+      0 0 18px rgba($primary, 0.04);
+  }
+
+  &:active {
+    transform: scale(0.975);
+  }
+
+  &--active {
+    background: rgba($primary, 0.12) !important;
+
+    border-color: rgba($primary, 0.6) !important;
+
+    color: $text !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.035),
+      0 0 18px rgba($primary, 0.06) !important;
+  }
+}

@@ -1,0 +1,47 @@
+// shared/socket/MessageType.ts
+
+export enum MessageType {
+    // Dashboard
+    DashboardFollow = "dashboard.follow",
+    DashboardSubscribe = "dashboard.subscribe",
+    DashboardRaid = "dashboard.raid",
+    DashboardTip = "dashboard.tip",
+    DashboardCheer = "dashboard.cheer",
+    DashboardSubscribeGifted = "dashboard.subscribe-gifted",
+    DashboardSubscribePrime = "dashboard.subscribe-prime",
+
+    // Alertas
+    AlertShow = "alert.show",
+    AlertEnd = "alert.end",
+    AlertAudioEnded = "alert.audio-ended",
+    AlertsUpdated = "alerts.updated",
+
+    // Scheduler
+    AlertSchedulerPause = "alert.scheduler.pause",
+    AlertSchedulerResume = "alert.scheduler.resume",
+    AlertSchedulerStatus = "alert.scheduler.status",
+    AlertSchedulerGetStatus = "alert.scheduler.get-status",
+
+    // Event
+    EventSettingsUpdated = "event.settings.updated",
+
+    // Chat
+    ChatCacheGet = "chat.cache.get",
+    ChatCacheState = "chat.cache.state",
+    ChatCacheRemove = "chat.cache.remove",
+    ChatCacheRemoveByUser = "chat.cache.remove-by-user",
+    ChatCacheClear = "chat.cache.clear",
+    ChatMessage = "chat.message",
+    ChatSettingsUpdated = "chat.settings.updated",
+    LinealChatSettingsUpdated = "lineal-chat.settings.updated",
+    WaChatSettingsUpdated = "wa-chat.settings.updated",
+    MultiChatSettingsUpdated = "multi-chat.settings.updated",
+
+    // Status
+    ApplicationGetStatus = "application.get-status",
+    ApplicationStatus = "application.status",
+    ApplicationStatusUpdated = "application.status.updated",
+
+    // StreamElements
+    StreamElementsModeration = "streamelements.moderation"
+}

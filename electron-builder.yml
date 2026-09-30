@@ -1,0 +1,118 @@
+appId: com.xtomanuel.wavyn-app
+productName: Wavyn - APP
+icon: icons/Wavyn-APP.ico
+
+directories:
+  output: release
+
+files:
+  # ─────────────────────────────────────────
+  # Electron
+  # ─────────────────────────────────────────
+
+  # package.json principal usado por electron-builder
+  - package.json
+
+  # Código de Electron
+  - dist/electron/electron/**
+
+  # package.json que utiliza electron/main.js
+  - dist/electron/package.json
+
+extraResources:
+  # ─────────────────────────────────────────
+  # Node.js embebido
+  # ─────────────────────────────────────────
+
+  - from: dist/electron/node.exe
+    to: node.exe
+
+  # ─────────────────────────────────────────
+  # Backend
+  # ─────────────────────────────────────────
+
+  - from: dist/electron/server
+    to: server
+
+  - from: dist/next/CHANGELOG.json
+    to: CHANGELOG.json
+
+  # ─────────────────────────────────────────
+  # Next.js
+  # ─────────────────────────────────────────
+
+  # Build de Next.js
+  #
+  # Incluye:
+  #   .next/server
+  #   .next/static
+  #   .next/cache si existiera
+  #   etc.
+  #
+  # .next/static debe haberse copiado previamente
+  # por scripts/copy-next-standalone.mjs
+
+  - from: dist/next/.next
+    to: next/.next
+
+  # Dependencias de Next.js
+  - from: dist/next/node_modules
+    to: next/node_modules
+
+  # Recursos públicos de Next.js
+  - from: dist/electron/public
+    to: next/public
+
+  # Servidor standalone
+  - from: dist/next/server.js
+    to: next/server.js
+
+  # package.json de Next
+  - from: dist/next/package.json
+    to: next/package.json
+
+  # CHANGELOG
+  - from: dist/next/CHANGELOG.json
+    to: next/CHANGELOG.json
+
+  # ─────────────────────────────────────────
+  # Recursos compartidos
+  # ─────────────────────────────────────────
+
+  - from: dist/electron/shared
+    to: shared
+
+  - from: dist/electron/public
+    to: public
+
+  - from: dist/electron/utils
+    to: utils
+
+  - from: dist/electron/config
+    to: config
+
+  - from: dist/electron/electron/icons
+    to: icons
+
+  # ─────────────────────────────────────────
+  # Node modules del backend
+  # ─────────────────────────────────────────
+
+  - from: dist/electron/node_modules
+    to: node_modules
+
+# ─────────────────────────────────────────
+# Windows
+# ─────────────────────────────────────────
+
+win:
+  target:
+    - nsis
+
+# ─────────────────────────────────────────
+# NSIS
+# ─────────────────────────────────────────
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

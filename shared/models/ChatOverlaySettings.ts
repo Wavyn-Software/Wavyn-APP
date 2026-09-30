@@ -1,0 +1,121 @@
+// shared/models/ChatOverlaySettings.ts
+
+type Position = "left" | "center" | "right";
+
+export interface ChatOverlaySettings {
+    broadcasterBubbleColor: string;
+    broadcasterBadgeHeight: number;
+    broadcasterBubbleOpacity: number;
+    broadcasterBubblePosition: Position;
+
+    viewerBubbleColor: string;
+    viewerBadgeHeight: number;
+    viewerBubbleOpacity: number;
+    viewerBubblePosition: Position;
+
+    messageBubbleColor: string;
+    messageBubbleOpacity: number;
+    messageBubblePosition: Position;
+
+    authorStyle: {
+        fontSize: number;
+        fontFamily: string;
+        fontId: string;
+        fontWeight: number;
+    };
+
+    messageStyle: {
+        fontSize: number;
+        fontFamily: string;
+        fontId: string;
+        fontWeight: number;
+        fontColor: string;
+    };
+
+    imageHeight: number;
+
+    emoteTypeImageHeight: number;
+
+    enableEmote: {
+        "7TV": boolean;
+    };
+
+    ignoreCommands: {
+        Twitch: boolean;
+        Kick: boolean;
+        YouTube: boolean;
+    };
+
+    ignoreUsers: {
+        Twitch: string[];
+        Kick: string[];
+        YouTube: string[];
+    };
+
+    enableChats: {
+        Twitch: boolean;
+        Kick: boolean;
+        YouTube: boolean;
+    };
+
+    messageTimeout: number;
+}
+
+export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
+    broadcasterBubbleColor: "#1475E1",
+    broadcasterBadgeHeight: 18,
+    broadcasterBubbleOpacity: 1,
+    broadcasterBubblePosition: "left",
+
+    viewerBubbleColor: "#f1f1f1",
+    viewerBadgeHeight: 18,
+    viewerBubbleOpacity: 1,
+    viewerBubblePosition: "left",
+
+    messageBubbleColor: "#202020",
+    messageBubbleOpacity: 1,
+    messageBubblePosition: "left",
+
+    authorStyle: {
+        fontSize: 16,
+        fontFamily: "Inter",
+        fontId: "inter",
+        fontWeight: 700
+    },
+
+    messageStyle: {
+        fontSize: 15,
+        fontFamily: "Inter",
+        fontId: "inter",
+        fontWeight: 400,
+        fontColor: "#FFFFFF"
+    },
+
+    imageHeight: 28,
+
+    emoteTypeImageHeight: 80,
+
+    enableEmote: {
+        "7TV": false
+    },
+
+    ignoreCommands: {
+        Twitch: false,
+        Kick: false,
+        YouTube: false
+    },
+
+    ignoreUsers: {
+        Twitch: [],
+        Kick: [],
+        YouTube: []
+    },
+
+    enableChats: {
+        Twitch: true,
+        Kick: true,
+        YouTube: true
+    },
+
+    messageTimeout: 0
+};

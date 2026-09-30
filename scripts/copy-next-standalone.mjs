@@ -1,0 +1,425 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const root = path.resolve(__dirname, "..");
+
+const source = path.join(root, ".next", "standalone");
+const sourceStatic = path.join(root, ".next", "static");
+
+const destination = path.join(root, "dist", "next");
+const destinationStatic = path.join(destination, ".next", "static");
+
+const sourceChangelog = path.join(root, "CHANGELOG.json");
+const destinationChangelog = path.join(destination, "CHANGELOG.json");
+
+if (!fs.existsSync(source)) {
+    throw new Error(`No se encontró el build standalone de Next.js: ${source}`);
+}
+
+if (!fs.existsSync(sourceStatic)) {
+    throw new Error(`No se encontró .next/static: ${sourceStatic}`);
+}
+
+fs.rmSync(destination, {
+    recursive: true,
+    force: true
+});
+
+fs.mkdirSync(destination, {
+    recursive: true
+});
+
+/**
+ * ------------------------------------------------------------
+ * COPIAR CHANGELOG.json
+ * ------------------------------------------------------------
+ */
+
+console.log("");
+console.log("📋 Copiando CHANGELOG.json...");
+
+if (fs.existsSync(sourceChangelog)) {
+    fs.copyFileSync(sourceChangelog, destinationChangelog);
+
+    console.log(`✅ CHANGELOG.json copiado correctamente.`);
+    console.log(`   Desde: ${sourceChangelog}`);
+    console.log(`   Hasta: ${destinationChangelog}`);
+} else {
+    console.warn(`⚠️ No se encontró CHANGELOG.json: ${sourceChangelog}`);
+}
+
+console.log("📦 Copiando Next.js standalone...");
+console.log(`   Desde: ${source}`);
+console.log(`   Hasta: ${destination}`);
+
+/**
+ * ------------------------------------------------------------
+ * Copia recursiva resolviendo symlinks y junctions
+ * ------------------------------------------------------------
+ *
+ * pnpm utiliza junctions en Windows.
+ *
+ * Si copiamos directamente la estructura de:
+ *
+ *     .next/standalone
+ *
+ * podemos terminar conservando referencias hacia:
+ *
+ *     D:\GitHub\obs-streaming\node_modules\.pnpm\...
+ *
+ * Eso no puede ocurrir en la aplicación distribuida.
+ *
+ * Por eso resolvemos cualquier enlace mediante realpathSync()
+ * y copiamos físicamente el contenido.
+ */
+function copyRecursive(sourcePath, destinationPath) {
+    const stat = fs.lstatSync(sourcePath);
+
+    /**
+     * Symlink / junction
+     */
+    if (stat.isSymbolicLink()) {
+        const realPath = fs.realpathSync(sourcePath);
+
+        console.log("🔗 Resolviendo enlace:");
+        console.log(`   ${sourcePath}`);
+        console.log(`   -> ${realPath}`);
+
+        copyRecursive(realPath, destinationPath);
+        return;
+    }
+
+    /**
+     * Directorio
+     */
+    if (stat.isDirectory()) {
+        fs.mkdirSync(destinationPath, {
+            recursive: true
+        });
+
+        for (const entry of fs.readdirSync(sourcePath)) {
+            copyRecursive(path.join(sourcePath, entry), path.join(destinationPath, entry));
+        }
+
+        return;
+    }
+
+    /**
+     * Archivo
+     */
+    fs.mkdirSync(path.dirname(destinationPath), {
+        recursive: true
+    });
+
+    fs.copyFileSync(sourcePath, destinationPath);
+}
+
+/**
+ * ------------------------------------------------------------
+ * Copiar Next.js standalone
+ * ------------------------------------------------------------
+ */
+
+copyRecursive(source, destination);
+
+/**
+ * ------------------------------------------------------------
+ * COPIAR .next/static
+ * ------------------------------------------------------------
+ *
+ * IMPORTANTE:
+ *
+ * Next.js standalone NO copia automáticamente:
+ *
+ *     .next/static
+ *
+ * Por tanto debemos copiarlo desde el build original:
+ *
+ *     .next/static
+ *
+ * hacia:
+ *
+ *     dist/next/.next/static
+ *
+ * Esto contiene los archivos estáticos generados por Next:
+ *
+ * - CSS
+ * - JS
+ * - chunks
+ * - fonts generadas
+ * - assets estáticos del build
+ * - etc.
+ */
+
+console.log("");
+console.log("🎨 Copiando archivos estáticos de Next.js...");
+console.log(`   Desde: ${sourceStatic}`);
+console.log(`   Hasta: ${destinationStatic}`);
+
+fs.mkdirSync(path.dirname(destinationStatic), {
+    recursive: true
+});
+
+copyRecursive(sourceStatic, destinationStatic);
+
+console.log("✅ .next/static copiado correctamente.");
+
+/**
+ * ------------------------------------------------------------
+ * Materializar dependencias pnpm
+ * ------------------------------------------------------------
+ *
+ * Next standalone + pnpm puede generar:
+ *
+ *     node_modules/.pnpm/...
+ *
+ * y:
+ *
+ *     node_modules/.pnpm/node_modules/...
+ *
+ * Node necesita poder resolver directamente:
+ *
+ *     node_modules/next
+ *     node_modules/react
+ *     node_modules/react-dom
+ *     node_modules/@next/env
+ *     node_modules/@swc/helpers
+ *
+ * Por eso materializamos el contenido de:
+ *
+ *     node_modules/.pnpm/node_modules
+ *
+ * dentro de:
+ *
+ *     node_modules
+ *
+ * manteniendo también la estructura .pnpm.
+ */
+
+const standaloneNodeModules = path.join(destination, "node_modules");
+
+const pnpmNodeModules = path.join(standaloneNodeModules, ".pnpm", "node_modules");
+
+if (fs.existsSync(pnpmNodeModules)) {
+    console.log("");
+    console.log("📦 Materializando dependencias pnpm...");
+    console.log(`   Desde: ${pnpmNodeModules}`);
+    console.log(`   Hasta: ${standaloneNodeModules}`);
+
+    for (const entry of fs.readdirSync(pnpmNodeModules)) {
+        const sourceEntry = path.join(pnpmNodeModules, entry);
+
+        const destinationEntry = path.join(standaloneNodeModules, entry);
+
+        /**
+         * Si el paquete completo ya existe, no lo copiamos otra vez.
+         */
+        if (fs.existsSync(destinationEntry)) {
+            console.log(`   ↪ Ya existe: ${entry}`);
+            continue;
+        }
+
+        console.log(`   📦 Copiando: ${entry}`);
+
+        copyRecursive(sourceEntry, destinationEntry);
+    }
+} else {
+    console.log("");
+    console.log("ℹ️ No existe .pnpm/node_modules dentro del standalone.");
+}
+
+/**
+ * ------------------------------------------------------------
+ * Asegurar paquetes críticos de Next.js
+ * ------------------------------------------------------------
+ */
+
+const requiredPackages = ["next", "react", "react-dom", "@next/env", "@swc/helpers", "styled-jsx", "sharp"];
+
+console.log("");
+console.log("📦 Asegurando paquetes críticos de Next.js...");
+
+for (const packageName of requiredPackages) {
+    const packageParts = packageName.split("/");
+
+    const destinationPackage = path.join(standaloneNodeModules, ...packageParts);
+
+    const sourcePackage = path.join(pnpmNodeModules, ...packageParts);
+
+    /**
+     * Ya existe directamente.
+     */
+    if (fs.existsSync(destinationPackage)) {
+        console.log(`   ✅ ${packageName} ya está disponible`);
+
+        continue;
+    }
+
+    /**
+     * Intentar obtenerlo desde .pnpm/node_modules.
+     */
+    if (fs.existsSync(sourcePackage)) {
+        console.log(`   📦 Materializando ${packageName}...`);
+
+        copyRecursive(sourcePackage, destinationPackage);
+
+        continue;
+    }
+
+    /**
+     * No se ha encontrado.
+     */
+    console.warn(`   ⚠️ No se encontró ${packageName}`);
+}
+
+/**
+ * ------------------------------------------------------------
+ * Comprobar dependencias críticas
+ * ------------------------------------------------------------
+ */
+
+console.log("");
+console.log("🔎 Comprobando dependencias críticas...");
+
+for (const packageName of requiredPackages) {
+    const packagePath = path.join(standaloneNodeModules, ...packageName.split("/"));
+
+    if (!fs.existsSync(packagePath)) {
+        console.warn(`❌ Falta dependencia: ${packageName}`);
+
+        continue;
+    }
+
+    console.log(`✅ Dependencia disponible: ${packageName}`);
+}
+
+/**
+ * ------------------------------------------------------------
+ * Verificación adicional de archivos importantes
+ * ------------------------------------------------------------
+ */
+
+const importantPaths = [
+    ["server.js", path.join(destination, "server.js")],
+    [".next/static", destinationStatic],
+    ["next", path.join(standaloneNodeModules, "next")],
+    ["@next/env", path.join(standaloneNodeModules, "@next", "env")],
+    ["react", path.join(standaloneNodeModules, "react")],
+    ["react-dom", path.join(standaloneNodeModules, "react-dom")],
+    ["@swc/helpers", path.join(standaloneNodeModules, "@swc", "helpers")],
+    ["styled-jsx", path.join(standaloneNodeModules, "styled-jsx")],
+    ["sharp", path.join(standaloneNodeModules, "sharp")]
+];
+
+console.log("");
+console.log("🔎 Verificación final:");
+
+for (const [name, targetPath] of importantPaths) {
+    if (fs.existsSync(targetPath)) {
+        console.log(`✅ ${name}: ${targetPath}`);
+    } else {
+        console.warn(`❌ ${name}: NO ENCONTRADO`);
+    }
+}
+
+/**
+ * ------------------------------------------------------------
+ * Comprobar que las dependencias directas no sean junctions
+ * ------------------------------------------------------------
+ */
+
+console.log("");
+console.log("🔎 Comprobando enlaces de dependencias...");
+
+for (const packageName of requiredPackages) {
+    const packagePath = path.join(standaloneNodeModules, ...packageName.split("/"));
+
+    if (!fs.existsSync(packagePath)) {
+        continue;
+    }
+
+    const stat = fs.lstatSync(packagePath);
+
+    if (stat.isSymbolicLink()) {
+        console.warn(`⚠️ ${packageName} sigue siendo un enlace: ${packagePath}`);
+    } else {
+        console.log(`✅ ${packageName} está materializado físicamente`);
+    }
+}
+
+/**
+ * ------------------------------------------------------------
+ * Verificación de estructura final
+ * ------------------------------------------------------------
+ */
+
+console.log("");
+console.log("🔎 Comprobación de estructura final...");
+
+const resolutionChecks = [
+    ["next", path.join(standaloneNodeModules, "next", "dist", "server", "next.js")],
+    ["@next/env", path.join(standaloneNodeModules, "@next", "env", "dist", "index.js")],
+    ["react", path.join(standaloneNodeModules, "react", "index.js")],
+    ["react-dom", path.join(standaloneNodeModules, "react-dom", "index.js")],
+    [".next/static", destinationStatic]
+];
+
+for (const [name, filePath] of resolutionChecks) {
+    if (fs.existsSync(filePath)) {
+        console.log(`✅ ${name}: ${filePath}`);
+    } else {
+        console.warn(`⚠️ ${name}: no se encontró ${filePath}`);
+    }
+}
+
+/**
+ * ------------------------------------------------------------
+ * Comprobar que .next/static tenga contenido
+ * ------------------------------------------------------------
+ */
+
+console.log("");
+console.log("🔎 Comprobando contenido de .next/static...");
+
+if (fs.existsSync(destinationStatic)) {
+    const staticEntries = fs.readdirSync(destinationStatic, {
+        withFileTypes: true
+    });
+
+    console.log(`✅ .next/static contiene ${staticEntries.length} elementos`);
+
+    for (const entry of staticEntries.slice(0, 10)) {
+        console.log(`   ├─ ${entry.name}`);
+    }
+
+    if (staticEntries.length > 10) {
+        console.log(`   └─ ... y ${staticEntries.length - 10} elementos más`);
+    }
+} else {
+    console.error("❌ ERROR: .next/static no existe en el destino.");
+}
+
+/**
+ * ------------------------------------------------------------
+ * Resultado
+ * ------------------------------------------------------------
+ */
+
+console.log("");
+console.log("========================================");
+console.log("✅ Next.js standalone preparado.");
+console.log("========================================");
+
+console.log(`📂 ${destination}`);
+
+console.log(`🚀 server.js: ${path.join(destination, "server.js")}`);
+
+console.log(`🎨 static: ${destinationStatic}`);
+
+console.log(`📦 next: ${path.join(standaloneNodeModules, "next")}`);
+
+console.log(`📦 @next/env: ${path.join(standaloneNodeModules, "@next", "env")}`);

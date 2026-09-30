@@ -1,0 +1,171 @@
+// src/styles/Pages/_EventOverlay.scss
+
+.event-overlay {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  background: transparent;
+
+  color: #ffffff;
+
+  font-family: Inter, system-ui, sans-serif;
+
+  &__hashtag {
+    position: absolute;
+
+    top: 24px;
+    left: 24px;
+
+    z-index: 10;
+
+    max-width: 45%;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    text-shadow:
+      0 0 1px #000,
+      0 0 2px rgba(0, 0, 0, 0.9),
+      0 0 4px rgba(0, 0, 0, 0.65);
+
+    pointer-events: none;
+  }
+
+  &__content {
+    position: absolute;
+
+    top: 24px;
+    right: 24px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: fit-content;
+    max-width: calc(100% - 48px);
+
+    box-sizing: border-box;
+
+    text-shadow:
+      0 0 1px #000000,
+      0 0 2px rgba(0, 0, 0, 0.9),
+      0 0 4px rgba(0, 0, 0, 0.65),
+      0 0 7px rgba(0, 0, 0, 0.3);
+  }
+
+  &__image-container {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+  }
+
+  &__image {
+    display: block;
+    margin-bottom: 5px;
+
+    width: auto;
+    max-width: 100%;
+    max-height: 120px;
+
+    object-fit: cover;
+    object-position: center;
+
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.6));
+  }
+
+  h1 {
+    width: 100%;
+
+    margin: 0;
+
+    font-size: clamp(30px, 4vw, 64px);
+    font-weight: 800;
+
+    line-height: 1;
+  }
+
+  h2 {
+    width: 100%;
+
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.72);
+
+    font-size: clamp(16px, 2vw, 28px);
+    font-weight: 500;
+  }
+
+  &__date {
+    width: 100%;
+
+    font-size: clamp(16px, 1.8vw, 25px);
+    font-weight: 600;
+  }
+
+  &__time {
+    width: 100%;
+
+    font-size: clamp(20px, 2.5vw, 36px);
+    font-weight: 700;
+  }
+
+  &__countdown {
+    width: 100%;
+
+    font-size: clamp(30px, 4vw, 64px);
+    font-weight: 800;
+
+    font-variant-numeric: tabular-nums;
+
+    letter-spacing: 0.03em;
+  }
+}
+
+.event-panel-fields-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.event-overlay__countdown {
+  position: relative;
+  display: inline-block;
+}
+
+.event-overlay__countdown-size {
+  visibility: hidden;
+  display: inline-block;
+}
+
+.event-overlay__countdown-remaining,
+.event-overlay__countdown-finished {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.event-overlay__countdown-remaining {
+  opacity: 1;
+}
+
+.event-overlay__countdown-finished {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.event-overlay__countdown--finished .event-overlay__countdown-remaining {
+  display: none;
+}
+
+.event-overlay__countdown--finished .event-overlay__countdown-finished {
+  opacity: 1;
+}

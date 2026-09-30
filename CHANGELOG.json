@@ -1,0 +1,56 @@
+[
+  {
+    "version": "0.9.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.9.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update functionality with command server integration and update handling\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.8.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.8.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality with status tracking and installer integration\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.7.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.7.0\n3 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality and UI integration\n-  add CHANGELOG.json copying functionality in build process\n\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.6.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.6.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json with new version entries and enhance README.md badge\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.5.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update auto version bump workflow and initialize CHANGELOG.json\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.4.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.4.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance CHANGELOG.json creation messages and update AppConfig structure\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.3.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.3.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json handling and use package version in AppConfig\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.2.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add auto version bump workflow for automated versioning and changelog generation\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.1.0",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.1.0\n1 changes: initial release\n\nChanges included in this version:\n\n🔧 Initial Release:\n-  initial release of the application with basic functionality and features\n",
+    "date": "2026-06-30"
+  }
+]

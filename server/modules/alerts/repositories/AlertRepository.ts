@@ -1,0 +1,244 @@
+// server/modules/alerts/repositories/AlertRepository.ts
+
+import Database from "@/server/services/Database";
+
+import type { AlertRow } from "@/server/database/models/AlertRow";
+import type { Alert } from "@/shared/models/Alert";
+
+import AlertStatus from "@/shared/models/AlertStatus";
+
+class AlertRepository {
+    private map(row: AlertRow): Alert {
+        return {
+            ...row,
+
+            payload: JSON.parse(row.payload)
+        };
+    }
+
+    create(alert: Omit<Alert, "payload"> & { payload: unknown }) {
+        Database.prepare(
+            `
+        INSERT INTO alerts(
+            id,
+            platform,
+            type,
+            provider,
+            payload,
+            status,
+            priority,
+            created_at,
+            started_at,
+            finished_at
+        )
+
+        VALUES(
+            ?,?,?,?,?,?,?,?,?,?
+        )
+        `
+        ).run(
+            alert.id,
+            alert.platform,
+            alert.type,
+            alert.provider,
+            JSON.stringify(alert.payload),
+            alert.status,
+            alert.priority,
+            alert.created_at,
+            alert.started_at,
+            alert.finished_at
+        );
+    }
+
+    get(id: string): Alert | null {
+        const row = Database.prepare(
+            `
+            SELECT *
+
+            FROM alerts
+
+            WHERE id=?
+
+            LIMIT 1
+            `
+        ).get(id) as AlertRow | undefined;
+
+        if (!row) return null;
+
+        return this.map(row);
+    }
+
+    nextPending(): Alert | null {
+        const row = Database.prepare(
+            `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            ORDER BY
+                priority DESC,
+                created_at ASC
+
+            LIMIT 1
+            `
+        ).get(AlertStatus.Pending) as AlertRow | undefined;
+
+        if (!row) return null;
+
+        return this.map(row);
+    }
+
+    pending(): Alert[] {
+        const rows = Database.prepare(
+            `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            ORDER BY
+                priority DESC,
+                created_at ASC
+            `
+        ).all(AlertStatus.Pending) as AlertRow[];
+
+        return rows.map(row => this.map(row));
+    }
+
+    cancel(id: string) {
+        Database.prepare(
+            `
+        UPDATE alerts
+
+        SET
+            status=?,
+            finished_at=?
+
+        WHERE id=?
+          AND status=?
+        `
+        ).run(AlertStatus.Cancelled, Date.now(), id, AlertStatus.Pending);
+    }
+
+    setPlaying(id: string) {
+        Database.prepare(
+            `
+            UPDATE alerts
+
+            SET
+                status=?,
+                started_at=?
+
+            WHERE id=?
+            `
+        ).run(AlertStatus.Playing, Date.now(), id);
+    }
+
+    playing(): Alert | null {
+        const row = Database.prepare(
+            `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            LIMIT 1
+            `
+        ).get(AlertStatus.Playing) as AlertRow | undefined;
+
+        if (!row) return null;
+
+        return this.map(row);
+    }
+
+    setCompleted(id: string) {
+        Database.prepare(
+            `
+            UPDATE alerts
+
+            SET
+                status=?,
+                finished_at=?
+
+            WHERE id=?
+            `
+        ).run(AlertStatus.Completed, Date.now(), id);
+    }
+
+    remove(id: string) {
+        Database.prepare(
+            `
+            DELETE FROM alerts
+
+            WHERE id=?
+            `
+        ).run(id);
+    }
+
+    history(
+        page = 1,
+
+        limit = 20
+    ): Alert[] {
+        const safePage = Math.max(1, page);
+
+        const safeLimit = Math.max(1, limit);
+
+        const offset = (safePage - 1) * safeLimit;
+
+        const rows = Database.prepare(
+            `
+            SELECT *
+
+            FROM alerts
+
+            WHERE status=?
+
+            ORDER BY
+                finished_at DESC
+
+            LIMIT ?
+            OFFSET ?
+            `
+        ).all(AlertStatus.Completed, safeLimit, offset) as AlertRow[];
+
+        return rows.map(row => this.map(row));
+    }
+
+    historyCount(): number {
+        const result = Database.prepare(
+            `
+            SELECT COUNT(*) AS total
+
+            FROM alerts
+
+            WHERE status=?
+            `
+        ).get(AlertStatus.Completed) as {
+            total: number;
+        };
+
+        return result.total;
+    }
+
+    resetPlaying() {
+        Database.prepare(
+            `
+        UPDATE alerts
+
+        SET
+            status=?,
+            started_at=NULL,
+            finished_at=NULL
+
+        WHERE status=?
+        `
+        ).run(AlertStatus.Pending, AlertStatus.Playing);
+    }
+}
+
+export default new AlertRepository();

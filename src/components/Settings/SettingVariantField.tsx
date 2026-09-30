@@ -1,0 +1,80 @@
+// src/components/Settings/SettingVariantField.tsx
+
+"use client";
+
+import { Copy, Plus, Trash2 } from "lucide-react";
+
+import SettingField from "./SettingField";
+import SettingSelect from "./SettingSelect";
+
+import type { SettingVariantFieldProps } from "@/shared/settings/SettingVariantFieldProps";
+
+export default function SettingVariantField({
+    rule,
+    variants,
+    selectedVariantId,
+    threshold,
+    minimumThreshold,
+    onVariantChange,
+    onThresholdChange,
+    onCreate,
+    onDuplicate,
+    onRemove
+}: Readonly<SettingVariantFieldProps>) {
+    return (
+        <div className="setting-variant-field">
+            <div className="setting-field">
+                <div className="setting-field-header">
+                    <small className="setting-field-description">Selecciona la variante que deseas editar.</small>
+                </div>
+
+                <SettingSelect
+                    value={selectedVariantId}
+                    options={variants.map(variant => ({
+                        value: variant.id,
+                        label: variant.id === "default" ? "Predeterminada" : `${variant.threshold} ${rule.label}+`
+                    }))}
+                    onChange={onVariantChange}
+                />
+            </div>
+
+            <SettingField
+                label={`A partir de ${rule.label}`}
+                description={`Valor mínimo de ${rule.label.toLowerCase()} para utilizar esta variante.`}
+                type="number"
+                min={rule.min || minimumThreshold}
+                step={rule.step}
+                disabled={selectedVariantId === "default"}
+                value={String(threshold)}
+                onChange={value => onThresholdChange(Number(value))}
+            />
+
+            <div className="setting-variant-field-actions">
+                <button
+                    type="button"
+                    onClick={onCreate}
+                >
+                    <Plus size={16} />
+                    <span>Nueva</span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={onDuplicate}
+                >
+                    <Copy size={16} />
+                    <span>Duplicar</span>
+                </button>
+
+                <button
+                    type="button"
+                    disabled={selectedVariantId === "default"}
+                    onClick={onRemove}
+                >
+                    <Trash2 size={16} />
+                    <span>Eliminar</span>
+                </button>
+            </div>
+        </div>
+    );
+}

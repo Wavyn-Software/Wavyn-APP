@@ -17,11 +17,17 @@
     "[typescript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
     "[markdown]": {
         "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
     },
     "[svg]": {
         "editor.defaultFormatter": "redhat.vscode-xml"
+    },
+    "[prpto]": {
+        "editor.defaultFormatter": "plex.vscode-protolint"
     },
     "js/ts.tsdk.path": "node_modules\\typescript\\lib",
     "tailwindCSS.experimental.classRegex": [["clsx\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]],

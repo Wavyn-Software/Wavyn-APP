@@ -1,0 +1,47 @@
+{
+    "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+    "formatter": {
+        "enabled": false
+    },
+    "organizeImports": {
+        "enabled": true
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "recommended": true,
+            "a11y": {
+                "useKeyWithClickEvents": "off",
+                "noLabelWithoutControl": "off",
+                "useSemanticElements": "off",
+                "useMediaCaption": "off",
+                "noAutofocus": "off",
+                "useFocusableInteractive": "off"
+            },
+            "correctness": {
+                "noChildrenProp": "off",
+                "useExhaustiveDependencies": "off"
+            },
+            "security": {
+                "noDangerouslySetInnerHtml": "off"
+            },
+            "suspicious": {
+                "noArrayIndexKey": "warn",
+                "noExplicitAny": "off",
+                "noMisleadingCharacterClass": "warn"
+            },
+            "complexity": {
+                "useLiteralKeys": "off",
+                "noStaticOnlyClass": "off"
+            },
+            "style": {
+                "noNonNullAssertion": "off"
+            }
+        },
+        "ignore": ["node_modules", ".next"]
+    },
+
+    "files": {
+        "ignore": ["node_modules", ".next"]
+    }
+}
