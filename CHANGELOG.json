@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.9.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.9.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update functionality with command server integration and update handling\n",
+    "date": "2026-09-30"
+  },
+  {
     "version": "0.8.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.8.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality with status tracking and installer integration\n",
