@@ -109,6 +109,10 @@ async function handleServerCommand(command: { type?: string; data?: unknown }) {
 
     try {
         await installDownloadedUpdate(data.installerPath);
+
+        // La actualización ya ha sido gestionada.
+        lastNotifiedVersion = null;
+        updateTrayMenu();
     } catch (error) {
         console.error("❌ Error ejecutando actualización:", error);
     }
@@ -186,6 +190,8 @@ function connectUpdateSubscription() {
             }
 
             lastNotifiedVersion = message.version;
+
+            updateTrayMenu();
 
             showUpdateNotification(message.version);
         } catch (error) {
@@ -317,6 +323,8 @@ async function checkForUpdates() {
         lastNotifiedVersion = remoteVersion;
 
         console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
+
+        updateTrayMenu();
 
         showUpdateNotification(remoteVersion);
     } catch (error) {
@@ -496,13 +504,39 @@ function createTray() {
 
     tray = new Tray(iconPath);
 
+    tray.setToolTip("Wavyn - APP");
+
+    updateTrayMenu();
+
+    tray.on("double-click", () => {
+        void shell.openExternal(URL);
+    });
+
+    console.log("🔔 Tray iniciado.");
+}
+
+function updateTrayMenu() {
+    if (!tray) {
+        return;
+    }
+
+    const iconsPath = app.isPackaged ? path.join(process.resourcesPath, "icons") : path.join(app.getAppPath(), "icons");
+
     const menuIcon = (name: string) =>
         nativeImage.createFromPath(path.join(iconsPath, name)).resize({
             width: 16,
             height: 16
         });
 
-    tray.setToolTip("Wavyn - APP");
+    const updateMenuItem = lastNotifiedVersion
+        ? {
+              label: `Actualizar: v${lastNotifiedVersion}`,
+              icon: menuIcon("rotate-cw-clock.png"),
+              click: () => {
+                  void shell.openExternal(UPDATE_PAGE_URL);
+              }
+          }
+        : null;
 
     const contextMenu = Menu.buildFromTemplate([
         {
@@ -542,6 +576,8 @@ function createTray() {
             icon: menuIcon("info.png")
         },
 
+        ...(updateMenuItem ? [updateMenuItem] : []),
+
         {
             type: "separator"
         },
@@ -554,12 +590,6 @@ function createTray() {
     ]);
 
     tray.setContextMenu(contextMenu);
-
-    tray.on("double-click", () => {
-        void shell.openExternal(URL);
-    });
-
-    console.log("🔔 Tray iniciado.");
 }
 
 /**

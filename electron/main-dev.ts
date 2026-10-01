@@ -1,78 +1,363 @@
 // electron/main.ts - TypeScript entry for Electron
 
+import fs from "node:fs";
 import { type ChildProcess, execFile, spawn } from "node:child_process";
-
 import http from "node:http";
-
 import net from "node:net";
-
 import path from "node:path";
 
 import packageJson from "../package.json";
 
-import { Menu, Tray, app, nativeImage, shell } from "electron";
+import { Menu, Notification, Tray, app, nativeImage, shell } from "electron";
 
 const PORT = 5180;
-
 const URL = `http://localhost:${PORT}`;
 
+const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
+const UPDATE_PAGE_URL = `${URL}/update`;
+
+let lastNotifiedVersion: string | null = null;
+
 let nextProcess: ChildProcess | null = null;
-
 let serverProcess: ChildProcess | null = null;
-
 let tray: Tray | null = null;
 
 let shuttingDown = false;
+let shutdownPromise: Promise<void> | null = null;
 
-const nodeExecutable = process.env.npm_node_execpath ?? "node";
+let updateSubscription: WebSocket | null = null;
+let commandSocket: net.Socket | null = null;
+let commandBuffer = "";
 
-function killProcessTree(child: ChildProcess | null, name: string): Promise<void> {
-    if (!child?.pid) {
-        return Promise.resolve();
+function connectCommandServer() {
+    if (shuttingDown) {
+        return;
     }
 
-    const pid = child.pid;
+    console.log("📡 Conectando con Command Server...");
 
-    console.log(`🛑 Cerrando ${name} (PID ${pid})...`);
+    const socket = net.createConnection(
+        {
+            host: "127.0.0.1",
+            port: 5182
+        },
+        () => {
+            console.log("✅ Conectado con Command Server.");
+        }
+    );
 
-    if (process.platform === "win32") {
-        return new Promise(resolve => {
-            execFile(
-                "taskkill",
-                ["/PID", String(pid), "/T", "/F"],
-                {
-                    windowsHide: true
-                },
-                error => {
-                    if (error) {
-                        console.error(`❌ Error cerrando ${name} (PID ${pid}):`, error.message);
-                    } else {
-                        console.log(`✅ ${name} y sus procesos hijos cerrados.`);
-                    }
+    commandSocket = socket;
 
-                    resolve();
-                }
-            );
-        });
-    }
+    socket.setEncoding("utf8");
 
-    return new Promise(resolve => {
-        child.once("exit", () => {
-            resolve();
-        });
+    socket.on("data", data => {
+        commandBuffer += data;
 
-        child.kill("SIGTERM");
+        try {
+            const command = JSON.parse(commandBuffer) as {
+                type?: string;
+                data?: unknown;
+            };
+
+            commandBuffer = "";
+
+            void handleServerCommand(command);
+        } catch {
+            // Todavía no tenemos un JSON completo.
+        }
+    });
+
+    socket.on("error", error => {
+        console.error("❌ Error en conexión con Command Server:", error);
+    });
+
+    socket.on("close", () => {
+        if (commandSocket === socket) {
+            commandSocket = null;
+        }
+
+        commandBuffer = "";
+
+        if (shuttingDown) {
+            return;
+        }
+
+        console.warn("⚠️ Conexión con Command Server cerrada. Reconectando...");
 
         setTimeout(() => {
-            resolve();
-        }, 2_000);
+            connectCommandServer();
+        }, 1_000);
     });
 }
 
+async function handleServerCommand(command: { type?: string; data?: unknown }) {
+    if (command.type !== "application.update.install") {
+        return;
+    }
+
+    const data = command.data as {
+        installerPath?: string;
+    };
+
+    if (!data?.installerPath) {
+        console.error("❌ Comando de instalación sin installerPath.");
+
+        return;
+    }
+
+    console.log(`📦 Instalador recibido: ${data.installerPath}`);
+
+    try {
+        await installDownloadedUpdate(data.installerPath);
+
+        // La actualización ya ha sido gestionada.
+        lastNotifiedVersion = null;
+        updateTrayMenu();
+    } catch (error) {
+        console.error("❌ Error ejecutando actualización:", error);
+    }
+}
+
+async function installDownloadedUpdate(installerPath: string): Promise<void> {
+    if (!fs.existsSync(installerPath)) {
+        throw new Error(`No existe el instalador: ${installerPath}`);
+    }
+
+    console.log(`🚀 Ejecutando instalador: ${installerPath}`);
+
+    spawn(installerPath, ["--updated", String(process.pid)], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+    }).unref();
+
+    console.log("✅ Instalador iniciado.");
+
+    await shutdown();
+}
+
+function connectUpdateSubscription() {
+    const url = "wss://redis.xtomanuel.dev/?mode=sub&channel=wavyn-app:update";
+
+    console.log("📡 Conectando al canal de actualizaciones...");
+
+    updateSubscription = new WebSocket(url);
+
+    updateSubscription.onopen = () => {
+        console.log("✅ Suscrito a wavyn-app:update.");
+    };
+
+    updateSubscription.onmessage = event => {
+        try {
+            const payload = JSON.parse(event.data.toString()) as {
+                channel?: string;
+                message?: string;
+            };
+
+            if (payload.channel !== "wavyn-app:update" || !payload.message) {
+                return;
+            }
+
+            const message = JSON.parse(payload.message) as {
+                type?: string;
+                version?: string;
+                fileName?: string;
+                timestamp?: number;
+            };
+
+            if (message.type !== "update.available") {
+                return;
+            }
+
+            if (!message.version) {
+                console.warn("⚠️ Evento de actualización sin versión.");
+
+                return;
+            }
+
+            console.log(`🆕 Nueva versión anunciada: v${message.version}`);
+
+            if (!isRemoteVersionHigher(packageJson.version, message.version)) {
+                console.log(`ℹ️ La versión v${message.version} no es superior a v${packageJson.version}.`);
+
+                return;
+            }
+
+            if (lastNotifiedVersion === message.version) {
+                console.log(`ℹ️ La versión v${message.version} ya ha sido notificada.`);
+
+                return;
+            }
+
+            lastNotifiedVersion = message.version;
+
+            updateTrayMenu();
+
+            showUpdateNotification(message.version);
+        } catch (error) {
+            console.error("❌ Error procesando actualización:", error);
+        }
+    };
+
+    updateSubscription.onerror = error => {
+        console.error("❌ Error en la suscripción de actualizaciones:", error);
+    };
+
+    updateSubscription.onclose = () => {
+        updateSubscription = null;
+
+        if (shuttingDown) {
+            return;
+        }
+
+        console.warn("⚠️ Suscripción de actualizaciones cerrada. Reconectando...");
+
+        setTimeout(() => {
+            if (!shuttingDown) {
+                connectUpdateSubscription();
+            }
+        }, 5_000);
+    };
+}
+
+/**
+ * Obtiene el ejecutable de Node utilizado por la aplicación.
+ */
+function getNodeExecutable(): string {
+    return process.env.npm_node_execpath ?? "node";
+}
+
+const nodeExecutable = getNodeExecutable();
+
+console.log(`🟢 Node runtime: ${nodeExecutable}`);
+
+/**
+ * Compara versiones semánticas simples: x.y.z
+ */
+function parseVersion(version: string): number[] | null {
+    const match = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version.trim());
+
+    if (!match) {
+        return null;
+    }
+
+    return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+/**
+ * Comprueba si la versión remota es superior a la local.
+ */
+function isRemoteVersionHigher(localVersion: string, remoteVersion: string): boolean {
+    const local = parseVersion(localVersion);
+    const remote = parseVersion(remoteVersion);
+
+    if (!local || !remote) {
+        return false;
+    }
+
+    for (let index = 0; index < 3; index++) {
+        if (remote[index] > local[index]) {
+            return true;
+        }
+
+        if (remote[index] < local[index]) {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Comprueba si existe una nueva versión.
+ */
+async function checkForUpdates() {
+    try {
+        console.log("🔎 Comprobando actualizaciones...");
+
+        const response = await fetch(UPDATE_VERSION_URL, {
+            headers: {
+                Accept: "application/json",
+                "User-Agent": "Wavyn-APP"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Backend respondió HTTP ${response.status}`);
+        }
+
+        const data = (await response.json()) as {
+            version?: unknown;
+        };
+
+        if (typeof data.version !== "string" || !data.version.trim()) {
+            throw new Error("El backend no devolvió una versión válida.");
+        }
+
+        const localVersion = packageJson.version;
+        const remoteVersion = data.version;
+
+        console.log(`📦 Versión local: v${localVersion}`);
+        console.log(`🌐 Versión remota: v${remoteVersion}`);
+
+        if (!isRemoteVersionHigher(localVersion, remoteVersion)) {
+            console.log("✅ Wavyn APP está actualizado.");
+
+            return;
+        }
+
+        if (lastNotifiedVersion === remoteVersion) {
+            console.log(`ℹ️ La versión v${remoteVersion} ya ha sido notificada.`);
+
+            return;
+        }
+
+        lastNotifiedVersion = remoteVersion;
+
+        console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
+
+        updateTrayMenu();
+
+        showUpdateNotification(remoteVersion);
+    } catch (error) {
+        console.warn("⚠️ No se pudo comprobar si existe una actualización:", error);
+    }
+}
+
+/**
+ * Muestra la notificación de actualización.
+ */
+function showUpdateNotification(remoteVersion: string) {
+    const notification = new Notification({
+        title: "Nueva versión de Wavyn - APP",
+        body: `La versión v${remoteVersion} ya está disponible.`,
+        icon: getUpdateNotificationIcon(),
+        silent: false
+    });
+
+    notification.on("click", () => {
+        void shell.openExternal(UPDATE_PAGE_URL);
+    });
+
+    notification.show();
+}
+
+/**
+ * Obtiene el icono utilizado para las notificaciones.
+ */
+function getUpdateNotificationIcon(): string {
+    return path.join(app.getAppPath(), "icons", "Wavyn-APP.ico");
+}
+
+/**
+ * Inicia el backend.
+ */
 function startServer() {
+    console.log("🚀 Iniciando backend...");
+
     const tsxCli = path.join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
 
-    console.log("🚀 Iniciando backend...");
+    console.log("🛠️ Backend desarrollo...");
 
     serverProcess = spawn(nodeExecutable, [tsxCli, "watch", "server/index.ts"], {
         stdio: "inherit",
@@ -80,14 +365,18 @@ function startServer() {
         windowsHide: true
     });
 
-    serverProcess.on("error", error => {
+    const currentProcess = serverProcess;
+
+    currentProcess.on("error", error => {
         console.error("❌ Error iniciando backend:", error);
     });
 
-    serverProcess.on("exit", (code, signal) => {
+    currentProcess.on("exit", (code, signal) => {
         console.log(`[Electron] Backend finalizó (code=${code}, signal=${signal})`);
 
-        serverProcess = null;
+        if (serverProcess === currentProcess) {
+            serverProcess = null;
+        }
 
         if (!shuttingDown) {
             void shutdown();
@@ -95,24 +384,37 @@ function startServer() {
     });
 }
 
+/**
+ * Inicia Next.js en desarrollo.
+ */
 function startNext() {
     const nextCli = require.resolve("next/dist/bin/next");
 
-    console.log("🚀 Iniciando Next.js...");
+    console.log("🚀 Iniciando Next.js (desarrollo)...");
 
     nextProcess = spawn(nodeExecutable, [nextCli, "dev", "--port", String(PORT)], {
         stdio: "inherit",
-        cwd: process.cwd()
+        cwd: process.cwd(),
+        env: {
+            ...process.env,
+            NODE_ENV: "development",
+            PORT: String(PORT)
+        },
+        windowsHide: true
     });
 
-    nextProcess.on("error", error => {
+    const currentProcess = nextProcess;
+
+    currentProcess.on("error", error => {
         console.error("❌ Error iniciando Next.js:", error);
     });
 
-    nextProcess.on("exit", (code, signal) => {
+    currentProcess.on("exit", (code, signal) => {
         console.log(`[Electron] Next finalizó (code=${code}, signal=${signal})`);
 
-        nextProcess = null;
+        if (nextProcess === currentProcess) {
+            nextProcess = null;
+        }
 
         if (!shuttingDown) {
             void shutdown();
@@ -120,17 +422,28 @@ function startNext() {
     });
 }
 
-function waitForNext() {
-    return new Promise<void>((resolve, reject) => {
+/**
+ * Espera a que Next.js esté disponible.
+ */
+function waitForNext(): Promise<void> {
+    return new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
             reject(new Error("Next.js no inició a tiempo."));
         }, 30_000);
 
         const check = () => {
+            if (shuttingDown) {
+                clearTimeout(timeout);
+
+                return;
+            }
+
             const request = http.get(URL, response => {
                 response.resume();
 
                 clearTimeout(timeout);
+
+                console.log(`✅ Next.js responde en ${URL}`);
 
                 resolve();
             });
@@ -138,6 +451,7 @@ function waitForNext() {
             request.on("error", () => {
                 if (shuttingDown) {
                     clearTimeout(timeout);
+
                     return;
                 }
 
@@ -153,6 +467,9 @@ function waitForNext() {
     });
 }
 
+/**
+ * Crea el icono y menú de la bandeja.
+ */
 function createTray() {
     const iconsPath = path.join(app.getAppPath(), "icons");
 
@@ -160,13 +477,39 @@ function createTray() {
 
     tray = new Tray(iconPath);
 
+    tray.setToolTip("Wavyn - APP");
+
+    updateTrayMenu();
+
+    tray.on("double-click", () => {
+        void shell.openExternal(URL);
+    });
+
+    console.log("🔔 Tray iniciado.");
+}
+
+function updateTrayMenu() {
+    if (!tray) {
+        return;
+    }
+
+    const iconsPath = path.join(app.getAppPath(), "icons");
+
     const menuIcon = (name: string) =>
         nativeImage.createFromPath(path.join(iconsPath, name)).resize({
             width: 16,
             height: 16
         });
 
-    tray.setToolTip("Wavyn - APP");
+    const updateMenuItem = lastNotifiedVersion
+        ? {
+              label: `Actualizar: v${lastNotifiedVersion}`,
+              icon: menuIcon("rotate-cw-clock.png"),
+              click: () => {
+                  void shell.openExternal(UPDATE_PAGE_URL);
+              }
+          }
+        : null;
 
     const contextMenu = Menu.buildFromTemplate([
         {
@@ -206,6 +549,8 @@ function createTray() {
             icon: menuIcon("info.png")
         },
 
+        ...(updateMenuItem ? [updateMenuItem] : []),
+
         {
             type: "separator"
         },
@@ -218,14 +563,11 @@ function createTray() {
     ]);
 
     tray.setContextMenu(contextMenu);
-
-    tray.on("double-click", () => {
-        void shell.openExternal(URL);
-    });
-
-    console.log("🔔 Tray iniciado.");
 }
 
+/**
+ * Solicita al backend el reinicio de la aplicación.
+ */
 function requestRestart() {
     return new Promise<void>(resolve => {
         const client = net.createConnection(
@@ -262,6 +604,9 @@ function requestRestart() {
     });
 }
 
+/**
+ * Obtiene la configuración del backend.
+ */
 function requestConfiguration() {
     return new Promise<{
         autoOpenBrowser: boolean;
@@ -310,46 +655,155 @@ function requestConfiguration() {
     });
 }
 
+/**
+ * Mata un proceso y TODO su árbol de procesos.
+ *
+ * En Windows:
+ *
+ * taskkill /PID <pid> /T /F
+ *
+ * /T = incluye procesos hijos.
+ * /F = fuerza el cierre.
+ */
+function killProcessTree(child: ChildProcess | null, name: string): Promise<void> {
+    if (!child?.pid) {
+        return Promise.resolve();
+    }
+
+    const pid = child.pid;
+
+    console.log(`🛑 Cerrando ${name} (PID ${pid})...`);
+
+    if (process.platform === "win32") {
+        return new Promise(resolve => {
+            execFile(
+                "taskkill",
+                ["/PID", String(pid), "/T", "/F"],
+                {
+                    windowsHide: true
+                },
+                error => {
+                    if (error) {
+                        if (
+                            error.message.includes("no se encontró el proceso") ||
+                            error.message.includes("not found") ||
+                            error.message.includes("no existe")
+                        ) {
+                            console.log(`ℹ️ ${name} (PID ${pid}) ya había terminado.`);
+                        } else {
+                            console.warn(`⚠️ taskkill no pudo cerrar ${name}:`, error.message);
+                        }
+                    } else {
+                        console.log(`✅ ${name} y sus procesos hijos cerrados.`);
+                    }
+
+                    resolve();
+                }
+            );
+        });
+    }
+
+    return new Promise(resolve => {
+        let resolved = false;
+
+        const finish = () => {
+            if (resolved) {
+                return;
+            }
+
+            resolved = true;
+            resolve();
+        };
+
+        child.once("exit", finish);
+        child.once("close", finish);
+
+        try {
+            child.kill("SIGTERM");
+        } catch (error) {
+            console.warn(`⚠️ No se pudo enviar SIGTERM a ${name}:`, error);
+
+            finish();
+
+            return;
+        }
+
+        setTimeout(() => {
+            if (!resolved) {
+                console.warn(`⚠️ ${name} no terminó después de 2 segundos.`);
+
+                finish();
+            }
+        }, 2_000);
+    });
+}
+
+/**
+ * Cierra completamente la aplicación.
+ */
 async function shutdown() {
-    if (shuttingDown) {
-        return;
+    if (shutdownPromise) {
+        return shutdownPromise;
     }
 
     shuttingDown = true;
 
-    console.log("🛑 Cerrando launcher...");
+    shutdownPromise = (async () => {
+        console.log("🛑 Cerrando launcher...");
 
-    /*
-     * Primero cerramos los procesos hijos.
-     * Promise.all permite cerrar ambos árboles en paralelo
-     * y esperar a que taskkill termine.
-     */
+        const currentServerProcess = serverProcess;
 
-    await Promise.all([killProcessTree(serverProcess, "backend"), killProcessTree(nextProcess, "Next.js")]);
+        const currentNextProcess = nextProcess;
 
-    serverProcess = null;
-    nextProcess = null;
+        serverProcess = null;
+        nextProcess = null;
 
-    console.log("✅ Procesos secundarios cerrados.");
+        await Promise.all([killProcessTree(currentServerProcess, "backend"), killProcessTree(currentNextProcess, "Next.js")]);
 
-    if (tray) {
-        tray.destroy();
-        tray = null;
-    }
+        console.log("✅ Procesos secundarios cerrados.");
 
-    app.exit(0);
+        if (tray) {
+            tray.destroy();
+            tray = null;
+        }
+
+        if (commandSocket) {
+            console.log("📡 Cerrando conexión con Command Server...");
+
+            commandSocket.destroy();
+            commandSocket = null;
+            commandBuffer = "";
+        }
+
+        if (updateSubscription) {
+            console.log("📡 Cerrando suscripción de actualizaciones...");
+
+            updateSubscription.close();
+            updateSubscription = null;
+        }
+
+        console.log("🛑 Cerrando proceso principal de Electron...");
+
+        app.exit(0);
+    })();
+
+    return shutdownPromise;
 }
 
+/**
+ * Inicio principal.
+ */
 async function start() {
     console.log("🚀 Iniciando launcher...");
 
     startServer();
-
     startNext();
 
     await waitForNext();
 
     console.log(`🌐 Next.js disponible en ${URL}`);
+
+    connectCommandServer();
 
     const configuration = await requestConfiguration();
 
@@ -363,10 +817,19 @@ async function start() {
         console.log("🌐 Navegador abierto.");
     }
 
+    console.log("🔎 Comprobando actualizaciones...");
+
+    void checkForUpdates();
+
+    connectUpdateSubscription();
+
     console.log("🛡️ Launcher ejecutándose en segundo plano.");
 }
 
-app.whenReady().then(() => {
+/**
+ * Electron listo.
+ */
+void app.whenReady().then(() => {
     void start().catch(error => {
         console.error("❌ Error iniciando launcher:", error);
 
@@ -374,6 +837,9 @@ app.whenReady().then(() => {
     });
 });
 
+/**
+ * Cierre solicitado por Electron.
+ */
 app.on("before-quit", event => {
     if (shuttingDown) {
         return;
@@ -384,12 +850,8 @@ app.on("before-quit", event => {
     void shutdown();
 });
 
-/*
- * Señales recibidas durante desarrollo.
- *
- * Ctrl+C desde la terminal puede terminar Electron
- * directamente, por lo que intentamos ejecutar el mismo
- * cierre ordenado que utiliza el botón "Salir".
+/**
+ * Ctrl+C durante desarrollo.
  */
 process.on("SIGINT", () => {
     console.log("🛑 SIGINT recibido.");
