@@ -764,6 +764,14 @@ async function shutdown() {
             tray = null;
         }
 
+        if (commandSocket) {
+            console.log("📡 Cerrando conexión con Command Server...");
+
+            commandSocket.destroy();
+            commandSocket = null;
+            commandBuffer = "";
+        }
+
         if (updateSubscription) {
             console.log("📡 Cerrando suscripción de actualizaciones...");
 
