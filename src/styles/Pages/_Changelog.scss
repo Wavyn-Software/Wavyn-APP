@@ -537,6 +537,52 @@
   }
 }
 
+.changelog-loading {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 320px;
+  padding: 32px;
+
+  box-sizing: border-box;
+  overflow: hidden;
+
+  border: 1px solid $glass-border;
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 45%), $glass-bg;
+
+  color: $text;
+
+  box-shadow: $glass-shadow;
+
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
+
+  // Glass highlight
+  &::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+      radial-gradient(circle at 50% 20%, rgba($primary, 0.08), transparent 35%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 40%);
+
+    pointer-events: none;
+  }
+
+  // Contenedor del Loading
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 // ================================================================
 // Animations
 // ================================================================
