@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.14.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.14.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.13.0, enhance changelog and update page with new layout and styles\n-  add version check API and changelog page\n",
+    "date": "2026-10-02"
+  },
+  {
     "version": "0.13.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.13.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  close command socket and clear buffer during shutdown process\n",
