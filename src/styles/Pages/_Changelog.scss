@@ -116,9 +116,9 @@
   &-workspace {
     display: grid;
 
-    grid-template-columns:
-      minmax(320px, 420px)
-      minmax(0, 1fr);
+    // grid-template-columns:
+    //   minmax(320px, 420px)
+    //   minmax(0, 1fr);
 
     gap: 24px;
 
@@ -487,12 +487,6 @@
   // ================================================================
   // Responsive
   // ================================================================
-
-  @media (max-width: 1100px) {
-    &-workspace {
-      grid-template-columns: 1fr;
-    }
-  }
 
   @media (max-width: 700px) {
     padding: 20px 14px;
