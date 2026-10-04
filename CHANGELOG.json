@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.20.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.20.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom check for running application in installer script\n",
+    "date": "2026-10-04"
+  },
+  {
     "version": "0.19.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.19.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom installer script and update application icons\n",
