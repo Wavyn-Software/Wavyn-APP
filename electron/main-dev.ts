@@ -176,48 +176,102 @@ async function installDownloadedUpdate(installerPath: string): Promise<void> {
 }
 
 function connectUpdateSubscription() {
+    if (shuttingDown) {
+        return;
+    }
+
+    if (updateSubscription) {
+        console.log("ℹ️ Ya existe una suscripción de actualizaciones.");
+
+        return;
+    }
+
     const url = "wss://redis.xtomanuel.dev/?mode=sub&channel=wavyn-app:update";
 
-    console.log("📡 Conectando al canal de actualizaciones...");
+    console.log(`📡 Conectando al canal de actualizaciones: ${url}`);
 
-    updateSubscription = new WebSocket(url);
+    const websocket = new WebSocket(url);
 
-    updateSubscription.onopen = () => {
+    updateSubscription = websocket;
+
+    websocket.onopen = () => {
+        console.log("✅ WebSocket conectado a redis.xtomanuel.dev.");
         console.log("✅ Suscrito a wavyn-app:update.");
     };
 
-    updateSubscription.onmessage = event => {
+    websocket.onmessage = event => {
         try {
-            const payload = JSON.parse(event.data.toString()) as {
-                channel?: string;
-                message?: string;
-            };
+            const rawData = event.data;
 
-            if (payload.channel !== "wavyn-app:update" || !payload.message) {
+            const data =
+                typeof rawData === "string" ? rawData : Buffer.isBuffer(rawData) ? rawData.toString("utf8") : String(rawData);
+
+            console.log("📨 Mensaje recibido de redis.xtomanuel.dev:");
+            console.log(data);
+
+            if (!data.trim()) {
+                console.warn("⚠️ WebSocket recibió un mensaje vacío.");
+
                 return;
             }
 
-            const message = JSON.parse(payload.message) as {
+            const payload = JSON.parse(data) as {
+                channel?: string;
+                message?: unknown;
+            };
+
+            console.log("📨 Payload WebSocket:", payload);
+
+            if (payload.channel !== "wavyn-app:update") {
+                console.log(`ℹ️ Mensaje ignorado: canal recibido="${payload.channel}", esperado="wavyn-app:update".`);
+
+                return;
+            }
+
+            if (payload.message === undefined || payload.message === null) {
+                console.warn("⚠️ Evento sin propiedad message.");
+
+                return;
+            }
+
+            let message: {
                 type?: string;
                 version?: string;
                 fileName?: string;
                 timestamp?: number;
             };
 
+            /*
+             * Dependiendo de cómo publique redis.xtomanuel.dev,
+             * message puede llegar como JSON serializado o como
+             * un objeto ya parseado.
+             */
+            if (typeof payload.message === "string") {
+                message = JSON.parse(payload.message);
+            } else {
+                message = payload.message as typeof message;
+            }
+
+            console.log("📦 Evento de actualización:", message);
+
             if (message.type !== "update.available") {
+                console.log(`ℹ️ Evento ignorado: type="${message.type}".`);
+
                 return;
             }
 
             if (!message.version) {
-                console.warn("⚠️ Evento de actualización sin versión.");
+                console.warn("⚠️ Evento update.available sin versión.");
 
                 return;
             }
 
-            console.log(`🆕 Nueva versión anunciada: v${message.version}`);
+            console.log(`🆕 Nueva versión anunciada por WebSocket: v${message.version}`);
 
-            if (!isRemoteVersionHigher(packageJson.version, message.version)) {
-                console.log(`ℹ️ La versión v${message.version} no es superior a v${packageJson.version}.`);
+            const localVersion = packageJson.version;
+
+            if (!isRemoteVersionHigher(localVersion, message.version)) {
+                console.log(`ℹ️ v${message.version} no es superior a v${localVersion}.`);
 
                 return;
             }
@@ -232,27 +286,31 @@ function connectUpdateSubscription() {
 
             updateTrayMenu();
 
+            console.log(`🔔 Mostrando notificación de actualización v${message.version}.`);
+
             showUpdateNotification(message.version);
         } catch (error) {
-            console.error("❌ Error procesando actualización:", error);
+            console.error("❌ Error procesando mensaje del WebSocket de actualizaciones:", error);
         }
     };
 
-    updateSubscription.onerror = error => {
-        console.error("❌ Error en la suscripción de actualizaciones:", error);
+    websocket.onerror = event => {
+        console.error("❌ Error en WebSocket de actualizaciones:", event);
     };
 
-    updateSubscription.onclose = () => {
+    websocket.onclose = event => {
         updateSubscription = null;
+
+        console.warn(`⚠️ WebSocket de actualizaciones cerrado. code=${event.code}, reason="${event.reason}"`);
 
         if (shuttingDown) {
             return;
         }
 
-        console.warn("⚠️ Suscripción de actualizaciones cerrada. Reconectando...");
+        console.log("🔄 Reintentando conexión en 5 segundos...");
 
         setTimeout(() => {
-            if (!shuttingDown) {
+            if (!shuttingDown && !updateSubscription) {
                 connectUpdateSubscription();
             }
         }, 5_000);
@@ -367,6 +425,14 @@ async function checkForUpdates() {
  * Muestra la notificación de actualización.
  */
 function showUpdateNotification(remoteVersion: string) {
+    if (!Notification.isSupported()) {
+        console.warn("⚠️ Las notificaciones de escritorio no están disponibles.");
+
+        return;
+    }
+
+    console.log(`🔔 Creando notificación para v${remoteVersion}...`);
+
     const notification = new Notification({
         title: "Nueva versión de Wavyn - APP",
         body: `La versión v${remoteVersion} ya está disponible.`,
@@ -374,7 +440,17 @@ function showUpdateNotification(remoteVersion: string) {
         silent: false
     });
 
+    notification.on("show", () => {
+        console.log("🔔 Notificación de actualización mostrada.");
+    });
+
+    notification.on("failed", (_event, error) => {
+        console.error("❌ Error mostrando la notificación de actualización:", error);
+    });
+
     notification.on("click", () => {
+        console.log("🖱️ Notificación de actualización pulsada.");
+
         void shell.openExternal(UPDATE_PAGE_URL);
     });
 
@@ -863,6 +939,11 @@ async function start() {
 /**
  * Electron listo.
  */
+
+if (process.platform === "win32") {
+    app.setAppUserModelId("com.xtomanuel.wavyn-app");
+}
+
 void app.whenReady().then(() => {
     void start().catch(error => {
         console.error("❌ Error iniciando launcher:", error);
