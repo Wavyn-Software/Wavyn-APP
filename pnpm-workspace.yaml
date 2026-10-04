@@ -27,7 +27,7 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-x64-msvc@16.2.12"
   - eslint-config-next@16.2.12
   - next@16.2.12
-  - lucide-react@1.27.0
+  - lucide-react@1.27.0 || 1.52.0
   - "@turbo/darwin-64@2.11.4 || 2.11.5 || 2.11.6"
   - "@turbo/darwin-arm64@2.11.4 || 2.11.5 || 2.11.6"
   - "@turbo/linux-64@2.11.4 || 2.11.5 || 2.11.6"
@@ -37,3 +37,18 @@ minimumReleaseAgeExclude:
   - turbo@2.11.4 || 2.11.5 || 2.11.6
   - emoji-picker-react@4.22.3
   - simple-icons@16.33.0
+  - "@pnpm/exe.android-arm64@12.9.1"
+  - "@pnpm/exe.android-x64@12.9.1"
+  - "@pnpm/exe.darwin-arm64@12.9.1"
+  - "@pnpm/exe.darwin-x64@12.9.1"
+  - "@pnpm/exe.freebsd-x64@12.9.1"
+  - "@pnpm/exe.linux-arm64-musl@12.9.1"
+  - "@pnpm/exe.linux-arm64@12.9.1"
+  - "@pnpm/exe.linux-ppc64@12.9.1"
+  - "@pnpm/exe.linux-riscv64@12.9.1"
+  - "@pnpm/exe.linux-s390x@12.9.1"
+  - "@pnpm/exe.linux-x64-musl@12.9.1"
+  - "@pnpm/exe.linux-x64@12.9.1"
+  - "@pnpm/exe.win32-arm64@12.9.1"
+  - "@pnpm/exe.win32-x64@12.9.1"
+  - pnpm@12.9.1
