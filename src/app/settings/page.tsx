@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from "react";
 import ConfirmModal from "@/components/Modal/ConfirmModal";
 import { useToast } from "@/contexts/ToastContext";
 import useSettings from "@/hooks/useSettings";
+import Loading from "@/components/Panel/Loading";
 
 export default function SettingsPage() {
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
@@ -185,45 +186,37 @@ export default function SettingsPage() {
     }
 
     return (
-        <main className="dashboard">
-            <header className="dashboard-header">
-                <div className="dashboard-header-left">
+        <main className="settings-page">
+            <header className="settings-page-header">
+                <div className="settings-page-header-left">
                     <Link
                         href="/"
-                        className="dashboard-header-home"
+                        className="settings-page-header-home"
                     >
                         <House size={16} />
                         Inicio
                     </Link>
 
                     <div>
-                        <h1 className="dashboard-title">Configuración</h1>
+                        <h1 className="settings-page-title">Configuración</h1>
 
-                        <p className="dashboard-subtitle">Configura el comportamiento de la aplicación.</p>
+                        <p className="settings-page-subtitle">Configura el comportamiento de la aplicación.</p>
                     </div>
                 </div>
             </header>
 
-            <div className="dashboard-workspace">
-                <section className="dashboard-settings">
-                    <div className="dashboard-sectionHeader">
+            <div className="settings-page-workspace">
+                <section className="settings-page-settings">
+                    <div className="settings-page-sectionHeader">
                         <div>
-                            <span className="dashboard-sectionEyebrow">Aplicación</span>
+                            <span className="settings-page-sectionEyebrow">Aplicación</span>
 
                             <h2>Configuración general</h2>
                         </div>
                     </div>
 
                     {settingsLoading ? (
-                        <div className="alert-editor-loading">
-                            <div className="alert-editor-loading-spinner" />
-
-                            <div className="alert-editor-loading-content">
-                                <strong>Cargando configuración</strong>
-
-                                <span>Preparando la configuración...</span>
-                            </div>
-                        </div>
+                        <Loading message="Cargando configuración..." />
                     ) : (
                         <div className="settings-panel">
                             <div className="settings-option">
@@ -271,10 +264,10 @@ export default function SettingsPage() {
                     )}
                 </section>
 
-                <section className="dashboard-settings">
-                    <div className="dashboard-sectionHeader">
+                <section className="settings-page-settings">
+                    <div className="settings-page-sectionHeader">
                         <div>
-                            <span className="dashboard-sectionEyebrow">Datos</span>
+                            <span className="settings-page-sectionEyebrow">Datos</span>
 
                             <h2>Almacenamiento</h2>
                         </div>

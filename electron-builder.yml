@@ -41,9 +41,6 @@ extraResources:
   - from: dist/electron/server
     to: server
 
-  - from: dist/next/CHANGELOG.json
-    to: CHANGELOG.json
-
   # ─────────────────────────────────────────
   # Next.js
   # ─────────────────────────────────────────
@@ -62,9 +59,6 @@ extraResources:
 
   - from: dist/next/package.json
     to: next/package.json
-
-  - from: dist/next/CHANGELOG.json
-    to: next/CHANGELOG.json
 
   # ─────────────────────────────────────────
   # Recursos compartidos

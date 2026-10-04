@@ -15,9 +15,6 @@ const sourceStatic = path.join(root, ".next", "static");
 const destination = path.join(root, "dist", "next");
 const destinationStatic = path.join(destination, ".next", "static");
 
-const sourceChangelog = path.join(root, "CHANGELOG.json");
-const destinationChangelog = path.join(destination, "CHANGELOG.json");
-
 if (!fs.existsSync(source)) {
     throw new Error(`No se encontró el build standalone de Next.js: ${source}`);
 }
@@ -34,25 +31,6 @@ fs.rmSync(destination, {
 fs.mkdirSync(destination, {
     recursive: true
 });
-
-/**
- * ------------------------------------------------------------
- * COPIAR CHANGELOG.json
- * ------------------------------------------------------------
- */
-
-console.log("");
-console.log("📋 Copiando CHANGELOG.json...");
-
-if (fs.existsSync(sourceChangelog)) {
-    fs.copyFileSync(sourceChangelog, destinationChangelog);
-
-    console.log(`✅ CHANGELOG.json copiado correctamente.`);
-    console.log(`   Desde: ${sourceChangelog}`);
-    console.log(`   Hasta: ${destinationChangelog}`);
-} else {
-    console.warn(`⚠️ No se encontró CHANGELOG.json: ${sourceChangelog}`);
-}
 
 console.log("📦 Copiando Next.js standalone...");
 console.log(`   Desde: ${source}`);

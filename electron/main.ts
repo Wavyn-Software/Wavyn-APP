@@ -34,6 +34,10 @@ function connectCommandServer() {
         return;
     }
 
+    if (commandSocket && !commandSocket.destroyed) {
+        return;
+    }
+
     console.log("📡 Conectando con Command Server...");
 
     const socket = net.createConnection(
@@ -43,6 +47,12 @@ function connectCommandServer() {
         },
         () => {
             console.log("✅ Conectado con Command Server.");
+
+            socket.write(
+                JSON.stringify({
+                    type: "electron.connect"
+                }) + "\n"
+            );
         }
     );
 
@@ -53,21 +63,50 @@ function connectCommandServer() {
     socket.on("data", data => {
         commandBuffer += data;
 
-        try {
-            const command = JSON.parse(commandBuffer) as {
-                type?: string;
-                data?: unknown;
-            };
+        let newlineIndex = commandBuffer.indexOf("\n");
 
-            commandBuffer = "";
+        while (newlineIndex !== -1) {
+            const line = commandBuffer.slice(0, newlineIndex).trim();
 
-            void handleServerCommand(command);
-        } catch {
-            // Todavía no tenemos un JSON completo.
+            commandBuffer = commandBuffer.slice(newlineIndex + 1);
+
+            if (line) {
+                try {
+                    const message = JSON.parse(line) as {
+                        type?: string;
+                        data?: unknown;
+                        success?: boolean;
+                    };
+
+                    /*
+                     * El servidor responde al handshake.
+                     */
+                    if (message.type === "electron.connected") {
+                        console.log("🤝 Handshake con Command Server completado.");
+
+                        newlineIndex = commandBuffer.indexOf("\n");
+
+                        continue;
+                    }
+
+                    /*
+                     * Comando enviado desde el backend.
+                     */
+                    void handleServerCommand(message);
+                } catch (error) {
+                    console.error("❌ Error procesando mensaje del Command Server:", error);
+                }
+            }
+
+            newlineIndex = commandBuffer.indexOf("\n");
         }
     });
 
     socket.on("error", error => {
+        if (shuttingDown) {
+            return;
+        }
+
         console.error("❌ Error en conexión con Command Server:", error);
     });
 
@@ -82,11 +121,11 @@ function connectCommandServer() {
             return;
         }
 
-        console.warn("⚠️ Conexión con Command Server cerrada. Reconectando...");
+        console.log("🔌 Conexión con Command Server cerrada. Reintentando...");
 
         setTimeout(() => {
             connectCommandServer();
-        }, 1_000);
+        }, 2000);
     });
 }
 
@@ -109,6 +148,10 @@ async function handleServerCommand(command: { type?: string; data?: unknown }) {
 
     try {
         await installDownloadedUpdate(data.installerPath);
+
+        // La actualización ya ha sido gestionada.
+        lastNotifiedVersion = null;
+        updateTrayMenu();
     } catch (error) {
         console.error("❌ Error ejecutando actualización:", error);
     }
@@ -186,6 +229,8 @@ function connectUpdateSubscription() {
             }
 
             lastNotifiedVersion = message.version;
+
+            updateTrayMenu();
 
             showUpdateNotification(message.version);
         } catch (error) {
@@ -317,6 +362,8 @@ async function checkForUpdates() {
         lastNotifiedVersion = remoteVersion;
 
         console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
+
+        updateTrayMenu();
 
         showUpdateNotification(remoteVersion);
     } catch (error) {
@@ -496,13 +543,39 @@ function createTray() {
 
     tray = new Tray(iconPath);
 
+    tray.setToolTip("Wavyn - APP");
+
+    updateTrayMenu();
+
+    tray.on("double-click", () => {
+        void shell.openExternal(URL);
+    });
+
+    console.log("🔔 Tray iniciado.");
+}
+
+function updateTrayMenu() {
+    if (!tray) {
+        return;
+    }
+
+    const iconsPath = app.isPackaged ? path.join(process.resourcesPath, "icons") : path.join(app.getAppPath(), "icons");
+
     const menuIcon = (name: string) =>
         nativeImage.createFromPath(path.join(iconsPath, name)).resize({
             width: 16,
             height: 16
         });
 
-    tray.setToolTip("Wavyn - APP");
+    const updateMenuItem = lastNotifiedVersion
+        ? {
+              label: `Actualizar: v${lastNotifiedVersion}`,
+              icon: menuIcon("rotate-cw-clock.png"),
+              click: () => {
+                  void shell.openExternal(UPDATE_PAGE_URL);
+              }
+          }
+        : null;
 
     const contextMenu = Menu.buildFromTemplate([
         {
@@ -542,6 +615,8 @@ function createTray() {
             icon: menuIcon("info.png")
         },
 
+        ...(updateMenuItem ? [updateMenuItem] : []),
+
         {
             type: "separator"
         },
@@ -554,12 +629,6 @@ function createTray() {
     ]);
 
     tray.setContextMenu(contextMenu);
-
-    tray.on("double-click", () => {
-        void shell.openExternal(URL);
-    });
-
-    console.log("🔔 Tray iniciado.");
 }
 
 /**
@@ -738,14 +807,14 @@ function killProcessTree(child: ChildProcess | null, name: string): Promise<void
 /**
  * Cierra completamente la aplicación.
  */
-async function shutdown() {
+async function shutdown(): Promise<void> {
     if (shutdownPromise) {
         return shutdownPromise;
     }
 
-    shuttingDown = true;
-
     shutdownPromise = (async () => {
+        shuttingDown = true;
+
         console.log("🛑 Cerrando launcher...");
 
         const currentServerProcess = serverProcess;

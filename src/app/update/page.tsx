@@ -1,6 +1,27 @@
+// src/app/update/page.tsx
+
 "use client";
 
+import { CalendarDays, CheckCircle2, House, RefreshCw, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+
+import packageJson from "../../../package.json";
+import useEvent from "@/core/events/useEvent";
+import Loading from "@/components/Panel/Loading";
+
+type VersionResponse = {
+    version: string;
+};
+
+type VersionStatus = "checking" | "available" | "up-to-date" | "error";
+
+type ChangelogEntry = {
+    version: string;
+    type: "major" | "minor" | "patch";
+    description: string;
+    date: string;
+};
 
 type UpdateStatus = "idle" | "downloading" | "ready" | "installing" | "completed" | "error";
 
@@ -13,21 +34,143 @@ type UpdateInfo = {
     error?: string;
 };
 
-const INITIAL_STATUS: UpdateInfo = {
+const INITIAL_UPDATE_STATUS: UpdateInfo = {
     status: "idle",
     progress: 0,
     downloaded: 0,
     total: 0
 };
 
+function compareVersions(current: string, latest: string): number {
+    const currentParts = current.split(".").map(Number);
+    const latestParts = latest.split(".").map(Number);
+
+    const length = Math.max(currentParts.length, latestParts.length);
+
+    for (let i = 0; i < length; i++) {
+        const currentPart = currentParts[i] ?? 0;
+        const latestPart = latestParts[i] ?? 0;
+
+        if (currentPart < latestPart) {
+            return -1;
+        }
+
+        if (currentPart > latestPart) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
 export default function UpdatePage() {
-    const [update, setUpdate] = useState<UpdateInfo>(INITIAL_STATUS);
-    const [checking, setChecking] = useState(true);
+    const currentVersion = packageJson.version ?? "0.0.0";
+
+    const [localChange, setLocalChange] = useState<ChangelogEntry | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    const [latestVersion, setLatestVersion] = useState<string | null>(null);
+    const [status, setStatus] = useState<VersionStatus>("checking");
+    const [error, setError] = useState<string | null>(null);
+
+    const [latestChange, setLatestChange] = useState<ChangelogEntry | null>(null);
+
+    const [update, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
     const [updating, setUpdating] = useState(false);
 
+    useEvent("update-available", (event: CustomEvent<VersionResponse>) => {
+        setLatestVersion(event.detail.version);
+    });
+
     useEffect(() => {
-        void checkUpdateStatus();
+        async function fetchCurrentChangelog() {
+            try {
+                const response = await fetch("/api/changelog", {
+                    method: "GET",
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                setLocalChange(data);
+            } catch {
+                setLocalChange(null);
+            }
+        }
+
+        void fetchCurrentChangelog();
     }, []);
+
+    useEffect(() => {
+        async function fetchLatestChange() {
+            try {
+                if (!latestVersion) {
+                    return;
+                }
+
+                const response = await fetch(`/api/changelog/${encodeURIComponent(latestVersion)}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                setLatestChange(data);
+            } catch {
+                setLatestChange(localChange);
+            }
+
+            setIsLoading(false);
+        }
+
+        void fetchLatestChange();
+    }, [latestVersion]);
+
+    useEffect(() => {
+        async function checkLatestVersion() {
+            try {
+                setStatus("checking");
+                setError(null);
+
+                const response = await fetch("/api/update/version", {
+                    method: "GET",
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = (await response.json()) as VersionResponse;
+
+                if (!data.version) {
+                    throw new Error("La respuesta no contiene una versión.");
+                }
+
+                setLatestVersion(data.version);
+
+                const comparison = compareVersions(currentVersion, data.version);
+
+                setStatus(comparison < 0 ? "available" : "up-to-date");
+            } catch (error) {
+                console.error("❌ Error comprobando versión:", error);
+
+                setStatus("error");
+
+                setError(error instanceof Error ? error.message : String(error));
+            }
+        }
+
+        void checkLatestVersion();
+    }, [currentVersion]);
 
     useEffect(() => {
         if (update.status !== "downloading") {
@@ -42,74 +185,6 @@ export default function UpdatePage() {
             window.clearInterval(interval);
         };
     }, [update.status]);
-
-    async function checkUpdateStatus() {
-        try {
-            setChecking(true);
-
-            const response = await fetch("/api/update/status", {
-                method: "GET",
-                cache: "no-store"
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const data = (await response.json()) as UpdateInfo;
-
-            setUpdate(data);
-        } catch (error) {
-            console.error("❌ Error comprobando actualización:", error);
-
-            setUpdate({
-                status: "error",
-                progress: 0,
-                downloaded: 0,
-                total: 0,
-                error: error instanceof Error ? error.message : String(error)
-            });
-        } finally {
-            setChecking(false);
-        }
-    }
-
-    async function startUpdate() {
-        if (updating) {
-            return;
-        }
-
-        try {
-            setUpdating(true);
-
-            const response = await fetch("/api/update", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const data = (await response.json()) as UpdateInfo;
-
-            setUpdate(data);
-        } catch (error) {
-            console.error("❌ Error iniciando actualización:", error);
-
-            setUpdating(false);
-
-            setUpdate({
-                status: "error",
-                progress: 0,
-                downloaded: 0,
-                total: 0,
-                error: error instanceof Error ? error.message : String(error)
-            });
-        }
-    }
 
     async function fetchUpdateStatus() {
         try {
@@ -127,10 +202,18 @@ export default function UpdatePage() {
             setUpdate(data);
 
             if (data.status === "ready") {
-                await installUpdate();
+                setUpdating(false);
             }
         } catch (error) {
-            console.error("❌ Error obteniendo progreso:", error);
+            console.error("❌ Error obteniendo estado de actualización:", error);
+
+            setUpdating(false);
+
+            setUpdate(current => ({
+                ...current,
+                status: "error",
+                error: error instanceof Error ? error.message : String(error)
+            }));
         }
     }
 
@@ -168,153 +251,287 @@ export default function UpdatePage() {
         }
     }
 
-    const progress = Math.min(Math.max(update.progress, 0), 100);
+    async function startUpdate() {
+        if (updating) {
+            return;
+        }
 
-    const downloadedMB = update.downloaded > 0 ? (update.downloaded / 1024 / 1024).toFixed(1) : "0.0";
+        try {
+            setUpdating(true);
+            setError(null);
 
-    const totalMB = update.total > 0 ? (update.total / 1024 / 1024).toFixed(1) : null;
+            // Mostramos inmediatamente el estado de descarga.
+            setUpdate({
+                status: "downloading",
+                progress: 0,
+                downloaded: 0,
+                total: 0
+            });
+
+            const response = await fetch("/api/update", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = (await response.json()) as UpdateInfo;
+
+            setUpdate(data);
+        } catch (error) {
+            console.error("❌ Error iniciando actualización:", error);
+
+            setUpdating(false);
+
+            setUpdate({
+                status: "error",
+                progress: 0,
+                downloaded: 0,
+                total: 0,
+                error: error instanceof Error ? error.message : String(error)
+            });
+        }
+    }
+
+    const isChecking = status === "checking";
+    const updateAvailable = status === "available";
+    const upToDate = status === "up-to-date";
 
     return (
         <main className="update-page">
-            <section className="update-card">
-                <div className="update-brand">
-                    <div className="update-brand__icon">W</div>
+            <header className="update-page-header">
+                <div className="update-page-header-left">
+                    <Link
+                        href="/"
+                        className="update-page-header-home"
+                    >
+                        <House size={16} />
+                        Inicio
+                    </Link>
 
-                    <span>Wavyn - APP</span>
+                    <div>
+                        <h1 className="update-page-title">Actualización</h1>
+
+                        <p className="update-page-subtitle">Comprueba si existe una nueva versión de Wavyn - APP.</p>
+                    </div>
                 </div>
+            </header>
 
-                <div className="update-content">
-                    {checking && (
-                        <div className="update-state update-state--checking">
-                            <div className="update-spinner" />
-
-                            <h1>Comprobando actualizaciones</h1>
-
-                            <p>Estamos comprobando si existe una nueva versión disponible.</p>
+            <div className="update-page-workspace">
+                <section className="update-page-settings">
+                    <div className="update-card-header">
+                        <div className="update-card-header-icon">
+                            <RefreshCw size={20} />
                         </div>
-                    )}
 
-                    {!checking && update.status === "idle" && (
-                        <div className="update-state update-state--success">
-                            <div className="update-icon update-icon--success">✓</div>
+                        <div className="update-card-header-content">
+                            <h2>Actualización de Wavyn - APP</h2>
 
-                            <h1>Todo está actualizado</h1>
-
-                            <p>Wavyn - APP ya está utilizando la última versión disponible.</p>
+                            <p>Consulta y gestiona la versión de la aplicación.</p>
                         </div>
-                    )}
+                    </div>
 
-                    {!checking && update.status === "ready" && !updating && (
-                        <div className="update-state update-state--available">
-                            <div className="update-icon update-icon--update">↑</div>
+                    <div className="update-card-body">
+                        <div className="update-info">
+                            <div className="update-info-row">
+                                <div className="update-info-row-content">
+                                    <span className="update-info-row-label">Versión instalada</span>
 
-                            <span className="update-badge">NUEVA VERSIÓN</span>
+                                    <span className="update-info-row-value">v{currentVersion}</span>
+                                </div>
+                            </div>
 
-                            <h1>Hay una actualización disponible</h1>
+                            <div className="update-info-row">
+                                <div className="update-info-row-content">
+                                    <span className="update-info-row-label">Última versión</span>
 
-                            <p>Hemos encontrado una nueva versión de Wavyn - APP. Puedes instalarla ahora.</p>
+                                    <span className="update-info-row-value">
+                                        {isChecking ? "Comprobando..." : latestVersion ? `v${latestVersion}` : "—"}
+                                    </span>
+                                </div>
+                            </div>
 
-                            <button
-                                className="update-button"
-                                type="button"
-                                onClick={() => {
-                                    void startUpdate();
-                                }}
-                            >
-                                <span>Actualizar ahora</span>
-                                <span className="update-button__arrow">→</span>
-                            </button>
-                        </div>
-                    )}
+                            <div className={`update-info-row update-info-row--status update-info-row--${status}`}>
+                                <div className="update-info-row-status-icon">
+                                    {isChecking && (
+                                        <RefreshCw
+                                            size={15}
+                                            className="update-status-spinner"
+                                        />
+                                    )}
 
-                    {update.status === "downloading" && (
-                        <div className="update-state update-state--downloading">
-                            <div className="update-icon update-icon--update">↓</div>
+                                    {updateAvailable && <Sparkles size={15} />}
 
-                            <h1>Descargando actualización</h1>
+                                    {upToDate && <CheckCircle2 size={15} />}
 
-                            <p>La nueva versión de Wavyn - APP se está descargando.</p>
-
-                            <div className="update-progress">
-                                <div className="update-progress__header">
-                                    <span>Descargando</span>
-
-                                    <strong>{progress.toFixed(0)}%</strong>
+                                    {status === "error" && <RefreshCw size={15} />}
                                 </div>
 
-                                <div className="update-progress__track">
-                                    <div
-                                        className="update-progress__bar"
-                                        style={{
-                                            width: `${progress}%`
+                                <div className="update-info-row-content">
+                                    <span className="update-info-row-label">Estado</span>
+
+                                    <span className="update-info-row-value">
+                                        {isChecking && "Comprobando versión..."}
+
+                                        {updateAvailable && "Nueva versión disponible"}
+
+                                        {upToDate && "Estás usando la última versión"}
+
+                                        {status === "error" && "No se pudo comprobar la versión"}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {error && <div className="update-error">{error}</div>}
+                        </div>
+
+                        {updateAvailable && (
+                            <div className="update-actions">
+                                {update.status === "downloading" && (
+                                    <div className="update-download-progress">
+                                        <div className="update-download-progress-header">
+                                            <span>Descargando actualización...</span>
+
+                                            <span>{Math.round(update.progress)}%</span>
+                                        </div>
+
+                                        <div className="update-download-progress-bar">
+                                            <div
+                                                className="update-download-progress-bar-fill"
+                                                style={{
+                                                    width: `${Math.min(Math.max(update.progress, 0), 100)}%`
+                                                }}
+                                            />
+                                        </div>
+
+                                        {update.total > 0 && (
+                                            <div className="update-download-progress-size">
+                                                {(update.downloaded / 1024 / 1024).toFixed(1)} MB /{" "}
+                                                {(update.total / 1024 / 1024).toFixed(1)} MB
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {update.status === "ready" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        onClick={() => {
+                                            void installUpdate();
                                         }}
-                                    />
+                                    >
+                                        <RefreshCw size={14} />
+                                        Instalar actualización
+                                    </button>
+                                )}
+
+                                {update.status === "installing" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        disabled
+                                    >
+                                        <RefreshCw
+                                            size={14}
+                                            className="update-status-spinner"
+                                        />
+                                        Instalando actualización...
+                                    </button>
+                                )}
+
+                                {update.status === "idle" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        onClick={() => {
+                                            void startUpdate();
+                                        }}
+                                        disabled={updating}
+                                    >
+                                        <RefreshCw size={14} />
+                                        Descargar actualización
+                                    </button>
+                                )}
+
+                                {update.status === "error" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        onClick={() => {
+                                            void startUpdate();
+                                        }}
+                                    >
+                                        <RefreshCw size={14} />
+                                        Reintentar descarga
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </section>
+
+                <section className="update-page-changelog">
+                    {isLoading ? (
+                        <Loading message="Cargando último cambio..." />
+                    ) : (
+                        <>
+                            <div className="update-changelog-header">
+                                <div className="update-changelog-header-icon">
+                                    <Sparkles size={18} />
                                 </div>
 
-                                <div className="update-progress__footer">
-                                    <span>{downloadedMB} MB</span>
+                                <div className="update-changelog-header-content">
+                                    <h2>Último cambio</h2>
 
-                                    <span>{totalMB ? `${totalMB} MB` : "Calculando..."}</span>
+                                    <p>Novedades de la versión más reciente.</p>
                                 </div>
-                            </div>
-                        </div>
-                    )}
 
-                    {update.status === "installing" && (
-                        <div className="update-state update-state--installing">
-                            <div className="update-spinner" />
-
-                            <h1>Instalando actualización</h1>
-
-                            <p>La nueva versión se ha descargado correctamente.</p>
-
-                            <div className="update-install-status">
-                                <span className="update-install-status__dot" />
-                                Preparando la instalación...
+                                <Link
+                                    href="/changelog"
+                                    className="update-changelog-header-link"
+                                >
+                                    Ver todos los cambios
+                                </Link>
                             </div>
 
-                            <p className="update-state__hint">La aplicación se cerrará automáticamente.</p>
-                        </div>
+                            <div className="update-changelog-body">
+                                {latestChange ? (
+                                    <>
+                                        <div className="update-changelog-version">
+                                            <span className="update-changelog-version-number">
+                                                v{latestChange.version.replace(/^v/, "")}
+                                            </span>
+
+                                            <span className={`update-changelog-type update-changelog-type--${latestChange.type}`}>
+                                                {latestChange.type === "major" && "Major"}
+                                                {latestChange.type === "minor" && "Minor"}
+                                                {latestChange.type === "patch" && "Patch"}
+                                            </span>
+                                        </div>
+
+                                        <div className="update-changelog-date">
+                                            <CalendarDays size={14} />
+
+                                            <time>{latestChange.date}</time>
+                                        </div>
+
+                                        <p className="update-changelog-description">{latestChange.description}</p>
+                                    </>
+                                ) : (
+                                    <div className="update-changelog-empty">
+                                        <span>No hay información disponible.</span>
+                                    </div>
+                                )}
+                            </div>
+                        </>
                     )}
-
-                    {update.status === "completed" && (
-                        <div className="update-state update-state--success">
-                            <div className="update-icon update-icon--success">✓</div>
-
-                            <h1>Actualización completada</h1>
-
-                            <p>Wavyn - APP se ha actualizado correctamente.</p>
-                        </div>
-                    )}
-
-                    {update.status === "error" && (
-                        <div className="update-state update-state--error">
-                            <div className="update-icon update-icon--error">!</div>
-
-                            <h1>No se pudo actualizar</h1>
-
-                            <p>{update.error ?? "No se pudo completar la actualización."}</p>
-
-                            <button
-                                className="update-button update-button--secondary"
-                                type="button"
-                                onClick={() => {
-                                    setUpdating(false);
-                                    void checkUpdateStatus();
-                                }}
-                            >
-                                Intentar de nuevo
-                            </button>
-                        </div>
-                    )}
-                </div>
-
-                <footer className="update-footer">
-                    <span>Wavyn - APP</span>
-                    <span>•</span>
-                    <span>Actualizaciones automáticas</span>
-                </footer>
-            </section>
+                </section>
+            </div>
         </main>
     );
 }

@@ -47,34 +47,30 @@ class UpdateService {
             total: 0
         };
 
-        try {
-            console.log("⬇️ Descargando actualización...");
+        void this.download()
+            .then(installerPath => {
+                this.state = {
+                    ...this.state,
+                    status: "ready",
+                    progress: 100,
+                    installerPath
+                };
 
-            const installerPath = await this.download();
+                console.log(`✅ Actualización preparada: ${installerPath}`);
+            })
+            .catch(error => {
+                const message = error instanceof Error ? error.message : String(error);
 
-            this.state = {
-                ...this.state,
-                status: "ready",
-                progress: 100,
-                installerPath
-            };
+                console.error("❌ Error descargando actualización:", error);
 
-            console.log(`✅ Actualización preparada: ${installerPath}`);
+                this.state = {
+                    ...this.state,
+                    status: "error",
+                    error: message
+                };
+            });
 
-            return this.getState();
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-
-            console.error("❌ Error descargando actualización:", error);
-
-            this.state = {
-                ...this.state,
-                status: "error",
-                error: message
-            };
-
-            throw error;
-        }
+        return this.getState();
     }
 
     private async download(): Promise<string> {

@@ -1,6 +1,6 @@
 // src/app/page.tsx
 
-import { Construction, ExternalLink, Monitor, Settings } from "lucide-react";
+import { Construction, ExternalLink, ListClock, Monitor, RotateCwClock, Settings } from "lucide-react";
 
 import Link from "next/link";
 
@@ -137,13 +137,17 @@ export default function HomePage() {
                     href="/dashboard"
                     className="home-card"
                 >
-                    <div className="home-card-icon">
-                        <Monitor size={26} />
+                    <div className="home-card-top">
+                        <div className="home-card-icon">
+                            <Monitor size={26} />
+                        </div>
+
+                        <div className="home-card-content">
+                            <h2>Dashboard</h2>
+
+                            <p>Configura alertas, eventos, conexiones y todos los componentes del stream.</p>
+                        </div>
                     </div>
-
-                    <h2>Dashboard</h2>
-
-                    <p>Configura alertas, eventos, conexiones y todos los componentes del stream.</p>
 
                     <span className="home-card-link">Abrir</span>
                 </Link>
@@ -152,15 +156,51 @@ export default function HomePage() {
                     href="/settings"
                     className="home-card"
                 >
-                    <div className="home-card-icon">
-                        <Settings size={26} />
+                    <div className="home-card-top">
+                        <div className="home-card-icon">
+                            <Settings size={26} />
+                        </div>
+
+                        <div className="home-card-content">
+                            <h2>Configuración</h2>
+
+                            <p>Preferencias generales de la aplicación y del servidor.</p>
+                        </div>
                     </div>
 
-                    <h2>Configuración</h2>
-
-                    <p>Preferencias generales de la aplicación y del servidor.</p>
-
                     <span className="home-card-link">Abrir</span>
+                </Link>
+            </section>
+
+            <section className="home-subgrid">
+                <Link
+                    href="/update"
+                    className="home-subcard"
+                >
+                    <div className="home-subcard-icon">
+                        <RotateCwClock size={26} />
+                    </div>
+
+                    <h2>Actualización</h2>
+
+                    <p>Actualización de la aplicación.</p>
+
+                    <span className="home-subcard-link">Abrir</span>
+                </Link>
+
+                <Link
+                    href="/changelog"
+                    className="home-subcard"
+                >
+                    <div className="home-subcard-icon">
+                        <ListClock size={26} />
+                    </div>
+
+                    <h2>Changelog</h2>
+
+                    <p>Changelog de la aplicación.</p>
+
+                    <span className="home-subcard-link">Abrir</span>
                 </Link>
             </section>
 

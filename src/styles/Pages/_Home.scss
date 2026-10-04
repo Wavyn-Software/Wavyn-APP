@@ -210,7 +210,114 @@
 
     max-width: 1200px;
 
+    margin: 0 auto 20px;
+  }
+
+  &-subgrid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+
+    max-width: 1200px;
+
     margin: 0 auto 32px;
+  }
+
+  &-subcard {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 56px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+
+    border: 1px solid $glass-border;
+    border-radius: $radius;
+    background: $glass-bg;
+    box-shadow: $glass-shadow;
+
+    backdrop-filter: blur($glass-blur);
+    -webkit-backdrop-filter: blur($glass-blur);
+
+    color: $text;
+    text-decoration: none;
+
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+
+    &:hover {
+      background: $glass-bg-hover;
+      border-color: $glass-border-hover;
+      box-shadow:
+        $glass-shadow,
+        0 4px 16px rgba(0, 0, 0, 0.12);
+
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    &-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      width: 30px;
+      height: 30px;
+
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
+      background: $glass-bg-strong;
+
+      color: $text-secondary;
+
+      box-shadow: $glass-shadow-inset;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    h2 {
+      margin: 0;
+
+      color: $text;
+      font-size: 13px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 2px 0 0;
+
+      color: $text-secondary;
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    &-link {
+      margin: 0;
+
+      color: $text-secondary;
+      font-size: 10px;
+      font-weight: 700;
+
+      transition: color 0.15s ease;
+    }
+
+    &:hover &-link {
+      color: $text;
+    }
   }
 
   // ================================================================
@@ -222,23 +329,19 @@
 
     display: flex;
     flex-direction: column;
-
-    min-height: 190px;
+    gap: 18px;
 
     padding: 24px;
-
     box-sizing: border-box;
 
     overflow: hidden;
 
     border: 1px solid $glass-border;
-
     border-radius: $radius;
 
     background: linear-gradient(135deg, $glass-bg-strong, $glass-bg);
 
     color: inherit;
-
     text-decoration: none;
 
     box-shadow: $glass-shadow;
@@ -257,7 +360,6 @@
       content: "";
 
       position: absolute;
-
       inset: 0;
 
       background: linear-gradient(135deg, $glass-highlight, transparent 40%);
@@ -277,6 +379,15 @@
       transform: translateY(-2px);
     }
 
+    // Icono + contenido
+    &-top {
+      position: relative;
+
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
     &-icon {
       position: relative;
 
@@ -284,13 +395,12 @@
       align-items: center;
       justify-content: center;
 
+      flex-shrink: 0;
+
       width: 48px;
       height: 48px;
 
-      margin-bottom: 18px;
-
       border: 1px solid rgba($primary, 0.25);
-
       border-radius: $radius-md;
 
       background: linear-gradient(135deg, rgba($primary, 0.14), rgba($primary, 0.06));
@@ -305,27 +415,36 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
-    h2 {
-      position: relative;
+    // Título + descripción
+    &-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
 
-      margin: 0;
+      min-width: 0;
+      padding-top: 2px;
 
-      color: $text;
+      h2 {
+        margin: 0;
 
-      font-size: 18px;
+        color: $text;
+
+        font-size: 18px;
+        line-height: 1.3;
+        font-weight: 600;
+      }
+
+      p {
+        margin: 0;
+
+        color: $text-secondary;
+
+        font-size: 12px;
+        line-height: 1.5;
+      }
     }
 
-    p {
-      position: relative;
-
-      margin: 8px 0 20px;
-
-      color: $text-secondary;
-
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
+    // Acción inferior
     &-link {
       position: relative;
 
@@ -707,6 +826,10 @@
     padding: 32px 16px;
 
     &-grid {
+      grid-template-columns: 1fr;
+    }
+
+    &-subgrid {
       grid-template-columns: 1fr;
     }
 

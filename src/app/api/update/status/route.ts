@@ -40,7 +40,7 @@ function sendCommand(command: unknown): Promise<unknown> {
                 port: COMMAND_PORT
             },
             () => {
-                socket.write(JSON.stringify(command));
+                socket.write(JSON.stringify(command) + "\n");
             }
         );
 
