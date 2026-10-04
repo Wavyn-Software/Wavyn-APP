@@ -790,35 +790,29 @@ async function shutdown(): Promise<void> {
 
         console.log("🛑 Cerrando launcher...");
 
-        const currentServerProcess = serverProcess;
+        if (commandSocket && !commandSocket.destroyed) {
+            commandSocket.destroy();
+            commandSocket = null;
+        }
 
-        const currentNextProcess = nextProcess;
+        if (updateSubscription) {
+            updateSubscription.close();
+            updateSubscription = null;
+        }
 
-        serverProcess = null;
-        nextProcess = null;
+        if (serverProcess) {
+            await killProcessTree(serverProcess, "backend");
+            serverProcess = null;
+        }
 
-        await Promise.all([killProcessTree(currentServerProcess, "backend"), killProcessTree(currentNextProcess, "Next.js")]);
-
-        console.log("✅ Procesos secundarios cerrados.");
+        if (nextProcess) {
+            await killProcessTree(nextProcess, "Next.js");
+            nextProcess = null;
+        }
 
         if (tray) {
             tray.destroy();
             tray = null;
-        }
-
-        if (commandSocket) {
-            console.log("📡 Cerrando conexión con Command Server...");
-
-            commandSocket.destroy();
-            commandSocket = null;
-            commandBuffer = "";
-        }
-
-        if (updateSubscription) {
-            console.log("📡 Cerrando suscripción de actualizaciones...");
-
-            updateSubscription.close();
-            updateSubscription = null;
         }
 
         console.log("🛑 Cerrando proceso principal de Electron...");

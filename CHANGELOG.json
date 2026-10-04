@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.18.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.18.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
+    "date": "2026-10-04"
+  },
+  {
     "version": "0.18.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.18.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline application startup by creating tray earlier and improving logging\n",
