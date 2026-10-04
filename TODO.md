@@ -1,4 +1,5 @@
 [ ] Revisar porque no carga ni el Storage Assets ni la Base de Datos
+[ ] Imagen en evento, + que se pueda poner una URL
 [ ] Mejorar el diseño del WA-Chat
 [ ] Añadir que se inicie al iniciar el sistema
 [ ] Mejor diseño para las alertas
