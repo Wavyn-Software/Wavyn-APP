@@ -842,17 +842,18 @@ async function start() {
 
     console.log(`🌐 Next.js disponible en ${URL}`);
 
+    createTray();
+
     connectCommandServer();
+
+    console.log("⚙️ Solicitando configuración...");
 
     const configuration = await requestConfiguration();
 
     console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
 
-    createTray();
-
     if (configuration.autoOpenBrowser) {
         await shell.openExternal(URL);
-
         console.log("🌐 Navegador abierto.");
     }
 
