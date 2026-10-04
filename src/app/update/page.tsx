@@ -23,6 +23,24 @@ type ChangelogEntry = {
     date: string;
 };
 
+type UpdateStatus = "idle" | "downloading" | "ready" | "installing" | "completed" | "error";
+
+type UpdateInfo = {
+    status: UpdateStatus;
+    progress: number;
+    downloaded: number;
+    total: number;
+    installerPath?: string;
+    error?: string;
+};
+
+const INITIAL_UPDATE_STATUS: UpdateInfo = {
+    status: "idle",
+    progress: 0,
+    downloaded: 0,
+    total: 0
+};
+
 function compareVersions(current: string, latest: string): number {
     const currentParts = current.split(".").map(Number);
     const latestParts = latest.split(".").map(Number);
@@ -56,6 +74,9 @@ export default function UpdatePage() {
     const [error, setError] = useState<string | null>(null);
 
     const [latestChange, setLatestChange] = useState<ChangelogEntry | null>(null);
+
+    const [update, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
+    const [updating, setUpdating] = useState(false);
 
     useEvent("update-available", (event: CustomEvent<VersionResponse>) => {
         setLatestVersion(event.detail.version);
@@ -150,6 +171,123 @@ export default function UpdatePage() {
 
         void checkLatestVersion();
     }, [currentVersion]);
+
+    useEffect(() => {
+        if (update.status !== "downloading") {
+            return;
+        }
+
+        const interval = window.setInterval(() => {
+            void fetchUpdateStatus();
+        }, 500);
+
+        return () => {
+            window.clearInterval(interval);
+        };
+    }, [update.status]);
+
+    async function fetchUpdateStatus() {
+        try {
+            const response = await fetch("/api/update/status", {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = (await response.json()) as UpdateInfo;
+
+            setUpdate(data);
+
+            if (data.status === "ready") {
+                await installUpdate();
+            }
+        } catch (error) {
+            console.error("❌ Error obteniendo estado de actualización:", error);
+
+            setUpdating(false);
+
+            setUpdate(current => ({
+                ...current,
+                status: "error",
+                error: error instanceof Error ? error.message : String(error)
+            }));
+        }
+    }
+
+    async function installUpdate() {
+        try {
+            setUpdate(current => ({
+                ...current,
+                status: "installing"
+            }));
+
+            const response = await fetch("/api/update/install", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = (await response.json()) as UpdateInfo;
+
+            setUpdate(data);
+        } catch (error) {
+            console.error("❌ Error instalando actualización:", error);
+
+            setUpdating(false);
+
+            setUpdate(current => ({
+                ...current,
+                status: "error",
+                error: error instanceof Error ? error.message : String(error)
+            }));
+        }
+    }
+
+    async function startUpdate() {
+        if (updating) {
+            return;
+        }
+
+        try {
+            setUpdating(true);
+            setError(null);
+
+            const response = await fetch("/api/update", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = (await response.json()) as UpdateInfo;
+
+            setUpdate(data);
+        } catch (error) {
+            console.error("❌ Error iniciando actualización:", error);
+
+            setUpdating(false);
+
+            setUpdate({
+                status: "error",
+                progress: 0,
+                downloaded: 0,
+                total: 0,
+                error: error instanceof Error ? error.message : String(error)
+            });
+        }
+    }
 
     const isChecking = status === "checking";
     const updateAvailable = status === "available";
@@ -248,9 +386,17 @@ export default function UpdatePage() {
                                 <button
                                     type="button"
                                     className="update-action update-action--primary"
+                                    onClick={() => {
+                                        void startUpdate();
+                                    }}
+                                    disabled={updating}
                                 >
-                                    <RefreshCw size={14} />
-                                    Descargar actualización
+                                    <RefreshCw
+                                        size={14}
+                                        className={updating ? "update-status-spinner" : undefined}
+                                    />
+
+                                    {updating ? "Descargando actualización..." : "Descargar actualización"}
                                 </button>
                             </div>
                         )}

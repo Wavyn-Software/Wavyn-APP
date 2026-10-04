@@ -34,6 +34,10 @@ function connectCommandServer() {
         return;
     }
 
+    if (commandSocket && !commandSocket.destroyed) {
+        return;
+    }
+
     console.log("📡 Conectando con Command Server...");
 
     const socket = net.createConnection(
@@ -43,6 +47,12 @@ function connectCommandServer() {
         },
         () => {
             console.log("✅ Conectado con Command Server.");
+
+            socket.write(
+                JSON.stringify({
+                    type: "electron.connect"
+                }) + "\n"
+            );
         }
     );
 
@@ -53,17 +63,42 @@ function connectCommandServer() {
     socket.on("data", data => {
         commandBuffer += data;
 
-        try {
-            const command = JSON.parse(commandBuffer) as {
-                type?: string;
-                data?: unknown;
-            };
+        let newlineIndex = commandBuffer.indexOf("\n");
 
-            commandBuffer = "";
+        while (newlineIndex !== -1) {
+            const line = commandBuffer.slice(0, newlineIndex).trim();
 
-            void handleServerCommand(command);
-        } catch {
-            // Todavía no tenemos un JSON completo.
+            commandBuffer = commandBuffer.slice(newlineIndex + 1);
+
+            if (line) {
+                try {
+                    const message = JSON.parse(line) as {
+                        type?: string;
+                        data?: unknown;
+                        success?: boolean;
+                    };
+
+                    /*
+                     * El servidor responde al handshake.
+                     */
+                    if (message.type === "electron.connected") {
+                        console.log("🤝 Handshake con Command Server completado.");
+
+                        newlineIndex = commandBuffer.indexOf("\n");
+
+                        continue;
+                    }
+
+                    /*
+                     * Comando enviado desde el backend.
+                     */
+                    void handleServerCommand(message);
+                } catch (error) {
+                    console.error("❌ Error procesando mensaje del Command Server:", error);
+                }
+            }
+
+            newlineIndex = commandBuffer.indexOf("\n");
         }
     });
 
@@ -85,7 +120,9 @@ function connectCommandServer() {
         console.warn("⚠️ Conexión con Command Server cerrada. Reconectando...");
 
         setTimeout(() => {
-            connectCommandServer();
+            if (!shuttingDown) {
+                connectCommandServer();
+            }
         }, 1_000);
     });
 }
@@ -579,7 +616,7 @@ function requestRestart() {
                 client.write(
                     JSON.stringify({
                         type: "application.restart"
-                    })
+                    }) + "\n"
                 );
             }
         );
@@ -620,7 +657,7 @@ function requestConfiguration() {
                 client.write(
                     JSON.stringify({
                         type: "application.configuration.get"
-                    })
+                    }) + "\n"
                 );
             }
         );
