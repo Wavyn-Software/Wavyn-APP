@@ -202,7 +202,7 @@ export default function UpdatePage() {
             setUpdate(data);
 
             if (data.status === "ready") {
-                await installUpdate();
+                setUpdating(false);
             }
         } catch (error) {
             console.error("❌ Error obteniendo estado de actualización:", error);
@@ -259,6 +259,14 @@ export default function UpdatePage() {
         try {
             setUpdating(true);
             setError(null);
+
+            // Mostramos inmediatamente el estado de descarga.
+            setUpdate({
+                status: "downloading",
+                progress: 0,
+                downloaded: 0,
+                total: 0
+            });
 
             const response = await fetch("/api/update", {
                 method: "POST",
@@ -383,21 +391,85 @@ export default function UpdatePage() {
 
                         {updateAvailable && (
                             <div className="update-actions">
-                                <button
-                                    type="button"
-                                    className="update-action update-action--primary"
-                                    onClick={() => {
-                                        void startUpdate();
-                                    }}
-                                    disabled={updating}
-                                >
-                                    <RefreshCw
-                                        size={14}
-                                        className={updating ? "update-status-spinner" : undefined}
-                                    />
+                                {update.status === "downloading" && (
+                                    <div className="update-download-progress">
+                                        <div className="update-download-progress-header">
+                                            <span>Descargando actualización...</span>
 
-                                    {updating ? "Descargando actualización..." : "Descargar actualización"}
-                                </button>
+                                            <span>{Math.round(update.progress)}%</span>
+                                        </div>
+
+                                        <div className="update-download-progress-bar">
+                                            <div
+                                                className="update-download-progress-bar-fill"
+                                                style={{
+                                                    width: `${Math.min(Math.max(update.progress, 0), 100)}%`
+                                                }}
+                                            />
+                                        </div>
+
+                                        {update.total > 0 && (
+                                            <div className="update-download-progress-size">
+                                                {(update.downloaded / 1024 / 1024).toFixed(1)} MB /{" "}
+                                                {(update.total / 1024 / 1024).toFixed(1)} MB
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {update.status === "ready" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        onClick={() => {
+                                            void installUpdate();
+                                        }}
+                                    >
+                                        <RefreshCw size={14} />
+                                        Instalar actualización
+                                    </button>
+                                )}
+
+                                {update.status === "installing" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        disabled
+                                    >
+                                        <RefreshCw
+                                            size={14}
+                                            className="update-status-spinner"
+                                        />
+                                        Instalando actualización...
+                                    </button>
+                                )}
+
+                                {update.status === "idle" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        onClick={() => {
+                                            void startUpdate();
+                                        }}
+                                        disabled={updating}
+                                    >
+                                        <RefreshCw size={14} />
+                                        Descargar actualización
+                                    </button>
+                                )}
+
+                                {update.status === "error" && (
+                                    <button
+                                        type="button"
+                                        className="update-action update-action--primary"
+                                        onClick={() => {
+                                            void startUpdate();
+                                        }}
+                                    >
+                                        <RefreshCw size={14} />
+                                        Reintentar descarga
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>

@@ -103,6 +103,10 @@ function connectCommandServer() {
     });
 
     socket.on("error", error => {
+        if (shuttingDown) {
+            return;
+        }
+
         console.error("❌ Error en conexión con Command Server:", error);
     });
 
@@ -117,13 +121,11 @@ function connectCommandServer() {
             return;
         }
 
-        console.warn("⚠️ Conexión con Command Server cerrada. Reconectando...");
+        console.log("🔌 Conexión con Command Server cerrada. Reintentando...");
 
         setTimeout(() => {
-            if (!shuttingDown) {
-                connectCommandServer();
-            }
-        }, 1_000);
+            connectCommandServer();
+        }, 2000);
     });
 }
 
@@ -778,14 +780,14 @@ function killProcessTree(child: ChildProcess | null, name: string): Promise<void
 /**
  * Cierra completamente la aplicación.
  */
-async function shutdown() {
+async function shutdown(): Promise<void> {
     if (shutdownPromise) {
         return shutdownPromise;
     }
 
-    shuttingDown = true;
-
     shutdownPromise = (async () => {
+        shuttingDown = true;
+
         console.log("🛑 Cerrando launcher...");
 
         const currentServerProcess = serverProcess;
