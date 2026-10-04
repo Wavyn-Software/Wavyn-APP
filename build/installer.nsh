@@ -1,37 +1,47 @@
-!macro customCheckAppRunning
+!macro customInit
 
-    ${if} ${isUpdated}
+    ; Durante la instalación de una nueva versión, eliminamos
+    ; temporalmente las referencias al antiguo desinstalador.
+    ;
+    ; Esto evita que NSIS intente ejecutar:
+    ;
+    ;   Uninstall Wavyn - APP.exe /S ... --updated ...
+    ;
+    ; que es el que está produciendo el falso "app cannot be closed".
 
-        DetailPrint "WAVYN UPDATE: omitiendo CHECK_APP_RUNNING."
+    SetRegView 64
 
-    ${else}
+    DeleteRegValue HKCU "${UNINSTALL_REGISTRY_KEY}" "UninstallString"
+    DeleteRegValue HKCU "${UNINSTALL_REGISTRY_KEY}" "QuietUninstallString"
 
-        DetailPrint "WAVYN UNINSTALL: comprobando proceso."
+    DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "UninstallString"
+    DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "QuietUninstallString"
 
-        nsExec::ExecToStack 'tasklist /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO CSV /NH'
+    SetRegView 32
 
-        Pop $0
-        Pop $1
+    DeleteRegValue HKCU "${UNINSTALL_REGISTRY_KEY}" "UninstallString"
+    DeleteRegValue HKCU "${UNINSTALL_REGISTRY_KEY}" "QuietUninstallString"
 
-        ${if} $0 == 0
-            ${if} $1 != ""
+    DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "UninstallString"
+    DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "QuietUninstallString"
 
-                MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION \
-                    "$(appCannotBeClosed)" \
-                    IDRETRY closeApp \
-                    IDCANCEL cancelUninstall
+!macroend
 
-                cancelUninstall:
-                    Quit
 
-                closeApp:
-                    DetailPrint "Cerrando ${PRODUCT_NAME}..."
-                    nsExec::Exec 'taskkill /IM "${APP_EXECUTABLE_FILENAME}" /F'
-                    Sleep 500
+!macro customInstall
 
-            ${endif}
-        ${endif}
+    ; Permitir que los archivos de la nueva versión
+    ; sobrescriban los de la instalación anterior.
 
-    ${endif}
+    SetOverwrite on
+
+!macroend
+
+
+!macro customInstallMode
+
+    ; Forzar instalación sobre la instalación existente.
+
+    StrCpy $isForceCurrentInstall "1"
 
 !macroend
