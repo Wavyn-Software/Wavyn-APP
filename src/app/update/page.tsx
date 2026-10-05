@@ -2,7 +2,17 @@
 
 "use client";
 
-import { CalendarDays, CheckCircle2, House, RefreshCw, Sparkles } from "lucide-react";
+import {
+    CalendarDays,
+    CheckCircle2,
+    CircleCheck,
+    Download,
+    House,
+    LoaderCircle,
+    RefreshCw,
+    RotateCcw,
+    Sparkles
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -394,18 +404,16 @@ export default function UpdatePage() {
                                 {update.status === "downloading" && (
                                     <div className="update-download-progress">
                                         <div className="update-download-progress-header">
-                                            <span>Descargando actualización...</span>
+                                            <div className="update-download-progress-label">
+                                                <Download
+                                                    size={14}
+                                                    className="update-status-spinner"
+                                                />
+
+                                                <span>Descargando actualización...</span>
+                                            </div>
 
                                             <span>{Math.round(update.progress)}%</span>
-                                        </div>
-
-                                        <div className="update-download-progress-bar">
-                                            <div
-                                                className="update-download-progress-bar-fill"
-                                                style={{
-                                                    width: `${Math.min(Math.max(update.progress, 0), 100)}%`
-                                                }}
-                                            />
                                         </div>
 
                                         {update.total > 0 && (
@@ -425,7 +433,7 @@ export default function UpdatePage() {
                                             void installUpdate();
                                         }}
                                     >
-                                        <RefreshCw size={14} />
+                                        <CircleCheck size={14} />
                                         Instalar actualización
                                     </button>
                                 )}
@@ -436,7 +444,7 @@ export default function UpdatePage() {
                                         className="update-action update-action--primary"
                                         disabled
                                     >
-                                        <RefreshCw
+                                        <LoaderCircle
                                             size={14}
                                             className="update-status-spinner"
                                         />
@@ -453,7 +461,7 @@ export default function UpdatePage() {
                                         }}
                                         disabled={updating}
                                     >
-                                        <RefreshCw size={14} />
+                                        <Download size={14} />
                                         Descargar actualización
                                     </button>
                                 )}
@@ -466,7 +474,7 @@ export default function UpdatePage() {
                                             void startUpdate();
                                         }}
                                     >
-                                        <RefreshCw size={14} />
+                                        <RotateCcw size={14} />
                                         Reintentar descarga
                                     </button>
                                 )}
