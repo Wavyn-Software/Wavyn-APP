@@ -151,6 +151,7 @@ async function handleServerCommand(command: { type?: string; data?: unknown }) {
 
         // La actualización ya ha sido gestionada.
         lastNotifiedVersion = null;
+        setTrayUpdateIndicator(false);
         updateTrayMenu();
     } catch (error) {
         console.error("❌ Error ejecutando actualización:", error);
@@ -284,6 +285,7 @@ function connectUpdateSubscription() {
 
             lastNotifiedVersion = message.version;
 
+            setTrayUpdateIndicator(true);
             updateTrayMenu();
 
             console.log(`🔔 Mostrando notificación de actualización v${message.version}.`);
@@ -419,6 +421,8 @@ async function checkForUpdates() {
 
         lastNotifiedVersion = remoteVersion;
 
+        setTrayUpdateIndicator(true);
+
         console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
 
         updateTrayMenu();
@@ -463,6 +467,35 @@ function showUpdateNotification(remoteVersion: string) {
     });
 
     notification.show();
+}
+
+/**
+ * Cambia el icono del área de notificación para indicar
+ * que existe una actualización disponible.
+ */
+function setTrayUpdateIndicator(enabled: boolean) {
+    if (!tray) {
+        return;
+    }
+
+    const iconsPath = app.isPackaged ? path.join(process.resourcesPath, "icons") : path.join(app.getAppPath(), "icons");
+
+    const iconName = enabled ? "Wavyn-APP-update.ico" : "Wavyn-APP.ico";
+
+    const iconPath = path.join(iconsPath, iconName);
+
+    if (!fs.existsSync(iconPath)) {
+        console.warn(`⚠️ No se encontró el icono del Tray: ${iconPath}`);
+        return;
+    }
+
+    tray.setImage(nativeImage.createFromPath(iconPath));
+
+    if (enabled) {
+        console.log("🔵 Indicador de actualización activado en el Tray.");
+    } else {
+        console.log("⚪ Indicador de actualización eliminado del Tray.");
+    }
 }
 
 /**
