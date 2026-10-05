@@ -745,6 +745,13 @@
     }
   }
 
+  .update-download-progress-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
   .update-download-progress-bar {
     position: relative;
     width: 100%;

@@ -8,7 +8,7 @@ import path from "node:path";
 
 import packageJson from "../package.json";
 
-import { Menu, Notification, Tray, app, nativeImage, shell } from "electron";
+import { Menu, Notification, Tray, app, nativeImage, shell, type MenuItemConstructorOptions } from "electron";
 
 const PORT = 5180;
 const URL = `http://localhost:${PORT}`;
@@ -152,6 +152,7 @@ async function handleServerCommand(command: { type?: string; data?: unknown }) {
         // La actualización ya ha sido gestionada.
         lastNotifiedVersion = null;
         setTrayUpdateIndicator(false);
+        updateTrayTooltip();
         updateTrayMenu();
     } catch (error) {
         console.error("❌ Error ejecutando actualización:", error);
@@ -286,6 +287,7 @@ function connectUpdateSubscription() {
             lastNotifiedVersion = message.version;
 
             setTrayUpdateIndicator(true);
+            updateTrayTooltip();
             updateTrayMenu();
 
             console.log(`🔔 Mostrando notificación de actualización v${message.version}.`);
@@ -422,6 +424,7 @@ async function checkForUpdates() {
         lastNotifiedVersion = remoteVersion;
 
         setTrayUpdateIndicator(true);
+        updateTrayTooltip();
 
         console.log(`🆕 Nueva versión disponible: v${remoteVersion}`);
 
@@ -467,6 +470,14 @@ function showUpdateNotification(remoteVersion: string) {
     });
 
     notification.show();
+}
+
+function updateTrayTooltip() {
+    if (!tray) {
+        return;
+    }
+
+    tray.setToolTip(lastNotifiedVersion ? `Wavyn - APP · Actualización disponible` : "Wavyn - APP");
 }
 
 /**
@@ -678,13 +689,17 @@ function updateTrayMenu() {
 
     const updateMenuItem = lastNotifiedVersion
         ? {
-              label: `Actualizar: v${lastNotifiedVersion}`,
+              label: `Actualizar a v${lastNotifiedVersion}`,
               icon: menuIcon("rotate-cw-clock.png"),
               click: () => {
                   void shell.openExternal(UPDATE_PAGE_URL);
               }
           }
         : null;
+
+    const separator: MenuItemConstructorOptions = {
+        type: "separator"
+    };
 
     const contextMenu = Menu.buildFromTemplate([
         {
@@ -694,9 +709,7 @@ function updateTrayMenu() {
             type: "header"
         },
 
-        {
-            type: "separator"
-        },
+        ...(updateMenuItem ? [separator, updateMenuItem, separator] : [separator]),
 
         {
             label: "Abrir Wavyn - APP",
@@ -714,9 +727,7 @@ function updateTrayMenu() {
             }
         },
 
-        {
-            type: "separator"
-        },
+        separator,
 
         {
             label: `Versión ${packageJson.version}`,
@@ -724,11 +735,7 @@ function updateTrayMenu() {
             icon: menuIcon("info.png")
         },
 
-        ...(updateMenuItem ? [updateMenuItem] : []),
-
-        {
-            type: "separator"
-        },
+        separator,
 
         {
             label: "Salir",
