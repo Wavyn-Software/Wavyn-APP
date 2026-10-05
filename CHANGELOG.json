@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.24.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.24.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update UI with new icons and progress label styling\n",
+    "date": "2026-10-05"
+  },
+  {
     "version": "0.23.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.23.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to create update icon from existing ICO file\n",
