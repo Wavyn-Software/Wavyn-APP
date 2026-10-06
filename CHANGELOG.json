@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.25.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.25.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement update notification system with changelog display\n",
+    "date": "2026-10-06"
+  },
+  {
     "version": "0.24.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.24.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update UI with new icons and progress label styling\n",
