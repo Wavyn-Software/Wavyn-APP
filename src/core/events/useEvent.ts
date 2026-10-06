@@ -9,6 +9,8 @@ import EventRouter from "@/shared/core/events/EventRouter";
 export default function useEvent<T = unknown>(type: string, callback: (data: T) => void) {
     const callbackRef = useRef(callback);
 
+    console.log("useEvent", type, callback);
+
     useEffect(() => {
         callbackRef.current = callback;
     }, [callback]);

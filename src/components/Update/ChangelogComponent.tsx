@@ -5,6 +5,7 @@
 import { CalendarDays, PackageOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Loading from "@/components/Panel/Loading";
+import ChangelogDataComponent from "./ChangelogDataComponent";
 
 interface ChangelogData {
     version: string;
@@ -167,11 +168,13 @@ export default function ChangelogComponent() {
 
                                             <time className="changelog-entry-date">
                                                 <CalendarDays size={13} />
-                                                {entry.date}
+                                                {entry.date.split("-").reverse().join("/")}
                                             </time>
                                         </div>
 
-                                        <p className="changelog-entry-description">{entry.description}</p>
+                                        <div className="changelog-entry-description">
+                                            <ChangelogDataComponent message={entry.description} />
+                                        </div>
                                     </div>
                                 </article>
                             ))}

@@ -1,10 +1,15 @@
 // src/app/page.tsx
 
+"use client";
+
 import { Construction, ExternalLink, ListClock, Monitor, RotateCwClock, Settings } from "lucide-react";
 
 import Link from "next/link";
 
 import CopyButton from "@/components/CopyButton/CopyButton";
+import { useState } from "react";
+import useEvent from "@/core/events/useEvent";
+import { MessageType } from "@/shared/socket/MessageType";
 
 interface Page {
     name: string;
@@ -100,6 +105,12 @@ const pages = [
 ] as Page[];
 
 export default function HomePage() {
+    const [lastVersion, setLastVersion] = useState<string | null>(null);
+
+    useEvent(MessageType.AplicationUpdateAvailable, (data: { version: string }) => {
+        setLastVersion(data.version);
+    });
+
     return (
         <main className="home">
             <header className="home-header">
@@ -114,7 +125,19 @@ export default function HomePage() {
                     </div>
                 </div>
 
-                <div className="home-header-version">v{process.env.NEXT_PUBLIC_APP_VERSION}</div>
+                <div className="home-header-actions">
+                    <div className="home-header-version">v{process.env.NEXT_PUBLIC_APP_VERSION}</div>
+
+                    {lastVersion && (
+                        <Link
+                            className="home-header-version home-header-version--update"
+                            href={`/update`}
+                        >
+                            <RotateCwClock size={16} />
+                            Actualizar a la v{lastVersion}
+                        </Link>
+                    )}
+                </div>
             </header>
 
             <div className="home-message-development">

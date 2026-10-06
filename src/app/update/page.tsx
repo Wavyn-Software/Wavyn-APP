@@ -19,6 +19,8 @@ import { useEffect, useState } from "react";
 import packageJson from "../../../package.json";
 import useEvent from "@/core/events/useEvent";
 import Loading from "@/components/Panel/Loading";
+import { MessageType } from "@/shared/socket/MessageType";
+import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
 
 type VersionResponse = {
     version: string;
@@ -88,8 +90,8 @@ export default function UpdatePage() {
     const [update, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
     const [updating, setUpdating] = useState(false);
 
-    useEvent("update-available", (event: CustomEvent<VersionResponse>) => {
-        setLatestVersion(event.detail.version);
+    useEvent(MessageType.AplicationUpdateAvailable, (data: { version: string }) => {
+        setLatestVersion(data.version);
     });
 
     useEffect(() => {
@@ -106,7 +108,7 @@ export default function UpdatePage() {
 
                 const data = await response.json();
 
-                setLocalChange(data);
+                setLocalChange(data[0] ?? null);
             } catch {
                 setLocalChange(null);
             }
@@ -512,7 +514,7 @@ export default function UpdatePage() {
                                     <>
                                         <div className="update-changelog-version">
                                             <span className="update-changelog-version-number">
-                                                v{latestChange.version.replace(/^v/, "")}
+                                                v{latestChange.version?.replace(/^v/, "")}
                                             </span>
 
                                             <span className={`update-changelog-type update-changelog-type--${latestChange.type}`}>
@@ -525,10 +527,12 @@ export default function UpdatePage() {
                                         <div className="update-changelog-date">
                                             <CalendarDays size={14} />
 
-                                            <time>{latestChange.date}</time>
+                                            <time>{latestChange.date.split("-").reverse().join("/")}</time>
                                         </div>
 
-                                        <p className="update-changelog-description">{latestChange.description}</p>
+                                        <div className="update-changelog-description">
+                                            <ChangelogDataComponent message={latestChange.description} />
+                                        </div>
                                     </>
                                 ) : (
                                     <div className="update-changelog-empty">
