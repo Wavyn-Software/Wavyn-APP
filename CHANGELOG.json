@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.26.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.26.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add image URL support and enhance event panel styling\n",
+    "date": "2026-10-07"
+  },
+  {
     "version": "0.25.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.25.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement update notification system with changelog display\n",
