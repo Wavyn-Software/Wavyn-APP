@@ -37,7 +37,8 @@ export default function EventOverlay() {
 
     const remaining = formatEventCountdown(countdown);
 
-    const imageUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
+    const imageAssetUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
+    const imageUrl = settings.imageUrl ?? imageAssetUrl ?? null;
 
     return (
         <main className="event-overlay">

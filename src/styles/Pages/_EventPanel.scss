@@ -117,6 +117,10 @@
       background 0.15s ease,
       color 0.15s ease;
 
+    svg {
+      flex-shrink: 0;
+    }
+
     &--visible {
       border-color: rgba($success, 0.3);
 
@@ -475,7 +479,10 @@
   position: relative;
 
   width: 100%;
+
   box-sizing: border-box;
+
+  flex: 0 0 auto;
 
   overflow: hidden;
 
@@ -483,9 +490,24 @@
   border-radius: $radius;
 
   background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
+
   box-shadow: $glass-shadow;
+
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &--hidden {
+    opacity: 0.55;
+
+    border-color: rgba($warning, 0.22);
+
+    background: linear-gradient(135deg, rgba($warning, 0.045), rgba($text, 0.015));
+  }
 
   &__header {
     display: flex;
@@ -543,6 +565,76 @@
     align-items: center;
 
     padding: 0 13px 13px;
+  }
+
+  &__url {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    padding: 0 13px 13px;
+
+    > span {
+      color: $text-muted;
+
+      font-size: 10px;
+      font-weight: 650;
+
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+
+  &__url-input {
+    position: relative;
+
+    width: 100%;
+
+    .event-panel-control {
+      width: 100%;
+
+      box-sizing: border-box;
+
+      padding-right: 34px;
+    }
+  }
+
+  &__url-clear {
+    position: absolute;
+
+    top: 50%;
+    right: 7px;
+
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: $radius-sm;
+
+    background: transparent;
+
+    color: $text-muted;
+
+    cursor: pointer;
+
+    transform: translateY(-50%);
+
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background: $glass-bg-hover;
+
+      color: $text;
+    }
   }
 
   &__alignment {
@@ -707,4 +799,15 @@
       }
     }
   }
+}
+
+.event-panel__separator {
+  width: 100%;
+  height: 1px;
+
+  flex-shrink: 0;
+
+  margin: 4px 0;
+
+  background: linear-gradient(90deg, transparent, $border, transparent);
 }

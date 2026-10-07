@@ -2,7 +2,7 @@
 
 "use client";
 
-import { CalendarClock, Eye, EyeOff } from "lucide-react";
+import { CalendarClock, Eye, EyeOff, X } from "lucide-react";
 
 import AssetSelector from "@/components/Assets/AssetSelector";
 import EventField from "@/components/Event/EventField";
@@ -135,6 +135,8 @@ export default function EventPanel() {
                     />
                 </EventField>
 
+                <div className="event-panel__separator" />
+
                 <section className={`event-panel-image ${!settings.imageVisible ? "event-panel-image--hidden" : ""}`}>
                     <div className="event-panel-image__header">
                         <div>
@@ -160,8 +162,42 @@ export default function EventPanel() {
                         <AssetSelector
                             type={AssetType.Image}
                             value={settings.image}
-                            onChange={value => change("image", value)}
+                            onChange={value => {
+                                change("image", value);
+                                change("imageUrl", "");
+                            }}
                         />
+                    </div>
+
+                    <div className="event-panel-image__url">
+                        <span>URL de imagen</span>
+
+                        <div className="event-panel-image__url-input">
+                            <input
+                                className="event-panel-control"
+                                type="url"
+                                value={settings.imageUrl}
+                                placeholder="https://ejemplo.com/imagen.png"
+                                onChange={event => {
+                                    const value = event.target.value;
+
+                                    change("imageUrl", value);
+                                    change("image", "");
+                                }}
+                            />
+
+                            {settings.imageUrl && (
+                                <button
+                                    type="button"
+                                    className="event-panel-image__url-clear"
+                                    title="Eliminar URL"
+                                    aria-label="Eliminar URL"
+                                    onClick={() => change("imageUrl", "")}
+                                >
+                                    <X size={14} />
+                                </button>
+                            )}
+                        </div>
                     </div>
 
                     <div className="event-panel-image__actions">

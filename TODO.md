@@ -1,9 +1,8 @@
 [ ] Revisar porque no carga ni el Storage Assets ni la Base de Datos
-[ ] Imagen en evento, + que se pueda poner una URL
-[ ] Mejorar el diseño del WA-Chat
+
+[ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
 [ ] Añadir que se inicie al iniciar el sistema
 [ ] Mejor diseño para las alertas
-[ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
 
 [ ] Cuando se pone un filtro, y se quitar, los mensajes no aparecen en el orden correcto
 [ ] Alertas tambián variantes los tiers de Twitch

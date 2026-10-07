@@ -3,7 +3,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
@@ -374,9 +374,12 @@ export default function WaChatOverlay() {
                                                 ? "wa-chat-bubble-content-broadcaster"
                                                 : "wa-chat-bubble-content"
                                         }
-                                        style={{
-                                            backgroundColor: bubbleBackgroundColor
-                                        }}
+                                        style={
+                                            {
+                                                backgroundColor: bubbleBackgroundColor,
+                                                "--bubble-bg": bubbleBackgroundColor
+                                            } as CSSProperties
+                                        }
                                     >
                                         <div className="wa-chat-author">
                                             {message.badges?.map(badge =>

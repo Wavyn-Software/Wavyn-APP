@@ -1,5 +1,16 @@
 // src/styles/Pages/_WaChatOverlay.scss
 
+// Escala del pico. 1 = tamaño original de WhatsApp (8x12px aprox).
+// Como tu fuente es grande, 1.25 - 1.5 queda más proporcionado.
+$tail-scale: 1.4;
+
+$tail-width: 9px * $tail-scale; // 8px de pico + 1px de solape
+$tail-height: 12px * $tail-scale;
+$tail-overlap: 1px * $tail-scale;
+
+// viewBox 9x12. El borde del bubble está en x=8.
+$tail-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M1.533 2.568 8 11.838H9V0H2.812C1.042 0 .474 1.156 1.533 2.568z'/%3E%3C/svg%3E");
+
 .wa-chat {
   position: relative;
   width: 100%;
@@ -34,32 +45,56 @@
     flex-shrink: 0;
   }
 
+  // La sombra va aquí para que incluya el pico.
   .wa-chat-bubble {
+    position: relative;
     max-width: 80%;
+    isolation: isolate;
+
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+  }
+
+  %bubble-content-base {
+    position: relative;
+    z-index: 1;
+    overflow: visible !important; // anula overflow-hidden de BubbleContent
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+
+    // Pico
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: $tail-width;
+      height: $tail-height;
+      background: var(--bubble-bg);
+
+      -webkit-mask: $tail-shape center / 100% 100% no-repeat;
+      mask: $tail-shape center / 100% 100% no-repeat;
+    }
   }
 
   // Mensajes normales — izquierda
-
   .wa-chat-bubble-content {
-    border: none !important;
-    border-radius: 12px !important;
+    @extend %bubble-content-base;
     border-top-left-radius: 0 !important;
-    padding: 8px 12px !important;
-    box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.25),
-      0 1px 2px rgba(0, 0, 0, 0.2);
+
+    &::after {
+      left: -($tail-width - $tail-overlap);
+    }
   }
 
-  // Mensajes del broadcaster — derecha
-
+  // Mensajes del broadcaster — derecha (la misma forma, espejada)
   .wa-chat-bubble-content-broadcaster {
-    border: none !important;
-    border-radius: 12px !important;
+    @extend %bubble-content-base;
     border-top-right-radius: 0 !important;
-    padding: 8px 12px !important;
-    box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.25),
-      0 1px 2px rgba(0, 0, 0, 0.2);
+
+    &::after {
+      right: -($tail-width - $tail-overlap);
+      transform: scaleX(-1);
+    }
   }
 
   .wa-chat-author {
@@ -80,21 +115,10 @@
     display: flex;
     word-break: break-word;
     align-items: center;
-  }
 
-  .wa-chat-message-content span {
-    white-space: pre-wrap;
-  }
-
-  .wa-chat-emote {
-    display: inline-block;
-    width: auto;
-    object-fit: contain;
-    vertical-align: middle;
-  }
-
-  .wa-chat-message-content span {
-    white-space: pre-wrap;
+    span {
+      white-space: pre-wrap;
+    }
   }
 
   .wa-chat-emote {
