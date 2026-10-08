@@ -66,7 +66,12 @@ export const SettingsKey = {
     CHAT_OVERLAY: "chat.overlay",
     WA_CHAT_OVERLAY: "wa-chat.overlay",
     LINEAL_CHAT_OVERLAY: "lineal-chat.overlay",
-    MULTI_CHAT_OVERLAY: "multi-chat.overlay"
+    MULTI_CHAT_OVERLAY: "multi-chat.overlay",
+
+    // Overlays
+    STARTING_SOON_OVERLAY: "starting-soon.overlay",
+    BE_RIGHT_BACK_OVERLAY: "be-right-back.overlay",
+    ENDING_OVERLAY: "ending.overlay"
 } as const;
 
 export type SettingsKey = (typeof SettingsKey)[keyof typeof SettingsKey];

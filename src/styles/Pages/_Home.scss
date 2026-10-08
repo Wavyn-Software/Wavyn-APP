@@ -78,13 +78,28 @@
       }
     }
 
-    &-version {
+    &-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+
+      gap: 8px;
+
       flex-shrink: 0;
+    }
+
+    &-version {
+      display: inline-flex;
+      align-items: center;
+
+      min-height: 30px;
 
       padding: 6px 10px;
 
-      border: 1px solid $glass-border-soft;
+      box-sizing: border-box;
 
+      border: 1px solid $glass-border-soft;
       border-radius: $radius-sm;
 
       background: linear-gradient(135deg, $glass-bg-strong, $glass-bg);
@@ -96,10 +111,54 @@
 
       letter-spacing: 0.04em;
 
+      text-decoration: none;
+
       box-shadow: $glass-shadow-inset;
 
       backdrop-filter: blur($glass-blur-input);
       -webkit-backdrop-filter: blur($glass-blur-input);
+
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+
+      &--update {
+        display: inline-flex;
+        gap: 6px;
+
+        color: $primary-hover;
+
+        border-color: rgba($primary, 0.28);
+
+        background: linear-gradient(135deg, rgba($primary, 0.14), rgba($primary, 0.055));
+
+        box-shadow:
+          $glass-shadow-inset,
+          0 0 14px rgba($primary, 0.04);
+
+        cursor: pointer;
+
+        &:hover {
+          color: $text;
+
+          border-color: rgba($primary, 0.5);
+
+          background: linear-gradient(135deg, rgba($primary, 0.2), rgba($primary, 0.08));
+
+          box-shadow:
+            $glass-shadow-inset,
+            0 0 18px rgba($primary, 0.08);
+
+          transform: translateY(-1px);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
     }
   }
 
@@ -842,5 +901,15 @@
 @media (max-width: 560px) {
   .home-page-column-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .home-header-version--update {
+    max-width: 110px;
+
+    svg {
+      flex-shrink: 0;
+    }
   }
 }

@@ -18,6 +18,7 @@ export interface EventOverlaySettings {
     visible: boolean;
 
     image: string;
+    imageUrl: string;
     imageVisible: boolean;
     imageAlign: AlignmentBottons;
 
@@ -42,6 +43,8 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
     visible: true,
 
     image: "",
+
+    imageUrl: "",
 
     imageVisible: true,
 

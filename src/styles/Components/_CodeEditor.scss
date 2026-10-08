@@ -1,0 +1,261 @@
+// src/styles/Components/_CodeEditor.scss
+
+@use "../../styles/variables" as *;
+
+.code-editor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+
+  background: $input-bg;
+  color: $text;
+
+  font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  .cm-editor {
+    width: 100%;
+    height: 100%;
+    outline: none;
+    background: transparent;
+    color: $text;
+  }
+
+  .cm-editor.cm-focused {
+    outline: none;
+  }
+
+  .cm-scroller {
+    width: 100%;
+    height: 100%;
+
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+
+    overflow: auto;
+  }
+
+  .cm-content {
+    min-height: 100%;
+    padding: 14px 0;
+
+    caret-color: $primary;
+    font-family: inherit;
+  }
+
+  .cm-line {
+    padding: 0 16px;
+  }
+
+  // --------------------------------------------------
+  // Números de línea
+  // --------------------------------------------------
+
+  .cm-gutters {
+    min-width: 25px;
+
+    border: 0;
+    border-right: 1px solid $glass-border-soft;
+
+    background: $surface;
+    color: $text-muted;
+
+    font-family: inherit;
+    font-size: 11px;
+
+    user-select: none;
+  }
+
+  // .cm-gutter {
+  //   min-width: 44px;
+  // }
+
+  .cm-lineNumbers {
+    min-width: 25px;
+  }
+
+  .cm-lineNumbers .cm-gutterElement {
+    min-width: 25px;
+    box-sizing: border-box;
+
+    padding: 0 10px 0 6px;
+
+    text-align: right;
+
+    color: $text-muted;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  // --------------------------------------------------
+  // Línea activa
+  // --------------------------------------------------
+
+  .cm-activeLine {
+    background: rgba($primary, 0.045);
+  }
+
+  .cm-activeLineGutter {
+    background: rgba($primary, 0.08);
+    color: $text-secondary;
+  }
+
+  // --------------------------------------------------
+  // Selección
+  // --------------------------------------------------
+
+  .cm-selectionBackground,
+  &.cm-focused .cm-selectionBackground {
+    background: rgba($primary, 0.25) !important;
+  }
+
+  .cm-cursor {
+    border-left-color: $primary;
+  }
+
+  // --------------------------------------------------
+  // Brackets
+  // --------------------------------------------------
+
+  .cm-matchingBracket {
+    background: rgba($primary, 0.15);
+    outline: 1px solid rgba($primary, 0.35);
+  }
+
+  // --------------------------------------------------
+  // Fold gutter
+  // --------------------------------------------------
+
+  .cm-foldGutter {
+    width: 18px;
+  }
+
+  .cm-foldGutter .cm-gutterElement {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 18px;
+    padding: 0;
+
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $text-secondary;
+    }
+  }
+
+  // --------------------------------------------------
+  // Syntax highlighting
+  // --------------------------------------------------
+
+  .ͼb {
+    color: #e06c75;
+  }
+
+  .ͼc {
+    color: #61afef;
+  }
+
+  .ͼd {
+    color: #98c379;
+  }
+
+  .ͼe {
+    color: #c678dd;
+  }
+
+  .ͼf {
+    color: #d19a66;
+  }
+
+  .ͼg {
+    color: #56b6c2;
+  }
+
+  // --------------------------------------------------
+  // Scrollbar
+  // --------------------------------------------------
+
+  .cm-scroller {
+    scrollbar-width: thin;
+    scrollbar-color: $border-hover transparent;
+  }
+
+  .cm-scroller::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .cm-scroller::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .cm-scroller::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: $border;
+
+    &:hover {
+      background: $border-hover;
+    }
+  }
+
+  // --------------------------------------------------
+  // Placeholder / selección nativa
+  // --------------------------------------------------
+
+  .cm-content::selection {
+    background: rgba($primary, 0.25);
+  }
+
+  .cm-lintRange-error {
+    background-image: none;
+    border-bottom: 2px wavy $danger;
+  }
+
+  .cm-lintRange-warning {
+    background-image: none;
+    border-bottom: 2px wavy $warning;
+  }
+
+  .cm-lint-marker-error {
+    color: $danger;
+  }
+
+  .cm-lint-marker-warning {
+    color: $warning;
+  }
+
+  .cm-tooltip-lint {
+    border: 1px solid $glass-border;
+    border-radius: $radius-sm;
+    background: $surface-raised;
+    color: $text;
+    box-shadow: $glass-shadow;
+
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11px;
+  }
+
+  .cm-diagnostic {
+    padding: 6px 8px;
+  }
+
+  .cm-diagnostic-error {
+    border-left: 2px solid $danger;
+  }
+
+  .cm-diagnostic-warning {
+    border-left: 2px solid $warning;
+  }
+}

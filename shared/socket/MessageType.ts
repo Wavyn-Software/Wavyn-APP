@@ -41,7 +41,13 @@ export enum MessageType {
     ApplicationGetStatus = "application.get-status",
     ApplicationStatus = "application.status",
     ApplicationStatusUpdated = "application.status.updated",
+    AplicationUpdateAvailable = "application.update-available",
 
     // StreamElements
-    StreamElementsModeration = "streamelements.moderation"
+    StreamElementsModeration = "streamelements.moderation",
+
+    // Overlays
+    StartingSoonSettingsUpdated = "starting-soon.settings.updated",
+    BeRightBackSettingsUpdated = "be-right-back.settings.updated",
+    EndingSettingsUpdated = "ending.settings.updated"
 }

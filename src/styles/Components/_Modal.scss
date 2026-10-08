@@ -15,6 +15,7 @@
 
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 
   &-dialog {
     width: 100%;
@@ -22,14 +23,15 @@
 
     overflow: hidden;
 
-    background: $glass-bg-strong;
+    background: $surface-raised;
+    color: $text;
 
     border: 1px solid $glass-border;
-    backdrop-filter: blur($glass-blur);
-    -webkit-backdrop-filter: blur($glass-blur);
-    border-radius: 12px;
+    border-radius: $radius;
 
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    box-shadow:
+      $glass-shadow,
+      0 24px 80px rgba(0, 0, 0, 0.5);
   }
 
   &-header {
@@ -38,8 +40,7 @@
     h2 {
       margin: 0;
 
-      color: #e6ecf5;
-
+      color: $text;
       font-size: 18px;
     }
   }
@@ -50,8 +51,7 @@
     p {
       margin: 0;
 
-      color: #8a96ab;
-
+      color: $text-secondary;
       font-size: 14px;
       line-height: 1.5;
     }
@@ -65,6 +65,7 @@
     padding: 16px 24px;
 
     border-top: 1px solid $glass-border;
+    background: $surface;
   }
 
   &-cancel,
@@ -72,7 +73,7 @@
     padding: 9px 16px;
 
     border: 0;
-    border-radius: 8px;
+    border-radius: $radius-sm;
 
     font-weight: 600;
 
@@ -85,9 +86,8 @@
   }
 
   &-cancel {
-    color: #e6ecf5;
-
-    background: $glass-bg-hover;
+    color: $text;
+    background: $surface-hover;
 
     &:hover:not(:disabled) {
       background: $glass-bg-hover;
@@ -96,11 +96,10 @@
 
   &-confirm {
     color: #fff;
-
-    background: #dc3545;
+    background: $danger;
 
     &:hover:not(:disabled) {
-      background: #ef4756;
+      background: $danger-hover;
     }
   }
 }
@@ -108,31 +107,25 @@
 .confirm-modal-input {
   display: flex;
   flex-direction: column;
-
   gap: 8px;
 
   span {
-    color: #8a96ab;
-
+    color: $text-secondary;
     font-size: 12px;
     font-weight: 600;
   }
 
   input {
     width: 100%;
-
     padding: 10px 12px;
-
     box-sizing: border-box;
 
-    border: 1px solid #202d40;
-    border-radius: 8px;
-
+    border: 1px solid $border;
+    border-radius: $radius-sm;
     outline: none;
 
     background: $input-bg;
-
-    color: #edf2fa;
+    color: $text;
 
     font-size: 13px;
 
@@ -141,9 +134,9 @@
       box-shadow 0.15s;
 
     &:focus {
-      border-color: #3978f6;
+      border-color: $primary;
 
-      box-shadow: 0 0 0 2px rgba(57, 120, 246, 0.15);
+      box-shadow: 0 0 0 2px rgba($primary, 0.15);
     }
   }
 }
@@ -159,8 +152,10 @@
 
   padding: 2rem;
 
-  background: rgb(5 8 15 / 82%);
+  background: rgba(5, 8, 15, 0.82);
+
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 
   animation: modal-fade-in 0.15s ease;
 }
@@ -175,19 +170,18 @@
 
   overflow: hidden;
 
-  background: $glass-bg-strong;
+  background: $surface-raised;
+  color: $text;
 
   border: 1px solid $glass-border;
-
-  border-radius: 14px;
+  border-radius: $radius;
 
   opacity: 1;
 
   box-shadow:
     $glass-shadow,
-    0 25px 80px rgb(0 0 0 / 55%);
+    0 25px 80px rgba(0, 0, 0, 0.55);
 }
-
 .modal-header {
   display: flex;
   align-items: center;

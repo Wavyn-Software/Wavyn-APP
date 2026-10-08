@@ -21,6 +21,10 @@ import LinealChatHandler from "./handlers/LinealChatHandler";
 import MultiChatHandler from "./handlers/MultiChatHandler";
 import WaChatHandler from "./handlers/WaChatHandler";
 
+import StartingSoonHandler from "./handlers/StartingSoonHandler";
+import EndingHandler from "./handlers/EndingHandler";
+import BeRightBackHandler from "./handlers/BeRightBackHandler";
+
 import SchedulerHandler from "./handlers/SchedulerHandler";
 
 import EventBus from "@/server/core/events/EventBus";
@@ -235,6 +239,21 @@ class WebSocketModule implements Lifecycle {
                         MultiChatHandler.settingsUpdated(event.data);
 
                         break;
+
+                    // Overlay
+
+                    case MessageType.StartingSoonSettingsUpdated:
+                        StartingSoonHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    case MessageType.EndingSettingsUpdated:
+                        EndingHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    case MessageType.BeRightBackSettingsUpdated:
+                        BeRightBackHandler.settingsUpdated(event.data);
                 }
             });
         });

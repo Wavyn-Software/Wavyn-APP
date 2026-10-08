@@ -7,7 +7,11 @@ import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 const REDIS_WS_URL = "wss://redis.xtomanuel.dev";
-const CHANNEL = "streamelements:moderation";
+
+const MODERATION_CHANNEL = "streamelements:moderation";
+const UPDATE_CHANNEL = "wavyn-app:update";
+
+const CHANNELS = [MODERATION_CHANNEL, UPDATE_CHANNEL];
 
 type StreamElementsModerationEvent =
     | {
@@ -22,6 +26,13 @@ type StreamElementsModerationEvent =
           broadcast: string;
           platform: Platform;
       };
+
+type UpdateAvailableEvent = {
+    type: "update.available";
+    fileName: string;
+    version: string;
+    timestamp: number;
+};
 
 interface RedisMessage {
     channel: string;
@@ -38,52 +49,83 @@ class StreamElementsModerationService {
 
         const params = new URLSearchParams({
             mode: "sub",
-            channel: CHANNEL
+            channel: CHANNELS.join(",")
         });
 
         const url = `${REDIS_WS_URL}/?${params.toString()}`;
 
-        console.log("[StreamElements Moderation] Conectando a Redis WS:", url);
+        console.log("[WebSocket] Conectando a Redis WS:", url);
 
         const ws = new WebSocket(url);
 
         this.ws = ws;
 
         ws.on("open", () => {
-            console.log("[StreamElements Moderation] Redis WS conectado");
+            console.log("[WebSocket] Redis WS conectado");
         });
 
         ws.on("message", data => {
             try {
                 const raw = data.toString();
 
-                // console.log("[StreamElements Moderation] Redis WS mensaje recibido:", raw);
-
                 const redisMessage = JSON.parse(raw) as RedisMessage;
 
-                if (redisMessage.channel !== CHANNEL || typeof redisMessage.message !== "string") {
+                if (!CHANNELS.includes(redisMessage.channel) || typeof redisMessage.message !== "string") {
                     return;
                 }
 
-                const moderation = JSON.parse(redisMessage.message) as StreamElementsModerationEvent;
+                /**
+                 * -------------------------------------------------
+                 * StreamElements Moderation
+                 * -------------------------------------------------
+                 */
 
-                // console.log("[StreamElements Moderation] Publicando evento:", moderation);
+                if (redisMessage.channel === MODERATION_CHANNEL) {
+                    const message = JSON.parse(redisMessage.message) as StreamElementsModerationEvent;
 
-                EventBus.publish({
-                    type: MessageType.StreamElementsModeration,
-                    data: moderation
-                });
+                    EventBus.publish({
+                        type: MessageType.StreamElementsModeration,
+                        data: message
+                    });
+
+                    return;
+                }
+
+                /**
+                 * -------------------------------------------------
+                 * Application Update Available
+                 * -------------------------------------------------
+                 */
+
+                if (redisMessage.channel === UPDATE_CHANNEL) {
+                    const message = JSON.parse(redisMessage.message) as UpdateAvailableEvent;
+
+                    if (message.type !== "update.available") {
+                        return;
+                    }
+
+                    EventBus.publish({
+                        type: MessageType.AplicationUpdateAvailable,
+                        data: {
+                            fileName: message.fileName,
+                            version: message.version,
+                            timestamp: message.timestamp
+                        }
+                    });
+
+                    return;
+                }
             } catch (error) {
-                console.error("[StreamElements Moderation] Error procesando evento:", error);
+                console.error("[WebSocket] Error procesando evento:", error);
             }
         });
 
         ws.on("error", error => {
-            console.error("[StreamElements Moderation] Redis WS error:", error);
+            console.error("[WebSocket] Redis WS error:", error);
         });
 
         ws.on("close", (code, reason) => {
-            console.log("[StreamElements Moderation] Redis WS cerrado:", code, reason.toString());
+            console.log("[WebSocket] Redis WS cerrado:", code, reason.toString());
 
             if (this.ws === ws) {
                 this.ws = null;

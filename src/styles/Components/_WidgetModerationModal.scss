@@ -6,14 +6,19 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   padding: 24px;
   box-sizing: border-box;
   overflow: hidden;
+
   background: rgba(0, 0, 0, 0.72);
+
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 
   &__content {
     width: min(900px, 100%);
@@ -26,17 +31,14 @@
     overflow: hidden;
 
     border: 1px solid $glass-border;
-    border-radius: 10px;
+    border-radius: $radius;
 
-    background: $glass-bg-strong;
-    color: #edf2fa;
+    background: $surface-raised;
+    color: $text;
 
     box-shadow:
       $glass-shadow,
       0 20px 60px rgba(0, 0, 0, 0.35);
-
-    backdrop-filter: blur($glass-blur);
-    -webkit-backdrop-filter: blur($glass-blur);
   }
 
   &__header {
