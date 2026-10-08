@@ -218,7 +218,36 @@ if (fs.existsSync(pnpmNodeModules)) {
  * ------------------------------------------------------------
  */
 
-const requiredPackages = ["next", "react", "react-dom", "@next/env", "@swc/helpers", "styled-jsx", "sharp"];
+const requiredPackages = ["next", "react", "react-dom", "@next/env", "@swc/helpers", "styled-jsx", "sharp", "better-sqlite3"];
+
+function findPackageSource(packageName) {
+    const packageParts = packageName.split("/");
+
+    const candidates = [
+        path.join(standaloneNodeModules, ".pnpm", "node_modules", ...packageParts),
+        path.join(root, "node_modules", ...packageParts)
+    ];
+
+    for (const candidate of candidates) {
+        if (fs.existsSync(candidate)) {
+            return candidate;
+        }
+    }
+
+    const pnpmStore = path.join(root, "node_modules", ".pnpm");
+
+    if (fs.existsSync(pnpmStore)) {
+        for (const entry of fs.readdirSync(pnpmStore)) {
+            const candidate = path.join(pnpmStore, entry, "node_modules", ...packageParts);
+
+            if (fs.existsSync(candidate)) {
+                return candidate;
+            }
+        }
+    }
+
+    return null;
+}
 
 console.log("");
 console.log("📦 Asegurando paquetes críticos de Next.js...");
@@ -228,31 +257,23 @@ for (const packageName of requiredPackages) {
 
     const destinationPackage = path.join(standaloneNodeModules, ...packageParts);
 
-    const sourcePackage = path.join(pnpmNodeModules, ...packageParts);
-
-    /**
-     * Ya existe directamente.
-     */
     if (fs.existsSync(destinationPackage)) {
         console.log(`   ✅ ${packageName} ya está disponible`);
-
         continue;
     }
 
-    /**
-     * Intentar obtenerlo desde .pnpm/node_modules.
-     */
-    if (fs.existsSync(sourcePackage)) {
+    const sourcePackage = findPackageSource(packageName);
+
+    if (sourcePackage) {
         console.log(`   📦 Materializando ${packageName}...`);
+        console.log(`      Desde: ${sourcePackage}`);
+        console.log(`      Hasta: ${destinationPackage}`);
 
         copyRecursive(sourcePackage, destinationPackage);
 
         continue;
     }
 
-    /**
-     * No se ha encontrado.
-     */
     console.warn(`   ⚠️ No se encontró ${packageName}`);
 }
 
@@ -292,7 +313,9 @@ const importantPaths = [
     ["react-dom", path.join(standaloneNodeModules, "react-dom")],
     ["@swc/helpers", path.join(standaloneNodeModules, "@swc", "helpers")],
     ["styled-jsx", path.join(standaloneNodeModules, "styled-jsx")],
-    ["sharp", path.join(standaloneNodeModules, "sharp")]
+    ["sharp", path.join(standaloneNodeModules, "sharp")],
+    ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3")],
+    ["better-sqlite3 native", path.join(standaloneNodeModules, "better-sqlite3", "build", "Release", "better_sqlite3.node")]
 ];
 
 console.log("");
@@ -345,6 +368,8 @@ const resolutionChecks = [
     ["@next/env", path.join(standaloneNodeModules, "@next", "env", "dist", "index.js")],
     ["react", path.join(standaloneNodeModules, "react", "index.js")],
     ["react-dom", path.join(standaloneNodeModules, "react-dom", "index.js")],
+    ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3", "lib", "index.js")],
+    ["better-sqlite3 native", path.join(standaloneNodeModules, "better-sqlite3", "build", "Release", "better_sqlite3.node")],
     [".next/static", destinationStatic]
 ];
 

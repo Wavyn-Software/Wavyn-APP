@@ -1,4 +1,4 @@
-[ ] Revisar porque no carga ni el Storage Assets ni la Base de Datos
+[ ] Notificación de error al iniciar el programa
 
 [ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream
 [ ] Añadir que se inicie al iniciar el sistema
