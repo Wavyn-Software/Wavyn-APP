@@ -1,12 +1,12 @@
-// src/app/api/brb/route.ts
+// src/app/api/be-right-back/route.ts
 
 import { NextResponse } from "next/server";
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import { type BRBSettings } from "@/shared/models/BeRightBackSettings";
+import { type BeRightBackSettings as BRBSettings } from "@/shared/models/BeRightBackSettings";
 
-const SETTINGS_KEY = "brb.overlay";
+const SETTINGS_KEY = "be-right-back.overlay";
 
 function parseSettings(value: string | null): BRBSettings {
     if (!value) {
