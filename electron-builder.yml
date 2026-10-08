@@ -48,6 +48,14 @@ extraResources:
   # Se copia TODO dist/next como una única unidad
   - from: dist/next
     to: next
+    filter:
+      - "**/*"
+      - "!node_modules/**"
+
+  - from: dist/next/node_modules
+    to: next/node_modules
+    filter:
+      - "**/*"
 
   # ─────────────────────────────────────────
   # Recursos compartidos
