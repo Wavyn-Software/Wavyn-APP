@@ -11,7 +11,7 @@
     "scripts": {
         "turbo": "node node_modules/turbo/bin/turbo run dev",
         "dev": "node scripts/next-dev.mjs",
-        "build": "node scripts/clean-next-build.mjs && next build && node scripts/copy-next-standalone.mjs",
+        "build": "node scripts/clean-next-build.mjs && next build --webpack && node scripts/copy-next-standalone.mjs",
         "start": "next start",
         "lint": "eslint",
         "electron:build": "tsc -p tsconfig.electron.json && tsc-alias -p tsconfig.electron.json && node scripts/fix-electron-import.mjs && node scripts/copy-electron-dependencies.mjs",
