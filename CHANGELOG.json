@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.28.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.28.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add hooks for Be Right Back, Ending, and Starting Soon settings management\n\n🐛 Bug Fixes:\n-  correct file path and settings key for Be Right Back API\n",
+    "date": "2026-10-08"
+  },
+  {
     "version": "0.27.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.27.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update modal styles for improved accessibility and visual consistency\n",
