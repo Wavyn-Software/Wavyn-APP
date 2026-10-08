@@ -81,7 +81,7 @@ const pages = [
         description: "Overlay de 'Starting Soon' para el stream.",
         routes: {
             // overlay: "/starting-soon",
-            // panel: "/panel/starting-soon"
+            panel: "/panel/starting-soon"
         }
     },
     {
@@ -90,7 +90,7 @@ const pages = [
         description: "Overlay de 'Be Right Back' para el stream.",
         routes: {
             // overlay: "/be-right-back",
-            // panel: "/panel/be-right-back"
+            panel: "/panel/be-right-back"
         }
     },
     {
@@ -99,7 +99,7 @@ const pages = [
         description: "Overlay de 'Ending' para el stream.",
         routes: {
             // overlay: "/ending",
-            // panel: "/panel/ending"
+            panel: "/panel/ending"
         }
     }
 ] as Page[];
