@@ -57,6 +57,9 @@ extraResources:
     filter:
       - "**/*"
 
+  - from: dist/electron/public
+    to: next/public
+
   # ─────────────────────────────────────────
   # Recursos compartidos
   # ─────────────────────────────────────────
