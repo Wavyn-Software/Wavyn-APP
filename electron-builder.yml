@@ -45,20 +45,9 @@ extraResources:
   # Next.js
   # ─────────────────────────────────────────
 
-  - from: dist/next/.next
-    to: next/.next
-
-  - from: dist/next/node_modules
-    to: next/node_modules
-
-  - from: dist/electron/public
-    to: next/public
-
-  - from: dist/next/server.js
-    to: next/server.js
-
-  - from: dist/next/package.json
-    to: next/package.json
+  # Se copia TODO dist/next como una única unidad
+  - from: dist/next
+    to: next
 
   # ─────────────────────────────────────────
   # Recursos compartidos

@@ -2,12 +2,6 @@
 
     ; Durante la instalación de una nueva versión, eliminamos
     ; temporalmente las referencias al antiguo desinstalador.
-    ;
-    ; Esto evita que NSIS intente ejecutar:
-    ;
-    ;   Uninstall Wavyn - APP.exe /S ... --updated ...
-    ;
-    ; que es el que está produciendo el falso "app cannot be closed".
 
     SetRegView 64
 
@@ -24,6 +18,14 @@
 
     DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "UninstallString"
     DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "QuietUninstallString"
+
+
+    ; ============================================================
+    ; LIMPIAR NEXT.JS DE LA VERSIÓN ANTERIOR
+    ; ============================================================
+
+    RMDir /r "$INSTDIR\resources\next"
+
 
 !macroend
 
