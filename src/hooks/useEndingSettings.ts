@@ -4,16 +4,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { type EndingSettings } from "@/shared/models/EndingSettings";
+import { type EndingOverlaySettings } from "@/shared/models/EndingOverlaySettings";
 
 interface UseEndingSettingsOptions {
-    onSaved?(settings: EndingSettings): void;
+    onSaved?(settings: EndingOverlaySettings): void;
 }
 
 const AUTOSAVE_DELAY = 500;
 
 export default function useEndingSettings(options: UseEndingSettingsOptions = {}) {
-    const [settings, setSettings] = useState<EndingSettings>({} as EndingSettings);
+    const [settings, setSettings] = useState<EndingOverlaySettings>({} as EndingOverlaySettings);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -38,7 +38,7 @@ export default function useEndingSettings(options: UseEndingSettingsOptions = {}
                 return;
             }
 
-            const data = (await response.json()) as EndingSettings;
+            const data = (await response.json()) as EndingOverlaySettings;
 
             setSettings(data);
 
@@ -77,7 +77,7 @@ export default function useEndingSettings(options: UseEndingSettingsOptions = {}
 
                 const data = (await response.json()) as {
                     ok: boolean;
-                    settings: EndingSettings;
+                    settings: EndingOverlaySettings;
                 };
 
                 onSavedRef.current?.(data.settings);
@@ -93,7 +93,7 @@ export default function useEndingSettings(options: UseEndingSettingsOptions = {}
         };
     }, [settings, loading]);
 
-    const updateFromServer = useCallback((settings: EndingSettings) => {
+    const updateFromServer = useCallback((settings: EndingOverlaySettings) => {
         setSettings(settings);
     }, []);
 

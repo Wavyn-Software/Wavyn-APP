@@ -21,6 +21,7 @@ export default function EventPanel() {
 
     const { settings, setSettings, loading, saving } = useEndingSettings({
         onSaved: settings => {
+            console.log("[Ending] Guardado:", settings);
             socket.send({
                 type: MessageType.EndingSettingsUpdated,
                 data: settings

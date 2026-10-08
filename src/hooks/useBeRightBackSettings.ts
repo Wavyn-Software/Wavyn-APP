@@ -4,16 +4,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { type BeRightBackSettings } from "@/shared/models/BeRightBackSettings";
+import { type BeRightBackOverlaySettings } from "@/shared/models/BeRightBackOverlaySettings";
 
 interface UseBeRightBackSettingsOptions {
-    onSaved?(settings: BeRightBackSettings): void;
+    onSaved?(settings: BeRightBackOverlaySettings): void;
 }
 
 const AUTOSAVE_DELAY = 500;
 
 export default function useBRBSettings(options: UseBeRightBackSettingsOptions = {}) {
-    const [settings, setSettings] = useState<BeRightBackSettings>({} as BeRightBackSettings);
+    const [settings, setSettings] = useState<BeRightBackOverlaySettings>({} as BeRightBackOverlaySettings);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -38,7 +38,7 @@ export default function useBRBSettings(options: UseBeRightBackSettingsOptions = 
                 return;
             }
 
-            const data = (await response.json()) as BeRightBackSettings;
+            const data = (await response.json()) as BeRightBackOverlaySettings;
 
             setSettings(data);
 
@@ -77,7 +77,7 @@ export default function useBRBSettings(options: UseBeRightBackSettingsOptions = 
 
                 const data = (await response.json()) as {
                     ok: boolean;
-                    settings: BeRightBackSettings;
+                    settings: BeRightBackOverlaySettings;
                 };
 
                 onSavedRef.current?.(data.settings);
@@ -93,7 +93,7 @@ export default function useBRBSettings(options: UseBeRightBackSettingsOptions = 
         };
     }, [settings, loading]);
 
-    const updateFromServer = useCallback((settings: BeRightBackSettings) => {
+    const updateFromServer = useCallback((settings: BeRightBackOverlaySettings) => {
         setSettings(settings);
     }, []);
 

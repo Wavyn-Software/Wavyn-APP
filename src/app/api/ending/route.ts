@@ -4,11 +4,11 @@ import { NextResponse } from "next/server";
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import { type EndingSettings } from "@/shared/models/EndingSettings";
+import { type EndingOverlaySettings } from "@/shared/models/EndingOverlaySettings";
 
 const SETTINGS_KEY = "ending.overlay";
 
-function parseSettings(value: string | null): EndingSettings {
+function parseSettings(value: string | null): EndingOverlaySettings {
     if (!value) {
         return {
             html: "",
@@ -18,7 +18,7 @@ function parseSettings(value: string | null): EndingSettings {
     }
 
     try {
-        const parsed = JSON.parse(value) as Partial<EndingSettings>;
+        const parsed = JSON.parse(value) as Partial<EndingOverlaySettings>;
 
         return {
             html: String(parsed.html ?? ""),
@@ -41,11 +41,11 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-    const body = (await request.json()) as Partial<EndingSettings>;
+    const body = (await request.json()) as Partial<EndingOverlaySettings>;
 
     const current = parseSettings(SettingsRepository.get(SETTINGS_KEY));
 
-    const settings: EndingSettings = {
+    const settings: EndingOverlaySettings = {
         html: String(body.html ?? current.html),
         css: String(body.css ?? current.css),
         js: String(body.js ?? current.js)

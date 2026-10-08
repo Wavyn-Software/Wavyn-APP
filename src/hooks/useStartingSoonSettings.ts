@@ -4,16 +4,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { type StartingSoonSettings } from "@/shared/models/StartingSoonSettings";
+import { type StartingSoonOverlaySettings } from "@/shared/models/StartingSoonOverlaySettings";
 
 interface UseStartingSoonSettingsOptions {
-    onSaved?(settings: StartingSoonSettings): void;
+    onSaved?(settings: StartingSoonOverlaySettings): void;
 }
 
 const AUTOSAVE_DELAY = 500;
 
 export default function useStartingSoonSettings(options: UseStartingSoonSettingsOptions = {}) {
-    const [settings, setSettings] = useState<StartingSoonSettings>({} as StartingSoonSettings);
+    const [settings, setSettings] = useState<StartingSoonOverlaySettings>({} as StartingSoonOverlaySettings);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -38,7 +38,7 @@ export default function useStartingSoonSettings(options: UseStartingSoonSettings
                 return;
             }
 
-            const data = (await response.json()) as StartingSoonSettings;
+            const data = (await response.json()) as StartingSoonOverlaySettings;
 
             setSettings(data);
 
@@ -77,7 +77,7 @@ export default function useStartingSoonSettings(options: UseStartingSoonSettings
 
                 const data = (await response.json()) as {
                     ok: boolean;
-                    settings: StartingSoonSettings;
+                    settings: StartingSoonOverlaySettings;
                 };
 
                 onSavedRef.current?.(data.settings);
@@ -93,7 +93,7 @@ export default function useStartingSoonSettings(options: UseStartingSoonSettings
         };
     }, [settings, loading]);
 
-    const updateFromServer = useCallback((settings: StartingSoonSettings) => {
+    const updateFromServer = useCallback((settings: StartingSoonOverlaySettings) => {
         setSettings(settings);
     }, []);
 

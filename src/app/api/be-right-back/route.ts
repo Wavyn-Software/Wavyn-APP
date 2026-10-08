@@ -4,11 +4,11 @@ import { NextResponse } from "next/server";
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import { type BeRightBackSettings as BRBSettings } from "@/shared/models/BeRightBackSettings";
+import { type BeRightBackOverlaySettings } from "@/shared/models/BeRightBackOverlaySettings";
 
 const SETTINGS_KEY = "be-right-back.overlay";
 
-function parseSettings(value: string | null): BRBSettings {
+function parseSettings(value: string | null): BeRightBackOverlaySettings {
     if (!value) {
         return {
             html: "",
@@ -18,7 +18,7 @@ function parseSettings(value: string | null): BRBSettings {
     }
 
     try {
-        const parsed = JSON.parse(value) as Partial<BRBSettings>;
+        const parsed = JSON.parse(value) as Partial<BeRightBackOverlaySettings>;
 
         return {
             html: String(parsed.html ?? ""),
@@ -41,11 +41,11 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-    const body = (await request.json()) as Partial<BRBSettings>;
+    const body = (await request.json()) as Partial<BeRightBackOverlaySettings>;
 
     const current = parseSettings(SettingsRepository.get(SETTINGS_KEY));
 
-    const settings: BRBSettings = {
+    const settings: BeRightBackOverlaySettings = {
         html: String(body.html ?? current.html),
         css: String(body.css ?? current.css),
         js: String(body.js ?? current.js)

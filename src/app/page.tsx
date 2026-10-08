@@ -80,7 +80,7 @@ const pages = [
         isInDevelopment: true,
         description: "Overlay de 'Starting Soon' para el stream.",
         routes: {
-            // overlay: "/starting-soon",
+            overlay: "/starting-soon",
             panel: "/panel/starting-soon"
         }
     },
@@ -89,7 +89,7 @@ const pages = [
         isInDevelopment: true,
         description: "Overlay de 'Be Right Back' para el stream.",
         routes: {
-            // overlay: "/be-right-back",
+            overlay: "/be-right-back",
             panel: "/panel/be-right-back"
         }
     },
@@ -98,7 +98,7 @@ const pages = [
         isInDevelopment: true,
         description: "Overlay de 'Ending' para el stream.",
         routes: {
-            // overlay: "/ending",
+            overlay: "/ending",
             panel: "/panel/ending"
         }
     }

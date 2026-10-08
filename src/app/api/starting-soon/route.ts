@@ -4,11 +4,11 @@ import { NextResponse } from "next/server";
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import { type StartingSoonSettings } from "@/shared/models/StartingSoonSettings";
+import { type StartingSoonOverlaySettings } from "@/shared/models/StartingSoonOverlaySettings";
 
 const SETTINGS_KEY = "starting-soon.overlay";
 
-function parseSettings(value: string | null): StartingSoonSettings {
+function parseSettings(value: string | null): StartingSoonOverlaySettings {
     if (!value) {
         return {
             html: "",
@@ -18,7 +18,7 @@ function parseSettings(value: string | null): StartingSoonSettings {
     }
 
     try {
-        const parsed = JSON.parse(value) as Partial<StartingSoonSettings>;
+        const parsed = JSON.parse(value) as Partial<StartingSoonOverlaySettings>;
 
         return {
             html: String(parsed.html ?? ""),
@@ -41,11 +41,11 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-    const body = (await request.json()) as Partial<StartingSoonSettings>;
+    const body = (await request.json()) as Partial<StartingSoonOverlaySettings>;
 
     const current = parseSettings(SettingsRepository.get(SETTINGS_KEY));
 
-    const settings: StartingSoonSettings = {
+    const settings: StartingSoonOverlaySettings = {
         html: String(body.html ?? current.html),
         css: String(body.css ?? current.css),
         js: String(body.js ?? current.js)
