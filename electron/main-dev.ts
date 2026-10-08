@@ -16,6 +16,17 @@ const URL = `http://localhost:${PORT}`;
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
 const UPDATE_PAGE_URL = `${URL}/update`;
 
+app.setAppUserModelId("com.xtomanuel.wavyn-app");
+
+if (process.platform === "win32") {
+    Notification.handleActivation(details => {
+        if (details.type === "click") {
+            console.log("🖱️ Activación de notificación recibida.");
+            void shell.openExternal(UPDATE_PAGE_URL);
+        }
+    });
+}
+
 let lastNotifiedVersion: string | null = null;
 
 let nextProcess: ChildProcess | null = null;
@@ -979,10 +990,6 @@ async function start() {
 /**
  * Electron listo.
  */
-
-if (process.platform === "win32") {
-    app.setAppUserModelId("com.xtomanuel.wavyn-app");
-}
 
 void app.whenReady().then(() => {
     void start().catch(error => {
