@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.33.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.33.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update Next.js resource copying to exclude node_modules\n",
+    "date": "2026-10-08"
+  },
+  {
     "version": "0.32.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.32.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline uninstallation process and simplify Next.js resource copying\n",
