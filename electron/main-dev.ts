@@ -10,6 +10,11 @@ import packageJson from "../package.json";
 
 import { Menu, Notification, Tray, app, nativeImage, shell, type MenuItemConstructorOptions } from "electron";
 
+interface OccupiedPort {
+    port: number;
+    pid: number;
+}
+
 const PORT = 5180;
 const URL = `http://localhost:${PORT}`;
 
@@ -39,6 +44,189 @@ let shutdownPromise: Promise<void> | null = null;
 let updateSubscription: WebSocket | null = null;
 let commandSocket: net.Socket | null = null;
 let commandBuffer = "";
+
+let portErrorNotification: Notification | null = null;
+let retryingPortRecovery = false;
+
+/**
+ * Espera el tiempo indicado antes de continuar.
+ */
+function delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function showPortErrorNotification(ports: OccupiedPort[]) {
+    if (!Notification.isSupported()) {
+        console.error("❌ Las notificaciones de Windows no están disponibles.");
+        return;
+    }
+
+    const details = ports.map(({ port, pid }) => `Puerto ${port}: PID ${pid}`).join("\n");
+
+    portErrorNotification?.close();
+
+    const notification = new Notification({
+        title: "Wavyn - APP no puede iniciarse",
+        body: `Hay puertos ocupados: ${ports.map(({ port }) => port).join(", ")}.`,
+        actions: [
+            {
+                type: "button",
+                text: "Reintentar"
+            }
+        ],
+        timeoutType: "never",
+        silent: false
+    });
+
+    portErrorNotification = notification;
+
+    notification.on("action", (_event, actionIndex) => {
+        if (actionIndex !== 0 || retryingPortRecovery || shuttingDown) {
+            return;
+        }
+
+        retryingPortRecovery = true;
+
+        void (async () => {
+            try {
+                notification.close();
+
+                const pids = [...new Set(ports.map(({ pid }) => pid))];
+
+                for (const pid of pids) {
+                    await killProcessTree(pid, `proceso del puerto (PID ${pid})`);
+                }
+
+                await delay(750);
+
+                const remainingPorts = await getOccupiedPorts();
+
+                if (remainingPorts.length > 0) {
+                    showPortErrorNotification(remainingPorts);
+                    return;
+                }
+
+                // Reiniciar los servicios sin volver a lanzar otra instancia
+                // de Electron.
+                await restartServicesAfterPortRecovery();
+            } catch (error) {
+                console.error("❌ Error al liberar los puertos:", error);
+
+                showPortErrorNotification(await getOccupiedPorts());
+            } finally {
+                retryingPortRecovery = false;
+            }
+        })();
+    });
+
+    notification.on("failed", (_event, error) => {
+        console.error("❌ Error mostrando la notificación de puertos:", error);
+    });
+
+    notification.show();
+
+    console.error(`❌ Puertos ocupados:\n${details}`);
+}
+
+async function restartServicesAfterPortRecovery(): Promise<void> {
+    if (shuttingDown) {
+        return;
+    }
+
+    startServer();
+    startNext();
+
+    await waitForNext();
+
+    if (shuttingDown) {
+        return;
+    }
+
+    console.log(`🌐 Next.js disponible en ${URL}`);
+
+    createTray();
+    connectCommandServer();
+
+    const configuration = await requestConfiguration();
+
+    if (configuration.autoOpenBrowser) {
+        await shell.openExternal(URL);
+    }
+
+    await checkForUpdates();
+    connectUpdateSubscription();
+
+    console.log("🛡️ Wavyn - APP recuperada correctamente.");
+}
+
+/**
+ * Obtiene los procesos que están escuchando en los puertos
+ * TCP utilizados por Wavyn - APP.
+ */
+async function getOccupiedPorts(): Promise<OccupiedPort[]> {
+    if (process.platform !== "win32") {
+        throw new Error("La comprobación de puertos solo está implementada para Windows.");
+    }
+
+    const command = [
+        "$ports = @(5180, 5181, 5182);",
+        "$connections = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue;",
+        "$connections = $connections | Where-Object { $ports -contains $_.LocalPort };",
+        "$connections | Select-Object LocalPort, OwningProcess | ConvertTo-Json -Compress"
+    ].join(" ");
+
+    const output = await new Promise<string>((resolve, reject) => {
+        execFile(
+            "powershell.exe",
+            ["-NoProfile", "-NonInteractive", "-Command", command],
+            {
+                windowsHide: true,
+                timeout: 10_000,
+                maxBuffer: 1024 * 1024,
+                encoding: "utf8"
+            },
+            (error, stdout, stderr) => {
+                if (error) {
+                    reject(new Error(`No se pudieron comprobar los puertos: ${stderr.trim() || error.message}`));
+                    return;
+                }
+
+                resolve(stdout.trim());
+            }
+        );
+    });
+
+    if (!output) {
+        return [];
+    }
+
+    const parsed = JSON.parse(output) as
+        | {
+              LocalPort: number;
+              OwningProcess: number;
+          }
+        | Array<{
+              LocalPort: number;
+              OwningProcess: number;
+          }>;
+
+    const entries = Array.isArray(parsed) ? parsed : [parsed];
+
+    const unique = new Map<string, OccupiedPort>();
+
+    for (const entry of entries) {
+        const port = Number(entry.LocalPort);
+        const pid = Number(entry.OwningProcess);
+
+        if (![5180, 5181, 5182].includes(port) || !Number.isInteger(pid) || pid <= 0) {
+            continue;
+        }
+
+        unique.set(`${port}:${pid}`, { port, pid });
+    }
+
+    return [...unique.values()];
+}
 
 function connectCommandServer() {
     if (shuttingDown) {
@@ -822,85 +1010,80 @@ function requestConfiguration() {
 }
 
 /**
- * Mata un proceso y TODO su árbol de procesos.
+ * Mata un proceso y todo su árbol de procesos.
  *
- * En Windows:
- *
- * taskkill /PID <pid> /T /F
- *
- * /T = incluye procesos hijos.
- * /F = fuerza el cierre.
+ * Acepta un ChildProcess o un PID numérico.
+ * En Windows utiliza taskkill /T /F.
  */
-function killProcessTree(child: ChildProcess | null, name: string): Promise<void> {
-    if (!child?.pid) {
+function killProcessTree(target: ChildProcess | number | null, name: string): Promise<void> {
+    const pid = typeof target === "number" ? target : target?.pid;
+
+    if (!pid) {
         return Promise.resolve();
     }
 
-    const pid = child.pid;
+    if (pid === process.pid) {
+        return Promise.reject(new Error("No se puede finalizar el proceso principal de Wavyn."));
+    }
 
     console.log(`🛑 Cerrando ${name} (PID ${pid})...`);
 
     if (process.platform === "win32") {
-        return new Promise(resolve => {
+        return new Promise((resolve, reject) => {
             execFile(
-                "taskkill",
+                "taskkill.exe",
                 ["/PID", String(pid), "/T", "/F"],
                 {
-                    windowsHide: true
+                    windowsHide: true,
+                    timeout: 15_000,
+                    encoding: "utf8"
                 },
-                error => {
-                    if (error) {
-                        if (
-                            error.message.includes("no se encontró el proceso") ||
-                            error.message.includes("not found") ||
-                            error.message.includes("no existe")
-                        ) {
-                            console.log(`ℹ️ ${name} (PID ${pid}) ya había terminado.`);
-                        } else {
-                            console.warn(`⚠️ taskkill no pudo cerrar ${name}:`, error.message);
-                        }
-                    } else {
+                (error, stdout, stderr) => {
+                    if (!error) {
                         console.log(`✅ ${name} y sus procesos hijos cerrados.`);
+                        resolve();
+                        return;
                     }
 
-                    resolve();
+                    const output = `${stdout ?? ""}\n${stderr ?? ""}\n${error.message}`;
+
+                    // El proceso puede haber terminado previamente.
+                    if (
+                        /no se encontr[oó]|no existe|no se est[aá] ejecutando|not found|no running instance|not running/i.test(
+                            output
+                        )
+                    ) {
+                        console.log(`ℹ️ ${name} ya había terminado.`);
+                        resolve();
+                        return;
+                    }
+
+                    reject(new Error(`No se pudo cerrar ${name} (PID ${pid}): ${output.trim()}`));
                 }
             );
         });
     }
 
+    if (typeof target === "number") {
+        return Promise.reject(new Error("No se admite un PID numérico fuera de Windows."));
+    }
+
     return new Promise(resolve => {
-        let resolved = false;
-
-        const finish = () => {
-            if (resolved) {
-                return;
-            }
-
-            resolved = true;
+        if (!target || target.killed) {
             resolve();
-        };
-
-        child.once("exit", finish);
-        child.once("close", finish);
-
-        try {
-            child.kill("SIGTERM");
-        } catch (error) {
-            console.warn(`⚠️ No se pudo enviar SIGTERM a ${name}:`, error);
-
-            finish();
-
             return;
         }
 
-        setTimeout(() => {
-            if (!resolved) {
-                console.warn(`⚠️ ${name} no terminó después de 2 segundos.`);
+        target.once("exit", () => resolve());
 
-                finish();
-            }
-        }, 2_000);
+        try {
+            target.kill("SIGTERM");
+        } catch (error) {
+            console.error(`❌ No se pudo cerrar ${name}:`, error);
+            resolve();
+        }
+
+        setTimeout(() => resolve(), 2_000);
     });
 }
 
@@ -955,6 +1138,13 @@ async function shutdown(): Promise<void> {
  */
 async function start() {
     console.log("🚀 Iniciando launcher...");
+
+    const occupied = await getOccupiedPorts();
+
+    if (occupied.length > 0) {
+        showPortErrorNotification(occupied);
+        return;
+    }
 
     startServer();
     startNext();
