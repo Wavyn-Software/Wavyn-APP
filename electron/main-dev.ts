@@ -15,19 +15,29 @@ interface OccupiedPort {
     pid: number;
 }
 
+const NOTIFICATION_PROTOCOL = "wavyn-app";
+
 const PORT = 5180;
-const URL = `http://localhost:${PORT}`;
+const APP_URL = `http://localhost:${PORT}`;
 
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
-const UPDATE_PAGE_URL = `${URL}/update`;
+const UPDATE_PAGE_URL = `${APP_URL}/update`;
 
 app.setAppUserModelId("com.xtomanuel.wavyn-app");
+
+if (process.platform === "win32") {
+    // En desarrollo, asociamos el protocolo con Electron y el entry point.
+    const isDefaultProtocolClient = app.setAsDefaultProtocolClient(NOTIFICATION_PROTOCOL, process.execPath, [
+        path.resolve(process.argv[1] ?? ".")
+    ]);
+
+    console.log(`🔗 Protocolo ${NOTIFICATION_PROTOCOL} registrado: ${isDefaultProtocolClient}`);
+}
 
 if (process.platform === "win32") {
     Notification.handleActivation(details => {
         if (details.type === "click") {
             console.log("🖱️ Activación de notificación recibida.");
-            void shell.openExternal(UPDATE_PAGE_URL);
         }
     });
 }
@@ -47,6 +57,112 @@ let commandBuffer = "";
 
 let portErrorNotification: Notification | null = null;
 let retryingPortRecovery = false;
+let pendingOccupiedPorts: OccupiedPort[] = [];
+
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+
+if (!hasSingleInstanceLock) {
+    console.log("ℹ️ Wavyn ya está ejecutándose. Cerrando instancia duplicada.");
+    app.quit();
+} else {
+    app.on("second-instance", (_event, argv) => {
+        console.log("📨 Argumentos recibidos de una segunda instancia.");
+        handleProtocolArguments(argv);
+    });
+}
+
+/**
+ * Procesa las acciones recibidas mediante el protocolo personalizado.
+ */
+
+function handleNotificationProtocol(uri: string): void {
+    let parsedUrl: globalThis.URL;
+
+    try {
+        parsedUrl = new globalThis.URL(uri);
+    } catch (error) {
+        console.error("❌ URI de notificación no válida:", uri, error);
+        return;
+    }
+
+    if (parsedUrl.protocol !== `${NOTIFICATION_PROTOCOL}:`) return;
+    if (parsedUrl.hostname !== "notification") return;
+
+    const action = parsedUrl.pathname.replace(/^\/+/, "");
+
+    switch (action) {
+        case "update":
+            console.log("🖱️ Actualizar seleccionado. Abriendo la página...");
+            void shell.openExternal(UPDATE_PAGE_URL).catch(error => {
+                console.error("❌ No se pudo abrir la página de actualización:", error);
+            });
+            break;
+
+        case "postpone":
+            console.log("⏰ Actualización pospuesta.");
+            break;
+
+        case "port-retry": {
+            if (retryingPortRecovery || shuttingDown) {
+                break;
+            }
+
+            retryingPortRecovery = true;
+            const ports = [...pendingOccupiedPorts];
+
+            void (async () => {
+                try {
+                    portErrorNotification?.close();
+
+                    const pids = [...new Set(ports.map(({ pid }) => pid))];
+
+                    for (const pid of pids) {
+                        await killProcessTree(pid, `proceso del puerto (PID ${pid})`);
+                    }
+
+                    await delay(750);
+
+                    const remainingPorts = await getOccupiedPorts();
+
+                    if (remainingPorts.length > 0) {
+                        showPortErrorNotification(remainingPorts);
+                        return;
+                    }
+
+                    await restartServicesAfterPortRecovery();
+                } catch (error) {
+                    console.error("❌ Error al liberar los puertos:", error);
+                    showPortErrorNotification(await getOccupiedPorts());
+                } finally {
+                    retryingPortRecovery = false;
+                }
+            })();
+
+            break;
+        }
+
+        case "app-quit":
+            console.log("🛑 El usuario ha cerrado Wavyn desde la notificación.");
+            app.quit();
+            break;
+
+        default:
+            console.warn(`⚠️ Acción de notificación desconocida: ${action}`);
+    }
+}
+
+/**
+ * Busca una URI del protocolo personalizado en los argumentos.
+ */
+function handleProtocolArguments(argv: string[]): void {
+    const protocolPrefix = `${NOTIFICATION_PROTOCOL}://notification/`;
+
+    const notificationUri = argv.find(argument => argument.toLowerCase().startsWith(protocolPrefix));
+
+    if (notificationUri) {
+        handleNotificationProtocol(notificationUri);
+    }
+}
 
 /**
  * Espera el tiempo indicado antes de continuar.
@@ -55,7 +171,11 @@ function delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function showPortErrorNotification(ports: OccupiedPort[]) {
+/**
+ * Muestra una notificación de error de puertos con las acciones
+ * Reintentar y Cerrar.
+ */
+function showPortErrorNotification(ports: OccupiedPort[]): void {
     if (!Notification.isSupported()) {
         console.error("❌ Las notificaciones de Windows no están disponibles.");
         return;
@@ -65,59 +185,46 @@ function showPortErrorNotification(ports: OccupiedPort[]) {
 
     portErrorNotification?.close();
 
+    const escapeXml = (value: string): string =>
+        value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+
+    const safePorts = escapeXml(ports.map(({ port }) => port).join(", "));
+    const iconPath = getUpdateNotificationIcon();
+
+    // Convierte la ruta local a una URI file:// válida para el XML.
+    const iconUri = new URL(`file:///${iconPath.replace(/\\/g, "/")}`).href;
+    const safeIconUri = escapeXml(iconUri);
+
+    pendingOccupiedPorts = [...ports];
+
     const notification = new Notification({
-        title: "Wavyn - APP no puede iniciarse",
-        body: `Hay puertos ocupados: ${ports.map(({ port }) => port).join(", ")}.`,
-        actions: [
-            {
-                type: "button",
-                text: "Reintentar"
-            }
-        ],
-        timeoutType: "never",
+        toastXml: `
+            <toast duration="long">
+                <visual>
+                    <image
+                        placement="appLogoOverride"
+                        src="${safeIconUri}" />
+                    <binding template="ToastGeneric">
+                        <text>Wavyn - APP no puede iniciarse</text>
+                        <text>Hay puertos ocupados: ${safePorts}.</text>
+                    </binding>
+                </visual>
+                <actions>
+                    <action
+                        content="Reintentar"
+                        arguments="${NOTIFICATION_PROTOCOL}://notification/port-retry"
+                        activationType="protocol" />
+                    <action
+                        content="Cerrar"
+                        arguments="${NOTIFICATION_PROTOCOL}://notification/app-quit"
+                        activationType="protocol" />
+                </actions>
+            </toast>
+        `,
         silent: false
     });
 
     portErrorNotification = notification;
-
-    notification.on("action", (_event, actionIndex) => {
-        if (actionIndex !== 0 || retryingPortRecovery || shuttingDown) {
-            return;
-        }
-
-        retryingPortRecovery = true;
-
-        void (async () => {
-            try {
-                notification.close();
-
-                const pids = [...new Set(ports.map(({ pid }) => pid))];
-
-                for (const pid of pids) {
-                    await killProcessTree(pid, `proceso del puerto (PID ${pid})`);
-                }
-
-                await delay(750);
-
-                const remainingPorts = await getOccupiedPorts();
-
-                if (remainingPorts.length > 0) {
-                    showPortErrorNotification(remainingPorts);
-                    return;
-                }
-
-                // Reiniciar los servicios sin volver a lanzar otra instancia
-                // de Electron.
-                await restartServicesAfterPortRecovery();
-            } catch (error) {
-                console.error("❌ Error al liberar los puertos:", error);
-
-                showPortErrorNotification(await getOccupiedPorts());
-            } finally {
-                retryingPortRecovery = false;
-            }
-        })();
-    });
 
     notification.on("failed", (_event, error) => {
         console.error("❌ Error mostrando la notificación de puertos:", error);
@@ -150,7 +257,7 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
     const configuration = await requestConfiguration();
 
     if (configuration.autoOpenBrowser) {
-        await shell.openExternal(URL);
+        await shell.openExternal(APP_URL);
     }
 
     await checkForUpdates();
@@ -628,26 +735,63 @@ async function checkForUpdates() {
 }
 
 /**
- * Muestra la notificación de actualización.
+ * Muestra una notificación de actualización con imagen y dos acciones XML.
+ * La notificación desaparecerá automáticamente tras 10 segundos.
  */
-function showUpdateNotification(remoteVersion: string) {
+function showUpdateNotification(remoteVersion: string): void {
     if (!Notification.isSupported()) {
         console.warn("⚠️ Las notificaciones de escritorio no están disponibles.");
-
         return;
     }
 
     console.log(`🔔 Creando notificación para v${remoteVersion}...`);
 
+    const escapeXml = (value: string): string =>
+        value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+
+    const safeVersion = escapeXml(remoteVersion);
+    const iconPath = getUpdateNotificationIcon();
+
+    if (!fs.existsSync(iconPath)) {
+        console.warn(`⚠️ No se encontró el icono de la notificación: ${iconPath}`);
+    }
+
+    // Convierte la ruta local a una URI file:// válida para el XML.
+    const iconUri = new URL(`file:///${iconPath.replace(/\\/g, "/")}`).href;
+    const safeIconUri = escapeXml(iconUri);
+
     const notification = new Notification({
-        title: "Nueva versión de Wavyn - APP",
-        body: `La versión v${remoteVersion} ya está disponible.`,
-        icon: getUpdateNotificationIcon(),
+        toastXml: `
+            <toast duration="short">
+                <visual>
+                    <binding template="ToastGeneric">
+                        <image
+                            placement="appLogoOverride"
+                            src="${safeIconUri}" />
+                        <text>Nueva versión de Wavyn - APP</text>
+                        <text>La versión v${safeVersion} ya está disponible.</text>
+                    </binding>
+                </visual>
+                <actions>
+                    <action
+                        content="Ver actualización"
+                        arguments="${NOTIFICATION_PROTOCOL}://notification/update"
+                        activationType="protocol" />
+                    <action
+                        content="Más tarde"
+                        arguments="${NOTIFICATION_PROTOCOL}://notification/postpone"
+                        activationType="protocol" />
+                </actions>
+            </toast>
+        `,
         silent: false
     });
 
     notification.on("show", () => {
         console.log("🔔 Notificación de actualización mostrada.");
+        setTimeout(() => {
+            notification.close();
+        }, 10_000);
     });
 
     notification.on("failed", (_event, error) => {
@@ -656,7 +800,6 @@ function showUpdateNotification(remoteVersion: string) {
 
     notification.on("click", () => {
         console.log("🖱️ Notificación de actualización pulsada.");
-
         void shell.openExternal(UPDATE_PAGE_URL);
     });
 
@@ -796,7 +939,7 @@ function waitForNext(): Promise<void> {
                 return;
             }
 
-            const request = http.get(URL, response => {
+            const request = http.get(APP_URL, response => {
                 response.resume();
 
                 clearTimeout(timeout);
@@ -840,7 +983,7 @@ function createTray() {
     updateTrayMenu();
 
     tray.on("double-click", () => {
-        void shell.openExternal(URL);
+        void shell.openExternal(APP_URL);
     });
 
     console.log("🔔 Tray iniciado.");
@@ -887,7 +1030,7 @@ function updateTrayMenu() {
             label: "Abrir Wavyn - APP",
             icon: menuIcon("external-link.png"),
             click: () => {
-                void shell.openExternal(URL);
+                void shell.openExternal(APP_URL);
             }
         },
 
@@ -1164,7 +1307,7 @@ async function start() {
     console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
 
     if (configuration.autoOpenBrowser) {
-        await shell.openExternal(URL);
+        await shell.openExternal(APP_URL);
         console.log("🌐 Navegador abierto.");
     }
 
@@ -1182,6 +1325,13 @@ async function start() {
  */
 
 void app.whenReady().then(() => {
+    if (!hasSingleInstanceLock) {
+        return;
+    }
+
+    // Procesa el protocolo si Windows ha iniciado Wavyn con una URI.
+    handleProtocolArguments(process.argv);
+
     void start().catch(error => {
         console.error("❌ Error iniciando launcher:", error);
 
