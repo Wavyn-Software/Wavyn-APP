@@ -2,7 +2,7 @@
 
 "use client";
 
-import { SkipBack, Save } from "lucide-react";
+import { SkipBack, Save, Layers, Palette } from "lucide-react";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 
@@ -30,6 +30,8 @@ export default function EventPanel() {
 
     const [tab, setTab] = useState<"html" | "css" | "js">("html");
 
+    const [customOverlay, setCustomOverlay] = useState(true);
+
     const [html, setHtml] = useState("");
     const [css, setCss] = useState("");
     const [js, setJs] = useState("");
@@ -38,11 +40,22 @@ export default function EventPanel() {
 
     useEffect(() => {
         if (!loading) {
+            setCustomOverlay(settings.customOverlay);
+
             setHtml(settings.html);
             setCss(settings.css);
             setJs(settings.js);
         }
     }, [loading]);
+
+    useEffect(() => {
+        if (!loading) {
+            setSettings({
+                ...settings,
+                customOverlay
+            });
+        }
+    }, [customOverlay]);
 
     const saveCurrentTab = () => {
         if (tab === "html") {
@@ -91,10 +104,37 @@ export default function EventPanel() {
 
                 <div className="be-right-back-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
+
+                    <div className="be-right-back-panel-switch-container">
+                        <div
+                            className="be-right-back-panel-switch-label"
+                            title="Por defecto"
+                        >
+                            <span className="be-right-back-panel-switch-label-text">Por defecto</span>
+                            <Layers size={15} />
+                        </div>
+                        <button
+                            type="button"
+                            className={`be-right-back-panel-switch ${customOverlay ? "be-right-back-panel-switch--active" : ""}`}
+                            role="switch"
+                            aria-checked={customOverlay}
+                            onClick={() => setCustomOverlay(!customOverlay)}
+                        >
+                            <span className="be-right-back-panel-switch-thumb" />
+                        </button>
+
+                        <div
+                            className="be-right-back-panel-switch-label"
+                            title="Personalizado"
+                        >
+                            <Palette size={15} />
+                            <span className="be-right-back-panel-switch-label-text">Personalizado</span>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div className="be-right-back-panel__fields">
+            <div className={`be-right-back-panel__fields ${!customOverlay ? "be-right-back-panel__fields--disabled" : ""}`}>
                 <div className="be-right-back-panel__fields-tabs">
                     <button
                         type="button"

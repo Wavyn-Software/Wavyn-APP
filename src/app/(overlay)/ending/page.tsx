@@ -8,6 +8,7 @@ import useEndingSettings from "@/hooks/useEndingSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 import useEvent from "@/core/events/useEvent";
 import { EndingOverlaySettings } from "@/shared/models/EndingOverlaySettings";
+import EndingDefault from "@/components/Default/EndingDefault";
 
 export default function EndingOverlay() {
     const { settings, loading, updateFromServer } = useEndingSettings();
@@ -76,6 +77,14 @@ export default function EndingOverlay() {
 
     if (loading) {
         return null;
+    }
+
+    if (!settings.customOverlay) {
+        return (
+            <main className="ending-overlay">
+                <EndingDefault />
+            </main>
+        );
     }
 
     return (

@@ -8,6 +8,7 @@ import useBeRightBackSettings from "@/hooks/useBeRightBackSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 import useEvent from "@/core/events/useEvent";
 import { BeRightBackOverlaySettings } from "@/shared/models/BeRightBackOverlaySettings";
+import BeRightBackDefault from "@/components/Default/BeRightBackDefault";
 
 export default function BeRightBackOverlay() {
     const { settings, loading, updateFromServer } = useBeRightBackSettings();
@@ -76,6 +77,14 @@ export default function BeRightBackOverlay() {
 
     if (loading) {
         return null;
+    }
+
+    if (!settings.customOverlay) {
+        return (
+            <main className="be-right-back-overlay">
+                <BeRightBackDefault />
+            </main>
+        );
     }
 
     return (
