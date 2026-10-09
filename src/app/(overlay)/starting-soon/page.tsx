@@ -8,6 +8,7 @@ import useStartingSoonSettings from "@/hooks/useStartingSoonSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 import useEvent from "@/core/events/useEvent";
 import { StartingSoonOverlaySettings } from "@/shared/models/StartingSoonOverlaySettings";
+import StartingSoonDefault from "@/components/Default/StatingSoonDefault";
 
 export default function StartingSoonOverlay() {
     const { settings, loading, updateFromServer } = useStartingSoonSettings();
@@ -75,6 +76,14 @@ export default function StartingSoonOverlay() {
 
     if (loading) {
         return null;
+    }
+
+    if (!settings.customOverlay) {
+        return (
+            <main className="starting-soon-overlay">
+                <StartingSoonDefault />
+            </main>
+        );
     }
 
     return (

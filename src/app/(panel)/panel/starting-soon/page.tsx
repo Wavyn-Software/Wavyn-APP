@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Power, Save } from "lucide-react";
+import { Power, Save, Palette, Layers } from "lucide-react";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 
@@ -30,6 +30,8 @@ export default function EventPanel() {
 
     const [tab, setTab] = useState<"html" | "css" | "js">("html");
 
+    const [customOverlay, setCustomOverlay] = useState(true);
+
     const [html, setHtml] = useState("");
     const [css, setCss] = useState("");
     const [js, setJs] = useState("");
@@ -38,11 +40,22 @@ export default function EventPanel() {
 
     useEffect(() => {
         if (!loading) {
+            setCustomOverlay(settings.customOverlay);
+
             setHtml(settings.html);
             setCss(settings.css);
             setJs(settings.js);
         }
     }, [loading]);
+
+    useEffect(() => {
+        if (!loading) {
+            setSettings({
+                ...settings,
+                customOverlay
+            });
+        }
+    }, [customOverlay]);
 
     const saveCurrentTab = () => {
         if (tab === "html") {
@@ -91,10 +104,37 @@ export default function EventPanel() {
 
                 <div className="starting-soon-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
+
+                    <div className="starting-soon-panel-switch-container">
+                        <div
+                            className="starting-soon-panel-switch-label"
+                            title="Por defecto"
+                        >
+                            <span className="starting-soon-panel-switch-label-text">Por defecto</span>
+                            <Layers size={15} />
+                        </div>
+                        <button
+                            type="button"
+                            className={`starting-soon-panel-switch ${customOverlay ? "starting-soon-panel-switch--active" : ""}`}
+                            role="switch"
+                            aria-checked={customOverlay}
+                            onClick={() => setCustomOverlay(!customOverlay)}
+                        >
+                            <span className="starting-soon-panel-switch-thumb" />
+                        </button>
+
+                        <div
+                            className="starting-soon-panel-switch-label"
+                            title="Personalizado"
+                        >
+                            <Palette size={15} />
+                            <span className="starting-soon-panel-switch-label-text">Personalizado</span>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div className="starting-soon-panel__fields">
+            <div className={`starting-soon-panel__fields ${!customOverlay ? "starting-soon-panel__fields--disabled" : ""}`}>
                 <div className="starting-soon-panel__fields-tabs">
                     <button
                         type="button"

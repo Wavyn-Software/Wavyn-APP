@@ -2,7 +2,7 @@
 
 "use client";
 
-import { PowerOff, Save } from "lucide-react";
+import { Layers, Palette, PowerOff, Save } from "lucide-react";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 
@@ -21,7 +21,6 @@ export default function EventPanel() {
 
     const { settings, setSettings, loading, saving } = useEndingSettings({
         onSaved: settings => {
-            console.log("[Ending] Guardado:", settings);
             socket.send({
                 type: MessageType.EndingSettingsUpdated,
                 data: settings
@@ -31,6 +30,8 @@ export default function EventPanel() {
 
     const [tab, setTab] = useState<"html" | "css" | "js">("html");
 
+    const [customOverlay, setCustomOverlay] = useState(true);
+
     const [html, setHtml] = useState("");
     const [css, setCss] = useState("");
     const [js, setJs] = useState("");
@@ -39,11 +40,22 @@ export default function EventPanel() {
 
     useEffect(() => {
         if (!loading) {
+            setCustomOverlay(settings.customOverlay);
+
             setHtml(settings.html);
             setCss(settings.css);
             setJs(settings.js);
         }
     }, [loading]);
+
+    useEffect(() => {
+        if (!loading) {
+            setSettings({
+                ...settings,
+                customOverlay
+            });
+        }
+    }, [customOverlay]);
 
     const saveCurrentTab = () => {
         if (tab === "html") {
@@ -92,10 +104,37 @@ export default function EventPanel() {
 
                 <div className="ending-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
+
+                    <div className="ending-panel-switch-container">
+                        <div
+                            className="ending-panel-switch-label"
+                            title="Por defecto"
+                        >
+                            <span className="ending-panel-switch-label-text">Por defecto</span>
+                            <Layers size={15} />
+                        </div>
+                        <button
+                            type="button"
+                            className={`ending-panel-switch ${customOverlay ? "ending-panel-switch--active" : ""}`}
+                            role="switch"
+                            aria-checked={customOverlay}
+                            onClick={() => setCustomOverlay(!customOverlay)}
+                        >
+                            <span className="ending-panel-switch-thumb" />
+                        </button>
+
+                        <div
+                            className="ending-panel-switch-label"
+                            title="Personalizado"
+                        >
+                            <Palette size={15} />
+                            <span className="ending-panel-switch-label-text">Personalizado</span>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div className="ending-panel__fields">
+            <div className={`ending-panel__fields ${!customOverlay ? "ending-panel__fields--disabled" : ""}`}>
                 <div className="ending-panel__fields-tabs">
                     <button
                         type="button"

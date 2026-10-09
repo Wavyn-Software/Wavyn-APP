@@ -11,6 +11,8 @@ const SETTINGS_KEY = "ending.overlay";
 function parseSettings(value: string | null): EndingOverlaySettings {
     if (!value) {
         return {
+            customOverlay: false,
+
             html: "",
             css: "",
             js: ""
@@ -21,12 +23,16 @@ function parseSettings(value: string | null): EndingOverlaySettings {
         const parsed = JSON.parse(value) as Partial<EndingOverlaySettings>;
 
         return {
+            customOverlay: Boolean(parsed.customOverlay ?? false),
+
             html: String(parsed.html ?? ""),
             css: String(parsed.css ?? ""),
             js: String(parsed.js ?? "")
         };
     } catch {
         return {
+            customOverlay: false,
+
             html: "",
             css: "",
             js: ""
@@ -46,6 +52,8 @@ export async function PUT(request: Request) {
     const current = parseSettings(SettingsRepository.get(SETTINGS_KEY));
 
     const settings: EndingOverlaySettings = {
+        customOverlay: Boolean(body.customOverlay ?? current.customOverlay),
+
         html: String(body.html ?? current.html),
         css: String(body.css ?? current.css),
         js: String(body.js ?? current.js)

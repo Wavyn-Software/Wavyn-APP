@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.37.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.37.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add new components for Be Right Back, Ending, and Starting Soon screens with corresponding styles\n",
+    "date": "2026-10-09"
+  },
+  {
+    "version": "0.36.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.36.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification handling for port recovery and updates\n",
+    "date": "2026-10-09"
+  },
+  {
+    "version": "0.35.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.35.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification protocol handling and improve port recovery process\n-  add port occupation handling and notification system for service recovery\n",
+    "date": "2026-10-09"
+  },
+  {
     "version": "0.34.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.34.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add public resources from Electron to Next.js\n",
