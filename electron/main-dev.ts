@@ -58,6 +58,11 @@ let commandBuffer = "";
 let portErrorNotification: Notification | null = null;
 let retryingPortRecovery = false;
 let pendingOccupiedPorts: OccupiedPort[] = [];
+let portNotificationActionSelected = false;
+let portNotificationClickTimer: ReturnType<typeof setTimeout> | null = null;
+
+let updateNotificationActionSelected = false;
+let updateNotificationClickTimer: ReturnType<typeof setTimeout> | null = null;
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
@@ -88,10 +93,22 @@ function handleNotificationProtocol(uri: string): void {
     if (parsedUrl.protocol !== `${NOTIFICATION_PROTOCOL}:`) return;
     if (parsedUrl.hostname !== "notification") return;
 
+    if (portNotificationClickTimer) {
+        clearTimeout(portNotificationClickTimer);
+        portNotificationClickTimer = null;
+    }
+
+    if (updateNotificationClickTimer) {
+        clearTimeout(updateNotificationClickTimer);
+        updateNotificationClickTimer = null;
+    }
+
     const action = parsedUrl.pathname.replace(/^\/+/, "");
 
     switch (action) {
         case "update":
+            updateNotificationActionSelected = true;
+
             console.log("🖱️ Actualizar seleccionado. Abriendo la página...");
             void shell.openExternal(UPDATE_PAGE_URL).catch(error => {
                 console.error("❌ No se pudo abrir la página de actualización:", error);
@@ -99,10 +116,14 @@ function handleNotificationProtocol(uri: string): void {
             break;
 
         case "postpone":
+            updateNotificationActionSelected = true;
+
             console.log("⏰ Actualización pospuesta.");
             break;
 
         case "port-retry": {
+            portNotificationActionSelected = true;
+
             if (retryingPortRecovery || shuttingDown) {
                 break;
             }
@@ -138,11 +159,16 @@ function handleNotificationProtocol(uri: string): void {
                 }
             })();
 
+            pendingOccupiedPorts = [];
+
             break;
         }
 
         case "app-quit":
+            portNotificationActionSelected = true;
+
             console.log("🛑 El usuario ha cerrado Wavyn desde la notificación.");
+            pendingOccupiedPorts = [];
             app.quit();
             break;
 
@@ -181,6 +207,10 @@ function showPortErrorNotification(ports: OccupiedPort[]): void {
         return;
     }
 
+    if (!ports.length) {
+        return;
+    }
+
     const details = ports.map(({ port, pid }) => `Puerto ${port}: PID ${pid}`).join("\n");
 
     portErrorNotification?.close();
@@ -199,12 +229,12 @@ function showPortErrorNotification(ports: OccupiedPort[]): void {
 
     const notification = new Notification({
         toastXml: `
-            <toast duration="long">
+            <toast  scenario="reminder">
                 <visual>
-                    <image
-                        placement="appLogoOverride"
-                        src="${safeIconUri}" />
                     <binding template="ToastGeneric">
+                        <image
+                            placement="appLogoOverride"
+                            src="${safeIconUri}" />
                         <text>Wavyn - APP no puede iniciarse</text>
                         <text>Hay puertos ocupados: ${safePorts}.</text>
                     </binding>
@@ -228,6 +258,42 @@ function showPortErrorNotification(ports: OccupiedPort[]): void {
 
     notification.on("failed", (_event, error) => {
         console.error("❌ Error mostrando la notificación de puertos:", error);
+    });
+
+    notification.on("click", () => {
+        if (retryingPortRecovery || shuttingDown || pendingOccupiedPorts.length === 0) {
+            return;
+        }
+
+        if (portNotificationClickTimer) {
+            clearTimeout(portNotificationClickTimer);
+        }
+
+        portNotificationClickTimer = setTimeout(() => {
+            portNotificationClickTimer = null;
+
+            if (retryingPortRecovery || shuttingDown || portNotificationActionSelected || pendingOccupiedPorts.length === 0) {
+                return;
+            }
+
+            showPortErrorNotification([...pendingOccupiedPorts]);
+        }, 750);
+    });
+
+    notification.on("close", () => {
+        if (portErrorNotification === notification) {
+            portErrorNotification = null;
+        }
+
+        if (portNotificationActionSelected || retryingPortRecovery) {
+            return;
+        }
+
+        pendingOccupiedPorts = [];
+
+        console.log("🛑 Notificación de puertos cerrada. Cerrando Wavyn.");
+
+        app.quit();
     });
 
     notification.show();
@@ -787,21 +853,31 @@ function showUpdateNotification(remoteVersion: string): void {
         silent: false
     });
 
-    notification.on("show", () => {
-        console.log("🔔 Notificación de actualización mostrada.");
-        setTimeout(() => {
-            notification.close();
-        }, 10_000);
-    });
-
     notification.on("failed", (_event, error) => {
         console.error("❌ Error mostrando la notificación de actualización:", error);
     });
 
-    notification.on("click", () => {
-        console.log("🖱️ Notificación de actualización pulsada.");
-        void shell.openExternal(UPDATE_PAGE_URL);
-    });
+   notification.on("click", () => {
+       if (updateNotificationActionSelected) {
+           return;
+       }
+
+       if (updateNotificationClickTimer) {
+           clearTimeout(updateNotificationClickTimer);
+       }
+
+       updateNotificationClickTimer = setTimeout(() => {
+           updateNotificationClickTimer = null;
+
+           if (updateNotificationActionSelected) {
+               return;
+           }
+
+           void shell.openExternal(UPDATE_PAGE_URL).catch(error => {
+               console.error("❌ Error abriendo la página de actualización:", error);
+           });
+       }, 750);
+   });
 
     notification.show();
 }
