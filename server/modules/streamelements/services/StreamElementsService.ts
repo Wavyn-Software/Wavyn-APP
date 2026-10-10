@@ -73,6 +73,19 @@ class StreamElementsService {
         }
     }
 
+    private getWidgetModerationClientIdKey(platform: Platform): SettingsKey {
+        switch (platform) {
+            case Platform.Twitch:
+                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_CLIENT_ID;
+
+            case Platform.Kick:
+                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_CLIENT_ID;
+
+            case Platform.YouTube:
+                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_CLIENT_ID;
+        }
+    }
+
     private getWidgetModerationAccessTokenKey(platform: Platform): SettingsKey {
         switch (platform) {
             case Platform.Twitch:
@@ -174,6 +187,18 @@ class StreamElementsService {
 
     clearWidgetModerationUrl(platform: Platform) {
         SettingsRepository.remove(this.getWidgetModerationUrlKey(platform));
+    }
+
+    getWidgetModerationClientId(platform: Platform): string | null {
+        return SettingsRepository.get(this.getWidgetModerationClientIdKey(platform));
+    }
+
+    setWidgetModerationClientId(platform: Platform, clientId: string) {
+        SettingsRepository.set(this.getWidgetModerationClientIdKey(platform), clientId);
+    }
+
+    clearWidgetModerationClientId(platform: Platform) {
+        SettingsRepository.remove(this.getWidgetModerationClientIdKey(platform));
     }
 
     getWidgetModerationAccessToken(platform: Platform): string | null {

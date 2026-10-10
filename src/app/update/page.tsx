@@ -407,10 +407,7 @@ export default function UpdatePage() {
                                     <div className="update-download-progress">
                                         <div className="update-download-progress-header">
                                             <div className="update-download-progress-label">
-                                                <Download
-                                                    size={14}
-                                                    className="update-status-spinner"
-                                                />
+                                                <Download size={14} />
 
                                                 <span>Descargando actualización...</span>
                                             </div>

@@ -23,6 +23,8 @@
     align-items: center;
     justify-content: space-between;
 
+    z-index: 10;
+
     flex-shrink: 0;
 
     padding: 12px 14px;
@@ -834,6 +836,30 @@
   }
 }
 
+.multi-chat-panel__tooltip-portal {
+  position: fixed;
+  z-index: 2147483647;
+
+  width: max-content;
+  white-space: nowrap;
+
+  padding: 6px 9px;
+  border: 1px solid $glass-border-strong;
+  border-radius: 6px;
+
+  background: $text;
+  color: $bg;
+
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+
+  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+}
+
 .multi-chat-panel__chat-wrapper {
   position: relative;
 
@@ -922,6 +948,8 @@
   align-content: center;
 
   &-button {
+    position: relative;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -940,6 +968,45 @@
       border-color 0.12s ease,
       color 0.12s ease,
       box-shadow 0.12s ease;
+
+    .multi-chat-panel__tooltip {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      z-index: 101;
+
+      width: max-content;
+      max-width: none;
+      white-space: nowrap;
+
+      padding: 6px 9px;
+      border: 1px solid $glass-border-strong;
+      border-radius: $radius-sm;
+      background: $text;
+      color: $bg;
+
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.3;
+
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.15s ease,
+        visibility 0.15s ease;
+    }
+
+    &:hover .multi-chat-panel__tooltip,
+    &:focus-visible .multi-chat-panel__tooltip {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    &:hover,
+    &:focus-visible {
+      z-index: 100;
+    }
 
     &:hover {
       background: $glass-bg-hover;
@@ -1433,5 +1500,512 @@
       // Oculta el texto del botón pero mantiene el icono
       font-size: 0;
     }
+  }
+}
+
+// ============================================================
+// MODALS DE MODERACIÓN
+// ============================================================
+
+.ban-modal,
+.timeout-modal,
+.warn-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  animation: moderation-modal-overlay-in 0.18s ease-out;
+}
+
+// ------------------------------------------------------------
+// CONTENEDOR
+// ------------------------------------------------------------
+
+.ban-modal__content,
+.timeout-modal__content,
+.warn-modal__content {
+  position: relative;
+
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 40px);
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 1px solid $glass-border-strong;
+  border-radius: $radius-md;
+
+  background: radial-gradient(circle at 50% 0%, rgba($primary, 0.09), transparent 55%), $bg;
+
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+  color: $text;
+
+  animation: moderation-modal-content-in 0.2s ease-out;
+}
+
+// ------------------------------------------------------------
+// CABECERA
+// ------------------------------------------------------------
+
+.ban-modal__header,
+.timeout-modal__header,
+.warn-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  padding: 17px 20px;
+
+  border-bottom: 1px solid $glass-border-soft;
+  background: rgba($text, 0.025);
+
+  > div {
+    min-width: 0;
+  }
+
+  span {
+    display: block;
+    margin-bottom: 5px;
+
+    color: $text-muted;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0;
+
+    color: $text;
+    font-size: 16px;
+    font-weight: 750;
+    line-height: 1.3;
+  }
+
+  > button {
+    flex: 0 0 32px;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: $radius-sm;
+
+    background: transparent;
+    color: $text-muted;
+
+    cursor: pointer;
+
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
+      background 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $glass-border-soft;
+      background: rgba($text, 0.06);
+      color: $text;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+    }
+  }
+}
+
+// ------------------------------------------------------------
+// CUERPO
+// ------------------------------------------------------------
+
+.ban-modal__body,
+.timeout-modal__body,
+.warn-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 20px;
+
+  overflow-y: auto;
+
+  > p {
+    margin: 0 0 6px;
+
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.6;
+
+    strong {
+      color: $text;
+      font-weight: 750;
+    }
+  }
+
+  > label {
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  > textarea {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+
+    padding: 11px 12px;
+
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
+    outline: none;
+
+    background: $input-bg;
+    color: $text;
+
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+
+    resize: vertical;
+
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.12);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ------------------------------------------------------------
+// TEXTO INFORMATIVO
+// ------------------------------------------------------------
+
+.ban-modal__hint,
+.timeout-modal__hint,
+.warn-modal__hint {
+  display: block;
+
+  color: $text-muted;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+// ------------------------------------------------------------
+// PIE Y BOTONES
+// ------------------------------------------------------------
+
+.ban-modal__footer,
+.timeout-modal__footer,
+.warn-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+
+  padding: 14px 20px;
+
+  border-top: 1px solid $glass-border-soft;
+  background: rgba($text, 0.02);
+
+  > button {
+    min-height: 36px;
+    padding: 0 14px;
+
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
+
+    background: $glass-bg;
+    color: $text-secondary;
+
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $border-hover;
+      background: $surface-hover;
+      color: $text;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &.ban-modal__confirm {
+      border-color: rgba($danger, 0.45);
+      background: rgba($danger, 0.12);
+      color: $danger;
+
+      &:hover:not(:disabled) {
+        border-color: $danger;
+        background: rgba($danger, 0.2);
+      }
+    }
+
+    &.warn-modal__confirm {
+      border-color: rgba($warning, 0.4);
+      background: rgba($warning, 0.1);
+      color: $warning;
+
+      &:hover:not(:disabled) {
+        border-color: $warning;
+        background: rgba($warning, 0.18);
+      }
+    }
+  }
+}
+
+// ============================================================
+// MODAL DE TIMEOUT
+// ============================================================
+
+.timeout-modal__content {
+  width: 100%;
+  max-width: 340px;
+}
+
+.timeout-modal__body {
+  padding: 16px 20px;
+  position: relative;
+}
+
+.timeout-modal__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  transition: opacity 0.15s ease;
+}
+
+.timeout-modal__option {
+  min-width: 0;
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 4px;
+
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius-sm;
+
+  background: $glass-bg;
+  color: $text-secondary;
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: $danger;
+    background: rgba($danger, 0.09);
+    color: $danger;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $danger;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  &--loading {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// ------------------------------------------------------------
+// INDICADOR DE CARGA
+// ------------------------------------------------------------
+
+.timeout-modal__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin: 14px 0 0;
+
+  color: $text-muted;
+  font-size: 11px;
+  font-weight: 600;
+
+  &-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    pointer-events: none;
+  }
+}
+
+.timeout-modal__spinner {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  box-sizing: border-box;
+
+  border: 2px solid $glass-border-strong;
+  border-top-color: $danger;
+  border-radius: 50%;
+
+  animation: timeout-spin 0.7s linear infinite;
+}
+
+@keyframes timeout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ============================================================
+// ANIMACIONES
+// ============================================================
+
+@keyframes moderation-modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes moderation-modal-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// ============================================================
+// RESPONSIVE
+// ============================================================
+
+@media (max-width: 500px) {
+  .ban-modal,
+  .warn-modal {
+    padding: 12px;
+  }
+
+  .ban-modal__content,
+  .warn-modal__content {
+    max-height: calc(100vh - 24px);
+  }
+
+  .ban-modal__header,
+  .warn-modal__header {
+    padding: 14px 16px;
+  }
+
+  .ban-modal__body,
+  .warn-modal__body {
+    padding: 16px;
+  }
+
+  .ban-modal__footer,
+  .warn-modal__footer {
+    padding: 12px 16px;
+  }
+
+  .timeout-modal__body {
+    padding: 14px 16px;
+  }
+
+  .timeout-modal__option {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ban-modal,
+  .warn-modal,
+  .ban-modal__content,
+  .warn-modal__content {
+    animation: none;
+  }
+
+  .timeout-modal__spinner {
+    animation-duration: 1.5s;
   }
 }

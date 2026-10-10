@@ -1,5 +1,7 @@
 // shared/settings/SettingsKey.ts
 
+import { ST } from "next/dist/shared/lib/utils";
+
 export const SettingsKey = {
     // StreamElements
     STREAMELEMENTS_RECOVERY_MONTHS: "streamelements.recovery_months",
@@ -27,6 +29,7 @@ export const SettingsKey = {
     STREAMELEMENTS_TWITCH_DISPLAY_NAME: "streamelements.twitch.display_name",
     STREAMELEMENTS_TWITCH_PROFILE_IMAGE_URL: "streamelements.twitch.profile_image_url",
     STREAMELEMENTS_TWITCH_WIDGET_MODERATION_URL: "streamelements.twitch.widget_moderation_url",
+    STREAMELEMENTS_TWITCH_WIDGET_MODERATION_CLIENT_ID: "streamelements.twitch.widget_moderation_client_id",
     STREAMELEMENTS_TWITCH_WIDGET_MODERATION_ACCESS_TOKEN: "streamelements.twitch.widget_moderation_access_token",
     STREAMELEMENTS_TWITCH_WIDGET_MODERATION_REFRESH_TOKEN: "streamelements.twitch.widget_moderation_refresh_token",
     STREAMELEMENTS_TWITCH_WIDGET_MODERATION_EXPIRES_AT: "streamelements.twitch.widget_moderation_expires_at",
@@ -36,6 +39,7 @@ export const SettingsKey = {
     STREAMELEMENTS_KICK_DISPLAY_NAME: "streamelements.kick.display_name",
     STREAMELEMENTS_KICK_PROFILE_IMAGE_URL: "streamelements.kick.profile_image_url",
     STREAMELEMENTS_KICK_WIDGET_MODERATION_URL: "streamelements.kick.widget_moderation_url",
+    STREAMELEMENTS_KICK_WIDGET_MODERATION_CLIENT_ID: "streamelements.kick.widget_moderation_client_id",
     STREAMELEMENTS_KICK_WIDGET_MODERATION_ACCESS_TOKEN: "streamelements.kick.widget_moderation_access_token",
     STREAMELEMENTS_KICK_WIDGET_MODERATION_REFRESH_TOKEN: "streamelements.kick.widget_moderation_refresh_token",
     STREAMELEMENTS_KICK_WIDGET_MODERATION_EXPIRES_AT: "streamelements.kick.widget_moderation_expires_at",
@@ -45,6 +49,7 @@ export const SettingsKey = {
     STREAMELEMENTS_YOUTUBE_DISPLAY_NAME: "streamelements.youtube.display_name",
     STREAMELEMENTS_YOUTUBE_PROFILE_IMAGE_URL: "streamelements.youtube.profile_image_url",
     STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_URL: "streamelements.youtube.widget_moderation_url",
+    STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_CLIENT_ID: "streamelements.youtube.widget_moderation_client_id",
     STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_ACCESS_TOKEN: "streamelements.youtube.widget_moderation_access_token",
     STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_REFRESH_TOKEN: "streamelements.youtube.widget_moderation_refresh_token",
     STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_EXPIRES_AT: "streamelements.youtube.widget_moderation_expires_at",
