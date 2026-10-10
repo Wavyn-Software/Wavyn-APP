@@ -415,6 +415,22 @@ export default function UpdatePage() {
                                             <span>{Math.round(update.progress)}%</span>
                                         </div>
 
+                                        <div
+                                            className="update-download-progress-bar"
+                                            role="progressbar"
+                                            aria-label="Descarga de la actualización"
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            aria-valuenow={Math.round(update.progress)}
+                                        >
+                                            <div
+                                                className="update-download-progress-bar-fill"
+                                                style={{
+                                                    width: `${Math.min(100, Math.max(0, update.progress))}%`
+                                                }}
+                                            />
+                                        </div>
+
                                         {update.total > 0 && (
                                             <div className="update-download-progress-size">
                                                 {(update.downloaded / 1024 / 1024).toFixed(1)} MB /{" "}
