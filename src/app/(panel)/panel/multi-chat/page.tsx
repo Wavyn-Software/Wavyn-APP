@@ -2,7 +2,21 @@
 
 "use client";
 
-import { AlertTriangle, ArrowDown, Ban, Broom, Clock, MessageSquareText, Pause, Trash2, Wrench, WrenchOff } from "lucide-react";
+import {
+    AlertTriangle,
+    ArrowDown,
+    Ban,
+    Broom,
+    Clock,
+    MessageSquareText,
+    Pause,
+    Trash2,
+    Wrench,
+    WrenchOff,
+    X
+} from "lucide-react";
+
+import { createPortal } from "react-dom";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -31,6 +45,20 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
 
 type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;
+
+const TIMEOUT_OPTIONS = [
+    { label: "1s", seconds: 1 },
+    { label: "30s", seconds: 30 },
+    { label: "1m", seconds: 60 },
+    { label: "10m", seconds: 600 },
+    { label: "30m", seconds: 1800 },
+    { label: "1h", seconds: 3600 },
+    { label: "4h", seconds: 14400 },
+    { label: "12h", seconds: 43200 },
+    { label: "1d", seconds: 86400 },
+    { label: "7d", seconds: 604800 },
+    { label: "14d", seconds: 1209600 }
+];
 
 function getAuthorColor(authorColor: string, backgroundColor: string) {
     const similarity = getColorSimilarity(authorColor, backgroundColor);
@@ -92,6 +120,297 @@ const PlatformBadge = ({ platform }: { platform: Platform }) => {
     }
 };
 
+const handleTooltipPosition = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    const tooltip = button.querySelector<HTMLElement>(".multi-chat-panel__tooltip");
+
+    if (!tooltip) return;
+
+    tooltip.style.left = "50%";
+    tooltip.style.transform = "translateX(-50%)";
+
+    requestAnimationFrame(() => {
+        const rect = tooltip.getBoundingClientRect();
+        const margin = 8;
+
+        let offset = 0;
+
+        if (rect.left < margin) {
+            offset = margin - rect.left;
+        } else if (rect.right > window.innerWidth - margin) {
+            offset = window.innerWidth - margin - rect.right;
+        }
+
+        tooltip.style.transform = `translateX(calc(-50% + ${offset}px))`;
+    });
+};
+
+const BanModalConfirm = ({
+    banModalMessage,
+    setBanModalMessage,
+    banLoading,
+    banReason,
+    setBanReason,
+    confirmBanMessage
+}: {
+    banModalMessage: ChatMessage;
+    setBanModalMessage: (message: ChatMessage | null) => void;
+    banLoading: boolean;
+    banReason: string;
+    setBanReason: (reason: string) => void;
+    confirmBanMessage: () => Promise<void>;
+}) => {
+    if (banModalMessage.platform === Platform.Twitch)
+        return (
+            <div
+                className="ban-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ban-modal-title"
+                onMouseDown={event => {
+                    if (event.target === event.currentTarget && !banLoading) {
+                        setBanModalMessage(null);
+                    }
+                }}
+            >
+                <div className="ban-modal__content">
+                    <header className="ban-modal__header">
+                        <div>
+                            <span>Moderación de Twitch</span>
+                            <h2 id="ban-modal-title">Banear usuario</h2>
+                        </div>
+
+                        <button
+                            type="button"
+                            aria-label="Cerrar"
+                            onClick={() => setBanModalMessage(null)}
+                            disabled={banLoading}
+                        >
+                            <X size={18} />
+                        </button>
+                    </header>
+
+                    <div className="ban-modal__body">
+                        <p>
+                            Vas a banear permanentemente a <strong>{banModalMessage.user.displayName}</strong>.
+                        </p>
+
+                        <label htmlFor="ban-reason">Razón del baneo</label>
+
+                        <textarea
+                            id="ban-reason"
+                            value={banReason}
+                            onChange={event => setBanReason(event.target.value)}
+                            placeholder="Explica por qué se banea al usuario..."
+                            maxLength={500}
+                            rows={4}
+                            disabled={banLoading}
+                            autoFocus
+                        />
+
+                        <span className="ban-modal__hint">El usuario permanecerá baneado hasta que sea desbaneado.</span>
+                    </div>
+
+                    <footer className="ban-modal__footer">
+                        <button
+                            type="button"
+                            onClick={() => setBanModalMessage(null)}
+                            disabled={banLoading}
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            className="ban-modal__confirm"
+                            onClick={confirmBanMessage}
+                            disabled={banLoading}
+                        >
+                            {banLoading ? "Baneando..." : "Confirmar baneo"}
+                        </button>
+                    </footer>
+                </div>
+            </div>
+        );
+
+    return null;
+};
+
+const TimeoutModalConfirm = ({
+    timeoutModalMessage,
+    setTimeoutModalMessage,
+    timeoutLoading,
+    applyTimeout
+}: {
+    timeoutModalMessage: ChatMessage;
+    setTimeoutModalMessage: (message: ChatMessage | null) => void;
+    timeoutLoading: boolean;
+    applyTimeout: (duration: number) => Promise<void>;
+}) => (
+    <div
+        className="timeout-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="timeout-modal-title"
+        onMouseDown={event => {
+            if (event.target === event.currentTarget && !timeoutLoading) {
+                setTimeoutModalMessage(null);
+            }
+        }}
+    >
+        <div className="timeout-modal__content timeout-modal__content">
+            <header className="timeout-modal__header">
+                <div>
+                    <span>Moderación de Twitch</span>
+                    <h2 id="timeout-modal-title">Timeout</h2>
+                </div>
+
+                <button
+                    type="button"
+                    aria-label="Cerrar"
+                    onClick={() => setTimeoutModalMessage(null)}
+                    disabled={timeoutLoading}
+                >
+                    <X size={18} />
+                </button>
+            </header>
+
+            <div className="timeout-modal__body">
+                <div
+                    className={`timeout-modal__options ${timeoutLoading ? "timeout-modal__options--loading" : ""}`}
+                    aria-hidden={timeoutLoading}
+                >
+                    {TIMEOUT_OPTIONS.map(option => (
+                        <button
+                            key={option.seconds}
+                            type="button"
+                            className="timeout-modal__option"
+                            disabled={timeoutLoading}
+                            onClick={() => {
+                                void applyTimeout(option.seconds);
+                            }}
+                        >
+                            {option.label}
+                        </button>
+                    ))}
+                </div>
+
+                {timeoutLoading && (
+                    <div
+                        className="timeout-modal__loading-overlay"
+                        role="status"
+                        aria-live="polite"
+                        aria-label="Aplicando timeout"
+                    >
+                        <span className="timeout-modal__spinner" />
+                    </div>
+                )}
+            </div>
+
+            <footer className="timeout-modal__footer">
+                <button
+                    type="button"
+                    onClick={() => setTimeoutModalMessage(null)}
+                    disabled={timeoutLoading}
+                >
+                    Cancelar
+                </button>
+            </footer>
+        </div>
+    </div>
+);
+
+const WarnModalConfirm = ({
+    warnModalMessage,
+    setWarnModalMessage,
+    warnLoading,
+    warnReason,
+    setWarnReason,
+    confirmWarnMessage
+}: {
+    warnModalMessage: ChatMessage;
+    setWarnModalMessage: (message: ChatMessage | null) => void;
+    warnLoading: boolean;
+    warnReason: string;
+    setWarnReason: (reason: string) => void;
+    confirmWarnMessage: () => Promise<void>;
+}) => {
+    if (warnModalMessage.platform === Platform.Twitch)
+        return (
+            <div
+                className="warn-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="warn-modal-title"
+                onMouseDown={event => {
+                    if (event.target === event.currentTarget && !warnLoading) {
+                        setWarnModalMessage(null);
+                    }
+                }}
+            >
+                <div className="warn-modal__content">
+                    <header className="warn-modal__header">
+                        <div>
+                            <span>Moderación de Twitch</span>
+                            <h2 id="warn-modal-title">Advertir usuario</h2>
+                        </div>
+
+                        <button
+                            type="button"
+                            aria-label="Cerrar"
+                            onClick={() => setWarnModalMessage(null)}
+                            disabled={warnLoading}
+                        >
+                            <X size={18} />
+                        </button>
+                    </header>
+
+                    <div className="warn-modal__body">
+                        <p>
+                            Vas a advertir a <strong>{warnModalMessage.user.displayName}</strong>.
+                        </p>
+
+                        <label htmlFor="warn-reason">Razón de la advertencia</label>
+
+                        <textarea
+                            id="warn-reason"
+                            value={warnReason}
+                            onChange={event => setWarnReason(event.target.value)}
+                            placeholder="Explica por qué se advierte al usuario..."
+                            maxLength={500}
+                            rows={4}
+                            disabled={warnLoading}
+                            autoFocus
+                        />
+
+                        <span className="warn-modal__hint">El usuario permanecerá advertido hasta que sea desadvertido.</span>
+                    </div>
+
+                    <footer className="warn-modal__footer">
+                        <button
+                            type="button"
+                            onClick={() => setWarnModalMessage(null)}
+                            disabled={warnLoading}
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            className="warn-modal__confirm"
+                            onClick={confirmWarnMessage}
+                            disabled={warnLoading || !warnReason.trim()}
+                        >
+                            {warnLoading ? "Advertiendo..." : "Confirmar advertencia"}
+                        </button>
+                    </footer>
+                </div>
+            </div>
+        );
+
+    return null;
+};
+
 export default function MultiChatPanel() {
     const { send } = useSocket();
 
@@ -108,7 +427,7 @@ export default function MultiChatPanel() {
         }
     });
 
-    const { messages, remove, clear } = useMultiChat();
+    const { messages, remove, removeByUserId, clear } = useMultiChat();
 
     const chatRef = useRef<HTMLDivElement>(null);
     const isProgrammaticScrollRef = useRef(false);
@@ -132,6 +451,58 @@ export default function MultiChatPanel() {
 
     const previousMessageCountRef = useRef(messages.length);
     const wasAtBottomBeforeConfigurationRef = useRef(false);
+
+    const [banModalMessage, setBanModalMessage] = useState<ChatMessage | null>(null);
+    const [banReason, setBanReason] = useState("");
+    const [banLoading, setBanLoading] = useState(false);
+
+    const [timeoutModalMessage, setTimeoutModalMessage] = useState<ChatMessage | null>(null);
+    const [timeoutLoading, setTimeoutLoading] = useState(false);
+
+    const [warnModalMessage, setWarnModalMessage] = useState<ChatMessage | null>(null);
+    const [warnReason, setWarnReason] = useState("");
+    const [warnLoading, setWarnLoading] = useState(false);
+
+    const [tooltip, setTooltip] = useState<{
+        text: string;
+        left: number;
+        top: number;
+    } | null>(null);
+
+    const tooltipRef = useRef<HTMLDivElement>(null);
+
+    const showTooltip = (button: HTMLButtonElement, text: string) => {
+        const rect = button.getBoundingClientRect();
+
+        setTooltip({
+            text,
+            left: rect.left + rect.width / 2,
+            top: rect.top - 8
+        });
+    };
+
+    const hideTooltip = () => {
+        setTooltip(null);
+    };
+
+    useLayoutEffect(() => {
+        if (!tooltip || !tooltipRef.current) return;
+
+        const rect = tooltipRef.current.getBoundingClientRect();
+        const margin = 8;
+
+        let left = tooltip.left;
+
+        if (rect.left < margin) {
+            left += margin - rect.left;
+        } else if (rect.right > window.innerWidth - margin) {
+            left -= rect.right - (window.innerWidth - margin);
+        }
+
+        if (left !== tooltip.left) {
+            setTooltip(current => (current ? { ...current, left } : null));
+        }
+    }, [tooltip]);
 
     const isAtBottom = () => {
         const chat = chatRef.current;
@@ -365,14 +736,152 @@ export default function MultiChatPanel() {
         previousMessageCountRef.current = currentCount;
     }, [messages, chatPaused]);
 
-    function handleBanMessage(message: ChatMessage) {}
+    function handleBanMessage(message: ChatMessage) {
+        if (message.platform === Platform.Twitch) {
+            setBanReason("");
+            setBanModalMessage(message);
+            return;
+        }
+    }
 
-    function handleTimeoutMessage(message: ChatMessage) {}
+    function handleTimeoutMessage(message: ChatMessage) {
+        if (message.platform === Platform.Twitch) {
+            setTimeoutModalMessage(message);
+            return;
+        }
 
-    function handleWarnMessage(message: ChatMessage) {}
+        // Mantener aquí la lógica actual de las demás plataformas.
+    }
 
-    function handleRemoveMessage(message: ChatMessage) {
-        remove(message.id);
+    function handleWarnMessage(message: ChatMessage) {
+        if (message.platform === Platform.Twitch) {
+            setWarnReason("");
+            setWarnModalMessage(message);
+            return;
+        }
+    }
+
+    async function handleRemoveMessage(message: ChatMessage) {
+        if (message.platform === Platform.Twitch) {
+            await removeMessage(message);
+            return;
+        }
+    }
+
+    async function confirmBanMessage() {
+        if (!banModalMessage || banLoading) {
+            return;
+        }
+
+        const reason = banReason.trim();
+
+        setBanLoading(true);
+
+        if (banModalMessage.platform === Platform.Twitch) {
+            try {
+                await fetch("/api/twitch/moderation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "ban",
+                        userId: banModalMessage.user.id,
+                        reason: reason ?? undefined
+                    })
+                });
+
+                removeByUserId(banModalMessage.user.id);
+                setBanModalMessage(null);
+                setBanReason("");
+            } catch (exception) {
+                console.error("[MultiChatPanel] Error baneando usuario:", exception);
+            } finally {
+                setBanLoading(false);
+            }
+        }
+    }
+
+    async function applyTimeoutMessage(duration: number) {
+        if (!timeoutModalMessage || timeoutLoading) {
+            return;
+        }
+
+        setTimeoutLoading(true);
+
+        if (timeoutModalMessage.platform === Platform.Twitch) {
+            try {
+                await fetch("/api/twitch/moderation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "timeout",
+                        userId: timeoutModalMessage.user.id,
+                        duration
+                    })
+                });
+
+                removeByUserId(timeoutModalMessage.user.id);
+                setTimeoutModalMessage(null);
+            } catch (exception) {
+                console.error("[MultiChatPanel] Error suspendiendo usuario:", exception);
+            } finally {
+                setTimeoutLoading(false);
+            }
+        }
+    }
+
+    async function confirmWarnMessage() {
+        if (!warnModalMessage || warnLoading) {
+            return;
+        }
+
+        const reason = warnReason.trim();
+
+        if (!reason) {
+            return;
+        }
+
+        setWarnLoading(true);
+
+        if (warnModalMessage.platform === Platform.Twitch) {
+            try {
+                await fetch("/api/twitch/moderation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "warn",
+                        userId: warnModalMessage.user.id,
+                        reason
+                    })
+                });
+
+                remove(warnModalMessage.id);
+                setWarnModalMessage(null);
+                setWarnReason("");
+            } catch (exception) {
+                console.error("[MultiChatPanel] Error advirtiendo usuario:", exception);
+            } finally {
+                setWarnLoading(false);
+            }
+        }
+    }
+
+    async function removeMessage(message: ChatMessage) {
+        if (!message) return;
+
+        if (message.platform === Platform.Twitch) {
+            try {
+                await fetch("/api/twitch/moderation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "deleteMessage",
+                        messageId: message.id
+                    })
+                });
+            } catch (exception) {
+                console.error("[MultiChatPanel] Error eliminando mensaje:", exception);
+            }
+        }
     }
 
     function changeChatPlatform(platform: keyof typeof settings.enableChats) {
@@ -589,6 +1098,21 @@ export default function MultiChatPanel() {
                                                     <button
                                                         className="multi-chat-panel__message-moderation-button"
                                                         type="button"
+                                                        aria-label={`Banear a ${message.user.displayName}`}
+                                                        onMouseEnter={event =>
+                                                            showTooltip(
+                                                                event.currentTarget,
+                                                                `Banear a ${message.user.displayName}`
+                                                            )
+                                                        }
+                                                        onMouseLeave={hideTooltip}
+                                                        onFocus={event =>
+                                                            showTooltip(
+                                                                event.currentTarget,
+                                                                `Banear a ${message.user.displayName}`
+                                                            )
+                                                        }
+                                                        onBlur={hideTooltip}
                                                         onClick={() => handleBanMessage(message)}
                                                     >
                                                         <Ban size={15} />
@@ -596,6 +1120,21 @@ export default function MultiChatPanel() {
                                                     <button
                                                         className="multi-chat-panel__message-moderation-button"
                                                         type="button"
+                                                        aria-label={`Dar timeout a ${message.user.displayName}`}
+                                                        onMouseEnter={event =>
+                                                            showTooltip(
+                                                                event.currentTarget,
+                                                                `Dar timeout a ${message.user.displayName}`
+                                                            )
+                                                        }
+                                                        onMouseLeave={hideTooltip}
+                                                        onFocus={event =>
+                                                            showTooltip(
+                                                                event.currentTarget,
+                                                                `Dar timeout a ${message.user.displayName}`
+                                                            )
+                                                        }
+                                                        onBlur={hideTooltip}
                                                         onClick={() => handleTimeoutMessage(message)}
                                                     >
                                                         <Clock size={15} />
@@ -603,6 +1142,21 @@ export default function MultiChatPanel() {
                                                     <button
                                                         className="multi-chat-panel__message-moderation-button"
                                                         type="button"
+                                                        aria-label={`Advertir a ${message.user.displayName}`}
+                                                        onMouseEnter={event =>
+                                                            showTooltip(
+                                                                event.currentTarget,
+                                                                `Advertir a ${message.user.displayName}`
+                                                            )
+                                                        }
+                                                        onMouseLeave={hideTooltip}
+                                                        onFocus={event =>
+                                                            showTooltip(
+                                                                event.currentTarget,
+                                                                `Advertir a ${message.user.displayName}`
+                                                            )
+                                                        }
+                                                        onBlur={hideTooltip}
                                                         onClick={() => handleWarnMessage(message)}
                                                     >
                                                         <AlertTriangle size={15} />
@@ -612,7 +1166,22 @@ export default function MultiChatPanel() {
                                             <button
                                                 className="multi-chat-panel__message-moderation-button"
                                                 type="button"
+                                                aria-label={`Eliminar mensaje de ${message.user.displayName}`}
                                                 onClick={() => handleRemoveMessage(message)}
+                                                onMouseEnter={event =>
+                                                    showTooltip(
+                                                        event.currentTarget,
+                                                        `Eliminar mensaje de ${message.user.displayName}`
+                                                    )
+                                                }
+                                                onMouseLeave={hideTooltip}
+                                                onFocus={event =>
+                                                    showTooltip(
+                                                        event.currentTarget,
+                                                        `Eliminar mensaje de ${message.user.displayName}`
+                                                    )
+                                                }
+                                                onBlur={hideTooltip}
                                             >
                                                 <Trash2 size={15} />
                                             </button>
@@ -765,11 +1334,58 @@ export default function MultiChatPanel() {
                 </button>
             )}
 
+            {banModalMessage && (
+                <BanModalConfirm
+                    banModalMessage={banModalMessage}
+                    setBanModalMessage={setBanModalMessage}
+                    banLoading={banLoading}
+                    banReason={banReason}
+                    setBanReason={setBanReason}
+                    confirmBanMessage={confirmBanMessage}
+                />
+            )}
+
+            {timeoutModalMessage && (
+                <TimeoutModalConfirm
+                    timeoutModalMessage={timeoutModalMessage}
+                    setTimeoutModalMessage={setTimeoutModalMessage}
+                    timeoutLoading={timeoutLoading}
+                    applyTimeout={applyTimeoutMessage}
+                />
+            )}
+
+            {warnModalMessage && (
+                <WarnModalConfirm
+                    warnModalMessage={warnModalMessage}
+                    setWarnModalMessage={setWarnModalMessage}
+                    warnLoading={warnLoading}
+                    warnReason={warnReason}
+                    setWarnReason={setWarnReason}
+                    confirmWarnMessage={confirmWarnMessage}
+                />
+            )}
+
             <WidgetModerationModal
                 open={widgetModalOpen}
                 onClose={() => setWidgetModalOpen(false)}
                 status={status}
             />
+
+            {tooltip &&
+                typeof document !== "undefined" &&
+                createPortal(
+                    <div
+                        ref={tooltipRef}
+                        className="multi-chat-panel__tooltip-portal"
+                        style={{
+                            left: tooltip.left,
+                            top: tooltip.top
+                        }}
+                    >
+                        {tooltip.text}
+                    </div>,
+                    document.body
+                )}
         </main>
     );
 }

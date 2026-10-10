@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState } from "react";
 import Loading from "@/components/Panel/Loading";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
+const DEFAULT_VERSIONS_PER_PAGE = 8;
+const COMPACT_VERSIONS_PER_PAGE = DEFAULT_VERSIONS_PER_PAGE / 2;
+
 interface ChangelogData {
     version: string;
     type: "major" | "minor" | "patch";
@@ -49,6 +52,27 @@ export default function ChangelogComponent() {
     const [isLoading, setIsLoading] = useState(true);
     const [changelogData, setChangelogData] = useState<ChangelogData[]>([]);
 
+    const [currentPage, setCurrentPage] = useState(0);
+    const [versionsPerPage, setVersionsPerPage] = useState(DEFAULT_VERSIONS_PER_PAGE);
+
+    useEffect(() => {
+        const handleResize = () => {
+            const width = window.innerWidth;
+
+            console.log("Ancho de ventana:", width);
+
+            setVersionsPerPage(width <= 775 ? COMPACT_VERSIONS_PER_PAGE : DEFAULT_VERSIONS_PER_PAGE);
+        };
+
+        handleResize();
+
+        window.addEventListener("resize", handleResize);
+
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, []);
+
     const groups = useMemo(() => {
         const grouped = new Map<string, ChangelogData[]>();
 
@@ -64,6 +88,13 @@ export default function ChangelogComponent() {
 
         return Array.from(grouped.entries());
     }, [changelogData]);
+
+    const totalPages = Math.max(1, Math.ceil(groups.length / versionsPerPage));
+
+    const visibleGroups = useMemo(
+        () => groups.slice(currentPage * versionsPerPage, (currentPage + 1) * versionsPerPage),
+        [groups, currentPage, versionsPerPage] // Añadir versionsPerPage
+    );
 
     const [activeVersion, setActiveVersion] = useState("");
 
@@ -95,11 +126,24 @@ export default function ChangelogComponent() {
     }, []);
 
     useEffect(() => {
-        if (groups.length > 0) {
-            setActiveVersion(groups[0]?.[0]);
-            setIsLoading(false);
+        if (groups.length === 0) {
+            setActiveVersion("");
+            return;
         }
+
+        setActiveVersion(current => {
+            if (groups.some(([version]) => version === current)) {
+                return current;
+            }
+
+            return groups[0][0];
+        });
+        setIsLoading(false);
     }, [groups]);
+
+    useEffect(() => {
+        setCurrentPage(page => Math.min(page, Math.max(0, totalPages - 1)));
+    }, [totalPages]);
 
     return (
         <section className="changelog">
@@ -111,25 +155,100 @@ export default function ChangelogComponent() {
                 <>
                     {/* Tabs */}
                     <div className="changelog-tabs-wrapper">
-                        <div
-                            className="changelog-tabs"
-                            role="tablist"
-                            aria-label="Versiones"
-                        >
-                            {groups.map(([version, entries]) => (
+                        <div className="changelog-tabs-pagination">
+                            <div className="changelog-tabs-pagination-buttons">
                                 <button
-                                    key={version}
                                     type="button"
-                                    role="tab"
-                                    aria-selected={activeVersion === version}
-                                    className={`changelog-tab ${activeVersion === version ? "changelog-tab--active" : ""}`}
-                                    onClick={() => setActiveVersion(version)}
+                                    className="changelog-page-button"
+                                    aria-label="Primera página de versiones"
+                                    title="Primera página"
+                                    disabled={currentPage === 0}
+                                    onClick={() => setCurrentPage(0)}
                                 >
-                                    <span>v{version}</span>
-
-                                    <small>{entries.length}</small>
+                                    {"<<"}
                                 </button>
-                            ))}
+
+                                <button
+                                    type="button"
+                                    className="changelog-page-button"
+                                    aria-label="Página anterior de versiones"
+                                    title="Página anterior"
+                                    disabled={currentPage === 0}
+                                    onClick={() => setCurrentPage(page => Math.max(0, page - 1))}
+                                >
+                                    {"<"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="changelog-page-button"
+                                    aria-label="Página siguiente de versiones"
+                                    title="Página siguiente"
+                                    disabled={currentPage >= totalPages - 1}
+                                    onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
+                                    data-button-responsive="true"
+                                >
+                                    {">"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="changelog-page-button"
+                                    aria-label="Última página de versiones"
+                                    title="Última página"
+                                    disabled={currentPage >= totalPages - 1}
+                                    onClick={() => setCurrentPage(totalPages - 1)}
+                                    data-button-responsive="true"
+                                >
+                                    {">>"}
+                                </button>
+                            </div>
+
+                            <div
+                                className="changelog-tabs"
+                                role="tablist"
+                                aria-label="Versiones"
+                            >
+                                {visibleGroups.map(([version, entries]) => (
+                                    <button
+                                        key={version}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeVersion === version}
+                                        className={`changelog-tab ${activeVersion === version ? "changelog-tab--active" : ""}`}
+                                        onClick={() => setActiveVersion(version)}
+                                    >
+                                        <span>v{version}</span>
+                                        <small>{entries.length}</small>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="changelog-tabs-pagination-buttons">
+                                <button
+                                    type="button"
+                                    className="changelog-page-button"
+                                    aria-label="Página siguiente de versiones"
+                                    title="Página siguiente"
+                                    disabled={currentPage >= totalPages - 1}
+                                    onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
+                                    data-button-responsive-hidden="true"
+                                >
+                                    {">"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="changelog-page-button"
+                                    aria-label="Última página de versiones"
+                                    title="Última página"
+                                    disabled={currentPage >= totalPages - 1}
+                                    onClick={() => setCurrentPage(totalPages - 1)}
+                                    data-button-responsive-hidden="true"
+                                >
+                                    {">>"}
+                                </button>
+                            </div>
                         </div>
                     </div>
                     {/* Contenido */}

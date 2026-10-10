@@ -7,6 +7,8 @@ import ApplicationStatusService from "@/server/services/ApplicationStatusService
 
 import { Platform } from "@/shared/platform/Platform";
 
+import TwitchModerationService from "@/server/modules/twitch/services/TwitchModerationService";
+
 function successResponse() {
     return new NextResponse(
         `<!DOCTYPE html>
@@ -67,11 +69,12 @@ function successResponse() {
 }
 
 export async function GET(request: NextRequest) {
+    const clientId = request.nextUrl.searchParams.get("client_id");
     const accessToken = request.nextUrl.searchParams.get("access_token");
     const refreshToken = request.nextUrl.searchParams.get("refresh_token");
     const expiryDate = request.nextUrl.searchParams.get("expiry_date");
 
-    if (!accessToken || !refreshToken || !expiryDate) {
+    if (!clientId || !accessToken || !refreshToken || !expiryDate) {
         return NextResponse.json(
             {
                 error: "missing_tokens"
@@ -96,11 +99,15 @@ export async function GET(request: NextRequest) {
     }
 
     try {
+        StreamElementsService.setWidgetModerationClientId(Platform.Twitch, clientId);
+
         StreamElementsService.setWidgetModerationAccessToken(Platform.Twitch, accessToken);
 
         StreamElementsService.setWidgetModerationRefreshToken(Platform.Twitch, refreshToken);
 
         StreamElementsService.setWidgetModerationExpiresAt(Platform.Twitch, expiresAt);
+
+        await TwitchModerationService.validateConnection();
 
         ApplicationStatusService.notifyChanged();
 
@@ -123,11 +130,15 @@ export async function GET(request: NextRequest) {
 
 export async function DELETE() {
     try {
+        StreamElementsService.clearWidgetModerationClientId(Platform.Twitch);
+
         StreamElementsService.clearWidgetModerationAccessToken(Platform.Twitch);
 
         StreamElementsService.clearWidgetModerationRefreshToken(Platform.Twitch);
 
         StreamElementsService.clearWidgetModerationExpiresAt(Platform.Twitch);
+
+        TwitchModerationService.invalidateUser();
 
         ApplicationStatusService.notifyChanged();
 
