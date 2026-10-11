@@ -67,6 +67,9 @@ export const SettingsKey = {
     // Event overlays
     EVENT_OVERLAY: "event.overlay",
 
+    // Social media overlays
+    SOCIAL_MEDIA_OVERLAY: "social-media.overlay",
+
     // Chat overlay
     CHAT_OVERLAY: "chat.overlay",
     WA_CHAT_OVERLAY: "wa-chat.overlay",

@@ -25,6 +25,9 @@ export enum MessageType {
     // Event
     EventSettingsUpdated = "event.settings.updated",
 
+    // Social Media
+    SocialMediaSettingsUpdated = "social-media.settings.updated",
+
     // Chat
     ChatCacheGet = "chat.cache.get",
     ChatCacheState = "chat.cache.state",

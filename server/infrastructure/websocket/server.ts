@@ -16,6 +16,8 @@ import DashboardHandler from "./handlers/DashboardHandler";
 
 import EventHandler from "./handlers/EventHandler";
 
+import SocialMediaHandler from "./handlers/SocialMediaHandler";
+
 import ChatHandler from "./handlers/ChatHandler";
 import LinealChatHandler from "./handlers/LinealChatHandler";
 import MultiChatHandler from "./handlers/MultiChatHandler";
@@ -213,12 +215,21 @@ class WebSocketModule implements Lifecycle {
 
                         break;
 
-                    // Broadcast
+                    // Event
 
                     case MessageType.EventSettingsUpdated:
                         EventHandler.settingsUpdated(event.data);
 
                         break;
+
+                    // Social Media
+
+                    case MessageType.SocialMediaSettingsUpdated:
+                        SocialMediaHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    // Chat
 
                     case MessageType.WaChatSettingsUpdated:
                         WaChatHandler.settingsUpdated(event.data);

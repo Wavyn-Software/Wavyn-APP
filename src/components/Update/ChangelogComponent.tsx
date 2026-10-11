@@ -8,6 +8,8 @@ import Loading from "@/components/Panel/Loading";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
 const DEFAULT_VERSIONS_PER_PAGE = 8;
+const ENORMOUS_VERSIONS_PER_PAGE = DEFAULT_VERSIONS_PER_PAGE * 2;
+const BIG_VERSIONS_PER_PAGE = Math.floor(DEFAULT_VERSIONS_PER_PAGE * 1.5);
 const COMPACT_VERSIONS_PER_PAGE = DEFAULT_VERSIONS_PER_PAGE / 2;
 
 interface ChangelogData {
@@ -61,7 +63,15 @@ export default function ChangelogComponent() {
 
             console.log("Ancho de ventana:", width);
 
-            setVersionsPerPage(width <= 775 ? COMPACT_VERSIONS_PER_PAGE : DEFAULT_VERSIONS_PER_PAGE);
+            if (width <= 775) {
+                setVersionsPerPage(COMPACT_VERSIONS_PER_PAGE);
+            } else if (width <= 1250) {
+                setVersionsPerPage(DEFAULT_VERSIONS_PER_PAGE);
+            } else if (width <= 1600) {
+                setVersionsPerPage(BIG_VERSIONS_PER_PAGE);
+            } else {
+                setVersionsPerPage(ENORMOUS_VERSIONS_PER_PAGE);
+            }
         };
 
         handleResize();

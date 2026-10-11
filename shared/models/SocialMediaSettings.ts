@@ -1,0 +1,105 @@
+// shared/models/SocialMediaSettings.ts
+
+export type AlignmentBottons = "left" | "center" | "right";
+
+export type SocialMediaIcons =
+    | "twitch"
+    | "kick"
+    | "youtube"
+    | "facebook"
+    | "twitter"
+    | "instagram"
+    | "discord"
+    | "tiktok"
+    | "snapchat"
+    | "linkedin"
+    | "github"
+    | "reddit"
+    | "pinterest"
+    | "whatsapp"
+    | "telegram"
+    | "email";
+
+interface SocialMediaItem {
+    icon: SocialMediaIcons;
+    title: string;
+    subtitle: string;
+}
+
+export interface SocialMediaStyle {
+    visible: boolean;
+
+    fontId: string;
+    fontFamily: string;
+    fontSize: number;
+    fontWeight: number;
+    color: string;
+
+    align: AlignmentBottons;
+}
+
+interface SocialMediaIconStyle {
+    visible: boolean;
+
+    size: number;
+    color: string;
+}
+
+export interface SocialMediaSettings {
+    visible: boolean;
+
+    waitTime: number;
+    showTime: number;
+
+    list: SocialMediaItem[];
+
+    iconStyle: SocialMediaIconStyle;
+    titleStyle: SocialMediaStyle;
+    subtitleStyle: SocialMediaStyle;
+
+    backgroundColor: string;
+    backgroundOpacity: number;
+}
+
+export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
+    visible: true,
+
+    waitTime: 5,
+    showTime: 10,
+
+    list: [],
+
+    iconStyle: {
+        visible: true,
+
+        size: 24,
+        color: "#FFFFFF"
+    },
+
+    titleStyle: {
+        visible: true,
+
+        fontId: "default",
+        fontFamily: "Arial",
+        fontSize: 16,
+        fontWeight: 400,
+        color: "#FFFFFF",
+
+        align: "left"
+    },
+
+    subtitleStyle: {
+        visible: true,
+
+        fontId: "default",
+        fontFamily: "Arial",
+        fontSize: 14,
+        fontWeight: 400,
+        color: "#FFFFFF",
+
+        align: "left"
+    },
+
+    backgroundColor: "#000000",
+    backgroundOpacity: 0.5
+};
