@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.40.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.40.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with new icon picker and improved styling options\n",
+    "date": "2026-10-11"
+  },
+  {
     "version": "0.39.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.39.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with alignment and color options\n",
