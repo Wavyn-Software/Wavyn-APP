@@ -31,6 +31,7 @@ interface Props {
     visible?: boolean;
     onVisibilityChange?: (value: boolean) => void;
     headerAction?: ReactNode;
+    className?: string;
 }
 
 interface FontProps {
@@ -64,9 +65,18 @@ interface NumberProps {
     onChange: (value: number) => void;
 }
 
-export default function SocialMediaField({ title, children, visible, onVisibilityChange, headerAction }: Readonly<Props>) {
+export default function SocialMediaField({
+    title,
+    children,
+    visible,
+    onVisibilityChange,
+    headerAction,
+    className
+}: Readonly<Props>) {
     return (
-        <section className={`socialmedia-panel-field ${visible === false ? "socialmedia-panel-field--hidden" : ""}`}>
+        <section
+            className={`${className || ""} socialmedia-panel-field ${visible === false ? "socialmedia-panel-field--hidden" : ""}`}
+        >
             <div className="socialmedia-panel-field__header">
                 <h2>{title}</h2>
 
@@ -196,11 +206,16 @@ export function SocialMediaColorOption({ color, onChange }: Readonly<ColorProps>
             <div className="socialmedia-panel-color">
                 <input
                     type="color"
-                    value={color.toUpperCase()}
-                    onChange={event => onChange(event.target.value.toUpperCase())}
+                    value={color?.toUpperCase()}
+                    onChange={event => onChange?.(event.target.value.toUpperCase())}
                 />
 
-                <code>{color}</code>
+                <input
+                    className="socialmedia-panel-color__input"
+                    type="text"
+                    value={color?.toUpperCase()}
+                    onChange={event => onChange?.(event.target.value.toUpperCase())}
+                />
             </div>
         </label>
     );

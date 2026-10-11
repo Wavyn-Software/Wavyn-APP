@@ -95,6 +95,15 @@
     align-items: end;
 
     gap: 8px;
+
+    &__timer,
+    &__icons {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      box-sizing: border-box;
+    }
   }
 
   &__option {
@@ -378,7 +387,11 @@
   margin-left: auto;
 }
 
-@media (max-width: 650px) {
+.socialmedia-panel-field--social-media {
+  height: 100%;
+}
+
+@media (max-width: 750px) {
   .socialmedia-panel-field {
     &__options {
       grid-template-columns:
@@ -396,6 +409,252 @@
       .socialmedia-panel-field__option--text-width {
         grid-column: 2 / 3;
       }
+    }
+  }
+}
+
+/* Lista de redes sociales */
+
+.socialmedia-panel-field__options__social-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px;
+
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, $glass-highlight, transparent 45%), $glass-bg;
+
+  box-shadow: $glass-shadow-inset;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: $glass-border;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns:
+      minmax(120px, 0.7fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+
+    padding-left: 12px;
+    border-left: 1px solid $glass-border-soft;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    border: 1px solid $glass-border-soft;
+    border-radius: 8px;
+
+    background: $input-bg;
+    color: $text-secondary;
+
+    cursor: pointer;
+
+    transition:
+      color 0.15s ease,
+      background 0.15s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease,
+      transform 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $primary;
+      background: rgba($primary, 0.12);
+      color: $text;
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    &--delete {
+      margin-top: 4px;
+
+      &:hover:not(:disabled) {
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.12);
+        color: #ef4444;
+      }
+    }
+  }
+
+  .socialmedia-panel-field__option {
+    min-width: 0;
+    gap: 7px;
+
+    > span {
+      color: $text-muted;
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    &__title {
+      cursor: not-allowed;
+    }
+
+    input,
+    &__title {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      box-sizing: border-box;
+      padding: 0 10px !important;
+
+      border: 1px solid $glass-border-soft;
+      border-radius: 8px;
+
+      outline: none;
+      background: $input-bg;
+      color: $text !important;
+
+      font: inherit !important;
+      font-size: 12px !important;
+
+      text-transform: none !important;
+
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
+
+      &:hover {
+        border-color: $glass-border;
+      }
+
+      &:focus {
+        border-color: $primary;
+        background: $input-bg-focus;
+        box-shadow: 0 0 0 3px rgba($primary, 0.08);
+      }
+    }
+  }
+}
+
+/* Botón para añadir: ancho completo, sin relleno y discontinuo */
+.socialmedia-panel-field__options__social-media--add {
+  width: 100%;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+
+    border: 1px dashed $glass-border;
+    border-radius: $radius;
+
+    background: transparent;
+    color: $text-secondary;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
+      background 0.15s ease;
+
+    &:hover {
+      border-color: $primary;
+      background: rgba($primary, 0.06);
+      color: $text;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (max-width: 800px) {
+  .socialmedia-panel-field__options__social-media {
+    &__fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .socialmedia-panel-field__option:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .socialmedia-panel-field__options__social-media {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px;
+
+    &__fields {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .socialmedia-panel-field__option:first-child {
+      grid-column: auto;
+    }
+
+    &__actions {
+      padding-left: 8px;
+    }
+
+    &__button {
+      width: 30px;
+      height: 30px;
     }
   }
 }

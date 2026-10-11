@@ -7,18 +7,18 @@ export type SocialMediaIcons =
     | "kick"
     | "youtube"
     | "facebook"
-    | "twitter"
+    | "x"
     | "instagram"
     | "discord"
     | "tiktok"
     | "snapchat"
-    | "linkedin"
     | "github"
     | "reddit"
     | "pinterest"
     | "whatsapp"
     | "telegram"
-    | "email";
+    | "spotify"
+    | "soundcloud";
 
 interface SocialMediaItem {
     icon: SocialMediaIcons;
@@ -38,7 +38,7 @@ export interface SocialMediaStyle {
     align: AlignmentBottons;
 }
 
-interface SocialMediaIconStyle {
+export interface SocialMediaIconStyle {
     visible: boolean;
 
     size: number;
@@ -49,7 +49,7 @@ export interface SocialMediaSettings {
     visible: boolean;
 
     waitTime: number;
-    showTime: number;
+    viewTime: number;
 
     list: SocialMediaItem[];
 
@@ -65,7 +65,7 @@ export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
     visible: true,
 
     waitTime: 5,
-    showTime: 10,
+    viewTime: 10,
 
     list: [],
 
