@@ -13,7 +13,6 @@ import useSocket from "@/core/socket/useSocket";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
-import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 import { DEFAULT_SOCIAL_MEDIA_SETTINGS, SocialMediaSettings, SocialMediaStyle } from "@/shared/models/SocialMediaSettings";
 
 import ResetButton from "@/components/Panel/ResetButton";
@@ -76,6 +75,8 @@ export default function EventPanel() {
         );
     }
 
+    console.log("settings", settings.titleStyle);
+
     return (
         <main className="socialmedia-panel">
             <header className="socialmedia-panel__header">
@@ -119,6 +120,8 @@ export default function EventPanel() {
                         fontFamily={settings.titleStyle.fontFamily}
                         fontSize={settings.titleStyle.fontSize}
                         fontWeight={settings.titleStyle.fontWeight}
+                        textColor={settings.titleStyle.color}
+                        alignment={settings.titleStyle.align}
                         onFontChange={(fontId, fontFamily, fontWeights) => changeFont("title", fontId, fontFamily, fontWeights)}
                         onFontSizeChange={fontSize =>
                             changeStyle("titleStyle", {
@@ -128,6 +131,16 @@ export default function EventPanel() {
                         onFontWeightChange={fontWeight =>
                             changeStyle("titleStyle", {
                                 fontWeight
+                            })
+                        }
+                        onTextColorChange={color =>
+                            changeStyle("titleStyle", {
+                                color
+                            })
+                        }
+                        onAlignmentChange={alignment =>
+                            changeStyle("titleStyle", {
+                                align: alignment
                             })
                         }
                     />
@@ -148,6 +161,8 @@ export default function EventPanel() {
                         fontFamily={settings.subtitleStyle.fontFamily}
                         fontSize={settings.subtitleStyle.fontSize}
                         fontWeight={settings.subtitleStyle.fontWeight}
+                        textColor={settings.subtitleStyle.color}
+                        alignment={settings.subtitleStyle.align}
                         onFontChange={(fontId, fontFamily, fontWeights) =>
                             changeFont("subtitle", fontId, fontFamily, fontWeights)
                         }
@@ -159,6 +174,16 @@ export default function EventPanel() {
                         onFontWeightChange={fontWeight =>
                             changeStyle("subtitleStyle", {
                                 fontWeight
+                            })
+                        }
+                        onTextColorChange={color =>
+                            changeStyle("subtitleStyle", {
+                                color
+                            })
+                        }
+                        onAlignmentChange={alignment =>
+                            changeStyle("subtitleStyle", {
+                                align: alignment
                             })
                         }
                     />

@@ -85,7 +85,7 @@ export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
         fontWeight: 400,
         color: "#FFFFFF",
 
-        align: "left"
+        align: "center"
     },
 
     subtitleStyle: {
@@ -97,7 +97,7 @@ export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
         fontWeight: 400,
         color: "#FFFFFF",
 
-        align: "left"
+        align: "center"
     },
 
     backgroundColor: "#000000",

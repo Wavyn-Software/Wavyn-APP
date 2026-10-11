@@ -11,6 +11,8 @@ import SettingSelect from "@/components/Settings/SettingSelect";
 import NumberInput from "@/components/Panel/NumberInput";
 import useFonts from "@/hooks/useFonts";
 
+import AlignmentBottons from "@/components/Panel/AlignmentBottons";
+
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
     200: "Extra Light",
@@ -37,10 +39,14 @@ interface FontProps {
     fontSize: number;
     fontWeight: number;
     textWidth?: number;
+    textColor?: string;
+    alignment: "left" | "center" | "right";
     onFontChange: (fontId: string, fontFamily: string, fontWeights: number[]) => void;
     onFontSizeChange: (value: number) => void;
     onFontWeightChange: (value: number) => void;
     onTextWidthChange?: (value: number) => void;
+    onTextColorChange?: (value: string) => void;
+    onAlignmentChange: (value: "left" | "center" | "right") => void;
 }
 
 interface ColorProps {
@@ -92,10 +98,14 @@ export function SocialMediaFontOptions({
     fontSize,
     fontWeight,
     textWidth,
+    textColor,
+    alignment,
     onFontChange,
     onFontSizeChange,
     onFontWeightChange,
-    onTextWidthChange
+    onTextWidthChange,
+    onTextColorChange,
+    onAlignmentChange
 }: Readonly<FontProps>) {
     const { fonts } = useFonts();
 
@@ -144,23 +154,36 @@ export function SocialMediaFontOptions({
                 />
             </label>
 
-            {onTextWidthChange && textWidth !== undefined && (
-                <label className="socialmedia-panel-field__option socialmedia-panel-field__option--text-width">
-                    <span>Text width</span>
+            <label className="socialmedia-panel-field__option socialmedia-panel-field__option--color">
+                <span>Color</span>
 
-                    <div className="socialmedia-panel-number">
-                        <NumberInput
-                            min={50}
-                            max={200}
-                            step={1}
-                            value={textWidth}
-                            onChange={event => onTextWidthChange(Number(event.target.value))}
-                        />
+                <div className="socialmedia-panel-color">
+                    <input
+                        type="color"
+                        value={textColor?.toUpperCase()}
+                        onChange={event => onTextColorChange?.(event.target.value.toUpperCase())}
+                    />
 
-                        <span>%</span>
-                    </div>
-                </label>
-            )}
+                    <input
+                        className="socialmedia-panel-color__input"
+                        type="text"
+                        value={textColor?.toUpperCase()}
+                        onChange={event => onTextColorChange?.(event.target.value.toUpperCase())}
+                    />
+                </div>
+            </label>
+
+            <label className="socialmedia-panel-field__option socialmedia-panel-field__option--alignment">
+                <span>Alineación</span>
+
+                <div className="socialmedia-panel-alignment">
+                    <AlignmentBottons
+                        value={alignment}
+                        onChange={onAlignmentChange}
+                        isTextAlign
+                    />
+                </div>
+            </label>
         </div>
     );
 }

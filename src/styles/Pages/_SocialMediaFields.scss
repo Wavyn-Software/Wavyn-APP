@@ -88,6 +88,8 @@
     grid-template-columns:
       minmax(140px, 1fr)
       80px
+      150px
+      120px
       150px;
 
     align-items: end;
@@ -301,7 +303,7 @@
 
   gap: 7px;
 
-  padding: 5px 7px;
+  padding: 4px 7px;
 
   border: 1px solid $glass-border-soft;
   border-radius: 8px;
@@ -332,11 +334,13 @@
       $glass-shadow-inset;
   }
 
-  input {
-    width: 26px;
+  &__input {
+    width: 50px;
     height: 26px;
 
     flex-shrink: 0;
+
+    font-size: 11px;
 
     padding: 0;
 
@@ -345,6 +349,10 @@
     background: transparent;
 
     cursor: pointer;
+
+    &:focus {
+      outline: none;
+    }
   }
 
   code {
