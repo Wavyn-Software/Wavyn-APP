@@ -18,6 +18,7 @@ import { DEFAULT_SOCIAL_MEDIA_SETTINGS, SocialMediaSettings, SocialMediaStyle } 
 
 import ResetButton from "@/components/Panel/ResetButton";
 import SocialMediaField, { SocialMediaFontOptions } from "@/components/SocialMedia/SocialMediaField";
+import Loading from "@/components/Panel/Loading";
 
 export default function EventPanel() {
     const socket = useSocket();
@@ -69,30 +70,28 @@ export default function EventPanel() {
 
     if (loading) {
         return (
-            <main className="social-media-panel">
-                <div className="social-media-panel__loading">Cargando configuración...</div>
+            <main className="socialmedia-panel">
+                <Loading message="Cargando configuración..." />
             </main>
         );
     }
 
     return (
-        <main className="social-media-panel">
-            <header className="social-media-panel__header">
-                <div className="social-media-panel__title">
+        <main className="socialmedia-panel">
+            <header className="socialmedia-panel__header">
+                <div className="socialmedia-panel__title">
                     <Share2 size={17} />
 
                     <span>Redes Sociales</span>
                 </div>
 
-                <div className="social-media-panel__header-status">
+                <div className="socialmedia-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
 
                     <button
                         type="button"
-                        className={`social-media-panel__visibility ${
-                            settings.visible
-                                ? "social-media-panel__visibility--visible"
-                                : "social-media-panel__visibility--hidden"
+                        className={`socialmedia-panel__visibility ${
+                            settings.visible ? "socialmedia-panel__visibility--visible" : "socialmedia-panel__visibility--hidden"
                         }`}
                         title={settings.visible ? "Ocultar overlay" : "Mostrar overlay"}
                         onClick={() => change("visible", !settings.visible)}
@@ -104,7 +103,7 @@ export default function EventPanel() {
                 </div>
             </header>
 
-            <div className="social-media-panel__fields">
+            <div className="socialmedia-panel__fields">
                 <SocialMediaField
                     title="Título"
                     headerAction={

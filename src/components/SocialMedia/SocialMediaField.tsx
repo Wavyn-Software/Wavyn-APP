@@ -60,19 +60,19 @@ interface NumberProps {
 
 export default function SocialMediaField({ title, children, visible, onVisibilityChange, headerAction }: Readonly<Props>) {
     return (
-        <section className={`social-media-field ${visible === false ? "social-media-field--hidden" : ""}`}>
-            <div className="social-media-field__header">
+        <section className={`socialmedia-panel-field ${visible === false ? "socialmedia-panel-field--hidden" : ""}`}>
+            <div className="socialmedia-panel-field__header">
                 <h2>{title}</h2>
 
-                <div className="social-media-field__header-actions">
+                <div className="socialmedia-panel-field__header-actions">
                     {visible !== undefined && onVisibilityChange && (
-                        <label className="social-media-switch">
+                        <label className="socialmedia-panel-switch">
                             <input
                                 type="checkbox"
                                 checked={visible}
                                 onChange={event => onVisibilityChange(event.target.checked)}
                             />
-                            <span className="social-media-switch__slider" />
+                            <span className="socialmedia-panel-switch__slider" />
                             <span>{visible ? "Visible" : "Oculto"}</span>
                         </label>
                     )}
@@ -81,7 +81,7 @@ export default function SocialMediaField({ title, children, visible, onVisibilit
                 </div>
             </div>
 
-            <div className="social-media-field__content">{children}</div>
+            <div className="socialmedia-panel-field__content">{children}</div>
         </section>
     );
 }
@@ -104,8 +104,8 @@ export function SocialMediaFontOptions({
     const fontWeights = fontId ? (fonts.find(font => font.id === fontId)?.weights ?? [400]) : SYSTEM_FONT_WEIGHTS;
 
     return (
-        <div className="social-media-field__options">
-            <div className="social-media-field__option social-media-field__option--font">
+        <div className="socialmedia-panel-field__options">
+            <div className="socialmedia-panel-field__option socialmedia-panel-field__option--font">
                 <span>Tipografía</span>
 
                 <FontSelector
@@ -115,10 +115,10 @@ export function SocialMediaFontOptions({
                 />
             </div>
 
-            <label className="social-media-field__option social-media-field__option--size">
+            <label className="socialmedia-panel-field__option socialmedia-panel-field__option--size">
                 <span>Tamaño</span>
 
-                <div className="social-media-number">
+                <div className="socialmedia-panel-number">
                     <NumberInput
                         min={8}
                         max={200}
@@ -131,7 +131,7 @@ export function SocialMediaFontOptions({
                 </div>
             </label>
 
-            <label className="social-media-field__option social-media-field__option--weight">
+            <label className="socialmedia-panel-field__option socialmedia-panel-field__option--weight">
                 <span>Peso</span>
 
                 <SettingSelect
@@ -145,10 +145,10 @@ export function SocialMediaFontOptions({
             </label>
 
             {onTextWidthChange && textWidth !== undefined && (
-                <label className="social-media-field__option social-media-field__option--text-width">
+                <label className="socialmedia-panel-field__option socialmedia-panel-field__option--text-width">
                     <span>Text width</span>
 
-                    <div className="social-media-number">
+                    <div className="socialmedia-panel-number">
                         <NumberInput
                             min={50}
                             max={200}
@@ -167,10 +167,10 @@ export function SocialMediaFontOptions({
 
 export function SocialMediaColorOption({ color, onChange }: Readonly<ColorProps>) {
     return (
-        <label className="social-media-field__option social-media-field__option--color">
+        <label className="socialmedia-panel-field__option socialmedia-panel-field__option--color">
             <span>Color</span>
 
-            <div className="social-media-color">
+            <div className="socialmedia-panel-color">
                 <input
                     type="color"
                     value={color.toUpperCase()}
@@ -193,10 +193,10 @@ export function SocialMediaNumberOption({
     onChange
 }: Readonly<NumberProps>) {
     return (
-        <label className="social-media-field__option">
+        <label className="socialmedia-panel-field__option">
             <span>{label}</span>
 
-            <div className="social-media-number">
+            <div className="socialmedia-panel-number">
                 <NumberInput
                     min={min}
                     max={max}

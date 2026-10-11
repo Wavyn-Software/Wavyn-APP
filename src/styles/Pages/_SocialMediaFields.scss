@@ -1,0 +1,393 @@
+// src/styles/Pages/_SocialMediaFields.scss
+
+@use "../variables" as *;
+
+.socialmedia-panel-field {
+  position: relative;
+
+  overflow: visible;
+
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius;
+
+  background: linear-gradient(135deg, $glass-bg-strong, $glass-bg);
+
+  box-shadow: $glass-shadow;
+
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
+
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+
+    background: linear-gradient(135deg, $glass-highlight, transparent 40%);
+
+    pointer-events: none;
+  }
+
+  &--hidden {
+    opacity: 0.65;
+  }
+
+  &__header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 11px 13px;
+
+    border-bottom: 1px solid $glass-border-soft;
+
+    background: rgba(255, 255, 255, 0.012);
+
+    h2 {
+      margin: 0;
+
+      color: $text;
+
+      font-size: 12px;
+      font-weight: 700;
+    }
+  }
+
+  &__content {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 13px;
+  }
+
+  &__value {
+    width: 100%;
+  }
+
+  &__options {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns:
+      minmax(140px, 1fr)
+      80px
+      150px;
+
+    align-items: end;
+
+    gap: 8px;
+  }
+
+  &__option {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    > span {
+      color: $text-muted;
+
+      font-size: 10px;
+      font-weight: 650;
+
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    &--font {
+      min-width: 0;
+    }
+
+    &--size,
+    &--weight,
+    &--text-width {
+      min-width: 0;
+    }
+
+    &--color {
+      min-width: 0;
+    }
+  }
+}
+
+.socialmedia-panel-switch {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: $text-muted;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  input {
+    position: fixed;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    &:checked + .socialmedia-panel-switch__slider {
+      border-color: $primary;
+
+      background: $primary;
+
+      box-shadow: 0 0 12px rgba($primary, 0.15);
+
+      &::after {
+        transform: translate(14px, -50%);
+      }
+    }
+
+    &:focus-visible + .socialmedia-panel-switch__slider {
+      box-shadow:
+        0 0 0 3px rgba($primary, 0.15),
+        0 0 12px rgba($primary, 0.08);
+    }
+  }
+
+  &__slider {
+    position: relative;
+
+    width: 30px;
+    height: 16px;
+
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+
+    border: 1px solid $glass-border-soft;
+    border-radius: 999px;
+
+    background: $input-bg;
+
+    box-shadow: $glass-shadow-inset;
+
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &::after {
+      position: absolute;
+
+      top: 50%;
+      left: 2px;
+
+      width: 10px;
+      height: 10px;
+
+      border-radius: 50%;
+
+      background: $text;
+
+      content: "";
+
+      transform: translateY(-50%);
+
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+
+      transition: transform 0.15s ease;
+    }
+  }
+}
+
+.socialmedia-panel-number {
+  width: 100%;
+  height: 38px;
+
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+
+  border: 1px solid $glass-border-soft;
+  border-radius: 8px;
+
+  background: $input-bg;
+
+  box-shadow: $glass-shadow-inset;
+
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: $glass-border;
+  }
+
+  &:focus-within {
+    border-color: $primary;
+
+    background: $input-bg-focus;
+
+    box-shadow:
+      0 0 0 3px rgba($primary, 0.08),
+      $glass-shadow-inset;
+  }
+
+  input {
+    min-width: 0;
+
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+
+    border: 0;
+    outline: none;
+
+    background: transparent;
+
+    color: $text;
+
+    font: inherit;
+    font-size: 12px;
+  }
+
+  > span {
+    flex-shrink: 0;
+
+    padding-right: 8px;
+
+    color: $text-muted;
+
+    font-size: 10px;
+  }
+}
+
+.socialmedia-panel-color {
+  width: 100%;
+  height: 38px;
+
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 5px 7px;
+
+  border: 1px solid $glass-border-soft;
+  border-radius: 8px;
+
+  background: $input-bg;
+
+  box-shadow: $glass-shadow-inset;
+
+  backdrop-filter: blur($glass-blur-input);
+  -webkit-backdrop-filter: blur($glass-blur-input);
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: $glass-border;
+  }
+
+  &:focus-within {
+    border-color: $primary;
+
+    background: $input-bg-focus;
+
+    box-shadow:
+      0 0 0 3px rgba($primary, 0.08),
+      $glass-shadow-inset;
+  }
+
+  input {
+    width: 26px;
+    height: 26px;
+
+    flex-shrink: 0;
+
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    cursor: pointer;
+  }
+
+  code {
+    min-width: 0;
+
+    overflow: hidden;
+
+    color: $text-secondary;
+
+    font-size: 10px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.socialmedia-panel-field__header-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-left: auto;
+}
+
+@media (max-width: 650px) {
+  .socialmedia-panel-field {
+    &__options {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+      .socialmedia-panel-field__option--font {
+        grid-column: 1 / -1;
+      }
+
+      .socialmedia-panel-field__option--color {
+        grid-column: 1 / 2;
+      }
+
+      .socialmedia-panel-field__option--text-width {
+        grid-column: 2 / 3;
+      }
+    }
+  }
+}

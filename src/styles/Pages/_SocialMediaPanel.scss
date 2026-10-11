@@ -1,7 +1,8 @@
 // src/styles/Pages/_SocialMediaPanel.scss
+
 @use "../variables" as *;
 
-.social-media-panel {
+.socialmedia-panel {
   width: 100%;
   height: 100vh;
 
@@ -60,29 +61,9 @@
     font-weight: 700;
   }
 
-  &__fields {
-    padding: 13px;
-    display: flex;
-    flex-direction: column;
-
-    gap: 12px;
-    flex: 1 1 auto;
-    min-height: 0;
-
-    overflow: auto;
-  }
-
-  &__header-actions {
-    display: flex;
-    align-items: center;
-
-    gap: 10px;
-  }
-
   &__header-status {
     display: flex;
     align-items: center;
-
     gap: 10px;
   }
 
@@ -150,49 +131,50 @@
     }
   }
 
-  &__loading {
+  &__fields {
+    padding: 13px;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-height: 0;
 
-    min-height: 200px;
-
-    color: $text-muted;
-
-    font-size: 12px;
-  }
-}
-
-.social-media-panel-field {
-  position: relative;
-
-  flex: 0 0 auto;
-
-  overflow: hidden;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius;
-
-  background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
-  box-shadow: $glass-shadow;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-
-  transition: opacity 0.15s ease;
-
-  &--hidden {
-    opacity: 0.65;
+    overflow: auto;
   }
 
-  &__header {
+  &__section {
+    position: relative;
+
+    flex: 0 0 auto;
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius;
+
+    background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
+
+    box-shadow: $glass-shadow;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, $glass-highlight, transparent 40%);
+      pointer-events: none;
+    }
+  }
+
+  &__section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    gap: 12px;
-
+    gap: 16px;
     padding: 11px 13px;
-
     position: relative;
 
     border-bottom: 1px solid rgba($text, 0.065);
@@ -201,613 +183,750 @@
 
     h2 {
       margin: 0;
-
       color: $text;
-
-      font-size: 12px;
-      font-weight: 700;
-    }
-  }
-
-  &__content {
-    display: flex;
-    flex-direction: column;
-
-    gap: 12px;
-
-    padding: 13px;
-  }
-
-  &__value {
-    width: 100%;
-
-    .social-media-panel-control {
-      width: 100%;
-
-      box-sizing: border-box;
-    }
-  }
-
-  &__options {
-    width: 100%;
-
-    display: grid;
-
-    grid-template-columns:
-      minmax(140px, 1fr)
-      80px
-      150px
-      90px
-      110px;
-
-    align-items: end;
-
-    gap: 8px;
-  }
-
-  &__option {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 6px;
-
-    > span {
-      color: $text-muted;
-
-      font-size: 10px;
-      font-weight: 650;
-
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    &--font {
-      min-width: 0;
-    }
-
-    &--size,
-    &--weight,
-    &--text-width {
-      min-width: 0;
-    }
-
-    &--color {
-      min-width: 0;
-    }
-  }
-}
-
-.social-media-panel-control {
-  box-sizing: border-box;
-
-  width: 100%;
-  height: 38px;
-
-  padding: 0 11px;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius-sm;
-
-  outline: none;
-
-  background: $input-bg;
-  box-shadow: $glass-shadow-inset;
-  backdrop-filter: blur($glass-blur-input);
-  -webkit-backdrop-filter: blur($glass-blur-input);
-
-  color: $text;
-
-  font: inherit;
-  font-size: 12px;
-
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  &:focus {
-    border-color: $primary;
-
-    box-shadow: 0 0 0 3px rgba($primary, 0.1);
-  }
-
-  &[type="date"],
-  &[type="time"] {
-    color-scheme: dark;
-  }
-}
-
-.social-media-panel-number {
-  width: 100%;
-  height: 38px;
-
-  box-sizing: border-box;
-
-  display: flex;
-  align-items: center;
-
-  overflow: hidden;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius-sm;
-
-  background: $input-bg;
-  box-shadow: $glass-shadow-inset;
-  backdrop-filter: blur($glass-blur-input);
-  -webkit-backdrop-filter: blur($glass-blur-input);
-
-  transition: border-color 0.15s ease;
-
-  &:focus-within {
-    border-color: $primary;
-  }
-
-  input {
-    min-width: 0;
-    width: 100%;
-    height: 100%;
-
-    box-sizing: border-box;
-
-    border: 0;
-
-    outline: none;
-
-    background: transparent;
-
-    color: $text;
-
-    font: inherit;
-    font-size: 12px;
-  }
-
-  > span {
-    flex-shrink: 0;
-
-    padding-right: 8px;
-
-    color: $text-muted;
-
-    font-size: 10px;
-  }
-}
-
-.social-media-panel-switch {
-  display: flex;
-  align-items: center;
-
-  gap: 7px;
-
-  color: $text-muted;
-
-  font-size: 10px;
-  font-weight: 600;
-
-  cursor: pointer;
-
-  input {
-    position: absolute;
-
-    width: 1px;
-    height: 1px;
-
-    opacity: 0;
-
-    pointer-events: none;
-
-    &:checked + .social-media-panel-switch__slider {
-      border-color: $primary;
-
-      background: $primary;
-
-      &::after {
-        transform: translate(14px, -50%);
-      }
-    }
-
-    &:focus-visible + .social-media-panel-switch__slider {
-      box-shadow: 0 0 0 3px rgba($primary, 0.15);
-    }
-  }
-
-  &__slider {
-    position: relative;
-
-    width: 30px;
-    height: 16px;
-
-    flex-shrink: 0;
-
-    box-sizing: border-box;
-
-    border: 1px solid $border-hover;
-    border-radius: 999px;
-
-    background: rgba($text, 0.035);
-    box-shadow: $glass-shadow-inset;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-
-    transition:
-      background 0.15s ease,
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &::after {
-      position: absolute;
-
-      top: 50%;
-      left: 2px;
-
-      width: 10px;
-      height: 10px;
-
-      border-radius: 50%;
-
-      background: $text;
-
-      content: "";
-
-      transform: translateY(-50%);
-
-      transition: transform 0.15s ease;
-    }
-  }
-}
-
-.social-media-panel-countdown-preview {
-  padding: 12px;
-
-  border: 1px solid rgba($primary, 0.2);
-  border-radius: 7px;
-
-  background: linear-gradient(135deg, rgba($primary, 0.08), rgba($text, 0.018));
-  box-shadow: $glass-shadow-inset;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-
-  font-size: 20px;
-  font-weight: 700;
-
-  font-variant-numeric: tabular-nums;
-
-  text-align: center;
-}
-
-.social-media-panel-image {
-  position: relative;
-
-  width: 100%;
-
-  box-sizing: border-box;
-
-  flex: 0 0 auto;
-
-  overflow: hidden;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius;
-
-  background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
-
-  box-shadow: $glass-shadow;
-
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-
-  transition:
-    opacity 0.15s ease,
-    border-color 0.15s ease,
-    background 0.15s ease;
-
-  &--hidden {
-    opacity: 0.55;
-
-    border-color: rgba($warning, 0.22);
-
-    background: linear-gradient(135deg, rgba($warning, 0.045), rgba($text, 0.015));
-  }
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 16px;
-
-    padding: 11px 13px;
-
-    border-bottom: 1px solid $border;
-
-    h2 {
-      margin: 0;
-
-      color: $text;
-
       font-size: 12px;
       font-weight: 700;
     }
 
     span {
       display: block;
-
       margin-top: 3px;
-
       color: $text-muted;
-
       font-size: 10px;
     }
   }
 
-  &__selector {
+  &__platforms {
     width: 100%;
-
     box-sizing: border-box;
-
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     padding: 13px;
-
-    .asset-selector {
-      width: 100%;
-    }
-
-    .asset-selector-toolbar {
-      width: 100%;
-    }
-
-    .asset-grid {
-      width: 100%;
-    }
   }
 
-  &__actions {
-    display: flex;
-    align-items: center;
+  &__platform {
+    --platform-color: $text-muted;
 
-    padding: 0 13px 13px;
-  }
-
-  &__url {
-    display: flex;
-    flex-direction: column;
-
-    gap: 6px;
-
-    padding: 0 13px 13px;
-
-    > span {
-      color: $text-muted;
-
-      font-size: 10px;
-      font-weight: 650;
-
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-  }
-
-  &__url-input {
-    position: relative;
-
-    width: 100%;
-
-    .social-media-panel-control {
-      width: 100%;
-
-      box-sizing: border-box;
-
-      padding-right: 34px;
-    }
-  }
-
-  &__url-clear {
-    position: absolute;
-
-    top: 50%;
-    right: 7px;
-
-    width: 24px;
-    height: 24px;
-
+    min-width: 0;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    padding: 0;
-
-    border: 0;
+    gap: 9px;
+    padding: 0 12px;
+    border: 1px solid rgba($text, 0.07);
     border-radius: $radius-sm;
-
-    background: transparent;
-
+    background: rgba($text, 0.025);
     color: $text-muted;
 
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
     cursor: pointer;
-
-    transform: translateY(-50%);
-
     transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
       background 0.15s ease,
-      color 0.15s ease;
+      box-shadow 0.15s ease;
 
     &:hover {
-      background: $glass-bg-hover;
+      border-color: $border-hover;
+      color: $text-secondary;
+    }
 
-      color: $text;
+    &--active {
+      border-color: var(--platform-color);
+      background: color-mix(in srgb, var(--platform-color) 10%, $bg);
+      color: var(--platform-color);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--platform-color) 15%, transparent);
+
+      &:hover {
+        border-color: var(--platform-color);
+        background: color-mix(in srgb, var(--platform-color) 15%, $bg);
+        color: var(--platform-color);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--platform-color);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--platform-color) 15%, transparent);
     }
   }
 
-  &__alignment {
-    width: 110px;
+  &__platform-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    fill: currentColor;
+  }
 
+  &__widget-moderation {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 13px;
+
+    button {
+      width: 100%;
+      height: 38px;
+      box-sizing: border-box;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
+      padding: 0 14px;
+      background: $glass-bg;
+      box-shadow: $glass-shadow-inset;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+      color: $text-secondary;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        color 0.15s ease,
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
+
+      &:hover {
+        border-color: $primary;
+        background: color-mix(in srgb, $primary 10%, $surface-hover);
+        color: $primary;
+      }
+
+      &:focus-visible {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.15);
+      }
+
+      &:active {
+        background: color-mix(in srgb, $primary 15%, $surface-hover);
+      }
+    }
+  }
+
+  &__controls {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+    padding: 13px;
+  }
+
+  &__controls--colors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+
+    > div {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba($text, 0.065);
+      border-radius: $radius-md;
+      background: linear-gradient(135deg, rgba($text, 0.035), rgba($text, 0.012));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
+
+      &:hover {
+        border-color: #2d3b51;
+        background: rgba($text, 0.045);
+      }
+
+      > h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 2px;
+        color: $text;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      &:nth-child(1) > h3::before {
+        background: $primary;
+      }
+
+      &:nth-child(2) > h3::before {
+        background: $text-muted;
+      }
+
+      &:nth-child(3) > h3::before {
+        background: $text-secondary;
+      }
+    }
+  }
+
+  &__controls--colors &__control {
+    gap: 7px;
+
+    > span {
+      color: $text-muted;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+    }
+  }
+
+  &__controls--colors &__range {
+    height: 34px;
+    gap: 10px;
+
+    input[type="range"] {
+      height: 4px;
+      border-radius: 999px;
+      accent-color: $primary;
+    }
+
+    .socialmedia-panel__number {
+      flex: 0 0 76px;
+      width: 76px;
+      height: 34px;
+    }
+
+    > span {
+      min-width: 42px;
+      font-size: 10px;
+    }
+  }
+
+  &__controls--colors &__color {
+    height: 36px;
+    padding: 4px 7px;
+    border-radius: $radius-sm;
+    background: $input-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+
+    input[type="color"] {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+  }
+
+  &__controls--colors &__number {
+    height: 36px;
+    border-radius: 7px;
+  }
+
+  &__controls--colors .socialmedia-panel__input {
+    font-size: 11px;
+  }
+
+  &__controls--images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // La sección de imágenes utiliza toda la anchura
+  // repartida entre sus dos controles.
+  &__section:last-child {
+    .socialmedia-panel__controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__control {
+    min-width: 0;
     display: flex;
     flex-direction: column;
-
     gap: 6px;
 
     > span {
       color: $text-muted;
-
       font-size: 10px;
       font-weight: 650;
-
       letter-spacing: 0.04em;
-
       text-transform: uppercase;
     }
   }
-}
 
-.social-media-panel-color {
-  width: 100%;
-  height: 38px;
+  &__range {
+    width: 100%;
+    height: 38px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 9px;
 
-  box-sizing: border-box;
+    input[type="range"] {
+      min-width: 0;
+      flex: 1 1 0;
+      width: 0;
+      height: 4px;
+      margin: 0;
+      accent-color: $primary;
+      cursor: pointer;
+    }
 
-  display: flex;
-  align-items: center;
+    .socialmedia-panel__number {
+      flex: 0 0 80px;
+      width: 80px;
+    }
 
-  gap: 7px;
-
-  padding: 5px 7px;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius-sm;
-
-  background: $input-bg;
-  box-shadow: $glass-shadow-inset;
-  backdrop-filter: blur($glass-blur-input);
-  -webkit-backdrop-filter: blur($glass-blur-input);
-
-  input {
-    width: 26px;
-    height: 26px;
-
-    flex-shrink: 0;
-
-    padding: 0;
-
-    border: 0;
-
-    background: transparent;
-
-    cursor: pointer;
+    > span {
+      flex: 0 0 auto;
+      min-width: 38px;
+      color: $text-secondary;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
   }
 
-  code {
+  &__color {
+    width: 100%;
+    height: 38px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
+    background: $input-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:focus-within {
+      border-color: $primary;
+    }
+
+    input[type="color"] {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+  }
+
+  &__input {
     min-width: 0;
-
-    overflow: hidden;
-
-    color: $text-secondary;
-
-    font-size: 10px;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: $text;
+    font: inherit;
+    font-size: 12px;
   }
-}
 
-.social-media-panel-field__value-group {
-  display: flex;
-  flex-direction: column;
+  &__number {
+    width: 100%;
+    height: 38px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid $glass-border-soft;
+    border-radius: $radius-sm;
+    background: $input-bg;
+    box-shadow: $glass-shadow-inset;
+    backdrop-filter: blur($glass-blur-input);
+    -webkit-backdrop-filter: blur($glass-blur-input);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
 
-  gap: 7px;
-}
+    &:focus-within {
+      border-color: $primary;
+    }
 
-.social-media-panel-value-preview {
-  padding: 8px 10px;
+    .socialmedia-panel__input {
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: $text;
+      font: inherit;
+      font-size: 12px;
+    }
 
-  border: 1px solid rgba($primary, 0.18);
-  border-radius: 7px;
+    > span {
+      flex-shrink: 0;
+      padding-right: 8px;
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
 
-  background: linear-gradient(135deg, rgba($primary, 0.08), rgba($text, 0.018));
-  box-shadow: $glass-shadow-inset;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-
-  color: $text-secondary;
-
-  font-size: 11px;
-  font-weight: 500;
-
-  line-height: 1.35;
-}
-
-.social-media-panel-date-fields {
-  display: flex;
-  flex-direction: column;
-
-  gap: 8px;
-}
-
-.social-media-panel-date-format {
-  display: flex;
-  flex-direction: column;
-
-  gap: 5px;
-
-  > span {
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
     color: $text-muted;
+    font-size: 12px;
+  }
 
+  &__message-settings {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding: 13px 0;
+  }
+
+  &__message-platform {
+    --platform-color: $text-muted;
+
+    min-width: 0;
+    padding: 0 13px;
+
+    &:not(:first-child) {
+      border-left: 1px solid rgba($text, 0.065);
+    }
+
+    .socialmedia-panel-switch {
+      color: $text-secondary;
+    }
+
+    .socialmedia-panel-switch input:checked + .socialmedia-panel-switch__slider {
+      border-color: var(--platform-color);
+      background: var(--platform-color);
+    }
+
+    .socialmedia-panel-switch input:focus-visible + .socialmedia-panel-switch__slider {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--platform-color) 15%, transparent);
+    }
+  }
+
+  &__message-platform-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: var(--platform-color);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__message-platform-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    fill: currentColor;
+  }
+
+  &__ignored-users {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 18px;
+  }
+
+  &__ignored-users-label {
+    color: $text-muted;
     font-size: 10px;
     font-weight: 650;
-
     letter-spacing: 0.04em;
-
     text-transform: uppercase;
   }
-}
 
-.social-media-panel-date-variables {
-  display: flex;
-  flex-wrap: wrap;
+  &__ignored-users-add {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
 
-  gap: 4px;
+    input {
+      min-width: 0;
+      width: 100%;
+      height: 34px;
+      box-sizing: border-box;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
+      outline: none;
+      background: $input-bg;
+      box-shadow: $glass-shadow-inset;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+      color: $text;
+      font: inherit;
+      font-size: 11px;
+      transition: border-color 0.15s ease;
 
-  code {
-    padding: 3px 5px;
+      &::placeholder {
+        color: #4f5d72;
+      }
 
-    border: 1px solid $border;
-    border-radius: 4px;
+      &:focus {
+        border-color: var(--platform-color);
+      }
+    }
 
-    background: $bg;
+    button {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid $glass-border-soft;
+      border-radius: $radius-sm;
+      background: $glass-bg;
+      box-shadow: $glass-shadow-inset;
+      backdrop-filter: blur($glass-blur-input);
+      -webkit-backdrop-filter: blur($glass-blur-input);
+      color: $text-secondary;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        color 0.15s ease,
+        border-color 0.15s ease,
+        background 0.15s ease;
 
-    color: $text-secondary;
-
-    font-size: 9px;
+      &:hover {
+        border-color: var(--platform-color);
+        background: color-mix(in srgb, var(--platform-color) 10%, $surface-hover);
+        color: var(--platform-color);
+      }
+    }
   }
-}
 
-@media (max-width: 750px) {
-  .social-media-panel-field {
-    &__options {
-      grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr);
+  &__ignored-users-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
 
-      .social-media-panel-field__option--font {
-        grid-column: 1 / -1;
+  &__ignored-user {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 5px 4px 8px;
+    border: 1px solid rgba($text, 0.065);
+    border-radius: $radius-sm;
+    background: rgba($text, 0.025);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: $text-secondary;
+    font-size: 10px;
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    button {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: $text-muted;
+      font-size: 14px;
+      line-height: 16px;
+      cursor: pointer;
+
+      &:hover {
+        background: $border;
+        color: $text;
+      }
+    }
+  }
+
+  &__clear {
+    width: 100%;
+    box-sizing: border-box;
+
+    display: flex;
+
+    button {
+      width: 100%;
+      min-width: 0;
+
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      padding: 10px 13px;
+
+      border: 1px solid rgba($danger, 0.25);
+      border-radius: $radius;
+
+      background: rgba($danger, 0.035);
+      color: $danger;
+
+      box-shadow: $glass-shadow-inset;
+
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+
+      cursor: pointer;
+
+      transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
+
+      svg {
+        flex: 0 0 auto;
       }
 
-      .social-media-panel-field__option--color {
-        grid-column: 1 / 2;
+      > span {
+        min-width: 0;
+
+        color: $text-muted;
+
+        font-size: 9px;
+        font-weight: 500;
+        line-height: 1.3;
+
+        text-align: left;
       }
 
-      .social-media-panel-field__option--align {
-        grid-column: 2 / 3;
+      &:hover {
+        border-color: rgba($danger, 0.45);
+
+        background: rgba($danger, 0.075);
+
+        color: $danger;
+
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.025),
+          0 0 0 1px rgba($danger, 0.05);
+
+        > span {
+          color: $text-secondary;
+        }
+      }
+
+      &:active {
+        background: rgba($danger, 0.11);
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        border-color: rgba($danger, 0.5);
+
+        box-shadow:
+          0 0 0 3px rgba($danger, 0.12),
+          $glass-shadow-inset;
       }
     }
   }
 }
 
-.social-media-panel__separator {
+/* Reset controls */
+.socialmedia-panel__number-with-reset,
+.socialmedia-panel__color-with-reset,
+.socialmedia-panel__range-with-reset,
+.socialmedia-panel__alignment-with-reset,
+.socialmedia-panel__switch-with-reset,
+.socialmedia-panel__font-with-reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
-  height: 1px;
+  min-width: 0;
+}
+.socialmedia-panel__number-with-reset > .socialmedia-panel__number,
+.socialmedia-panel__color-with-reset > .socialmedia-panel__color,
+.socialmedia-panel__range-with-reset > .socialmedia-panel__range,
+.socialmedia-panel__alignment-with-reset > :first-child,
+.socialmedia-panel__font-with-reset > .socialmedia-panel-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 
-  flex-shrink: 0;
+.socialmedia-panel__switch-with-reset {
+  justify-content: space-between;
+}
 
-  margin: 4px 0;
+.socialmedia-panel__ignored-users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.socialmedia-panel__ignored-users-header .socialmedia-panel__ignored-users-label {
+  min-width: 0;
+}
+.socialmedia-panel__font-with-reset {
+  align-items: stretch;
+}
 
-  background: linear-gradient(90deg, transparent, $border, transparent);
+@media (max-width: 750px) {
+  .socialmedia-panel__font-with-reset {
+    flex-direction: column;
+  }
+
+  .socialmedia-panel__controls--colors {
+    grid-template-columns: 1fr;
+  }
+
+  .socialmedia-panel__controls--timeout {
+    grid-template-columns: 1fr;
+  }
+
+  .socialmedia-panel__controls--images {
+    grid-template-columns: 1fr;
+  }
+
+  .socialmedia-panel__message-settings {
+    grid-template-columns: 1fr;
+    padding: 0 13px;
+  }
+
+  .socialmedia-panel__message-platform {
+    padding: 13px 0;
+
+    &:not(:first-child) {
+      border-left: 0;
+      border-top: 1px solid $border;
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .socialmedia-panel__platforms span {
+    display: none;
+  }
 }
