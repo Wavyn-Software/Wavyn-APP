@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.42.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.42.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add task to fix GIF shadow in event display\n",
+    "date": "2026-10-18"
+  },
+  {
     "version": "0.41.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.41.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add moderation routes for Kick and YouTube, implement custom overlay components, and enhance social media card functionality\n\n🐛 Bug Fixes:\n-  adjust formatting of TODO items for better readability\n",
