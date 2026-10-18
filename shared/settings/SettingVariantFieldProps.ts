@@ -14,9 +14,13 @@ export interface SettingVariantFieldProps {
 
     minimumThreshold: number;
 
+    condition: string;
+
     onVariantChange(id: string): void;
 
     onThresholdChange(value: number): void;
+
+    onConditionChange(value: string): void;
 
     onCreate(): void;
 

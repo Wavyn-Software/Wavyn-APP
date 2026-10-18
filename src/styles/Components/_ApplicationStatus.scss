@@ -5,13 +5,15 @@
 .application-status {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 1rem;
 }
 .application-status-list {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .application-status-user {
   display: flex;

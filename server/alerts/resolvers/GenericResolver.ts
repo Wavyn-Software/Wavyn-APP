@@ -8,6 +8,7 @@ import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import type { Alert } from "@/shared/models/Alert";
 import type { AlertView } from "@/shared/models/AlertView";
 import { parseAlertVisualSettings } from "@/shared/models/AlertVisualSettings";
+import { parseCustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
 
 import type { AlertResolver } from "./AlertResolver";
 import { resolveAlertSettings } from "./resolveAlertSettings";
@@ -37,10 +38,20 @@ export default class GenericResolver implements AlertResolver {
 
         const visual = parseAlertVisualSettings(settings.visual ?? null);
 
+        let parsedCustom = null;
+        try {
+            parsedCustom = settings.custom ? JSON.parse(settings.custom) : null;
+        } catch {
+            parsedCustom = null;
+        }
+        const custom = parseCustomOverlaySettings(parsedCustom);
+
         return {
             id: alert.id,
 
             type: alert.type,
+
+            platform: alert.platform,
 
             title: TemplateEngine.render(title, context),
 
@@ -55,6 +66,8 @@ export default class GenericResolver implements AlertResolver {
             tts: settings.tts,
 
             visual,
+
+            custom,
 
             enabled: settings.enabled === "true",
 

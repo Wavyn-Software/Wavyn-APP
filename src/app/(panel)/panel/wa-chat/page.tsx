@@ -621,7 +621,8 @@ export default function WaChatPanel() {
                         </div>
                     </div>
 
-                    <div className="wa-chat-panel__controls">
+                    <div className="wa-chat-panel__controls wa-chat-panel__controls--images">
+                        <div className="wa-chat-panel__switch-with-reset">
                         <label className="chat-panel-switch">
                             <input
                                 type="checkbox"
@@ -633,6 +634,12 @@ export default function WaChatPanel() {
 
                             <span>Usar emotes de 7TV</span>
                         </label>
+                        <ResetButton
+                            value={settings.enableEmote["7TV"]}
+                            defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.enableEmote["7TV"]}
+                            onReset={() => changeEmote("7TV")}
+                        />
+                        </div>
                     </div>
 
                     <div className="wa-chat-panel__controls wa-chat-panel__controls--images">
@@ -748,6 +755,7 @@ export default function WaChatPanel() {
                                 <span>Twitch</span>
                             </div>
 
+                            <div className="wa-chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -759,6 +767,8 @@ export default function WaChatPanel() {
 
                                 <span>Ignorar comandos</span>
                             </label>
+                            <ResetButton value={settings.ignoreCommands.Twitch} defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.ignoreCommands.Twitch} onReset={() => changeIgnoreCommands("Twitch")} />
+                            </div>
 
                             <div className="wa-chat-panel__ignored-users">
                                 <div className="wa-chat-panel__ignored-users-header">
@@ -835,6 +845,7 @@ export default function WaChatPanel() {
                                 <span>Kick</span>
                             </div>
 
+                            <div className="wa-chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -846,6 +857,8 @@ export default function WaChatPanel() {
 
                                 <span>Ignorar comandos</span>
                             </label>
+                            <ResetButton value={settings.ignoreCommands.Kick} defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.ignoreCommands.Kick} onReset={() => changeIgnoreCommands("Kick")} />
+                            </div>
 
                             <div className="wa-chat-panel__ignored-users">
                                 <div className="wa-chat-panel__ignored-users-header">
@@ -922,6 +935,7 @@ export default function WaChatPanel() {
                                 <span>YouTube</span>
                             </div>
 
+                            <div className="wa-chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -933,6 +947,8 @@ export default function WaChatPanel() {
 
                                 <span>Ignorar comandos</span>
                             </label>
+                            <ResetButton value={settings.ignoreCommands.YouTube} defaultValue={DEFAULT_WACHAT_OVERLAY_SETTINGS.ignoreCommands.YouTube} onReset={() => changeIgnoreCommands("YouTube")} />
+                            </div>
 
                             <div className="wa-chat-panel__ignored-users">
                                 <div className="wa-chat-panel__ignored-users-header">

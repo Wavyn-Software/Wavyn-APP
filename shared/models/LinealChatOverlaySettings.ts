@@ -72,7 +72,7 @@ export const DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS: LinealChatOverlaySettings = {
     imageHeight: 28,
 
     enableEmote: {
-        "7TV": false
+        "7TV": true
     },
 
     ignoreCommands: {

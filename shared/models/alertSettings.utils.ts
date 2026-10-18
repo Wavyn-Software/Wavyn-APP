@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import type { AlertSettingsData } from "./AlertSettings";
 import type { AlertSettingsVariant } from "./AlertSettingsVariant";
 import { DEFAULT_ALERT_VISUAL_SETTINGS } from "./AlertVisualSettings";
+import { DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "./CustomOverlaySettings";
 
 export function createAlertVariant(threshold = 0): AlertSettingsVariant {
     return {
@@ -24,7 +25,9 @@ export function createAlertVariant(threshold = 0): AlertSettingsVariant {
             voice: undefined
         },
 
-        visual: structuredClone(DEFAULT_ALERT_VISUAL_SETTINGS)
+        visual: structuredClone(DEFAULT_ALERT_VISUAL_SETTINGS),
+
+        custom: structuredClone(DEFAULT_CUSTOM_OVERLAY_SETTINGS)
     };
 }
 

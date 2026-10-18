@@ -26,4 +26,17 @@ export interface AlertVariantRule {
      * Unidad opcional.
      */
     unit?: string;
+
+    /**
+     * Selector opcional para limitar una variante a una categoría,
+     * como el tier de una suscripción.
+     */
+    selector?: {
+        field: string;
+        label: string;
+        options: {
+            value: string;
+            label: string;
+        }[];
+    };
 }

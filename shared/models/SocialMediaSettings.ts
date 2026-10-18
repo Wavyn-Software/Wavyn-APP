@@ -1,5 +1,8 @@
 // shared/models/SocialMediaSettings.ts
 
+import type { CustomOverlaySettings } from "./CustomOverlaySettings";
+import { DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "./CustomOverlaySettings";
+
 export type AlignmentBottons = "left" | "center" | "right";
 
 export type SocialMediaIcons =
@@ -20,7 +23,7 @@ export type SocialMediaIcons =
     | "spotify"
     | "soundcloud";
 
-interface SocialMediaItem {
+export interface SocialMediaItem {
     icon: SocialMediaIcons;
     title: string;
     subtitle: string;
@@ -43,6 +46,7 @@ export interface SocialMediaIconStyle {
 
     size: number;
     color: string;
+    useDefaultColor: boolean;
 }
 
 export interface SocialMediaSettings {
@@ -57,8 +61,11 @@ export interface SocialMediaSettings {
     titleStyle: SocialMediaStyle;
     subtitleStyle: SocialMediaStyle;
 
+    width: number;
+
     backgroundColor: string;
-    backgroundOpacity: number;
+
+    custom: CustomOverlaySettings;
 }
 
 export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
@@ -72,17 +79,18 @@ export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
     iconStyle: {
         visible: true,
 
-        size: 24,
-        color: "#FFFFFF"
+        size: 64,
+        color: "#FFFFFF",
+        useDefaultColor: true
     },
 
     titleStyle: {
         visible: true,
 
-        fontId: "default",
+        fontId: "",
         fontFamily: "Arial",
-        fontSize: 16,
-        fontWeight: 400,
+        fontSize: 30,
+        fontWeight: 700,
         color: "#FFFFFF",
 
         align: "center"
@@ -91,15 +99,18 @@ export const DEFAULT_SOCIAL_MEDIA_SETTINGS: SocialMediaSettings = {
     subtitleStyle: {
         visible: true,
 
-        fontId: "default",
+        fontId: "",
         fontFamily: "Arial",
-        fontSize: 14,
+        fontSize: 28,
         fontWeight: 400,
         color: "#FFFFFF",
 
         align: "center"
     },
 
+    width: 500,
+
     backgroundColor: "#000000",
-    backgroundOpacity: 0.5
+
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
 };

@@ -11,19 +11,24 @@ import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "./AlertImageStyleField";
 
 import NumberInput from "@/components/Panel/NumberInput";
+import ResetButton from "@/components/Panel/ResetButton";
+import { DEFAULT_ALERT_VISUAL_SETTINGS } from "@/shared/models/AlertVisualSettings";
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
+import type { Platform } from "@/shared/platform/Platform";
 
 interface AlertVisualEditorProps {
     alertType: StreamElementsEventType;
 
     variant: AlertSettingsVariant;
 
+    platform: Platform;
+
     onVisualSettingsChange?(visual: AlertVisualSettings): void;
 }
 
-export default function AlertVisualEditor({ alertType, variant, onVisualSettingsChange }: Readonly<AlertVisualEditorProps>) {
+export default function AlertVisualEditor({ alertType, variant, platform, onVisualSettingsChange }: Readonly<AlertVisualEditorProps>) {
     const visual = variant.visual;
 
     const updateVisual = useCallback(
@@ -48,6 +53,8 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                 sound={variant.sound}
                 image={variant.image}
                 visual={visual}
+                custom={variant.custom}
+                platform={platform}
             />
 
             <div className="alert-editor-controls">
@@ -60,7 +67,8 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                         <label className="alert-editor-field">
                             <span>Ancho máximo</span>
 
-                            <div className="alert-editor-number">
+                            <div className="alert-editor-control-with-reset">
+                              <div className="alert-editor-number">
                                 <NumberInput
                                     min={100}
                                     step={10}
@@ -75,13 +83,16 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                                 />
 
                                 <span>px</span>
+                              </div>
+                              <ResetButton value={visual.maxWidth} defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.maxWidth} onReset={() => updateVisual(current => ({ ...current, maxWidth: DEFAULT_ALERT_VISUAL_SETTINGS.maxWidth }))} />
                             </div>
                         </label>
 
                         <label className="alert-editor-field">
                             <span>Alto máximo</span>
 
-                            <div className="alert-editor-number">
+                            <div className="alert-editor-control-with-reset">
+                              <div className="alert-editor-number">
                                 <NumberInput
                                     min={100}
                                     step={10}
@@ -96,6 +107,8 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                                 />
 
                                 <span>px</span>
+                              </div>
+                              <ResetButton value={visual.maxHeight} defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.maxHeight} onReset={() => updateVisual(current => ({ ...current, maxHeight: DEFAULT_ALERT_VISUAL_SETTINGS.maxHeight }))} />
                             </div>
                         </label>
                     </div>
@@ -103,6 +116,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
 
                 <AlertImageStyleField
                     value={visual.imageStyle}
+                    defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.imageStyle}
                     onChange={imageStyle =>
                         updateVisual(current => ({
                             ...current,
@@ -114,6 +128,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                 <AlertTextStyleField
                     title="Título"
                     value={visual.titleStyle}
+                    defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.titleStyle}
                     onChange={titleStyle =>
                         updateVisual(current => ({
                             ...current,
@@ -126,6 +141,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                 <AlertTextStyleField
                     title="Subtítulo"
                     value={visual.subtitleStyle}
+                    defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.subtitleStyle}
                     onChange={subtitleStyle =>
                         updateVisual(current => ({
                             ...current,
@@ -139,6 +155,7 @@ export default function AlertVisualEditor({ alertType, variant, onVisualSettings
                     <AlertTextStyleField
                         title="Mensaje"
                         value={visual.messageStyle}
+                        defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.messageStyle}
                         onChange={messageStyle =>
                             updateVisual(current => ({
                                 ...current,

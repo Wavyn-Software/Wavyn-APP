@@ -71,7 +71,7 @@ const pages = [
         isInDevelopment: true,
         description: "Overlay de redes sociales para el stream.",
         routes: {
-            // overlay: "/social-media",
+            overlay: "/social-media",
             panel: "/panel/social-media"
         }
     },

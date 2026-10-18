@@ -50,6 +50,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
     const [copied, setCopied] = useState(false);
 
     const twitchConnected = applicationStatus?.streamElements.twitch.widgetModeration?.connected ?? false;
+    const kickConnected = applicationStatus?.streamElements.kick.widgetModeration?.connected ?? false;
     const youtubeConnected = applicationStatus?.streamElements.youtube.widgetModeration?.connected ?? false;
 
     useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, updatedStatus => {
@@ -82,16 +83,20 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
     const previousYouTubeConnected = useRef(youtubeConnected);
     const previousTwitchConnected = useRef(twitchConnected);
+    const previousKickConnected = useRef(kickConnected);
 
     useEffect(() => {
         const wasTwitchConnected = previousTwitchConnected.current;
         const wasYouTubeConnected = previousYouTubeConnected.current;
+        const wasKickConnected = previousKickConnected.current;
 
         previousTwitchConnected.current = twitchConnected;
         previousYouTubeConnected.current = youtubeConnected;
+        previousKickConnected.current = kickConnected;
 
         let timeoutTwitch: number | null = null;
         let timeoutYouTube: number | null = null;
+        let timeoutKick: number | null = null;
 
         if (!wasTwitchConnected && twitchConnected) {
             timeoutTwitch = window.setTimeout(() => {
@@ -113,11 +118,18 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
             }, 3000);
         }
 
+        if (!wasKickConnected && kickConnected) {
+            timeoutKick = window.setTimeout(() => {
+                success({ title: "Kick conectado", message: "La cuenta de Kick se ha conectado correctamente.", duration: 3000 });
+            }, 3000);
+        }
+
         return () => {
             timeoutTwitch && window.clearTimeout(timeoutTwitch);
             timeoutYouTube && window.clearTimeout(timeoutYouTube);
+            timeoutKick && window.clearTimeout(timeoutKick);
         };
-    }, [youtubeConnected, twitchConnected, success]);
+    }, [youtubeConnected, twitchConnected, kickConnected, success]);
 
     const platformKey = PLATFORM_MAP[platform];
 
@@ -223,6 +235,21 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                 title: "No se pudo desconectar",
                 message: exception instanceof Error ? exception.message : "No se pudo desconectar YouTube."
             });
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function disconnectKick() {
+        if (saving) return;
+        setSaving(true);
+        try {
+            const response = await fetch("/api/kick/oauth/callback", { method: "DELETE" });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error ?? "No se pudo desconectar Kick.");
+            success({ title: "Kick desconectado", message: "La cuenta de Kick se ha desconectado correctamente.", duration: 3000 });
+        } catch (exception) {
+            error({ title: "No se pudo desconectar", message: exception instanceof Error ? exception.message : "No se pudo desconectar Kick." });
         } finally {
             setSaving(false);
         }
@@ -573,26 +600,38 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
 
             case "Kick":
                 return (
-                    <section className="widget-moderation-modal__section">
-                        <div className="widget-moderation-modal__section-header">
-                            <div>
-                                <span>Kick</span>
-                                <h3>Aún no disponible para Kick</h3>
+                    <>
+                        <section className="widget-moderation-modal__section">
+                            <div className="widget-moderation-modal__section-header"><div><span>Kick</span><h3>Conecta tu cuenta de Kick</h3></div></div>
+                            <div className="widget-moderation-modal__platform-infopanel" style={{ "--platform-color": platformColor } as React.CSSProperties}>
+                                <p className="widget-moderation-modal__platform-description">Conecta Kick para moderar mensajes, aplicar timeout y ban desde el multichat.</p>
+                                <div className="widget-moderation-modal__platform-notice"><span>Inicia sesión con la cuenta propietaria o moderadora del canal.</span></div>
+                                {kickConnected ? (
+                                    <div className="widget-moderation-modal__platform-login-container">
+                                        <button type="button" className="widget-moderation-modal__platform-login widget-moderation-modal__platform-login--connected" disabled><Check size={18}/><span>Kick conectado</span></button>
+                                        <button type="button" className="widget-moderation-modal__platform-disconnect" onClick={disconnectKick} disabled={saving}><Trash2 size={16}/><span>{saving ? "Desconectando..." : "Desconectar Kick"}</span></button>
+                                    </div>
+                                ) : (
+                                    <div className="widget-moderation-modal__platform-login-container">
+                                        <Link href="https://bcknd.xtomanuel.dev/kick-oauth/authorize?origin=wavyn-app" target="_blank" className="widget-moderation-modal__platform-login"><SimpleIconComponent icon={platformIcon} size={18} color={platformColor}/><span>Iniciar sesión con Kick</span></Link>
+                                    </div>
+                                )}
                             </div>
-                        </div>
-                        <div
-                            className="widget-moderation-modal__platform-infopanel"
-                            style={
-                                {
-                                    "--platform-color": platformColor
-                                } as React.CSSProperties
-                            }
-                        >
-                            <p className="widget-moderation-modal__platform-description">
-                                Actualmente, la función de moderación de chat no está disponible para Kick.
-                            </p>
-                        </div>
-                    </section>
+                        </section>
+                        <section className="widget-moderation-modal__section">
+                            <div className="widget-moderation-modal__section-header"><div><span>URL del Widget</span><h3>Configura el widget de Kick</h3></div></div>
+                            <p className="widget-moderation-modal__description">Copia la URL del Custom Widget de StreamElements para manejar los eventos de moderación.</p>
+                            <div className="widget-moderation-modal__url">
+                                <input type="url" value={urls.Kick} placeholder="https://streamelements.com/overlay/..." onChange={event => setUrls(current => ({ ...current, Kick: event.target.value }))} disabled={saving}/>
+                                <button type="button" className="widget-moderation-modal__delete" onClick={deleteUrl} disabled={!urls.Kick.trim() || saving}><Trash2 size={14}/><span>Eliminar</span></button>
+                                <button type="button" onClick={saveUrl} disabled={saving}><Save size={14}/><span>{saving ? "Guardando..." : "Guardar"}</span></button>
+                            </div>
+                        </section>
+                        <section className="widget-moderation-modal__section widget-moderation-modal__section--code">
+                            <div className="widget-moderation-modal__section-header"><div><span>Custom Widget</span><h3>Añade este código a StreamElements</h3></div><button type="button" className="widget-moderation-modal__copy" onClick={copyCode}>{copied ? <><Check size={14}/><span>Copiado</span></> : <><Copy size={14}/><span>Copiar</span></>}</button></div>
+                            <div className="widget-moderation-modal__code"><pre><code>{code}</code></pre></div>
+                        </section>
+                    </>
                 );
 
             case "YouTube":

@@ -82,7 +82,7 @@ export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
     emoteTypeImageHeight: 80,
 
     enableEmote: {
-        "7TV": false
+        "7TV": true
     },
 
     ignoreCommands: {

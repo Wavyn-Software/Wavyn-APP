@@ -11,8 +11,13 @@ import CommandServer from "@/server/infrastructure/tcp/CommandServer";
 export function registerApplicationCommands() {
     CommandBus.register(CommandType.ApplicationGetConfiguration, () => {
         return {
+            autoStart: SettingsService.get(SettingsKey.AUTO_START) === "true",
             autoOpenBrowser: SettingsService.get(SettingsKey.AUTO_OPEN_BROWSER) === "true"
         };
+    });
+
+    CommandBus.register(CommandType.ApplicationSettingsUpdate, command => {
+        CommandServer.sendToElectron(command);
     });
 
     CommandBus.register(CommandType.ApplicationRestart, async () => {

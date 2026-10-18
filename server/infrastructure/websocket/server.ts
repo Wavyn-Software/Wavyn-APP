@@ -134,7 +134,7 @@ class WebSocketModule implements Lifecycle {
         };
 
         this.server.on("connection", socket => {
-            manager.add(socket);
+            const clientId = manager.add(socket);
 
             socket.on("message", message => {
                 const event = JSON.parse(message.toString());
@@ -148,6 +148,23 @@ class WebSocketModule implements Lifecycle {
                 }
 
                 switch (event.type) {
+                    case MessageType.AlertOverlayConnect:
+                        manager.setAlertOverlayConnected(clientId, true);
+                        break;
+
+                    case MessageType.AlertOverlayDisconnect:
+                        manager.setAlertOverlayConnected(clientId, false);
+                        break;
+
+                    case MessageType.AlertOverlayGetStatus:
+                        socket.send(
+                            JSON.stringify({
+                                type: MessageType.AlertOverlayStatus,
+                                data: { connected: manager.hasAlertOverlayClient() }
+                            })
+                        );
+                        break;
+
                     // Chat
 
                     case MessageType.ChatCacheGet: {

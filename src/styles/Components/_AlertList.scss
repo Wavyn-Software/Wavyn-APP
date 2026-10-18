@@ -78,6 +78,57 @@
     }
   }
 }
+
+.alert-queue-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 82px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid $glass-border-soft;
+  border-radius: 7px;
+  background: $glass-bg-strong;
+  color: #8494aa;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  backdrop-filter: blur($glass-blur-input);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.1s ease;
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--paused {
+    border-color: rgba($alert-warning, 0.4);
+    background: rgba($alert-warning, 0.08);
+    color: $alert-warning;
+
+    &:hover {
+      border-color: $alert-warning;
+      background: rgba($alert-warning, 0.14);
+    }
+  }
+
+  &--active {
+    border-color: rgba($alert-success, 0.4);
+    background: rgba($alert-success, 0.08);
+    color: $alert-success;
+
+    &:hover {
+      border-color: $alert-success;
+      background: rgba($alert-success, 0.14);
+    }
+  }
+}
+
 .alert-history .alert-list {
   flex: 1;
   min-height: 0;
@@ -179,6 +230,16 @@
   padding-right: 4px;
   scrollbar-width: thin;
   scrollbar-color: #26354b transparent;
+}
+.alert-pending-overlay-status {
+  margin: -2px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba($alert-warning, 0.25);
+  border-radius: 8px;
+  background: rgba($alert-warning, 0.06);
+  color: $text-secondary;
+  font-size: 10px;
+  line-height: 1.45;
 }
 .alert-card {
   position: relative;
@@ -431,49 +492,6 @@
     }
     span {
       white-space: nowrap;
-    }
-  }
-  .alert-queue-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 82px;
-    height: 28px;
-    padding: 0 10px;
-    border: 1px solid $glass-border-soft;
-    border-radius: 7px;
-    background: $glass-bg-strong;
-    color: #8494aa;
-    font-size: 10px;
-    font-weight: 650;
-    cursor: pointer;
-    backdrop-filter: blur($glass-blur-input);
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease,
-      transform 0.1s ease;
-    &:active {
-      transform: scale(0.96);
-    }
-    &--paused {
-      border-color: rgba($alert-warning, 0.4);
-      background: rgba($alert-warning, 0.08);
-      color: $alert-warning;
-      &:hover {
-        border-color: $alert-warning;
-        background: rgba($alert-warning, 0.14);
-      }
-    }
-    &--active {
-      border-color: rgba($alert-success, 0.4);
-      background: rgba($alert-success, 0.08);
-      color: $alert-success;
-      &:hover {
-        border-color: $alert-success;
-        background: rgba($alert-success, 0.14);
-      }
     }
   }
   .alert-card-source {

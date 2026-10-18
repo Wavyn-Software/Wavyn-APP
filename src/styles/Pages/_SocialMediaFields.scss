@@ -301,6 +301,21 @@
   }
 }
 
+.socialmedia-panel-control-with-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+
+  > .socialmedia-panel-number,
+  > .socialmedia-panel-color,
+  > .socialmedia-panel-alignment {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
 .socialmedia-panel-color {
   width: 100%;
   height: 38px;
@@ -378,6 +393,45 @@
   }
 }
 
+.socialmedia-icon-settings-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.socialmedia-icon-color-controls {
+  display: grid;
+  grid-template-columns: max-content minmax(120px, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+
+.socialmedia-icon-color-controls .socialmedia-panel-switch {
+  align-self: end;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.socialmedia-panel-field__options__icons {
+  grid-template-columns: minmax(100px, 0.7fr) minmax(240px, 1.3fr);
+
+  &--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.socialmedia-panel-color--disabled {
+  opacity: 0.5;
+
+  input {
+    cursor: not-allowed;
+  }
+}
+
 .socialmedia-panel-field__header-actions {
   display: flex;
   align-items: center;
@@ -392,6 +446,18 @@
 }
 
 @media (max-width: 750px) {
+  .socialmedia-icon-settings-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .socialmedia-panel-field__options__icons {
+    grid-template-columns: minmax(100px, 0.7fr) minmax(240px, 1.3fr);
+  }
+
+  .socialmedia-panel-field__options__icons--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .socialmedia-panel-field {
     &__options {
       grid-template-columns:
@@ -410,6 +476,20 @@
         grid-column: 2 / 3;
       }
     }
+  }
+}
+
+@media (max-width: 520px) {
+  .socialmedia-icon-settings-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .socialmedia-icon-color-controls {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .socialmedia-panel-field__options__icons {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -446,7 +526,6 @@
     display: grid;
     grid-template-columns:
       minmax(120px, 0.7fr)
-      minmax(0, 1fr)
       minmax(0, 1fr);
     align-items: center;
     gap: 12px;
@@ -627,9 +706,6 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    .socialmedia-panel-field__option:first-child {
-      grid-column: 1 / -1;
-    }
   }
 }
 

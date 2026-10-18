@@ -44,6 +44,11 @@ function parseSettings(value: string | null): LinealChatOverlaySettings {
             enableChats: {
                 ...DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.enableChats,
                 ...parsed.enableChats
+            },
+
+            enableEmote: {
+                ...DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.enableEmote,
+                ...parsed.enableEmote
             }
         };
     } catch {

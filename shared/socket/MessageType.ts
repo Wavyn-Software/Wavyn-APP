@@ -15,6 +15,10 @@ export enum MessageType {
     AlertEnd = "alert.end",
     AlertAudioEnded = "alert.audio-ended",
     AlertsUpdated = "alerts.updated",
+    AlertOverlayConnect = "alert.overlay.connect",
+    AlertOverlayDisconnect = "alert.overlay.disconnect",
+    AlertOverlayGetStatus = "alert.overlay.get-status",
+    AlertOverlayStatus = "alert.overlay.status",
 
     // Scheduler
     AlertSchedulerPause = "alert.scheduler.pause",
@@ -36,6 +40,7 @@ export enum MessageType {
     ChatCacheClear = "chat.cache.clear",
     ChatMessage = "chat.message",
     ChatSettingsUpdated = "chat.settings.updated",
+    AutoModMessageHeld = "chat.automod.held",
     LinealChatSettingsUpdated = "lineal-chat.settings.updated",
     WaChatSettingsUpdated = "wa-chat.settings.updated",
     MultiChatSettingsUpdated = "multi-chat.settings.updated",

@@ -96,7 +96,7 @@ export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
     emoteTypeImageHeight: 80,
 
     enableEmote: {
-        "7TV": false
+        "7TV": true
     },
 
     ignoreCommands: {

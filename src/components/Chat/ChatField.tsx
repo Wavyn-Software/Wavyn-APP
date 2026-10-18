@@ -4,7 +4,7 @@
 
 import type { ReactNode } from "react";
 
-import FontSelector from "@/components/Fonts/FontSelector";
+import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Fonts/FontSelector";
 
 import SettingSelect from "@/components/Settings/SettingSelect";
 
@@ -99,9 +99,7 @@ export function ChatFontOptions({
 }: Readonly<FontProps>) {
     const { fonts } = useFonts();
 
-    const SYSTEM_FONT_WEIGHTS = [400, 600, 800];
-
-    const fontWeights = fontId ? (fonts.find(font => font.id === fontId)?.weights ?? [400]) : SYSTEM_FONT_WEIGHTS;
+    const fontWeights = isSystemFont(fontId) ? SYSTEM_FONT_WEIGHTS : (fonts.find(font => font.id === fontId)?.weights ?? [400]);
 
     return (
         <div className="chat-panel-field__options">

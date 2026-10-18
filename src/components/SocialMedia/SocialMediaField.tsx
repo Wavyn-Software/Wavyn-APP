@@ -4,7 +4,7 @@
 
 import type { ReactNode } from "react";
 
-import FontSelector from "@/components/Fonts/FontSelector";
+import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Fonts/FontSelector";
 
 import SettingSelect from "@/components/Settings/SettingSelect";
 
@@ -12,6 +12,7 @@ import NumberInput from "@/components/Panel/NumberInput";
 import useFonts from "@/hooks/useFonts";
 
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
+import ResetButton from "@/components/Panel/ResetButton";
 
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
@@ -53,6 +54,11 @@ interface FontProps {
 interface ColorProps {
     color: string;
     onChange: (value: string) => void;
+    disabled?: boolean;
+    defaultColor?: string;
+    resetValue?: unknown;
+    defaultResetValue?: unknown;
+    onReset?: () => void;
 }
 
 interface NumberProps {
@@ -63,6 +69,8 @@ interface NumberProps {
     step?: number;
     unit?: string;
     onChange: (value: number) => void;
+    defaultValue?: number;
+    onReset?: () => void;
 }
 
 export default function SocialMediaField({
@@ -119,9 +127,7 @@ export function SocialMediaFontOptions({
 }: Readonly<FontProps>) {
     const { fonts } = useFonts();
 
-    const SYSTEM_FONT_WEIGHTS = [400, 600, 800];
-
-    const fontWeights = fontId ? (fonts.find(font => font.id === fontId)?.weights ?? [400]) : SYSTEM_FONT_WEIGHTS;
+    const fontWeights = isSystemFont(fontId) ? SYSTEM_FONT_WEIGHTS : (fonts.find(font => font.id === fontId)?.weights ?? [400]);
 
     return (
         <div className="socialmedia-panel-field__options">
@@ -198,24 +204,43 @@ export function SocialMediaFontOptions({
     );
 }
 
-export function SocialMediaColorOption({ color, onChange }: Readonly<ColorProps>) {
+export function SocialMediaColorOption({
+    color,
+    onChange,
+    disabled = false,
+    defaultColor,
+    resetValue,
+    defaultResetValue,
+    onReset
+}: Readonly<ColorProps>) {
     return (
         <label className="socialmedia-panel-field__option socialmedia-panel-field__option--color">
             <span>Color</span>
 
-            <div className="socialmedia-panel-color">
-                <input
-                    type="color"
-                    value={color?.toUpperCase()}
-                    onChange={event => onChange?.(event.target.value.toUpperCase())}
-                />
+            <div className="socialmedia-panel-control-with-reset">
+                <div className={`socialmedia-panel-color ${disabled ? "socialmedia-panel-color--disabled" : ""}`}>
+                    <input
+                        type="color"
+                        value={color?.toUpperCase()}
+                        disabled={disabled}
+                        onChange={event => onChange?.(event.target.value.toUpperCase())}
+                    />
 
-                <input
-                    className="socialmedia-panel-color__input"
-                    type="text"
-                    value={color?.toUpperCase()}
-                    onChange={event => onChange?.(event.target.value.toUpperCase())}
-                />
+                    <input
+                        className="socialmedia-panel-color__input"
+                        type="text"
+                        value={color?.toUpperCase()}
+                        disabled={disabled}
+                        onChange={event => onChange?.(event.target.value.toUpperCase())}
+                    />
+                </div>
+                {onReset && (
+                    <ResetButton
+                        value={resetValue ?? color}
+                        defaultValue={defaultResetValue ?? defaultColor ?? color}
+                        onReset={onReset}
+                    />
+                )}
             </div>
         </label>
     );
@@ -228,22 +253,33 @@ export function SocialMediaNumberOption({
     max = 200,
     step = 1,
     unit = "px",
-    onChange
+    onChange,
+    defaultValue,
+    onReset
 }: Readonly<NumberProps>) {
     return (
         <label className="socialmedia-panel-field__option">
             <span>{label}</span>
 
-            <div className="socialmedia-panel-number">
-                <NumberInput
-                    min={min}
-                    max={max}
-                    step={step}
-                    value={value}
-                    onChange={event => onChange(Number(event.target.value))}
-                />
+            <div className="socialmedia-panel-control-with-reset">
+                <div className="socialmedia-panel-number">
+                    <NumberInput
+                        min={min}
+                        max={max}
+                        step={step}
+                        value={value}
+                        onChange={event => onChange(Number(event.target.value))}
+                    />
 
-                {unit && <span>{unit}</span>}
+                    {unit && <span>{unit}</span>}
+                </div>
+                {onReset && (
+                    <ResetButton
+                        value={value}
+                        defaultValue={defaultValue ?? value}
+                        onReset={onReset}
+                    />
+                )}
             </div>
         </label>
     );

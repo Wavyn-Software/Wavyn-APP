@@ -1,15 +1,12 @@
-[ ] Twitch automod messages
-[ ] Añadir overlay y banner de redes sociales
-[ ] Crear una forma de modificar el diseño y el estilo de los overlays y alertas.
+# TODO
 
-[ ] Multichat, que el botón de eliminar, elimine tambien el mensaje del stream (falta Kick y YouTube)
-[ ] Añadir que se inicie al iniciar el sistema
-[ ] Mejor diseño para las alertas
+## Pendiente que se puede abordar en el proyecto
 
-[ ] Cuando se pone un filtro, y se quitar, los mensajes no aparecen en el orden correcto
-[ ] Alertas tambián variantes los tiers de Twitch
-[ ] Revisar la cola de alertas cuando el overlay no esta activo, debe de pasar la alerta igualmente o no pasarse
-[ ] Una alerta eliminadad de la cola que no sea test, tiene que irse al historial, no eliminarla
 
-[ ] ¿Refresh token para que no se desloguee? Hasta que no vuelvan a activarse las aplicaciones OAuth no se puede crear el backend
-[ ] Kick aun no envía los eventos de mensaje eliminado, por lo que no es posible obtenmerlos, el widget esta preparado para cuando lo incluyan
+## Futuro / dependencias externas
+
+- [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.
+- [ ] Revisar y centralizar la renovación de tokens OAuth cuando esté disponible la configuración del backend propio para esas aplicaciones OAuth.
+- [ ] Recibir eventos de borrado de mensajes de Kick; depende de que Kick exponga ese evento. El borrado manual desde la app ya está implementado.
+- [ ] Añadir soporte de AutoMod para Kick cuando Kick exponga eventos o una API para revisar y resolver mensajes retenidos.
+- [ ] Valorar timeout y baneo para YouTube. La API los permite, pero cada acción consume 200 unidades de cuota y no hay una acción de advertencia equivalente a Twitch.

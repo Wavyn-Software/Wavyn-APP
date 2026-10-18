@@ -2,11 +2,24 @@
 
 @use "../variables" as *;
 
+html:has(.dashboard) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body:has(.dashboard) {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
 .dashboard {
   min-height: 100vh;
-  height: 100vh;
+  height: auto;
 
-  overflow-y: auto;
+  overflow: visible;
 
   padding: 32px;
 
@@ -25,9 +38,10 @@
     sans-serif;
 
   &-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
     align-items: center;
-    justify-content: space-between;
+    gap: 20px;
 
     max-width: 1600px;
 
@@ -389,9 +403,42 @@
     padding: 20px 14px;
 
     &-header {
-      align-items: flex-start;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
 
-      gap: 16px;
+    &-header-left {
+      align-items: flex-start;
+    }
+
+    &-header-status {
+      align-items: flex-start;
+    }
+
+    &-header-actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+
+    &-header-status .application-status,
+    &-header-status .application-status-list {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 560px) {
+    &-header-status .application-status {
+      width: 100%;
+    }
+
+    &-header-status .application-status-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    &-header-status .application-platform-status {
+      min-width: 0;
     }
   }
 }
@@ -402,9 +449,18 @@
 
 .dashboard-header-status {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
 
   gap: 10px;
+}
+
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .dashboard-header-left {

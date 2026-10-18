@@ -8,9 +8,12 @@ import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
 import SettingSelect from "./SettingSelect";
 import SettingVariantField from "./SettingVariantField";
+import ResetButton from "@/components/Panel/ResetButton";
 
 export interface SettingFieldProps extends SettingFieldDefinition {
     value: string;
+
+    defaultValue?: string;
 
     onChange(value: string): void;
 
@@ -22,6 +25,7 @@ export default function SettingField({
     description,
     type,
     value,
+    defaultValue,
     placeholder,
     disabled,
     options,
@@ -134,7 +138,16 @@ export default function SettingField({
                 {description && <small className="setting-field-description">{description}</small>}
             </div>
 
-            {renderField()}
+            <div className={`setting-field-control-with-reset setting-field-control-with-reset--${type}`}>
+                {renderField()}
+                {defaultValue !== undefined && (
+                    <ResetButton
+                        value={value}
+                        defaultValue={defaultValue}
+                        onReset={() => onChange(defaultValue)}
+                    />
+                )}
+            </div>
         </div>
     );
 }

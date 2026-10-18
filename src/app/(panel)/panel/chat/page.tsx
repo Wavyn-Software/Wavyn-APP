@@ -718,8 +718,8 @@ export default function ChatPanel() {
                         </div>
                     </div>
 
-                    <div className="chat-panel__controls">
-                        <div className="chat-panel__switch-row">
+                    <div className="chat-panel__controls chat-panel__controls--images">
+                        <div className="chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -729,6 +729,11 @@ export default function ChatPanel() {
                                 <span className="chat-panel-switch__slider" />
                                 <span>Usar emotes de 7TV</span>
                             </label>
+                            <ResetButton
+                                value={settings.enableEmote["7TV"]}
+                                defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.enableEmote["7TV"]}
+                                onReset={() => changeEmote("7TV")}
+                            />
                         </div>
                     </div>
 
@@ -849,7 +854,7 @@ export default function ChatPanel() {
                                 <span>Twitch</span>
                             </div>
 
-                            <div className="chat-panel__switch-row">
+                            <div className="chat-panel__switch-with-reset">
                                 <label className="chat-panel-switch">
                                     <input
                                         type="checkbox"
@@ -859,6 +864,7 @@ export default function ChatPanel() {
                                     <span className="chat-panel-switch__slider" />
                                     <span>Ignorar comandos</span>
                                 </label>
+                                <ResetButton value={settings.ignoreCommands.Twitch} defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.ignoreCommands.Twitch} onReset={() => changeIgnoreCommands("Twitch")} />
                             </div>
 
                             <div className="chat-panel__ignored-users">
@@ -936,7 +942,7 @@ export default function ChatPanel() {
                                 <span>Kick</span>
                             </div>
 
-                            <div className="chat-panel__switch-row">
+                            <div className="chat-panel__switch-with-reset">
                                 <label className="chat-panel-switch">
                                     <input
                                         type="checkbox"
@@ -946,6 +952,7 @@ export default function ChatPanel() {
                                     <span className="chat-panel-switch__slider" />
                                     <span>Ignorar comandos</span>
                                 </label>
+                                <ResetButton value={settings.ignoreCommands.Kick} defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.ignoreCommands.Kick} onReset={() => changeIgnoreCommands("Kick")} />
                             </div>
 
                             <div className="chat-panel__ignored-users">
@@ -1023,7 +1030,7 @@ export default function ChatPanel() {
                                 <span>YouTube</span>
                             </div>
 
-                            <div className="chat-panel__switch-row">
+                            <div className="chat-panel__switch-with-reset">
                                 <label className="chat-panel-switch">
                                     <input
                                         type="checkbox"
@@ -1033,6 +1040,7 @@ export default function ChatPanel() {
                                     <span className="chat-panel-switch__slider" />
                                     <span>Ignorar comandos</span>
                                 </label>
+                                <ResetButton value={settings.ignoreCommands.YouTube} defaultValue={DEFAULT_CHAT_OVERLAY_SETTINGS.ignoreCommands.YouTube} onReset={() => changeIgnoreCommands("YouTube")} />
                             </div>
 
                             <div className="chat-panel__ignored-users">

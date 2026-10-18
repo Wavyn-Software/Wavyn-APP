@@ -133,7 +133,12 @@ class AlertService {
             return false;
         }
 
-        AlertRepository.cancel(id);
+        const isTestAlert = alert.provider === "DashboardTest" || alert.provider === "StreamElementsTest";
+        const resolved = isTestAlert ? AlertRepository.removePending(id) : AlertRepository.completePending(id);
+
+        if (!resolved) {
+            return false;
+        }
 
         manager.broadcast({
             type: MessageType.AlertsUpdated,

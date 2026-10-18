@@ -2,7 +2,8 @@
 
 "use client";
 
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Code2, Eye, EyeOff, Plus, Share2, Trash2 } from "lucide-react";
+import Link from "next/link";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 
@@ -21,10 +22,15 @@ import {
 } from "@/shared/models/SocialMediaSettings";
 
 import ResetButton from "@/components/Panel/ResetButton";
-import SocialMediaField, { SocialMediaColorOption, SocialMediaFontOptions } from "@/components/SocialMedia/SocialMediaField";
+import SocialMediaField, {
+    SocialMediaColorOption,
+    SocialMediaFontOptions,
+    SocialMediaNumberOption
+} from "@/components/SocialMedia/SocialMediaField";
 import Loading from "@/components/Panel/Loading";
 import NumberInput from "@/components/Panel/NumberInput";
 import IconPicker, { ICON_OPTIONS } from "@/components/Icons/IconPicker";
+import SocialMediaPreview from "@/components/SocialMedia/SocialMediaPreview";
 
 export default function EventPanel() {
     const socket = useSocket();
@@ -110,7 +116,7 @@ export default function EventPanel() {
                 ...current.list,
                 {
                     icon: "twitch",
-                    title: "Título",
+                    title: "Twitch",
                     subtitle: "Subtítulo"
                 }
             ]
@@ -137,6 +143,10 @@ export default function EventPanel() {
                 <div className="socialmedia-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
 
+                    <Link href="/custom/social-media" className="custom-editor__shortcut">
+                        <Code2 size={15} /> Código
+                    </Link>
+
                     <button
                         type="button"
                         className={`socialmedia-panel__visibility ${
@@ -152,27 +162,40 @@ export default function EventPanel() {
                 </div>
             </header>
 
+            <SocialMediaPreview settings={settings} />
+
             <div className="socialmedia-panel__fields">
+                <SocialMediaField title="Dimensiones">
+                    <SocialMediaNumberOption
+                        label="Ancho del banner"
+                        value={settings.width}
+                        min={100}
+                        max={3000}
+                        step={10}
+                        unit="px"
+                        defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.width}
+                        onChange={value => change("width", value)}
+                        onReset={() => change("width", DEFAULT_SOCIAL_MEDIA_SETTINGS.width)}
+                    />
+                </SocialMediaField>
+
                 <SocialMediaField title="Tiempos de espera">
                     <div className="socialmedia-panel-field__options__timer">
-                        <label className="socialmedia-panel-field__option">
-                            <span>Tiempo de espera</span>
-
-                            <div className="socialmedia-panel-number">
-                                <NumberInput
-                                    min={0}
-                                    max={200}
-                                    step={1}
-                                    value={settings.waitTime}
-                                    onChange={event => change("waitTime", Number(event.target.value))}
-                                />
-                                <span>s</span>
-                            </div>
-                        </label>
+                        <SocialMediaNumberOption
+                            label="Tiempo de espera"
+                            value={settings.waitTime}
+                            min={0}
+                            max={200}
+                            unit="s"
+                            defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.waitTime}
+                            onChange={value => change("waitTime", value)}
+                            onReset={() => change("waitTime", DEFAULT_SOCIAL_MEDIA_SETTINGS.waitTime)}
+                        />
 
                         <label className="socialmedia-panel-field__option">
                             <span>Tiempo de visualización</span>
 
+                            <div className="socialmedia-panel-control-with-reset">
                             <div className="socialmedia-panel-number">
                                 <NumberInput
                                     min={0}
@@ -182,6 +205,12 @@ export default function EventPanel() {
                                     onChange={event => change("viewTime", Number(event.target.value))}
                                 />
                                 <span>s</span>
+                            </div>
+                            <ResetButton
+                                value={settings.viewTime}
+                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.viewTime}
+                                onReset={() => change("viewTime", DEFAULT_SOCIAL_MEDIA_SETTINGS.viewTime)}
+                            />
                             </div>
                         </label>
                     </div>
@@ -203,17 +232,18 @@ export default function EventPanel() {
                                 <span>{settings.iconStyle.visible ? "Visible" : "Oculto"}</span>
                             </label>
                             <ResetButton
-                                value={settings.iconStyle}
-                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle}
-                                onReset={() => changeStyle("iconStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle)}
+                                value={settings.iconStyle.visible}
+                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.visible}
+                                onReset={() => changeStyle("iconStyle", { visible: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.visible })}
                             />
                         </>
                     }
                 >
-                    <div className="socialmedia-panel-field__options__icons">
+                    <div className="socialmedia-icon-settings-row">
                         <label className="socialmedia-panel-field__option">
                             <span>Tamaño</span>
 
+                            <div className="socialmedia-panel-control-with-reset">
                             <div className="socialmedia-panel-number">
                                 <NumberInput
                                     min={0}
@@ -224,25 +254,63 @@ export default function EventPanel() {
                                 />
                                 <span>px</span>
                             </div>
+                            <ResetButton
+                                value={settings.iconStyle.size}
+                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.size}
+                                onReset={() => changeStyle("iconStyle", { size: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.size })}
+                            />
+                            </div>
                         </label>
 
-                        <label className="socialmedia-panel-field__option">
+                        <div className="socialmedia-icon-color-controls">
+                            <label className="socialmedia-panel-switch">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.iconStyle.useDefaultColor}
+                                    onChange={event => changeStyle("iconStyle", { useDefaultColor: event.target.checked })}
+                                />
+                                <span className="socialmedia-panel-switch__slider" />
+                                <span>Color original del icono</span>
+                            </label>
                             <SocialMediaColorOption
                                 color={settings.iconStyle.color}
+                                disabled={settings.iconStyle.useDefaultColor}
                                 onChange={color => changeStyle("iconStyle", { color })}
+                                defaultColor={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.color}
+                                resetValue={{
+                                    useDefaultColor: settings.iconStyle.useDefaultColor,
+                                    color: settings.iconStyle.color
+                                }}
+                                defaultResetValue={{
+                                    useDefaultColor: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.useDefaultColor,
+                                    color: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.color
+                                }}
+                                onReset={() =>
+                                    changeStyle("iconStyle", {
+                                        useDefaultColor: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.useDefaultColor,
+                                        color: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.color
+                                    })
+                                }
                             />
-                        </label>
+                        </div>
                     </div>
                 </SocialMediaField>
 
                 <SocialMediaField
                     title="Título"
                     headerAction={
-                        <ResetButton
-                            value={settings.titleStyle}
-                            defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.titleStyle}
-                            onReset={() => changeStyle("titleStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.titleStyle)}
-                        />
+                        <>
+                            <label className="event-panel-switch">
+                                <input type="checkbox" checked={settings.titleStyle.visible} onChange={event => changeStyle("titleStyle", { visible: event.target.checked })} />
+                                <span className="event-panel-switch__slider" />
+                                <span>{settings.titleStyle.visible ? "Visible" : "Oculto"}</span>
+                            </label>
+                            <ResetButton
+                                value={settings.titleStyle}
+                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.titleStyle}
+                                onReset={() => changeStyle("titleStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.titleStyle)}
+                            />
+                        </>
                     }
                 >
                     <SocialMediaFontOptions
@@ -279,11 +347,14 @@ export default function EventPanel() {
                 <SocialMediaField
                     title="Subtítulo"
                     headerAction={
-                        <ResetButton
-                            value={settings.subtitleStyle}
-                            defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.subtitleStyle}
-                            onReset={() => changeStyle("subtitleStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.subtitleStyle)}
-                        />
+                        <>
+                            <label className="event-panel-switch">
+                                <input type="checkbox" checked={settings.subtitleStyle.visible} onChange={event => changeStyle("subtitleStyle", { visible: event.target.checked })} />
+                                <span className="event-panel-switch__slider" />
+                                <span>{settings.subtitleStyle.visible ? "Visible" : "Oculto"}</span>
+                            </label>
+                            <ResetButton value={settings.subtitleStyle} defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.subtitleStyle} onReset={() => changeStyle("subtitleStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.subtitleStyle)} />
+                        </>
                     }
                 >
                     <SocialMediaFontOptions
@@ -319,6 +390,19 @@ export default function EventPanel() {
                     />
                 </SocialMediaField>
 
+                <SocialMediaField title="Fondo">
+                    <div className="socialmedia-panel-field__options__icons socialmedia-panel-field__options__icons--single">
+                        <label className="socialmedia-panel-field__option">
+                            <SocialMediaColorOption
+                                color={settings.backgroundColor}
+                                onChange={backgroundColor => change("backgroundColor", backgroundColor)}
+                                defaultColor={DEFAULT_SOCIAL_MEDIA_SETTINGS.backgroundColor}
+                                onReset={() => change("backgroundColor", DEFAULT_SOCIAL_MEDIA_SETTINGS.backgroundColor)}
+                            />
+                        </label>
+                    </div>
+                </SocialMediaField>
+
                 <SocialMediaField
                     title="Redes Sociales"
                     className="socialmedia-panel-field--social-media"
@@ -336,17 +420,14 @@ export default function EventPanel() {
                                         onChange={icon =>
                                             setSettings(current => ({
                                                 ...current,
-                                                list: current.list.map((item, i) => (i === index ? { ...item, icon } : item))
+                                                list: current.list.map((item, i) =>
+                                                    i === index
+                                                        ? { ...item, icon, title: ICON_OPTIONS.find(option => option.id === icon)?.name ?? icon }
+                                                        : item
+                                                )
                                             }))
                                         }
                                     />
-                                </label>
-
-                                <label className="socialmedia-panel-field__option">
-                                    <span>Título</span>
-                                    <span className="socialmedia-panel-field__option__title">
-                                        {ICON_OPTIONS.find(icon => icon.id === socialMedia.icon)?.name ?? ""}
-                                    </span>
                                 </label>
 
                                 <label className="socialmedia-panel-field__option">

@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { type SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
+import { DEFAULT_SOCIAL_MEDIA_SETTINGS, type SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 
 interface UseSocialMediaSettingsOptions {
     onSaved?(settings: SocialMediaSettings): void;
@@ -13,7 +13,7 @@ interface UseSocialMediaSettingsOptions {
 const AUTOSAVE_DELAY = 500;
 
 export default function useSocialMediaSettings(options: UseSocialMediaSettingsOptions = {}) {
-    const [settings, setSettings] = useState<SocialMediaSettings>({} as SocialMediaSettings);
+    const [settings, setSettings] = useState<SocialMediaSettings>(DEFAULT_SOCIAL_MEDIA_SETTINGS);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);

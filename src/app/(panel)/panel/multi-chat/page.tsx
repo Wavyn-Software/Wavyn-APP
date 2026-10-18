@@ -8,6 +8,7 @@ import {
     Ban,
     Broom,
     Clock,
+    Check,
     MessageSquareText,
     Pause,
     Trash2,
@@ -25,6 +26,7 @@ import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
+import { useToast } from "@/contexts/ToastContext";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
@@ -42,7 +44,9 @@ import { getColorSimilarity, invertColor } from "@/utils/colors";
 
 import useSocket from "@/core/socket/useSocket";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { AutoModMessage } from "@/shared/models/AutoModMessage";
 import { Platform } from "@/shared/platform/Platform";
+import useEvent from "@/core/events/useEvent";
 
 type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;
 
@@ -412,6 +416,7 @@ const WarnModalConfirm = ({
 };
 
 export default function MultiChatPanel() {
+    const toast = useToast();
     const { send } = useSocket();
 
     const { status } = useApplicationStatus();
@@ -428,6 +433,31 @@ export default function MultiChatPanel() {
     });
 
     const { messages, remove, removeByUserId, clear } = useMultiChat();
+    const [heldAutoModMessages, setHeldAutoModMessages] = useState<AutoModMessage[]>([]);
+    const [resolvingAutoModId, setResolvingAutoModId] = useState<string | null>(null);
+
+    useEvent<AutoModMessage>(MessageType.AutoModMessageHeld, message => {
+        setHeldAutoModMessages(current => current.some(item => item.id === message.id) ? current : [...current, message]);
+    });
+
+    async function resolveAutoModMessage(message: AutoModMessage, decision: "ALLOW" | "DENY") {
+        if (resolvingAutoModId) return;
+        setResolvingAutoModId(message.id);
+        try {
+            const response = await fetch("/api/twitch/moderation", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "automod", messageId: message.id, decision, heldMessage: message })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error ?? "No se pudo resolver el mensaje retenido.");
+            setHeldAutoModMessages(current => current.filter(item => item.id !== message.id));
+        } catch (error) {
+            console.error("[MultiChatPanel] Error resolviendo mensaje de AutoMod:", error);
+        } finally {
+            setResolvingAutoModId(null);
+        }
+    }
 
     const chatRef = useRef<HTMLDivElement>(null);
     const isProgrammaticScrollRef = useRef(false);
@@ -449,7 +479,7 @@ export default function MultiChatPanel() {
     const hoveredMessageRef = useRef<string | null>(null);
     const pendingMouseLeaveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const previousMessageCountRef = useRef(messages.length);
+    const previousMessageCountRef = useRef(messages.length + heldAutoModMessages.length);
     const wasAtBottomBeforeConfigurationRef = useRef(false);
 
     const [banModalMessage, setBanModalMessage] = useState<ChatMessage | null>(null);
@@ -719,7 +749,7 @@ export default function MultiChatPanel() {
         }
 
         const previousCount = previousMessageCountRef.current;
-        const currentCount = messages.length;
+        const currentCount = messages.length + heldAutoModMessages.length;
 
         if (!chatPaused) {
             chat.scrollTop = chat.scrollHeight;
@@ -734,7 +764,7 @@ export default function MultiChatPanel() {
         }
 
         previousMessageCountRef.current = currentCount;
-    }, [messages, chatPaused]);
+    }, [messages, heldAutoModMessages, chatPaused]);
 
     function handleBanMessage(message: ChatMessage) {
         if (message.platform === Platform.Twitch) {
@@ -762,7 +792,7 @@ export default function MultiChatPanel() {
     }
 
     async function handleRemoveMessage(message: ChatMessage) {
-        if (message.platform === Platform.Twitch) {
+        if (message.platform === Platform.Twitch || message.platform === Platform.Kick || message.platform === Platform.YouTube) {
             await removeMessage(message);
             return;
         }
@@ -779,7 +809,7 @@ export default function MultiChatPanel() {
 
         if (banModalMessage.platform === Platform.Twitch) {
             try {
-                await fetch("/api/twitch/moderation", {
+                const response = await fetch("/api/twitch/moderation", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -788,6 +818,7 @@ export default function MultiChatPanel() {
                         reason: reason ?? undefined
                     })
                 });
+                if (!response.ok) throw new Error("No se pudo banear al usuario en Twitch.");
 
                 removeByUserId(banModalMessage.user.id);
                 setBanModalMessage(null);
@@ -797,6 +828,13 @@ export default function MultiChatPanel() {
             } finally {
                 setBanLoading(false);
             }
+        } else if (banModalMessage.platform === Platform.Kick) {
+            try {
+                const response = await fetch("/api/kick/moderation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ban", userId: banModalMessage.user.id, reason }) });
+                if (!response.ok) throw new Error("No se pudo banear al usuario en Kick.");
+                removeByUserId(banModalMessage.user.id); setBanModalMessage(null); setBanReason("");
+            } catch (exception) { console.error("[MultiChatPanel] Error baneando usuario en Kick:", exception); }
+            finally { setBanLoading(false); }
         }
     }
 
@@ -809,7 +847,7 @@ export default function MultiChatPanel() {
 
         if (timeoutModalMessage.platform === Platform.Twitch) {
             try {
-                await fetch("/api/twitch/moderation", {
+                const response = await fetch("/api/twitch/moderation", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -818,6 +856,7 @@ export default function MultiChatPanel() {
                         duration
                     })
                 });
+                if (!response.ok) throw new Error("No se pudo aplicar timeout en Twitch.");
 
                 removeByUserId(timeoutModalMessage.user.id);
                 setTimeoutModalMessage(null);
@@ -826,6 +865,13 @@ export default function MultiChatPanel() {
             } finally {
                 setTimeoutLoading(false);
             }
+        } else if (timeoutModalMessage.platform === Platform.Kick) {
+            try {
+                const response = await fetch("/api/kick/moderation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "timeout", userId: timeoutModalMessage.user.id, duration }) });
+                if (!response.ok) throw new Error("No se pudo aplicar timeout en Kick.");
+                removeByUserId(timeoutModalMessage.user.id); setTimeoutModalMessage(null);
+            } catch (exception) { console.error("[MultiChatPanel] Error suspendiendo usuario en Kick:", exception); }
+            finally { setTimeoutLoading(false); }
         }
     }
 
@@ -880,6 +926,29 @@ export default function MultiChatPanel() {
                 });
             } catch (exception) {
                 console.error("[MultiChatPanel] Error eliminando mensaje:", exception);
+            }
+        } else if (message.platform === Platform.Kick) {
+            try {
+                const response = await fetch("/api/kick/moderation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "deleteMessage", messageId: message.id }) });
+                if (!response.ok) throw new Error("No se pudo eliminar el mensaje de Kick.");
+            } catch (exception) { console.error("[MultiChatPanel] Error eliminando mensaje de Kick:", exception); }
+        } else if (message.platform === Platform.YouTube) {
+            try {
+                const response = await fetch("/api/youtube/moderation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "deleteMessage", messageId: message.id })
+                });
+                const result = (await response.json().catch(() => null)) as { error?: string } | null;
+                if (!response.ok) throw new Error(result?.error ?? "No se pudo eliminar el mensaje de YouTube.");
+                remove(message.id);
+                toast.success({ title: "Mensaje eliminado", message: "El mensaje se eliminó del chat de YouTube." });
+            } catch (exception) {
+                console.error("[MultiChatPanel] Error eliminando mensaje de YouTube:", exception);
+                toast.error({
+                    title: "No se pudo eliminar el mensaje",
+                    message: exception instanceof Error ? exception.message : "No se pudo eliminar el mensaje de YouTube."
+                });
             }
         }
     }
@@ -1139,7 +1208,7 @@ export default function MultiChatPanel() {
                                                     >
                                                         <Clock size={15} />
                                                     </button>
-                                                    <button
+                                                    {message.platform === Platform.Twitch && <button
                                                         className="multi-chat-panel__message-moderation-button"
                                                         type="button"
                                                         aria-label={`Advertir a ${message.user.displayName}`}
@@ -1160,7 +1229,7 @@ export default function MultiChatPanel() {
                                                         onClick={() => handleWarnMessage(message)}
                                                     >
                                                         <AlertTriangle size={15} />
-                                                    </button>
+                                                    </button>}
                                                 </>
                                             )}
                                             <button
@@ -1249,6 +1318,33 @@ export default function MultiChatPanel() {
 
                                             return null;
                                         })}
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                        {heldAutoModMessages.map(message => (
+                            <motion.div
+                                key={`automod-${message.id}`}
+                                layout="position"
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                className="multi-chat-panel__message multi-chat-panel__message--automod"
+                            >
+                                <div className="multi-chat-panel__message-content">
+                                    <div className="multi-chat-panel__author">
+                                        <PlatformBadge platform={Platform.Twitch} />
+                                        <strong className="multi-chat-panel__author-name">{message.user.displayName}:</strong>
+                                        <span className="multi-chat-panel__automod-label">Retenido por AutoMod</span>
+                                    </div>
+                                    <div className="multi-chat-panel__message-text">{message.message}</div>
+                                    <div className="multi-chat-panel__automod-actions">
+                                        <button type="button" onClick={() => void resolveAutoModMessage(message, "ALLOW")} disabled={resolvingAutoModId !== null}>
+                                            <Check size={14} /> Aprobar
+                                        </button>
+                                        <button type="button" onClick={() => void resolveAutoModMessage(message, "DENY")} disabled={resolvingAutoModId !== null}>
+                                            <X size={14} /> Denegar
+                                        </button>
                                     </div>
                                 </div>
                             </motion.div>
