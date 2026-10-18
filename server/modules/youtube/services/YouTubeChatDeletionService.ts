@@ -1,5 +1,8 @@
 // server/modules/youtube/services/YouTubeChatDeletionService.ts
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import * as grpc from "@grpc/grpc-js";
 import * as protobuf from "protobufjs";
 
@@ -89,12 +92,15 @@ class YouTubeChatDeletionService {
             throw new Error("Conecta YouTube desde el widget de moderación antes de borrar mensajes.");
         }
 
-        const response = await fetch(`https://www.googleapis.com/youtube/v3/liveChat/messages?id=${encodeURIComponent(normalizedId)}`, {
-            method: "DELETE",
-            headers: {
-                Authorization: `Bearer ${this.accessToken}`
+        const response = await fetch(
+            `https://www.googleapis.com/youtube/v3/liveChat/messages?id=${encodeURIComponent(normalizedId)}`,
+            {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${this.accessToken}`
+                }
             }
-        });
+        );
 
         if (response.ok) {
             return;
@@ -303,7 +309,9 @@ class YouTubeChatDeletionService {
             throw new Error("YouTube access token unavailable");
         }
 
-        const root = await protobuf.load(require.resolve("@/server/modules/youtube/proto/stream_list.proto"));
+        const protoPath = path.join(process.cwd(), "server", "modules", "youtube", "proto", "stream_list.proto");
+
+        const root = await protobuf.load(protoPath);
 
         const RequestType = root.lookupType("youtube.api.v3.LiveChatMessageListRequest");
 
