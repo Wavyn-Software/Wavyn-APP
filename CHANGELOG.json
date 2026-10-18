@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.41.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.41.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add moderation routes for Kick and YouTube, implement custom overlay components, and enhance social media card functionality\n\n🐛 Bug Fixes:\n-  adjust formatting of TODO items for better readability\n",
+    "date": "2026-10-18"
+  },
+  {
     "version": "0.40.1",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.40.1\n1 changes: \n\nChanges included in this version:\n💄 Styling:\n-  update disabled state opacity and comment out pointer-events for consistency across panels\n",
