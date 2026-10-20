@@ -3,6 +3,23 @@
 
 !ifndef BUILD_UNINSTALLER
   ShowInstDetails show
+
+  # Keep the app files in use check, then clean stale Next.js assets before extraction.
+  !include "getProcessInfo.nsh"
+  Var pid
+
+  !macro customCheckAppRunning
+    SetDetailsPrint both
+    DetailPrint "Paso 1/5: Cerrando Wavyn y comprobando los archivos en uso..."
+    !insertmacro IS_POWERSHELL_AVAILABLE
+    !insertmacro _CHECK_APP_RUNNING
+
+    DetailPrint "Paso 2/5: Preparando la instalación sobre la versión anterior..."
+    DetailPrint "Paso 3/5: Limpiando los recursos web de la versión anterior..."
+    RMDir /r "$INSTDIR\resources\next"
+    SetOverwrite on
+    DetailPrint "Paso 4/5: Copiando los archivos de Wavyn..."
+  !macroend
 !endif
 
 !ifndef BUILD_UNINSTALLER
@@ -168,6 +185,7 @@ FunctionEnd
     ; Permitir que los archivos de la nueva versión
     ; sobrescriban los de la instalación anterior.
 
+    DetailPrint "Paso 5/5: Actualizando configuración y accesos directos..."
     SetOverwrite on
 
     DetailPrint "Wavyn - APP está listo en $INSTDIR."
