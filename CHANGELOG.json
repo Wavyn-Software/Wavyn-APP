@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.44.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.44.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  refactor installer scripts and add focus handling for installation directory\n",
+    "date": "2026-10-20"
+  },
+  {
     "version": "0.43.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.43.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update turbo dependency to version 2.11.9 in package.json and pnpm-lock.yaml\n-  migrate markdownlint configuration to separate file and remove inline settings\n",
