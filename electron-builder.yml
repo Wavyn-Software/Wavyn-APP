@@ -98,5 +98,4 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: false
-  script: build/installer.nsi
   include: build/installer.nsh
