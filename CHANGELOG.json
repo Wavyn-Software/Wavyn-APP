@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.47.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.47.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer script to include detailed installation steps and improve UI styles for update progress\n",
+    "date": "2026-10-20"
+  },
+  {
     "version": "0.46.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.46.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to correct file path separators and include necessary files\n",

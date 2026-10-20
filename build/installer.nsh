@@ -2,6 +2,10 @@
 !include "FileFunc.nsh"
 
 !ifndef BUILD_UNINSTALLER
+  ShowInstDetails show
+!endif
+
+!ifndef BUILD_UNINSTALLER
 Var WavynInstallDirectoryControl
 Var WavynInstallDirectoryBrowseButton
 Var WavynInstallDirectoryWasFocused
