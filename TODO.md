@@ -2,10 +2,6 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
-[ ] Mensaje de guardado en los editores de alertas y redes sociales (usar el sistema de starting, brb y ending)
-[ ] Crear el overlay de column chat (una mezcla de chat y multichat) (establecer el color de fondo para que lo sepa, y con nombres de un color parecido, pueda invertir su color)
-[ ] Arreglar la sombra de los gif en los eventos
-
 ## Futuro / dependencias externas
 
 -   [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.

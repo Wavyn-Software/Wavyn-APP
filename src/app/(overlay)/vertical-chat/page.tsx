@@ -1,0 +1,107 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import useEvent from "@/core/events/useEvent";
+import useFont from "@/hooks/useFont";
+import useMultiChat from "@/hooks/useMultiChat";
+import useVerticalChatSettings from "@/hooks/useVerticalChatSettings";
+import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { VerticalChatOverlaySettings } from "@/shared/models/VerticalChatOverlaySettings";
+import { Platform } from "@/shared/platform/Platform";
+import { MessageType } from "@/shared/socket/MessageType";
+import { getColorSimilarity, invertColor } from "@/utils/colors";
+
+const LOCAL_KICK_BADGES = new Set(["bot", "broadcaster", "moderator", "verified"]);
+
+function authorColor(color: string, reference: string) {
+    return getColorSimilarity(color, reference) >= 0.75 ? invertColor(color) : color;
+}
+
+export default function VerticalChatOverlay() {
+    const { messages } = useMultiChat();
+    const { settings, updateFromServer } = useVerticalChatSettings();
+    const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const itemRefs = useRef(new Map<string, HTMLElement>());
+
+    useEvent<VerticalChatOverlaySettings>(MessageType.VerticalChatSettingsUpdated, updateFromServer);
+    useFont({ id: settings.authorStyle.fontId, family: settings.authorStyle.fontFamily, weight: settings.authorStyle.fontWeight });
+    useFont({ id: settings.messageStyle.fontId, family: settings.messageStyle.fontFamily, weight: settings.messageStyle.fontWeight });
+
+    const chronologicalMessages = useMemo(() => [...messages].sort((a, b) => a.timestamp - b.timestamp), [messages]);
+
+    useEffect(() => {
+        setDisplayMessages(current => {
+            const currentIds = new Set(current.map(message => message.id));
+            const incoming = chronologicalMessages.filter(message => !currentIds.has(message.id));
+            const liveIds = new Set(chronologicalMessages.map(message => message.id));
+            const retained = current.filter(message => liveIds.has(message.id));
+            return incoming.length ? [...retained, ...incoming] : retained;
+        });
+    }, [chronologicalMessages]);
+
+    // Al empujar los mensajes nuevos, los que salen por el borde superior se retiran del overlay.
+    useEffect(() => {
+        const removeMessagesAboveViewport = () => {
+            const container = containerRef.current;
+            if (!container) return;
+            const top = container.getBoundingClientRect().top;
+            const expiredIds = new Set(displayMessages.filter(message => {
+                const element = itemRefs.current.get(message.id);
+                return element ? element.getBoundingClientRect().bottom <= top : false;
+            }).map(message => message.id));
+            if (expiredIds.size) setDisplayMessages(current => current.filter(message => !expiredIds.has(message.id)));
+        };
+        const interval = window.setInterval(removeMessagesAboveViewport, 100);
+        removeMessagesAboveViewport();
+        return () => window.clearInterval(interval);
+    }, [displayMessages]);
+
+    return (
+        <main className="overlay-root vertical-chat">
+            <div className="vertical-chat__viewport" ref={containerRef}>
+                <div className="vertical-chat__messages">
+                    <AnimatePresence initial={false}>
+                        {displayMessages.map(message => (
+                            <motion.article
+                                key={message.id}
+                                ref={element => {
+                                    if (element) itemRefs.current.set(message.id, element);
+                                    else itemRefs.current.delete(message.id);
+                                }}
+                                className="vertical-chat__message"
+                                layout="position"
+                                initial={{ opacity: 0, y: 18 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -10 }}
+                                transition={{ duration: 0.18, ease: "easeOut" }}
+                            >
+                                <div className="vertical-chat__message-content" style={{ fontSize: settings.messageStyle.fontSize, lineHeight: `${settings.messageStyle.fontSize + 5}px` }}>
+                                    <span className="vertical-chat__author">
+                                        {message.badges?.map(badge => {
+                                            const src = message.platform === Platform.Kick && LOCAL_KICK_BADGES.has(badge.id)
+                                                ? `/badges/kick/${encodeURIComponent(badge.id)}.svg`
+                                                : badge.imageUrl;
+                                            return src ? <img key={badge.id} src={src} alt="" style={{ height: settings.badgeHeight }} /> : null;
+                                        })}
+                                        <strong style={{ color: authorColor(message.user.color || "#000000", settings.authorContrastColor), fontFamily: settings.authorStyle.fontFamily, fontSize: settings.authorStyle.fontSize, lineHeight: `${settings.authorStyle.fontSize + 5}px`, fontWeight: settings.authorStyle.fontWeight }}>
+                                            {message.user.displayName}:
+                                        </strong>
+                                    </span>
+                                    <span className="vertical-chat__content" style={{ color: settings.messageStyle.fontColor, fontFamily: settings.messageStyle.fontFamily, fontSize: settings.messageStyle.fontSize, lineHeight: `${settings.messageStyle.fontSize + 5}px`, fontWeight: settings.messageStyle.fontWeight }}>
+                                        {message.fragments?.map((fragment, index) => fragment.type === "emote" ? (
+                                            <img key={`${message.id}-${index}`} src={fragment.imageUrl} alt={fragment.text ?? ""} title={fragment.text ?? undefined} style={{ height: settings.badgeHeight + 8 }} />
+                                        ) : fragment.type === "link" ? (
+                                            <a key={`${message.id}-${index}`} href={fragment.url} target="_blank" rel="noreferrer">{fragment.text}</a>
+                                        ) : <span key={`${message.id}-${index}`}>{fragment.text}</span>)}
+                                    </span>
+                                </div>
+                            </motion.article>
+                        ))}
+                    </AnimatePresence>
+                </div>
+            </div>
+        </main>
+    );
+}

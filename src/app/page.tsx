@@ -24,7 +24,7 @@ interface Page {
 const pages = [
     {
         name: "Alertas",
-        isInDevelopment: true,
+        isInDevelopment: false,
         description: "Sistema de alertas del stream.",
         routes: {
             overlay: "/alerts",
@@ -33,7 +33,7 @@ const pages = [
     },
     {
         name: "Multi Chat",
-        isInDevelopment: true,
+        isInDevelopment: false,
         description: "Gestor de múltiples chats para el stream.",
         routes: {
             panel: "/panel/multi-chat"
@@ -41,7 +41,7 @@ const pages = [
     },
     {
         name: "Chat",
-        isInDevelopment: true,
+        isInDevelopment: false,
         description: "Chat principal del stream.",
         routes: {
             overlay: "/chat",
@@ -50,7 +50,7 @@ const pages = [
     },
     {
         name: "Chat (WhatsApp)",
-        isInDevelopment: true,
+        isInDevelopment: false,
         description: "Chat con formato de WhatsApp para el stream.",
         routes: {
             overlay: "/wa-chat",
@@ -59,7 +59,7 @@ const pages = [
     },
     {
         name: "Chat (Lineal)",
-        isInDevelopment: true,
+        isInDevelopment: false,
         description: "Chat en horizontal para el stream.",
         routes: {
             overlay: "/lineal-chat",
@@ -67,8 +67,17 @@ const pages = [
         }
     },
     {
+        name: "Chat (Vertical)",
+        isInDevelopment: false,
+        description: "Chat vertical unificado, sin controles de moderación ni etiquetas de plataforma.",
+        routes: {
+            overlay: "/vertical-chat",
+            panel: "/panel/vertical-chat"
+        }
+    },
+    {
         name: "Redes Sociales",
-        isInDevelopment: true,
+        isInDevelopment: false,
         description: "Overlay de redes sociales para el stream.",
         routes: {
             overlay: "/social-media",
