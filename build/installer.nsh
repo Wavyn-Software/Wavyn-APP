@@ -1,12 +1,12 @@
 !include "nsDialogs.nsh"
 !include "FileFunc.nsh"
 
+!ifndef BUILD_UNINSTALLER
 Var WavynInstallDirectoryControl
 Var WavynInstallDirectoryBrowseButton
-Var WavynInstallDirectoryApplyButton
+Var WavynInstallDirectoryWasFocused
 
 !macro customPageAfterChangeDir
-    !insertmacro skipPageIfUpdated
     Page custom WavynInstallDirectoryPageShow WavynInstallDirectoryPageLeave
 !macroend
 
@@ -52,7 +52,7 @@ wavynInstallDirectoryBrowseSelectFolder:
 wavynInstallDirectoryBrowseDone:
 FunctionEnd
 
-Function WavynInstallDirectoryApply
+Function WavynCompleteInstallDirectory
     ${NSD_GetText} $WavynInstallDirectoryControl $0
 
     ${If} $0 == ""
@@ -66,7 +66,27 @@ Function WavynInstallDirectoryApply
     ${NSD_SetText} $WavynInstallDirectoryControl "$0"
 FunctionEnd
 
+Function WavynInstallDirectoryFocusTimer
+    Push $0
+    System::Call 'user32::GetFocus() i.r0'
+
+    ${If} $0 == $WavynInstallDirectoryControl
+        StrCpy $WavynInstallDirectoryWasFocused "true"
+    ${Else}
+        ${If} $WavynInstallDirectoryWasFocused == "true"
+            StrCpy $WavynInstallDirectoryWasFocused "false"
+            Call WavynCompleteInstallDirectory
+        ${EndIf}
+    ${EndIf}
+
+    Pop $0
+FunctionEnd
+
 Function WavynInstallDirectoryPageShow
+    ${If} ${isUpdated}
+        Abort
+    ${EndIf}
+
     nsDialogs::Create 1018
     Pop $0
 
@@ -77,24 +97,26 @@ Function WavynInstallDirectoryPageShow
     ${NSD_CreateLabel} 0 0 100% 18u "Elige una carpeta base. La ruta final incluirá Wavyn - APP al final:"
     Pop $0
 
-    ${NSD_CreateText} 0 24u 62% 14u "$INSTDIR"
+    ${NSD_CreateText} 0 24u 78% 14u "$INSTDIR"
     Pop $WavynInstallDirectoryControl
 
-    ${NSD_CreateButton} 64% 24u 17% 14u "Examinar..."
+    ${NSD_CreateButton} 80% 24u 20% 14u "Examinar..."
     Pop $WavynInstallDirectoryBrowseButton
     ${NSD_OnClick} $WavynInstallDirectoryBrowseButton WavynInstallDirectoryBrowse
 
-    ${NSD_CreateButton} 83% 24u 17% 14u "Completar ruta"
-    Pop $WavynInstallDirectoryApplyButton
-    ${NSD_OnClick} $WavynInstallDirectoryApplyButton WavynInstallDirectoryApply
-
-    ${NSD_CreateLabel} 0 48u 100% 18u "Usa «Completar ruta» para ver la carpeta final antes de continuar."
+    ${NSD_CreateLabel} 0 48u 100% 18u "La ruta final se completará automáticamente al salir del campo."
     Pop $0
+
+    StrCpy $WavynInstallDirectoryWasFocused "true"
+    ${NSD_SetFocus} $WavynInstallDirectoryControl
+    ${NSD_CreateTimer} WavynInstallDirectoryFocusTimer 100
 
     nsDialogs::Show
 FunctionEnd
 
 Function WavynInstallDirectoryPageLeave
+    ${NSD_KillTimer} WavynInstallDirectoryFocusTimer
+    Call WavynCompleteInstallDirectory
     ${NSD_GetText} $WavynInstallDirectoryControl $0
 
     ${If} $0 == ""
@@ -108,6 +130,7 @@ Function WavynInstallDirectoryPageLeave
 
     StrCpy $INSTDIR "$0"
 FunctionEnd
+!endif
 
 !macro customInit
 
