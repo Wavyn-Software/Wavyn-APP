@@ -9,7 +9,6 @@ Var oldMenuDirectory
 !include "MUI2.nsh"
 !include "multiUser.nsh"
 !include "allowOnlyOneInstallerInstance.nsh"
-!include "${BUILD_RESOURCES_DIR}/installer.nsh"
 
 !ifdef BUILD_UNINSTALLER
   !ifmacrodef customUnInstallSection
@@ -38,7 +37,7 @@ Var oldMenuDirectory
 !ifdef ONE_CLICK
   !include "oneClick.nsh"
 !else
-  !include "${BUILD_RESOURCES_DIR}/assistedInstaller.nsh"
+  !include "${BUILD_RESOURCES_DIR}\assistedInstaller.nsh"
 !endif
 
 !insertmacro addLangs
@@ -120,7 +119,7 @@ Section "install" INSTALL_SECTION_ID
           ${endIf}
       !endif
     !endif
-    !include "${BUILD_RESOURCES_DIR}/installSection.nsh"
+    !include "${BUILD_RESOURCES_DIR}\installSection.nsh"
   !endif
 SectionEnd
 
