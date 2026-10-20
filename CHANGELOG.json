@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.46.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.46.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to correct file path separators and include necessary files\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.45.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.45.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to include custom installer and improve installation directory handling\n",
+    "date": "2026-10-20"
+  },
+  {
     "version": "0.44.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.44.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  refactor installer scripts and add focus handling for installation directory\n",

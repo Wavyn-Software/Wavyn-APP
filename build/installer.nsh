@@ -83,7 +83,9 @@ Function WavynInstallDirectoryFocusTimer
 FunctionEnd
 
 Function WavynInstallDirectoryPageShow
-    ${If} ${isUpdated}
+    ${GetParameters} $R0
+    ${GetOptions} "$R0" "--updated" $R1
+    ${IfNot} ${Errors}
         Abort
     ${EndIf}
 
