@@ -9,6 +9,7 @@ Var oldMenuDirectory
 !include "MUI2.nsh"
 !include "multiUser.nsh"
 !include "allowOnlyOneInstallerInstance.nsh"
+!include "${BUILD_RESOURCES_DIR}/installer.nsh"
 
 !ifdef BUILD_UNINSTALLER
   !ifmacrodef customUnInstallSection

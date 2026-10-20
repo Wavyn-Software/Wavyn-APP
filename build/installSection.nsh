@@ -1,5 +1,3 @@
-!include installer.nsh
-
 InitPluginsDir
 
 ${IfNot} ${Silent}
