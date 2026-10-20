@@ -16,6 +16,8 @@ import DashboardHandler from "./handlers/DashboardHandler";
 
 import EventHandler from "./handlers/EventHandler";
 
+import SocialMediaHandler from "./handlers/SocialMediaHandler";
+
 import ChatHandler from "./handlers/ChatHandler";
 import LinealChatHandler from "./handlers/LinealChatHandler";
 import MultiChatHandler from "./handlers/MultiChatHandler";
@@ -132,7 +134,7 @@ class WebSocketModule implements Lifecycle {
         };
 
         this.server.on("connection", socket => {
-            manager.add(socket);
+            const clientId = manager.add(socket);
 
             socket.on("message", message => {
                 const event = JSON.parse(message.toString());
@@ -146,6 +148,23 @@ class WebSocketModule implements Lifecycle {
                 }
 
                 switch (event.type) {
+                    case MessageType.AlertOverlayConnect:
+                        manager.setAlertOverlayConnected(clientId, true);
+                        break;
+
+                    case MessageType.AlertOverlayDisconnect:
+                        manager.setAlertOverlayConnected(clientId, false);
+                        break;
+
+                    case MessageType.AlertOverlayGetStatus:
+                        socket.send(
+                            JSON.stringify({
+                                type: MessageType.AlertOverlayStatus,
+                                data: { connected: manager.hasAlertOverlayClient() }
+                            })
+                        );
+                        break;
+
                     // Chat
 
                     case MessageType.ChatCacheGet: {
@@ -213,12 +232,21 @@ class WebSocketModule implements Lifecycle {
 
                         break;
 
-                    // Broadcast
+                    // Event
 
                     case MessageType.EventSettingsUpdated:
                         EventHandler.settingsUpdated(event.data);
 
                         break;
+
+                    // Social Media
+
+                    case MessageType.SocialMediaSettingsUpdated:
+                        SocialMediaHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    // Chat
 
                     case MessageType.WaChatSettingsUpdated:
                         WaChatHandler.settingsUpdated(event.data);

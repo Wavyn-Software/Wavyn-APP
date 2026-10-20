@@ -15,6 +15,11 @@ interface Props {
 }
 
 const SYSTEM_FONTS = ["Arial", "Verdana", "Georgia", "Times New Roman", "Trebuchet MS", "Courier New"];
+export const SYSTEM_FONT_WEIGHTS = [400, 600, 700, 800];
+
+export function isSystemFont(fontId: string): boolean {
+    return !fontId || fontId === "default";
+}
 
 interface DropdownPosition {
     top: number;
@@ -189,7 +194,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                   <div className="font-selector-section">Fuentes del sistema</div>
 
                                   {filteredSystemFonts.map(family => {
-                                      const selected = !fontId && fontFamily === family;
+                                      const selected = isSystemFont(fontId) && fontFamily === family;
 
                                       return (
                                           <button
@@ -200,7 +205,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                               className={`font-selector-option ${
                                                   selected ? "font-selector-option--selected" : ""
                                               }`}
-                                              onClick={() => selectFont("", family, [400, 600, 800])}
+                                              onClick={() => selectFont("", family, SYSTEM_FONT_WEIGHTS)}
                                           >
                                               <div className="font-selector-option-content">
                                                   <span

@@ -596,7 +596,8 @@ export default function LinealChatPanel() {
                         </div>
                     </div>
 
-                    <div className="lineal-chat-panel__controls">
+                    <div className="lineal-chat-panel__controls lineal-chat-panel__controls--images">
+                        <div className="lineal-chat-panel__switch-with-reset">
                         <label className="chat-panel-switch">
                             <input
                                 type="checkbox"
@@ -608,6 +609,12 @@ export default function LinealChatPanel() {
 
                             <span>Usar emotes de 7TV</span>
                         </label>
+                        <ResetButton
+                            value={settings.enableEmote["7TV"]}
+                            defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.enableEmote["7TV"]}
+                            onReset={() => changeEmote("7TV")}
+                        />
+                        </div>
                     </div>
 
                     <div className="lineal-chat-panel__controls lineal-chat-panel__controls--images">
@@ -657,6 +664,7 @@ export default function LinealChatPanel() {
                                 <span>Twitch</span>
                             </div>
 
+                            <div className="lineal-chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -668,6 +676,8 @@ export default function LinealChatPanel() {
 
                                 <span>Ignorar comandos</span>
                             </label>
+                            <ResetButton value={settings.ignoreCommands.Twitch} defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.ignoreCommands.Twitch} onReset={() => changeIgnoreCommands("Twitch")} />
+                            </div>
 
                             <div className="lineal-chat-panel__ignored-users">
                                 <div className="lineal-chat-panel__ignored-users-header">
@@ -744,6 +754,7 @@ export default function LinealChatPanel() {
                                 <span>Kick</span>
                             </div>
 
+                            <div className="lineal-chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -755,6 +766,8 @@ export default function LinealChatPanel() {
 
                                 <span>Ignorar comandos</span>
                             </label>
+                            <ResetButton value={settings.ignoreCommands.Kick} defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.ignoreCommands.Kick} onReset={() => changeIgnoreCommands("Kick")} />
+                            </div>
 
                             <div className="lineal-chat-panel__ignored-users">
                                 <div className="lineal-chat-panel__ignored-users-header">
@@ -831,6 +844,7 @@ export default function LinealChatPanel() {
                                 <span>YouTube</span>
                             </div>
 
+                            <div className="lineal-chat-panel__switch-with-reset">
                             <label className="chat-panel-switch">
                                 <input
                                     type="checkbox"
@@ -842,6 +856,8 @@ export default function LinealChatPanel() {
 
                                 <span>Ignorar comandos</span>
                             </label>
+                            <ResetButton value={settings.ignoreCommands.YouTube} defaultValue={DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS.ignoreCommands.YouTube} onReset={() => changeIgnoreCommands("YouTube")} />
+                            </div>
 
                             <div className="lineal-chat-panel__ignored-users">
                                 <div className="lineal-chat-panel__ignored-users-header">

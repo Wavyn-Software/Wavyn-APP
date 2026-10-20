@@ -67,6 +67,15 @@ const pages = [
         }
     },
     {
+        name: "Redes Sociales",
+        isInDevelopment: true,
+        description: "Overlay de redes sociales para el stream.",
+        routes: {
+            overlay: "/social-media",
+            panel: "/panel/social-media"
+        }
+    },
+    {
         name: "Eventos",
         isInDevelopment: false,
         description: "Eventos para mostrar en el stream.",

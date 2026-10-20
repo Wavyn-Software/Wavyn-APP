@@ -923,6 +923,51 @@
   }
 }
 
+.multi-chat-panel__message--automod {
+  border: 1px solid rgba($warning, 0.35);
+  background: rgba($warning, 0.055);
+}
+
+.multi-chat-panel__automod-label {
+  margin-left: 7px;
+  color: $warning;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.multi-chat-panel__automod-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid rgba($text, 0.15);
+    border-radius: 5px;
+    background: rgba($text, 0.04);
+    color: $text;
+    cursor: pointer;
+
+    &:first-child {
+      border-color: rgba(#68c995, 0.35);
+      color: #8fe0b2;
+    }
+
+    &:last-child {
+      border-color: rgba(#ef7777, 0.35);
+      color: #ff9b9b;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+  }
+}
+
 .multi-chat-panel__message-content {
   min-width: 0;
   flex: 1 1 auto;

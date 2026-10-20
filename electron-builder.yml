@@ -97,5 +97,6 @@ win:
 nsis:
   oneClick: false
   perMachine: false
-  allowToChangeInstallationDirectory: true
+  allowToChangeInstallationDirectory: false
+  script: build/installer.nsi
   include: build/installer.nsh

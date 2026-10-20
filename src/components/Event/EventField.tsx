@@ -4,13 +4,14 @@
 
 import type { ReactNode } from "react";
 
-import FontSelector from "@/components/Fonts/FontSelector";
+import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Fonts/FontSelector";
 import AlignmentBottons from "@/components/Panel/AlignmentBottons";
 
 import NumberInput from "@/components/Panel/NumberInput";
+import ResetButton from "@/components/Panel/ResetButton";
 import SettingSelect from "@/components/Settings/SettingSelect";
 import useFonts from "@/hooks/useFonts";
-import type { AlignmentBottons as AlignmentBottonsType } from "@/shared/models/EventOverlaySettings";
+import type { AlignmentBottons as AlignmentBottonsType, EventTextStyle } from "@/shared/models/EventOverlaySettings";
 
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
@@ -41,6 +42,8 @@ interface Props {
 
     color: string;
 
+    defaultValue: EventTextStyle;
+
     align?: AlignmentBottonsType;
 
     onVisibilityChange(value: boolean): void;
@@ -67,6 +70,7 @@ export default function EventField({
     fontSize,
     fontWeight,
     color,
+    defaultValue,
     align,
     onVisibilityChange,
     onFontChange,
@@ -82,26 +86,55 @@ export default function EventField({
 
     const { fonts } = useFonts();
 
-    const SYSTEM_FONT_WEIGHTS = [400, 600, 800];
+    const resetValue = disbaleAlign
+        ? { visible, fontId, fontFamily, fontSize, fontWeight, color }
+        : { visible, fontId, fontFamily, fontSize, fontWeight, color, align };
 
-    const fontWeights = fontId ? (fonts.find(font => font.id === fontId)?.weights ?? [400]) : SYSTEM_FONT_WEIGHTS;
+    const resetDefaultValue = disbaleAlign
+        ? {
+              visible: defaultValue.visible,
+              fontId: defaultValue.fontId,
+              fontFamily: defaultValue.fontFamily,
+              fontSize: defaultValue.fontSize,
+              fontWeight: defaultValue.fontWeight,
+              color: defaultValue.color
+          }
+        : defaultValue;
+
+    function resetStyle() {
+        onVisibilityChange(defaultValue.visible);
+        onFontChange(defaultValue.fontId, defaultValue.fontFamily);
+        onFontSizeChange(defaultValue.fontSize);
+        onFontWeightChange(defaultValue.fontWeight);
+        onColorChange(defaultValue.color);
+        if (!disbaleAlign) onAlignChange?.(defaultValue.align);
+    }
+
+    const fontWeights = isSystemFont(fontId) ? SYSTEM_FONT_WEIGHTS : (fonts.find(font => font.id === fontId)?.weights ?? [400]);
 
     return (
         <section className={`event-panel-field ${!visible ? "event-panel-field--hidden" : ""}`}>
             <div className="event-panel-field__header">
                 <h2>{title}</h2>
 
-                <label className="event-panel-switch">
-                    <input
-                        type="checkbox"
-                        checked={visible}
-                        onChange={event => onVisibilityChange(event.target.checked)}
+                <div className="event-panel-field__header-actions">
+                    <label className="event-panel-switch">
+                        <input
+                            type="checkbox"
+                            checked={visible}
+                            onChange={event => onVisibilityChange(event.target.checked)}
+                        />
+
+                        <span className="event-panel-switch__slider" />
+
+                        <span>{visible ? "Visible" : "Oculto"}</span>
+                    </label>
+                    <ResetButton
+                        value={resetValue}
+                        defaultValue={resetDefaultValue}
+                        onReset={resetStyle}
                     />
-
-                    <span className="event-panel-switch__slider" />
-
-                    <span>{visible ? "Visible" : "Oculto"}</span>
-                </label>
+                </div>
             </div>
 
             <div className="event-panel-field__content">

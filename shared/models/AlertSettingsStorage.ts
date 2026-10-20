@@ -7,6 +7,7 @@ import type { TikTokVoice } from "@/shared/models/TtsVoice";
 import type { Platform } from "@/shared/platform/Platform";
 import type { AlertSettingsData } from "./AlertSettings";
 import type { AlertSettingsVariant } from "./AlertSettingsVariant";
+import { DEFAULT_CUSTOM_OVERLAY_SETTINGS, parseCustomOverlaySettings } from "./CustomOverlaySettings";
 import { DEFAULT_ALERT_VISUAL_SETTINGS, parseAlertVisualSettings, serializeAlertVisualSettings } from "./AlertVisualSettings";
 
 const DEFAULT_ALERT_TTS_SETTINGS = {
@@ -44,7 +45,9 @@ function createDefaultVariant(
 
         sound: settings[`${key}.sound`] ?? null,
 
-        visual: parseAlertVisualSettings(settings[`${key}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS))
+        visual: parseAlertVisualSettings(settings[`${key}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS)),
+
+        custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
     };
 
     if (supportsTts(alertType)) {
@@ -61,14 +64,19 @@ function createDefaultVariant(
 }
 
 function normalizeVariant(variant: AlertSettingsVariant, alertType: StreamElementsEventType): AlertSettingsVariant {
+    const normalized = {
+        ...variant,
+        custom: parseCustomOverlaySettings(variant.custom)
+    };
+
     if (!supportsTts(alertType)) {
-        const { tts, ...rest } = variant;
+        const { tts, ...rest } = normalized;
 
         return rest;
     }
 
     return {
-        ...variant,
+        ...normalized,
 
         tts: {
             ...DEFAULT_ALERT_TTS_SETTINGS,
@@ -226,12 +234,41 @@ export function renameAlertVariant(settings: AlertSettingsData, id: string, newI
  */
 export function resolveAlertVariant(
     settings: AlertSettingsData,
-
-    value: number
+    value: number,
+    selector?: {
+        field: string;
+        value: string;
+    }
 ): AlertSettingsVariant {
-    const variants = [...settings.variants].sort((a, b) => a.threshold - b.threshold);
+    const allVariants = [...settings.variants].sort((a, b) => a.threshold - b.threshold);
 
-    let selected = settings.default;
+    if (selector) {
+        const matchingVariants = allVariants.filter(
+            variant => variant.conditions?.[selector.field] === selector.value
+        );
+
+        const matchingVariant = resolveThresholdVariant(settings.default, matchingVariants, value);
+
+        if (matchingVariant) {
+            return matchingVariant;
+        }
+
+        const generalVariants = allVariants.filter(
+            variant => !variant.conditions?.[selector.field] || variant.conditions[selector.field] === "all"
+        );
+
+        return resolveThresholdVariant(settings.default, generalVariants, value) ?? settings.default;
+    }
+
+    return resolveThresholdVariant(settings.default, allVariants, value) ?? settings.default;
+}
+
+function resolveThresholdVariant(
+    defaultVariant: AlertSettingsVariant,
+    variants: AlertSettingsVariant[],
+    value: number
+): AlertSettingsVariant | undefined {
+    let selected = defaultVariant;
 
     for (const variant of variants) {
         if (value >= variant.threshold) {
@@ -241,5 +278,5 @@ export function resolveAlertVariant(
         }
     }
 
-    return selected;
+    return selected === defaultVariant ? undefined : selected;
 }

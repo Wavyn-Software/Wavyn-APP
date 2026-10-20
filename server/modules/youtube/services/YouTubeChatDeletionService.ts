@@ -1,5 +1,8 @@
 // server/modules/youtube/services/YouTubeChatDeletionService.ts
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import * as grpc from "@grpc/grpc-js";
 import * as protobuf from "protobufjs";
 
@@ -74,6 +77,47 @@ class YouTubeChatDeletionService {
         this.liveChatId = null;
 
         this.messageCache.clear();
+    }
+
+    async deleteMessage(messageId: string) {
+        const normalizedId = messageId.trim();
+
+        if (!normalizedId) {
+            throw new Error("El identificador del mensaje de YouTube es obligatorio.");
+        }
+
+        await this.ensureAccessToken();
+
+        if (!this.accessToken) {
+            throw new Error("Conecta YouTube desde el widget de moderación antes de borrar mensajes.");
+        }
+
+        const response = await fetch(
+            `https://www.googleapis.com/youtube/v3/liveChat/messages?id=${encodeURIComponent(normalizedId)}`,
+            {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${this.accessToken}`
+                }
+            }
+        );
+
+        if (response.ok) {
+            return;
+        }
+
+        const payload = (await response.json().catch(() => null)) as {
+            error?: { message?: string; errors?: Array<{ reason?: string }> };
+        } | null;
+        const reason = payload?.error?.errors?.[0]?.reason;
+
+        if (response.status === 403 && (reason === "insufficientPermissions" || reason === "forbidden")) {
+            throw new Error(
+                "YouTube rechazó el borrado. La cuenta conectada debe ser propietaria o moderadora del canal y autorizar el permiso de moderación."
+            );
+        }
+
+        throw new Error(payload?.error?.message ?? `YouTube no pudo borrar el mensaje (HTTP ${response.status}).`);
     }
 
     /**
@@ -265,7 +309,9 @@ class YouTubeChatDeletionService {
             throw new Error("YouTube access token unavailable");
         }
 
-        const root = await protobuf.load(require.resolve("@/server/modules/youtube/proto/stream_list.proto"));
+        const protoPath = path.join(process.cwd(), "server", "modules", "youtube", "proto", "stream_list.proto");
+
+        const root = await protobuf.load(protoPath);
 
         const RequestType = root.lookupType("youtube.api.v3.LiveChatMessageListRequest");
 

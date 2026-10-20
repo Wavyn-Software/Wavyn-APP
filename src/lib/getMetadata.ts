@@ -60,6 +60,24 @@ const getMetadata = (path: string): AppMetadata => {
                 description: "Chat en horizontal para el stream."
             };
 
+        case "/social-media":
+            return {
+                title: "Redes Sociales | Wavyn - APP",
+                description: "Overlay de redes sociales para el stream."
+            };
+
+        case "/custom/alerts":
+            return {
+                title: "Código personalizado de alertas | Wavyn - APP",
+                description: "Editor de código personalizado para las alertas."
+            };
+
+        case "/custom/social-media":
+            return {
+                title: "Código personalizado de redes sociales | Wavyn - APP",
+                description: "Editor de código personalizado para el overlay de redes sociales."
+            };
+
         case "/event":
             return {
                 title: "Eventos | Wavyn - APP",
@@ -111,6 +129,12 @@ const getMetadata = (path: string): AppMetadata => {
         case "/panel/lineal-chat":
             return {
                 title: "Panel de Lineal Chat | Wavyn - APP",
+                description: ""
+            };
+
+        case "/panel/social-media":
+            return {
+                title: "Panel de Redes Sociales | Wavyn - APP",
                 description: ""
             };
 

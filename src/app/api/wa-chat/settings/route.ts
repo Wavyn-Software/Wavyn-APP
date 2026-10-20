@@ -44,6 +44,11 @@ function parseSettings(value: string | null): WaChatOverlaySettings {
             enableChats: {
                 ...DEFAULT_WACHAT_OVERLAY_SETTINGS.enableChats,
                 ...parsed.enableChats
+            },
+
+            enableEmote: {
+                ...DEFAULT_WACHAT_OVERLAY_SETTINGS.enableEmote,
+                ...parsed.enableEmote
             }
         };
     } catch {

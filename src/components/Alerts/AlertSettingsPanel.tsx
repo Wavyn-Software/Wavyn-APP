@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle, Play, Square } from "lucide-react";
 
 import TtsVoiceSelector from "@/components/Alerts/TtsVoiceSelector";
+import ResetButton from "@/components/Panel/ResetButton";
 
 import TtsPreviewService from "@/services/TtsPreviewService";
 
@@ -205,6 +206,9 @@ export default function AlertSettingsPanel({
                               selectedVariantId,
                               threshold: variant.threshold,
                               minimumThreshold,
+                              condition: alert.variantsRule.selector
+                                  ? (variant.conditions?.[alert.variantsRule.selector.field] ?? "all")
+                                  : "all",
                               onVariantChange: onSelectedVariantChange,
                               onThresholdChange: value => {
                                   if (variant.id === "default") {
@@ -224,7 +228,13 @@ export default function AlertSettingsPanel({
                                   }
 
                                   const thresholdExists = variants.some(
-                                      currentVariant => currentVariant.id !== variant.id && currentVariant.threshold === value
+                                      currentVariant =>
+                                          currentVariant.id !== variant.id &&
+                                          currentVariant.threshold === value &&
+                                          (alert.variantsRule?.selector
+                                              ? (currentVariant.conditions?.[alert.variantsRule.selector.field] ?? "all") ===
+                                                (variant.conditions?.[alert.variantsRule.selector.field] ?? "all")
+                                              : true)
                                   );
 
                                   if (thresholdExists) {
@@ -237,6 +247,35 @@ export default function AlertSettingsPanel({
 
                                   onVariantChange?.({
                                       threshold: value
+                                  });
+                              },
+                              onConditionChange: value => {
+                                  const selector = alert.variantsRule?.selector;
+
+                                  if (!selector || variant.id === "default") {
+                                      return;
+                                  }
+
+                                  const thresholdExists = variants.some(
+                                      currentVariant =>
+                                          currentVariant.id !== variant.id &&
+                                          currentVariant.threshold === variant.threshold &&
+                                          (currentVariant.conditions?.[selector.field] ?? "all") === value
+                                  );
+
+                                  if (thresholdExists) {
+                                      warning({
+                                          title: "Variante duplicada",
+                                          message: "Ya existe una variante para ese tier y ese número de meses."
+                                      });
+                                      return;
+                                  }
+
+                                  onVariantChange?.({
+                                      conditions: {
+                                          ...variant.conditions,
+                                          [selector.field]: value
+                                      }
                                   });
                               },
                               onCreate: onCreateVariant,
@@ -291,6 +330,7 @@ export default function AlertSettingsPanel({
                     <div className="alert-settings-tts-field">
                         <label>Voz</label>
 
+                        <div className="setting-field-control-with-reset">
                         <TtsVoiceSelector
                             voices={voices}
                             value={variant.tts?.voice ?? ""}
@@ -310,6 +350,12 @@ export default function AlertSettingsPanel({
                             onPreview={voice => testTtsVoice(voice.id, "selector")}
                             onStopPreview={() => TtsPreviewService.stop()}
                         />
+                        <ResetButton
+                            value={variant.tts?.voice ?? ""}
+                            defaultValue=""
+                            onReset={() => onVariantChange?.({ tts: { enabled: variant.tts?.enabled ?? false, voice: undefined } })}
+                        />
+                        </div>
                     </div>
                 </div>
             )}

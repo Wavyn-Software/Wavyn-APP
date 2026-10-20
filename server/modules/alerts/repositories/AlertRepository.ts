@@ -108,8 +108,8 @@ class AlertRepository {
         return rows.map(row => this.map(row));
     }
 
-    cancel(id: string) {
-        Database.prepare(
+    completePending(id: string) {
+        const result = Database.prepare(
             `
         UPDATE alerts
 
@@ -120,7 +120,21 @@ class AlertRepository {
         WHERE id=?
           AND status=?
         `
-        ).run(AlertStatus.Cancelled, Date.now(), id, AlertStatus.Pending);
+        ).run(AlertStatus.Completed, Date.now(), id, AlertStatus.Pending);
+
+        return result.changes > 0;
+    }
+
+    removePending(id: string) {
+        const result = Database.prepare(
+            `
+            DELETE FROM alerts
+            WHERE id=?
+              AND status=?
+            `
+        ).run(id, AlertStatus.Pending);
+
+        return result.changes > 0;
     }
 
     setPlaying(id: string) {

@@ -2,6 +2,10 @@
 
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import { Platform } from "@/shared/platform/Platform";
+import { WebSocket } from "ws";
+import EventBus from "@/server/core/events/EventBus";
+import { MessageType } from "@/shared/socket/MessageType";
+import type { AutoModMessage } from "@/shared/models/AutoModMessage";
 
 const TWITCH_API_URL = "https://api.twitch.tv/helix";
 
@@ -29,6 +33,10 @@ type TwitchBanResponse = {
 
 class TwitchModerationService {
     private user: TwitchUser | null = null;
+    private eventSocket: WebSocket | null = null;
+    private eventSubRetryTimer: ReturnType<typeof setTimeout> | null = null;
+    private shuttingDown = false;
+    private readonly reconnectingEventSockets = new WeakSet<WebSocket>();
 
     private getAccessToken(): string {
         const token = StreamElementsService.getWidgetModerationAccessToken(Platform.Twitch);
@@ -116,6 +124,7 @@ class TwitchModerationService {
     }
 
     async initialize(): Promise<void> {
+        this.shuttingDown = false;
         this.user = null;
 
         // No bloqueamos el arranque de Wavyn si Twitch no está conectado.
@@ -124,7 +133,8 @@ class TwitchModerationService {
                 return;
             }
 
-            await this.getAuthenticatedUser();
+            const user = await this.getAuthenticatedUser();
+            await this.connectAutoModEvents(user);
 
             console.log("[TwitchModeration] Cuenta de Twitch preparada.");
         } catch (error) {
@@ -135,7 +145,97 @@ class TwitchModerationService {
     }
 
     async shutdown(): Promise<void> {
+        this.shuttingDown = true;
         this.user = null;
+        if (this.eventSubRetryTimer) clearTimeout(this.eventSubRetryTimer);
+        this.eventSubRetryTimer = null;
+        this.eventSocket?.close();
+        this.eventSocket = null;
+    }
+
+    private async connectAutoModEvents(user: TwitchUser): Promise<void> {
+        if (this.shuttingDown || this.eventSocket) return;
+        const socket = new WebSocket("wss://eventsub.wss.twitch.tv/ws");
+        this.eventSocket = socket;
+
+        socket.on("message", raw => {
+            void this.handleAutoModEventSubMessage(socket, user, raw.toString());
+        });
+        socket.on("error", error => console.error("[TwitchAutoMod] EventSub WebSocket error:", error));
+        socket.on("close", () => {
+            if (this.eventSocket !== socket) return;
+            this.eventSocket = null;
+            if (!this.shuttingDown) {
+                this.eventSubRetryTimer = setTimeout(() => {
+                    this.eventSubRetryTimer = null;
+                    void this.connectAutoModEvents(user);
+                }, 5000);
+            }
+        });
+    }
+
+    private async handleAutoModEventSubMessage(socket: WebSocket, user: TwitchUser, raw: string): Promise<void> {
+        let frame: any;
+        try { frame = JSON.parse(raw); } catch { return; }
+        const messageType = frame.metadata?.message_type;
+        if (messageType === "session_reconnect" && frame.payload?.session?.reconnect_url) {
+            if (this.eventSocket === socket) {
+                this.eventSocket = new WebSocket(frame.payload.session.reconnect_url);
+                socket.close();
+                const replacement = this.eventSocket;
+                this.reconnectingEventSockets.add(replacement);
+                replacement.on("message", next => { void this.handleAutoModEventSubMessage(replacement, user, next.toString()); });
+                replacement.on("error", error => console.error("[TwitchAutoMod] EventSub WebSocket error:", error));
+                replacement.on("close", () => {
+                    if (this.eventSocket !== replacement) return;
+                    this.eventSocket = null;
+                    if (!this.shuttingDown) this.eventSubRetryTimer = setTimeout(() => { this.eventSubRetryTimer = null; void this.connectAutoModEvents(user); }, 5000);
+                });
+            }
+            return;
+        }
+        if (messageType === "session_welcome") {
+            if (this.reconnectingEventSockets.has(socket)) return;
+            const sessionId = frame.payload?.session?.id;
+            if (!sessionId || this.eventSocket !== socket) return;
+            try {
+                await this.request("/eventsub/subscriptions", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        type: "automod.message.hold",
+                        version: "1",
+                        condition: { broadcaster_user_id: user.id, moderator_user_id: user.id },
+                        transport: { method: "websocket", session_id: sessionId }
+                    })
+                });
+                console.log("[TwitchAutoMod] Suscripción a mensajes retenidos activa.");
+            } catch (error) {
+                console.error("[TwitchAutoMod] No se pudo suscribir. Reconecta Twitch y acepta el scope moderator:manage:automod:", error);
+                socket.close();
+            }
+            return;
+        }
+        if (messageType !== "notification" || frame.payload?.subscription?.type !== "automod.message.hold") return;
+        const event = frame.payload.event;
+        if (!event?.message_id || !event.user_id) return;
+        const held: AutoModMessage = {
+            id: String(event.message_id),
+            platform: "Twitch",
+            user: { id: String(event.user_id), username: event.user_login ?? event.user_name ?? "unknown", displayName: event.user_name ?? event.user_login ?? "Unknown" },
+            message: typeof event.message === "string" ? event.message : event.message?.text ?? "",
+            heldAt: event.held_at ? new Date(event.held_at).getTime() : Date.now(),
+            level: Number(event.level ?? 0),
+            category: event.category
+        };
+        EventBus.publish({ type: MessageType.AutoModMessageHeld, data: held });
+    }
+
+    async resolveHeldAutoModMessage(messageId: string, action: "ALLOW" | "DENY"): Promise<void> {
+        const moderator = await this.getAuthenticatedUser();
+        await this.request("/moderation/automod/message", {
+            method: "POST",
+            body: JSON.stringify({ user_id: moderator.id, msg_id: messageId, action })
+        });
     }
 
     async deleteMessage(messageId: string): Promise<void> {
@@ -246,6 +346,12 @@ class TwitchModerationService {
         this.user = null;
 
         const user = await this.getAuthenticatedUser();
+
+        this.eventSocket?.close();
+        this.eventSocket = null;
+        if (this.eventSubRetryTimer) clearTimeout(this.eventSubRetryTimer);
+        this.eventSubRetryTimer = null;
+        await this.connectAutoModEvents(user);
 
         console.log(`[TwitchModeration] Cuenta validada: ${user.display_name} (${user.id})`);
 

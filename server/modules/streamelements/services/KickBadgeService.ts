@@ -164,10 +164,11 @@ class KickBadgeService {
 
             const id =
                 badge.name === "level" && badge.metadata?.level !== undefined ? `level:${badge.metadata.level}` : badge.name;
+            const localImageUrl = await this.getLocalBadgeUrl(id);
 
             resolvedBadges.push({
                 id,
-                imageUrl: badge.image_url
+                imageUrl: localImageUrl ?? badge.image_url
             });
         }
 

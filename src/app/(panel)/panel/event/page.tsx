@@ -14,7 +14,8 @@ import useEventCountdown from "@/hooks/useEventCountdown";
 import useEventSettings from "@/hooks/useEventSettings";
 
 import AssetType from "@/shared/models/AssetType";
-import type { EventOverlaySettings, EventTextStyle } from "@/shared/models/EventOverlaySettings";
+import { DEFAULT_EVENT_OVERLAY_SETTINGS, type EventOverlaySettings, type EventTextStyle } from "@/shared/models/EventOverlaySettings";
+import ResetButton from "@/components/Panel/ResetButton";
 
 import useSocket from "@/core/socket/useSocket";
 
@@ -85,7 +86,6 @@ export default function EventPanel() {
 
                 <div className="event-panel__header-status">
                     <AutosaveStatus status={autosaveStatus} />
-
                     <button
                         type="button"
                         className={`event-panel__visibility ${
@@ -104,6 +104,7 @@ export default function EventPanel() {
             <div className="event-panel__fields">
                 <EventField
                     title="Hashtag"
+                    defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.hashtagStyle}
                     visible={settings.hashtagStyle.visible}
                     fontId={settings.hashtagStyle.fontId}
                     fontFamily={settings.hashtagStyle.fontFamily}
@@ -126,6 +127,7 @@ export default function EventPanel() {
                     onFontWeightChange={fontWeight => changeStyle("hashtagStyle", { fontWeight })}
                     onColorChange={color => changeStyle("hashtagStyle", { color })}
                 >
+                    <div className="event-panel-control-with-reset">
                     <input
                         className="event-panel-control"
                         type="text"
@@ -133,6 +135,8 @@ export default function EventPanel() {
                         placeholder="#HashtagDelEvento"
                         onChange={event => change("hashtag", event.target.value)}
                     />
+                    <ResetButton value={settings.hashtag} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.hashtag} onReset={() => change("hashtag", DEFAULT_EVENT_OVERLAY_SETTINGS.hashtag)} />
+                    </div>
                 </EventField>
 
                 <div className="event-panel__separator" />
@@ -145,20 +149,24 @@ export default function EventPanel() {
                             <span>Imagen que aparecerá antes del título.</span>
                         </div>
 
-                        <label className="event-panel-switch">
-                            <input
-                                type="checkbox"
-                                checked={settings.imageVisible}
-                                onChange={event => change("imageVisible", event.target.checked)}
-                            />
+                        <div className="event-panel-image__header-actions">
+                            <label className="event-panel-switch">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.imageVisible}
+                                    onChange={event => change("imageVisible", event.target.checked)}
+                                />
 
-                            <span className="event-panel-switch__slider" />
+                                <span className="event-panel-switch__slider" />
 
-                            <span>{settings.imageVisible ? "Visible" : "Oculto"}</span>
-                        </label>
+                                <span>{settings.imageVisible ? "Visible" : "Oculto"}</span>
+                            </label>
+                            <ResetButton value={settings.imageVisible} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.imageVisible} onReset={() => change("imageVisible", DEFAULT_EVENT_OVERLAY_SETTINGS.imageVisible)} />
+                        </div>
                     </div>
 
                     <div className="event-panel-image__selector">
+                        <div className="event-panel-control-with-reset">
                         <AssetSelector
                             type={AssetType.Image}
                             value={settings.image}
@@ -167,11 +175,14 @@ export default function EventPanel() {
                                 change("imageUrl", "");
                             }}
                         />
+                        <ResetButton value={settings.image} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.image} onReset={() => change("image", DEFAULT_EVENT_OVERLAY_SETTINGS.image)} />
+                        </div>
                     </div>
 
                     <div className="event-panel-image__url">
                         <span>URL de imagen</span>
 
+                        <div className="event-panel-control-with-reset">
                         <div className="event-panel-image__url-input">
                             <input
                                 className="event-panel-control"
@@ -198,22 +209,28 @@ export default function EventPanel() {
                                 </button>
                             )}
                         </div>
+                        <ResetButton value={settings.imageUrl} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.imageUrl} onReset={() => change("imageUrl", DEFAULT_EVENT_OVERLAY_SETTINGS.imageUrl)} />
+                        </div>
                     </div>
 
                     <div className="event-panel-image__actions">
                         <div className="event-panel-image__alignment">
                             <span>Alineación</span>
 
+                            <div className="event-panel-control-with-reset">
                             <AlignmentBottons
                                 value={settings.imageAlign}
                                 onChange={imageAlign => change("imageAlign", imageAlign)}
                             />
+                            <ResetButton value={settings.imageAlign} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.imageAlign} onReset={() => change("imageAlign", DEFAULT_EVENT_OVERLAY_SETTINGS.imageAlign)} />
+                            </div>
                         </div>
                     </div>
                 </section>
 
                 <EventField
                     title="Título"
+                    defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.titleStyle}
                     visible={settings.titleStyle.visible}
                     fontId={settings.titleStyle.fontId}
                     fontFamily={settings.titleStyle.fontFamily}
@@ -254,6 +271,7 @@ export default function EventPanel() {
                         })
                     }
                 >
+                    <div className="event-panel-control-with-reset">
                     <input
                         className="event-panel-control"
                         type="text"
@@ -261,10 +279,13 @@ export default function EventPanel() {
                         placeholder="Título del evento"
                         onChange={event => change("title", event.target.value)}
                     />
+                    <ResetButton value={settings.title} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.title} onReset={() => change("title", DEFAULT_EVENT_OVERLAY_SETTINGS.title)} />
+                    </div>
                 </EventField>
 
                 <EventField
                     title="Subtítulo"
+                    defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.subtitleStyle}
                     visible={settings.subtitleStyle.visible}
                     fontId={settings.subtitleStyle.fontId}
                     fontFamily={settings.subtitleStyle.fontFamily}
@@ -304,6 +325,7 @@ export default function EventPanel() {
                         })
                     }
                 >
+                    <div className="event-panel-control-with-reset">
                     <input
                         className="event-panel-control"
                         type="text"
@@ -311,10 +333,13 @@ export default function EventPanel() {
                         placeholder="Subtítulo"
                         onChange={event => change("subtitle", event.target.value)}
                     />
+                    <ResetButton value={settings.subtitle} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.subtitle} onReset={() => change("subtitle", DEFAULT_EVENT_OVERLAY_SETTINGS.subtitle)} />
+                    </div>
                 </EventField>
 
                 <EventField
                     title="Fecha"
+                    defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.dateStyle}
                     visible={settings.dateStyle.visible}
                     fontId={settings.dateStyle.fontId}
                     fontFamily={settings.dateStyle.fontFamily}
@@ -355,16 +380,20 @@ export default function EventPanel() {
                     }
                 >
                     <div className="event-panel-date-fields">
+                        <div className="event-panel-control-with-reset">
                         <input
                             className="event-panel-control"
                             type="date"
                             value={settings.date}
                             onChange={event => change("date", event.target.value)}
                         />
+                        <ResetButton value={settings.date} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.date} onReset={() => change("date", DEFAULT_EVENT_OVERLAY_SETTINGS.date)} />
+                        </div>
 
                         <div className="event-panel-date-format">
                             <span>Formato</span>
 
+                            <div className="event-panel-control-with-reset">
                             <input
                                 className="event-panel-control"
                                 type="text"
@@ -372,6 +401,8 @@ export default function EventPanel() {
                                 placeholder="{Ds}, {d} de {mmm} de {aaaa}"
                                 onChange={event => change("dateFormat", event.target.value)}
                             />
+                            <ResetButton value={settings.dateFormat} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.dateFormat} onReset={() => change("dateFormat", DEFAULT_EVENT_OVERLAY_SETTINGS.dateFormat)} />
+                            </div>
 
                             <div className="event-panel-date-variables">
                                 <code>{"{ds}"}</code>
@@ -397,6 +428,7 @@ export default function EventPanel() {
 
                 <EventField
                     title="Hora"
+                    defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.timeStyle}
                     visible={settings.timeStyle.visible}
                     fontId={settings.timeStyle.fontId}
                     fontFamily={settings.timeStyle.fontFamily}
@@ -436,16 +468,20 @@ export default function EventPanel() {
                         })
                     }
                 >
+                    <div className="event-panel-control-with-reset">
                     <input
                         className="event-panel-control"
                         type="time"
                         value={settings.time}
                         onChange={event => change("time", event.target.value)}
                     />
+                    <ResetButton value={settings.time} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.time} onReset={() => change("time", DEFAULT_EVENT_OVERLAY_SETTINGS.time)} />
+                    </div>
                 </EventField>
 
                 <EventField
                     title="Tiempo restante"
+                    defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.countdownStyle}
                     visible={settings.countdownStyle.visible}
                     fontId={settings.countdownStyle.fontId}
                     fontFamily={settings.countdownStyle.fontFamily}
@@ -494,6 +530,7 @@ export default function EventPanel() {
                                   )}:${formatNumber(countdown.seconds)}`}
                         </div>
 
+                        <div className="event-panel-control-with-reset">
                         <input
                             className="event-panel-control"
                             type="text"
@@ -501,6 +538,8 @@ export default function EventPanel() {
                             placeholder="Ej.: ¡El evento ha comenzado!"
                             onChange={event => change("countdownFinishedText", event.target.value)}
                         />
+                        <ResetButton value={settings.countdownFinishedText ?? ""} defaultValue={DEFAULT_EVENT_OVERLAY_SETTINGS.countdownFinishedText ?? ""} onReset={() => change("countdownFinishedText", DEFAULT_EVENT_OVERLAY_SETTINGS.countdownFinishedText)} />
+                        </div>
                     </div>
                 </EventField>
             </div>

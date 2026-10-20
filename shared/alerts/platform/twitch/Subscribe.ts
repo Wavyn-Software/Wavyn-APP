@@ -89,7 +89,17 @@ const Subscribe: AlertDefinition = {
         field: "months",
         label: "Meses",
         min: 0,
-        step: 1
+        step: 1,
+        selector: {
+            field: "tier",
+            label: "Tier",
+            options: [
+                { value: "all", label: "Todos los tiers" },
+                { value: "1", label: "Tier 1" },
+                { value: "2", label: "Tier 2" },
+                { value: "3", label: "Tier 3" }
+            ]
+        }
     }
 };
 

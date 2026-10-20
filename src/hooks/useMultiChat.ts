@@ -84,23 +84,25 @@ export default function useMultiChat() {
      * quiere mostrar.
      */
     const visibleMessages = useMemo(() => {
-        return messages.filter(message => {
-            if (!message.platform) {
+        return messages
+            .filter(message => {
+                if (!message.platform) {
+                    return true;
+                }
+
+                const platformKey = getPlatformSettingKey(message.platform);
+
+                if (!platformKey) {
+                    return true;
+                }
+
+                if (!settings.enableChats[platformKey]) {
+                    return false;
+                }
+
                 return true;
-            }
-
-            const platformKey = getPlatformSettingKey(message.platform);
-
-            if (!platformKey) {
-                return true;
-            }
-
-            if (!settings.enableChats[platformKey]) {
-                return false;
-            }
-
-            return true;
-        });
+            })
+            .sort((a, b) => a.timestamp - b.timestamp);
     }, [messages, settings.enableChats]);
 
     /*

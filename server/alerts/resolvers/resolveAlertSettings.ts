@@ -5,8 +5,9 @@ import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import { getAlertSettings, resolveAlertVariant } from "@/shared/models/AlertSettingsStorage";
 
 import { serializeAlertVisualSettings } from "@/shared/models/AlertVisualSettings";
+import { parseCustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
 
-import type { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@/shared/platform/Platform";
 
 interface SettingsStoreLike {
     get(key: string): string | null;
@@ -48,7 +49,18 @@ export function resolveAlertSettings(
     if (definition.variantsRule) {
         const value = Number(payload[definition.variantsRule.field] ?? 0);
 
-        variant = resolveAlertVariant(alertSettings, value);
+        const selector = platform === Platform.Twitch ? definition.variantsRule.selector : undefined;
+
+        variant = resolveAlertVariant(
+            alertSettings,
+            value,
+            selector
+                ? {
+                      field: selector.field,
+                      value: String(payload[selector.field] ?? "1")
+                  }
+                : undefined
+        );
     }
 
     return {
@@ -74,6 +86,8 @@ export function resolveAlertSettings(
 
         tts: variant.tts,
 
-        visual: serializeAlertVisualSettings(variant.visual)
+        visual: serializeAlertVisualSettings(variant.visual),
+
+        custom: JSON.stringify(parseCustomOverlaySettings(variant.custom))
     };
 }

@@ -318,6 +318,8 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
 
     const configuration = await requestConfiguration();
 
+    applyAutoStartSetting(configuration.autoStart);
+
     if (configuration.autoOpenBrowser) {
         await shell.openExternal(APP_URL);
     }
@@ -498,6 +500,16 @@ function connectCommandServer() {
 }
 
 async function handleServerCommand(command: { type?: string; data?: unknown }) {
+    if (command.type === "application.settings.update") {
+        const data = command.data as { autoStart?: boolean } | undefined;
+
+        if (typeof data?.autoStart === "boolean") {
+            applyAutoStartSetting(data.autoStart);
+        }
+
+        return;
+    }
+
     if (command.type !== "application.update.install") {
         return;
     }
@@ -525,6 +537,18 @@ async function handleServerCommand(command: { type?: string; data?: unknown }) {
     } catch (error) {
         console.error("❌ Error ejecutando actualización:", error);
     }
+}
+
+function applyAutoStartSetting(enabled: boolean) {
+    if (process.platform !== "win32") {
+        return;
+    }
+
+    app.setLoginItemSettings({
+        openAtLogin: enabled
+    });
+
+    console.log(`⚙️ Inicio con Windows ${enabled ? "activado" : "desactivado"}.`);
 }
 
 async function installDownloadedUpdate(installerPath: string): Promise<void> {
@@ -1205,6 +1229,7 @@ function requestRestart() {
  */
 function requestConfiguration() {
     return new Promise<{
+        autoStart: boolean;
         autoOpenBrowser: boolean;
     }>((resolve, reject) => {
         const client = net.createConnection(
@@ -1402,6 +1427,8 @@ async function start() {
     console.log("⚙️ Solicitando configuración...");
 
     const configuration = await requestConfiguration();
+
+    applyAutoStartSetting(configuration.autoStart);
 
     console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
 

@@ -13,7 +13,8 @@ class CommandClient {
                     port: 5182
                 },
                 () => {
-                    socket.write(JSON.stringify(command));
+                    // CommandServer procesa cada comando al recibir un salto de línea.
+                    socket.write(`${JSON.stringify(command)}\n`);
                 }
             );
 

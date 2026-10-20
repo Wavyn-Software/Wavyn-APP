@@ -15,12 +15,16 @@ export default function SettingVariantField({
     selectedVariantId,
     threshold,
     minimumThreshold,
+    condition,
     onVariantChange,
     onThresholdChange,
+    onConditionChange,
     onCreate,
     onDuplicate,
     onRemove
 }: Readonly<SettingVariantFieldProps>) {
+    const selector = rule.selector;
+
     return (
         <div className="setting-variant-field">
             <div className="setting-field">
@@ -32,11 +36,25 @@ export default function SettingVariantField({
                     value={selectedVariantId}
                     options={variants.map(variant => ({
                         value: variant.id,
-                        label: variant.id === "default" ? "Predeterminada" : `${variant.threshold} ${rule.label}+`
+                        label: variant.id === "default"
+                            ? "Predeterminada"
+                            : `${selector ? `${selector.options.find(option => option.value === (variant.conditions?.[selector.field] ?? "all"))?.label ?? "Todos los tiers"} · ` : ""}${variant.threshold} ${rule.label}+`
                     }))}
                     onChange={onVariantChange}
                 />
             </div>
+
+            {rule.selector && (
+                <SettingField
+                    label={`Aplicar a ${rule.selector.label.toLowerCase()}`}
+                    description="Limita esta variante a un tier concreto o aplícala a todos."
+                    type="select"
+                    options={rule.selector.options}
+                    disabled={selectedVariantId === "default"}
+                    value={condition}
+                    onChange={onConditionChange}
+                />
+            )}
 
             <SettingField
                 label={`A partir de ${rule.label}`}

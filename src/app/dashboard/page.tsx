@@ -1,7 +1,7 @@
 // src/app/dashboard/page.tsx
 "use client";
 
-import { House } from "lucide-react";
+import { Code2, House } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -76,6 +76,7 @@ export default function Dashboard() {
     const [selectedVariantId, setSelectedVariantId] = useState("default");
 
     const [schedulerPaused, setSchedulerPaused] = useState(true);
+    const [alertOverlayConnected, setAlertOverlayConnected] = useState<boolean | null>(null);
 
     const { alerts, page, setPage, reload } = useAlerts();
 
@@ -95,6 +96,10 @@ export default function Dashboard() {
         }
     );
 
+    useEvent<{ connected: boolean }>(MessageType.AlertOverlayStatus, data => {
+        setAlertOverlayConnected(data.connected);
+    });
+
     useEffect(() => {
         if (!socket.connected) {
             return;
@@ -102,6 +107,11 @@ export default function Dashboard() {
 
         socket.send({
             type: MessageType.AlertSchedulerGetStatus,
+            data: {}
+        });
+
+        socket.send({
+            type: MessageType.AlertOverlayGetStatus,
             data: {}
         });
     }, [socket.connected]);
@@ -311,7 +321,13 @@ export default function Dashboard() {
                 </div>
 
                 <div className="dashboard-header-status">
-                    <AutosaveStatus status={autosaveStatus} />
+                    <div className="dashboard-header-actions">
+                        <AutosaveStatus status={autosaveStatus} />
+
+                        <Link href="/custom/alerts" className="custom-editor__shortcut">
+                            <Code2 size={15} /> Código personalizado
+                        </Link>
+                    </div>
 
                     <ApplicationStatus>
                         <StreamElementsConnectionButton
@@ -473,6 +489,7 @@ export default function Dashboard() {
                         <AlertVisualEditor
                             key={`${selectedAlert.id}-${selectedVariantId}`}
                             alertType={selectedAlert.id}
+                            platform={selectedEditPlatform}
                             variant={currentVariant}
                             onVisualSettingsChange={visual =>
                                 updateVariant({
@@ -500,6 +517,7 @@ export default function Dashboard() {
                         <PendingAlerts
                             alerts={alerts.pending}
                             paused={schedulerPaused}
+                            overlayConnected={alertOverlayConnected}
                             onTogglePause={toggleScheduler}
                             onCancel={cancelAlert}
                         />

@@ -73,6 +73,14 @@
   }
 }
 
+.alert-editor-group-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
 // ================================================================
 // Rows
 // ================================================================
@@ -175,6 +183,20 @@
     color: $text-muted;
 
     font-size: 10px;
+  }
+}
+
+.alert-editor-control-with-reset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+
+  > :first-child {
+    width: 100%;
+    min-width: 0;
   }
 }
 
@@ -292,10 +314,7 @@
 
   display: grid;
 
-  grid-template-columns:
-    120px
-    120px
-    110px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 
   align-items: end;
   gap: 8px;

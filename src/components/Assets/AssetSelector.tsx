@@ -28,7 +28,7 @@ interface Props {
     onChange(value: string): void;
 }
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 10;
 
 export default function AssetSelector({ type, value, onChange }: Readonly<Props>) {
     const { assets, reload } = useAssets();

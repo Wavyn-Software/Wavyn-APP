@@ -3,6 +3,7 @@
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
+import manager from "@/server/infrastructure/websocket/manager";
 
 import { sleep } from "@/s.utils/util";
 import AlertEngine from "./AlertEngine";
@@ -60,6 +61,10 @@ class AlertScheduler implements Lifecycle {
 
     private async tick() {
         if (this.paused) {
+            return;
+        }
+
+        if (!manager.hasAlertOverlayClient()) {
             return;
         }
 

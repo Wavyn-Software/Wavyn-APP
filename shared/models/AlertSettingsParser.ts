@@ -4,6 +4,7 @@ import type { Platform } from "@/shared/platform/Platform";
 
 import { getAlertSettings, getAlertVariant } from "./AlertSettingsStorage";
 import { serializeAlertVisualSettings } from "./AlertVisualSettings";
+import { parseCustomOverlaySettings } from "./CustomOverlaySettings";
 
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import type { AlertTtsSettings } from "./AlertTtsSettings";
@@ -20,6 +21,8 @@ export interface ParsedAlertSettings {
     tts?: AlertTtsSettings;
 
     visual: string | null;
+
+    custom: string;
 }
 
 export function parseAlertSettings(
@@ -43,6 +46,8 @@ export function parseAlertSettings(
 
         tts: variant.tts,
 
-        visual: serializeAlertVisualSettings(variant.visual)
+        visual: serializeAlertVisualSettings(variant.visual),
+
+        custom: JSON.stringify(parseCustomOverlaySettings(variant.custom))
     };
 }

@@ -24,11 +24,9 @@
   overflow: hidden;
   border: 1px solid $glass-border;
   border-radius: 20px;
-  background: linear-gradient(135deg, rgba($text, 0.07), rgba($text, 0.025));
+  background: #101827;
   color: white;
   box-shadow: $glass-shadow;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   &__icon {
     flex-shrink: 0;
     font-size: 64px;

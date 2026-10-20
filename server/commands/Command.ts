@@ -17,6 +17,10 @@ export interface CommandDataMap {
 
     [CommandType.ApplicationGetConfiguration]: undefined;
 
+    [CommandType.ApplicationSettingsUpdate]: {
+        autoStart: boolean;
+    };
+
     [CommandType.ApplicationRestart]: undefined;
 
     [CommandType.ApplicationShutdown]: undefined;

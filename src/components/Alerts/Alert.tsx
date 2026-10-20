@@ -11,6 +11,7 @@ import useFont from "@/hooks/useFont";
 import type { AlertView } from "@/shared/models/AlertView";
 
 import { resolveAlertAssetUrl } from "./resolveAlertAssetUrl";
+import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 
 interface Props {
     alert: AlertView;
@@ -97,12 +98,31 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
                 duration: 0.28,
                 ease: "easeOut"
             }}
-            style={{
-                maxWidth: visual.maxWidth,
-                maxHeight: visual.maxHeight
-            }}
+            style={
+                alert.custom.isCustom
+                    ? undefined
+                    : {
+                          maxWidth: visual.maxWidth,
+                          maxHeight: visual.maxHeight
+                      }
+            }
             className="alert-container"
         >
+            {alert.custom.isCustom ? (
+                <CustomOverlayRenderer
+                    type="alerts"
+                    settings={alert.custom}
+                    data={{
+                        ...alert.payload,
+                        title: alertTitle,
+                        subtitle: alertSubtitle,
+                        message: alertMessage,
+                        type: alert.type,
+                        platform: alert.platform
+                    }}
+                />
+            ) : (
+            <>
             <div className="alert">
                 {visual.imageStyle.visible && (
                     <div
@@ -186,6 +206,8 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
                 >
                     {alertMessage}
                 </span>
+            )}
+            </>
             )}
         </motion.div>
     );

@@ -345,6 +345,27 @@
   }
 }
 
+.setting-field-control-with-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.setting-field-control-with-reset--boolean {
+  justify-content: space-between;
+
+  > :first-child {
+    flex: 0 0 40px;
+    width: 40px;
+  }
+}
+
 .variables-list {
   overflow: hidden;
 

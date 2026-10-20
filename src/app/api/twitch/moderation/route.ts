@@ -3,8 +3,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import TwitchModerationService from "@/server/modules/twitch/services/TwitchModerationService";
+import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
+import type { AutoModMessage } from "@/shared/models/AutoModMessage";
+import { Platform } from "@/shared/platform/Platform";
 
-type ModerationAction = "deleteMessage" | "warn" | "timeout" | "ban";
+type ModerationAction = "deleteMessage" | "warn" | "timeout" | "ban" | "automod";
 
 type ModerationRequest = {
     action?: ModerationAction;
@@ -12,6 +15,8 @@ type ModerationRequest = {
     userId?: string;
     duration?: number;
     reason?: string;
+    decision?: "ALLOW" | "DENY";
+    heldMessage?: AutoModMessage;
 };
 
 function badRequest(message: string) {
@@ -27,7 +32,7 @@ export async function POST(request: NextRequest) {
         return badRequest("El cuerpo de la petición no es JSON válido.");
     }
 
-    const { action, messageId, userId, duration, reason } = body;
+    const { action, messageId, userId, duration, reason, decision, heldMessage } = body;
 
     try {
         switch (action) {
@@ -76,6 +81,24 @@ export async function POST(request: NextRequest) {
 
                 await TwitchModerationService.warnUser(userId, reason);
 
+                break;
+            }
+
+            case "automod": {
+                if (!messageId?.trim() || (decision !== "ALLOW" && decision !== "DENY")) {
+                    return badRequest("El mensaje y la decisión de AutoMod son obligatorios.");
+                }
+
+                await TwitchModerationService.resolveHeldAutoModMessage(messageId, decision);
+                if (decision === "ALLOW" && heldMessage?.id === messageId) {
+                    ChatHandler.message({
+                        id: heldMessage.id,
+                        platform: Platform.Twitch,
+                        user: heldMessage.user,
+                        timestamp: heldMessage.heldAt,
+                        fragments: [{ type: "text", text: heldMessage.message }]
+                    });
+                }
                 break;
             }
 

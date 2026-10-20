@@ -42,6 +42,16 @@ export default function AlertSection({ section, variables, settings, onChange, v
             <div className="alert-settings-section-fields">
                 {fields.map(field => {
                     const settingKey = `${settingsPrefix ? `${settingsPrefix}.` : ""}${section.id}.${field.key}`;
+                    const defaultValue =
+                        field.key === "enabled"
+                            ? "true"
+                            : field.key === "tts.enabled"
+                              ? "false"
+                              : field.type === "variants"
+                                ? undefined
+                                : field.type === "image" || field.type === "audio" || field.type === "video"
+                                  ? ""
+                                  : field.placeholder;
 
                     return (
                         <Fragment key={settingKey}>
@@ -53,6 +63,7 @@ export default function AlertSection({ section, variables, settings, onChange, v
                                 disabled={field.disabled}
                                 options={field.options}
                                 value={settings[settingKey] ?? ""}
+                                defaultValue={defaultValue}
                                 variantField={field.type === "variants" && variantField ? variantField : undefined}
                                 onChange={value => onChange(settingKey, value)}
                             />
