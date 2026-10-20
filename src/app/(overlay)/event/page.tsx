@@ -38,7 +38,8 @@ export default function EventOverlay() {
     const remaining = formatEventCountdown(countdown);
 
     const imageAssetUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
-    const imageUrl = settings.imageUrl ?? imageAssetUrl ?? null;
+    const imageUrl = settings.imageUrl || imageAssetUrl || null;
+    const isGifImage = imageUrl ? /\.gif(?:$|[?#])/i.test(imageUrl) : false;
 
     return (
         <main className="event-overlay">
@@ -69,7 +70,7 @@ export default function EventOverlay() {
                         }}
                     >
                         <img
-                            className="event-overlay__image"
+                            className={`event-overlay__image${isGifImage ? " event-overlay__image--gif" : ""}`}
                             src={imageUrl}
                             alt=""
                         />

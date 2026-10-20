@@ -21,6 +21,7 @@ import SocialMediaHandler from "./handlers/SocialMediaHandler";
 import ChatHandler from "./handlers/ChatHandler";
 import LinealChatHandler from "./handlers/LinealChatHandler";
 import MultiChatHandler from "./handlers/MultiChatHandler";
+import VerticalChatHandler from "./handlers/VerticalChatHandler";
 import WaChatHandler from "./handlers/WaChatHandler";
 
 import StartingSoonHandler from "./handlers/StartingSoonHandler";
@@ -265,6 +266,11 @@ class WebSocketModule implements Lifecycle {
 
                     case MessageType.MultiChatSettingsUpdated:
                         MultiChatHandler.settingsUpdated(event.data);
+
+                        break;
+
+                    case MessageType.VerticalChatSettingsUpdated:
+                        VerticalChatHandler.settingsUpdated(event.data);
 
                         break;
 

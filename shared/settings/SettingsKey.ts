@@ -75,6 +75,7 @@ export const SettingsKey = {
     WA_CHAT_OVERLAY: "wa-chat.overlay",
     LINEAL_CHAT_OVERLAY: "lineal-chat.overlay",
     MULTI_CHAT_OVERLAY: "multi-chat.overlay",
+    VERTICAL_CHAT_OVERLAY: "vertical-chat.overlay",
 
     // Overlays
     STARTING_SOON_OVERLAY: "starting-soon.overlay",

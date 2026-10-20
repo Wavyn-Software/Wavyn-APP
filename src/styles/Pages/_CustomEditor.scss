@@ -57,12 +57,6 @@
     &:hover { color: $text; background: $glass-bg; }
   }
 
-  &__save-state {
-    color: $text-muted;
-    font-size: 11px;
-    &--saving { color: $primary; }
-  }
-
   &__content {
     flex: 1 1 auto;
     min-height: 0;
@@ -305,5 +299,4 @@
 @media (max-width: 740px) {
   .custom-editor__selectors { grid-template-columns: 1fr; }
   .custom-editor__header { align-items: flex-start; }
-  .custom-editor__save-state { padding-top: 8px; text-align: right; }
 }

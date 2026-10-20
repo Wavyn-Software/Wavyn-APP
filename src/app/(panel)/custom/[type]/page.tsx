@@ -79,10 +79,7 @@ function CustomEditorHeader({ title, status }: Readonly<{ title: string; status:
                     <h1>{title}</h1>
                 </div>
             </div>
-            <div className="custom-editor__save-status">
-                <AutosaveStatus status={status} />
-                <span className="custom-editor__save-state">Guardado automáticamente</span>
-            </div>
+            <AutosaveStatus status={status} />
         </header>
     );
 }
