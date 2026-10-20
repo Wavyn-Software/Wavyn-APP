@@ -16,6 +16,7 @@ interface OccupiedPort {
 }
 
 const NOTIFICATION_PROTOCOL = "wavyn-app";
+const TOAST_ACTIVATOR_CLSID = "{A54B9A78-2DB6-4B70-94EE-66DAFE5D0E71}";
 
 const PORT = 5180;
 const APP_URL = `http://localhost:${PORT}`;
@@ -23,7 +24,9 @@ const APP_URL = `http://localhost:${PORT}`;
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
 const UPDATE_PAGE_URL = `${APP_URL}/update`;
 
+app.setName("Wavyn - APP");
 app.setAppUserModelId("com.xtomanuel.wavyn-app");
+app.setToastActivatorCLSID(TOAST_ACTIVATOR_CLSID);
 
 if (process.platform === "win32") {
     // En desarrollo, asociamos el protocolo con Electron y el entry point.
@@ -36,7 +39,8 @@ if (process.platform === "win32") {
 
 if (process.platform === "win32") {
     Notification.handleActivation(details => {
-        if (details.type === "click") {
+        if (details.type === "click" && details.arguments) {
+            handleNotificationProtocol(details.arguments);
             console.log("🖱️ Activación de notificación recibida.");
         }
     });
@@ -62,8 +66,6 @@ let portNotificationActionSelected = false;
 let portNotificationClickTimer: ReturnType<typeof setTimeout> | null = null;
 
 let updateNotificationActionSelected = false;
-let updateNotificationClickTimer: ReturnType<typeof setTimeout> | null = null;
-
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
 if (!hasSingleInstanceLock) {
@@ -856,7 +858,7 @@ function showUpdateNotification(remoteVersion: string): void {
 
     const notification = new Notification({
         toastXml: `
-            <toast duration="short">
+            <toast duration="short" launch="${NOTIFICATION_PROTOCOL}://notification/update">
                 <visual>
                     <binding template="ToastGeneric">
                         <image
@@ -883,28 +885,6 @@ function showUpdateNotification(remoteVersion: string): void {
 
     notification.on("failed", (_event, error) => {
         console.error("❌ Error mostrando la notificación de actualización:", error);
-    });
-
-    notification.on("click", () => {
-        if (updateNotificationActionSelected) {
-            return;
-        }
-
-        if (updateNotificationClickTimer) {
-            clearTimeout(updateNotificationClickTimer);
-        }
-
-        updateNotificationClickTimer = setTimeout(() => {
-            updateNotificationClickTimer = null;
-
-            if (updateNotificationActionSelected) {
-                return;
-            }
-
-            void shell.openExternal(UPDATE_PAGE_URL).catch(error => {
-                console.error("❌ Error abriendo la página de actualización:", error);
-            });
-        }, 750);
     });
 
     notification.show();

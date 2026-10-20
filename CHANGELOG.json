@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.50.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.50.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance notification handling and cleanup unused code\n",
+    "date": "2026-10-20"
+  },
+  {
     "version": "0.49.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.49.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement vertical chat overlay with customizable settings and UI enhancements\n",
