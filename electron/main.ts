@@ -29,10 +29,11 @@ app.setAppUserModelId("com.xtomanuel.wavyn-app");
 app.setToastActivatorCLSID(TOAST_ACTIVATOR_CLSID);
 
 if (process.platform === "win32") {
-    // En desarrollo, asociamos el protocolo con Electron y el entry point.
-    const isDefaultProtocolClient = app.setAsDefaultProtocolClient(NOTIFICATION_PROTOCOL, process.execPath, [
-        path.resolve(process.argv[1] ?? ".")
-    ]);
+    // En desarrollo, asociamos el protocolo con Electron y el entry point. Empaquetada, el ejecutable ya es la aplicación:
+    // process.argv[1] puede ser la propia URI de la notificación con la que se ha abierto.
+    const isDefaultProtocolClient = app.isPackaged
+        ? app.setAsDefaultProtocolClient(NOTIFICATION_PROTOCOL)
+        : app.setAsDefaultProtocolClient(NOTIFICATION_PROTOCOL, process.execPath, [path.resolve(process.argv[1] ?? ".")]);
 
     console.log(`🔗 Protocolo ${NOTIFICATION_PROTOCOL} registrado: ${isDefaultProtocolClient}`);
 }
@@ -856,9 +857,11 @@ function showUpdateNotification(remoteVersion: string): void {
     const iconUri = new URL(`file:///${iconPath.replace(/\\/g, "/")}`).href;
     const safeIconUri = escapeXml(iconUri);
 
+    // activationType="protocol" también en el toast: al hacer clic en la notificación se abre la misma URI que el botón,
+    // igual que las acciones (con la activación por defecto el clic no llegaba a abrir la página).
     const notification = new Notification({
         toastXml: `
-            <toast duration="short" launch="${NOTIFICATION_PROTOCOL}://notification/update">
+            <toast duration="short" launch="${NOTIFICATION_PROTOCOL}://notification/update" activationType="protocol">
                 <visual>
                     <binding template="ToastGeneric">
                         <image

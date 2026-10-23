@@ -38,6 +38,17 @@ if (!version) {
 const installerPath = path.resolve("release", `Wavyn - APP Setup ${version}.exe`);
 
 if (!fs.existsSync(installerPath)) {
+    // electron-builder writes the version it packaged in latest.yml: if package.json changed while packaging
+    // (e.g. a pull of the Auto Version Bump commit), the installer has the old version.
+    const latestPath = path.resolve("release", "latest.yml");
+    const builtVersion = fs.existsSync(latestPath) ? /^version:\s*(\S+)/m.exec(fs.readFileSync(latestPath, "utf8"))?.[1] : null;
+
+    if (builtVersion && builtVersion !== version) {
+        throw new Error(
+            `Se ha empaquetado la v${builtVersion} pero package.json ahora es v${version}: la versión cambió durante el empaquetado. Vuelve a ejecutar pnpm electron:dist.`
+        );
+    }
+
     throw new Error(`No se ha encontrado el instalador: ${installerPath}`);
 }
 
@@ -141,6 +152,12 @@ async function uploadInstaller() {
 
         const fileName = path.basename(installerPath);
         const remotePath = `${wavynAppSftpDirectory}/${fileName}`;
+
+        if (!(await sftp.exists(wavynAppSftpDirectory))) {
+            console.log(`📁 Creando directorio remoto: ${wavynAppSftpDirectory}`);
+
+            await sftp.mkdir(wavynAppSftpDirectory, true);
+        }
 
         // Buscar instaladores anteriores
         const files = await sftp.list(wavynAppSftpDirectory);

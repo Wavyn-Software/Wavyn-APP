@@ -2,25 +2,58 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Auto Pull on Open",
+            "label": "Actualizar Repositorio",
             "type": "shell",
-            "command": "powershell",
-            "args": ["-ExecutionPolicy", "Bypass", "-NoProfile", "-File", "scripts/autostart.ps1"],
-            "isBackground": true,
-            "group": "build",
-            "runOptions": {
-                "runOn": "folderOpen"
+            "linux": {
+                "command": "bash scripts/git-update.sh"
+            },
+            "osx": {
+                "command": "bash scripts/git-update.sh"
+            },
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -File scripts/git-update.ps1"
             },
             "presentation": {
                 "reveal": "always",
-                "clear": true,
-                "echo": true,
+                "focus": true,
+                "panel": "dedicated",
+                "close": false
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Instala Dependencias",
+            "type": "shell",
+            "command": "pnpm i",
+            "problemMatcher": []
+        },
+        {
+            "label": "Monitor de Versiones",
+            "type": "shell",
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -File scripts/version-monitor.ps1"
+            },
+            "linux": {
+                "command": "echo 'El monitor de versiones solo está disponible en Windows'"
+            },
+            "osx": {
+                "command": "echo 'El monitor de versiones solo está disponible en Windows'"
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
                 "focus": false,
                 "panel": "dedicated",
                 "showReuseMessage": false
             },
-            "options": {
-                "cwd": "${workspaceFolder}"
+            "problemMatcher": []
+        },
+        {
+            "label": "Inicializa Proyecto",
+            "dependsOn": ["Actualizar Repositorio", "Instala Dependencias", "Monitor de Versiones"],
+            "dependsOrder": "sequence",
+            "runOptions": {
+                "runOn": "folderOpen"
             },
             "problemMatcher": []
         }
