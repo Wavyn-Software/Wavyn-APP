@@ -847,9 +847,11 @@ function showUpdateNotification(remoteVersion: string): void {
     const iconUri = new URL(`file:///${iconPath.replace(/\\/g, "/")}`).href;
     const safeIconUri = escapeXml(iconUri);
 
+    // activationType="protocol" también en el toast: al hacer clic en la notificación se abre la misma URI que el botón,
+    // igual que las acciones (con la activación por defecto el clic no llegaba a abrir la página).
     const notification = new Notification({
         toastXml: `
-            <toast duration="short" launch="${NOTIFICATION_PROTOCOL}://notification/update">
+            <toast duration="short" launch="${NOTIFICATION_PROTOCOL}://notification/update" activationType="protocol">
                 <visual>
                     <binding template="ToastGeneric">
                         <image

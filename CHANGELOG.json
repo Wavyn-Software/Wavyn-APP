@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.51.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.51.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update task configurations and add git update script for repository management\n-  add git update script for repository management\n",
+    "date": "2026-10-23"
+  },
+  {
     "version": "0.50.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.50.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance notification handling and cleanup unused code\n",

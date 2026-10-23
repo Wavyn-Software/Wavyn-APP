@@ -2,8 +2,13 @@
 !include "FileFunc.nsh"
 
 !ifndef BUILD_UNINSTALLER
-  ShowInstDetails show
+  # This file is included before electron-builder's common.nsh, which sets `ShowInstDetails nevershow`.
+  # customHeader is inserted after it, so the details list under the progress bar is shown.
+  !macro customHeader
+    ShowInstDetails show
+  !macroend
 
+  # Step above the progress bar; the details list below it gets the actions done within the step.
   !macro WavynSetInstallStatus TEXT
     SetDetailsPrint textonly
     DetailPrint "${TEXT}"
@@ -15,20 +20,105 @@
   Var pid
 
   !macro customCheckAppRunning
+    # Replaces extractUsing7za to list the actions of the copy step (see extractWithDetails.nsh).
+    !ifndef EXTRACT_WITH_DETAILS_OVERRIDE
+      !define EXTRACT_WITH_DETAILS_OVERRIDE
+      !include "extractWithDetails.nsh"
+    !endif
+
     !insertmacro WavynSetInstallStatus "Paso 1/5: Cerrando Wavyn..."
-    DetailPrint "Comprobando los archivos en uso..."
+    DetailPrint "Comprobando si Wavyn está en ejecución..."
     !insertmacro IS_POWERSHELL_AVAILABLE
     !insertmacro _CHECK_APP_RUNNING
+    DetailPrint "Wavyn no está en ejecución."
 
     !insertmacro WavynSetInstallStatus "Paso 2/5: Preparando la instalación..."
-    DetailPrint "Preparando la sustitución de los archivos de la versión anterior."
+    DetailPrint "Carpeta de instalación: $INSTDIR"
+
     !insertmacro WavynSetInstallStatus "Paso 3/5: Borrando archivos antiguos..."
-    DetailPrint "Eliminando $INSTDIR\resources\next"
-    RMDir /r "$INSTDIR\resources\next"
-    DetailPrint "Recursos web antiguos eliminados."
+    ${If} ${FileExists} "$INSTDIR\resources\next\*.*"
+      DetailPrint "Eliminando los recursos web de la versión anterior..."
+      # RMDir /r would print every deleted file in the list.
+      SetDetailsPrint none
+      RMDir /r "$INSTDIR\resources\next"
+      SetDetailsPrint listonly
+      DetailPrint "Recursos web antiguos eliminados."
+    ${Else}
+      DetailPrint "No hay una versión anterior que borrar."
+    ${EndIf}
     SetOverwrite on
     !insertmacro WavynSetInstallStatus "Paso 4/5: Copiando archivos de Wavyn..."
     DetailPrint "Copiando y sobrescribiendo los archivos de la aplicación."
+  !macroend
+!endif
+
+!ifdef BUILD_UNINSTALLER
+  # Same as the installer: common.nsh sets `ShowUninstDetails nevershow` after this file is included.
+  !macro customHeader
+    ShowUninstDetails show
+  !macroend
+
+  # Step above the progress bar; the details list below it gets the actions done within the step.
+  !macro WavynSetUninstallStatus TEXT
+    SetDetailsPrint textonly
+    DetailPrint "${TEXT}"
+    SetDetailsPrint listonly
+  !macroend
+
+  # Deletes a folder of the installation listing only the action: RMDir /r would print every deleted file.
+  !macro WavynRemoveDirectory DIR DESCRIPTION
+    ${If} ${FileExists} "${DIR}\*.*"
+      DetailPrint "Eliminando ${DESCRIPTION}..."
+      SetDetailsPrint none
+      RMDir /r "${DIR}"
+      SetDetailsPrint listonly
+    ${EndIf}
+  !macroend
+
+  !macro customUnInstall
+    !insertmacro WavynSetUninstallStatus "Paso 1/3: Preparando la desinstalación..."
+    DetailPrint "Desinstalando ${PRODUCT_NAME} de $INSTDIR"
+  !macroend
+
+  # Replaces electron-builder's file removal (a single RMDir /r that doesn't say anything) to list what is being deleted.
+  !macro customRemoveFiles
+    # Same as electron-builder: when updating, the files are moved away first so they can be restored if any is busy.
+    ${if} ${isUpdated}
+      DetailPrint "Apartando los archivos de la versión anterior..."
+      CreateDirectory "$PLUGINSDIR\old-install"
+
+      # Each Rename of un.atomicRMDir would print a line in the list.
+      SetDetailsPrint none
+      Push ""
+      Call un.atomicRMDir
+      Pop $R0
+      SetDetailsPrint listonly
+
+      ${if} $R0 != 0
+        DetailPrint "File is busy, aborting: $R0"
+
+        # Attempt to restore previous directory
+        Push ""
+        Call un.restoreFiles
+        Pop $R0
+
+        Abort `Can't rename "$INSTDIR" to "$PLUGINSDIR\old-install".`
+      ${endif}
+    ${endif}
+
+    !insertmacro WavynSetUninstallStatus "Paso 2/3: Eliminando archivos..."
+
+    # Move out of $INSTDIR so it can be removed
+    SetOutPath $TEMP
+
+    !insertmacro WavynRemoveDirectory "$INSTDIR\resources\next" "los recursos web"
+    !insertmacro WavynRemoveDirectory "$INSTDIR\resources\server" "el servidor"
+    !insertmacro WavynRemoveDirectory "$INSTDIR\resources\node_modules" "las dependencias de Node.js"
+    !insertmacro WavynRemoveDirectory "$INSTDIR\resources" "Node.js y los recursos de la aplicación"
+    !insertmacro WavynRemoveDirectory "$INSTDIR" "los archivos de Electron"
+    DetailPrint "Carpeta eliminada: $INSTDIR"
+
+    !insertmacro WavynSetUninstallStatus "Paso 3/3: Eliminando accesos directos y registro..."
   !macroend
 !endif
 
@@ -36,6 +126,9 @@
 Var WavynInstallDirectoryControl
 Var WavynInstallDirectoryBrowseButton
 Var WavynInstallDirectoryWasFocused
+Var WavynDesktopShortcutControl
+# "1" or "0". Initialized in customInit with the choice of the previous installation (checked by default).
+Var WavynDesktopShortcut
 
 !macro customPageAfterChangeDir
     Page custom WavynInstallDirectoryPageShow WavynInstallDirectoryPageLeave
@@ -43,16 +136,33 @@ Var WavynInstallDirectoryWasFocused
 
 Function WavynNormalizeInstallDirectory
     Exch $0
-
-    GetFullPathName $0 "$0"
-
     Push $1
+    Push $2
+
+    # The GetFullPathName instruction empties the path when the folder doesn't exist yet (the final
+    # "...\Wavyn - APP" folder usually doesn't), which ended up installing in C:\. The Win32 API doesn't need it.
+    System::Call 'KERNEL32::GetFullPathNameW(w r0, i ${NSIS_MAX_STRLEN}, w .r1, p 0) i.r2'
+    ${If} $2 > 0
+    ${AndIf} $2 < ${NSIS_MAX_STRLEN}
+        StrCpy $0 $1
+    ${EndIf}
+
+    # Trailing backslashes ("C:\") would duplicate the separator when appending the app folder.
+    ${Do}
+        StrCpy $1 $0 1 -1
+        ${If} $1 != "\"
+            ${ExitDo}
+        ${EndIf}
+        StrCpy $0 $0 -1
+    ${Loop}
+
     ${GetFileName} "$0" $1
     System::Call 'KERNEL32::lstrcmpiW(w "$1", w "${APP_FILENAME}")i.r2'
-    StrCmp $2 0 wavynInstallDirectoryNormalized
-    StrCpy $0 "$0\${APP_FILENAME}"
+    ${If} $2 <> 0
+        StrCpy $0 "$0\${APP_FILENAME}"
+    ${EndIf}
 
-wavynInstallDirectoryNormalized:
+    Pop $2
     Pop $1
     Exch $0
 FunctionEnd
@@ -140,6 +250,12 @@ Function WavynInstallDirectoryPageShow
     ${NSD_CreateLabel} 0 48u 100% 18u "La ruta final se completará automáticamente al salir del campo."
     Pop $0
 
+    ${NSD_CreateCheckbox} 0 72u 100% 12u "Crear un acceso directo en el escritorio"
+    Pop $WavynDesktopShortcutControl
+    ${If} $WavynDesktopShortcut != "0"
+        ${NSD_Check} $WavynDesktopShortcutControl
+    ${EndIf}
+
     StrCpy $WavynInstallDirectoryWasFocused "true"
     ${NSD_SetFocus} $WavynInstallDirectoryControl
     ${NSD_CreateTimer} WavynInstallDirectoryFocusTimer 100
@@ -162,6 +278,13 @@ Function WavynInstallDirectoryPageLeave
     Pop $0
 
     StrCpy $INSTDIR "$0"
+
+    ${NSD_GetState} $WavynDesktopShortcutControl $0
+    ${If} $0 == ${BST_CHECKED}
+        StrCpy $WavynDesktopShortcut "1"
+    ${Else}
+        StrCpy $WavynDesktopShortcut "0"
+    ${EndIf}
 FunctionEnd
 !endif
 
@@ -186,6 +309,9 @@ FunctionEnd
     DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "UninstallString"
     DeleteRegValue HKLM "${UNINSTALL_REGISTRY_KEY}" "QuietUninstallString"
 
+    ; Opción del acceso directo del escritorio de la instalación anterior.
+    ReadRegStr $WavynDesktopShortcut HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut"
+
 
 !macroend
 
@@ -196,6 +322,20 @@ FunctionEnd
     ; sobrescriban los de la instalación anterior.
 
     !insertmacro WavynSetInstallStatus "Paso 5/5: Actualizando configuración y accesos directos..."
+
+    ; electron-builder siempre crea el acceso directo del escritorio (addDesktopLink).
+    ; Si no se ha marcado la opción, se elimina y se recuerda para las siguientes instalaciones.
+    ${If} $WavynDesktopShortcut == "0"
+        WinShell::UninstShortcut "$newDesktopLink"
+        Delete "$newDesktopLink"
+        System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+        DetailPrint "Acceso directo del escritorio no creado."
+    ${Else}
+        StrCpy $WavynDesktopShortcut "1"
+        DetailPrint "Acceso directo del escritorio: $newDesktopLink"
+    ${EndIf}
+    WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut" "$WavynDesktopShortcut"
+
     DetailPrint "Configuración y accesos directos actualizados."
     SetOverwrite on
 
