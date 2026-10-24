@@ -126,12 +126,66 @@
 Var WavynInstallDirectoryControl
 Var WavynInstallDirectoryBrowseButton
 Var WavynInstallDirectoryWasFocused
-Var WavynDesktopShortcutControl
 # "1" or "0". Initialized in customInit with the choice of the previous installation (checked by default).
 Var WavynDesktopShortcut
 
 !macro customPageAfterChangeDir
     Page custom WavynInstallDirectoryPageShow WavynInstallDirectoryPageLeave
+!macroend
+
+# Same finish page as electron-builder (assistedInstaller.nsh), with the desktop shortcut option next to "run the app".
+!macro customFinishPage
+    Function StartApp
+        ${if} ${isUpdated}
+            StrCpy $1 "--updated"
+        ${else}
+            StrCpy $1 ""
+        ${endif}
+        ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
+    FunctionEnd
+
+    !define MUI_FINISHPAGE_RUN
+    !define MUI_FINISHPAGE_RUN_FUNCTION "StartApp"
+    # The readme checkbox is reused for the shortcut: its state is applied when leaving the page (WavynFinishPageLeave).
+    !define MUI_FINISHPAGE_SHOWREADME
+    !define MUI_FINISHPAGE_SHOWREADME_TEXT "Crear un acceso directo en el escritorio"
+    # Without a function, MUI opens the (empty) readme path when it's checked, which opens the installation folder.
+    !define MUI_FINISHPAGE_SHOWREADME_FUNCTION WavynFinishPageShortcut
+    !define MUI_PAGE_CUSTOMFUNCTION_SHOW WavynFinishPageShow
+    !define MUI_PAGE_CUSTOMFUNCTION_LEAVE WavynFinishPageLeave
+    !insertmacro MUI_PAGE_FINISH
+
+    # After MUI_PAGE_FINISH, which declares $mui.FinishPage.ShowReadme.
+    Function WavynFinishPageShow
+        ${If} $WavynDesktopShortcut == "0"
+            ${NSD_Uncheck} $mui.FinishPage.ShowReadme
+        ${Else}
+            ${NSD_Check} $mui.FinishPage.ShowReadme
+        ${EndIf}
+    FunctionEnd
+
+    # The shortcut is created or removed in WavynFinishPageLeave, also when the checkbox is unchecked.
+    Function WavynFinishPageShortcut
+    FunctionEnd
+
+    # customInstall already applied the previous choice; this applies the one made on the finish page.
+    Function WavynFinishPageLeave
+        ${NSD_GetState} $mui.FinishPage.ShowReadme $0
+        ${If} $0 == ${BST_CHECKED}
+            StrCpy $WavynDesktopShortcut "1"
+            ${IfNot} ${FileExists} "$newDesktopLink"
+                CreateShortCut "$newDesktopLink" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
+                ClearErrors
+                WinShell::SetLnkAUMI "$newDesktopLink" "${APP_ID}"
+            ${EndIf}
+        ${Else}
+            StrCpy $WavynDesktopShortcut "0"
+            WinShell::UninstShortcut "$newDesktopLink"
+            Delete "$newDesktopLink"
+        ${EndIf}
+        System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+        WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut" "$WavynDesktopShortcut"
+    FunctionEnd
 !macroend
 
 Function WavynNormalizeInstallDirectory
@@ -250,12 +304,6 @@ Function WavynInstallDirectoryPageShow
     ${NSD_CreateLabel} 0 48u 100% 18u "La ruta final se completará automáticamente al salir del campo."
     Pop $0
 
-    ${NSD_CreateCheckbox} 0 72u 100% 12u "Crear un acceso directo en el escritorio"
-    Pop $WavynDesktopShortcutControl
-    ${If} $WavynDesktopShortcut != "0"
-        ${NSD_Check} $WavynDesktopShortcutControl
-    ${EndIf}
-
     StrCpy $WavynInstallDirectoryWasFocused "true"
     ${NSD_SetFocus} $WavynInstallDirectoryControl
     ${NSD_CreateTimer} WavynInstallDirectoryFocusTimer 100
@@ -278,13 +326,6 @@ Function WavynInstallDirectoryPageLeave
     Pop $0
 
     StrCpy $INSTDIR "$0"
-
-    ${NSD_GetState} $WavynDesktopShortcutControl $0
-    ${If} $0 == ${BST_CHECKED}
-        StrCpy $WavynDesktopShortcut "1"
-    ${Else}
-        StrCpy $WavynDesktopShortcut "0"
-    ${EndIf}
 FunctionEnd
 !endif
 
@@ -324,7 +365,8 @@ FunctionEnd
     !insertmacro WavynSetInstallStatus "Paso 5/5: Actualizando configuración y accesos directos..."
 
     ; electron-builder siempre crea el acceso directo del escritorio (addDesktopLink).
-    ; Si no se ha marcado la opción, se elimina y se recuerda para las siguientes instalaciones.
+    ; Si en la instalación anterior no se marcó la opción, se elimina. En la página final se puede cambiar
+    ; (WavynFinishPageLeave); en las instalaciones silenciosas se mantiene la opción anterior.
     ${If} $WavynDesktopShortcut == "0"
         WinShell::UninstShortcut "$newDesktopLink"
         Delete "$newDesktopLink"
