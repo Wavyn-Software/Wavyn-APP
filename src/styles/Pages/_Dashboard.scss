@@ -37,6 +37,12 @@ $dashboard-max-width: 1480px;
   gap: 8px;
 }
 
+.dashboard-editor-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .dashboard-header-actions {
   display: flex;
   align-items: center;

@@ -74,7 +74,13 @@
 }
 
 .toast-spinner {
-  animation: loading-spin 0.9s linear infinite;
+  animation: toast-spin 0.9s linear infinite;
+}
+
+@keyframes toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .toast-content {

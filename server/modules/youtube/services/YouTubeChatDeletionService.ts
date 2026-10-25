@@ -121,6 +121,56 @@ class YouTubeChatDeletionService {
     }
 
     /**
+     * Envía un mensaje al chat en directo. La API de YouTube no tiene respuestas:
+     * para responder, el mensaje empieza mencionando al autor (@nombre).
+     * El chat (`liveChatId`) viene en los mensajes de YouTube que se reciben.
+     */
+    async sendMessage(text: string, liveChatId = this.liveChatId) {
+        const messageText = text.trim();
+
+        if (!messageText) {
+            throw new Error("El mensaje no puede estar vacío.");
+        }
+
+        if (messageText.length > 200) {
+            throw new Error("YouTube no permite mensajes de más de 200 caracteres.");
+        }
+
+        if (!liveChatId) {
+            throw new Error("No se conoce el chat en directo de YouTube de este mensaje.");
+        }
+
+        await this.ensureAccessToken();
+
+        if (!this.accessToken) {
+            throw new Error("Conecta YouTube desde el widget de moderación antes de enviar mensajes.");
+        }
+
+        const response = await fetch("https://www.googleapis.com/youtube/v3/liveChat/messages?part=snippet", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${this.accessToken}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                snippet: {
+                    liveChatId,
+                    type: "textMessageEvent",
+                    textMessageDetails: { messageText }
+                }
+            })
+        });
+
+        if (response.ok) {
+            return;
+        }
+
+        const payload = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+
+        throw new Error(payload?.error?.message ?? `YouTube no pudo enviar el mensaje (HTTP ${response.status}).`);
+    }
+
+    /**
      * Se llama cuando StreamElements recibe un mensaje de chat de YouTube.
      *
      * Si ya estamos conectados al mismo chat:

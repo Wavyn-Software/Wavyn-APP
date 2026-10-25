@@ -48,6 +48,7 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             title={title}
             saving={saving}
             loading={loading}
+            loadingMessage="Cargando el editor..."
             className="panel--editor"
         >
             <CustomModeSwitch

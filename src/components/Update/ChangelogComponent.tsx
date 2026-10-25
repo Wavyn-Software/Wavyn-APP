@@ -4,7 +4,7 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Loading from "@/components/Panel/Loading";
+import Skeleton, { SkeletonList } from "@/components/Panel/Skeleton";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
 // Ancho por defecto de .changelog-tab (se mide el real) y gap de .changelog-tabs.
@@ -179,8 +179,22 @@ export default function ChangelogComponent() {
     return (
         <section className="changelog">
             {isLoading ? (
-                <div className="changelog-loading">
-                    <Loading message="Cargando changelog..." />
+                <div
+                    className="changelog-skeleton"
+                    role="status"
+                    aria-label="Cargando changelog"
+                >
+                    <Skeleton height={34} />
+
+                    <Skeleton
+                        width={160}
+                        height={20}
+                    />
+
+                    <SkeletonList
+                        count={2}
+                        height={140}
+                    />
                 </div>
             ) : (
                 <>

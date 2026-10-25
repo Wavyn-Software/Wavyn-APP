@@ -4,10 +4,21 @@
 @use "../mixins" as *;
 
 .streamelements-modal {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   color: $text;
+
+  // Capa con Loading mientras se comprueba, conecta o desconecta.
+  &-loading {
+    position: absolute;
+    inset: -6px;
+    z-index: 2;
+    border-radius: $radius-md;
+    background: rgba($surface, 0.88);
+    backdrop-filter: blur(2px);
+  }
 
   // Botones de acción
   .button {

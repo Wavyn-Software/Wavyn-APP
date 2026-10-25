@@ -28,6 +28,15 @@ class KickModerationService {
         const moderator = await this.getUser();
         await this.request("/moderation/bans", { method: "POST", body: JSON.stringify({ broadcaster_user_id: moderator.user_id, user_id: Number(userId), ...(duration ? { duration } : {}), ...(reason?.trim() ? { reason: reason.trim() } : {}) }) });
     }
+    /** Envía un mensaje al chat del canal; con `replyToMessageId`, como respuesta. Requiere el scope chat:write. */
+    async sendMessage(text: string, replyToMessageId?: string) {
+        const content = text.trim();
+        if (!content) throw new Error("El mensaje no puede estar vacío.");
+        if (content.length > 500) throw new Error("El mensaje no puede superar los 500 caracteres.");
+        const user = await this.getUser();
+        const result = await this.request<{ data?: { is_sent?: boolean } }>("/chat", { method: "POST", body: JSON.stringify({ content, type: "user", broadcaster_user_id: user.user_id, ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}) }) });
+        if (result?.data?.is_sent === false) throw new Error("Kick no ha enviado el mensaje.");
+    }
     invalidateUser() { this.user = null; }
 }
 export default new KickModerationService();

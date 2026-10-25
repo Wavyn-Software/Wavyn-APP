@@ -37,6 +37,8 @@ class YouTubeChatProcessor {
             isModerator: author.isChatModerator,
             isBroadcaster: author.isChatOwner,
 
+            liveChatId: data.snippet?.liveChatId,
+
             fragments
         };
 

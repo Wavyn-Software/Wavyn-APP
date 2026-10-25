@@ -9,6 +9,9 @@ export const AppConfig = {
 
     description: packajeJson.description,
 
+    /** Next.js: sirve la interfaz y los archivos de /public. */
+    web: "http://localhost:5180",
+
     websocket: "ws://localhost:5181",
 
     overlay: {

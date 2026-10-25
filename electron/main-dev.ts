@@ -28,6 +28,56 @@ app.setName("Wavyn - APP");
 app.setAppUserModelId("com.xtomanuel.wavyn-app");
 app.setToastActivatorCLSID(TOAST_ACTIVATOR_CLSID);
 
+/**
+ * Registra el nombre y el icono de la app para su AppUserModelID. Sin esto,
+ * Windows muestra "Electron" y su icono en las notificaciones cuando no hay un
+ * acceso directo que lo declare (en desarrollo o sin instalador).
+ */
+function registerNotificationIdentity(): Promise<void> {
+    if (process.platform !== "win32") {
+        return Promise.resolve();
+    }
+
+    const key = "HKCU\\Software\\Classes\\AppUserModelId\\com.xtomanuel.wavyn-app";
+
+    const values: Array<[string, string]> = [
+        ["DisplayName", "Wavyn - APP"],
+        ["IconUri", getNotificationIdentityIcon()]
+    ];
+
+    return Promise.all(
+        values.map(
+            ([name, data]) =>
+                new Promise<void>(resolve => {
+                    execFile(
+                        "reg.exe",
+                        ["add", key, "/v", name, "/t", "REG_SZ", "/d", data, "/f"],
+                        { windowsHide: true },
+                        error => {
+                            if (error) {
+                                console.warn(`⚠️ No se pudo registrar ${name} para las notificaciones:`, error.message);
+                            }
+
+                            resolve();
+                        }
+                    );
+                })
+        )
+    ).then(() => undefined);
+}
+
+/**
+ * Icono para la identidad de las notificaciones: el PNG de la app (/public) o,
+ * si no está, el .ico.
+ */
+function getNotificationIdentityIcon(): string {
+    const png = app.isPackaged
+        ? path.join(process.resourcesPath, "public", "Wavyn-APP.png")
+        : path.join(app.getAppPath(), "public", "Wavyn-APP.png");
+
+    return fs.existsSync(png) ? png : getUpdateNotificationIcon();
+}
+
 if (process.platform === "win32") {
     // En desarrollo, asociamos el protocolo con Electron y el entry point.
     const isDefaultProtocolClient = app.setAsDefaultProtocolClient(NOTIFICATION_PROTOCOL, process.execPath, [
@@ -135,7 +185,12 @@ function handleNotificationProtocol(uri: string): void {
                     const pids = [...new Set(ports.map(({ pid }) => pid))];
 
                     for (const pid of pids) {
-                        await killProcessTree(pid, `proceso del puerto (PID ${pid})`);
+                        try {
+                            await killProcessTree(pid, `proceso del puerto (PID ${pid})`);
+                        } catch (error) {
+                            // Puede que ya se haya cerrado; después se vuelven a comprobar los puertos.
+                            console.warn(`⚠️ No se pudo cerrar el PID ${pid}:`, error);
+                        }
                     }
 
                     await delay(750);
@@ -223,6 +278,7 @@ function showPortErrorNotification(ports: OccupiedPort[]): void {
     const safeIconUri = escapeXml(iconUri);
 
     pendingOccupiedPorts = [...ports];
+    portNotificationActionSelected = false;
 
     const notification = new Notification({
         toastXml: `
@@ -286,11 +342,20 @@ function showPortErrorNotification(ports: OccupiedPort[]): void {
             return;
         }
 
-        pendingOccupiedPorts = [];
+        // Al pulsar Reintentar o Cerrar, Windows cierra la notificación antes de
+        // enviar la acción por el protocolo: se espera un momento antes de cerrar
+        // Wavyn para no confundirlo con descartar el aviso.
+        setTimeout(() => {
+            if (portNotificationActionSelected || retryingPortRecovery || portErrorNotification) {
+                return;
+            }
 
-        console.log("🛑 Notificación de puertos cerrada. Cerrando Wavyn.");
+            pendingOccupiedPorts = [];
 
-        app.quit();
+            console.log("🛑 Notificación de puertos cerrada. Cerrando Wavyn.");
+
+            app.quit();
+        }, 2000);
     });
 
     notification.show();
@@ -1409,14 +1474,22 @@ void app.whenReady().then(() => {
         return;
     }
 
-    // Procesa el protocolo si Windows ha iniciado Wavyn con una URI.
-    handleProtocolArguments(process.argv);
+    // Procesa el protocolo si Windows ha iniciado Wavyn con una URI. Si viene de
+    // "Reintentar", no se ejecuta el reintento: el arranque normal ya comprueba
+    // los puertos (ejecutar ambos arrancaba los servicios dos veces).
+    const retryFromNotification = process.argv.some(argument => argument.toLowerCase().includes("://notification/port-retry"));
 
-    void start().catch(error => {
-        console.error("❌ Error iniciando launcher:", error);
+    if (!retryFromNotification) {
+        handleProtocolArguments(process.argv);
+    }
 
-        void shutdown();
-    });
+    void registerNotificationIdentity()
+        .then(() => start())
+        .catch(error => {
+            console.error("❌ Error iniciando launcher:", error);
+
+            void shutdown();
+        });
 });
 
 /**

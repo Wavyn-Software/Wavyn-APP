@@ -187,7 +187,16 @@ export default function LinealChatOverlay() {
                 />
 
                 <div className="lineal-chat-messages">
-                    <AnimatePresence initial={false}>
+                    {/*
+                     * Los mensajes nuevos entran deslizándose desde la derecha (su
+                     * propio ancho) mientras los anteriores se desplazan a la izquierda
+                     * con la misma curva, como una cinta. Con "popLayout", los que
+                     * caducan dejan su hueco al instante y el resto se recoloca suave.
+                     */}
+                    <AnimatePresence
+                        initial={false}
+                        mode="popLayout"
+                    >
                         {displayMessages.map(message => {
                             const authorColor = getAuthorColor(message.user.color || "#000000", settings.backgroundColor);
 
@@ -198,7 +207,7 @@ export default function LinealChatOverlay() {
                                     layout="position"
                                     initial={{
                                         opacity: 0,
-                                        x: 8
+                                        x: "100%"
                                     }}
                                     animate={{
                                         opacity: 1,
@@ -206,21 +215,15 @@ export default function LinealChatOverlay() {
                                     }}
                                     exit={{
                                         opacity: 0,
-                                        x: -8
+                                        x: -24,
+                                        transition: {
+                                            duration: 0.2,
+                                            ease: "easeIn"
+                                        }
                                     }}
                                     transition={{
-                                        layout: {
-                                            duration: 0.12,
-                                            ease: "easeOut"
-                                        },
-                                        opacity: {
-                                            duration: 0.12,
-                                            ease: "easeOut"
-                                        },
-                                        x: {
-                                            duration: 0.12,
-                                            ease: "easeOut"
-                                        }
+                                        duration: 0.4,
+                                        ease: [0.22, 1, 0.36, 1]
                                     }}
                                 >
                                     <div className="lineal-chat-author">

@@ -18,6 +18,8 @@ interface Props {
     value: Platform;
     onChange: (platform: Platform) => void;
     platforms?: readonly Platform[];
+    /** Plataformas visibles pero no seleccionables, con el motivo como tooltip. */
+    disabled?: Partial<Record<Platform, string>>;
     /** Versión más baja, para barras secundarias. */
     compact?: boolean;
 }
@@ -29,6 +31,7 @@ export default function PlatformTabs({
     value,
     onChange,
     platforms = [Platform.Twitch, Platform.Kick, Platform.YouTube],
+    disabled,
     compact = false
 }: Readonly<Props>) {
     return (
@@ -44,6 +47,8 @@ export default function PlatformTabs({
                     aria-selected={value === platform}
                     className={`panel-platform ${value === platform ? "panel-platform--active" : ""}`}
                     style={{ "--platform-color": `#${ICONS[platform].hex}` } as React.CSSProperties}
+                    disabled={disabled?.[platform] !== undefined}
+                    title={disabled?.[platform]}
                     onClick={() => onChange(platform)}
                 >
                     <SimpleIconComponent

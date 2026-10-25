@@ -55,6 +55,7 @@ function CustomEditor({
             title={title}
             saving={saving}
             loading={loading}
+            loadingMessage="Cargando el editor..."
             className="panel--editor"
             actions={
                 <Link
