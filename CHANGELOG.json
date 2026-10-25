@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.0.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.0.3\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor styles and components for improved layout and functionality\n- Remove unused alert editor styles and components\n",
+    "date": "2026-10-25"
+  },
+  {
     "version": "1.0.2",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.0.2\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update TODO list with additional tasks and improvements\n",
