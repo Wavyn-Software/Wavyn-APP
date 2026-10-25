@@ -2,17 +2,19 @@
 
 "use client";
 
-import { type ChangeEvent, type KeyboardEvent, useEffect, useState } from "react";
-
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, History } from "lucide-react";
+import { History } from "lucide-react";
 
 import type { Alert } from "@/shared/models/Alert";
 
-import NumberInput from "@/components/Panel/NumberInput";
+import Pagination from "@/components/Panel/Pagination";
+import { SkeletonList } from "@/components/Panel/Skeleton";
 import AlertCard from "./AlertCard";
 
 interface Props {
     alerts: Alert[];
+
+    /** Muestra un esqueleto mientras se cargan las alertas. */
+    loading?: boolean;
 
     page: number;
 
@@ -25,108 +27,22 @@ interface Props {
     onReplay(alert: Alert): void;
 }
 
-export default function AlertHistory({ alerts, page, total, totalPages, onPageChange, onReplay }: Readonly<Props>) {
-    const [pageInput, setPageInput] = useState(String(page));
-
-    useEffect(() => {
-        setPageInput(String(page));
-    }, [page]);
-
-    function goToPage(value: number) {
-        const target = Math.min(
-            Math.max(1, value),
-
-            totalPages
-        );
-
-        onPageChange(target);
-    }
-
-    function handleInput(event: ChangeEvent<HTMLInputElement>) {
-        setPageInput(event.target.value);
-    }
-
-    function submitPage() {
-        const value = Number(pageInput);
-
-        if (!Number.isFinite(value)) {
-            setPageInput(String(page));
-
-            return;
-        }
-
-        goToPage(Math.floor(value));
-    }
-
-    function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-        if (event.key === "Enter") {
-            submitPage();
-        }
-    }
-
-    function renderPagination() {
-        return (
-            <div className="alert-pagination">
-                <div className="alert-pagination-navigation">
-                    <button
-                        type="button"
-                        title="Primera página"
-                        aria-label="Primera página"
-                        disabled={page <= 1}
-                        onClick={() => goToPage(1)}
-                    >
-                        <ChevronsLeft size={15} />
-                    </button>
-
-                    <button
-                        type="button"
-                        title="Página anterior"
-                        aria-label="Página anterior"
-                        disabled={page <= 1}
-                        onClick={() => goToPage(page - 1)}
-                    >
-                        <ChevronLeft size={15} />
-                    </button>
-                </div>
-
-                <div className="alert-pagination-page">
-                    <NumberInput
-                        min={1}
-                        max={totalPages}
-                        value={pageInput}
-                        aria-label="Número de página"
-                        onChange={handleInput}
-                        onBlur={submitPage}
-                        onKeyDown={handleKeyDown}
-                    />
-
-                    <span>/ {totalPages}</span>
-                </div>
-
-                <div className="alert-pagination-navigation">
-                    <button
-                        type="button"
-                        title="Página siguiente"
-                        aria-label="Página siguiente"
-                        disabled={page >= totalPages}
-                        onClick={() => goToPage(page + 1)}
-                    >
-                        <ChevronRight size={15} />
-                    </button>
-
-                    <button
-                        type="button"
-                        title="Última página"
-                        aria-label="Última página"
-                        disabled={page >= totalPages}
-                        onClick={() => goToPage(totalPages)}
-                    >
-                        <ChevronsRight size={15} />
-                    </button>
-                </div>
-            </div>
-        );
-    }
+export default function AlertHistory({
+    alerts,
+    loading = false,
+    page,
+    total,
+    totalPages,
+    onPageChange,
+    onReplay
+}: Readonly<Props>) {
+    const pagination = (
+        <Pagination
+            page={page}
+            totalPages={totalPages}
+            onChange={onPageChange}
+        />
+    );
 
     return (
         <div className="alert-history">
@@ -140,9 +56,11 @@ export default function AlertHistory({ alerts, page, total, totalPages, onPageCh
                 <span className="alert-list-count">{total}</span>
             </div>
 
-            {alerts.length > 0 && renderPagination()}
+            {alerts.length > 0 && pagination}
 
-            {alerts.length === 0 ? (
+            {loading ? (
+                <SkeletonList count={4} />
+            ) : alerts.length === 0 ? (
                 <div className="alert-list-empty">
                     <History size={24} />
 
@@ -160,7 +78,7 @@ export default function AlertHistory({ alerts, page, total, totalPages, onPageCh
                 </div>
             )}
 
-            {alerts.length > 0 && renderPagination()}
+            {alerts.length > 0 && pagination}
         </div>
     );
 }

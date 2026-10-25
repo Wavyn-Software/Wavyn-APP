@@ -9,10 +9,13 @@ interface Props {
 
     children?: React.ReactNode;
 
+    /** Nombre accesible; útil cuando el texto se oculta en pantallas pequeñas. */
+    label?: string;
+
     className?: string;
 }
 
-export default function CopyButton({ value, children = "Copiar", className }: Readonly<Props>) {
+export default function CopyButton({ value, children = "Copiar", label, className }: Readonly<Props>) {
     const [copied, setCopied] = useState(false);
 
     async function copy() {
@@ -29,19 +32,13 @@ export default function CopyButton({ value, children = "Copiar", className }: Re
         <button
             type="button"
             className={`copy-button ${className ?? ""}`}
+            aria-label={label}
+            title={label}
             onClick={() => void copy()}
         >
-            {copied ? (
-                <>
-                    <Check size={16} />
-                    Copiado
-                </>
-            ) : (
-                <>
-                    <Copy size={16} />
-                    {children}
-                </>
-            )}
+            {copied ? <Check size={16} /> : <Copy size={16} />}
+
+            <span className="copy-button__label">{copied ? "Copiado" : children}</span>
         </button>
     );
 }

@@ -12,6 +12,7 @@ import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
+import { ConnectionIndicator, getConnectionState } from "./PlatformConnectionStatus";
 import StreamElementsConnectionModal from "./StreamElementsConnectionModal";
 
 interface Props {
@@ -27,7 +28,7 @@ export default function StreamElementsConnectionButton({ platform, icon }: Reado
     const platformStatus = status?.streamElements[platform];
 
     const connected = !!platformStatus?.connected;
-    const realtime = !!platformStatus?.realtime.connected;
+    const { account, realtime } = getConnectionState(platformStatus);
     const label = PLATFORM_LABELS[platform];
 
     return (
@@ -35,7 +36,7 @@ export default function StreamElementsConnectionButton({ platform, icon }: Reado
             <button
                 type="button"
                 className={`connection-chip ${connected ? "connection-chip--connected" : ""}`}
-                title={`${label}: ${connected ? "cuenta conectada" : "sin conectar"} · Realtime ${realtime ? "activo" : "inactivo"}`}
+                title={`${label} · Cuenta: ${account.text} · Realtime: ${realtime.text}`}
                 onClick={() => setOpen(true)}
             >
                 {icon && (
@@ -47,9 +48,12 @@ export default function StreamElementsConnectionButton({ platform, icon }: Reado
 
                 <span>{label}</span>
 
-                <span className="connection-chip__dots">
-                    <span className={`status-dot ${connected ? "status-dot--online" : ""}`} />
-                    <span className={`status-dot status-dot--small ${realtime ? "status-dot--online" : ""}`} />
+                <span className="connection-chip__status">
+                    <ConnectionIndicator
+                        label="Realtime"
+                        compact
+                        {...realtime}
+                    />
                 </span>
 
                 {connected ? <Link2 size={14} /> : <Link2Off size={14} />}

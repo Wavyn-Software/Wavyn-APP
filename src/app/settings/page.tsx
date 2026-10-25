@@ -8,7 +8,7 @@ import { type ReactNode, useCallback, useRef, useState } from "react";
 import ConfirmModal from "@/components/Modal/ConfirmModal";
 import PageHeader from "@/components/Page/PageHeader";
 import { Switch } from "@/components/Panel/Fields";
-import Loading from "@/components/Panel/Loading";
+import { SkeletonList } from "@/components/Panel/Skeleton";
 import { useToast } from "@/contexts/ToastContext";
 
 import useSettings from "@/hooks/useSettings";
@@ -239,7 +239,10 @@ export default function SettingsPage() {
                     title="Configuración general"
                 >
                     {settingsLoading ? (
-                        <Loading message="Cargando configuración..." />
+                        <SkeletonList
+                            count={TOGGLES.length}
+                            height={60}
+                        />
                     ) : (
                         TOGGLES.map(toggle => (
                             <SettingsOption

@@ -152,6 +152,7 @@ export function ColorInput({
 export function ColorField(props: Readonly<FieldProps<string>>) {
     return (
         <PanelField
+            className="panel-field--color"
             label={props.label}
             reset={resetFor(props)}
         >
@@ -209,6 +210,7 @@ export function NumberField({
 }: Readonly<FieldProps<number> & { unit?: string; min?: number; max?: number; step?: number }>) {
     return (
         <PanelField
+            className="panel-field--number"
             label={props.label}
             reset={resetFor(props)}
         >
@@ -233,6 +235,7 @@ export function OpacityField(props: Readonly<FieldProps<number>>) {
 
     return (
         <PanelField
+            className="panel-field--range"
             label={props.label ?? "Opacidad"}
             reset={resetFor(props)}
         >
@@ -266,6 +269,7 @@ export function TextField({
 }: Readonly<FieldProps<string> & { type?: "text" | "url" | "date" | "time"; placeholder?: string }>) {
     return (
         <PanelField
+            className={type === "date" || type === "time" ? "panel-field--date" : "panel-field--text"}
             label={props.label}
             reset={resetFor(props)}
         >
@@ -287,6 +291,7 @@ type VerticalAlignment = "top" | "center" | "bottom";
 export function AlignmentField(props: Readonly<FieldProps<Alignment> & { isTextAlign?: boolean }>) {
     return (
         <PanelField
+            className="panel-field--align"
             label={props.label ?? "Alineación"}
             reset={resetFor(props)}
         >
@@ -302,6 +307,7 @@ export function AlignmentField(props: Readonly<FieldProps<Alignment> & { isTextA
 export function VerticalAlignmentField(props: Readonly<FieldProps<VerticalAlignment>>) {
     return (
         <PanelField
+            className="panel-field--align"
             label={props.label ?? "Posición"}
             reset={resetFor(props)}
         >

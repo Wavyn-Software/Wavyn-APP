@@ -4,7 +4,6 @@
 
 import { AlignmentField, NumberField, VisibilitySwitch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
-import ResetButton from "@/components/Panel/ResetButton";
 
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
 
@@ -28,21 +27,13 @@ export default function AlertImageStyleField({ value, defaultValue, onChange }: 
             title="Imagen"
             muted={!value.visible}
             actions={
-                <>
-                    <VisibilitySwitch
-                        visible={value.visible}
-                        onChange={visible => onChange({ ...value, visible })}
-                    />
-
-                    <ResetButton
-                        value={value.visible}
-                        defaultValue={defaultValue.visible}
-                        onReset={() => onChange({ ...value, visible: defaultValue.visible })}
-                    />
-                </>
+                <VisibilitySwitch
+                    visible={value.visible}
+                    onChange={visible => onChange({ ...value, visible })}
+                />
             }
         >
-            <div className="panel-grid panel-grid--3">
+            <div className="panel-row">
                 <NumberField
                     label="Ancho máximo"
                     unit="px"

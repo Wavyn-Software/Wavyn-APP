@@ -13,8 +13,9 @@ export const CHAT_PLATFORM_KEYS: readonly ChatPlatformKey[] = ["Twitch", "Kick",
 
 const MAX_EMOTES_TYPES = 3;
 
+// Banderas, teclas (1️⃣) y pictogramas con variante, tono de piel o secuencias ZWJ.
 const EMOJI_REGEX =
-    /(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?)*)/gu;
+    /(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)/gu;
 
 const URL_REGEX = /https?:\/\/[^\s<]+|www\.[^\s<]+/gi;
 
@@ -152,12 +153,23 @@ export function parse7TVText(
     return mergeTextFragments(fragments);
 }
 
+/**
+ * Nombre del archivo de Twemoji para un emoji: sus code points en hexadecimal.
+ * Como hace Twemoji, el selector de variante (U+FE0F) se omite salvo en las
+ * secuencias ZWJ (p. ej. "❤️" → "2764", pero "❤️‍🔥" → "2764-fe0f-200d-1f525").
+ */
+function getTwemojiCodePoints(emoji: string) {
+    const characters = emoji.includes("\u200D") ? emoji : emoji.replace(/\uFE0F/g, "");
+
+    return Array.from(characters)
+        .map(character => character.codePointAt(0)?.toString(16))
+        .filter((codePoint): codePoint is string => Boolean(codePoint))
+        .join("-");
+}
+
 export function parseEmojiText(text: string): ChatFragments {
     const fragments = splitText(text, EMOJI_REGEX, emoji => {
-        const codePoints = Array.from(emoji)
-            .map(character => character.codePointAt(0)?.toString(16))
-            .filter((codePoint): codePoint is string => Boolean(codePoint))
-            .join("-");
+        const codePoints = getTwemojiCodePoints(emoji);
 
         return [
             {

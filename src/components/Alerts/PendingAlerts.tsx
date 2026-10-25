@@ -2,12 +2,17 @@
 
 import { Clock3, Pause, Play } from "lucide-react";
 
+import { SkeletonList } from "@/components/Panel/Skeleton";
+
 import type { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "./AlertCard";
 
 interface Props {
     alerts: Alert[];
+
+    /** Muestra un esqueleto mientras se cargan las alertas. */
+    loading?: boolean;
 
     paused: boolean;
     overlayConnected: boolean | null;
@@ -17,7 +22,14 @@ interface Props {
     onCancel(alert: Alert): void;
 }
 
-export default function PendingAlerts({ alerts, paused, overlayConnected, onTogglePause, onCancel }: Readonly<Props>) {
+export default function PendingAlerts({
+    alerts,
+    loading = false,
+    paused,
+    overlayConnected,
+    onTogglePause,
+    onCancel
+}: Readonly<Props>) {
     return (
         <div className="alert-pending">
             <div className="alert-list-header">
@@ -54,12 +66,17 @@ export default function PendingAlerts({ alerts, paused, overlayConnected, onTogg
             </div>
 
             {overlayConnected === false && alerts.length > 0 && (
-                <div className="alert-pending-overlay-status" role="status">
-                    El overlay estÃ¡ desconectado. Las alertas esperarÃ¡n hasta que abras la fuente /alerts.
+                <div
+                    className="alert-pending-overlay-status"
+                    role="status"
+                >
+                    El overlay está desconectado. Las alertas esperarán hasta que abras la fuente /alerts.
                 </div>
             )}
 
-            {alerts.length === 0 ? (
+            {loading ? (
+                <SkeletonList count={2} />
+            ) : alerts.length === 0 ? (
                 <div className="alert-list-empty">
                     <Clock3 size={24} />
 

@@ -1,677 +1,166 @@
 // src/styles/Pages/_Dashboard.scss
+//
+// Maquetación del Dashboard. Las secciones, campos y botones usan los
+// estilos compartidos del panel (Components/_Panel.scss). La vista
+// previa y el diseño de la alerta tienen sus propias hojas.
 
 @use "../variables" as *;
+@use "../mixins" as *;
 
-html:has(.dashboard) {
-  height: auto;
-  min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-body:has(.dashboard) {
-  height: auto;
-  min-height: 100%;
-  overflow: visible;
-}
+$dashboard-max-width: 1480px;
 
 .dashboard {
-  min-height: 100vh;
-  height: auto;
+  @include app-page;
 
-  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 
-  padding: 32px;
-
-  box-sizing: border-box;
-
-  background: radial-gradient(circle at 50% -20%, rgba($primary, 0.12), transparent 38%), $bg;
-
-  color: $text;
-
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-
-  &-connection {
-    display: flex;
-    align-items: center;
-
-    gap: 8px;
-
-    padding: 8px 12px;
-
-    border: 1px solid $glass-border;
-    border-radius: 999px;
-
-    background: $glass-bg;
-
-    color: $text-secondary;
-
-    font-size: 13px;
-    font-weight: 600;
-
-    white-space: nowrap;
-
-    box-shadow: $glass-shadow-inset;
-
-    backdrop-filter: blur($glass-blur);
-    -webkit-backdrop-filter: blur($glass-blur);
-
-    &-dot {
-      width: 7px;
-      height: 7px;
-
-      flex-shrink: 0;
-
-      border-radius: 50%;
-    }
-
-    &--online &-dot {
-      background: $success;
-
-      box-shadow: 0 0 10px rgba($success, 0.55);
-    }
-
-    &--offline &-dot {
-      background: $danger;
-    }
+  > * {
+    flex-shrink: 0;
   }
-
-  // ================================================================
-  // Main action panel
-  // ================================================================
-
-  &-actions {
-    max-width: 1600px;
-
-    margin: 0 auto 24px;
-
-    padding: 20px;
-
-    border: 1px solid $glass-border;
-    border-radius: $radius;
-
-    background: $glass-bg;
-
-    box-shadow: $glass-shadow;
-
-    backdrop-filter: blur($glass-blur);
-    -webkit-backdrop-filter: blur($glass-blur);
-  }
-
-  // ================================================================
-  // Workspace
-  // ================================================================
-
-  &-workspace {
-    display: grid;
-
-    grid-template-columns:
-      minmax(320px, 420px)
-      minmax(0, 1fr);
-
-    gap: 24px;
-
-    max-width: 1600px;
-
-    margin: 0 auto;
-  }
-
-  &-settings,
-  &-editor {
-    border: 1px solid $glass-border;
-
-    border-radius: $radius;
-
-    background: $glass-bg;
-
-    box-shadow: $glass-shadow;
-
-    backdrop-filter: blur($glass-blur);
-    -webkit-backdrop-filter: blur($glass-blur);
-  }
-
-  &-settings {
-    display: flex;
-    flex-direction: column;
-
-    padding: 20px;
-
-    &-saveButton {
-      flex-shrink: 0;
-
-      padding: 9px 14px;
-
-      border: 1px solid rgba($primary, 0.35);
-      border-radius: $radius-sm;
-
-      background: $primary;
-
-      color: #fff;
-
-      font-size: 12px;
-      font-weight: 650;
-
-      white-space: nowrap;
-
-      cursor: pointer;
-
-      box-shadow:
-        0 4px 14px rgba($primary, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-
-      transition:
-        background 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease,
-        transform 0.1s ease;
-
-      &:hover {
-        background: $primary-hover;
-
-        border-color: rgba($primary-hover, 0.5);
-
-        box-shadow:
-          0 5px 18px rgba($primary, 0.22),
-          inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      }
-
-      &:active {
-        transform: scale(0.97);
-      }
-    }
-  }
-
-  &-editor {
-    min-width: 0;
-
-    padding: 20px;
-  }
-
-  // ================================================================
-  // Section headers
-  // ================================================================
-
-  &-sectionHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 16px;
-
-    margin-bottom: 20px;
-
-    h2 {
-      margin: 4px 0 0;
-
-      color: $text;
-
-      font-size: 18px;
-    }
-  }
-
-  &-sectionEyebrow {
-    color: $primary-hover;
-
-    font-size: 11px;
-    font-weight: 700;
-
-    letter-spacing: 0.09em;
-
-    text-transform: uppercase;
-  }
-
-  // ================================================================
-  // Alert selector
-  // ================================================================
-
-  &-alertSelector {
-    padding-bottom: 20px;
-
-    margin-bottom: 20px;
-
-    border-bottom: 1px solid $glass-border-soft;
-
-    &Label {
-      display: flex;
-      flex-direction: column;
-
-      gap: 8px;
-
-      color: $text-secondary;
-
-      font-size: 12px;
-      font-weight: 600;
-    }
-  }
-
-  // ================================================================
-  // Activity
-  // ================================================================
-
-  &-activity {
-    max-width: 1600px;
-
-    margin: 24px auto 0;
-
-    padding: 20px;
-
-    border: 1px solid $glass-border;
-
-    border-radius: $radius;
-
-    background: $glass-bg;
-
-    box-shadow: $glass-shadow;
-
-    backdrop-filter: blur($glass-blur);
-    -webkit-backdrop-filter: blur($glass-blur);
-
-    &-header {
-      margin-bottom: 18px;
-
-      h2 {
-        margin: 4px 0 0;
-
-        color: $text;
-
-        font-size: 18px;
-      }
-    }
-  }
-
-  // ================================================================
-  // Alerts
-  // ================================================================
-
-  &-alerts {
-    display: grid;
-
-    grid-template-columns:
-      minmax(260px, 0.8fr)
-      minmax(300px, 1fr)
-      minmax(380px, 1.2fr);
-
-    align-items: start;
-
-    gap: 16px;
-
-    &-playing,
-    &-pending,
-    &-history {
-      min-width: 0;
-
-      padding: 16px;
-
-      border: 1px solid $glass-border-soft;
-
-      border-radius: $radius-md;
-
-      background: $glass-bg-strong;
-
-      box-shadow: $glass-shadow-inset;
-
-      backdrop-filter: blur($glass-blur);
-      -webkit-backdrop-filter: blur($glass-blur);
-
-      h2 {
-        margin: 0;
-
-        color: $text;
-
-        font-size: 14px;
-      }
-    }
-
-    // La alerta que se está reproduciendo nunca debe
-    // estirarse hasta la altura de las otras columnas.
-    &-playing {
-      align-self: start;
-
-      height: fit-content;
-    }
-
-    // Las pendientes pueden crecer, pero no indefinidamente.
-    &-pending {
-      align-self: start;
-
-      max-height: 520px;
-
-      overflow-y: auto;
-    }
-
-    // El historial tiene su propio límite de altura.
-    // El paginator permanece dentro del panel.
-    &-history {
-      align-self: start;
-
-      max-height: 620px;
-
-      overflow: hidden;
-
-      display: flex;
-      flex-direction: column;
-    }
-  }
-
-  // ================================================================
-  // Responsive
-  // ================================================================
-
-  @media (max-width: 1100px) {
-    &-workspace {
-      grid-template-columns: 1fr;
-    }
-
-    &-alerts {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 700px) {
-    padding: 20px 14px;
-
-    &-header-status {
-      align-items: flex-start;
-    }
-
-    &-header-actions {
-      justify-content: flex-start;
-      flex-wrap: wrap;
-    }
-
-    &-header-status .application-status,
-    &-header-status .application-status-list {
-      justify-content: flex-start;
-    }
-  }
-
-  @media (max-width: 560px) {
-    &-header-status .application-status {
-      width: 100%;
-    }
-
-    &-header-status .application-status-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      width: 100%;
-    }
-
-    &-header-status .application-platform-status {
-      min-width: 0;
-    }
+  padding-right: max(20px, calc((100% - #{$dashboard-max-width}) / 2));
+  padding-left: max(20px, calc((100% - #{$dashboard-max-width}) / 2));
+
+  > .page-header {
+    margin-bottom: 8px;
   }
 }
 
-// ==================================================================
-// Header
-// ==================================================================
+// ================================================================
+// Cabecera
+// ================================================================
 
 .dashboard-header-status {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .dashboard-header-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
 }
 
-// ==================================================================
-// OAuth
-// ==================================================================
+// ================================================================
+// Simular eventos
+// ================================================================
 
-.oauth-connection-button {
-  height: 36px;
+.dashboard-actions-tests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
 
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 7px;
-
-  padding: 0 13px;
-
-  border: 1px solid rgba($primary, 0.35);
-
-  border-radius: $radius-sm;
-
-  background: $primary;
-
-  color: #fff;
-
-  font-size: 13px;
-  font-weight: 650;
-
-  white-space: nowrap;
-
-  cursor: pointer;
-
-  box-shadow:
-    0 4px 14px rgba($primary, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.1s ease;
-
-  &:hover {
-    background: $primary-hover;
-
-    border-color: rgba($primary-hover, 0.5);
-
-    box-shadow:
-      0 5px 18px rgba($primary, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  &:active {
-    transform: translateY(1px);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-
-    cursor: not-allowed;
-  }
-
-  &--disconnect {
-    background: rgba($primary, 0.8);
-
-    &:hover {
-      background: $primary-hover;
-    }
+  .panel-button {
+    height: 38px;
+    white-space: normal;
+    line-height: 1.2;
   }
 }
 
-// ==================================================================
-// Application platform status
-// ==================================================================
+// ================================================================
+// Editor
+// ================================================================
 
-.application-platform-status {
+.dashboard-workspace {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.dashboard-settings,
+.dashboard-editor {
+  min-width: 0;
+}
+
+// Columna "Editar alerta"
+.alert-settings,
+.alert-settings-section-fields,
+.setting-variant-field,
+.alert-settings-tts {
   display: flex;
   flex-direction: column;
-
-  min-width: 116px;
-
-  overflow: hidden;
-
-  border: 1px solid $glass-border;
-
-  border-radius: $radius-md;
-
-  background: $glass-bg;
-
-  box-shadow: $glass-shadow-inset;
-
-  backdrop-filter: blur($glass-blur);
-  -webkit-backdrop-filter: blur($glass-blur);
-
-  .dashboard-connection {
-    border: 0;
-
-    border-radius: 0;
-
-    background: transparent;
-  }
+  gap: 14px;
 }
 
-.application-platform-realtime {
-  display: flex;
-  align-items: center;
+.alert-settings {
+  padding-top: 14px;
+  border-top: 1px solid $border-soft;
+}
 
+.alert-settings-tts {
+  padding-top: 14px;
+  border-top: 1px solid $border-soft;
+}
+
+.setting-variant-field {
+  padding: 12px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-md;
+  background: rgba($text, 0.02);
+}
+
+.setting-variant-field-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 
-  min-height: 24px;
-
-  padding: 0 11px;
-
-  border-top: 1px solid $glass-border-soft;
-
-  background: rgba(0, 0, 0, 0.08);
-
-  color: $text-secondary;
-
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.application-platform-realtime-dot {
-  width: 5px;
-  height: 5px;
-
-  flex-shrink: 0;
-
-  border-radius: 50%;
-
-  &--online {
-    background: $success;
-
-    box-shadow: 0 0 7px rgba($success, 0.55);
-  }
-
-  &--offline {
-    background: $danger;
+  .panel-button {
+    flex: 1 1 0;
   }
 }
 
-.application-status-actions {
+.alert-settings-tts-test {
   display: flex;
-  align-items: center;
+  gap: 6px;
 
-  gap: 7px;
-
-  padding-left: 4px;
-}
-
-// ==================================================================
-// Platform selectors
-// ==================================================================
-
-.dashboard-actions-platforms {
-  display: flex;
-
-  gap: 8px;
-
-  margin-bottom: 16px;
-
-  padding-bottom: 16px;
-
-  border-bottom: 1px solid $glass-border-soft;
-}
-
-.dashboard-editor-platforms {
-  display: flex;
-
-  gap: 8px;
-
-  margin-bottom: 18px;
-}
-
-// ==================================================================
-// Dashboard buttons
-// ==================================================================
-
-.dashboard-actions button,
-.dashboard-editor-platform,
-.dashboard-actions-platform {
-  flex: 1;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-
-  min-height: 38px;
-
-  padding: 0 12px;
-
-  border: 1px solid $glass-border;
-
-  border-radius: $radius-sm;
-
-  background: $glass-bg-strong;
-
-  color: $text-secondary;
-
-  font-family: inherit;
-
-  font-size: 12px;
-  font-weight: 650;
-
-  cursor: pointer;
-
-  box-shadow: $glass-shadow-inset;
-
-  backdrop-filter: blur($glass-blur-input);
-  -webkit-backdrop-filter: blur($glass-blur-input);
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.1s ease;
-
-  &:hover {
-    background: $glass-bg-hover;
-
-    border-color: $glass-border-hover;
-
-    color: $text;
-
-    box-shadow:
-      $glass-shadow-inset,
-      0 0 18px rgba($primary, 0.04);
+  .panel-input {
+    flex: 1 1 auto;
   }
+}
 
-  &:active {
-    transform: scale(0.975);
+// Textarea de los campos de texto largos
+.panel-textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 9px 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+// Columna "Editor visual": vista previa + secciones de estilo
+.alert-editor,
+.alert-editor-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+// ================================================================
+// Actividad
+// ================================================================
+
+.dashboard-alerts {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(300px, 1fr) minmax(360px, 1.2fr);
+  align-items: start;
+  gap: 14px;
+}
+
+// ================================================================
+// Responsive
+// ================================================================
+
+@media (max-width: 1200px) {
+  .dashboard-alerts {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  &--active {
-    background: rgba($primary, 0.12) !important;
-
-    border-color: rgba($primary, 0.6) !important;
-
-    color: $text !important;
-
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.035),
-      0 0 18px rgba($primary, 0.06) !important;
+@media (max-width: 960px) {
+  .dashboard-workspace {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

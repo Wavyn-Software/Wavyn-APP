@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import type { AutosaveStatusType } from "@/components/Autosave/AutosaveStatus";
+export type AutosaveStatusType = "idle" | "saving" | "saved";
 
 interface Options {
     savedDuration?: number;

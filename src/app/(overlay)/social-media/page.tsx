@@ -14,49 +14,76 @@ import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
 export default function SocialMediaOverlay() {
     const { settings, loading, updateFromServer } = useSocialMediaSettings();
     const [index, setIndex] = useState(0);
+    // Pausa tras la última red social (tiempo de espera) antes de la siguiente vuelta.
+    const [waiting, setWaiting] = useState(false);
 
     useEvent<SocialMediaSettings>(MessageType.SocialMediaSettingsUpdated, updateFromServer);
 
     useEffect(() => {
         setIndex(0);
+        setWaiting(false);
     }, [settings.list.length]);
 
+    /*
+     * Cada red social se muestra durante el tiempo de visualización. Tras la
+     * última, el overlay se oculta durante el tiempo de espera y vuelve a empezar.
+     */
     useEffect(() => {
-        if (loading || !settings.visible || settings.list.length < 2) return;
+        if (loading || !settings.visible || settings.list.length === 0) return;
 
-        let viewTimer: number | undefined;
-        const waitTimer = window.setTimeout(() => {
-            viewTimer = window.setTimeout(() => {
-                setIndex(current => (current + 1) % settings.list.length);
-            }, Math.max(0, settings.viewTime) * 1000);
-        }, Math.max(0, settings.waitTime) * 1000);
+        const last = index >= settings.list.length - 1;
+        const waitTime = Math.max(0, settings.waitTime);
 
-        return () => {
-            window.clearTimeout(waitTimer);
-            window.clearTimeout(viewTimer);
-        };
-    }, [index, loading, settings.list.length, settings.visible, settings.viewTime, settings.waitTime]);
+        const timer = waiting
+            ? window.setTimeout(() => {
+                  setWaiting(false);
+                  setIndex(0);
+              }, waitTime * 1000)
+            : window.setTimeout(
+                  () => {
+                      if (!last) {
+                          setIndex(current => current + 1);
+                      } else if (waitTime > 0) {
+                          setWaiting(true);
+                      } else if (settings.list.length > 1) {
+                          setIndex(0);
+                      }
+                  },
+                  Math.max(0, settings.viewTime) * 1000
+              );
+
+        return () => window.clearTimeout(timer);
+    }, [index, waiting, loading, settings.list.length, settings.visible, settings.viewTime, settings.waitTime]);
 
     if (loading || !settings.visible || settings.list.length === 0) return null;
-    const item = settings.list[index];
+    const item = settings.list[Math.min(index, settings.list.length - 1)];
     const title = ICON_OPTIONS.find(option => option.id === item.icon)?.name ?? item.icon;
 
     return (
         <main className="socialmedia-overlay">
             <AnimatePresence mode="wait">
-                <motion.div
-                    key={`${item.icon}-${index}`}
-                    initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                    transition={{ duration: 0.25 }}
-                >
-                    {settings.custom.isCustom ? (
-                        <CustomOverlayRenderer type="social-media" settings={settings.custom} data={{ ...item, title }} />
-                    ) : (
-                        <SocialMediaCard item={item} settings={settings} />
-                    )}
-                </motion.div>
+                {!waiting && (
+                    <motion.div
+                        key={`${item.icon}-${index}`}
+                        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        transition={{ duration: 0.25 }}
+                    >
+                        {settings.custom.isCustom ? (
+                            <CustomOverlayRenderer
+                                type="social-media"
+                                settings={settings.custom}
+                                data={{ ...item, title }}
+                            />
+                        ) : (
+                            <SocialMediaCard
+                                item={item}
+                                settings={settings}
+                            />
+                        )}
+                    </motion.div>
+                )}
             </AnimatePresence>
         </main>
     );

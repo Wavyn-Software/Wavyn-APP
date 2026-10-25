@@ -53,19 +53,25 @@ export default function useAlerts() {
 
     const [page, setPage] = useState(1);
 
+    const [loading, setLoading] = useState(true);
+
     const load = useCallback(async () => {
-        const response = await fetch(`/api/alerts?page=${page}`);
+        try {
+            const response = await fetch(`/api/alerts?page=${page}`);
 
-        if (!response.ok) {
-            return;
-        }
+            if (!response.ok) {
+                return;
+            }
 
-        const data = (await response.json()) as AlertsResponse;
+            const data = (await response.json()) as AlertsResponse;
 
-        setAlerts(data);
+            setAlerts(data);
 
-        if (data.history.page !== page) {
-            setPage(data.history.page);
+            if (data.history.page !== page) {
+                setPage(data.history.page);
+            }
+        } finally {
+            setLoading(false);
         }
     }, [page]);
 
@@ -79,6 +85,9 @@ export default function useAlerts() {
 
     return {
         alerts,
+
+        /** Solo durante la primera carga. */
+        loading,
 
         page,
 

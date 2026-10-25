@@ -12,11 +12,6 @@
   background: $surface;
   transition: opacity 0.15s ease;
 
-  &--disabled {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
   &__list {
     flex: 0 0 40px;
     display: flex;

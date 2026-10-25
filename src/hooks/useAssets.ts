@@ -8,17 +8,22 @@ import type { Asset } from "@/shared/models/Asset";
 
 export default function useAssets() {
     const [assets, setAssets] = useState<Asset[]>([]);
+    const [loading, setLoading] = useState(true);
 
     async function load() {
-        const response = await fetch("/api/assets");
+        try {
+            const response = await fetch("/api/assets");
 
-        if (!response.ok) {
-            console.error(await response.text());
+            if (!response.ok) {
+                console.error(await response.text());
 
-            return;
+                return;
+            }
+
+            setAssets(await response.json());
+        } finally {
+            setLoading(false);
         }
-
-        setAssets(await response.json());
     }
 
     useEffect(() => {
@@ -27,6 +32,9 @@ export default function useAssets() {
 
     return {
         assets,
+
+        /** Solo durante la primera carga. */
+        loading,
 
         reload: load
     };

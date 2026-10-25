@@ -6,6 +6,8 @@ import { createPortal } from "react-dom";
 
 import { Check, ChevronDown, Search, Type } from "lucide-react";
 
+import { SkeletonList } from "@/components/Panel/Skeleton";
+
 import useFonts from "@/hooks/useFonts";
 
 interface Props {
@@ -257,7 +259,13 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                               </>
                           )}
 
-                          {loading && <div className="font-selector-message">Cargando tipografías...</div>}
+                          {loading && (
+                              <SkeletonList
+                                  count={5}
+                                  height={34}
+                                  className="font-selector-skeleton"
+                              />
+                          )}
 
                           {!loading && !error && filteredSystemFonts.length === 0 && filteredFonts.length === 0 && (
                               <div className="font-selector-message">No se encontraron tipografías.</div>

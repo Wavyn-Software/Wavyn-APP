@@ -58,7 +58,6 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             <CodeTabsEditor
                 label={`Código de ${title}`}
                 sources={sources}
-                disabled={!settings.customOverlay}
                 saveOnBlur
                 onChange={(tab, value) => setSources(current => ({ ...current, [tab]: value }))}
                 onSave={save}

@@ -7,211 +7,352 @@
   @include modal-backdrop;
 
   &__content {
-    @include modal-card(900px);
+    @include modal-card(880px);
 
-    height: min(760px, calc(100vh - 48px));
+    height: min(680px, calc(100vh - 48px));
   }
 
   &__header {
     @include modal-header;
   }
 
-  // Pestañas de plataforma
-  &__tabs {
-    flex: 0 0 auto;
+  // Navegación lateral + contenido
+  &__layout {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px 18px;
-    border-bottom: 1px solid $border-soft;
+    grid-template-columns: 210px minmax(0, 1fr);
   }
 
-  &__tab {
+  // ================================================================
+  // Plataformas
+  // ================================================================
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 10px;
+    border-right: 1px solid $border-soft;
+    background: rgba($text, 0.015);
+  }
+
+  &__nav-item {
     --platform-color: #{$text-muted};
 
-    @include button(42px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-secondary;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: $transition;
 
-    font-size: 12px;
-
-    svg {
+    > svg {
       flex: 0 0 18px;
-      fill: currentColor;
+    }
+
+    &:hover {
+      background: rgba($text, 0.04);
     }
 
     &--active,
-    &--active:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--platform-color) 70%, transparent);
-      background: color-mix(in srgb, var(--platform-color) 12%, $bg);
-      color: var(--platform-color);
-      box-shadow: 0 0 22px color-mix(in srgb, var(--platform-color) 14%, transparent);
+    &--active:hover {
+      border-color: color-mix(in srgb, var(--platform-color) 45%, transparent);
+      background: color-mix(in srgb, var(--platform-color) 10%, transparent);
+      color: $text;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
     }
   }
 
+  &__nav-text {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
+
+  // ================================================================
+  // Contenido
+  // ================================================================
+
   &__body {
+    --platform-color: #{$primary};
+
     @include thin-scrollbar;
 
-    flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 16px 18px 18px;
-    overflow: hidden auto;
+    padding: 18px;
+    overflow-y: auto;
   }
 
-  // Secciones
-  &__section {
-    @include card;
-
+  // Cuenta
+  &__account {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 14px 16px 16px;
-
-    &--code {
-      flex: 1 0 auto;
-      min-height: 260px;
-    }
+    padding: 16px;
+    border: 1px solid color-mix(in srgb, var(--platform-color) 28%, transparent);
+    border-radius: $radius;
+    background:
+      radial-gradient(420px 140px at 0 0, color-mix(in srgb, var(--platform-color) 12%, transparent), transparent 70%),
+      rgba($text, 0.02);
   }
 
-  &__section-header {
+  &__account-main {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-items: flex-start;
     gap: 12px;
-
-    > div > span {
-      @include eyebrow;
-      margin-bottom: 3px;
-    }
-
-    h3 {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 650;
-    }
   }
 
-  &__description {
-    margin: 0;
-    color: $text-muted;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  // Cuenta OAuth
-  &__platform-infopanel {
-    --platform-color: #{$primary};
-
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px;
-    border: 1px solid color-mix(in srgb, var(--platform-color) 25%, transparent);
+  &__account-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--platform-color) 35%, transparent);
     border-radius: $radius-md;
-    background: color-mix(in srgb, var(--platform-color) 5%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 14%, $bg);
+  }
 
-    > strong {
-      padding: 9px 11px;
-      border: 1px solid rgba($warning, 0.25);
-      border-radius: $radius-sm;
-      background: rgba($warning, 0.07);
-      color: $warning;
-      font-size: 11px;
-      font-weight: 550;
+  &__account-text {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    span {
+      color: $text-secondary;
+      font-size: 12px;
       line-height: 1.5;
     }
   }
 
-  &__platform-description {
-    margin: 0;
-    color: $text-secondary;
-    font-size: 12px;
-    line-height: 1.5;
+  &__account-status {
+    @include pill;
+
+    &--connected {
+      @include pill($success);
+    }
   }
 
-  &__platform-notice {
+  &__actions-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
     color: $text-muted;
+
+    span {
+      padding: 3px 9px;
+      border: 1px solid $glass-border-soft;
+      border-radius: 999px;
+      background: rgba($text, 0.04);
+      color: $text-secondary;
+      font-size: 11px;
+      font-weight: 550;
+    }
+  }
+
+  &__warning {
+    margin: 0;
+    padding: 9px 11px;
+    border: 1px solid rgba($warning, 0.25);
+    border-radius: $radius-sm;
+    background: rgba($warning, 0.07);
+    color: $warning;
     font-size: 11px;
     line-height: 1.5;
   }
 
-  &__platform-login-container {
+  &__account-footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid $border-soft;
+
+    > span {
+      flex: 1 1 220px;
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.5;
+    }
   }
 
-  &__platform-login {
-    @include button(40px);
+  &__login {
+    @include button(36px);
 
-    padding: 0 16px;
-    border-color: color-mix(in srgb, var(--platform-color) 45%, transparent);
+    margin-left: auto;
+
+    border-color: color-mix(in srgb, var(--platform-color) 55%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 18%, transparent);
     color: $text;
-    font-size: 12px;
 
     &:hover:not(:disabled) {
       border-color: var(--platform-color);
-      background: color-mix(in srgb, var(--platform-color) 14%, transparent);
-    }
-
-    &--connected,
-    &--connected:disabled {
-      border-color: rgba($success, 0.4);
-      background: rgba($success, 0.1);
-      color: $success;
-      opacity: 1;
-      cursor: default;
+      background: color-mix(in srgb, var(--platform-color) 28%, transparent);
     }
   }
 
-  &__platform-disconnect {
-    @include button(40px);
+  &__disconnect {
+    @include button(36px);
     @include button-danger;
+
+    margin-left: auto;
   }
 
-  // URL del widget
-  &__url {
+  // ================================================================
+  // Custom Widget
+  // ================================================================
+
+  &__widget {
+    @include card;
+
     display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  &__widget-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    strong {
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    span {
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: widget-step;
+  }
+
+  &__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 36px;
+    counter-increment: widget-step;
+
+    &::before {
+      content: counter(widget-step);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba($primary, 0.4);
+      border-radius: 50%;
+      background: rgba($primary, 0.12);
+      color: $primary-hover;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+  }
+
+  &__step-title {
+    min-height: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
 
-    input {
-      @include control;
-
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 0 11px;
-    }
-
-    button {
-      @include button($control-height);
-      @include button-primary;
-    }
-
-    .widget-moderation-modal__delete {
-      @include button-danger;
+    strong {
+      font-size: 12px;
+      font-weight: 650;
     }
   }
 
-  // Código del Custom Widget
+  &__step-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  &__ghost {
+    @include button(30px);
+
+    border-color: transparent;
+    background: transparent;
+
+    svg {
+      transition: transform 0.15s ease;
+    }
+  }
+
+  &__chevron--open {
+    transform: rotate(180deg);
+  }
+
   &__copy {
-    @include button;
+    @include button(30px);
   }
 
   &__code {
     @include thin-scrollbar;
 
-    flex: 1 1 auto;
-    min-height: 0;
+    max-height: 240px;
+    margin: 0;
+    padding: 12px 14px;
     overflow: auto;
     border: 1px solid $border-soft;
     border-radius: $radius-sm;
     background: $bg;
-
-    pre {
-      margin: 0;
-      padding: 14px;
-    }
 
     code {
       color: $text-secondary;
@@ -222,22 +363,34 @@
     }
   }
 
-  &__platform-info {
+  &__url {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    border: 1px dashed $glass-border;
-    border-radius: $radius-sm;
-    color: $text-muted;
-    font-size: 11px;
+    gap: 6px;
 
-    strong {
-      color: $text-secondary;
+    input {
+      @include control;
+
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 0 11px;
     }
   }
 
-  @media (max-width: 650px) {
+  &__delete {
+    @include icon-button($control-height);
+    @include button-danger;
+  }
+
+  &__save {
+    @include button($control-height);
+    @include button-primary;
+  }
+
+  // ================================================================
+  // Responsive
+  // ================================================================
+
+  @media (max-width: 700px) {
     padding: 0;
 
     &__content {
@@ -246,16 +399,24 @@
       border-radius: 0;
     }
 
-    &__tab span {
-      display: none;
+    &__layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
-    &__url {
-      flex-wrap: wrap;
+    &__nav {
+      flex-direction: row;
+      border-right: 0;
+      border-bottom: 1px solid $border-soft;
+    }
 
-      input {
-        flex-basis: 100%;
-      }
+    &__nav-item {
+      flex: 1 1 0;
+      justify-content: center;
+    }
+
+    &__nav-text small {
+      display: none;
     }
   }
 }

@@ -1,4 +1,4 @@
-// src/components/MultiChat/useTooltip.tsx
+// src/hooks/useTooltip.tsx
 
 "use client";
 
@@ -65,7 +65,7 @@ export default function useTooltip() {
             ? createPortal(
                   <div
                       ref={tooltipRef}
-                      className="multi-chat-panel__tooltip-portal"
+                      className="tooltip-portal"
                       style={{ left: tooltip.left, top: tooltip.top }}
                   >
                       {tooltip.text}

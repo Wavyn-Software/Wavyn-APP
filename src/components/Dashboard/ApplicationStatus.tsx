@@ -4,6 +4,8 @@
 
 import type { PropsWithChildren } from "react";
 
+import Skeleton from "@/components/Panel/Skeleton";
+
 import useSocket from "@/core/socket/useSocket";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
@@ -25,7 +27,14 @@ export default function ApplicationStatus({ children }: Readonly<PropsWithChildr
                 title={online ? "Conectado con la aplicación" : "Sin conexión con la aplicación"}
             >
                 <span className="status-dot" />
-                {status ? "Aplicación" : "Cargando..."}
+                {status ? (
+                    "Aplicación"
+                ) : (
+                    <Skeleton
+                        width={64}
+                        height={10}
+                    />
+                )}
             </span>
 
             {status && children}

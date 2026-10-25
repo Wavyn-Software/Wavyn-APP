@@ -6,13 +6,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Check, MessageSquareText, Pause, Wrench, WrenchOff, X } from "lucide-react";
 import { useState } from "react";
 
-import ChatModerationSection from "@/components/Chat/ChatModerationSection";
+import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import { ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
-import useTooltip from "@/components/MultiChat/useTooltip";
+import useTooltip from "@/hooks/useTooltip";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
 import { useToast } from "@/contexts/ToastContext";
@@ -233,7 +233,7 @@ export default function MultiChatPanel() {
         >
             {showConfiguration && (
                 <div className="panel__body panel__body--collapsible">
-                    <ChatModerationSection />
+                    <ChatConnectionSection />
 
                     <ChatPlatformsSection
                         value={settings.enableChats}

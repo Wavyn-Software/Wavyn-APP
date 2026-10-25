@@ -130,7 +130,10 @@ export default function FontStyleField<T extends FontStyle>({
                     />
                 </PanelField>
 
-                <PanelField label="Tamaño">
+                <PanelField
+                    label="Tamaño"
+                    className="panel-field--number"
+                >
                     <UnitNumberInput
                         value={value.fontSize}
                         min={8}
@@ -140,7 +143,10 @@ export default function FontStyleField<T extends FontStyle>({
                     />
                 </PanelField>
 
-                <PanelField label="Peso">
+                <PanelField
+                    label="Peso"
+                    className="panel-field--select"
+                >
                     <SettingSelect
                         value={String(value.fontWeight)}
                         options={fontWeights.map(weight => ({
@@ -152,7 +158,10 @@ export default function FontStyleField<T extends FontStyle>({
                 </PanelField>
 
                 {colorKey && color !== null && (
-                    <PanelField label="Color">
+                    <PanelField
+                        label="Color"
+                        className="panel-field--color"
+                    >
                         <ColorInput
                             value={color}
                             onChange={next => onChange({ [colorKey]: next } as Partial<T>)}
@@ -161,7 +170,10 @@ export default function FontStyleField<T extends FontStyle>({
                 )}
 
                 {showAlign && value.align && (
-                    <PanelField label="Alineación">
+                    <PanelField
+                        label="Alineación"
+                        className="panel-field--align"
+                    >
                         <AlignmentBottons
                             isTextAlign
                             value={value.align}

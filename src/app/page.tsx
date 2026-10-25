@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Construction, ExternalLink, ListClock, Monitor, RotateCwClock, Settings } from "lucide-react";
+import { ExternalLink, ListClock, Monitor, RotateCwClock, Settings, SlidersHorizontal } from "lucide-react";
 
 import Link from "next/link";
 
@@ -18,6 +18,8 @@ interface Page {
     routes: {
         overlay?: string;
         panel?: string;
+        /** Página de configuración dentro de la aplicación. */
+        config?: string;
     };
 }
 
@@ -28,7 +30,8 @@ const pages = [
         description: "Sistema de alertas del stream.",
         routes: {
             overlay: "/alerts",
-            panel: "/panel/alerts"
+            panel: "/panel/alerts",
+            config: "/config/alerts"
         }
     },
     {
@@ -45,7 +48,8 @@ const pages = [
         description: "Chat principal del stream.",
         routes: {
             overlay: "/chat",
-            panel: "/panel/chat"
+            panel: "/panel/chat",
+            config: "/config/chat"
         }
     },
     {
@@ -54,7 +58,8 @@ const pages = [
         description: "Chat con formato de WhatsApp para el stream.",
         routes: {
             overlay: "/wa-chat",
-            panel: "/panel/wa-chat"
+            panel: "/panel/wa-chat",
+            config: "/config/wa-chat"
         }
     },
     {
@@ -63,7 +68,8 @@ const pages = [
         description: "Chat en horizontal para el stream.",
         routes: {
             overlay: "/lineal-chat",
-            panel: "/panel/lineal-chat"
+            panel: "/panel/lineal-chat",
+            config: "/config/lineal-chat"
         }
     },
     {
@@ -72,7 +78,8 @@ const pages = [
         description: "Chat vertical unificado, sin controles de moderación ni etiquetas de plataforma.",
         routes: {
             overlay: "/vertical-chat",
-            panel: "/panel/vertical-chat"
+            panel: "/panel/vertical-chat",
+            config: "/config/vertical-chat"
         }
     },
     {
@@ -81,7 +88,8 @@ const pages = [
         description: "Overlay de redes sociales para el stream.",
         routes: {
             overlay: "/social-media",
-            panel: "/panel/social-media"
+            panel: "/panel/social-media",
+            config: "/config/social-media"
         }
     },
     {
@@ -90,7 +98,8 @@ const pages = [
         description: "Eventos para mostrar en el stream.",
         routes: {
             overlay: "/event",
-            panel: "/panel/event"
+            panel: "/panel/event",
+            config: "/config/event"
         }
     },
     {
@@ -99,7 +108,8 @@ const pages = [
         description: "Overlay de 'Starting Soon' para el stream.",
         routes: {
             overlay: "/starting-soon",
-            panel: "/panel/starting-soon"
+            panel: "/panel/starting-soon",
+            config: "/config/starting-soon"
         }
     },
     {
@@ -108,7 +118,8 @@ const pages = [
         description: "Overlay de 'Be Right Back' para el stream.",
         routes: {
             overlay: "/be-right-back",
-            panel: "/panel/be-right-back"
+            panel: "/panel/be-right-back",
+            config: "/config/be-right-back"
         }
     },
     {
@@ -117,7 +128,8 @@ const pages = [
         description: "Overlay de 'Ending' para el stream.",
         routes: {
             overlay: "/ending",
-            panel: "/panel/ending"
+            panel: "/panel/ending",
+            config: "/config/ending"
         }
     }
 ] as Page[];
@@ -144,7 +156,7 @@ const SECONDARY_LINKS = [
 
 function RouteColumn({ title, route }: Readonly<{ title: string; route?: string }>) {
     if (!route) {
-        return <div />;
+        return <div className="home-page-column home-page-column--empty" />;
     }
 
     return (
@@ -152,16 +164,21 @@ function RouteColumn({ title, route }: Readonly<{ title: string; route?: string 
             <span className="home-page-column-title">{title}</span>
 
             <div className="home-page-column-actions">
-                <CopyButton value={`http://localhost:5180${route}`} />
+                <CopyButton
+                    value={`http://localhost:5180${route}`}
+                    label={`Copiar URL del ${title.toLowerCase()}`}
+                />
 
                 <a
                     href={route}
                     target="_blank"
                     rel="noreferrer"
                     className="home-page-action"
+                    aria-label={`Abrir ${title.toLowerCase()}`}
+                    title={`Abrir ${title.toLowerCase()}`}
                 >
                     <ExternalLink size={15} />
-                    Abrir
+                    <span>Abrir</span>
                 </a>
             </div>
         </div>
@@ -203,21 +220,6 @@ export default function HomePage() {
                     )}
                 </div>
             </header>
-
-            <div className="home-message-development">
-                <div className="home-message-development-icon">
-                    <Construction size={40} />
-                </div>
-
-                <div className="home-message-development-content">
-                    <strong>Aplicación en desarrollo</strong>
-
-                    <p>
-                        La aplicación se encuentra en fase de desarrollo. Muchos de los componentes aún no están disponibles, y
-                        algunos pueden no funcionar correctamente.
-                    </p>
-                </div>
-            </div>
 
             <section className="home-grid">
                 {MAIN_LINKS.map(({ href, icon: Icon, title, description }) => (
@@ -282,6 +284,20 @@ export default function HomePage() {
 
                                 {page.description && <span>{page.description}</span>}
                             </div>
+
+                            {page.routes.config ? (
+                                <Link
+                                    href={page.routes.config}
+                                    className="home-page-action home-page-config"
+                                    aria-label={`Configurar ${page.name}`}
+                                    title={`Configurar ${page.name}`}
+                                >
+                                    <SlidersHorizontal size={15} />
+                                    <span>Configurar</span>
+                                </Link>
+                            ) : (
+                                <span />
+                            )}
 
                             <div className="home-page-columns">
                                 <RouteColumn

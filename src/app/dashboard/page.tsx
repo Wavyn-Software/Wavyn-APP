@@ -5,13 +5,13 @@ import { Code2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
 import PageHeader from "@/components/Page/PageHeader";
 import { PanelField } from "@/components/Panel/Fields";
 import Loading from "@/components/Panel/Loading";
 import PanelSection from "@/components/Panel/PanelSection";
 import PlatformTabs from "@/components/Panel/PlatformTabs";
-import useAutosaveStatus from "@/hooks/useAutosaveStatus";
+import { SkeletonList } from "@/components/Panel/Skeleton";
+import useAutosaveToast from "@/hooks/useAutosaveToast";
 
 import useEvent from "@/core/events/useEvent";
 
@@ -82,7 +82,7 @@ export default function Dashboard() {
     const [schedulerPaused, setSchedulerPaused] = useState(true);
     const [alertOverlayConnected, setAlertOverlayConnected] = useState<boolean | null>(null);
 
-    const { alerts, page, setPage, reload } = useAlerts();
+    const { alerts, loading: alertsLoading, page, setPage, reload } = useAlerts();
 
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
@@ -90,7 +90,7 @@ export default function Dashboard() {
     const [selectedActionPlatform, setSelectedActionPlatform] = useState<Platform>(Platform.Twitch);
     const [selectedEditPlatform, setSelectedEditPlatform] = useState<Platform>(Platform.Twitch);
 
-    const autosaveStatus = useAutosaveStatus(settingsSaving);
+    useAutosaveToast(settingsSaving);
 
     useEvent<AlertSchedulerStatus>(
         MessageType.AlertSchedulerStatus,
@@ -314,8 +314,6 @@ export default function Dashboard() {
                 actions={
                     <>
                         <div className="dashboard-header-actions">
-                            <AutosaveStatus status={autosaveStatus} />
-
                             <Link
                                 href="/custom/alerts"
                                 className="panel-button"
@@ -385,7 +383,10 @@ export default function Dashboard() {
                     </PanelField>
 
                     {settingsLoading ? (
-                        <Loading message="Cargando configuración..." />
+                        <SkeletonList
+                            count={4}
+                            height={60}
+                        />
                     ) : (
                         <AlertSettingsPanel
                             platform={selectedEditPlatform}
@@ -433,6 +434,7 @@ export default function Dashboard() {
 
                     <PendingAlerts
                         alerts={alerts.pending}
+                        loading={alertsLoading}
                         paused={schedulerPaused}
                         overlayConnected={alertOverlayConnected}
                         onTogglePause={toggleScheduler}
@@ -441,6 +443,7 @@ export default function Dashboard() {
 
                     <AlertHistory
                         alerts={alerts.history.items}
+                        loading={alertsLoading}
                         page={page}
                         total={alerts.history.total}
                         totalPages={alerts.history.totalPages}

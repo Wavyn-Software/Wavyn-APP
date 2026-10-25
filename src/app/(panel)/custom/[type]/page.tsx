@@ -67,7 +67,7 @@ function CustomEditor({
                 </Link>
             }
         >
-            {selectors && <div className="panel-grid panel-grid--3">{selectors}</div>}
+            {selectors && <div className="panel-row">{selectors}</div>}
 
             <div className="panel-callout">
                 <span className="panel-callout__icon">

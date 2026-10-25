@@ -52,15 +52,78 @@
   }
 }
 
+// Punto de estado con etiqueta: "● Cuenta Conectada", "● Realtime Activo".
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: $text-muted;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &__text {
+    margin-left: auto;
+    color: $text-secondary;
+  }
+
+  &--online .status-dot {
+    background: $success;
+    opacity: 1;
+    box-shadow: 0 0 8px rgba($success, 0.6);
+  }
+
+  &--pending .status-dot {
+    background: $warning;
+    opacity: 1;
+    box-shadow: 0 0 8px rgba($warning, 0.5);
+  }
+
+  &--online &__text {
+    color: $success;
+  }
+
+  &--pending &__text {
+    color: $warning;
+  }
+
+  // En el chip del dashboard: pequeño y con el valor junto a la etiqueta.
+  &--compact {
+    gap: 4px;
+    font-size: 10px;
+
+    .connection-indicator__text {
+      margin-left: 0;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      flex-basis: 6px;
+    }
+  }
+}
+
+// Cada plataforma en los paneles de chat: una fila por indicador.
+.connection-group .connection-indicator {
+  padding: 8px 10px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-sm;
+  background: rgba($text, 0.02);
+}
+
 .connection-chip {
   @include button;
 
   gap: 8px;
 
-  &__dots {
+  &__status {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 8px;
+    padding-left: 8px;
+    border-left: 1px solid $border-soft;
   }
 
   > svg:last-child {

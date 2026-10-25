@@ -33,7 +33,6 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   pointer-events: auto;
-  animation: panel-pop-in 0.2s ease;
 
   // Franja de color a la izquierda
   &::before {
@@ -72,6 +71,10 @@
   border-radius: $radius-sm;
   background: color-mix(in srgb, var(--toast-color) 14%, transparent);
   color: var(--toast-color);
+}
+
+.toast-spinner {
+  animation: loading-spin 0.9s linear infinite;
 }
 
 .toast-content {

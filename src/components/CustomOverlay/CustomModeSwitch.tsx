@@ -12,7 +12,11 @@ export default function CustomModeSwitch({
         <div className="panel-callout panel-callout--switch">
             <div>
                 <strong>Usar diseño personalizado</strong>
-                <span>Al activarlo, este código reemplaza el diseño visual predeterminado.</span>
+                <span>
+                    {checked
+                        ? "Este código reemplaza el diseño visual predeterminado."
+                        : "Puedes editar y guardar el código; se usará cuando actives el diseño personalizado."}
+                </span>
             </div>
 
             <Switch

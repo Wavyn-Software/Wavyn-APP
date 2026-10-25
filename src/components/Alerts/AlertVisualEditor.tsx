@@ -28,7 +28,12 @@ interface AlertVisualEditorProps {
     onVisualSettingsChange?(visual: AlertVisualSettings): void;
 }
 
-export default function AlertVisualEditor({ alertType, variant, platform, onVisualSettingsChange }: Readonly<AlertVisualEditorProps>) {
+export default function AlertVisualEditor({
+    alertType,
+    variant,
+    platform,
+    onVisualSettingsChange
+}: Readonly<AlertVisualEditorProps>) {
     const visual = variant.visual;
 
     const updateVisual = useCallback(
@@ -59,7 +64,7 @@ export default function AlertVisualEditor({ alertType, variant, platform, onVisu
 
             <div className="alert-editor-controls">
                 <PanelSection title="Dimensiones">
-                    <div className="panel-grid panel-grid--2">
+                    <div className="panel-row">
                         <NumberField
                             label="Ancho máximo"
                             unit="px"

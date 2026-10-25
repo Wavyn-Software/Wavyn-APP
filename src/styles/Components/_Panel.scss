@@ -26,6 +26,21 @@ $panel-transition: $transition;
   color: $text;
   font-family: Inter, system-ui, sans-serif;
 
+  // Página de configuración: `PageHeader` como barra superior (con borde
+  // inferior) y contenido alineado con el cuerpo del panel.
+  &__page-header {
+    flex: 0 0 auto;
+    padding: 16px max(18px, calc((100% - #{$panel-max-width}) / 2));
+    border-bottom: 1px solid $border-soft;
+    background: rgba($bg, 0.55);
+
+    .page-header {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+  }
+
   &__header {
     position: relative;
     z-index: 5;
@@ -76,11 +91,6 @@ $panel-transition: $transition;
     display: flex;
     align-items: center;
     gap: 8px;
-
-    .autosave-status-slot {
-      width: auto;
-      min-width: 0;
-    }
   }
 
   &__body {
@@ -134,6 +144,7 @@ $panel-transition: $transition;
     opacity 0.15s ease,
     border-color 0.15s ease;
 
+  // Elemento oculto: se atenúa el contenido salvo su interruptor de visibilidad.
   &--muted > .panel-section__body {
     opacity: 0.5;
   }
@@ -251,9 +262,58 @@ $panel-transition: $transition;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  &--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  // Las tarjetas de campo de una misma fila tienen la misma altura.
+  > .panel-field {
+    align-self: stretch;
+  }
+
+  // Un interruptor ocupa solo la primera columna, en su propia fila.
+  > .panel-field--inline {
+    grid-column: 1;
+
+    + * {
+      grid-column-start: 1;
+    }
+  }
+
   // Las secciones dentro de un grid se estiran a la misma altura.
   > .panel-section {
     align-self: stretch;
+  }
+}
+
+// Fila de campos: los de ancho fijo (fecha, número…) miden lo justo y los
+// demás ocupan el resto del ancho.
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+
+  > .panel-field {
+    flex: 1 1 240px;
+  }
+
+  > .panel-field--number,
+  > .panel-field--align,
+  > .panel-field--select,
+  > .panel-field--date,
+  > .panel-field--color,
+  > .panel-field--range,
+  > .panel-field--wide {
+    flex: 0 1 calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+  }
+
+  // Un interruptor ocupa su propia línea, con el ancho de un campo numérico.
+  > .panel-field--inline {
+    --panel-field-max: 210px;
+
+    flex: 0 1 calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+    margin-right: max(0px, calc(100% - var(--panel-field-max) - var(--panel-field-extra, 38px)));
   }
 }
 
@@ -283,6 +343,7 @@ $panel-transition: $transition;
   &__row {
     display: flex;
     align-items: flex-start;
+    justify-content: space-between;
     gap: 6px;
     min-width: 0;
   }
@@ -290,11 +351,70 @@ $panel-transition: $transition;
   &__control {
     flex: 1 1 auto;
     min-width: 0;
+    max-width: var(--panel-field-max, none);
   }
 
+  // Interruptor: centrado en vertical con su reset, que queda a la derecha.
   &--inline .panel-field__row {
     align-items: center;
-    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &--inline .panel-field__control {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+  }
+
+  // Ancho máximo del valor según su tipo: los controles numéricos o de
+  // selección no se estiran sin sentido. Sueltos, su tarjeta se ajusta al valor
+  // más el reset; en columnas ocupa la celda. Los textos ocupan todo el ancho.
+  &--number {
+    --panel-field-max: 210px;
+  }
+
+  &--align,
+  &--select,
+  &--date {
+    --panel-field-max: 222px;
+  }
+
+  &--color {
+    --panel-field-max: 242px;
+  }
+
+  &--range {
+    --panel-field-max: 362px;
+  }
+
+  &--wide {
+    --panel-field-max: 402px;
+  }
+
+  &--number,
+  &--align,
+  &--select,
+  &--date,
+  &--color,
+  &--range,
+  &--wide {
+    max-width: calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+  }
+
+  .panel-grid > &,
+  .panel-group & {
+    max-width: none;
+  }
+
+  // Cada campo va en su propia tarjeta: se ve dónde empieza y acaba y que el
+  // reset pertenece a su valor. Los grupos, listas y tipografía ya agrupan los suyos.
+  .panel &:not(.panel-group &, .panel-list__item &, .panel-font > &) {
+    padding: 10px 12px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.02);
+    // Reset + relleno y borde de la tarjeta.
+    --panel-field-extra: 64px;
   }
 }
 
@@ -464,6 +584,7 @@ $panel-transition: $transition;
 
   > .panel-input {
     flex: 1 1 auto;
+    min-width: 0;
   }
 
   .panel-switch {
@@ -786,6 +907,12 @@ $panel-transition: $transition;
 
   > .panel-font__family {
     flex: 2 1 220px;
+    max-width: 420px;
+  }
+
+  // Sin reset por campo: el valor ocupa todo el ancho del campo.
+  .panel-field__control {
+    max-width: none;
   }
 
   &__value {
@@ -813,6 +940,11 @@ $panel-transition: $transition;
     background: rgba($primary, 0.06);
     color: $primary-hover;
     font-size: 10px;
+    cursor: help;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
   }
 }
 
@@ -905,13 +1037,79 @@ $panel-transition: $transition;
   list-style: none;
 
   &__item {
+    position: relative;
     display: flex;
     align-items: flex-end;
-    gap: 10px;
+    gap: 12px;
     padding: 12px;
     border: 1px solid $border-soft;
     border-radius: $radius-md;
     background: rgba($text, 0.02);
+    transition: $panel-transition;
+
+    &:hover {
+      border-color: $glass-border-strong;
+    }
+
+    &--dragging {
+      opacity: 0.45;
+    }
+
+    // Línea donde se insertará el elemento arrastrado (en el hueco entre filas).
+    &--drop-before::before,
+    &--drop-after::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: $primary;
+      box-shadow: 0 0 8px rgba($primary, 0.6);
+      pointer-events: none;
+    }
+
+    &--drop-before::before {
+      top: -6px;
+    }
+
+    &--drop-after::after {
+      bottom: -6px;
+    }
+  }
+
+  // Asa para arrastrar y reordenar.
+  &__handle {
+    flex: 0 0 auto;
+    height: $control-height;
+    display: grid;
+    place-items: center;
+    margin: 0 -4px;
+    color: $text-muted;
+    cursor: grab;
+    touch-action: none;
+
+    &:hover {
+      color: $text;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  // Posición en la rotación.
+  &__index {
+    flex: 0 0 auto;
+    width: 26px;
+    height: $control-height;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-sm;
+    background: rgba($primary, 0.1);
+    color: $primary-hover;
+    font-size: 11px;
+    font-weight: 700;
   }
 
   &__fields {
@@ -922,18 +1120,72 @@ $panel-transition: $transition;
     gap: 10px;
   }
 
+  // Acciones agrupadas en un único control segmentado.
   &__actions {
+    flex: 0 0 auto;
+    height: $control-height;
     display: flex;
-    gap: 6px;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-sm;
+    background: rgba($text, 0.02);
+    box-sizing: border-box;
+
+    button {
+      width: 30px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: $text-secondary;
+      cursor: pointer;
+      transition: $panel-transition;
+
+      &:hover:not(:disabled) {
+        background: rgba($text, 0.06);
+        color: $text;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+    }
+
+    .panel-list__delete {
+      margin-left: 2px;
+      color: $danger;
+
+      &:hover:not(:disabled) {
+        background: rgba($danger, 0.12);
+        color: $danger;
+      }
+    }
+  }
+
+  &__separator {
+    width: 1px;
+    height: 60%;
+    margin: 0 2px;
+    background: $border-soft;
   }
 }
 
 // ================================================================
-// Controles compartidos (solo dentro de los paneles; el editor de
-// alertas conserva su diseño)
+// Controles compartidos dentro de los paneles y el Dashboard (fuera de
+// ellos estos componentes conservan su diseño original)
 // ================================================================
 
-.panel {
+.panel,
+.dashboard {
   .font-selector-trigger,
   .form-select-trigger,
   .icon-picker__trigger,
@@ -964,10 +1216,10 @@ $panel-transition: $transition;
     border-color: $input-border;
   }
 
-  // Vista previa fija de Redes Sociales: alineada con el cuerpo del panel.
+  // Vista previa de Redes Sociales: primera tarjeta del cuerpo del panel.
   .socialmedia-preview {
-    width: auto;
-    margin: 16px max(18px, calc((100% - #{$panel-max-width}) / 2)) 0;
+    width: 100%;
+    margin: 0;
     background: $surface;
   }
 
@@ -992,7 +1244,8 @@ $panel-transition: $transition;
 // ================================================================
 
 @media (max-width: 900px) {
-  .panel-grid--3 {
+  .panel-grid--3,
+  .panel-grid--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1004,6 +1257,7 @@ $panel-transition: $transition;
 
   .panel-grid--2,
   .panel-grid--3,
+  .panel-grid--4,
   .panel-list__fields {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1019,4 +1273,49 @@ $panel-transition: $transition;
   .panel-toggle span {
     display: none;
   }
+}
+
+// ================================================================
+// Paginación
+// ================================================================
+
+.panel-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  .panel-button--icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  &__page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $text-muted;
+    font-size: 11px;
+    white-space: nowrap;
+
+    .panel-number {
+      width: 64px;
+      height: 32px;
+    }
+  }
+}
+
+.panel-empty {
+  margin: 0;
+  padding: 22px 12px;
+  border: 1px dashed $glass-border;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: 12px;
+  text-align: center;
+}
+
+.panel-pill {
+  @include pill;
 }

@@ -23,7 +23,6 @@ interface Props {
     onSave: (tab: CodeTab) => void;
     /** Guarda también al perder el foco. */
     saveOnBlur?: boolean;
-    disabled?: boolean;
     label?: string;
 }
 
@@ -35,7 +34,6 @@ export default function CodeTabsEditor({
     onChange,
     onSave,
     saveOnBlur = false,
-    disabled = false,
     label = "Código personalizado"
 }: Readonly<Props>) {
     const [tab, setTab] = useState<CodeTab>("html");
@@ -43,7 +41,7 @@ export default function CodeTabsEditor({
     const current = TABS.find(item => item.id === tab) ?? TABS[0];
 
     return (
-        <div className={`code-tabs ${disabled ? "code-tabs--disabled" : ""}`}>
+        <div className="code-tabs">
             <div
                 className="code-tabs__list"
                 role="tablist"

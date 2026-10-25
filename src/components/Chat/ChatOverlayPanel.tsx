@@ -6,7 +6,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSection";
-import ChatModerationSection from "@/components/Chat/ChatModerationSection";
+import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import { NumberField, SwitchField } from "@/components/Panel/Fields";
@@ -55,7 +55,7 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
             saving={saving}
             loading={loading}
         >
-            <ChatModerationSection />
+            <ChatConnectionSection />
 
             <ChatPlatformsSection
                 value={settings.enableChats}
@@ -70,46 +70,44 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
                 title="Eliminar mensajes después de un tiempo"
                 description="Establece el tiempo de vida de los mensajes. 0 = ∞ (no se elimina)."
             >
-                <div className="panel-grid panel-grid--3">
-                    <NumberField
-                        label="Tiempo de vida de los mensajes"
-                        unit="segundos"
-                        min={0}
-                        value={settings.messageTimeout}
-                        defaultValue={defaults.messageTimeout}
-                        onChange={value => change("messageTimeout", value as T["messageTimeout"])}
-                    />
-                </div>
+                <NumberField
+                    label="Tiempo de vida de los mensajes"
+                    unit="segundos"
+                    min={0}
+                    value={settings.messageTimeout}
+                    defaultValue={defaults.messageTimeout}
+                    onChange={value => change("messageTimeout", value as T["messageTimeout"])}
+                />
             </PanelSection>
 
-            <div className="panel-grid panel-grid--2">
-                <FontStyleField
-                    title="Autor"
-                    value={settings.authorStyle}
-                    defaultValue={defaults.authorStyle}
-                    onChange={values => patch("authorStyle", values as Partial<T["authorStyle"]>)}
-                />
+            <FontStyleField
+                title="Autor"
+                value={settings.authorStyle}
+                defaultValue={defaults.authorStyle}
+                onChange={values => patch("authorStyle", values as Partial<T["authorStyle"]>)}
+            />
 
-                <FontStyleField
-                    title="Mensaje"
-                    value={settings.messageStyle}
-                    defaultValue={defaults.messageStyle}
-                    onChange={values => patch("messageStyle", values as Partial<T["messageStyle"]>)}
-                />
-            </div>
+            <FontStyleField
+                title="Mensaje"
+                value={settings.messageStyle}
+                defaultValue={defaults.messageStyle}
+                onChange={values => patch("messageStyle", values as Partial<T["messageStyle"]>)}
+            />
 
             <PanelSection
                 title="Imágenes"
                 description="Tamaño y fuentes de los emotes."
             >
-                <SwitchField
-                    label="Usar emotes de 7TV"
-                    value={settings.enableEmote["7TV"]}
-                    defaultValue={defaults.enableEmote["7TV"]}
-                    onChange={value => patch("enableEmote", { "7TV": value } as Partial<T["enableEmote"]>)}
-                />
+                <div className="panel-row">
+                    <SwitchField
+                        label="Usar emotes de 7TV"
+                        value={settings.enableEmote["7TV"]}
+                        defaultValue={defaults.enableEmote["7TV"]}
+                        onChange={value => patch("enableEmote", { "7TV": value } as Partial<T["enableEmote"]>)}
+                    />
 
-                <div className="panel-grid panel-grid--2">{imageFields}</div>
+                    {imageFields}
+                </div>
             </PanelSection>
 
             <ChatMessageFiltersSection
