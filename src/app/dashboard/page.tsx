@@ -1,12 +1,17 @@
 // src/app/dashboard/page.tsx
 "use client";
 
-import { Code2, House } from "lucide-react";
+import { Code2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
-import useAutosaveStatus from "@/hooks/useAutosaveStatus";
+import PageHeader from "@/components/Page/PageHeader";
+import { PanelField } from "@/components/Panel/Fields";
+import Loading from "@/components/Panel/Loading";
+import PanelSection from "@/components/Panel/PanelSection";
+import PlatformTabs from "@/components/Panel/PlatformTabs";
+import { SkeletonList } from "@/components/Panel/Skeleton";
+import useAutosaveToast from "@/hooks/useAutosaveToast";
 
 import useEvent from "@/core/events/useEvent";
 
@@ -37,7 +42,6 @@ import { Platform } from "@/shared/platform/Platform";
 
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import SettingSelect from "@/components/Settings/SettingSelect";
 import type { UserData } from "@/shared/models/UserData";
 
@@ -78,7 +82,7 @@ export default function Dashboard() {
     const [schedulerPaused, setSchedulerPaused] = useState(true);
     const [alertOverlayConnected, setAlertOverlayConnected] = useState<boolean | null>(null);
 
-    const { alerts, page, setPage, reload } = useAlerts();
+    const { alerts, loading: alertsLoading, page, setPage, reload } = useAlerts();
 
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
@@ -86,7 +90,7 @@ export default function Dashboard() {
     const [selectedActionPlatform, setSelectedActionPlatform] = useState<Platform>(Platform.Twitch);
     const [selectedEditPlatform, setSelectedEditPlatform] = useState<Platform>(Platform.Twitch);
 
-    const autosaveStatus = useAutosaveStatus(settingsSaving);
+    useAutosaveToast(settingsSaving);
 
     useEvent<AlertSchedulerStatus>(
         MessageType.AlertSchedulerStatus,
@@ -303,152 +307,86 @@ export default function Dashboard() {
 
     return (
         <main className="dashboard">
-            <header className="dashboard-header">
-                <div className="dashboard-header-left">
-                    <Link
-                        href="/"
-                        className="dashboard-header-home"
-                    >
-                        <House size={16} />
-                        Inicio
-                    </Link>
+            <PageHeader
+                title="Dashboard"
+                subtitle="Configura, prueba y supervisa tus alertas."
+                actionsClassName="dashboard-header-status"
+                actions={
+                    <>
+                        <div className="dashboard-header-actions">
+                            <Link
+                                href="/custom/alerts"
+                                className="panel-button"
+                            >
+                                <Code2 size={14} /> Código personalizado
+                            </Link>
+                        </div>
 
-                    <div>
-                        <h1 className="dashboard-title">Dashboard</h1>
+                        <ApplicationStatus>
+                            <StreamElementsConnectionButton
+                                platform={Platform.Twitch}
+                                icon={siTwitch}
+                            />
 
-                        <p className="dashboard-subtitle">Configura, prueba y supervisa tus alertas.</p>
-                    </div>
-                </div>
+                            <StreamElementsConnectionButton
+                                platform={Platform.Kick}
+                                icon={siKick}
+                            />
 
-                <div className="dashboard-header-status">
-                    <div className="dashboard-header-actions">
-                        <AutosaveStatus status={autosaveStatus} />
+                            <StreamElementsConnectionButton
+                                platform={Platform.YouTube}
+                                icon={siYoutube}
+                            />
+                        </ApplicationStatus>
+                    </>
+                }
+            />
 
-                        <Link href="/custom/alerts" className="custom-editor__shortcut">
-                            <Code2 size={15} /> Código personalizado
-                        </Link>
-                    </div>
-
-                    <ApplicationStatus>
-                        <StreamElementsConnectionButton
-                            platform={Platform.Twitch}
-                            icon={siTwitch}
-                        />
-
-                        <StreamElementsConnectionButton
-                            platform={Platform.Kick}
-                            icon={siKick}
-                        />
-
-                        <StreamElementsConnectionButton
-                            platform={Platform.YouTube}
-                            icon={siYoutube}
-                        />
-                    </ApplicationStatus>
-                </div>
-            </header>
-
-            <section className="dashboard-actions">
-                <DashboardActions
-                    platform={selectedActionPlatform}
-                    onPlatformChange={setSelectedActionPlatform}
-                    follow={follow}
-                    subscribe={subscribe}
-                    raid={raid}
-                    tip={tip}
-                    cheer={cheer}
-                    subscribeGifted={subscribeGifted}
-                    subscribePrime={subscribePrime}
-                />
-            </section>
+            <DashboardActions
+                platform={selectedActionPlatform}
+                onPlatformChange={setSelectedActionPlatform}
+                follow={follow}
+                subscribe={subscribe}
+                raid={raid}
+                tip={tip}
+                cheer={cheer}
+                subscribeGifted={subscribeGifted}
+                subscribePrime={subscribePrime}
+            />
 
             <div className="dashboard-workspace">
-                <aside className="dashboard-settings">
-                    <div className="dashboard-sectionHeader">
-                        <div>
-                            <span className="dashboard-sectionEyebrow">Configuración</span>
+                <PanelSection
+                    title="Editar alerta"
+                    description="Textos, sonido, imagen y variantes de cada alerta."
+                    className="dashboard-settings"
+                >
+                    <PlatformTabs
+                        compact
+                        value={selectedEditPlatform}
+                        onChange={handleEditPlatformChange}
+                    />
 
-                            <h2>Editar alerta</h2>
-                        </div>
-                    </div>
+                    <PanelField label="Tipo de alerta">
+                        <SettingSelect
+                            value={selectedAlertType}
+                            onChange={setSelectedAlertType}
+                            options={alertsForPlatform.map(alert => {
+                                const enabledKey = `streamelements.${selectedEditPlatform}.${getAlertSettingsKey(alert.id)}.enabled`;
 
-                    <div className="dashboard-alertSelector">
-                        <div className="dashboard-editor-platforms">
-                            <button
-                                type="button"
-                                className={`dashboard-editor-platform ${
-                                    selectedEditPlatform === Platform.Twitch ? "dashboard-editor-platform--active" : ""
-                                }`}
-                                onClick={() => handleEditPlatformChange(Platform.Twitch)}
-                            >
-                                <SimpleIconComponent
-                                    icon={siTwitch}
-                                    size={16}
-                                />
-
-                                <span>Twitch</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                className={`dashboard-editor-platform ${
-                                    selectedEditPlatform === Platform.Kick ? "dashboard-editor-platform--active" : ""
-                                }`}
-                                onClick={() => handleEditPlatformChange(Platform.Kick)}
-                            >
-                                <SimpleIconComponent
-                                    icon={siKick}
-                                    size={16}
-                                />
-
-                                <span>Kick</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                className={`dashboard-editor-platform ${
-                                    selectedEditPlatform === Platform.YouTube ? "dashboard-editor-platform--active" : ""
-                                }`}
-                                onClick={() => handleEditPlatformChange(Platform.YouTube)}
-                            >
-                                <SimpleIconComponent
-                                    icon={siYoutube}
-                                    size={16}
-                                />
-
-                                <span>YouTube</span>
-                            </button>
-                        </div>
-
-                        <label className="dashboard-alertSelectorLabel">
-                            Tipo de alerta
-                            <SettingSelect
-                                value={selectedAlertType}
-                                onChange={setSelectedAlertType}
-                                options={alertsForPlatform.map(alert => {
-                                    const enabledKey = `streamelements.${selectedEditPlatform}.${getAlertSettingsKey(alert.id)}.enabled`;
-
-                                    const enabled = settings[enabledKey] !== "false";
-
-                                    return {
-                                        value: alert.id,
-                                        label: `${alert.icon} ${alert.title}`,
-                                        tag: enabled ? "Activada" : "Desactivada"
-                                    };
-                                })}
-                            />
-                        </label>
-                    </div>
+                                return {
+                                    value: alert.id,
+                                    label: `${alert.icon} ${alert.title}`,
+                                    tag: settings[enabledKey] !== "false" ? "Activada" : "Desactivada"
+                                };
+                            })}
+                        />
+                    </PanelField>
 
                     {settingsLoading ? (
-                        <div className="alert-editor-loading">
-                            <div className="alert-editor-loading-spinner" />
-
-                            <div className="alert-editor-loading-content">
-                                <strong>Cargando configuración</strong>
-                                <span>Preparando la configuración...</span>
-                            </div>
-                        </div>
+                        <SkeletonList
+                            count={4}
+                            height={60}
+                        />
                     ) : (
                         <AlertSettingsPanel
                             platform={selectedEditPlatform}
@@ -465,76 +403,55 @@ export default function Dashboard() {
                             onVariantChange={updateVariant}
                         />
                     )}
-                </aside>
+                </PanelSection>
 
-                <section className="dashboard-editor">
-                    <div className="dashboard-sectionHeader">
-                        <div>
-                            <span className="dashboard-sectionEyebrow">Diseño</span>
-
-                            <h2>Editor visual</h2>
-                        </div>
-                    </div>
-
+                <PanelSection
+                    title="Editor visual"
+                    description="Vista previa y estilo de la alerta seleccionada."
+                    className="dashboard-editor"
+                >
                     {settingsLoading ? (
-                        <div className="alert-editor-loading">
-                            <div className="alert-editor-loading-spinner" />
-
-                            <div className="alert-editor-loading-content">
-                                <strong>Cargando configuración</strong>
-                                <span>Preparando el editor visual...</span>
-                            </div>
-                        </div>
+                        <Loading message="Preparando el editor visual..." />
                     ) : (
                         <AlertVisualEditor
                             key={`${selectedAlert.id}-${selectedVariantId}`}
                             alertType={selectedAlert.id}
                             platform={selectedEditPlatform}
                             variant={currentVariant}
-                            onVisualSettingsChange={visual =>
-                                updateVariant({
-                                    visual
-                                })
-                            }
+                            onVisualSettingsChange={visual => updateVariant({ visual })}
                         />
                     )}
-                </section>
+                </PanelSection>
             </div>
 
-            <section className="dashboard-activity">
-                <div className="dashboard-activity-header">
-                    <span className="dashboard-sectionEyebrow">Actividad</span>
-
-                    <h2>Estado de las alertas</h2>
-                </div>
-
+            <PanelSection
+                title="Estado de las alertas"
+                description="Alerta en reproducción, cola de pendientes e historial."
+                className="dashboard-activity"
+            >
                 <div className="dashboard-alerts">
-                    <div className="dashboard-alerts-playing">
-                        <PlayingAlert alert={alerts.playing} />
-                    </div>
+                    <PlayingAlert alert={alerts.playing} />
 
-                    <div className="dashboard-alerts-pending">
-                        <PendingAlerts
-                            alerts={alerts.pending}
-                            paused={schedulerPaused}
-                            overlayConnected={alertOverlayConnected}
-                            onTogglePause={toggleScheduler}
-                            onCancel={cancelAlert}
-                        />
-                    </div>
+                    <PendingAlerts
+                        alerts={alerts.pending}
+                        loading={alertsLoading}
+                        paused={schedulerPaused}
+                        overlayConnected={alertOverlayConnected}
+                        onTogglePause={toggleScheduler}
+                        onCancel={cancelAlert}
+                    />
 
-                    <div className="dashboard-alerts-history">
-                        <AlertHistory
-                            alerts={alerts.history.items}
-                            page={page}
-                            total={alerts.history.total}
-                            totalPages={alerts.history.totalPages}
-                            onPageChange={setPage}
-                            onReplay={replayAlert}
-                        />
-                    </div>
+                    <AlertHistory
+                        alerts={alerts.history.items}
+                        loading={alertsLoading}
+                        page={page}
+                        total={alerts.history.total}
+                        totalPages={alerts.history.totalPages}
+                        onPageChange={setPage}
+                        onReplay={replayAlert}
+                    />
                 </div>
-            </section>
+            </PanelSection>
         </main>
     );
 }

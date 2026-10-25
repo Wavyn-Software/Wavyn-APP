@@ -2,22 +2,13 @@
 
 "use client";
 
-import {
-    CalendarDays,
-    CheckCircle2,
-    CircleCheck,
-    Download,
-    House,
-    LoaderCircle,
-    RefreshCw,
-    RotateCcw,
-    Sparkles
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, CircleCheck, Download, LoaderCircle, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import packageJson from "../../../package.json";
 import useEvent from "@/core/events/useEvent";
+import PageHeader from "@/components/Page/PageHeader";
 import Loading from "@/components/Panel/Loading";
 import { MessageType } from "@/shared/socket/MessageType";
 import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
@@ -73,6 +64,18 @@ function compareVersions(current: string, latest: string): number {
     }
 
     return 0;
+}
+
+function InfoRow({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
+    return (
+        <div className="update-info-row">
+            <div className="update-info-row-content">
+                <span className="update-info-row-label">{label}</span>
+
+                <span className="update-info-row-value">{children}</span>
+            </div>
+        </div>
+    );
 }
 
 export default function UpdatePage() {
@@ -315,23 +318,10 @@ export default function UpdatePage() {
 
     return (
         <main className="update-page">
-            <header className="update-page-header">
-                <div className="update-page-header-left">
-                    <Link
-                        href="/"
-                        className="update-page-header-home"
-                    >
-                        <House size={16} />
-                        Inicio
-                    </Link>
-
-                    <div>
-                        <h1 className="update-page-title">Actualización</h1>
-
-                        <p className="update-page-subtitle">Comprueba si existe una nueva versión de Wavyn - APP.</p>
-                    </div>
-                </div>
-            </header>
+            <PageHeader
+                title="Actualización"
+                subtitle="Comprueba si existe una nueva versión de Wavyn - APP."
+            />
 
             <div className="update-page-workspace">
                 <section className="update-page-settings">
@@ -349,23 +339,11 @@ export default function UpdatePage() {
 
                     <div className="update-card-body">
                         <div className="update-info">
-                            <div className="update-info-row">
-                                <div className="update-info-row-content">
-                                    <span className="update-info-row-label">Versión instalada</span>
+                            <InfoRow label="Versión instalada">v{currentVersion}</InfoRow>
 
-                                    <span className="update-info-row-value">v{currentVersion}</span>
-                                </div>
-                            </div>
-
-                            <div className="update-info-row">
-                                <div className="update-info-row-content">
-                                    <span className="update-info-row-label">Última versión</span>
-
-                                    <span className="update-info-row-value">
-                                        {isChecking ? "Comprobando..." : latestVersion ? `v${latestVersion}` : "—"}
-                                    </span>
-                                </div>
-                            </div>
+                            <InfoRow label="Última versión">
+                                {isChecking ? "Comprobando..." : latestVersion ? `v${latestVersion}` : "—"}
+                            </InfoRow>
 
                             <div className={`update-info-row update-info-row--status update-info-row--${status}`}>
                                 <div className="update-info-row-status-icon">

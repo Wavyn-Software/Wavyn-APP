@@ -70,5 +70,11 @@ export default function CustomOverlayRenderer({ type, settings, data }: Readonly
         };
     }, [serializedData, settings.css, settings.html, settings.js, type]);
 
-    return <div ref={containerRef} className={`custom-overlay custom-overlay--${type}`} data-custom-overlay={type} />;
+    return (
+        <div
+            ref={containerRef}
+            className={`custom-overlay custom-overlay--${type}`}
+            data-custom-overlay={type}
+        />
+    );
 }

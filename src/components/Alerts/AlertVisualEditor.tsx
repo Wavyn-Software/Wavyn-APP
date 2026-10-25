@@ -10,8 +10,8 @@ import AlertTextStyleField from "./AlertTextStyleField";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "./AlertImageStyleField";
 
-import NumberInput from "@/components/Panel/NumberInput";
-import ResetButton from "@/components/Panel/ResetButton";
+import { NumberField } from "@/components/Panel/Fields";
+import PanelSection from "@/components/Panel/PanelSection";
 import { DEFAULT_ALERT_VISUAL_SETTINGS } from "@/shared/models/AlertVisualSettings";
 import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
@@ -28,7 +28,12 @@ interface AlertVisualEditorProps {
     onVisualSettingsChange?(visual: AlertVisualSettings): void;
 }
 
-export default function AlertVisualEditor({ alertType, variant, platform, onVisualSettingsChange }: Readonly<AlertVisualEditorProps>) {
+export default function AlertVisualEditor({
+    alertType,
+    variant,
+    platform,
+    onVisualSettingsChange
+}: Readonly<AlertVisualEditorProps>) {
     const visual = variant.visual;
 
     const updateVisual = useCallback(
@@ -58,61 +63,29 @@ export default function AlertVisualEditor({ alertType, variant, platform, onVisu
             />
 
             <div className="alert-editor-controls">
-                <div className="alert-editor-group">
-                    <div className="alert-editor-group-header">
-                        <h3>Dimensiones</h3>
+                <PanelSection title="Dimensiones">
+                    <div className="panel-row">
+                        <NumberField
+                            label="Ancho máximo"
+                            unit="px"
+                            min={100}
+                            step={10}
+                            value={visual.maxWidth}
+                            defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.maxWidth}
+                            onChange={maxWidth => updateVisual(current => ({ ...current, maxWidth }))}
+                        />
+
+                        <NumberField
+                            label="Alto máximo"
+                            unit="px"
+                            min={100}
+                            step={10}
+                            value={visual.maxHeight}
+                            defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.maxHeight}
+                            onChange={maxHeight => updateVisual(current => ({ ...current, maxHeight }))}
+                        />
                     </div>
-
-                    <div className="alert-editor-row">
-                        <label className="alert-editor-field">
-                            <span>Ancho máximo</span>
-
-                            <div className="alert-editor-control-with-reset">
-                              <div className="alert-editor-number">
-                                <NumberInput
-                                    min={100}
-                                    step={10}
-                                    value={visual.maxWidth}
-                                    onChange={event =>
-                                        updateVisual(current => ({
-                                            ...current,
-
-                                            maxWidth: Number(event.target.value)
-                                        }))
-                                    }
-                                />
-
-                                <span>px</span>
-                              </div>
-                              <ResetButton value={visual.maxWidth} defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.maxWidth} onReset={() => updateVisual(current => ({ ...current, maxWidth: DEFAULT_ALERT_VISUAL_SETTINGS.maxWidth }))} />
-                            </div>
-                        </label>
-
-                        <label className="alert-editor-field">
-                            <span>Alto máximo</span>
-
-                            <div className="alert-editor-control-with-reset">
-                              <div className="alert-editor-number">
-                                <NumberInput
-                                    min={100}
-                                    step={10}
-                                    value={visual.maxHeight}
-                                    onChange={event =>
-                                        updateVisual(current => ({
-                                            ...current,
-
-                                            maxHeight: Number(event.target.value)
-                                        }))
-                                    }
-                                />
-
-                                <span>px</span>
-                              </div>
-                              <ResetButton value={visual.maxHeight} defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.maxHeight} onReset={() => updateVisual(current => ({ ...current, maxHeight: DEFAULT_ALERT_VISUAL_SETTINGS.maxHeight }))} />
-                            </div>
-                        </label>
-                    </div>
-                </div>
+                </PanelSection>
 
                 <AlertImageStyleField
                     value={visual.imageStyle}

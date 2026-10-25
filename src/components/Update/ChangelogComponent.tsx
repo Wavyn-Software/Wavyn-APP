@@ -2,15 +2,14 @@
 
 "use client";
 
-import { CalendarDays, PackageOpen } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Loading from "@/components/Panel/Loading";
 import ChangelogDataComponent from "./ChangelogDataComponent";
 
-const DEFAULT_VERSIONS_PER_PAGE = 8;
-const ENORMOUS_VERSIONS_PER_PAGE = DEFAULT_VERSIONS_PER_PAGE * 2;
-const BIG_VERSIONS_PER_PAGE = Math.floor(DEFAULT_VERSIONS_PER_PAGE * 1.5);
-const COMPACT_VERSIONS_PER_PAGE = DEFAULT_VERSIONS_PER_PAGE / 2;
+// Ancho por defecto de .changelog-tab (se mide el real) y gap de .changelog-tabs.
+const TAB_WIDTH = 88;
+const TAB_GAP = 4;
 
 interface ChangelogData {
     version: string;
@@ -50,38 +49,60 @@ function getVersionType(type: ChangelogData["type"]) {
     }
 }
 
+interface PageButtonProps {
+    icon: LucideIcon;
+    label: string;
+    disabled: boolean;
+    onClick: () => void;
+}
+
+function PageButton({ icon: Icon, label, disabled, onClick }: Readonly<PageButtonProps>) {
+    return (
+        <button
+            type="button"
+            className="changelog-page-button"
+            aria-label={label}
+            title={label}
+            disabled={disabled}
+            onClick={onClick}
+        >
+            <Icon size={15} />
+        </button>
+    );
+}
+
 export default function ChangelogComponent() {
     const [isLoading, setIsLoading] = useState(true);
     const [changelogData, setChangelogData] = useState<ChangelogData[]>([]);
 
     const [currentPage, setCurrentPage] = useState(0);
-    const [versionsPerPage, setVersionsPerPage] = useState(DEFAULT_VERSIONS_PER_PAGE);
+    const [versionsPerPage, setVersionsPerPage] = useState(8);
 
+    const tabsRef = useRef<HTMLDivElement>(null);
+
+    /*
+     * Solo se muestran las versiones que caben en la barra de pestañas;
+     * el resto se alcanza con la paginación (sin scroll horizontal).
+     */
     useEffect(() => {
-        const handleResize = () => {
-            const width = window.innerWidth;
+        const tabs = tabsRef.current;
 
-            console.log("Ancho de ventana:", width);
+        if (!tabs) {
+            return;
+        }
 
-            if (width <= 775) {
-                setVersionsPerPage(COMPACT_VERSIONS_PER_PAGE);
-            } else if (width <= 1250) {
-                setVersionsPerPage(DEFAULT_VERSIONS_PER_PAGE);
-            } else if (width <= 1600) {
-                setVersionsPerPage(BIG_VERSIONS_PER_PAGE);
-            } else {
-                setVersionsPerPage(ENORMOUS_VERSIONS_PER_PAGE);
-            }
-        };
+        const observer = new ResizeObserver(([entry]) => {
+            const width = entry.contentRect.width;
 
-        handleResize();
+            const tabWidth = (tabs.firstElementChild as HTMLElement | null)?.offsetWidth || TAB_WIDTH;
 
-        window.addEventListener("resize", handleResize);
+            setVersionsPerPage(Math.max(1, Math.floor((width + TAB_GAP) / (tabWidth + TAB_GAP))));
+        });
 
-        return () => {
-            window.removeEventListener("resize", handleResize);
-        };
-    }, []);
+        observer.observe(tabs);
+
+        return () => observer.disconnect();
+    }, [isLoading]);
 
     const groups = useMemo(() => {
         const grouped = new Map<string, ChangelogData[]>();
@@ -167,54 +188,23 @@ export default function ChangelogComponent() {
                     <div className="changelog-tabs-wrapper">
                         <div className="changelog-tabs-pagination">
                             <div className="changelog-tabs-pagination-buttons">
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Primera página de versiones"
-                                    title="Primera página"
+                                <PageButton
+                                    icon={ChevronsLeft}
+                                    label="Primera página"
                                     disabled={currentPage === 0}
                                     onClick={() => setCurrentPage(0)}
-                                >
-                                    {"<<"}
-                                </button>
+                                />
 
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Página anterior de versiones"
-                                    title="Página anterior"
+                                <PageButton
+                                    icon={ChevronLeft}
+                                    label="Página anterior"
                                     disabled={currentPage === 0}
                                     onClick={() => setCurrentPage(page => Math.max(0, page - 1))}
-                                >
-                                    {"<"}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Página siguiente de versiones"
-                                    title="Página siguiente"
-                                    disabled={currentPage >= totalPages - 1}
-                                    onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
-                                    data-button-responsive="true"
-                                >
-                                    {">"}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Última página de versiones"
-                                    title="Última página"
-                                    disabled={currentPage >= totalPages - 1}
-                                    onClick={() => setCurrentPage(totalPages - 1)}
-                                    data-button-responsive="true"
-                                >
-                                    {">>"}
-                                </button>
+                                />
                             </div>
 
                             <div
+                                ref={tabsRef}
                                 className="changelog-tabs"
                                 role="tablist"
                                 aria-label="Versiones"
@@ -235,29 +225,19 @@ export default function ChangelogComponent() {
                             </div>
 
                             <div className="changelog-tabs-pagination-buttons">
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Página siguiente de versiones"
-                                    title="Página siguiente"
+                                <PageButton
+                                    icon={ChevronRight}
+                                    label="Página siguiente"
                                     disabled={currentPage >= totalPages - 1}
                                     onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
-                                    data-button-responsive-hidden="true"
-                                >
-                                    {">"}
-                                </button>
+                                />
 
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Última página de versiones"
-                                    title="Última página"
+                                <PageButton
+                                    icon={ChevronsRight}
+                                    label="Última página"
                                     disabled={currentPage >= totalPages - 1}
                                     onClick={() => setCurrentPage(totalPages - 1)}
-                                    data-button-responsive-hidden="true"
-                                >
-                                    {">>"}
-                                </button>
+                                />
                             </div>
                         </div>
                     </div>

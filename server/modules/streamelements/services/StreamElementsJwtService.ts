@@ -1,25 +1,12 @@
 // server/modules/streamelements/services/StreamElementsJwtService.ts
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
-import { Platform } from "@/shared/platform/Platform";
-import { SettingsKey } from "@/shared/settings/SettingsKey";
+import type { Platform } from "@/shared/platform/Platform";
+import { streamElementsKey } from "@/shared/settings/SettingsKey";
 
 class StreamElementsJwtService {
-    private getKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_JWT;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_JWT;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_JWT;
-        }
-    }
-
     get(platform: Platform): string | null {
-        return SettingsRepository.get(this.getKey(platform));
+        return SettingsRepository.get(streamElementsKey(platform, "jwt"));
     }
 
     getOrThrow(platform: Platform): string {
@@ -33,11 +20,11 @@ class StreamElementsJwtService {
     }
 
     set(platform: Platform, jwt: string) {
-        SettingsRepository.set(this.getKey(platform), jwt);
+        SettingsRepository.set(streamElementsKey(platform, "jwt"), jwt);
     }
 
     remove(platform: Platform) {
-        SettingsRepository.remove(this.getKey(platform));
+        SettingsRepository.remove(streamElementsKey(platform, "jwt"));
     }
 
     isConfigured(platform: Platform): boolean {

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, LoaderCircle, TriangleAlert, X } from "lucide-react";
 
 export type ToastType = "success" | "error" | "warning" | "info";
 
@@ -16,6 +16,9 @@ export interface ToastData {
     message?: string;
 
     duration?: number;
+
+    /** Muestra un spinner en lugar del icono. */
+    loading?: boolean;
 }
 
 interface Props {
@@ -32,12 +35,15 @@ const icons = {
 };
 
 export default function Toast({ toast, onClose }: Readonly<Props>) {
-    const Icon = icons[toast.type];
+    const Icon = toast.loading ? LoaderCircle : icons[toast.type];
 
     return (
         <div className={`toast toast--${toast.type}`}>
             <div className="toast-icon">
-                <Icon size={18} />
+                <Icon
+                    size={18}
+                    className={toast.loading ? "toast-spinner" : undefined}
+                />
             </div>
 
             <div className="toast-content">

@@ -3,6 +3,8 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
 
+import AsyncCache from "@/server/cache/AsyncCache";
+
 import type { ChatBadge } from "./ChatBadgeService";
 
 interface KickBadge {
@@ -48,69 +50,96 @@ interface BadgeData {
     sort_order?: number;
 }
 
+const GLOBAL_BADGE_BASE_URL = "https://cpwemotes.co.uk/kick/kickBadges";
+
+// Second API: https://www.kickdatabase.com/kickBadges/
+
+// Carpeta /public con los SVG de los badges: junto al proyecto en desarrollo y,
+// en la app instalada (el backend se ejecuta en resources/server), en resources/public.
+const PUBLIC_BADGE_PATHS = [
+    path.join(process.cwd(), "public", "badges", "kick"),
+    path.join(process.cwd(), "..", "public", "badges", "kick")
+];
+
+async function fetchJson<T>(url: string): Promise<T> {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return (await response.json()) as T;
+}
+
 class KickBadgeService {
-    private readonly channelCache = new Map<string, string>();
+    /** slug del canal → id del canal. */
+    private readonly channels = new AsyncCache<string | undefined>(
+        async channelSlug => {
+            try {
+                const data = await fetchJson<KickChannelResponse>(
+                    `https://kick.com/api/v2/channels/${encodeURIComponent(channelSlug)}`
+                );
 
-    private readonly badgeCache = new Map<string, KickIdentity>();
+                return data.id ? String(data.id) : undefined;
+            } catch (error) {
+                console.error(`[KickBadgeService] Failed to resolve channel ${channelSlug}:`, error);
 
-    private readonly globalBadgeBaseUrl = "https://cpwemotes.co.uk/kick/kickBadges";
-
-    // private readonly globalBadgeBaseUrl = "https://www.kickdatabase.com/kickBadges";
-
-    private readonly publicBadgePath = path.join(process.cwd(), "public", "badges", "kick");
-
-    private async getLocalBadgeUrl(badgeId: string): Promise<string | undefined> {
-        const filePath = path.join(this.publicBadgePath, `${badgeId}.svg`);
-
-        try {
-            await access(filePath);
-
-            return `/badges/kick/${encodeURIComponent(badgeId)}.svg`;
-        } catch {
-            return undefined;
-        }
-    }
-
-    private async getBadgeImageUrl(badgeId: string): Promise<string> {
-        const localUrl = await this.getLocalBadgeUrl(badgeId);
-
-        if (localUrl) {
-            return localUrl;
-        }
-
-        return `${this.globalBadgeBaseUrl}/${encodeURIComponent(badgeId)}.svg`;
-    }
-
-    private async getChannelId(channelSlug: string): Promise<string | undefined> {
-        const cached = this.channelCache.get(channelSlug);
-
-        if (cached) {
-            return cached;
-        }
-
-        try {
-            const response = await fetch(`https://kick.com/api/v2/channels/${encodeURIComponent(channelSlug)}`);
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const data = (await response.json()) as KickChannelResponse;
-
-            if (!data.id) {
                 return undefined;
             }
+        },
+        channelId => channelId !== undefined
+    );
 
-            const channelId = String(data.id);
+    /** `${channelId}:${userId}` → identidad del usuario en el canal. */
+    private readonly identities = new AsyncCache<KickIdentity | undefined>(
+        async key => {
+            const [channelId, userId] = key.split(":");
 
-            this.channelCache.set(channelSlug, channelId);
+            try {
+                const result = await fetchJson<KickIdentityResponse>(
+                    `https://kick.com/api/v2/channels/${channelId}/users/${encodeURIComponent(userId)}/identity`
+                );
 
-            return channelId;
-        } catch (error) {
-            console.error(`[KickBadgeService] Failed to resolve channel ${channelSlug}:`, error);
+                return result.data?.identity;
+            } catch (error) {
+                console.error(`[KickBadgeService] Failed to load badges for ${userId}:`, error);
 
-            return undefined;
+                return undefined;
+            }
+        },
+        identity => identity !== undefined
+    );
+
+    /** id del badge → URL del SVG local, si existe en /public. */
+    private readonly localBadges = new AsyncCache<string | undefined>(async badgeId => {
+        for (const directory of PUBLIC_BADGE_PATHS) {
+            try {
+                await access(path.join(directory, `${badgeId}.svg`));
+
+                return `/badges/kick/${encodeURIComponent(badgeId)}.svg`;
+            } catch {
+                // No está en esta carpeta: se prueba la siguiente.
+            }
         }
+
+        return undefined;
+    });
+
+    /**
+     * Imagen de un badge: primero el SVG local de /public; si no existe, la
+     * imagen que devuelve la API de Kick para el usuario y, por último, el CDN.
+     */
+    private async getBadgeImageUrl(badgeId: string, apiImageUrl?: string): Promise<string> {
+        return (
+            (await this.localBadges.get(badgeId)) ?? apiImageUrl ?? `${GLOBAL_BADGE_BASE_URL}/${encodeURIComponent(badgeId)}.svg`
+        );
+    }
+
+    /** Identidad del usuario en el canal; undefined si la API de Kick no responde. */
+    private async getIdentity(channelSlug: string, userId: string) {
+        const channelId = await this.channels.get(channelSlug);
+
+        return channelId ? this.identities.get(`${channelId}:${userId}`) : undefined;
     }
 
     async resolveAll(
@@ -118,94 +147,92 @@ class KickBadgeService {
         userId: string,
         badges?: Array<{ set_id?: string; id?: string }>
     ): Promise<ChatBadge[]> {
-        const broadcasterId = await this.getChannelId(channelSlug);
+        // La identidad aporta las imágenes de la API (suscriptor, nivel…), pero
+        // si no responde se siguen mostrando los badges que trae el mensaje.
+        const identity = await this.getIdentity(channelSlug, userId);
 
-        if (!broadcasterId) {
-            return [];
-        }
+        const apiBadges: Array<{ id: string; imageUrl?: string; sort_order?: number }> = [];
 
-        const cacheKey = `${broadcasterId}:${userId}`;
+        for (const badge of identity?.badges_v2 ?? []) {
+            // Kick devuelve también los badges disponibles para el usuario; solo
+            // los seleccionados representan los que aparecen junto a su nombre.
+            if (badge.selected === false) continue;
 
-        let identity = this.badgeCache.get(cacheKey);
+            const level = Number(badge.metadata?.level ?? 0);
 
-        if (!identity) {
-            try {
-                const url = `https://kick.com/api/v2/channels/${broadcasterId}/users/${encodeURIComponent(userId)}/identity`;
+            // El nivel 1 lo tienen todos los usuarios: no se muestra.
+            if (badge.name === "level" && level <= 1) continue;
 
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const result = (await response.json()) as KickIdentityResponse;
-
-                identity = result.data?.identity;
-
-                if (!identity) {
-                    return [];
-                }
-
-                this.badgeCache.set(cacheKey, identity);
-            } catch (error) {
-                console.error(`[KickBadgeService] Failed to load badges for ${userId}:`, error);
-
-                return [];
-            }
+            apiBadges.push({
+                id: badge.name === "level" ? `level:${level}` : badge.name,
+                imageUrl: badge.image_url,
+                sort_order: badge.sort_order
+            });
         }
 
         const resolvedBadges: ChatBadge[] = [];
 
-        /*
-         * Primero badges_v2
-         */
-        for (const badge of identity.badges_v2 ?? []) {
-            if (Number(badge.metadata?.level ?? 0) <= 1) continue;
+        const add = async (id: string | undefined, sortOrder?: number) => {
+            if (!id || resolvedBadges.some(item => item.id === id)) return;
 
-            const id =
-                badge.name === "level" && badge.metadata?.level !== undefined ? `level:${badge.metadata.level}` : badge.name;
-            const localImageUrl = await this.getLocalBadgeUrl(id);
+            const apiBadge = apiBadges.find(badge => badge.id === id);
 
             resolvedBadges.push({
                 id,
-                imageUrl: localImageUrl ?? badge.image_url
+                imageUrl: await this.getBadgeImageUrl(id, apiBadge?.imageUrl),
+                sort_order: sortOrder ?? apiBadge?.sort_order
             });
-        }
+        };
 
-        const badgeList: BadgeData[] = badges?.length ? badges : (identity.badges ?? []);
+        // Solo resolvemos los badges presentes en el mensaje. badges_v2 también
+        // contiene insignias disponibles que el usuario no tiene seleccionadas.
+        const badgeList: BadgeData[] = badges?.length ? badges : (identity?.badges?.filter(badge => badge.active) ?? []);
 
-        /*
-         * Después badges normales
-         */
         for (const badge of badgeList) {
-            const id = (badge?.type ?? badge?.id)!;
-
-            if (resolvedBadges.some(item => item.id === id)) {
-                continue;
-            }
-
-            const imageUrl = await this.getBadgeImageUrl(id);
-
-            resolvedBadges.push({
-                id,
-                imageUrl,
-                sort_order: badge?.sort_order
-            });
+            await add(badge?.type ?? badge?.id, badge?.sort_order);
         }
 
-        return resolvedBadges.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-    }
+        // Los niveles de Kick solo aparecen en badges_v2, no en los badges
+        // normales del mensaje. Añadimos únicamente el nivel activo del usuario.
+        for (const badge of apiBadges) {
+            if (badge.id.startsWith("level:")) await add(badge.id, badge.sort_order);
+        }
 
-    async resolve(channelSlug: string, userId: string, type: string, count?: number): Promise<ChatBadge> {
-        const badges = await this.resolveAll(channelSlug, userId);
+        const normalizeBadgeId = (id: string) => {
+            const normalized = id.toLowerCase();
 
-        const id = count !== undefined ? `${type}:${count}` : type;
+            if (normalized === "mod") return "moderator";
+            if (normalized === "streamer") return "broadcaster";
 
-        return (
-            badges.find(badge => badge.id === id) ?? {
-                id
-            }
-        );
+            return normalized;
+        };
+        const kickRoleOrder: Record<string, number> = { vip: 0, moderator: 1, broadcaster: 2 };
+
+        return resolvedBadges
+            .map((badge, index) => ({ badge, index, id: normalizeBadgeId(badge.id) }))
+            .sort((a, b) => {
+                const aRole = kickRoleOrder[a.id];
+                const bRole = kickRoleOrder[b.id];
+                const aVerified = a.id === "verified";
+                const bVerified = b.id === "verified";
+
+                if (aVerified || bVerified) return aVerified ? (bVerified ? 0 : 1) : -1;
+
+                if (aRole !== undefined || bRole !== undefined) {
+                    if (aRole === undefined) return -1;
+                    if (bRole === undefined) return 1;
+                    return aRole - bRole;
+                }
+
+                // Los niveles se ordenan por número, con el resto de badges
+                // conservando el orden que Kick envía.
+                const aLevel = new RegExp(/^level:(\d+)$/).exec(a.id);
+                const bLevel = new RegExp(/^level:(\d+)$/).exec(b.id);
+                if (aLevel && bLevel) return Number(aLevel[1]) - Number(bLevel[1]);
+
+                return (a.badge.sort_order ?? a.index) - (b.badge.sort_order ?? b.index) || a.index - b.index;
+            })
+            .map(({ badge }) => badge);
     }
 }
 

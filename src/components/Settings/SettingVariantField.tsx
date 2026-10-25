@@ -5,6 +5,7 @@
 import { Copy, Plus, Trash2 } from "lucide-react";
 
 import SettingField from "./SettingField";
+import { PanelField } from "@/components/Panel/Fields";
 import SettingSelect from "./SettingSelect";
 
 import type { SettingVariantFieldProps } from "@/shared/settings/SettingVariantFieldProps";
@@ -27,11 +28,7 @@ export default function SettingVariantField({
 
     return (
         <div className="setting-variant-field">
-            <div className="setting-field">
-                <div className="setting-field-header">
-                    <small className="setting-field-description">Selecciona la variante que deseas editar.</small>
-                </div>
-
+            <PanelField description="Selecciona la variante que deseas editar.">
                 <SettingSelect
                     value={selectedVariantId}
                     options={variants.map(variant => ({
@@ -42,7 +39,7 @@ export default function SettingVariantField({
                     }))}
                     onChange={onVariantChange}
                 />
-            </div>
+            </PanelField>
 
             {rule.selector && (
                 <SettingField
@@ -70,6 +67,7 @@ export default function SettingVariantField({
             <div className="setting-variant-field-actions">
                 <button
                     type="button"
+                    className="panel-button"
                     onClick={onCreate}
                 >
                     <Plus size={16} />
@@ -78,6 +76,7 @@ export default function SettingVariantField({
 
                 <button
                     type="button"
+                    className="panel-button"
                     onClick={onDuplicate}
                 >
                     <Copy size={16} />
@@ -86,6 +85,7 @@ export default function SettingVariantField({
 
                 <button
                     type="button"
+                    className="panel-button panel-button--danger"
                     disabled={selectedVariantId === "default"}
                     onClick={onRemove}
                 >

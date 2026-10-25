@@ -8,51 +8,73 @@ import {
     AlignHorizontalJustifyEnd,
     AlignHorizontalJustifyStart,
     AlignLeft,
-    AlignRight
+    AlignRight,
+    AlignVerticalJustifyCenter,
+    AlignVerticalJustifyEnd,
+    AlignVerticalJustifyStart,
+    type LucideIcon
 } from "lucide-react";
 
-type AlignmentBottonsType = "left" | "center" | "right";
+type HorizontalAlignment = "left" | "center" | "right";
+type VerticalAlignment = "top" | "center" | "bottom";
 
-interface Props {
-    value: AlignmentBottonsType;
-
-    isTextAlign?: boolean;
-
-    onChange(value: AlignmentBottonsType): void;
+interface Option<T extends string> {
+    value: T;
+    label: string;
+    icon: LucideIcon;
 }
 
-export default function AlignmentBottons({ value, onChange, isTextAlign = false }: Readonly<Props>) {
+const HORIZONTAL: Option<HorizontalAlignment>[] = [
+    { value: "left", label: "Alinear a la izquierda", icon: AlignHorizontalJustifyStart },
+    { value: "center", label: "Centrar", icon: AlignHorizontalJustifyCenter },
+    { value: "right", label: "Alinear a la derecha", icon: AlignHorizontalJustifyEnd }
+];
+
+const TEXT: Option<HorizontalAlignment>[] = [
+    { value: "left", label: "Alinear a la izquierda", icon: AlignLeft },
+    { value: "center", label: "Centrar", icon: AlignCenter },
+    { value: "right", label: "Alinear a la derecha", icon: AlignRight }
+];
+
+const VERTICAL: Option<VerticalAlignment>[] = [
+    { value: "top", label: "Alinear a la parte superior", icon: AlignVerticalJustifyStart },
+    { value: "center", label: "Centrar", icon: AlignVerticalJustifyCenter },
+    { value: "bottom", label: "Alinear a la parte inferior", icon: AlignVerticalJustifyEnd }
+];
+
+type Props =
+    | {
+          axis?: "horizontal";
+          value: HorizontalAlignment;
+          isTextAlign?: boolean;
+          onChange(value: HorizontalAlignment): void;
+      }
+    | {
+          axis: "vertical";
+          value: VerticalAlignment;
+          isTextAlign?: never;
+          onChange(value: VerticalAlignment): void;
+      };
+
+export default function AlignmentBottons(props: Readonly<Props>) {
+    const options: Option<string>[] = props.axis === "vertical" ? VERTICAL : props.isTextAlign ? TEXT : HORIZONTAL;
+    const onChange = props.onChange as (value: string) => void;
+
     return (
         <div className="alignment-bottons">
-            <button
-                type="button"
-                className={value === "left" ? "alignment-bottons__button--active" : ""}
-                title="Alinear a la izquierda"
-                aria-label="Alinear a la izquierda"
-                onClick={() => onChange("left")}
-            >
-                {isTextAlign ? <AlignLeft size={15} /> : <AlignHorizontalJustifyStart size={15} />}
-            </button>
-
-            <button
-                type="button"
-                className={value === "center" ? "alignment-bottons__button--active" : ""}
-                title="Centrar"
-                aria-label="Centrar"
-                onClick={() => onChange("center")}
-            >
-                {isTextAlign ? <AlignCenter size={15} /> : <AlignHorizontalJustifyCenter size={15} />}
-            </button>
-
-            <button
-                type="button"
-                className={value === "right" ? "alignment-bottons__button--active" : ""}
-                title="Alinear a la derecha"
-                aria-label="Alinear a la derecha"
-                onClick={() => onChange("right")}
-            >
-                {isTextAlign ? <AlignRight size={15} /> : <AlignHorizontalJustifyEnd size={15} />}
-            </button>
+            {options.map(({ value, label, icon: Icon }) => (
+                <button
+                    key={value}
+                    type="button"
+                    className={props.value === value ? "alignment-bottons__button--active" : ""}
+                    title={label}
+                    aria-label={label}
+                    aria-pressed={props.value === value}
+                    onClick={() => onChange(value)}
+                >
+                    <Icon size={15} />
+                </button>
+            ))}
         </div>
     );
 }

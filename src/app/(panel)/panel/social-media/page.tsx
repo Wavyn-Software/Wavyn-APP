@@ -2,455 +2,309 @@
 
 "use client";
 
-import { ArrowDown, ArrowUp, Code2, Eye, EyeOff, Plus, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Code2, GripVertical, Plus, Share2, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
-import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
-
-import useAutosaveStatus from "@/hooks/useAutosaveStatus";
-import useSocialMediaSettings from "@/hooks/useSocialMediaSettings";
-
-import useSocket from "@/core/socket/useSocket";
-
-import { MessageType } from "@/shared/socket/MessageType";
-
-import {
-    DEFAULT_SOCIAL_MEDIA_SETTINGS,
-    SocialMediaIconStyle,
-    SocialMediaSettings,
-    SocialMediaStyle
-} from "@/shared/models/SocialMediaSettings";
-
-import ResetButton from "@/components/Panel/ResetButton";
-import SocialMediaField, {
-    SocialMediaColorOption,
-    SocialMediaFontOptions,
-    SocialMediaNumberOption
-} from "@/components/SocialMedia/SocialMediaField";
-import Loading from "@/components/Panel/Loading";
-import NumberInput from "@/components/Panel/NumberInput";
 import IconPicker, { ICON_OPTIONS } from "@/components/Icons/IconPicker";
+import { ColorInput, NumberField, PanelField, Switch, VisibilitySwitch } from "@/components/Panel/Fields";
+import FontStyleField from "@/components/Panel/FontStyleField";
+import HeaderToggle from "@/components/Panel/HeaderToggle";
+import PanelPage from "@/components/Panel/PanelPage";
+import PanelSection from "@/components/Panel/PanelSection";
 import SocialMediaPreview from "@/components/SocialMedia/SocialMediaPreview";
 
-export default function EventPanel() {
-    const socket = useSocket();
+import useSocialMediaSettings from "@/hooks/useSocialMediaSettings";
 
-    const { settings, setSettings, loading, saving } = useSocialMediaSettings({
-        onSaved: settings => {
-            socket.send({
-                type: MessageType.SocialMediaSettingsUpdated,
-                data: settings
-            });
-        }
+import type { SocialMediaItem } from "@/shared/models/SocialMediaSettings";
+import { MessageType } from "@/shared/socket/MessageType";
+
+export default function SocialMediaPanel() {
+    const { settings, defaults, loading, saving, change, patch, bind, setSettings } = useSocialMediaSettings({
+        broadcast: MessageType.SocialMediaSettingsUpdated
     });
 
-    const autosaveStatus = useAutosaveStatus(saving);
+    const { iconStyle } = settings;
 
-    function change<K extends keyof SocialMediaSettings>(key: K, value: SocialMediaSettings[K]) {
-        setSettings(current => ({
-            ...current,
-
-            [key]: value
-        }));
+    function updateList(update: (list: SocialMediaItem[]) => SocialMediaItem[]) {
+        setSettings(current => ({ ...current, list: update(current.list) }));
     }
 
-    function changeStyle(
-        key: "titleStyle" | "subtitleStyle" | "iconStyle",
-        values: Partial<SocialMediaStyle> | Partial<SocialMediaIconStyle>
-    ) {
-        setSettings(current => ({
-            ...current,
-
-            [key]: {
-                ...current[key],
-
-                ...values
-            }
-        }));
+    function updateItem(index: number, values: Partial<SocialMediaItem>) {
+        updateList(list => list.map((item, i) => (i === index ? { ...item, ...values } : item)));
     }
 
-    function moveSocialMedia(index: number, direction: -1 | 1) {
-        setSettings(current => {
-            const newIndex = index + direction;
+    // Reordenación arrastrando: solo se puede arrastrar desde el asa.
+    const [draggable, setDraggable] = useState<number | null>(null);
+    const [dragging, setDragging] = useState<number | null>(null);
+    /** Posición de inserción (0…n) donde se soltará el elemento arrastrado. */
+    const [dropTarget, setDropTarget] = useState<number | null>(null);
 
-            if (newIndex < 0 || newIndex >= current.list.length) {
-                return current;
+    // También se marca la posición original (soltar ahí no lo mueve).
+    const dropLine = dragging !== null && dropTarget !== null;
+
+    function dropClass(index: number) {
+        if (!dropLine) return "";
+        if (dropTarget === index) return "panel-list__item--drop-before";
+        if (dropTarget === settings.list.length && index === settings.list.length - 1) return "panel-list__item--drop-after";
+
+        return "";
+    }
+
+    function moveTo(from: number, to: number) {
+        updateList(list => {
+            if (from === to || to < 0 || to >= list.length) {
+                return list;
             }
 
-            const list = [...current.list];
-            [list[index], list[newIndex]] = [list[newIndex], list[index]];
+            const next = [...list];
+            const [item] = next.splice(from, 1);
+            next.splice(to, 0, item);
 
-            return {
-                ...current,
-                list
-            };
+            return next;
         });
     }
 
-    function removeSocialMedia(index: number) {
-        setSettings(current => ({
-            ...current,
-            list: current.list.filter((_, i) => i !== index)
-        }));
+    function endDrag() {
+        setDraggable(null);
+        setDragging(null);
+        setDropTarget(null);
     }
 
-    function changeFont(type: "title" | "subtitle", fontId: string, fontFamily: string, fontWeights: number[]) {
-        setSettings(current => {
-            return {
-                ...current,
-                [type === "title" ? "titleStyle" : "subtitleStyle"]: {
-                    ...current[type === "title" ? "titleStyle" : "subtitleStyle"],
-                    fontId,
-                    fontFamily,
-                    fontWeight: fontWeights[0] ?? 400
-                }
-            };
-        });
-    }
-
-    function addSocialMedia() {
-        setSettings(current => ({
-            ...current,
-
-            list: [
-                ...current.list,
-                {
-                    icon: "twitch",
-                    title: "Twitch",
-                    subtitle: "Subtítulo"
-                }
-            ]
-        }));
-    }
-
-    if (loading) {
-        return (
-            <main className="socialmedia-panel">
-                <Loading message="Cargando configuración..." />
-            </main>
-        );
+    function moveItem(index: number, direction: -1 | 1) {
+        moveTo(index, index + direction);
     }
 
     return (
-        <main className="socialmedia-panel">
-            <header className="socialmedia-panel__header">
-                <div className="socialmedia-panel__title">
-                    <Share2 size={17} />
-
-                    <span>Redes Sociales</span>
-                </div>
-
-                <div className="socialmedia-panel__header-status">
-                    <AutosaveStatus status={autosaveStatus} />
-
-                    <Link href="/custom/social-media" className="custom-editor__shortcut">
-                        <Code2 size={15} /> Código
+        <PanelPage
+            icon={Share2}
+            title="Redes Sociales"
+            saving={saving}
+            loading={loading}
+            actions={
+                <>
+                    <Link
+                        href="/custom/social-media"
+                        className="panel-button"
+                    >
+                        <Code2 size={14} />
+                        Código
                     </Link>
 
-                    <button
-                        type="button"
-                        className={`socialmedia-panel__visibility ${
-                            settings.visible ? "socialmedia-panel__visibility--visible" : "socialmedia-panel__visibility--hidden"
-                        }`}
-                        title={settings.visible ? "Ocultar overlay" : "Mostrar overlay"}
-                        onClick={() => change("visible", !settings.visible)}
-                    >
-                        {settings.visible ? <Eye size={15} /> : <EyeOff size={15} />}
-
-                        {settings.visible ? "Overlay visible" : "Overlay oculto"}
-                    </button>
-                </div>
-            </header>
-
+                    <HeaderToggle
+                        active={settings.visible}
+                        onToggle={() => change("visible", !settings.visible)}
+                    />
+                </>
+            }
+        >
             <SocialMediaPreview settings={settings} />
 
-            <div className="socialmedia-panel__fields">
-                <SocialMediaField title="Dimensiones">
-                    <SocialMediaNumberOption
-                        label="Ancho del banner"
-                        value={settings.width}
-                        min={100}
-                        max={3000}
-                        step={10}
-                        unit="px"
-                        defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.width}
-                        onChange={value => change("width", value)}
-                        onReset={() => change("width", DEFAULT_SOCIAL_MEDIA_SETTINGS.width)}
+            <PanelSection title="Dimensiones">
+                <NumberField
+                    label="Ancho del banner"
+                    unit="px"
+                    min={100}
+                    max={3000}
+                    step={10}
+                    {...bind("width")}
+                />
+            </PanelSection>
+
+            <PanelSection
+                title="Tiempos de espera"
+                description="Cada red social se muestra durante el tiempo de visualización. Tras la última, el overlay se oculta durante el tiempo de espera y vuelve a empezar."
+            >
+                <div className="panel-row">
+                    <NumberField
+                        label="Tiempo de espera"
+                        unit="s"
+                        min={0}
+                        max={200}
+                        {...bind("waitTime")}
                     />
-                </SocialMediaField>
 
-                <SocialMediaField title="Tiempos de espera">
-                    <div className="socialmedia-panel-field__options__timer">
-                        <SocialMediaNumberOption
-                            label="Tiempo de espera"
-                            value={settings.waitTime}
-                            min={0}
-                            max={200}
-                            unit="s"
-                            defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.waitTime}
-                            onChange={value => change("waitTime", value)}
-                            onReset={() => change("waitTime", DEFAULT_SOCIAL_MEDIA_SETTINGS.waitTime)}
-                        />
+                    <NumberField
+                        label="Tiempo de visualización"
+                        unit="s"
+                        min={0}
+                        max={200}
+                        {...bind("viewTime")}
+                    />
+                </div>
+            </PanelSection>
 
-                        <label className="socialmedia-panel-field__option">
-                            <span>Tiempo de visualización</span>
+            <PanelSection
+                title="Iconos"
+                muted={!iconStyle.visible}
+                actions={
+                    <VisibilitySwitch
+                        visible={iconStyle.visible}
+                        onChange={visible => patch("iconStyle", { visible })}
+                    />
+                }
+            >
+                <div className="panel-row">
+                    <NumberField
+                        label="Tamaño"
+                        unit="px"
+                        min={0}
+                        max={200}
+                        {...bind("iconStyle", "size")}
+                    />
 
-                            <div className="socialmedia-panel-control-with-reset">
-                            <div className="socialmedia-panel-number">
-                                <NumberInput
-                                    min={0}
-                                    max={200}
-                                    step={1}
-                                    value={settings.viewTime}
-                                    onChange={event => change("viewTime", Number(event.target.value))}
-                                />
-                                <span>s</span>
-                            </div>
-                            <ResetButton
-                                value={settings.viewTime}
-                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.viewTime}
-                                onReset={() => change("viewTime", DEFAULT_SOCIAL_MEDIA_SETTINGS.viewTime)}
+                    <PanelField
+                        label="Color"
+                        className="panel-field--wide"
+                        reset={{
+                            value: { useDefaultColor: iconStyle.useDefaultColor, color: iconStyle.color },
+                            defaultValue: {
+                                useDefaultColor: defaults.iconStyle.useDefaultColor,
+                                color: defaults.iconStyle.color
+                            },
+                            onReset: () =>
+                                patch("iconStyle", {
+                                    useDefaultColor: defaults.iconStyle.useDefaultColor,
+                                    color: defaults.iconStyle.color
+                                })
+                        }}
+                    >
+                        <div className="panel-inline">
+                            <Switch
+                                label="Color original"
+                                checked={iconStyle.useDefaultColor}
+                                onChange={useDefaultColor => patch("iconStyle", { useDefaultColor })}
                             />
-                            </div>
-                        </label>
-                    </div>
-                </SocialMediaField>
 
-                <SocialMediaField
-                    title="Iconos"
-                    headerAction={
-                        <>
-                            <label className="event-panel-switch">
-                                <input
-                                    type="checkbox"
-                                    checked={settings.iconStyle.visible}
-                                    onChange={event => changeStyle("iconStyle", { visible: event.target.checked })}
-                                />
-
-                                <span className="event-panel-switch__slider" />
-
-                                <span>{settings.iconStyle.visible ? "Visible" : "Oculto"}</span>
-                            </label>
-                            <ResetButton
-                                value={settings.iconStyle.visible}
-                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.visible}
-                                onReset={() => changeStyle("iconStyle", { visible: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.visible })}
-                            />
-                        </>
-                    }
-                >
-                    <div className="socialmedia-icon-settings-row">
-                        <label className="socialmedia-panel-field__option">
-                            <span>Tamaño</span>
-
-                            <div className="socialmedia-panel-control-with-reset">
-                            <div className="socialmedia-panel-number">
-                                <NumberInput
-                                    min={0}
-                                    max={200}
-                                    step={1}
-                                    value={settings.iconStyle.size}
-                                    onChange={event => changeStyle("iconStyle", { size: Number(event.target.value) })}
-                                />
-                                <span>px</span>
-                            </div>
-                            <ResetButton
-                                value={settings.iconStyle.size}
-                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.size}
-                                onReset={() => changeStyle("iconStyle", { size: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.size })}
-                            />
-                            </div>
-                        </label>
-
-                        <div className="socialmedia-icon-color-controls">
-                            <label className="socialmedia-panel-switch">
-                                <input
-                                    type="checkbox"
-                                    checked={settings.iconStyle.useDefaultColor}
-                                    onChange={event => changeStyle("iconStyle", { useDefaultColor: event.target.checked })}
-                                />
-                                <span className="socialmedia-panel-switch__slider" />
-                                <span>Color original del icono</span>
-                            </label>
-                            <SocialMediaColorOption
-                                color={settings.iconStyle.color}
-                                disabled={settings.iconStyle.useDefaultColor}
-                                onChange={color => changeStyle("iconStyle", { color })}
-                                defaultColor={DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.color}
-                                resetValue={{
-                                    useDefaultColor: settings.iconStyle.useDefaultColor,
-                                    color: settings.iconStyle.color
-                                }}
-                                defaultResetValue={{
-                                    useDefaultColor: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.useDefaultColor,
-                                    color: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.color
-                                }}
-                                onReset={() =>
-                                    changeStyle("iconStyle", {
-                                        useDefaultColor: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.useDefaultColor,
-                                        color: DEFAULT_SOCIAL_MEDIA_SETTINGS.iconStyle.color
-                                    })
-                                }
+                            <ColorInput
+                                value={iconStyle.color}
+                                disabled={iconStyle.useDefaultColor}
+                                onChange={color => patch("iconStyle", { color })}
                             />
                         </div>
-                    </div>
-                </SocialMediaField>
+                    </PanelField>
+                </div>
+            </PanelSection>
 
-                <SocialMediaField
-                    title="Título"
-                    headerAction={
-                        <>
-                            <label className="event-panel-switch">
-                                <input type="checkbox" checked={settings.titleStyle.visible} onChange={event => changeStyle("titleStyle", { visible: event.target.checked })} />
-                                <span className="event-panel-switch__slider" />
-                                <span>{settings.titleStyle.visible ? "Visible" : "Oculto"}</span>
-                            </label>
-                            <ResetButton
-                                value={settings.titleStyle}
-                                defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.titleStyle}
-                                onReset={() => changeStyle("titleStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.titleStyle)}
-                            />
-                        </>
-                    }
-                >
-                    <SocialMediaFontOptions
-                        fontId={settings.titleStyle.fontId}
-                        fontFamily={settings.titleStyle.fontFamily}
-                        fontSize={settings.titleStyle.fontSize}
-                        fontWeight={settings.titleStyle.fontWeight}
-                        textColor={settings.titleStyle.color}
-                        alignment={settings.titleStyle.align}
-                        onFontChange={(fontId, fontFamily, fontWeights) => changeFont("title", fontId, fontFamily, fontWeights)}
-                        onFontSizeChange={fontSize =>
-                            changeStyle("titleStyle", {
-                                fontSize
-                            })
-                        }
-                        onFontWeightChange={fontWeight =>
-                            changeStyle("titleStyle", {
-                                fontWeight
-                            })
-                        }
-                        onTextColorChange={color =>
-                            changeStyle("titleStyle", {
-                                color
-                            })
-                        }
-                        onAlignmentChange={alignment =>
-                            changeStyle("titleStyle", {
-                                align: alignment
-                            })
-                        }
-                    />
-                </SocialMediaField>
+            <FontStyleField
+                title="Título"
+                value={settings.titleStyle}
+                defaultValue={defaults.titleStyle}
+                onChange={values => patch("titleStyle", values)}
+                colorKey="color"
+                showAlign
+                showVisibility
+            />
 
-                <SocialMediaField
-                    title="Subtítulo"
-                    headerAction={
-                        <>
-                            <label className="event-panel-switch">
-                                <input type="checkbox" checked={settings.subtitleStyle.visible} onChange={event => changeStyle("subtitleStyle", { visible: event.target.checked })} />
-                                <span className="event-panel-switch__slider" />
-                                <span>{settings.subtitleStyle.visible ? "Visible" : "Oculto"}</span>
-                            </label>
-                            <ResetButton value={settings.subtitleStyle} defaultValue={DEFAULT_SOCIAL_MEDIA_SETTINGS.subtitleStyle} onReset={() => changeStyle("subtitleStyle", DEFAULT_SOCIAL_MEDIA_SETTINGS.subtitleStyle)} />
-                        </>
-                    }
-                >
-                    <SocialMediaFontOptions
-                        fontId={settings.subtitleStyle.fontId}
-                        fontFamily={settings.subtitleStyle.fontFamily}
-                        fontSize={settings.subtitleStyle.fontSize}
-                        fontWeight={settings.subtitleStyle.fontWeight}
-                        textColor={settings.subtitleStyle.color}
-                        alignment={settings.subtitleStyle.align}
-                        onFontChange={(fontId, fontFamily, fontWeights) =>
-                            changeFont("subtitle", fontId, fontFamily, fontWeights)
-                        }
-                        onFontSizeChange={fontSize =>
-                            changeStyle("subtitleStyle", {
-                                fontSize
-                            })
-                        }
-                        onFontWeightChange={fontWeight =>
-                            changeStyle("subtitleStyle", {
-                                fontWeight
-                            })
-                        }
-                        onTextColorChange={color =>
-                            changeStyle("subtitleStyle", {
-                                color
-                            })
-                        }
-                        onAlignmentChange={alignment =>
-                            changeStyle("subtitleStyle", {
-                                align: alignment
-                            })
-                        }
-                    />
-                </SocialMediaField>
+            <FontStyleField
+                title="Subtítulo"
+                value={settings.subtitleStyle}
+                defaultValue={defaults.subtitleStyle}
+                onChange={values => patch("subtitleStyle", values)}
+                colorKey="color"
+                showAlign
+                showVisibility
+            />
 
-                <SocialMediaField title="Fondo">
-                    <div className="socialmedia-panel-field__options__icons socialmedia-panel-field__options__icons--single">
-                        <label className="socialmedia-panel-field__option">
-                            <SocialMediaColorOption
-                                color={settings.backgroundColor}
-                                onChange={backgroundColor => change("backgroundColor", backgroundColor)}
-                                defaultColor={DEFAULT_SOCIAL_MEDIA_SETTINGS.backgroundColor}
-                                onReset={() => change("backgroundColor", DEFAULT_SOCIAL_MEDIA_SETTINGS.backgroundColor)}
-                            />
-                        </label>
-                    </div>
-                </SocialMediaField>
+            <PanelSection title="Fondo">
+                <div className="panel-row">
+                    <PanelField
+                        label="Color"
+                        className="panel-field--color"
+                        reset={{
+                            value: settings.backgroundColor,
+                            defaultValue: defaults.backgroundColor,
+                            onReset: () => change("backgroundColor", defaults.backgroundColor)
+                        }}
+                    >
+                        <ColorInput
+                            value={settings.backgroundColor}
+                            onChange={value => change("backgroundColor", value)}
+                        />
+                    </PanelField>
+                </div>
+            </PanelSection>
 
-                <SocialMediaField
-                    title="Redes Sociales"
-                    className="socialmedia-panel-field--social-media"
-                >
-                    {settings.list.map((socialMedia, index) => (
-                        <div
-                            key={`${socialMedia.icon}-${index}`}
-                            className="socialmedia-panel-field__options__social-media"
+            <PanelSection
+                title="Redes Sociales"
+                description="Se muestran en este orden de forma rotativa."
+            >
+                <ul className="panel-list">
+                    {settings.list.map((item, index) => (
+                        <li
+                            key={`${item.icon}-${index}`}
+                            className={`panel-list__item ${dragging === index ? "panel-list__item--dragging" : ""} ${dropClass(
+                                index
+                            )}`}
+                            draggable={draggable === index}
+                            onDragStart={event => {
+                                event.dataTransfer.effectAllowed = "move";
+                                setDragging(index);
+                            }}
+                            onDragOver={event => {
+                                if (dragging === null) return;
+
+                                event.preventDefault();
+
+                                // Mitad superior: antes del elemento; mitad inferior: después.
+                                const rect = event.currentTarget.getBoundingClientRect();
+
+                                setDropTarget(event.clientY < rect.top + rect.height / 2 ? index : index + 1);
+                            }}
+                            onDrop={event => {
+                                event.preventDefault();
+
+                                if (dragging !== null && dropTarget !== null) {
+                                    moveTo(dragging, dropTarget > dragging ? dropTarget - 1 : dropTarget);
+                                }
+
+                                endDrag();
+                            }}
+                            onDragEnd={endDrag}
                         >
-                            <div className="socialmedia-panel-field__options__social-media__fields">
-                                <label className="socialmedia-panel-field__option">
-                                    <span>Icono</span>
+                            <span
+                                className="panel-list__handle"
+                                title="Arrastra para reordenar"
+                                onPointerDown={() => setDraggable(index)}
+                                onPointerUp={() => setDraggable(null)}
+                            >
+                                <GripVertical size={15} />
+                            </span>
+
+                            <span
+                                className="panel-list__index"
+                                title="Posición en la rotación"
+                            >
+                                {index + 1}
+                            </span>
+
+                            <div className="panel-list__fields">
+                                <PanelField label="Icono">
                                     <IconPicker
-                                        value={socialMedia.icon}
+                                        value={item.icon}
                                         onChange={icon =>
-                                            setSettings(current => ({
-                                                ...current,
-                                                list: current.list.map((item, i) =>
-                                                    i === index
-                                                        ? { ...item, icon, title: ICON_OPTIONS.find(option => option.id === icon)?.name ?? icon }
-                                                        : item
-                                                )
-                                            }))
+                                            updateItem(index, {
+                                                icon,
+                                                title: ICON_OPTIONS.find(option => option.id === icon)?.name ?? icon
+                                            })
                                         }
                                     />
-                                </label>
+                                </PanelField>
 
-                                <label className="socialmedia-panel-field__option">
-                                    <span>Subtítulo</span>
+                                <PanelField label="Subtítulo">
                                     <input
+                                        className="panel-input panel-text"
                                         type="text"
-                                        value={socialMedia.subtitle}
-                                        onChange={event => {
-                                            const subtitle = event.target.value;
-                                            setSettings(current => ({
-                                                ...current,
-                                                list: current.list.map((item, i) => (i === index ? { ...item, subtitle } : item))
-                                            }));
-                                        }}
+                                        value={item.subtitle}
+                                        onChange={event => updateItem(index, { subtitle: event.target.value })}
                                     />
-                                </label>
+                                </PanelField>
                             </div>
 
-                            <div className="socialmedia-panel-field__options__social-media__actions">
+                            <div className="panel-list__actions">
                                 <button
                                     type="button"
-                                    className="socialmedia-panel-field__options__social-media__button"
-                                    onClick={() => moveSocialMedia(index, -1)}
+                                    onClick={() => moveItem(index, -1)}
                                     disabled={index === 0}
                                     title="Mover hacia arriba"
                                     aria-label="Mover hacia arriba"
@@ -460,8 +314,7 @@ export default function EventPanel() {
 
                                 <button
                                     type="button"
-                                    className="socialmedia-panel-field__options__social-media__button"
-                                    onClick={() => moveSocialMedia(index, 1)}
+                                    onClick={() => moveItem(index, 1)}
                                     disabled={index === settings.list.length - 1}
                                     title="Mover hacia abajo"
                                     aria-label="Mover hacia abajo"
@@ -469,30 +322,31 @@ export default function EventPanel() {
                                     <ArrowDown size={15} />
                                 </button>
 
+                                <span className="panel-list__separator" />
+
                                 <button
                                     type="button"
-                                    className="socialmedia-panel-field__options__social-media__button socialmedia-panel-field__options__social-media__button--delete"
-                                    onClick={() => removeSocialMedia(index)}
+                                    className="panel-list__delete"
+                                    onClick={() => updateList(list => list.filter((_, i) => i !== index))}
                                     title="Eliminar red social"
                                     aria-label="Eliminar red social"
                                 >
                                     <Trash2 size={15} />
                                 </button>
                             </div>
-                        </div>
+                        </li>
                     ))}
+                </ul>
 
-                    <div className="socialmedia-panel-field__options__social-media--add">
-                        <button
-                            type="button"
-                            onClick={addSocialMedia}
-                        >
-                            <Plus size={16} />
-                            Añadir red social
-                        </button>
-                    </div>
-                </SocialMediaField>
-            </div>
-        </main>
+                <button
+                    type="button"
+                    className="panel-add-button"
+                    onClick={() => updateList(list => [...list, { icon: "twitch", title: "Twitch", subtitle: "Subtítulo" }])}
+                >
+                    <Plus size={16} />
+                    Añadir red social
+                </button>
+            </PanelSection>
+        </PanelPage>
     );
 }

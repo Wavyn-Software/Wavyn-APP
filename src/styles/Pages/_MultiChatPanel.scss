@@ -1,969 +1,84 @@
 // src/styles/Pages/_MultiChatPanel.scss
+
 @use "../variables" as *;
+@use "../mixins" as *;
 
-.multi-chat-panel {
-  width: 100%;
-  height: 100vh;
+$line: 20px;
 
-  box-sizing: border-box;
-
-  overflow: hidden;
-
-  display: flex;
-  flex-direction: column;
-
-  background: radial-gradient(circle at 50% -20%, rgba($primary, 0.08), transparent 38%), $bg;
-
-  color: $text;
-
-  font-family: Inter, system-ui, sans-serif;
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    z-index: 10;
-
-    flex-shrink: 0;
-
-    padding: 12px 14px;
-
-    position: relative;
-
-    border-bottom: 1px solid $glass-border-soft;
-
-    background: linear-gradient(135deg, rgba($text, 0.055), rgba($text, 0.018));
-
-    box-shadow:
-      0 6px 20px rgba(0, 0, 0, 0.12),
-      inset 0 1px 0 rgba(255, 255, 255, 0.035);
-
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-
-    overflow: hidden;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 0% 0%, rgba($primary, 0.07), transparent 32%);
-      pointer-events: none;
-    }
-  }
-
-  &__title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  &__header-status {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  &__visibility {
-    height: 32px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 7px;
-
-    padding: 0 11px;
-
-    border: 1px solid $glass-border-soft;
-    border-radius: $radius-sm;
-
-    background: $glass-bg;
-    box-shadow: $glass-shadow-inset;
-    backdrop-filter: blur($glass-blur-input);
-    -webkit-backdrop-filter: blur($glass-blur-input);
-
-    color: $text-secondary;
-
-    font-size: 10px;
-    font-weight: 650;
-
-    cursor: pointer;
-
-    transition:
-      border-color 0.15s ease,
-      background 0.15s ease,
-      color 0.15s ease;
-
-    &--visible {
-      border-color: rgba($success, 0.3);
-
-      background: rgba($success, 0.07);
-
-      color: $success;
-
-      &:hover {
-        border-color: rgba($success, 0.5);
-
-        background: rgba($success, 0.12);
-      }
-    }
-
-    &--hidden {
-      border-color: rgba($warning, 0.3);
-
-      background: rgba($warning, 0.07);
-
-      color: $warning;
-
-      &:hover {
-        border-color: rgba($warning, 0.5);
-
-        background: rgba($warning, 0.12);
-      }
-    }
-  }
-
-  &__fields {
-    flex: 0 0 auto;
-
-    width: 100%;
-    box-sizing: border-box;
-
-    padding: 13px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    overflow: visible;
-
-    border-bottom: 1px solid $glass-border-strong;
-  }
-
-  &__section {
-    position: relative;
-
-    flex: 0 0 auto;
-    min-width: 0;
-
-    overflow: hidden;
-
-    border: 1px solid $glass-border-soft;
-    border-radius: $radius;
-
-    background: linear-gradient(135deg, rgba($text, 0.045), rgba($text, 0.015));
-
-    box-shadow: $glass-shadow;
-
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, $glass-highlight, transparent 40%);
-      pointer-events: none;
-    }
-  }
-
-  &__section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 11px 13px;
-    position: relative;
-
-    border-bottom: 1px solid rgba($text, 0.065);
-
-    background: rgba($text, 0.012);
-
-    h2 {
-      margin: 0;
-      color: $text;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    span {
-      display: block;
-      margin-top: 3px;
-      color: $text-muted;
-      font-size: 10px;
-    }
-  }
-
-  &__platforms {
-    width: 100%;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 13px;
-  }
-
-  &__platform {
-    --platform-color: $text-muted;
-
-    min-width: 0;
-    height: 46px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 0 12px;
-    border: 1px solid rgba($text, 0.07);
-    border-radius: $radius-sm;
-    background: rgba($text, 0.025);
-    color: $text-muted;
-
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
-
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &:hover {
-      border-color: $border-hover;
-      color: $text-secondary;
-    }
-
-    &--active {
-      border-color: var(--platform-color);
-      background: color-mix(in srgb, var(--platform-color) 10%, $bg);
-      color: var(--platform-color);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--platform-color) 15%, transparent);
-
-      &:hover {
-        border-color: var(--platform-color);
-        background: color-mix(in srgb, var(--platform-color) 15%, $bg);
-        color: var(--platform-color);
-      }
-    }
-
-    &:focus-visible {
-      outline: none;
-      border-color: var(--platform-color);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--platform-color) 15%, transparent);
-    }
-  }
-
-  &__platform-icon {
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
-    fill: currentColor;
-  }
-
-  &__widget-moderation {
-    width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    padding: 13px;
-
-    button {
-      width: 100%;
-      height: 38px;
-      box-sizing: border-box;
-      border: 1px solid $glass-border-soft;
-      border-radius: $radius-sm;
-      padding: 0 14px;
-      background: $glass-bg;
-      box-shadow: $glass-shadow-inset;
-      backdrop-filter: blur($glass-blur-input);
-      -webkit-backdrop-filter: blur($glass-blur-input);
-      color: $text-secondary;
-      font: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition:
-        color 0.15s ease,
-        border-color 0.15s ease,
-        background 0.15s ease,
-        box-shadow 0.15s ease;
-
-      &:hover {
-        border-color: $primary;
-        background: color-mix(in srgb, $primary 10%, $surface-hover);
-        color: $primary;
-      }
-
-      &:focus-visible {
-        outline: none;
-        border-color: $primary;
-        box-shadow: 0 0 0 3px rgba($primary, 0.15);
-      }
-
-      &:active {
-        background: color-mix(in srgb, $primary 15%, $surface-hover);
-      }
-    }
-  }
-
-  &__controls {
-    width: 100%;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    gap: 8px;
-    padding: 13px;
-  }
-
-  &__controls--colors {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px;
-
-    > div {
-      position: relative;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 14px;
-      border: 1px solid rgba($text, 0.065);
-      border-radius: $radius-md;
-      background: linear-gradient(135deg, rgba($text, 0.035), rgba($text, 0.012));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition:
-        border-color 0.15s ease,
-        background 0.15s ease,
-        box-shadow 0.15s ease;
-
-      &:hover {
-        border-color: #2d3b51;
-        background: rgba($text, 0.045);
-      }
-
-      > h3 {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0 0 2px;
-        color: $text;
-        font-size: 12px;
-        font-weight: 700;
-        line-height: 1.2;
-      }
-
-      &:nth-child(1) > h3::before {
-        background: $primary;
-      }
-
-      &:nth-child(2) > h3::before {
-        background: $text-muted;
-      }
-
-      &:nth-child(3) > h3::before {
-        background: $text-secondary;
-      }
-    }
-  }
-
-  &__controls--colors &__control {
-    gap: 7px;
-
-    > span {
-      color: $text-muted;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-    }
-  }
-
-  &__controls--colors &__range {
-    height: 34px;
-    gap: 10px;
-
-    input[type="range"] {
-      height: 4px;
-      border-radius: 999px;
-      accent-color: $primary;
-    }
-
-    .multi-chat-panel__number {
-      flex: 0 0 76px;
-      width: 76px;
-      height: 34px;
-    }
-
-    > span {
-      min-width: 42px;
-      font-size: 10px;
-    }
-  }
-
-  &__controls--colors &__color {
-    height: 36px;
-    padding: 4px 7px;
-    border-radius: $radius-sm;
-    background: $input-bg;
-    box-shadow: $glass-shadow-inset;
-    backdrop-filter: blur($glass-blur-input);
-    -webkit-backdrop-filter: blur($glass-blur-input);
-
-    input[type="color"] {
-      width: 26px;
-      height: 26px;
-      border-radius: 5px;
-      overflow: hidden;
-    }
-  }
-
-  &__controls--colors &__number {
-    height: 36px;
-    border-radius: 7px;
-  }
-
-  &__controls--colors .multi-chat-panel__input {
-    font-size: 11px;
-  }
-
-  &__controls--images {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  &__control {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    > span {
-      color: $text-muted;
-      font-size: 10px;
-      font-weight: 650;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-  }
-
-  &__range {
-    width: 100%;
-    height: 38px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    input[type="range"] {
-      min-width: 0;
-      flex: 1 1 0;
-      width: 0;
-      height: 4px;
-      margin: 0;
-      accent-color: $primary;
-      cursor: pointer;
-    }
-
-    .multi-chat-panel__number {
-      flex: 0 0 80px;
-      width: 80px;
-    }
-
-    > span {
-      flex: 0 0 auto;
-      min-width: 38px;
-      color: $text-secondary;
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-  }
-
-  &__color {
-    width: 100%;
-    height: 38px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 7px;
-    border: 1px solid $glass-border-soft;
-    border-radius: $radius-sm;
-    background: $input-bg;
-    box-shadow: $glass-shadow-inset;
-    backdrop-filter: blur($glass-blur-input);
-    -webkit-backdrop-filter: blur($glass-blur-input);
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &:focus-within {
-      border-color: $primary;
-    }
-
-    input[type="color"] {
-      width: 26px;
-      height: 26px;
-      flex-shrink: 0;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-  }
-
-  &__input {
-    min-width: 0;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: $text;
-    font: inherit;
-    font-size: 12px;
-  }
-
-  &__number {
-    width: 100%;
-    height: 38px;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    overflow: hidden;
-    border: 1px solid $glass-border-soft;
-    border-radius: $radius-sm;
-    background: $input-bg;
-    box-shadow: $glass-shadow-inset;
-    backdrop-filter: blur($glass-blur-input);
-    -webkit-backdrop-filter: blur($glass-blur-input);
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &:focus-within {
-      border-color: $primary;
-    }
-
-    .multi-chat-panel__input {
-      min-width: 0;
-      width: 100%;
-      height: 100%;
-      box-sizing: border-box;
-      border: 0;
-      outline: none;
-      background: transparent;
-      color: $text;
-      font: inherit;
-      font-size: 12px;
-    }
-
-    > span {
-      flex-shrink: 0;
-      padding-right: 8px;
-      color: $text-muted;
-      font-size: 10px;
-    }
-  }
-
-  &__loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 200px;
-    color: $text-muted;
-    font-size: 12px;
-  }
-
-  &__message-settings {
-    width: 100%;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-    padding: 13px;
-  }
-
-  &__message-platform {
-    --platform-color: $text-muted;
-
-    min-width: 0;
-    padding: 0 13px;
-
-    &:not(:first-child) {
-      border-left: 1px solid rgba($text, 0.065);
-    }
-  }
-
-  &__message-platform-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-    color: var(--platform-color);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  &__message-platform-icon {
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
-    fill: currentColor;
-  }
-
-  &__ignored-users {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    margin-top: 18px;
-  }
-
-  &__ignored-users-label {
-    color: $text-muted;
-    font-size: 10px;
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  &__ignored-users-add {
-    display: flex;
-    align-items: stretch;
-    gap: 6px;
-
-    input {
-      min-width: 0;
-      width: 100%;
-      height: 34px;
-      box-sizing: border-box;
-      border: 1px solid $glass-border-soft;
-      border-radius: $radius-sm;
-      outline: none;
-      background: $input-bg;
-      box-shadow: $glass-shadow-inset;
-      backdrop-filter: blur($glass-blur-input);
-      -webkit-backdrop-filter: blur($glass-blur-input);
-      color: $text;
-      font: inherit;
-      font-size: 11px;
-      transition: border-color 0.15s ease;
-
-      &::placeholder {
-        color: #4f5d72;
-      }
-
-      &:focus {
-        border-color: var(--platform-color);
-      }
-    }
-
-    button {
-      flex: 0 0 auto;
-      height: 34px;
-      padding: 0 10px;
-      border: 1px solid $glass-border-soft;
-      border-radius: $radius-sm;
-      background: $glass-bg;
-      box-shadow: $glass-shadow-inset;
-      backdrop-filter: blur($glass-blur-input);
-      -webkit-backdrop-filter: blur($glass-blur-input);
-      color: $text-secondary;
-      font: inherit;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      transition:
-        color 0.15s ease,
-        border-color 0.15s ease,
-        background 0.15s ease;
-
-      &:hover {
-        border-color: var(--platform-color);
-        background: color-mix(in srgb, var(--platform-color) 10%, $surface-hover);
-        color: var(--platform-color);
-      }
-    }
-  }
-
-  &__ignored-users-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  &__ignored-user {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    max-width: 100%;
-    padding: 4px 5px 4px 8px;
-    border: 1px solid rgba($text, 0.065);
-    border-radius: $radius-sm;
-    background: rgba($text, 0.025);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: $text-secondary;
-    font-size: 10px;
-
-    span {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    button {
-      width: 16px;
-      height: 16px;
-      flex: 0 0 16px;
-      padding: 0;
-      border: 0;
-      border-radius: 4px;
-      background: transparent;
-      color: $text-muted;
-      font-size: 14px;
-      line-height: 16px;
-      cursor: pointer;
-
-      &:hover {
-        background: $border;
-        color: $text;
-      }
-    }
-  }
-
-  &__clear {
-    width: 100%;
-    box-sizing: border-box;
-
-    display: flex;
-
-    button {
-      width: 100%;
-      min-width: 0;
-
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      padding: 10px 13px;
-
-      border: 1px solid rgba($danger, 0.25);
-      border-radius: $radius;
-
-      background: rgba($danger, 0.035);
-      color: $danger;
-
-      box-shadow: $glass-shadow-inset;
-
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-
-      font: inherit;
-      font-size: 11px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition:
-        border-color 0.15s ease,
-        background 0.15s ease,
-        color 0.15s ease,
-        box-shadow 0.15s ease;
-
-      svg {
-        flex: 0 0 auto;
-      }
-
-      > span {
-        min-width: 0;
-
-        color: $text-muted;
-
-        font-size: 9px;
-        font-weight: 500;
-        line-height: 1.3;
-
-        text-align: left;
-      }
-
-      &:hover {
-        border-color: rgba($danger, 0.45);
-
-        background: rgba($danger, 0.075);
-
-        color: $danger;
-
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.025),
-          0 0 0 1px rgba($danger, 0.05);
-
-        > span {
-          color: $text-secondary;
-        }
-      }
-
-      &:active {
-        background: rgba($danger, 0.11);
-      }
-
-      &:focus-visible {
-        outline: none;
-
-        border-color: rgba($danger, 0.5);
-
-        box-shadow:
-          0 0 0 3px rgba($danger, 0.12),
-          $glass-shadow-inset;
-      }
-    }
-  }
-}
-
-.multi-chat-panel__tooltip-portal {
-  position: fixed;
-  z-index: 2147483647;
-
-  width: max-content;
-  white-space: nowrap;
-
-  padding: 6px 9px;
-  border: 1px solid $glass-border-strong;
-  border-radius: 6px;
-
-  background: $text;
-  color: $bg;
-
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.3;
-
-  pointer-events: none;
-  transform: translate(-50%, -100%);
-
-  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
-}
+// ============================================================
+// Visor de mensajes
+// ============================================================
 
 .multi-chat-panel__chat-wrapper {
   position: relative;
-
   flex: 1 1 auto;
   min-height: 0;
-
   overflow: hidden;
 }
 
 .multi-chat-panel__chat {
+  @include thin-scrollbar;
+
   width: 100%;
   height: 100%;
-  min-height: 0;
-
   box-sizing: border-box;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  padding: 8px 5px;
-
-  scrollbar-width: thin;
-  scrollbar-color: $border-hover transparent;
+  padding: 10px 8px 56px;
+  overflow: hidden auto;
 }
 
-.multi-chat-panel__messages {
-  min-height: 100%;
-
+.multi-chat-panel__empty {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: $text-muted;
+  text-align: center;
+
+  svg {
+    margin-bottom: 4px;
+    color: $border-hover;
+  }
+
+  strong {
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  span {
+    font-size: 11px;
+  }
 }
 
 .multi-chat-panel__message {
   position: relative;
-
   width: 100%;
   min-width: 0;
-  flex: 0 0 auto;
-  box-sizing: border-box;
-
   display: flex;
   align-items: center;
-  align-content: center;
-
   gap: 8px;
-
-  padding: 2px 32px 2px 5px;
-
-  border-radius: 6px;
-
+  padding: 3px 8px;
+  box-sizing: border-box;
+  border-radius: $radius-sm;
   color: $text;
-
-  font-size: 12px;
-  line-height: 20px;
-
-  transition: background 0.15s ease;
+  font-size: 15px;
+  line-height: $line;
+  transition: background 0.12s ease;
 
   &:hover {
-    background: rgba($text, 0.035);
-  }
-}
-
-.multi-chat-panel__message--automod {
-  border: 1px solid rgba($warning, 0.35);
-  background: rgba($warning, 0.055);
-}
-
-.multi-chat-panel__automod-label {
-  margin-left: 7px;
-  color: $warning;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.multi-chat-panel__automod-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 8px;
-    border: 1px solid rgba($text, 0.15);
-    border-radius: 5px;
     background: rgba($text, 0.04);
-    color: $text;
-    cursor: pointer;
+  }
 
-    &:first-child {
-      border-color: rgba(#68c995, 0.35);
-      color: #8fe0b2;
-    }
+  &--automod {
+    margin: 4px 0;
+    padding: 8px 10px;
+    border: 1px solid rgba($warning, 0.35);
+    background: rgba($warning, 0.06);
 
-    &:last-child {
-      border-color: rgba(#ef7777, 0.35);
-      color: #ff9b9b;
-    }
-
-    &:disabled {
-      opacity: 0.55;
-      cursor: wait;
+    &:hover {
+      background: rgba($warning, 0.09);
     }
   }
 }
@@ -971,371 +86,229 @@
 .multi-chat-panel__message-content {
   min-width: 0;
   flex: 1 1 auto;
-
-  display: block;
-  transform: translateY(-1.5px);
-
   overflow-wrap: anywhere;
-
-  font-size: 15px;
-  line-height: 20px;
-
-  vertical-align: middle;
-}
-
-.multi-chat-panel__message-moderation {
-  min-width: 0;
-
-  flex: 0 0 auto;
-
-  display: inline-flex;
-  align-items: center;
-  align-content: center;
-
-  &-button {
-    position: relative;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 2px;
-
-    border-radius: $radius-sm;
-    background: transparent;
-
-    color: $text-muted;
-
-    cursor: pointer;
-
-    transition:
-      background 0.12s ease,
-      border-color 0.12s ease,
-      color 0.12s ease,
-      box-shadow 0.12s ease;
-
-    .multi-chat-panel__tooltip {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 8px);
-      z-index: 101;
-
-      width: max-content;
-      max-width: none;
-      white-space: nowrap;
-
-      padding: 6px 9px;
-      border: 1px solid $glass-border-strong;
-      border-radius: $radius-sm;
-      background: $text;
-      color: $bg;
-
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.3;
-
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition:
-        opacity 0.15s ease,
-        visibility 0.15s ease;
-    }
-
-    &:hover .multi-chat-panel__tooltip,
-    &:focus-visible .multi-chat-panel__tooltip {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    &:hover,
-    &:focus-visible {
-      z-index: 100;
-    }
-
-    &:hover {
-      background: $glass-bg-hover;
-
-      border-color: $glass-border-soft;
-
-      color: $text;
-
-      box-shadow: $glass-shadow-inset;
-    }
-
-    &:active {
-      background: rgba($primary, 0.12);
-
-      border-color: rgba($primary, 0.25);
-
-      color: $primary;
-
-      box-shadow: none;
-    }
-
-    &:focus-visible {
-      outline: none;
-
-      border-color: rgba($primary, 0.4);
-
-      box-shadow: 0 0 0 2px rgba($primary, 0.1);
-
-      color: $text;
-    }
-
-    &:disabled {
-      opacity: 0.35;
-
-      cursor: default;
-      pointer-events: none;
-    }
-  }
-}
-
-.multi-chat-panel__fragment {
-  display: inline;
-  vertical-align: middle;
-}
-
-.multi-chat-panel__fragment--emote {
-  display: inline-block;
-
-  width: auto;
-  height: 20px;
-  max-width: 100%;
-
-  object-fit: contain;
-
-  vertical-align: middle;
-}
-
-.multi-chat-panel__fragment--link {
-  min-width: 0;
-  flex: 1 1 auto;
-
-  vertical-align: middle;
-
-  overflow-wrap: anywhere;
-
-  font-size: 15px;
-  line-height: 20px;
-
-  color: $primary;
-
-  cursor: pointer;
-
-  text-align: left;
-
-  &:hover {
-    color: #4d87f7;
-    text-decoration: underline;
-  }
 }
 
 .multi-chat-panel__author {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-
-  flex: 0 0 auto;
-
   margin-right: 5px;
-
-  line-height: 20px;
-
   vertical-align: middle;
 }
 
 .multi-chat-panel__author-name {
-  font-size: 15px;
   font-weight: 700;
-  line-height: 20px;
+}
+
+.multi-chat-panel__badge,
+.multi-chat-panel__fragment--emote {
+  width: auto;
+  height: $line;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 .multi-chat-panel__badge {
-  width: auto;
-  height: 20px;
-
   flex-shrink: 0;
-
-  object-fit: contain;
-}
-
-.multi-chat-panel__message-text {
-  display: inline;
-
-  color: #dadee4;
-
-  font-size: 15px;
-  line-height: 20px;
 }
 
 .multi-chat-panel__platform-badge {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
-
-  box-sizing: border-box;
-
+  width: $line;
+  height: $line;
+  flex: 0 0 $line;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 4px;
-
-  font-size: 10px;
-  font-weight: 700;
+  border-radius: 5px;
 }
 
 .multi-chat-panel__separator {
   width: 1px;
   height: 14px;
   flex-shrink: 0;
-  align-self: center;
   margin: 0 2px;
-  background: #4f5d72;
+  background: $border-hover;
 }
 
-.multi-chat-panel__paused {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
+.multi-chat-panel__message-text {
+  display: inline;
+  color: #dadee4;
+}
 
-  z-index: 10;
+.multi-chat-panel__fragment {
+  display: inline;
+  vertical-align: middle;
 
-  display: flex;
+  &--emote {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  &--link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $primary-hover;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Botones de moderación: atenuados hasta pasar el ratón por el mensaje.
+.multi-chat-panel__message-moderation {
+  flex: 0 0 auto;
+  display: inline-flex;
   align-items: center;
+  gap: 1px;
+  opacity: 0.45;
+  transition: opacity 0.12s ease;
+
+  .multi-chat-panel__message:hover &,
+  &:focus-within {
+    opacity: 1;
+  }
+
+  &-button {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition;
+
+    &:hover {
+      border-color: $glass-border-soft;
+      background: $glass-bg-hover;
+      color: $text;
+    }
+
+    &:active {
+      background: rgba($primary, 0.12);
+      color: $primary;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+// AutoMod
+.multi-chat-panel__automod-label {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba($warning, 0.14);
+  color: $warning;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.multi-chat-panel__automod-actions {
+  display: flex;
   gap: 6px;
+  margin-top: 8px;
 
-  transform: translateX(-50%);
+  button {
+    @include button(28px);
 
-  padding: 4px;
+    &:first-child {
+      border-color: rgba($success, 0.4);
+      color: $success;
 
-  border: 1px solid $border-hover;
-  border-radius: 999px;
+      &:hover:not(:disabled) {
+        background: rgba($success, 0.12);
+        color: $success;
+      }
+    }
 
-  background: $surface;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    &:last-child {
+      @include button-danger;
+    }
 
-  pointer-events: none;
-}
-
-.multi-chat-panel__paused-status {
-  display: flex;
-  align-items: center;
-
-  height: 26px;
-
-  padding: 0 9px;
-
-  border-radius: 999px;
-
-  color: $text-secondary;
-
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.multi-chat-panel__new-messages {
-  height: 26px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0 10px;
-
-  border: 1px solid $primary;
-  border-radius: 999px;
-
-  background: $primary;
-  color: #ffffff;
-
-  font: inherit;
-  font-size: 10px;
-  font-weight: 700;
-
-  cursor: pointer;
-
-  pointer-events: auto;
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-
-  &:hover {
-    border-color: #4d87f7;
-    background: #4d87f7;
-  }
-
-  &:active {
-    background: #3269d9;
+    &:disabled {
+      cursor: wait;
+    }
   }
 }
+
+// ============================================================
+// Indicador de chat pausado
+// ============================================================
 
 .multi-chat-panel__scroll-paused {
   position: absolute;
+  bottom: 14px;
   left: 50%;
-  bottom: 12px;
   z-index: 10;
-
-  min-width: 0;
   min-height: 32px;
-  padding: 0 12px;
-
   display: grid;
   place-items: center;
-
+  padding: 0 14px;
   border: 1px solid $border-hover;
   border-radius: 999px;
-
-  background: $surface;
+  background: rgba($surface, 0.92);
   color: $text-secondary;
-
   font: inherit;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
-
   cursor: pointer;
-
   transform: translateX(-50%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: $transition;
 
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  .multi-chat-panel__scroll-paused-status,
-  .multi-chat-panel__scroll-paused-hover {
+  &-status,
+  &-hover {
     grid-area: 1 / 1;
-  }
-
-  .multi-chat-panel__scroll-paused-status {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    opacity: 1;
+    white-space: nowrap;
     transition: opacity 0.12s ease;
   }
 
-  .multi-chat-panel__scroll-paused-hover {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  &-hover {
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.12s ease;
+  }
+
+  &-status > svg {
+    flex-shrink: 0;
+  }
+
+  &-count {
+    min-width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: $primary;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
   }
 
   &:hover {
     border-color: $primary;
-    background: rgba($text, 0.035);
     color: $text;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 
     .multi-chat-panel__scroll-paused-status {
       opacity: 0;
@@ -1347,627 +320,196 @@
   }
 
   &:focus-visible {
-    outline: none;
-    border-color: $primary;
-    box-shadow: 0 0 0 3px rgba($primary, 0.15);
+    @include focus-ring;
   }
 }
 
-.multi-chat-panel__scroll-paused-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  white-space: nowrap;
-}
-
-.multi-chat-panel__scroll-paused-status > svg {
-  flex-shrink: 0;
-}
-
-.multi-chat-panel__scroll-paused-label {
-  white-space: nowrap;
-}
-
-.multi-chat-panel__scroll-paused-count {
-  min-width: 18px;
-  height: 18px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0 5px;
-
-  border-radius: 999px;
-
-  background: $primary;
-  color: #ffffff;
-
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
-
-  font-variant-numeric: tabular-nums;
-}
-
-.multi-chat-panel__scroll-paused-hover {
-  display: none;
-
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-
-  white-space: nowrap;
-}
-
-.multi-chat-panel__pause-indicator {
-  position: absolute;
-
-  left: 50%;
-  bottom: 12px;
-
-  z-index: 10;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  min-height: 30px;
-  max-width: calc(100% - 24px);
-
-  padding: 0 11px;
-
-  border: 1px solid $border-hover;
-  border-radius: 999px;
-
-  background: $surface;
-  color: $text-secondary;
-
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-
-  cursor: pointer;
-
-  transform: translateX(-50%);
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  &:hover {
-    border-color: $primary;
-    background: rgba($text, 0.035);
-    color: $text;
-
-    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.35);
-  }
-
-  &:focus-visible {
-    outline: none;
-    border-color: $primary;
-    box-shadow:
-      0 0 0 3px rgba($primary, 0.15),
-      0 4px 12px rgba(0, 0, 0, 0.25);
-  }
-
-  svg {
-    width: 13px;
-    height: 13px;
-    flex-shrink: 0;
-  }
-}
-
+// Anillo de cuenta atrás de la pausa por cursor.
 .multi-chat-panel__cursor-count {
   position: relative;
-
   width: 20px;
   height: 20px;
   flex: 0 0 20px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
 
-.multi-chat-panel__cursor-count-ring {
-  position: absolute;
-  inset: 0;
+  &-ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(90deg) scaleX(-1);
+  }
 
-  width: 20px;
-  height: 20px;
+  &-ring-bg,
+  &-ring-progress {
+    fill: none;
+    stroke-width: 1.5;
+  }
 
-  transform: rotate(90deg) scaleX(-1);
-}
+  &-ring-bg {
+    stroke: $border;
+  }
 
-.multi-chat-panel__cursor-count-ring-bg {
-  fill: none;
-  stroke: $border;
-  stroke-width: 1.5;
-}
+  &-ring-progress {
+    stroke: $primary-hover;
+    stroke-linecap: round;
+    stroke-dasharray: 50.27;
+    animation: multi-chat-cursor-countdown 5s linear forwards;
+  }
 
-.multi-chat-panel__cursor-count-ring-progress {
-  fill: none;
-  stroke: $text-secondary;
-  stroke-width: 1.5;
-
-  stroke-linecap: round;
-
-  stroke-dasharray: 50.27;
-  stroke-dashoffset: 0;
-
-  animation: multi-chat-cursor-countdown 5s linear forwards;
-}
-
-.multi-chat-panel__cursor-count-value {
-  position: relative;
-  z-index: 1;
-
-  color: $text-secondary;
-
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
+  &-value {
+    position: relative;
+    color: $text-secondary;
+    font-size: 9px;
+    font-weight: 700;
+  }
 }
 
 @keyframes multi-chat-cursor-countdown {
-  from {
-    stroke-dashoffset: 0;
-  }
-
   to {
     stroke-dashoffset: 50.27;
   }
 }
 
-@media (max-width: 400px) {
-  .multi-chat-panel__platforms span {
-    display: none;
-  }
-}
-
-@media (max-width: 500px) {
-  .multi-chat-panel {
-    &__visibility {
-      width: 32px;
-      height: 30px;
-
-      padding: 0;
-
-      gap: 0;
-
-      // Oculta el texto del botón pero mantiene el icono
-      font-size: 0;
-    }
-  }
-}
-
 // ============================================================
-// MODALS DE MODERACIÓN
+// Modales de moderación
 // ============================================================
 
 .ban-modal,
 .timeout-modal,
 .warn-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 20px;
-  box-sizing: border-box;
-
-  background: rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-
-  animation: moderation-modal-overlay-in 0.18s ease-out;
+  @include modal-backdrop;
 }
-
-// ------------------------------------------------------------
-// CONTENEDOR
-// ------------------------------------------------------------
 
 .ban-modal__content,
-.timeout-modal__content,
 .warn-modal__content {
-  position: relative;
-
-  width: 100%;
-  max-width: 440px;
-  max-height: calc(100vh - 40px);
-  box-sizing: border-box;
-
-  display: flex;
-  flex-direction: column;
-
-  overflow: hidden;
-
-  border: 1px solid $glass-border-strong;
-  border-radius: $radius-md;
-
-  background: radial-gradient(circle at 50% 0%, rgba($primary, 0.09), transparent 55%), $bg;
-
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
-
-  color: $text;
-
-  animation: moderation-modal-content-in 0.2s ease-out;
+  @include modal-card(440px);
 }
 
-// ------------------------------------------------------------
-// CABECERA
-// ------------------------------------------------------------
+.timeout-modal__content {
+  @include modal-card(360px);
+}
 
 .ban-modal__header,
 .timeout-modal__header,
 .warn-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  padding: 17px 20px;
-
-  border-bottom: 1px solid $glass-border-soft;
-  background: rgba($text, 0.025);
-
-  > div {
-    min-width: 0;
-  }
-
-  span {
-    display: block;
-    margin-bottom: 5px;
-
-    color: $text-muted;
-    font-size: 10px;
-    font-weight: 650;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  h2 {
-    margin: 0;
-
-    color: $text;
-    font-size: 16px;
-    font-weight: 750;
-    line-height: 1.3;
-  }
-
-  > button {
-    flex: 0 0 32px;
-
-    width: 32px;
-    height: 32px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 0;
-
-    border: 1px solid transparent;
-    border-radius: $radius-sm;
-
-    background: transparent;
-    color: $text-muted;
-
-    cursor: pointer;
-
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease;
-
-    &:hover:not(:disabled) {
-      border-color: $glass-border-soft;
-      background: rgba($text, 0.06);
-      color: $text;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $primary;
-      outline-offset: 2px;
-    }
-  }
+  @include modal-header;
 }
-
-// ------------------------------------------------------------
-// CUERPO
-// ------------------------------------------------------------
 
 .ban-modal__body,
 .timeout-modal__body,
 .warn-modal__body {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
-
-  padding: 20px;
-
+  padding: 18px;
   overflow-y: auto;
 
   > p {
-    margin: 0 0 6px;
-
+    margin: 0 0 4px;
     color: $text-secondary;
     font-size: 12px;
     line-height: 1.6;
 
     strong {
       color: $text;
-      font-weight: 750;
     }
   }
 
   > label {
     color: $text-secondary;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 550;
   }
 
   > textarea {
+    @include control;
+
     width: 100%;
+    height: auto;
     min-height: 100px;
-    box-sizing: border-box;
-
-    padding: 11px 12px;
-
-    border: 1px solid $glass-border-soft;
-    border-radius: $radius-sm;
-    outline: none;
-
-    background: $input-bg;
-    color: $text;
-
-    font: inherit;
-    font-size: 12px;
+    padding: 10px 12px;
     line-height: 1.5;
-
     resize: vertical;
-
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &::placeholder {
-      color: $text-muted;
-    }
-
-    &:focus {
-      border-color: $primary;
-      box-shadow: 0 0 0 3px rgba($primary, 0.12);
-    }
-
-    &:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
   }
 }
 
-// ------------------------------------------------------------
-// TEXTO INFORMATIVO
-// ------------------------------------------------------------
-
 .ban-modal__hint,
-.timeout-modal__hint,
 .warn-modal__hint {
-  display: block;
-
   color: $text-muted;
   font-size: 10px;
   line-height: 1.5;
 }
 
-// ------------------------------------------------------------
-// PIE Y BOTONES
-// ------------------------------------------------------------
-
 .ban-modal__footer,
 .timeout-modal__footer,
 .warn-modal__footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  @include modal-footer;
+}
 
-  padding: 14px 20px;
+.ban-modal__footer .ban-modal__confirm {
+  @include button-danger;
+}
 
-  border-top: 1px solid $glass-border-soft;
-  background: rgba($text, 0.02);
+.warn-modal__footer .warn-modal__confirm {
+  border-color: rgba($warning, 0.4);
+  background: rgba($warning, 0.1);
+  color: $warning;
 
-  > button {
-    min-height: 36px;
-    padding: 0 14px;
-
-    border: 1px solid $glass-border-soft;
-    border-radius: $radius-sm;
-
-    background: $glass-bg;
-    color: $text-secondary;
-
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-      border-color 0.15s ease,
-      background 0.15s ease,
-      color 0.15s ease,
-      opacity 0.15s ease;
-
-    &:hover:not(:disabled) {
-      border-color: $border-hover;
-      background: $surface-hover;
-      color: $text;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $primary;
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    &.ban-modal__confirm {
-      border-color: rgba($danger, 0.45);
-      background: rgba($danger, 0.12);
-      color: $danger;
-
-      &:hover:not(:disabled) {
-        border-color: $danger;
-        background: rgba($danger, 0.2);
-      }
-    }
-
-    &.warn-modal__confirm {
-      border-color: rgba($warning, 0.4);
-      background: rgba($warning, 0.1);
-      color: $warning;
-
-      &:hover:not(:disabled) {
-        border-color: $warning;
-        background: rgba($warning, 0.18);
-      }
-    }
+  &:hover:not(:disabled) {
+    border-color: $warning;
+    background: rgba($warning, 0.18);
+    color: $warning;
   }
 }
 
-// ============================================================
-// MODAL DE TIMEOUT
-// ============================================================
-
-.timeout-modal__content {
-  width: 100%;
-  max-width: 340px;
-}
-
-.timeout-modal__body {
-  padding: 16px 20px;
-  position: relative;
-}
-
+// Timeout
 .timeout-modal__options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   transition: opacity 0.15s ease;
+
+  &--loading {
+    opacity: 0.25;
+    pointer-events: none;
+  }
 }
 
 .timeout-modal__option {
-  min-width: 0;
-  min-height: 42px;
+  @include button(42px);
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 8px 4px;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius-sm;
-
-  background: $glass-bg;
-  color: $text-secondary;
-
-  font: inherit;
   font-size: 12px;
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
-
-  cursor: pointer;
-
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease,
-    opacity 0.15s ease;
 
   &:hover:not(:disabled) {
     border-color: $danger;
-    background: rgba($danger, 0.09);
+    background: rgba($danger, 0.1);
     color: $danger;
   }
 
   &:focus-visible {
-    outline: 2px solid $danger;
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: wait;
-    opacity: 0.65;
-  }
-
-  &--loading {
-    opacity: 0;
-    pointer-events: none;
+    @include focus-ring($danger);
   }
 }
 
-// ------------------------------------------------------------
-// INDICADOR DE CARGA
-// ------------------------------------------------------------
-
-.timeout-modal__loading {
+.timeout-modal__loading-overlay {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-
-  margin: 14px 0 0;
-
-  color: $text-muted;
-  font-size: 11px;
-  font-weight: 600;
-
-  &-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    pointer-events: none;
-  }
+  pointer-events: none;
 }
 
 .timeout-modal__spinner {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
+  width: 18px;
+  height: 18px;
   box-sizing: border-box;
-
   border: 2px solid $glass-border-strong;
   border-top-color: $danger;
   border-radius: 50%;
-
   animation: timeout-spin 0.7s linear infinite;
 }
 
@@ -1977,80 +519,8 @@
   }
 }
 
-// ============================================================
-// ANIMACIONES
-// ============================================================
-
-@keyframes moderation-modal-overlay-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes moderation-modal-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-// ============================================================
-// RESPONSIVE
-// ============================================================
-
 @media (max-width: 500px) {
-  .ban-modal,
-  .warn-modal {
-    padding: 12px;
-  }
-
-  .ban-modal__content,
-  .warn-modal__content {
-    max-height: calc(100vh - 24px);
-  }
-
-  .ban-modal__header,
-  .warn-modal__header {
-    padding: 14px 16px;
-  }
-
-  .ban-modal__body,
-  .warn-modal__body {
-    padding: 16px;
-  }
-
-  .ban-modal__footer,
-  .warn-modal__footer {
-    padding: 12px 16px;
-  }
-
-  .timeout-modal__body {
-    padding: 14px 16px;
-  }
-
-  .timeout-modal__option {
-    min-height: 40px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ban-modal,
-  .warn-modal,
-  .ban-modal__content,
-  .warn-modal__content {
-    animation: none;
-  }
-
-  .timeout-modal__spinner {
-    animation-duration: 1.5s;
+  .multi-chat-panel__scroll-paused-label {
+    display: none;
   }
 }

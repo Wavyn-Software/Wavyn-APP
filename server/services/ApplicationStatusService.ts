@@ -28,10 +28,14 @@ class ApplicationStatusService {
 
         const refreshToken = StreamElementsService.getWidgetModerationRefreshToken(platform);
 
-        return {
-            configured: StreamElementsJwtService.isConfigured(platform),
+        const configured = StreamElementsJwtService.isConfigured(platform);
 
-            connected: StreamElementsJwtService.isConfigured(platform) && StreamElementsUserService.get(platform) !== null,
+        const user = StreamElementsUserService.get(platform);
+
+        return {
+            configured,
+
+            connected: configured && user !== null,
 
             realtime: {
                 connected: StreamElementsRealtimeService.isConnected(platform),
@@ -39,7 +43,7 @@ class ApplicationStatusService {
                 authenticated: StreamElementsRealtimeService.isAuthenticated(platform)
             },
 
-            user: StreamElementsUserService.get(platform),
+            user,
 
             channel: StreamElementsService.getChannel(platform),
 

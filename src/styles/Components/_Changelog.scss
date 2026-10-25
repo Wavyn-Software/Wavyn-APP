@@ -1,240 +1,112 @@
 // src/styles/Components/_Changelog.scss
 
 @use "../variables" as *;
+@use "../mixins" as *;
 
 .changelog {
-  position: relative;
+  @include card;
 
   overflow: hidden;
-
-  border: 1px solid $glass-border;
-  border-radius: $radius;
-
-  background: linear-gradient(135deg, $glass-bg-strong, $glass-bg);
-
-  box-shadow: $glass-shadow;
-
-  backdrop-filter: blur($glass-blur);
-  -webkit-backdrop-filter: blur($glass-blur);
-
-  // Glass highlight
-  &::before {
-    content: "";
-
-    position: absolute;
-    inset: 0;
-
-    background: linear-gradient(135deg, $glass-highlight, transparent 38%);
-
-    pointer-events: none;
-  }
+  color: $text;
 }
 
-/* ─────────────────────────────────────────
-   TABS
-───────────────────────────────────────── */
+// ================================================================
+// Pestañas de versiones
+// ================================================================
 
 .changelog-tabs-wrapper {
-  position: relative;
-  padding: 8px 10px;
-
-  border-bottom: 1px solid $glass-border-soft;
-
-  background: rgba(255, 255, 255, 0.015);
-
-  overflow-x: auto;
-
-  scrollbar-width: thin;
-
-  &::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: $glass-border-strong;
-  }
+  border-bottom: 1px solid $border-soft;
+  background: rgba($text, 0.015);
 }
 
 .changelog-tabs-pagination {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-width: 0;
-  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
 
   &-buttons {
+    flex: 0 0 auto;
     display: flex;
-    align-items: center;
     gap: 4px;
-
-    flex-shrink: 0;
   }
-}
-
-.changelog-tab {
-  display: inline-flex;
-}
-
-.changelog-tab--responsive {
-  display: none;
 }
 
 .changelog-page-button {
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 30px;
-
-  width: 30px;
-  height: 34px;
-  padding: 0;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: $radius-sm;
-
-  background: rgba(255, 255, 255, 0.018);
-  color: $text-secondary;
-
-  font: inherit;
-  font-size: 11px;
-  font-weight: 750;
-
-  cursor: pointer;
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
-
-  &:hover:not(:disabled) {
-    border-color: $glass-border-hover;
-    background: $glass-bg-hover;
-    color: $text;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $primary-hover;
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  &[data-button-responsive="true"] {
-    display: none;
-  }
+  @include icon-button(32px);
 }
 
+// El número de pestañas visibles se calcula en ChangelogComponent
+// a partir de este ancho, así que nunca hay scroll horizontal.
 .changelog-tabs {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-
   min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
   overflow: hidden;
 }
 
 .changelog-tab {
+  width: 88px;
+  flex: 0 0 88px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-
-  height: 34px;
-  padding: 0 13px;
-
+  gap: 6px;
+  padding: 0 6px;
+  box-sizing: border-box;
   border: 1px solid transparent;
   border-radius: $radius-sm;
-
   background: transparent;
-  color: $text-secondary;
-
+  color: $text-muted;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-
   cursor: pointer;
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  white-space: nowrap;
+  transition: $transition;
 
   small {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    @include pill;
 
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-
-    border: 1px solid $glass-border-soft;
-    border-radius: 999px;
-
-    background: $glass-bg;
-    color: $text-muted;
-
-    font-size: 9px;
-    font-weight: 700;
+    padding: 1px 6px;
   }
 
   &:hover {
-    border-color: $glass-border-soft;
-    background: $glass-bg-hover;
-    color: $text;
+    background: rgba($text, 0.04);
+    color: $text-secondary;
   }
 
-  &--active {
-    border-color: rgba($primary, 0.4);
-
-    background: linear-gradient(135deg, rgba($primary, 0.16), rgba($primary, 0.08));
-
+  &--active,
+  &--active:hover {
+    border-color: rgba($primary, 0.45);
+    background: rgba($primary, 0.12);
     color: $text;
-
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      0 0 12px rgba($primary, 0.06);
 
     small {
-      border-color: rgba($primary, 0.3);
-      background: rgba($primary, 0.12);
-      color: $primary-hover;
+      @include pill($primary);
+
+      padding: 1px 6px;
     }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
   }
 }
 
-/* ─────────────────────────────────────────
-   CONTENT
-───────────────────────────────────────── */
-
-.changelog-content {
-  position: relative;
-}
-
-/* Cabecera de la versión seleccionada */
+// ================================================================
+// Contenido
+// ================================================================
 
 .changelog-version-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-
-  padding: 18px 20px;
-
-  border-bottom: 1px solid $glass-border-soft;
-
-  background: rgba(255, 255, 255, 0.015);
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid $border-soft;
 }
 
 .changelog-version-title {
@@ -243,301 +115,189 @@
   gap: 10px;
 
   span {
-    color: $text-muted;
-
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    @include eyebrow;
   }
 
   h3 {
     margin: 0;
-
-    color: $text;
-
-    font-size: 18px;
-    line-height: 1.2;
+    font-size: 20px;
     font-weight: 750;
   }
 }
 
 .changelog-version-count {
-  display: inline-flex;
-  align-items: center;
-
-  height: 26px;
-  padding: 0 10px;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: 999px;
-
-  background: $glass-bg-strong;
-  color: $text-secondary;
-
-  font-size: 10px;
-  font-weight: 650;
-
-  white-space: nowrap;
+  @include pill;
 }
-
-/* ─────────────────────────────────────────
-   ENTRIES
-───────────────────────────────────────── */
 
 .changelog-list {
   display: flex;
   flex-direction: column;
+  padding: 6px 20px 20px;
 }
 
+// Línea de tiempo
 .changelog-entry {
   position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 16px;
 
-  display: flex;
-  gap: 14px;
-
-  padding: 18px 20px;
-
-  transition: background 0.15s ease;
-
-  &:not(:last-child) {
-    border-bottom: 1px solid $glass-border-soft;
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.018);
+  // Línea desde el punto de esta versión hasta el de la siguiente.
+  &:not(:last-child) .changelog-entry-marker::after {
+    content: "";
+    position: absolute;
+    top: 23px;
+    bottom: -13px;
+    left: 50%;
+    width: 2px;
+    border-radius: 2px;
+    background: $border;
+    transform: translateX(-50%);
   }
 }
 
 .changelog-entry-marker {
-  display: flex;
-  justify-content: center;
-
-  width: 14px;
-
-  padding-top: 5px;
-
-  flex-shrink: 0;
+  position: relative;
+  padding-top: 3px;
 
   div {
-    width: 7px;
-    height: 7px;
-
-    border: 2px solid rgba($primary, 0.6);
+    width: 12px;
+    height: 12px;
+    margin: 0 auto;
+    border: 2px solid $primary;
     border-radius: 50%;
-
-    background: $glass-bg-strong;
-
-    box-shadow:
-      0 0 0 3px rgba($primary, 0.06),
-      0 0 8px rgba($primary, 0.12);
+    background: $bg;
+    box-shadow: 0 0 0 4px rgba($primary, 0.12);
   }
 }
 
 .changelog-entry-content {
-  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .changelog-entry-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  gap: 16px;
-
-  margin-bottom: 8px;
+  gap: 10px;
 }
 
 .changelog-entry-version {
   display: flex;
   align-items: center;
   gap: 8px;
-
-  span:first-child {
-    color: $text;
-
-    font-size: 12px;
-    font-weight: 750;
-  }
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .changelog-entry-type {
-  display: inline-flex;
-  align-items: center;
+  @include pill;
 
-  height: 18px;
-  padding: 0 7px;
-
-  border: 1px solid $glass-border-soft;
-  border-radius: 999px;
-
-  background: $glass-bg;
-  color: $text-muted;
-
-  font-size: 8px;
-  font-weight: 750;
-  letter-spacing: 0.04em;
   text-transform: uppercase;
 
   &--major {
-    border-color: rgba($primary, 0.3);
-    background: rgba($primary, 0.08);
-    color: $primary-hover;
+    @include pill($danger);
   }
 
   &--minor {
-    background: rgba(255, 255, 255, 0.04);
-    color: $text-secondary;
+    @include pill($primary);
   }
 
   &--patch {
-    opacity: 0.8;
+    @include pill($success);
   }
 }
 
 .changelog-entry-date {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-
+  gap: 6px;
   color: $text-muted;
-
-  font-size: 9px;
-
-  white-space: nowrap;
+  font-size: 11px;
 }
 
 .changelog-entry-description {
-  margin: 0;
-
-  color: $text-secondary;
-
-  font-size: 11px;
-  line-height: 1.65;
+  padding: 14px 16px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-md;
+  background: rgba($text, 0.015);
 }
-
-/* ─────────────────────────────────────────
-   EMPTY
-───────────────────────────────────────── */
 
 .changelog-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-
-  min-height: 180px;
-  padding: 24px;
-
+  gap: 6px;
+  padding: 40px 20px;
   color: $text-muted;
-
-  svg {
-    opacity: 0.6;
-  }
+  font-size: 12px;
+  text-align: center;
 
   strong {
     color: $text-secondary;
-
     font-size: 13px;
   }
-
-  span {
-    font-size: 11px;
-  }
 }
 
-/* ─────────────────────────────────────────
-   RESPONSIVE
-───────────────────────────────────────── */
-
-@media (max-width: 700px) {
-  .changelog-version-header {
-    padding: 16px;
-  }
-
-  .changelog-entry {
-    padding: 16px;
-  }
-
-  .changelog-entry-top {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .changelog-entry-date {
-    order: -1;
-  }
-}
+// ================================================================
+// Texto del changelog (también en la página de actualización)
+// ================================================================
 
 .changelog-data {
   display: flex;
   flex-direction: column;
-
-  gap: 10px;
-
-  color: $text;
+  gap: 8px;
+  color: $text-secondary;
+  font-size: 13px;
+  line-height: 1.6;
 
   &-title {
-    margin: 0 0 4px;
-
+    margin: 0;
     color: $text;
-
-    font-size: 18px;
-    line-height: 1.3;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.01em;
   }
 
   &-text {
     margin: 0;
-
-    color: $text-secondary;
-
-    font-size: 13px;
-    line-height: 1.55;
   }
 
   &-list {
     display: flex;
     flex-direction: column;
-
-    gap: 6px;
-
+    gap: 4px;
     margin: 0;
-    padding: 0 0 0 22px;
+    padding-left: 18px;
+    list-style: disc;
 
-    list-style-type: disc;
-    list-style-position: outside;
-
-    color: $text-secondary;
-
-    font-size: 13px;
-    line-height: 1.55;
-
-    li {
-      padding-left: 2px;
-
-      &::marker {
-        color: $primary-hover;
-        font-size: 8px;
-      }
+    li::marker {
+      color: $primary;
     }
   }
 }
 
-@media (max-width: 950px) {
-  .changelog-tabs-pagination {
-    flex-direction: column;
+@media (max-width: 700px) {
+  .changelog-version-header,
+  .changelog-list {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+// En móvil solo quedan "anterior" y "siguiente" para dejar sitio a las versiones.
+@media (max-width: 560px) {
+  .changelog-tab {
+    width: 76px;
+    flex-basis: 76px;
+    padding: 0 4px;
   }
 
-  .changelog-page-button[data-button-responsive="true"] {
-    display: inline-flex;
-  }
-
-  .changelog-page-button[data-button-responsive-hidden="true"] {
+  .changelog-tabs-pagination-buttons:first-child .changelog-page-button:first-child,
+  .changelog-tabs-pagination-buttons:last-child .changelog-page-button:last-child {
     display: none;
   }
 }

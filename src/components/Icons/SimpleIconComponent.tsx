@@ -9,15 +9,18 @@ interface Props {
 
     size?: number;
 
+    /** Color hexadecimal o `currentColor`. Por defecto, el color de la marca. */
     color?: string;
 }
 
+const HEX_COLOR = /^#?([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/;
+
 export default function SimpleIconComponent({ icon, size = 16, color }: Readonly<Props>) {
-    if (color && !/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(color)) {
+    if (color && color !== "currentColor" && !HEX_COLOR.test(color)) {
         throw new Error(`Invalid color format: ${color}`);
     }
 
-    const colorParsed = `#${(color ?? icon.hex).replace(/^#/, "")}`;
+    const fill = color === "currentColor" ? color : `#${(color ?? icon.hex).replace(/^#/, "")}`;
 
     return (
         <svg
@@ -26,7 +29,7 @@ export default function SimpleIconComponent({ icon, size = 16, color }: Readonly
             viewBox="0 0 24 24"
             role="img"
             aria-hidden="true"
-            fill={colorParsed}
+            fill={fill}
         >
             <path d={icon.path} />
         </svg>

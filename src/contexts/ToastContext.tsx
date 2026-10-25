@@ -2,18 +2,25 @@
 
 "use client";
 
-import { type ReactNode, createContext, useCallback, useContext, useMemo, useState } from "react";
+import { type ReactNode, createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 import ToastContainer from "@/components/Toast/ToastContainer";
 
 import type { ToastData, ToastType } from "@/components/Toast/Toast";
 
 interface ToastOptions {
+    /** Con un id fijo, el toast existente se actualiza en lugar de añadir otro. */
+    id?: string;
+
     title: string;
 
     message?: string;
 
+    /** 0 = no se cierra solo. */
     duration?: number;
+
+    /** Muestra un spinner en lugar del icono. */
+    loading?: boolean;
 }
 
 interface ToastContextValue {
@@ -39,31 +46,42 @@ interface Props {
 export function ToastProvider({ children }: Readonly<Props>) {
     const [toasts, setToasts] = useState<ToastData[]>([]);
 
+    const timers = useRef(new Map<string, number>());
+
     const dismiss = useCallback((id: string) => {
+        window.clearTimeout(timers.current.get(id));
+        timers.current.delete(id);
+
         setToasts(current => current.filter(toast => toast.id !== id));
     }, []);
 
     const showToast = useCallback(
         (type: ToastType, options: ToastOptions) => {
-            const id = crypto.randomUUID();
+            const id = options.id ?? crypto.randomUUID();
 
             const duration = options.duration ?? 5000;
 
-            setToasts(current => [
-                ...current,
-                {
-                    id,
-                    type,
-                    title: options.title,
-                    message: options.message,
-                    duration
-                }
-            ]);
+            const toast: ToastData = {
+                id,
+                type,
+                title: options.title,
+                message: options.message,
+                duration,
+                loading: options.loading
+            };
+
+            setToasts(current =>
+                current.some(item => item.id === id) ? current.map(item => (item.id === id ? toast : item)) : [...current, toast]
+            );
+
+            window.clearTimeout(timers.current.get(id));
+            timers.current.delete(id);
 
             if (duration > 0) {
-                window.setTimeout(() => {
-                    dismiss(id);
-                }, duration);
+                timers.current.set(
+                    id,
+                    window.setTimeout(() => dismiss(id), duration)
+                );
             }
         },
         [dismiss]

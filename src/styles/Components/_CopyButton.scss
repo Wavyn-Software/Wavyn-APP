@@ -1,49 +1,9 @@
 // src/styles/Components/_CopyButton.scss
 
-@use "../variables" as *;
+@use "../mixins" as *;
 
 .copy-button {
-  height: 2.25rem;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-
-  padding: 0 1rem;
-
-  border: 1px solid $glass-border;
-  border-radius: 0.6rem;
-
-  background: $glass-bg-strong;
-
-  box-shadow: $glass-shadow-inset;
-  backdrop-filter: blur($glass-blur-input);
-  -webkit-backdrop-filter: blur($glass-blur-input);
-
-  color: $text;
-
-  font-size: 0.875rem;
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    transform 0.15s;
-
-  &:hover {
-    background: $glass-bg-hover;
-
-    border-color: $primary;
-
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
+  @include button;
 
   svg {
     flex-shrink: 0;

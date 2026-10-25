@@ -1,0 +1,146 @@
+// server/http/createWidgetOAuthCallback.ts
+
+import { type NextRequest, NextResponse } from "next/server";
+
+import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import ApplicationStatusService from "@/server/services/ApplicationStatusService";
+
+import type { Platform } from "@/shared/platform/Platform";
+
+interface WidgetOAuthOptions {
+    platform: Platform;
+    /** Nombre visible de la plataforma. */
+    label: string;
+    /** La plataforma devuelve y necesita un client_id. */
+    usesClientId?: boolean;
+    /** Se ejecuta después de guardar los tokens (p. ej. para validarlos). */
+    onConnected?: () => Promise<unknown> | unknown;
+    /** Se ejecuta después de borrar los tokens. */
+    onDisconnected?: () => void;
+}
+
+function successPage(label: string) {
+    return new NextResponse(
+        `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${label} conectado</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .container { padding: 32px; }
+        h1 { margin: 0 0 10px; font-size: 22px; }
+        p { margin: 0; color: #aaa; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>${label} conectado correctamente</h1>
+        <p>Esta ventana se cerrará automáticamente.</p>
+    </div>
+
+    <script>
+        window.setTimeout(() => window.close(), 3000);
+    </script>
+</body>
+</html>`,
+        { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+}
+
+function errorResponse(error: string, status: number) {
+    return NextResponse.json({ error }, { status });
+}
+
+/**
+ * Crea los handlers GET (guardar tokens tras el OAuth) y DELETE
+ * (desconectar) del widget de moderación de una plataforma.
+ */
+export default function createWidgetOAuthCallback({
+    platform,
+    label,
+    usesClientId = false,
+    onConnected,
+    onDisconnected
+}: WidgetOAuthOptions) {
+    const logPrefix = `[${label} OAuth]`;
+
+    async function GET(request: NextRequest) {
+        const params = request.nextUrl.searchParams;
+
+        const clientId = params.get("client_id");
+        const accessToken = params.get("access_token");
+        const refreshToken = params.get("refresh_token");
+        const expiryDate = params.get("expiry_date");
+
+        if ((usesClientId && !clientId) || !accessToken || !refreshToken || !expiryDate) {
+            return errorResponse("missing_tokens", 400);
+        }
+
+        const expiresAt = Number(expiryDate);
+
+        if (!Number.isFinite(expiresAt)) {
+            return errorResponse("invalid_expiry_date", 400);
+        }
+
+        try {
+            if (usesClientId && clientId) {
+                StreamElementsService.setWidgetModerationClientId(platform, clientId);
+            }
+
+            StreamElementsService.setWidgetModerationAccessToken(platform, accessToken);
+            StreamElementsService.setWidgetModerationRefreshToken(platform, refreshToken);
+            StreamElementsService.setWidgetModerationExpiresAt(platform, expiresAt);
+
+            await onConnected?.();
+
+            ApplicationStatusService.notifyChanged();
+
+            console.log(`${logPrefix} Tokens guardados correctamente`);
+
+            return successPage(label);
+        } catch (error) {
+            console.error(`${logPrefix} Error guardando los tokens:`, error);
+
+            return errorResponse("token_storage_failed", 500);
+        }
+    }
+
+    async function DELETE() {
+        try {
+            if (usesClientId) {
+                StreamElementsService.clearWidgetModerationClientId(platform);
+            }
+
+            StreamElementsService.clearWidgetModerationAccessToken(platform);
+            StreamElementsService.clearWidgetModerationRefreshToken(platform);
+            StreamElementsService.clearWidgetModerationExpiresAt(platform);
+
+            onDisconnected?.();
+
+            ApplicationStatusService.notifyChanged();
+
+            console.log(`${logPrefix} Tokens eliminados correctamente`);
+
+            return NextResponse.json({ status: "success" });
+        } catch (error) {
+            console.error(`${logPrefix} Error eliminando los tokens:`, error);
+
+            return errorResponse("token_delete_failed", 500);
+        }
+    }
+
+    return { GET, DELETE };
+}

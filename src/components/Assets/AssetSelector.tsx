@@ -13,6 +13,7 @@ import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsse
 
 import ConfirmModal from "@/components/Modal/ConfirmModal";
 import RenameAssetModal from "@/components/Modal/RenameAssetModal";
+import Skeleton from "@/components/Panel/Skeleton";
 
 import useAssets from "@/hooks/useAssets";
 import useAudioPreview from "@/hooks/useAudioPreview";
@@ -31,7 +32,7 @@ interface Props {
 const ITEMS_PER_PAGE = 10;
 
 export default function AssetSelector({ type, value, onChange }: Readonly<Props>) {
-    const { assets, reload } = useAssets();
+    const { assets, loading, reload } = useAssets();
 
     const { playing, progress, formattedCurrentTime, formattedDuration, play, stop } = useAudioPreview();
 
@@ -213,6 +214,21 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 </div>
             )}
 
+            {loading && (
+                <div
+                    className="asset-grid"
+                    role="status"
+                    aria-label="Cargando archivos"
+                >
+                    {Array.from({ length: 6 }, (_, index) => (
+                        <Skeleton
+                            key={index}
+                            height={70}
+                        />
+                    ))}
+                </div>
+            )}
+
             <AssetGrid
                 assets={paginatedAssets}
                 value={value}
@@ -223,7 +239,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 onDelete={setDeleteAsset}
             />
 
-            {filtered.length === 0 && <div className="asset-selector-empty">No se encontraron archivos.</div>}
+            {!loading && filtered.length === 0 && <div className="asset-selector-empty">No se encontraron archivos.</div>}
 
             {selected && (
                 <div className="asset-selector-selected">

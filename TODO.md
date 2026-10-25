@@ -2,6 +2,11 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
+-   [ ] Añadir si es posible la posibilidad de fijar un mensaje del chat y con las opciones que la plataforma necesita. Añadir un boton para fijar un mensaje en el chat de esa plaforma, que no haya sido mandado en el chat.
+-   [ ] Añadir si es posible la posibilidad de responder a un mensaje
+
+-   [ ] Revisar /shared y /server para reorganizar el codigo y optimizarlo
+
 ## Futuro / dependencias externas
 
 -   [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.

@@ -1,0 +1,156 @@
+// src/components/MultiChat/MultiChatMessage.tsx
+
+"use client";
+
+import { motion } from "framer-motion";
+import { AlertTriangle, Ban, Clock, type LucideIcon, Trash2 } from "lucide-react";
+
+import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+
+import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
+
+import type { ChatMessage } from "@/shared/models/ChatMessage";
+
+import { getColorSimilarity, invertColor } from "@/utils/colors";
+
+const PANEL_BACKGROUND = "#0f141c";
+
+const ACTIONS: { action: ModerationAction; icon: LucideIcon; label: string; userAction: boolean }[] = [
+    { action: "ban", icon: Ban, label: "Banear a", userAction: true },
+    { action: "timeout", icon: Clock, label: "Dar timeout a", userAction: true },
+    { action: "warn", icon: AlertTriangle, label: "Advertir a", userAction: true },
+    { action: "deleteMessage", icon: Trash2, label: "Eliminar mensaje de", userAction: false }
+];
+
+function getAuthorColor(authorColor: string) {
+    // 75% o más de similitud con el fondo: invertir.
+    return getColorSimilarity(authorColor, PANEL_BACKGROUND) >= 0.75 ? invertColor(authorColor) : authorColor;
+}
+
+export const MESSAGE_ANIMATION = {
+    layout: "position" as const,
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -8 },
+    transition: {
+        opacity: { duration: 0.15 },
+        y: { duration: 0.2, ease: "easeOut" as const },
+        layout: { duration: 0.22, ease: "easeOut" as const }
+    }
+};
+
+interface Props {
+    message: ChatMessage;
+    tooltip: (text: string) => object;
+    onModerate: (action: ModerationAction, message: ChatMessage) => void;
+    onOpenLink: (url: string) => void;
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+}
+
+export default function MultiChatMessage({
+    message,
+    tooltip,
+    onModerate,
+    onOpenLink,
+    onMouseEnter,
+    onMouseLeave
+}: Readonly<Props>) {
+    const name = message.user.displayName;
+
+    const actions = ACTIONS.filter(
+        ({ action, userAction }) => (!userAction || !message.isBroadcaster) && canModerate(message.platform, action)
+    );
+
+    return (
+        <motion.div
+            {...MESSAGE_ANIMATION}
+            className="multi-chat-panel__message"
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+        >
+            <div className="multi-chat-panel__message-content">
+                <div className="multi-chat-panel__author">
+                    <div className="multi-chat-panel__message-moderation">
+                        {actions.map(({ action, icon: Icon, label }) => (
+                            <button
+                                key={action}
+                                className="multi-chat-panel__message-moderation-button"
+                                type="button"
+                                {...tooltip(`${label} ${name}`)}
+                                onClick={() => onModerate(action, message)}
+                            >
+                                <Icon size={15} />
+                            </button>
+                        ))}
+                    </div>
+
+                    <PlatformBadge platform={message.platform} />
+
+                    <div className="multi-chat-panel__separator" />
+
+                    {message.badges?.map(badge =>
+                        badge.imageUrl ? (
+                            <img
+                                key={badge.id}
+                                src={badge.imageUrl}
+                                alt=""
+                                className="multi-chat-panel__badge"
+                            />
+                        ) : null
+                    )}
+
+                    <strong
+                        className="multi-chat-panel__author-name"
+                        style={{ color: getAuthorColor(message.user.color ?? "#000000") }}
+                    >
+                        {name}:
+                    </strong>
+                </div>
+
+                <div className="multi-chat-panel__message-text">
+                    {message.fragments?.map((fragment, index) => {
+                        const key = `${fragment.id}-${index}`;
+
+                        switch (fragment.type) {
+                            case "text":
+                                return (
+                                    <span
+                                        key={key}
+                                        className="multi-chat-panel__fragment"
+                                    >
+                                        {fragment.text}
+                                    </span>
+                                );
+
+                            case "emote":
+                                return (
+                                    <img
+                                        key={key}
+                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
+                                        src={fragment.imageUrl}
+                                        alt={fragment.id}
+                                    />
+                                );
+
+                            case "link":
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
+                                        onClick={() => onOpenLink(fragment.text)}
+                                    >
+                                        {fragment.text}
+                                    </button>
+                                );
+
+                            default:
+                                return null;
+                        }
+                    })}
+                </div>
+            </div>
+        </motion.div>
+    );
+}
