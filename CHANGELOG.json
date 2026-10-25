@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.52.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.52.1\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Add new styles for components: CodeTabs, ConnectionStatus, PageHeader, Panel, and Mixins\n- mayor: New app redesign and code optimization\n",
+    "date": "2026-10-25"
+  },
+  {
     "version": "0.52.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.52.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement custom finish page with desktop shortcut option management\n",
