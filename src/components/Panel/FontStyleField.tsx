@@ -1,0 +1,175 @@
+// src/components/Panel/FontStyleField.tsx
+
+"use client";
+
+import type { ReactNode } from "react";
+
+import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Fonts/FontSelector";
+import AlignmentBottons from "@/components/Panel/AlignmentBottons";
+import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@/components/Panel/Fields";
+import PanelSection from "@/components/Panel/PanelSection";
+import ResetButton from "@/components/Panel/ResetButton";
+import SettingSelect from "@/components/Settings/SettingSelect";
+
+import useFonts from "@/hooks/useFonts";
+
+const WEIGHT_NAMES: Record<number, string> = {
+    100: "Thin",
+    200: "Extra Light",
+    300: "Light",
+    400: "Regular",
+    500: "Medium",
+    600: "Semi Bold",
+    700: "Bold",
+    800: "Extra Bold",
+    900: "Black"
+};
+
+export interface FontStyle {
+    fontId: string;
+    fontFamily: string;
+    fontSize: number;
+    fontWeight: number;
+    color?: string;
+    fontColor?: string;
+    align?: "left" | "center" | "right";
+    visible?: boolean;
+}
+
+interface Props<T extends FontStyle> {
+    title: string;
+    description?: string;
+    value: T;
+    defaultValue: T;
+    onChange: (values: Partial<T>) => void;
+    /** Propiedad del color del texto que se edita en este campo. */
+    colorKey?: "color" | "fontColor";
+    /** Muestra la alineación del texto. */
+    showAlign?: boolean;
+    /** Muestra el interruptor de visibilidad en la cabecera. */
+    showVisibility?: boolean;
+    /** Contenido adicional (p. ej. el texto a mostrar) encima de las opciones. */
+    children?: ReactNode;
+}
+
+function pick<T extends object>(source: T, keys: (keyof T)[]) {
+    return Object.fromEntries(keys.map(key => [key, source[key]])) as Partial<T>;
+}
+
+/**
+ * Sección completa para configurar la tipografía de un texto:
+ * fuente, tamaño, peso y, opcionalmente, color, alineación y visibilidad.
+ *
+ * El botón de restablecer solo afecta a las propiedades que se muestran.
+ */
+export default function FontStyleField<T extends FontStyle>({
+    title,
+    description,
+    value,
+    defaultValue,
+    onChange,
+    colorKey,
+    showAlign = false,
+    showVisibility = false,
+    children
+}: Readonly<Props<T>>) {
+    const { fonts } = useFonts();
+
+    const fontWeights = isSystemFont(value.fontId)
+        ? SYSTEM_FONT_WEIGHTS
+        : (fonts.find(font => font.id === value.fontId)?.weights ?? [400]);
+
+    const editedKeys: (keyof T)[] = ["fontId", "fontFamily", "fontSize", "fontWeight"];
+
+    if (colorKey) editedKeys.push(colorKey);
+    if (showAlign) editedKeys.push("align");
+    if (showVisibility) editedKeys.push("visible");
+
+    const visible = value.visible ?? true;
+    const color = colorKey ? (value[colorKey] ?? "#FFFFFF") : null;
+
+    function changeFont(fontId: string, fontFamily: string, weights: number[]) {
+        const fontWeight = weights.includes(value.fontWeight) ? value.fontWeight : (weights[0] ?? 400);
+
+        onChange({ fontId, fontFamily, fontWeight } as Partial<T>);
+    }
+
+    return (
+        <PanelSection
+            title={title}
+            description={description}
+            muted={showVisibility && !visible}
+            actions={
+                <>
+                    {showVisibility && (
+                        <VisibilitySwitch
+                            visible={visible}
+                            onChange={next => onChange({ visible: next } as Partial<T>)}
+                        />
+                    )}
+
+                    <ResetButton
+                        value={pick(value, editedKeys)}
+                        defaultValue={pick(defaultValue, editedKeys)}
+                        onReset={() => onChange(pick(defaultValue, editedKeys))}
+                    />
+                </>
+            }
+        >
+            {children && <div className="panel-font__value">{children}</div>}
+
+            <div className="panel-font">
+                <PanelField
+                    label="Tipografía"
+                    className="panel-font__family"
+                >
+                    <FontSelector
+                        fontId={value.fontId}
+                        fontFamily={value.fontFamily}
+                        onChange={changeFont}
+                    />
+                </PanelField>
+
+                <PanelField label="Tamaño">
+                    <UnitNumberInput
+                        value={value.fontSize}
+                        min={8}
+                        max={200}
+                        unit="px"
+                        onChange={fontSize => onChange({ fontSize } as Partial<T>)}
+                    />
+                </PanelField>
+
+                <PanelField label="Peso">
+                    <SettingSelect
+                        value={String(value.fontWeight)}
+                        options={fontWeights.map(weight => ({
+                            value: String(weight),
+                            label: `${weight} — ${WEIGHT_NAMES[weight] ?? `Peso ${weight}`}`
+                        }))}
+                        onChange={fontWeight => onChange({ fontWeight: Number(fontWeight) } as Partial<T>)}
+                    />
+                </PanelField>
+
+                {colorKey && color !== null && (
+                    <PanelField label="Color">
+                        <ColorInput
+                            value={color}
+                            onChange={next => onChange({ [colorKey]: next } as Partial<T>)}
+                        />
+                    </PanelField>
+                )}
+
+                {showAlign && value.align && (
+                    <PanelField label="Alineación">
+                        <AlignmentBottons
+                            isTextAlign
+                            value={value.align}
+                            onChange={align => onChange({ align } as Partial<T>)}
+                        />
+                    </PanelField>
+                )}
+            </div>
+        </PanelSection>
+    );
+}

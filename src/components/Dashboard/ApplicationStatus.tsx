@@ -8,80 +8,27 @@ import useSocket from "@/core/socket/useSocket";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
+/**
+ * Estado de la conexión con la aplicación y botones de cada plataforma.
+ */
 export default function ApplicationStatus({ children }: Readonly<PropsWithChildren>) {
-    const socket = useSocket();
+    const { connected } = useSocket();
 
     const { status } = useApplicationStatus();
 
-    if (!status) {
-        return (
-            <div className="application-status">
-                <div className="dashboard-connection dashboard-connection--offline">
-                    <span className="dashboard-connection-dot" />
-                    Cargando...
-                </div>
-            </div>
-        );
-    }
-
-    const platforms = [
-        {
-            name: "Twitch",
-            status: status.streamElements.twitch
-        },
-        {
-            name: "Kick",
-            status: status.streamElements.kick
-        },
-        {
-            name: "YouTube",
-            status: status.streamElements.youtube
-        }
-    ];
+    const online = connected && status !== null;
 
     return (
-        <div className="application-status">
-            <div className="application-status-list">
-                <div
-                    className={`dashboard-connection ${
-                        socket.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
-                    }`}
-                >
-                    <span className="dashboard-connection-dot" />
-                    Dashboard
-                </div>
+        <div className="connection-status">
+            <span
+                className={`connection-status__app ${online ? "connection-status__app--online" : ""}`}
+                title={online ? "Conectado con la aplicación" : "Sin conexión con la aplicación"}
+            >
+                <span className="status-dot" />
+                {status ? "Aplicación" : "Cargando..."}
+            </span>
 
-                {platforms.map(platform => (
-                    <div
-                        key={platform.name}
-                        className="application-platform-status"
-                    >
-                        <div
-                            className={`dashboard-connection ${
-                                platform.status.connected ? "dashboard-connection--online" : "dashboard-connection--offline"
-                            }`}
-                        >
-                            <span className="dashboard-connection-dot" />
-
-                            {platform.name}
-                        </div>
-
-                        <div className="application-platform-realtime">
-                            <span
-                                className={`application-platform-realtime-dot ${
-                                    platform.status.realtime.connected
-                                        ? "application-platform-realtime-dot--online"
-                                        : "application-platform-realtime-dot--offline"
-                                }`}
-                            />
-
-                            <span>Realtime</span>
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            {children && <div className="application-status-actions">{children}</div>}
+            {status && children}
         </div>
     );
 }

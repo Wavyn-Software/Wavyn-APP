@@ -8,56 +8,66 @@ import KickChatProcessor from "./KickChatProcessor";
 import TwitchChatProcessor from "./TwitchChatProcessor";
 import YouTubeChatProcessor from "./YouTubeChatProcessor";
 
-class StreamElementsChatProcessor {
-    private nextSequence = 0;
-    private nextToEmit = 0;
+const PROCESSORS: Partial<Record<Platform, { process(data: unknown): Promise<ChatMessage | null> }>> = {
+    [Platform.Twitch]: TwitchChatProcessor,
+    [Platform.Kick]: KickChatProcessor,
+    [Platform.YouTube]: YouTubeChatProcessor
+};
 
-    private readonly pending = new Map<number, Promise<ChatMessage | null>>();
+/**
+ * Procesa los mensajes de chat en paralelo (resolución de badges,
+ * emotes...) pero los emite en el mismo orden en que llegaron.
+ */
+class StreamElementsChatProcessor {
+    private readonly queue: Promise<ChatMessage | null>[] = [];
+
+    private draining = false;
 
     process(platform: Platform, data: unknown) {
-        const sequence = this.nextSequence++;
+        this.queue.push(this.processMessage(platform, data));
 
-        const promise = this.processMessage(platform, data);
-
-        this.pending.set(sequence, promise);
-
-        void this.emitInOrder();
+        void this.drain();
     }
 
     private async processMessage(platform: Platform, data: unknown): Promise<ChatMessage | null> {
-        switch (platform) {
-            case Platform.Twitch:
-                return TwitchChatProcessor.process(data);
+        const processor = PROCESSORS[platform];
 
-            case Platform.Kick:
-                return KickChatProcessor.process(data);
+        if (!processor) {
+            console.warn(`[StreamElementsChatProcessor] Unsupported platform: ${platform}`);
+            return null;
+        }
 
-            case Platform.YouTube:
-                return YouTubeChatProcessor.process(data);
-
-            default:
-                console.warn(`[StreamElementsChatProcessor] Unsupported platform: ${platform}`);
-                return null;
+        try {
+            return await processor.process(data);
+        } catch (error) {
+            // Un mensaje que falla no debe bloquear la cola.
+            console.error(`[StreamElementsChatProcessor] Error procesando mensaje de ${platform}:`, error);
+            return null;
         }
     }
 
-    private async emitInOrder() {
-        while (this.pending.has(this.nextToEmit)) {
-            const sequence = this.nextToEmit;
-            const promise = this.pending.get(sequence);
+    /**
+     * Solo un bucle de vaciado a la vez: si no, varios bucles
+     * esperarían el mismo mensaje y lo emitirían duplicado.
+     */
+    private async drain() {
+        if (this.draining) {
+            return;
+        }
 
-            if (!promise) {
-                break;
+        this.draining = true;
+
+        try {
+            for (let next = this.queue.shift(); next; next = this.queue.shift()) {
+                // El orden de emisión es intencionadamente secuencial.
+                const message = await next;
+
+                if (message) {
+                    ChatHandler.message(message);
+                }
             }
-
-            const message = await promise;
-
-            this.pending.delete(sequence);
-            this.nextToEmit++;
-
-            if (message) {
-                ChatHandler.message(message);
-            }
+        } finally {
+            this.draining = false;
         }
     }
 }

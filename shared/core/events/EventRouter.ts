@@ -1,4 +1,4 @@
-// src/core/events/EventRouter.ts
+// shared/core/events/EventRouter.ts
 
 import EventBus from "./EventBus";
 

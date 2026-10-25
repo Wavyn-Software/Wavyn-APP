@@ -13,7 +13,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import StreamElementsConnectionService from "@/services/StreamElementsConnectionService";
 
 import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
-import { Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
 
 import Link from "next/link";
 
@@ -25,143 +25,111 @@ interface Props {
     onClose(): void;
 }
 
-const platformNames: Record<Platform, string> = {
-    [Platform.Twitch]: "Twitch",
-    [Platform.Kick]: "Kick",
-    [Platform.YouTube]: "YouTube"
-};
-
 export default function StreamElementsConnectionModal({ open, platform, onClose }: Readonly<Props>) {
     const { status } = useApplicationStatus();
 
     const { success: showSuccess, error: showError } = useToast();
 
     const [editing, setEditing] = useState(false);
-
     const [jwt, setJwt] = useState("");
-
     const [showJwt, setShowJwt] = useState(false);
-
     const [loading, setLoading] = useState(false);
-
     const [channels, setChannels] = useState<StreamElementsChannel[]>([]);
-
     const [selectedChannelId, setSelectedChannelId] = useState("");
 
     const platformStatus = status?.streamElements[platform];
-
     const connected = platformStatus?.connected ?? false;
-
     const user = platformStatus?.user ?? null;
+    const platformName = PLATFORM_LABELS[platform];
 
-    const platformName = platformNames[platform];
+    /**
+     * Vacía el formulario y muestra la vista de edición o la de cuenta.
+     */
+    function reset(nextEditing: boolean) {
+        setEditing(nextEditing);
+        setJwt("");
+        setShowJwt(false);
+        setChannels([]);
+        setSelectedChannelId("");
+    }
 
     useEffect(() => {
-        if (!open) {
-            return;
+        if (open) {
+            reset(!connected);
         }
-
-        setEditing(!connected);
-
-        setJwt("");
-
-        setShowJwt(false);
-
-        setChannels([]);
-
-        setSelectedChannelId("");
     }, [open, connected, platform]);
+
+    /**
+     * Ejecuta una acción mostrando el estado de carga y los errores.
+     */
+    async function run(action: () => Promise<void>, errorTitle: string, fallbackMessage: string) {
+        setLoading(true);
+
+        try {
+            await action();
+        } catch (error) {
+            showError({ title: errorTitle, message: error instanceof Error ? error.message : fallbackMessage });
+        } finally {
+            setLoading(false);
+        }
+    }
 
     async function connect(channelId: string) {
         await StreamElementsConnectionService.connect(platform, jwt, channelId);
 
-        showSuccess({
-            title: "Conexión exitosa",
-            message: `${platformName} se ha conectado correctamente.`
-        });
+        showSuccess({ title: "Conexión exitosa", message: `${platformName} se ha conectado correctamente.` });
 
         onClose();
     }
 
-    async function save() {
+    function save() {
         if (!jwt.trim()) {
             return;
         }
 
-        setLoading(true);
+        void run(
+            async () => {
+                const { channels: found } = await StreamElementsConnectionService.test(platform, jwt);
 
-        try {
-            const result = await StreamElementsConnectionService.test(platform, jwt);
+                if (!found.length) {
+                    throw new Error(`No se encontró ningún canal de ${platformName}.`);
+                }
 
-            if (!result.channels.length) {
-                throw new Error(`No se encontró ningún canal de ${platformName}.`);
-            }
+                if (found.length === 1) {
+                    await connect(found[0]._id);
+                    return;
+                }
 
-            if (result.channels.length === 1) {
-                const channel = result.channels[0];
+                setChannels(found);
+                setSelectedChannelId(found[0]._id);
+            },
+            "Error de conexión",
+            "No se pudo conectar con StreamElements."
+        );
+    }
 
-                await connect(channel._id);
-
-                return;
-            }
-
-            setChannels(result.channels);
-
-            setSelectedChannelId(result.channels[0]._id);
-        } catch (error) {
-            showError({
-                title: "Error de conexión",
-                message: error instanceof Error ? error.message : "No se pudo conectar con StreamElements."
-            });
-        } finally {
-            setLoading(false);
+    function confirmChannel() {
+        if (selectedChannelId) {
+            void run(() => connect(selectedChannelId), "Error de conexión", "No se pudo conectar con StreamElements.");
         }
     }
 
-    async function confirmChannel() {
-        if (!selectedChannelId) {
-            return;
-        }
+    function disconnect() {
+        void run(
+            async () => {
+                await StreamElementsConnectionService.disconnect(platform);
 
-        setLoading(true);
+                showSuccess({ title: "Cuenta desconectada", message: `${platformName} se ha desconectado correctamente.` });
 
-        try {
-            await connect(selectedChannelId);
-        } catch (error) {
-            showError({
-                title: "Error de conexión",
-                message: error instanceof Error ? error.message : "No se pudo conectar con StreamElements."
-            });
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    async function disconnect() {
-        setLoading(true);
-
-        try {
-            await StreamElementsConnectionService.disconnect(platform);
-
-            showSuccess({
-                title: "Cuenta desconectada",
-                message: `${platformName} se ha desconectado correctamente.`
-            });
-
-            onClose();
-        } catch (error) {
-            showError({
-                title: "Error al desconectar",
-                message: error instanceof Error ? error.message : "No se pudo desconectar StreamElements."
-            });
-        } finally {
-            setLoading(false);
-        }
+                onClose();
+            },
+            "Error al desconectar",
+            "No se pudo desconectar StreamElements."
+        );
     }
 
     function cancelChannelSelection() {
         setChannels([]);
-
         setSelectedChannelId("");
     }
 
@@ -203,13 +171,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             <button
                                 type="button"
                                 className="button button-secondary"
-                                onClick={() => {
-                                    setEditing(true);
-                                    setJwt("");
-                                    setShowJwt(false);
-                                    setChannels([]);
-                                    setSelectedChannelId("");
-                                }}
+                                onClick={() => reset(true)}
                             >
                                 <Pencil size={16} />
 
@@ -220,7 +182,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                 type="button"
                                 className="button button-danger"
                                 disabled={loading}
-                                onClick={() => void disconnect()}
+                                onClick={disconnect}
                             >
                                 <Trash2 size={16} />
 
@@ -286,7 +248,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                 type="button"
                                 className="button button-primary"
                                 disabled={loading || !selectedChannelId}
-                                onClick={() => void confirmChannel()}
+                                onClick={confirmChannel}
                             >
                                 <Save size={16} />
 
@@ -350,17 +312,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                 type="button"
                                 className="button button-secondary"
                                 disabled={loading}
-                                onClick={() => {
-                                    if (connected) {
-                                        setEditing(false);
-                                        setJwt("");
-                                        setShowJwt(false);
-                                        setChannels([]);
-                                        setSelectedChannelId("");
-                                    } else {
-                                        onClose();
-                                    }
-                                }}
+                                onClick={() => (connected ? reset(false) : onClose())}
                             >
                                 <X size={16} />
 
@@ -371,7 +323,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                 type="button"
                                 className="button button-primary"
                                 disabled={loading || jwt.trim().length === 0}
-                                onClick={() => void save()}
+                                onClick={save}
                             >
                                 <Save size={16} />
 

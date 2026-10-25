@@ -13,6 +13,9 @@ interface Props {
 
     cancelText?: string;
 
+    /** Texto del botón de confirmar mientras `loading` es true. */
+    loadingText?: string;
+
     loading?: boolean;
 
     onConfirm(): void;
@@ -26,6 +29,7 @@ export default function ConfirmModal({
     message,
     confirmText = "Eliminar",
     cancelText = "Cancelar",
+    loadingText = "Eliminando...",
     loading = false,
     onConfirm,
     onCancel
@@ -70,11 +74,11 @@ export default function ConfirmModal({
 
                     <button
                         type="button"
-                        className="confirm-modal-confirm"
+                        className="confirm-modal-confirm confirm-modal-confirm--danger"
                         disabled={loading}
                         onClick={onConfirm}
                     >
-                        {loading ? "Eliminando..." : confirmText}
+                        {loading ? loadingText : confirmText}
                     </button>
                 </div>
             </div>

@@ -9,13 +9,8 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useWaChat from "@/hooks/useWaChat";
-import useWaChatSettings from "@/hooks/useWaChatSettings";
-
-import useEvent from "@/core/events/useEvent";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import type { WaChatOverlaySettings } from "@/shared/models/WaChatOverlaySettings";
-import { MessageType } from "@/shared/socket/MessageType";
 
 import useFont from "@/hooks/useFont";
 
@@ -35,18 +30,12 @@ function getAuthorColor(authorColor: string, backgroundColor: string) {
 }
 
 export default function WaChatOverlay() {
-    const { messages } = useWaChat();
-
-    const { settings, updateFromServer } = useWaChatSettings();
+    const { messages, settings } = useWaChat();
     const { status } = useApplicationStatus();
 
     const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
 
     const hiddenMessageIds = useRef(new Set<string>());
-
-    useEvent<WaChatOverlaySettings>(MessageType.WaChatSettingsUpdated, updatedSettings => {
-        updateFromServer(updatedSettings);
-    });
 
     useFont({
         id: settings.authorStyle.fontId,

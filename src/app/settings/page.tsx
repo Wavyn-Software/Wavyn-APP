@@ -2,14 +2,61 @@
 
 "use client";
 
-import { Download, House, Upload } from "lucide-react";
-import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { Download, Upload } from "lucide-react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import ConfirmModal from "@/components/Modal/ConfirmModal";
-import { useToast } from "@/contexts/ToastContext";
-import useSettings from "@/hooks/useSettings";
+import PageHeader from "@/components/Page/PageHeader";
+import { Switch } from "@/components/Panel/Fields";
 import Loading from "@/components/Panel/Loading";
+import { useToast } from "@/contexts/ToastContext";
+
+import useSettings from "@/hooks/useSettings";
+
+import { SettingsKey } from "@/shared/settings/SettingsKey";
+
+const TOGGLES = [
+    {
+        key: SettingsKey.AUTO_START,
+        title: "Iniciar con Windows",
+        description: "Inicia automáticamente la aplicación cuando se inicia Windows."
+    },
+    {
+        key: SettingsKey.AUTO_OPEN_BROWSER,
+        title: "Abrir navegador al iniciar",
+        description: "Abre automáticamente el panel de la aplicación en el navegador al iniciar."
+    }
+];
+
+function SettingsSection({ eyebrow, title, children }: Readonly<{ eyebrow: string; title: string; children: ReactNode }>) {
+    return (
+        <section className="settings-page-settings">
+            <div className="settings-page-sectionHeader">
+                <div>
+                    <span className="settings-page-sectionEyebrow">{eyebrow}</span>
+
+                    <h2>{title}</h2>
+                </div>
+            </div>
+
+            <div className="settings-panel">{children}</div>
+        </section>
+    );
+}
+
+function SettingsOption({ title, description, children }: Readonly<{ title: string; description: string; children: ReactNode }>) {
+    return (
+        <div className="settings-option">
+            <div className="settings-option-content">
+                <strong>{title}</strong>
+
+                <small>{description}</small>
+            </div>
+
+            {children}
+        </div>
+    );
+}
 
 export default function SettingsPage() {
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
@@ -39,12 +86,6 @@ export default function SettingsPage() {
         },
         [setSettings]
     );
-
-    function toggleSetting(key: string) {
-        const enabled = settings[key] === "true";
-
-        changeSetting(key, enabled ? "false" : "true");
-    }
 
     async function exportStorage() {
         if (storageExporting) {
@@ -187,145 +228,79 @@ export default function SettingsPage() {
 
     return (
         <main className="settings-page">
-            <header className="settings-page-header">
-                <div className="settings-page-header-left">
-                    <Link
-                        href="/"
-                        className="settings-page-header-home"
-                    >
-                        <House size={16} />
-                        Inicio
-                    </Link>
-
-                    <div>
-                        <h1 className="settings-page-title">Configuración</h1>
-
-                        <p className="settings-page-subtitle">Configura el comportamiento de la aplicación.</p>
-                    </div>
-                </div>
-            </header>
+            <PageHeader
+                title="Configuración"
+                subtitle="Configura el comportamiento de la aplicación."
+            />
 
             <div className="settings-page-workspace">
-                <section className="settings-page-settings">
-                    <div className="settings-page-sectionHeader">
-                        <div>
-                            <span className="settings-page-sectionEyebrow">Aplicación</span>
-
-                            <h2>Configuración general</h2>
-                        </div>
-                    </div>
-
+                <SettingsSection
+                    eyebrow="Aplicación"
+                    title="Configuración general"
+                >
                     {settingsLoading ? (
                         <Loading message="Cargando configuración..." />
                     ) : (
-                        <div className="settings-panel">
-                            <div className="settings-option">
-                                <div className="settings-option-content">
-                                    <strong>Iniciar con Windows</strong>
-
-                                    <small>Inicia automáticamente la aplicación cuando se inicia Windows.</small>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className={`settings-switch ${
-                                        settings["application.auto_start"] === "true" ? "settings-switch--active" : ""
-                                    }`}
-                                    role="switch"
-                                    aria-checked={settings["application.auto_start"] === "true"}
+                        TOGGLES.map(toggle => (
+                            <SettingsOption
+                                key={toggle.key}
+                                title={toggle.title}
+                                description={toggle.description}
+                            >
+                                <Switch
+                                    checked={settings[toggle.key] === "true"}
                                     disabled={settingsSaving}
-                                    onClick={() => toggleSetting("application.auto_start")}
-                                >
-                                    <span className="settings-switch-thumb" />
-                                </button>
-                            </div>
-
-                            <div className="settings-option">
-                                <div className="settings-option-content">
-                                    <strong>Abrir navegador al iniciar</strong>
-
-                                    <small>Abre automáticamente el panel de la aplicación en el navegador al iniciar.</small>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className={`settings-switch ${
-                                        settings["application.auto_open_browser"] === "true" ? "settings-switch--active" : ""
-                                    }`}
-                                    role="switch"
-                                    aria-checked={settings["application.auto_open_browser"] === "true"}
-                                    disabled={settingsSaving}
-                                    onClick={() => toggleSetting("application.auto_open_browser")}
-                                >
-                                    <span className="settings-switch-thumb" />
-                                </button>
-                            </div>
-                        </div>
+                                    onChange={checked => changeSetting(toggle.key, String(checked))}
+                                />
+                            </SettingsOption>
+                        ))
                     )}
-                </section>
+                </SettingsSection>
 
-                <section className="settings-page-settings">
-                    <div className="settings-page-sectionHeader">
-                        <div>
-                            <span className="settings-page-sectionEyebrow">Datos</span>
+                <SettingsSection
+                    eyebrow="Datos"
+                    title="Almacenamiento"
+                >
+                    <SettingsOption
+                        title="Exportar almacenamiento"
+                        description="Exporta la carpeta de datos de Wavyn - APP a un archivo ZIP para realizar una copia de seguridad."
+                    >
+                        <button
+                            type="button"
+                            className="panel-button"
+                            disabled={storageExporting || storageImporting}
+                            onClick={exportStorage}
+                        >
+                            <Download size={14} />
 
-                            <h2>Almacenamiento</h2>
-                        </div>
-                    </div>
+                            {storageExporting ? "Exportando..." : "Exportar"}
+                        </button>
+                    </SettingsOption>
 
-                    <div className="settings-panel">
-                        <div className="settings-option">
-                            <div className="settings-option-content">
-                                <strong>Exportar almacenamiento</strong>
+                    <SettingsOption
+                        title="Importar almacenamiento"
+                        description="Restaura una copia de seguridad ZIP de Wavyn - APP. Los datos actuales serán sobrescritos."
+                    >
+                        <button
+                            type="button"
+                            className="panel-button"
+                            disabled={storageExporting || storageImporting}
+                            onClick={selectImportFile}
+                        >
+                            <Upload size={14} />
 
-                                <small>
-                                    Exporta la carpeta de datos de Wavyn - APP a un archivo ZIP para realizar una copia de
-                                    seguridad.
-                                </small>
-                            </div>
+                            {storageImporting ? "Importando..." : "Importar"}
+                        </button>
 
-                            <button
-                                type="button"
-                                className="settings-action"
-                                disabled={storageExporting || storageImporting}
-                                onClick={exportStorage}
-                            >
-                                <Download size={15} />
-
-                                {storageExporting ? "Exportando..." : "Exportar"}
-                            </button>
-                        </div>
-
-                        <div className="settings-option">
-                            <div className="settings-option-content">
-                                <strong>Importar almacenamiento</strong>
-
-                                <small>
-                                    Restaura una copia de seguridad ZIP de Wavyn - APP. Los datos actuales serán sobrescritos.
-                                </small>
-                            </div>
-
-                            <button
-                                type="button"
-                                className="settings-action"
-                                disabled={storageExporting || storageImporting}
-                                onClick={selectImportFile}
-                            >
-                                <Upload size={15} />
-
-                                {storageImporting ? "Importando..." : "Importar"}
-                            </button>
-
-                            <input
-                                ref={importInputRef}
-                                type="file"
-                                accept=".zip,application/zip"
-                                hidden
-                                onChange={handleImportFile}
-                            />
-                        </div>
-                    </div>
-                </section>
+                        <input
+                            ref={importInputRef}
+                            type="file"
+                            accept=".zip,application/zip"
+                            hidden
+                            onChange={handleImportFile}
+                        />
+                    </SettingsOption>
+                </SettingsSection>
             </div>
 
             <ConfirmModal
@@ -338,6 +313,7 @@ export default function SettingsPage() {
                 }
                 confirmText="Importar"
                 cancelText="Cancelar"
+                loadingText="Importando..."
                 loading={storageImporting}
                 onConfirm={confirmImport}
                 onCancel={cancelImport}

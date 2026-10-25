@@ -1,94 +1,68 @@
+// src/components/CustomOverlay/CustomOverlayCodePanel.tsx
+
 "use client";
 
-import { useState } from "react";
-import { Save, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import AutosaveStatus from "@/components/Autosave/AutosaveStatus";
-import type { AutosaveStatusType } from "@/components/Autosave/AutosaveStatus";
-import CodeEditor from "@/components/CodeEditor/CodeEditor";
+import CodeTabsEditor, { type CodeSources, type CodeTab } from "@/components/CustomOverlay/CodeTabsEditor";
+import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
+import PanelPage from "@/components/Panel/PanelPage";
 
-type CodeTab = "html" | "css" | "js";
+import type { OverlaySettingsState } from "@/hooks/useOverlaySettings";
 
-interface CustomOverlayCodePanelProps {
+import type { CustomCodeOverlaySettings } from "@/shared/models/CustomCodeOverlaySettings";
+
+interface Props {
     title: string;
     icon: LucideIcon;
-    customOverlay: boolean;
-    autosaveStatus: AutosaveStatusType;
-    html: string;
-    css: string;
-    js: string;
-    onCustomOverlayChange: (enabled: boolean) => void;
-    onCodeChange: (tab: CodeTab, value: string) => void;
-    onSave: (tab: CodeTab) => void;
+    source: OverlaySettingsState<CustomCodeOverlaySettings>;
 }
 
-export default function CustomOverlayCodePanel({
-    title,
-    icon: Icon,
-    customOverlay,
-    autosaveStatus,
-    html,
-    css,
-    js,
-    onCustomOverlayChange,
-    onCodeChange,
-    onSave
-}: Readonly<CustomOverlayCodePanelProps>) {
-    const [tab, setTab] = useState<CodeTab>("html");
-    const source = { html, css, js }[tab];
+/**
+ * Panel de los overlays basados únicamente en código personalizado.
+ *
+ * El código se edita en local y solo se guarda al perder el foco
+ * o al pulsar el botón de guardar, para no guardar en cada tecla.
+ */
+export default function CustomOverlayCodePanel({ title, icon, source }: Readonly<Props>) {
+    const { settings, loading, saving, change } = source;
+
+    const [sources, setSources] = useState<CodeSources>({ html: "", css: "", js: "" });
+
+    useEffect(() => {
+        if (!loading) {
+            setSources({ html: settings.html, css: settings.css, js: settings.js });
+        }
+    }, [loading]);
+
+    function save(tab: CodeTab) {
+        if (sources[tab] !== settings[tab]) {
+            change(tab, sources[tab]);
+        }
+    }
 
     return (
-        <main className="custom-editor overlay-custom-editor">
-            <header className="custom-editor__header">
-                <div className="custom-editor__heading">
-                    <Icon size={18} />
-                    <h1>{title}</h1>
-                </div>
-                <div className="overlay-custom-editor__header-actions">
-                    <AutosaveStatus status={autosaveStatus} />
-                </div>
-            </header>
+        <PanelPage
+            icon={icon}
+            title={title}
+            saving={saving}
+            loading={loading}
+            className="panel--editor"
+        >
+            <CustomModeSwitch
+                checked={settings.customOverlay}
+                onChange={enabled => change("customOverlay", enabled)}
+            />
 
-            <section className="custom-editor__content overlay-custom-editor__content">
-                <div className="custom-editor__mode">
-                    <div>
-                        <strong>Usar diseño personalizado</strong>
-                        <span>Al activarlo, este código reemplaza el diseño visual predeterminado.</span>
-                    </div>
-                    <label className="custom-editor__switch" aria-label="Usar diseno personalizado">
-                        <input type="checkbox" checked={customOverlay} onChange={event => onCustomOverlayChange(event.target.checked)} />
-                        <span className="custom-editor__switch-track" />
-                    </label>
-                </div>
-
-                <div className={`custom-code-fields overlay-custom-editor__fields ${!customOverlay ? "overlay-custom-editor__fields--disabled" : ""}`}>
-                    <div className="custom-code-fields__tabs" role="tablist" aria-label={`Código de ${title}`}>
-                        {(["html", "css", "js"] as CodeTab[]).map(item => (
-                            <button
-                                key={item}
-                                type="button"
-                                role="tab"
-                                aria-selected={tab === item}
-                                className={tab === item ? "custom-code-fields__tab custom-code-fields__tab--active" : "custom-code-fields__tab"}
-                                onClick={() => setTab(item)}
-                            >
-                                {item.toUpperCase()}
-                            </button>
-                        ))}
-                    </div>
-                    <div className="custom-code-fields__editor overlay-custom-editor__source">
-                        <CodeEditor
-                            value={source}
-                            language={tab === "js" ? "javascript" : tab}
-                            onChange={value => onCodeChange(tab, value)}
-                            onBlur={() => onSave(tab)}
-                        />
-                        <button type="button" className="overlay-custom-editor__save" onClick={() => onSave(tab)} title="Guardar código" aria-label="Guardar código">
-                            <Save size={16} />
-                        </button>
-                    </div>
-                </div>
-            </section>
-        </main>
+            <CodeTabsEditor
+                label={`Código de ${title}`}
+                sources={sources}
+                disabled={!settings.customOverlay}
+                saveOnBlur
+                onChange={(tab, value) => setSources(current => ({ ...current, [tab]: value }))}
+                onSave={save}
+            />
+        </PanelPage>
     );
 }

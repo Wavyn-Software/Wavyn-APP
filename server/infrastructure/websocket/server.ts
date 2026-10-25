@@ -1,8 +1,9 @@
 // server/infrastructure/websocket/server.ts
 
-import { WebSocketServer } from "ws";
+import { type WebSocket, WebSocketServer } from "ws";
 
 import { MessageType } from "@/shared/socket/MessageType";
+import type { SocketMessage } from "@/shared/socket/SocketMessage";
 
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
@@ -11,23 +12,7 @@ import manager from "./manager";
 import AlertEngine from "@/server/alerts/AlertEngine";
 
 import ApplicationHandler from "./handlers/ApplicationHandler";
-
 import DashboardHandler from "./handlers/DashboardHandler";
-
-import EventHandler from "./handlers/EventHandler";
-
-import SocialMediaHandler from "./handlers/SocialMediaHandler";
-
-import ChatHandler from "./handlers/ChatHandler";
-import LinealChatHandler from "./handlers/LinealChatHandler";
-import MultiChatHandler from "./handlers/MultiChatHandler";
-import VerticalChatHandler from "./handlers/VerticalChatHandler";
-import WaChatHandler from "./handlers/WaChatHandler";
-
-import StartingSoonHandler from "./handlers/StartingSoonHandler";
-import EndingHandler from "./handlers/EndingHandler";
-import BeRightBackHandler from "./handlers/BeRightBackHandler";
-
 import SchedulerHandler from "./handlers/SchedulerHandler";
 
 import EventBus from "@/server/core/events/EventBus";
@@ -39,6 +24,66 @@ import CoreEventBus from "@/shared/core/events/EventBus";
 import { AppConfig } from "@/config/app";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
+
+type MessageHandler = (data: any, socket: WebSocket, clientId: string) => void;
+
+/**
+ * Mensajes que un cliente envía y el servidor reenvía tal cual a
+ * todos los clientes (p. ej. un panel que actualiza los ajustes
+ * de un overlay).
+ */
+const RELAYED_MESSAGES: readonly MessageType[] = [
+    MessageType.ApplicationStatusUpdated,
+    MessageType.EventSettingsUpdated,
+    MessageType.SocialMediaSettingsUpdated,
+    MessageType.ChatSettingsUpdated,
+    MessageType.WaChatSettingsUpdated,
+    MessageType.LinealChatSettingsUpdated,
+    MessageType.MultiChatSettingsUpdated,
+    MessageType.VerticalChatSettingsUpdated,
+    MessageType.StartingSoonSettingsUpdated,
+    MessageType.EndingSettingsUpdated,
+    MessageType.BeRightBackSettingsUpdated
+];
+
+function send(socket: WebSocket, message: SocketMessage) {
+    socket.send(JSON.stringify(message));
+}
+
+const HANDLERS: Partial<Record<string, MessageHandler>> = {
+    // Dashboard
+    [MessageType.DashboardFollow]: data => DashboardHandler.follow(data),
+    [MessageType.DashboardSubscribe]: data => DashboardHandler.subscribe(data),
+    [MessageType.DashboardSubscribeGifted]: data => DashboardHandler.SubscribeGifted(data),
+    [MessageType.DashboardRaid]: data =>
+        DashboardHandler.raid({ platform: data.platform, user: data.user, viewers: data.viewers }),
+    [MessageType.DashboardTip]: data => DashboardHandler.tip(data),
+    [MessageType.DashboardCheer]: data => DashboardHandler.cheer(data),
+    [MessageType.DashboardSubscribePrime]: data => DashboardHandler.SubscribePrime(data),
+
+    // Overlay de alertas
+    [MessageType.AlertOverlayConnect]: (_data, _socket, clientId) => manager.setAlertOverlayConnected(clientId, true),
+    [MessageType.AlertOverlayDisconnect]: (_data, _socket, clientId) => manager.setAlertOverlayConnected(clientId, false),
+    [MessageType.AlertOverlayGetStatus]: (_data, socket) =>
+        send(socket, { type: MessageType.AlertOverlayStatus, data: { connected: manager.hasAlertOverlayClient() } }),
+    [MessageType.AlertAudioEnded]: data => AlertEngine.audioEnded(data.id),
+
+    // Chat
+    [MessageType.ChatCacheGet]: (_data, socket) => send(socket, { type: MessageType.ChatCacheState, data: ChatCache.getAll() }),
+    [MessageType.ChatCacheRemove]: data => ChatCache.removeById(data.messageId),
+    [MessageType.ChatCacheRemoveByUser]: data => ChatCache.removeByUserId(data.userId),
+    [MessageType.ChatCacheClear]: () => ChatCache.clear(),
+
+    // Scheduler
+    [MessageType.AlertSchedulerPause]: () => SchedulerHandler.pause(),
+    [MessageType.AlertSchedulerResume]: () => SchedulerHandler.resume(),
+    [MessageType.AlertSchedulerGetStatus]: (_data, socket) => SchedulerHandler.getStatus(socket),
+
+    // Application
+    [MessageType.ApplicationGetStatus]: (_data, socket) => ApplicationHandler.getStatus(socket),
+
+    ...Object.fromEntries(RELAYED_MESSAGES.map(type => [type, (data: unknown) => manager.broadcast({ type, data })] as const))
+};
 
 class WebSocketModule implements Lifecycle {
     private server: WebSocketServer | null = null;
@@ -63,13 +108,8 @@ class WebSocketModule implements Lifecycle {
         });
 
         await new Promise<void>((resolve, reject) => {
-            websocketServer.once("listening", () => {
-                resolve();
-            });
-
-            websocketServer.once("error", error => {
-                reject(error);
-            });
+            websocketServer.once("listening", () => resolve());
+            websocketServer.once("error", error => reject(error));
         });
 
         this.server = websocketServer;
@@ -113,181 +153,23 @@ class WebSocketModule implements Lifecycle {
 
         console.log(AppConfig.websocket);
 
-        const dashboardHandlers: Record<string, (data: any) => void> = {
-            [MessageType.DashboardFollow]: data => DashboardHandler.follow(data),
-
-            [MessageType.DashboardSubscribe]: data => DashboardHandler.subscribe(data),
-
-            [MessageType.DashboardSubscribeGifted]: data => DashboardHandler.SubscribeGifted(data),
-
-            [MessageType.DashboardRaid]: data =>
-                DashboardHandler.raid({
-                    platform: data.platform,
-                    user: data.user,
-                    viewers: data.viewers
-                }),
-
-            [MessageType.DashboardTip]: data => DashboardHandler.tip(data),
-
-            [MessageType.DashboardCheer]: data => DashboardHandler.cheer(data),
-
-            [MessageType.DashboardSubscribePrime]: data => DashboardHandler.SubscribePrime(data)
-        };
-
         this.server.on("connection", socket => {
             const clientId = manager.add(socket);
 
             socket.on("message", message => {
-                const event = JSON.parse(message.toString());
+                let event: SocketMessage;
 
-                const dashboardHandler = dashboardHandlers[event.type];
-
-                if (dashboardHandler) {
-                    dashboardHandler(event.data);
-
+                try {
+                    event = JSON.parse(message.toString()) as SocketMessage;
+                } catch {
+                    console.warn("[WebSocket] Mensaje no válido recibido.");
                     return;
                 }
 
-                switch (event.type) {
-                    case MessageType.AlertOverlayConnect:
-                        manager.setAlertOverlayConnected(clientId, true);
-                        break;
-
-                    case MessageType.AlertOverlayDisconnect:
-                        manager.setAlertOverlayConnected(clientId, false);
-                        break;
-
-                    case MessageType.AlertOverlayGetStatus:
-                        socket.send(
-                            JSON.stringify({
-                                type: MessageType.AlertOverlayStatus,
-                                data: { connected: manager.hasAlertOverlayClient() }
-                            })
-                        );
-                        break;
-
-                    // Chat
-
-                    case MessageType.ChatCacheGet: {
-                        socket.send(
-                            JSON.stringify({
-                                type: MessageType.ChatCacheState,
-                                data: ChatCache.getAll()
-                            })
-                        );
-
-                        break;
-                    }
-
-                    case MessageType.ChatCacheRemove: {
-                        ChatCache.removeById(event.data.messageId);
-
-                        break;
-                    }
-
-                    case MessageType.ChatCacheRemoveByUser: {
-                        ChatCache.removeByUserId(event.data.userId);
-
-                        break;
-                    }
-
-                    case MessageType.ChatCacheClear: {
-                        ChatCache.clear();
-
-                        break;
-                    }
-
-                    // Alertas
-
-                    case MessageType.AlertAudioEnded:
-                        AlertEngine.audioEnded(event.data.id);
-
-                        break;
-
-                    // Scheduler
-
-                    case MessageType.AlertSchedulerPause:
-                        SchedulerHandler.pause();
-
-                        break;
-
-                    case MessageType.AlertSchedulerResume:
-                        SchedulerHandler.resume();
-
-                        break;
-
-                    case MessageType.AlertSchedulerGetStatus:
-                        SchedulerHandler.getStatus(socket);
-
-                        break;
-
-                    // Application
-
-                    case MessageType.ApplicationGetStatus:
-                        ApplicationHandler.getStatus(socket);
-
-                        break;
-
-                    case MessageType.ApplicationStatusUpdated:
-                        ApplicationHandler.statusUpdated(event.data);
-
-                        break;
-
-                    // Event
-
-                    case MessageType.EventSettingsUpdated:
-                        EventHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    // Social Media
-
-                    case MessageType.SocialMediaSettingsUpdated:
-                        SocialMediaHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    // Chat
-
-                    case MessageType.WaChatSettingsUpdated:
-                        WaChatHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    case MessageType.ChatSettingsUpdated:
-                        ChatHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    case MessageType.LinealChatSettingsUpdated:
-                        LinealChatHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    case MessageType.MultiChatSettingsUpdated:
-                        MultiChatHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    case MessageType.VerticalChatSettingsUpdated:
-                        VerticalChatHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    // Overlay
-
-                    case MessageType.StartingSoonSettingsUpdated:
-                        StartingSoonHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    case MessageType.EndingSettingsUpdated:
-                        EndingHandler.settingsUpdated(event.data);
-
-                        break;
-
-                    case MessageType.BeRightBackSettingsUpdated:
-                        BeRightBackHandler.settingsUpdated(event.data);
+                try {
+                    HANDLERS[event.type]?.(event.data, socket, clientId);
+                } catch (error) {
+                    console.error(`[WebSocket] Error procesando "${event.type}":`, error);
                 }
             });
         });

@@ -1,25 +1,9 @@
 // server/core/events/EventBus.ts
 
-import type { SocketMessage } from "@/shared/socket/SocketMessage";
+import { EventBus } from "@/shared/core/events/EventBus";
 
-type Listener = (event: SocketMessage) => void;
-
-class EventBus {
-    private readonly listeners = new Set<Listener>();
-
-    subscribe(listener: Listener) {
-        this.listeners.add(listener);
-
-        return () => {
-            this.listeners.delete(listener);
-        };
-    }
-
-    publish(event: SocketMessage) {
-        for (const listener of this.listeners) {
-            listener(event);
-        }
-    }
-}
-
+/**
+ * Bus de los mensajes que el servidor envía a los clientes.
+ * Es una instancia independiente del bus interno compartido.
+ */
 export default new EventBus();

@@ -2,155 +2,56 @@
 
 import SettingsRepository from "@/server/repositories/SettingsRepository";
 
-import { Platform } from "@/shared/platform/Platform";
-import { SettingsKey } from "@/shared/settings/SettingsKey";
+import type { Platform } from "@/shared/platform/Platform";
+import { SettingsKey, type StreamElementsPlatformField, streamElementsKey } from "@/shared/settings/SettingsKey";
 
 const DEFAULT_RECOVERY_MONTHS = 3;
 
+type PlatformField = Exclude<StreamElementsPlatformField, "jwt" | "user_id" | "login" | "display_name" | "profile_image_url">;
+
 class StreamElementsService {
-    private getChannelKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_CHANNEL;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_CHANNEL;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_CHANNEL;
-        }
+    private get(platform: Platform, field: PlatformField) {
+        return SettingsRepository.get(streamElementsKey(platform, field));
     }
 
-    private getLastSyncKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_LAST_SYNC;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_LAST_SYNC;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_LAST_SYNC;
-        }
+    private set(platform: Platform, field: PlatformField, value: string | number) {
+        SettingsRepository.set(streamElementsKey(platform, field), String(value));
     }
 
-    private getLastEventIdKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_LAST_EVENT_ID;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_LAST_EVENT_ID;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_LAST_EVENT_ID;
-        }
+    private clear(platform: Platform, field: PlatformField) {
+        SettingsRepository.remove(streamElementsKey(platform, field));
     }
 
-    private getWidgetModerationUrlKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_URL;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_URL;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_URL;
-        }
-    }
-
-    private getLastRecoveryKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_LAST_RECOVERY;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_LAST_RECOVERY;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_LAST_RECOVERY;
-        }
-    }
-
-    private getWidgetModerationClientIdKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_CLIENT_ID;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_CLIENT_ID;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_CLIENT_ID;
-        }
-    }
-
-    private getWidgetModerationAccessTokenKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_ACCESS_TOKEN;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_ACCESS_TOKEN;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_ACCESS_TOKEN;
-        }
-    }
-
-    private getWidgetModerationRefreshTokenKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_REFRESH_TOKEN;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_REFRESH_TOKEN;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_REFRESH_TOKEN;
-        }
-    }
-
-    private getWidgetModerationExpiresAtKey(platform: Platform): SettingsKey {
-        switch (platform) {
-            case Platform.Twitch:
-                return SettingsKey.STREAMELEMENTS_TWITCH_WIDGET_MODERATION_EXPIRES_AT;
-
-            case Platform.Kick:
-                return SettingsKey.STREAMELEMENTS_KICK_WIDGET_MODERATION_EXPIRES_AT;
-
-            case Platform.YouTube:
-                return SettingsKey.STREAMELEMENTS_YOUTUBE_WIDGET_MODERATION_EXPIRES_AT;
-        }
-    }
+    // Canal
 
     getChannel(platform: Platform): string | null {
-        return SettingsRepository.get(this.getChannelKey(platform));
+        return this.get(platform, "channel");
     }
 
     setChannel(platform: Platform, channelId: string) {
-        SettingsRepository.set(this.getChannelKey(platform), channelId);
+        this.set(platform, "channel", channelId);
     }
 
     clearChannel(platform: Platform) {
-        SettingsRepository.remove(this.getChannelKey(platform));
+        this.clear(platform, "channel");
     }
 
+    // Sincronización
+
     getLastSync(platform: Platform): number {
-        return Number(SettingsRepository.get(this.getLastSyncKey(platform)) ?? "0");
+        return Number(this.get(platform, "last_sync") ?? "0");
     }
 
     setLastSync(platform: Platform, timestamp: number) {
-        SettingsRepository.set(this.getLastSyncKey(platform), String(timestamp));
+        this.set(platform, "last_sync", timestamp);
     }
 
     getLastEventId(platform: Platform): string | null {
-        return SettingsRepository.get(this.getLastEventIdKey(platform));
+        return this.get(platform, "last_event_id");
     }
 
     setLastEventId(platform: Platform, eventId: string) {
-        SettingsRepository.set(this.getLastEventIdKey(platform), eventId);
+        this.set(platform, "last_event_id", eventId);
     }
 
     getRecoveryMonths(): number {
@@ -170,71 +71,73 @@ class StreamElementsService {
     }
 
     getLastRecovery(platform: Platform): number {
-        return Number(SettingsRepository.get(this.getLastRecoveryKey(platform)) ?? "0");
+        return Number(this.get(platform, "last_recovery") ?? "0");
     }
 
     setLastRecovery(platform: Platform, timestamp: number) {
-        SettingsRepository.set(this.getLastRecoveryKey(platform), String(timestamp));
+        this.set(platform, "last_recovery", timestamp);
     }
 
+    // Widget de moderación
+
     getWidgetModerationUrl(platform: Platform): string | null {
-        return SettingsRepository.get(this.getWidgetModerationUrlKey(platform));
+        return this.get(platform, "widget_moderation_url");
     }
 
     setWidgetModerationUrl(platform: Platform, url: string) {
-        SettingsRepository.set(this.getWidgetModerationUrlKey(platform), url);
+        this.set(platform, "widget_moderation_url", url);
     }
 
     clearWidgetModerationUrl(platform: Platform) {
-        SettingsRepository.remove(this.getWidgetModerationUrlKey(platform));
+        this.clear(platform, "widget_moderation_url");
     }
 
     getWidgetModerationClientId(platform: Platform): string | null {
-        return SettingsRepository.get(this.getWidgetModerationClientIdKey(platform));
+        return this.get(platform, "widget_moderation_client_id");
     }
 
     setWidgetModerationClientId(platform: Platform, clientId: string) {
-        SettingsRepository.set(this.getWidgetModerationClientIdKey(platform), clientId);
+        this.set(platform, "widget_moderation_client_id", clientId);
     }
 
     clearWidgetModerationClientId(platform: Platform) {
-        SettingsRepository.remove(this.getWidgetModerationClientIdKey(platform));
+        this.clear(platform, "widget_moderation_client_id");
     }
 
     getWidgetModerationAccessToken(platform: Platform): string | null {
-        return SettingsRepository.get(this.getWidgetModerationAccessTokenKey(platform));
+        return this.get(platform, "widget_moderation_access_token");
     }
 
     setWidgetModerationAccessToken(platform: Platform, accessToken: string) {
-        SettingsRepository.set(this.getWidgetModerationAccessTokenKey(platform), accessToken);
+        this.set(platform, "widget_moderation_access_token", accessToken);
     }
 
     clearWidgetModerationAccessToken(platform: Platform) {
-        SettingsRepository.remove(this.getWidgetModerationAccessTokenKey(platform));
+        this.clear(platform, "widget_moderation_access_token");
     }
 
     getWidgetModerationRefreshToken(platform: Platform): string | null {
-        return SettingsRepository.get(this.getWidgetModerationRefreshTokenKey(platform));
+        return this.get(platform, "widget_moderation_refresh_token");
     }
 
     setWidgetModerationRefreshToken(platform: Platform, refreshToken: string) {
-        SettingsRepository.set(this.getWidgetModerationRefreshTokenKey(platform), refreshToken);
+        this.set(platform, "widget_moderation_refresh_token", refreshToken);
     }
 
     clearWidgetModerationRefreshToken(platform: Platform) {
-        SettingsRepository.remove(this.getWidgetModerationRefreshTokenKey(platform));
+        this.clear(platform, "widget_moderation_refresh_token");
     }
 
     getWidgetModerationExpiresAt(platform: Platform): number | null {
-        return Number(SettingsRepository.get(this.getWidgetModerationExpiresAtKey(platform)) ?? null);
+        return Number(this.get(platform, "widget_moderation_expires_at") ?? null);
     }
 
     setWidgetModerationExpiresAt(platform: Platform, expiresAt: number) {
-        SettingsRepository.set(this.getWidgetModerationExpiresAtKey(platform), String(expiresAt));
+        this.set(platform, "widget_moderation_expires_at", expiresAt);
     }
 
     clearWidgetModerationExpiresAt(platform: Platform) {
-        SettingsRepository.remove(this.getWidgetModerationExpiresAtKey(platform));
+        this.clear(platform, "widget_moderation_expires_at");
     }
 }
 

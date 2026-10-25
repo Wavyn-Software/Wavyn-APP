@@ -3,12 +3,12 @@
 
 import AssetSelector from "@/components/Assets/AssetSelector";
 
+import { PanelField, Switch } from "@/components/Panel/Fields";
 import NumberInput from "@/components/Panel/NumberInput";
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
 import SettingSelect from "./SettingSelect";
 import SettingVariantField from "./SettingVariantField";
-import ResetButton from "@/components/Panel/ResetButton";
 
 export interface SettingFieldProps extends SettingFieldDefinition {
     value: string;
@@ -40,7 +40,7 @@ export default function SettingField({
             case "textarea":
                 return (
                     <textarea
-                        className="setting-field-control setting-field-textarea"
+                        className="panel-input panel-textarea"
                         value={value}
                         placeholder={placeholder}
                         disabled={disabled}
@@ -50,30 +50,26 @@ export default function SettingField({
 
             case "number":
                 return (
-                    <NumberInput
-                        className="setting-field-control"
-                        value={value}
-                        placeholder={placeholder}
-                        disabled={disabled}
-                        min={min}
-                        max={max}
-                        step={step}
-                        onChange={event => onChange(event.target.value)}
-                    />
+                    <div className={`panel-input panel-number ${disabled ? "panel-input--disabled" : ""}`}>
+                        <NumberInput
+                            value={value}
+                            placeholder={placeholder}
+                            disabled={disabled}
+                            min={min}
+                            max={max}
+                            step={step}
+                            onChange={event => onChange(event.target.value)}
+                        />
+                    </div>
                 );
 
             case "boolean":
                 return (
-                    <label className="setting-field-switch">
-                        <input
-                            type="checkbox"
-                            checked={value !== "false"}
-                            disabled={disabled}
-                            onChange={event => onChange(String(event.target.checked))}
-                        />
-
-                        <span className="setting-field-switch-slider" />
-                    </label>
+                    <Switch
+                        checked={value !== "false"}
+                        disabled={disabled}
+                        onChange={checked => onChange(String(checked))}
+                    />
                 );
 
             case "select":
@@ -119,7 +115,7 @@ export default function SettingField({
             default:
                 return (
                     <input
-                        className="setting-field-control"
+                        className="panel-input panel-text"
                         type="text"
                         value={value}
                         placeholder={placeholder}
@@ -131,23 +127,13 @@ export default function SettingField({
     }
 
     return (
-        <div className="setting-field">
-            <div className="setting-field-header">
-                <label className="setting-field-label">{label}</label>
-
-                {description && <small className="setting-field-description">{description}</small>}
-            </div>
-
-            <div className={`setting-field-control-with-reset setting-field-control-with-reset--${type}`}>
-                {renderField()}
-                {defaultValue !== undefined && (
-                    <ResetButton
-                        value={value}
-                        defaultValue={defaultValue}
-                        onReset={() => onChange(defaultValue)}
-                    />
-                )}
-            </div>
-        </div>
+        <PanelField
+            label={label}
+            description={description}
+            className={`setting-field setting-field--${type}`}
+            reset={defaultValue === undefined ? undefined : { value, defaultValue, onReset: () => onChange(defaultValue) }}
+        >
+            {renderField()}
+        </PanelField>
     );
 }

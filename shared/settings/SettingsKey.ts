@@ -1,7 +1,5 @@
 // shared/settings/SettingsKey.ts
 
-import { ST } from "next/dist/shared/lib/utils";
-
 export const SettingsKey = {
     // StreamElements
     STREAMELEMENTS_RECOVERY_MONTHS: "streamelements.recovery_months",
@@ -84,3 +82,26 @@ export const SettingsKey = {
 } as const;
 
 export type SettingsKey = (typeof SettingsKey)[keyof typeof SettingsKey];
+
+export type StreamElementsPlatformField =
+    | "jwt"
+    | "channel"
+    | "last_sync"
+    | "last_event_id"
+    | "last_recovery"
+    | "user_id"
+    | "login"
+    | "display_name"
+    | "profile_image_url"
+    | "widget_moderation_url"
+    | "widget_moderation_client_id"
+    | "widget_moderation_access_token"
+    | "widget_moderation_refresh_token"
+    | "widget_moderation_expires_at";
+
+/**
+ * Clave `streamelements.<plataforma>.<campo>` de una plataforma.
+ */
+export function streamElementsKey(platform: "twitch" | "kick" | "youtube", field: StreamElementsPlatformField) {
+    return `streamelements.${platform}.${field}` as SettingsKey;
+}

@@ -1,12 +1,9 @@
 @use "../variables" as *;
 
-// Keep every switch control visually consistent with the custom overlay editor.
-.chat-panel-switch__slider,
-.event-panel-switch__slider,
-.socialmedia-panel-switch__slider,
+// Interruptores del editor de alertas y de SettingField.
+// Los paneles usan `.panel-switch` (Components/_Panel.scss).
 .alert-editor-switch__slider,
-.setting-field-switch-slider,
-.custom-editor__switch-track {
+.setting-field-switch-slider {
   width: 42px;
   height: 24px;
   box-sizing: border-box;
@@ -16,7 +13,9 @@
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 
   &::after {
     top: 3px;
@@ -37,12 +36,8 @@
   }
 }
 
-.chat-panel-switch input:checked + .chat-panel-switch__slider,
-.event-panel-switch input:checked + .event-panel-switch__slider,
-.socialmedia-panel-switch input:checked + .socialmedia-panel-switch__slider,
 .alert-editor-switch input:checked + .alert-editor-switch__slider,
-.setting-field-switch input:checked + .setting-field-switch-slider,
-.custom-editor__switch input:checked + .custom-editor__switch-track {
+.setting-field-switch input:checked + .setting-field-switch-slider {
   border-color: $primary;
   background: rgba($primary, 0.24);
   box-shadow: none;
@@ -52,17 +47,12 @@
     background: $primary;
   }
 
-  &::before { background: $primary; }
+  &::before {
+    background: $primary;
+  }
 }
 
-.setting-field-switch input:checked + .setting-field-switch-slider::before {
-  background: $primary;
-}
-
-// Labeled switches use the compact dimensions from the chat settings rows.
-.chat-panel-switch__slider,
-.event-panel-switch__slider,
-.socialmedia-panel-switch__slider,
+// El interruptor con etiqueta del editor de alertas usa las dimensiones compactas.
 .alert-editor-switch__slider {
   width: 30px;
   height: 16px;
@@ -76,19 +66,12 @@
   }
 }
 
-.chat-panel-switch input:checked + .chat-panel-switch__slider::after,
-.event-panel-switch input:checked + .event-panel-switch__slider::after,
-.socialmedia-panel-switch input:checked + .socialmedia-panel-switch__slider::after,
 .alert-editor-switch input:checked + .alert-editor-switch__slider::after {
   transform: translateX(14px);
 }
 
-.chat-panel-switch input:focus-visible + .chat-panel-switch__slider,
-.event-panel-switch input:focus-visible + .event-panel-switch__slider,
-.socialmedia-panel-switch input:focus-visible + .socialmedia-panel-switch__slider,
 .alert-editor-switch input:focus-visible + .alert-editor-switch__slider,
-.setting-field-switch input:focus-visible + .setting-field-switch-slider,
-.custom-editor__switch input:focus-visible + .custom-editor__switch-track {
+.setting-field-switch input:focus-visible + .setting-field-switch-slider {
   outline: 2px solid $primary;
   outline-offset: 2px;
   box-shadow: none;
@@ -97,41 +80,4 @@
 .setting-field-switch {
   width: 42px;
   height: 24px;
-}
-
-.settings-switch,
-.starting-soon-panel-switch,
-.be-right-back-panel-switch,
-.ending-panel-switch {
-  width: 42px;
-  height: 24px;
-  box-sizing: border-box;
-  border: 1px solid $glass-border;
-  border-radius: 999px;
-  background: $surface;
-  box-shadow: none;
-
-  &-thumb {
-    top: 3px;
-    left: 3px;
-    width: 16px;
-    height: 16px;
-    background: $text-muted;
-    box-shadow: none;
-  }
-
-  &--active {
-    border-color: $primary;
-    background: rgba($primary, 0.24);
-    box-shadow: none;
-
-    .settings-switch-thumb,
-    .starting-soon-panel-switch-thumb,
-    .be-right-back-panel-switch-thumb,
-    .ending-panel-switch-thumb {
-      transform: translateX(18px);
-      background: $primary;
-      box-shadow: none;
-    }
-  }
 }

@@ -3,17 +3,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useFont from "@/hooks/useFont";
-import useLinealChatSettings from "@/hooks/useLinealChatSettings";
-import useLinealChat from "@/hooks/useMultiChat";
+import useLinealChat from "@/hooks/useLinealChat";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import type { LinealChatOverlaySettings } from "@/shared/models/LinealChatOverlaySettings";
-import { MessageType } from "@/shared/socket/MessageType";
 
 import { getColorSimilarity, invertColor } from "@/utils/colors";
 
@@ -29,18 +25,12 @@ function getAuthorColor(authorColor: string, backgroundColor: string) {
 }
 
 export default function LinealChatOverlay() {
-    const { messages } = useLinealChat();
-
-    const { settings, updateFromServer } = useLinealChatSettings();
+    const { messages, settings } = useLinealChat();
     const { status } = useApplicationStatus();
 
     const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
 
     const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-
-    useEvent<LinealChatOverlaySettings>(MessageType.LinealChatSettingsUpdated, updatedSettings => {
-        updateFromServer(updatedSettings);
-    });
 
     useFont({
         id: settings.authorStyle.fontId,
@@ -54,64 +44,6 @@ export default function LinealChatOverlay() {
         weight: settings.messageStyle.fontWeight
     });
 
-    const visibleMessages = useMemo(() => {
-        return messages.filter(message => {
-            const platform = message.platform;
-
-            if (!platform) {
-                return true;
-            }
-
-            const platformKey = (() => {
-                switch (platform) {
-                    case "twitch":
-                        return "Twitch";
-
-                    case "kick":
-                        return "Kick";
-
-                    case "youtube":
-                        return "YouTube";
-
-                    default:
-                        return null;
-                }
-            })();
-
-            if (!platformKey) {
-                return true;
-            }
-
-            // Ignorar chats según la plataforma.
-            if (!settings.enableChats[platformKey]) {
-                return false;
-            }
-
-            // Ignorar comandos según la plataforma.
-            if (settings.ignoreCommands[platformKey]) {
-                const text = message.fragments
-                    ?.map(fragment => fragment.text ?? "")
-                    .join("")
-                    .trim();
-
-                if (text?.startsWith("!")) {
-                    return false;
-                }
-            }
-
-            // Ignorar usuarios según la plataforma.
-            const ignoredUsers: string[] = settings.ignoreUsers[platformKey];
-
-            const username = message.user.displayName?.toLowerCase();
-
-            if (username && ignoredUsers.some(user => user.toLowerCase() === username)) {
-                return false;
-            }
-
-            return true;
-        });
-    }, [messages, settings.enableChats, settings.ignoreCommands, settings.ignoreUsers]);
-
     /*
      * Sincronizamos la lista visual con los mensajes visibles.
      *
@@ -122,11 +54,11 @@ export default function LinealChatOverlay() {
      */
     useEffect(() => {
         setDisplayMessages(current => {
-            const visibleIds = new Set(visibleMessages.map(message => message.id));
+            const visibleIds = new Set(messages.map(message => message.id));
 
             const currentIds = new Set(current.map(message => message.id));
 
-            const newMessages = visibleMessages.filter(message => !currentIds.has(message.id));
+            const newMessages = messages.filter(message => !currentIds.has(message.id));
 
             const remainingMessages = current.filter(message => visibleIds.has(message.id));
 
@@ -140,7 +72,7 @@ export default function LinealChatOverlay() {
 
             return [...remainingMessages, ...newMessages];
         });
-    }, [visibleMessages]);
+    }, [messages]);
 
     /*
      * Gestionamos el messageTimeout.
@@ -154,7 +86,7 @@ export default function LinealChatOverlay() {
 
         const timeout = settings.messageTimeout * 1000;
 
-        for (const message of visibleMessages) {
+        for (const message of messages) {
             if (timersRef.current.has(message.id)) {
                 continue;
             }
@@ -175,7 +107,7 @@ export default function LinealChatOverlay() {
 
             timersRef.current.clear();
         };
-    }, [visibleMessages, settings.messageTimeout]);
+    }, [messages, settings.messageTimeout]);
 
     /*
      * Limpiamos los temporizadores de mensajes

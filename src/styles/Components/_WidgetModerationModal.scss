@@ -1,923 +1,261 @@
 // src/styles/Components/_WidgetModerationModal.scss
 
 @use "../variables" as *;
+@use "../mixins" as *;
 
 .widget-moderation-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 24px;
-  box-sizing: border-box;
-  overflow: hidden;
-
-  background: rgba(0, 0, 0, 0.72);
-
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  @include modal-backdrop;
 
   &__content {
-    width: min(900px, 100%);
+    @include modal-card(900px);
+
     height: min(760px, calc(100vh - 48px));
-    max-height: calc(100vh - 48px);
-
-    display: flex;
-    flex-direction: column;
-
-    overflow: hidden;
-
-    border: 1px solid $glass-border;
-    border-radius: $radius;
-
-    background: $surface-raised;
-    color: $text;
-
-    box-shadow:
-      $glass-shadow,
-      0 20px 60px rgba(0, 0, 0, 0.35);
   }
 
   &__header {
-    flex: 0 0 auto;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 16px;
-
-    padding: 14px 16px;
-
-    border-bottom: 1px solid #202d40;
-
-    background: $input-bg;
-
-    > div {
-      min-width: 0;
-
-      > span {
-        display: block;
-
-        margin-bottom: 3px;
-
-        color: #69778d;
-
-        font-size: 10px;
-        font-weight: 700;
-
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      h2 {
-        margin: 0;
-
-        color: #edf2fa;
-
-        font-size: 16px;
-        font-weight: 700;
-      }
-    }
+    @include modal-header;
   }
 
-  &__close {
-    width: 30px;
-    height: 30px;
-
-    flex: 0 0 30px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 0;
-
-    border: 1px solid #202d40;
-    border-radius: 6px;
-
-    background: $input-bg;
-    color: #69778d;
-
-    cursor: pointer;
-
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease;
-
-    &:hover:not(:disabled) {
-      border-color: #344258;
-
-      background: $glass-bg-strong;
-
-      color: #edf2fa;
-    }
-
-    &:focus-visible {
-      outline: none;
-
-      border-color: #3978f6;
-
-      box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
-    }
-
-    &:disabled {
-      opacity: 0.45;
-
-      cursor: not-allowed;
-    }
-  }
-
+  // Pestañas de plataforma
   &__tabs {
     flex: 0 0 auto;
-
     display: grid;
-
     grid-template-columns: repeat(3, minmax(0, 1fr));
-
     gap: 8px;
-
-    padding: 12px 13px;
-
-    border-bottom: 1px solid #202d40;
-
-    background: $glass-bg;
+    padding: 12px 18px;
+    border-bottom: 1px solid $border-soft;
   }
 
   &__tab {
-    --platform-color: #69778d;
+    --platform-color: #{$text-muted};
 
-    min-width: 0;
-    height: 42px;
+    @include button(42px);
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    padding: 0 12px;
-
-    border: 1px solid #202d40;
-    border-radius: 7px;
-
-    background: $input-bg;
-    color: #69778d;
-
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease,
-      box-shadow 0.15s ease;
+    font-size: 12px;
 
     svg {
       flex: 0 0 18px;
-
       fill: currentColor;
     }
 
-    &:hover {
-      border-color: #344258;
-
-      color: #a5b0c2;
-    }
-
-    &--active {
-      border-color: var(--platform-color);
-
-      background: color-mix(in srgb, var(--platform-color) 10%, #080d16);
-
+    &--active,
+    &--active:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--platform-color) 70%, transparent);
+      background: color-mix(in srgb, var(--platform-color) 12%, $bg);
       color: var(--platform-color);
-
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--platform-color) 15%, transparent);
-
-      &:hover {
-        border-color: var(--platform-color);
-
-        background: color-mix(in srgb, var(--platform-color) 15%, #080d16);
-
-        color: var(--platform-color);
-      }
-    }
-
-    &:focus-visible {
-      outline: none;
-
-      border-color: var(--platform-color);
-
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--platform-color) 15%, transparent);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--platform-color) 14%, transparent);
     }
   }
 
   &__body {
-    min-height: 0;
+    @include thin-scrollbar;
 
     flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px 18px;
+    overflow: hidden auto;
+  }
+
+  // Secciones
+  &__section {
+    @include card;
 
     display: flex;
     flex-direction: column;
-
     gap: 12px;
-
-    padding: 13px;
-
-    /*
-     * Permite hacer scroll al contenido completo del modal
-     * cuando no cabe verticalmente.
-     */
-    overflow-x: hidden;
-    overflow-y: auto;
-
-    scrollbar-width: thin;
-    scrollbar-color: #344258 transparent;
-
-    &::-webkit-scrollbar {
-      width: 7px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border-radius: 999px;
-      background: #344258;
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-      background: #46566f;
-    }
-  }
-
-  &__section {
-    min-height: 0;
-
-    flex: 0 0 auto;
-
-    overflow: hidden;
-
-    border: 1px solid #202d40;
-    border-radius: 8px;
-
-    background: $input-bg;
+    padding: 14px 16px 16px;
 
     &--code {
-      /*
-       * Ya no ocupa todo el espacio disponible.
-       * El contenido del modal puede crecer y hacer scroll.
-       */
-      flex: 0 0 auto;
-
-      min-height: 0;
-
-      display: flex;
-      flex-direction: column;
-
-      overflow: hidden;
+      flex: 1 0 auto;
+      min-height: 260px;
     }
   }
 
   &__section-header {
-    flex: 0 0 auto;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    gap: 16px;
-
-    padding: 11px 13px;
-
-    border-bottom: 1px solid #202d40;
-
-    > div {
-      min-width: 0;
-    }
+    gap: 12px;
 
     > div > span {
-      display: block;
-
+      @include eyebrow;
       margin-bottom: 3px;
-
-      color: #69778d;
-
-      font-size: 10px;
-      font-weight: 700;
-
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
     }
 
     h3 {
       margin: 0;
-
-      color: #edf2fa;
-
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 650;
     }
   }
 
   &__description {
-    flex: 0 0 auto;
-
     margin: 0;
-
-    padding: 11px 13px 0;
-
-    color: #69778d;
-
-    font-size: 10px;
+    color: $text-muted;
+    font-size: 11px;
     line-height: 1.5;
   }
 
-  &__url {
-    flex: 0 0 auto;
+  // Cuenta OAuth
+  &__platform-infopanel {
+    --platform-color: #{$primary};
 
     display: flex;
-    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--platform-color) 25%, transparent);
+    border-radius: $radius-md;
+    background: color-mix(in srgb, var(--platform-color) 5%, transparent);
 
-    gap: 7px;
+    > strong {
+      padding: 9px 11px;
+      border: 1px solid rgba($warning, 0.25);
+      border-radius: $radius-sm;
+      background: rgba($warning, 0.07);
+      color: $warning;
+      font-size: 11px;
+      font-weight: 550;
+      line-height: 1.5;
+    }
+  }
 
-    padding: 11px 13px 13px;
+  &__platform-description {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &__platform-notice {
+    color: $text-muted;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  &__platform-login-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__platform-login {
+    @include button(40px);
+
+    padding: 0 16px;
+    border-color: color-mix(in srgb, var(--platform-color) 45%, transparent);
+    color: $text;
+    font-size: 12px;
+
+    &:hover:not(:disabled) {
+      border-color: var(--platform-color);
+      background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+    }
+
+    &--connected,
+    &--connected:disabled {
+      border-color: rgba($success, 0.4);
+      background: rgba($success, 0.1);
+      color: $success;
+      opacity: 1;
+      cursor: default;
+    }
+  }
+
+  &__platform-disconnect {
+    @include button(40px);
+    @include button-danger;
+  }
+
+  // URL del widget
+  &__url {
+    display: flex;
+    gap: 8px;
 
     input {
+      @include control;
+
+      flex: 1 1 auto;
       min-width: 0;
-
-      width: 100%;
-      height: 38px;
-
-      box-sizing: border-box;
-
-      padding: 0 10px;
-
-      border: 1px solid #202d40;
-      border-radius: 7px;
-
-      outline: none;
-
-      background: rgba(5, 10, 17, 0.58);
-      color: #edf2fa;
-
-      font: inherit;
-      font-size: 11px;
-
-      transition: border-color 0.15s ease;
-
-      &::placeholder {
-        color: #4f5d72;
-      }
-
-      &:focus {
-        border-color: #3978f6;
-      }
-
-      &:disabled {
-        opacity: 0.55;
-
-        cursor: not-allowed;
-      }
+      padding: 0 11px;
     }
 
     button {
-      flex: 0 0 auto;
-
-      height: 38px;
-      min-width: 90px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 6px;
-
-      padding: 0 13px;
-
-      border: 1px solid #3978f6;
-      border-radius: 7px;
-
-      background: #3978f6;
-      color: #ffffff;
-
-      font: inherit;
-      font-size: 11px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition:
-        background 0.15s ease,
-        border-color 0.15s ease,
-        opacity 0.15s ease;
-
-      svg {
-        flex: 0 0 14px;
-      }
-
-      &:hover:not(:disabled) {
-        border-color: #4d87f7;
-
-        background: #4d87f7;
-      }
-
-      &:focus-visible {
-        outline: none;
-
-        box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
-      }
-
-      &:disabled {
-        opacity: 0.55;
-
-        cursor: not-allowed;
-      }
+      @include button($control-height);
+      @include button-primary;
     }
 
     .widget-moderation-modal__delete {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 6px;
-
-      flex: 0 0 auto;
-
-      background: #f44336;
-      color: #ffffff;
-
-      font-size: 11px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: background 0.15s ease;
-
-      border: 1px solid #f44336;
-
-      &:hover:not(:disabled) {
-        background: #f55a4e;
-        border-color: #f55a4e;
-      }
-
-      &:disabled {
-        opacity: 0.4;
-
-        cursor: not-allowed;
-      }
+      @include button-danger;
     }
   }
 
+  // Código del Custom Widget
   &__copy {
-    flex: 0 0 auto;
-
-    height: 32px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 6px;
-
-    padding: 0 11px;
-
-    border: 1px solid #202d40;
-    border-radius: 6px;
-
-    background: $glass-bg-strong;
-    color: #a5b0c2;
-
-    font: inherit;
-    font-size: 10px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease;
-
-    svg {
-      flex: 0 0 14px;
-    }
-
-    &:hover {
-      border-color: #3978f6;
-
-      background: color-mix(in srgb, #3978f6 10%, #182334);
-
-      color: #3978f6;
-    }
-
-    &:focus-visible {
-      outline: none;
-
-      border-color: #3978f6;
-
-      box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.15);
-    }
+    @include button;
   }
 
   &__code {
-    /*
-     * El bloque de código tiene su propio scroll.
-     * Al limitar la altura evitamos que crezca indefinidamente.
-     */
-    flex: 0 0 auto;
+    @include thin-scrollbar;
 
-    width: auto;
-
-    max-height: 280px;
-
-    margin: 11px 13px 13px;
-
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
-
-    border: 1px solid #202d40;
-    border-radius: 7px;
-
-    background: rgba(5, 10, 17, 0.58);
-
-    scrollbar-width: thin;
-    scrollbar-color: #344258 transparent;
-
-    &::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border-radius: 999px;
-
-      background: #344258;
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-      background: #46566f;
-    }
+    border: 1px solid $border-soft;
+    border-radius: $radius-sm;
+    background: $bg;
 
     pre {
-      min-width: max-content;
-
-      min-height: 0;
-
       margin: 0;
-
-      padding: 12px;
-
-      box-sizing: border-box;
+      padding: 14px;
     }
 
     code {
-      color: #a5b0c2;
-
-      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-
-      font-size: 10px;
-
-      line-height: 1.55;
-
+      color: $text-secondary;
+      font-family: var(--font-geist-mono), ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.6;
       white-space: pre;
     }
   }
 
   &__platform-info {
-    flex: 0 0 auto;
-
     display: flex;
     align-items: center;
-
-    gap: 8px;
-
-    padding: 10px 12px;
-
-    border: 1px solid #202d40;
-    border-radius: 7px;
-
-    background: $glass-bg-strong;
-    color: #69778d;
-
-    font-size: 10px;
-
-    svg {
-      flex: 0 0 18px;
-
-      fill: currentColor;
-    }
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px dashed $glass-border;
+    border-radius: $radius-sm;
+    color: $text-muted;
+    font-size: 11px;
 
     strong {
-      color: #a5b0c2;
-
-      font-weight: 700;
+      color: $text-secondary;
     }
   }
-}
 
-.widget-moderation-modal__platform-infopanel {
-  display: flex;
-  flex-direction: column;
-
-  padding: 18px 15px;
-
-  flex: 0 0 auto;
-
-  align-items: center;
-
-  gap: 8px;
-
-  color: #69778d;
-
-  font-size: 10px;
-
-  text-align: center;
-
-  svg {
-    flex: 0 0 18px;
-
-    fill: currentColor;
-  }
-
-  strong {
-    color: #a5b0c2;
-
-    font-size: 14px;
-    font-weight: 700;
-  }
-}
-
-.widget-moderation-modal__platform-description {
-  margin: 0;
-
-  padding: 0 14px;
-
-  color: var(--text-secondary);
-
-  font-size: 16px;
-
-  line-height: 1.6;
-}
-
-.widget-moderation-modal__platform-notice {
-  display: flex;
-  align-items: center;
-
-  gap: 10px;
-
-  padding: 12px 14px;
-
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-
-  background: var(--background-secondary);
-
-  color: var(--text-secondary);
-
-  font-size: 13px;
-
-  line-height: 1.5;
-}
-
-.widget-moderation-modal__platform-notice svg {
-  flex: 0 0 auto;
-
-  color: var(--platform-color);
-}
-
-.widget-moderation-modal__platform-login-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 10px;
-}
-
-.widget-moderation-modal__platform-login {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 10px;
-
-  width: fit-content;
-
-  min-height: 46px;
-
-  padding: 0 24px;
-
-  border: 1px solid var(--platform-color);
-  border-radius: 8px;
-
-  background: color-mix(in srgb, var(--platform-color) 10%, transparent);
-
-  color: var(--platform-color);
-
-  font-size: 14px;
-  font-weight: 600;
-
-  text-decoration: none;
-
-  cursor: pointer;
-
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.15s ease;
-}
-
-.widget-moderation-modal__platform-login:hover {
-  background: var(--platform-color);
-
-  border-color: var(--platform-color);
-
-  color: #ffffff;
-}
-
-.widget-moderation-modal__platform-login:hover svg {
-  color: #ffffff;
-
-  fill: #ffffff;
-}
-
-.widget-moderation-modal__platform-login:active {
-  transform: translateY(1px);
-}
-
-.widget-moderation-modal__platform-login svg {
-  flex: 0 0 auto;
-}
-
-.widget-moderation-modal__platform-login--connected {
-  border-color: #3ba55d;
-
-  background: rgb(59 165 93 / 10%);
-
-  color: #3ba55d;
-
-  cursor: default;
-
-  svg {
-    color: #3ba55d;
-
-    fill: none;
-  }
-}
-
-.widget-moderation-modal__platform-login--connected:hover {
-  background: rgb(59 165 93 / 10%);
-
-  border-color: #3ba55d;
-
-  color: #3ba55d;
-}
-
-.widget-moderation-modal__platform-login--connected:hover svg {
-  color: #3ba55d;
-
-  fill: none;
-}
-
-.widget-moderation-modal__platform-disconnect {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-
-  min-height: 46px;
-
-  padding: 0 18px;
-
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-
-  background: #202d40;
-
-  color: var(--text-secondary);
-
-  font-size: 13px;
-  font-weight: 500;
-
-  cursor: pointer;
-
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.15s ease;
-}
-
-.widget-moderation-modal__platform-disconnect:hover {
-  border-color: #e74c3c;
-
-  background: rgb(231 76 60 / 10%);
-
-  color: #e74c3c;
-}
-
-.widget-moderation-modal__platform-disconnect:active {
-  transform: translateY(1px);
-}
-
-.widget-moderation-modal__platform-disconnect:disabled {
-  opacity: 0.6;
-
-  cursor: not-allowed;
-}
-
-@media (max-width: 650px) {
-  .widget-moderation-modal {
-    padding: 12px;
+  @media (max-width: 650px) {
+    padding: 0;
 
     &__content {
-      height: calc(100vh - 24px);
-
-      max-height: calc(100vh - 24px);
+      height: 100vh;
+      max-height: none;
+      border-radius: 0;
     }
 
-    &__header {
-      padding: 12px;
-    }
-
-    &__tabs {
-      gap: 6px;
-
-      padding: 10px;
-    }
-
-    &__tab {
-      height: 40px;
-
-      gap: 6px;
-
-      padding: 0 8px;
-
-      span {
-        overflow: hidden;
-
-        text-overflow: ellipsis;
-
-        white-space: nowrap;
-      }
-    }
-
-    &__body {
-      padding: 10px;
-    }
-
-    &__section-header {
-      align-items: flex-start;
-
-      flex-direction: column;
-
-      gap: 9px;
-    }
-
-    &__copy {
-      width: 100%;
+    &__tab span {
+      display: none;
     }
 
     &__url {
-      flex-direction: column;
+      flex-wrap: wrap;
 
-      button {
-        width: 100%;
+      input {
+        flex-basis: 100%;
       }
     }
-
-    &__code {
-      max-height: 220px;
-    }
-  }
-
-  .widget-moderation-modal__platform-login-container {
-    width: 100%;
-    flex-direction: column;
-  }
-
-  .widget-moderation-modal__platform-login {
-    width: 100%;
-  }
-
-  .widget-moderation-modal__platform-login--connected {
-    width: 100%;
-  }
-
-  .widget-moderation-modal__platform-disconnect {
-    width: 100%;
   }
 }

@@ -1,10 +1,10 @@
-// src/core/events/EventBus.ts
+// shared/core/events/EventBus.ts
 
 import type { SocketMessage } from "@/shared/socket/SocketMessage";
 
 type Listener = (event: SocketMessage) => void;
 
-class EventBus {
+export class EventBus {
     private readonly listeners = new Set<Listener>();
 
     subscribe(listener: Listener) {

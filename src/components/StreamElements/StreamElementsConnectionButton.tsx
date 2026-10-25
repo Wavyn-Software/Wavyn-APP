@@ -8,7 +8,7 @@ import type { SimpleIcon } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
-import { Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
@@ -19,22 +19,6 @@ interface Props {
     icon?: SimpleIcon;
 }
 
-const getPlatformName = (platform: Platform) => {
-    switch (platform) {
-        case Platform.Twitch:
-            return "Twitch";
-
-        case Platform.Kick:
-            return "Kick";
-
-        case Platform.YouTube:
-            return "YouTube";
-
-        default:
-            return "";
-    }
-};
-
 export default function StreamElementsConnectionButton({ platform, icon }: Readonly<Props>) {
     const { status } = useApplicationStatus();
 
@@ -43,27 +27,32 @@ export default function StreamElementsConnectionButton({ platform, icon }: Reado
     const platformStatus = status?.streamElements[platform];
 
     const connected = !!platformStatus?.connected;
+    const realtime = !!platformStatus?.realtime.connected;
+    const label = PLATFORM_LABELS[platform];
 
     return (
         <>
             <button
                 type="button"
-                className={`oauth-connection-button ${
-                    connected ? "oauth-connection-button--disconnect" : "oauth-connection-button--connect"
-                }`}
+                className={`connection-chip ${connected ? "connection-chip--connected" : ""}`}
+                title={`${label}: ${connected ? "cuenta conectada" : "sin conectar"} · Realtime ${realtime ? "activo" : "inactivo"}`}
                 onClick={() => setOpen(true)}
             >
                 {icon && (
                     <SimpleIconComponent
                         icon={icon}
-                        size={16}
-                        color="#fff"
+                        size={15}
                     />
                 )}
 
-                <span>{getPlatformName(platform)}</span>
+                <span>{label}</span>
 
-                {connected ? <Link2 size={16} /> : <Link2Off size={16} />}
+                <span className="connection-chip__dots">
+                    <span className={`status-dot ${connected ? "status-dot--online" : ""}`} />
+                    <span className={`status-dot status-dot--small ${realtime ? "status-dot--online" : ""}`} />
+                </span>
+
+                {connected ? <Link2 size={14} /> : <Link2Off size={14} />}
             </button>
 
             <StreamElementsConnectionModal

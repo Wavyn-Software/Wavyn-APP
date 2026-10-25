@@ -9,13 +9,8 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChat from "@/hooks/useChat";
-import useChatSettings from "@/hooks/useChatSettings";
-
-import useEvent from "@/core/events/useEvent";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import type { ChatOverlaySettings } from "@/shared/models/ChatOverlaySettings";
-import { MessageType } from "@/shared/socket/MessageType";
 
 import useFont from "@/hooks/useFont";
 
@@ -35,18 +30,12 @@ function getAuthorColor(authorColor: string, backgroundColor: string) {
 }
 
 export default function ChatOverlay() {
-    const { messages } = useChat();
-
-    const { settings, updateFromServer } = useChatSettings();
+    const { messages, settings } = useChat();
     const { status } = useApplicationStatus();
 
     const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
 
     const hiddenMessageIds = useRef(new Set<string>());
-
-    useEvent<ChatOverlaySettings>(MessageType.ChatSettingsUpdated, updatedSettings => {
-        updateFromServer(updatedSettings);
-    });
 
     useFont({
         id: settings.authorStyle.fontId,

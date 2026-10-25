@@ -2,11 +2,9 @@
 
 "use client";
 
-import { CircleEuro, Crown, Gem, Gift, Heart, Star, Users } from "lucide-react";
-import { siKick, siTwitch, siYoutube } from "simple-icons";
-import type { SimpleIcon } from "simple-icons";
-
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import { CircleEuro, Crown, Gem, Gift, Heart, type LucideIcon, Star, Users } from "lucide-react";
+import PanelSection from "@/components/Panel/PanelSection";
+import PlatformTabs from "@/components/Panel/PlatformTabs";
 
 import type { UserData } from "@/shared/models/UserData";
 import { Platform } from "@/shared/platform/Platform";
@@ -116,296 +114,91 @@ function randomUsername() {
     return `${prefix}${separator}${name}${number}`;
 }
 
-const platforms: {
-    id: Platform;
-    name: string;
-    icon: SimpleIcon;
-}[] = [
-    {
-        id: Platform.Twitch,
-        name: "Twitch",
-        icon: siTwitch
-    },
-    {
-        id: Platform.Kick,
-        name: "Kick",
-        icon: siKick
-    },
-    {
-        id: Platform.YouTube,
-        name: "YouTube",
-        icon: siYoutube
-    }
-];
+const USER_MESSAGE = "Este es un mensaje enviado por el usuario, y como se vería en la notificación.";
 
-export default function DashboardActions({
-    platform,
-    onPlatformChange,
-    follow,
-    subscribe,
-    raid,
-    tip,
-    cheer,
-    subscribeGifted,
-    subscribePrime
-}: Readonly<Props>) {
-    const randomUsernameResult = randomUsername();
+function randomInt(max: number) {
+    return Math.floor(Math.random() * max) + 1;
+}
 
-    const userResultData = {
-        displayName: randomUsernameResult,
-        username: randomUsernameResult.toLocaleLowerCase(),
-        avatar: ""
-    };
+function randomUser(): UserData {
+    const name = randomUsername();
 
+    return { displayName: name, username: name.toLocaleLowerCase(), avatar: "" };
+}
+
+type Actions = Omit<Props, "platform" | "onPlatformChange">;
+
+interface TestAction {
+    label: string;
+    icon: LucideIcon;
+    run(actions: Actions, user: UserData): void;
+}
+
+const follow = (label: string): TestAction => ({ label, icon: Heart, run: (a, user) => a.follow(user) });
+
+const subscription = (label: string, options: () => Omit<SubscriptionOptions, "months"> = () => ({})): TestAction => ({
+    label,
+    icon: Star,
+    run: (a, user) => a.subscribe(user, { ...options(), months: randomInt(12) })
+});
+
+const gifted = (label: string): TestAction => ({
+    label,
+    icon: Gift,
+    run: (a, user) => a.subscribeGifted(user, { count: randomInt(10) })
+});
+
+const tip = (message?: string): TestAction => ({
+    label: "Donación",
+    icon: CircleEuro,
+    run: (a, user) => a.tip(user, { amount: randomInt(1000), currency: "€", message })
+});
+
+const TEST_ACTIONS: Record<Platform, TestAction[]> = {
+    [Platform.Twitch]: [
+        follow("Follow"),
+        subscription("Tier 1", () => ({ tier: "1", message: USER_MESSAGE })),
+        subscription("Tier 2", () => ({ tier: "2", message: USER_MESSAGE })),
+        subscription("Tier 3", () => ({ tier: "3" })),
+        {
+            label: "Prime",
+            icon: Crown,
+            run: (a, user) => a.subscribePrime(user, { tier: "prime", months: randomInt(12), message: USER_MESSAGE })
+        },
+        gifted("Suscripciones regaladas"),
+        tip(USER_MESSAGE),
+        { label: "Bits", icon: Gem, run: (a, user) => a.cheer(user, { bits: randomInt(10000), message: USER_MESSAGE }) },
+        { label: "Raid", icon: Users, run: (a, user) => a.raid(user, { viewers: randomInt(1000) }) }
+    ],
+    [Platform.Kick]: [follow("Follow"), subscription("Suscripción"), gifted("Suscripciones regaladas"), tip()],
+    [Platform.YouTube]: [follow("Suscripción"), subscription("Membresía"), gifted("Membresias regaladas"), tip()]
+};
+
+export default function DashboardActions({ platform, onPlatformChange, ...actions }: Readonly<Props>) {
     return (
-        <div className="dashboard-actions-content">
-            <div className="dashboard-actions-header">
-                <div>
-                    <span className="dashboard-sectionEyebrow">Pruebas</span>
+        <PanelSection
+            title="Simular eventos"
+            description="Envía eventos de prueba al sistema de alertas."
+            className="dashboard-actions"
+        >
+            <PlatformTabs
+                value={platform}
+                onChange={onPlatformChange}
+            />
 
-                    <h2>Simular eventos</h2>
-                </div>
-
-                <p>Envía eventos de prueba al sistema de alertas.</p>
-            </div>
-
-            <div className="dashboard-actions-platforms">
-                {platforms.map(item => (
+            <div className="dashboard-actions-tests">
+                {TEST_ACTIONS[platform].map(({ label, icon: Icon, run }) => (
                     <button
-                        key={item.id}
+                        key={label}
                         type="button"
-                        className={`dashboard-actions-platform ${
-                            platform === item.id ? "dashboard-actions-platform--active" : ""
-                        }`}
-                        onClick={() => onPlatformChange(item.id)}
+                        className="panel-button"
+                        onClick={() => run(actions, randomUser())}
                     >
-                        <SimpleIconComponent
-                            icon={item.icon}
-                            size={16}
-                        />
-
-                        <span>{item.name}</span>
+                        <Icon size={15} />
+                        <span>{label}</span>
                     </button>
                 ))}
             </div>
-
-            <div className="dashboard-actions-tests">
-                {platform === Platform.Twitch && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => follow(userResultData)}
-                        >
-                            <Heart size={16} />
-                            <span>Follow</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribe(userResultData, {
-                                    tier: "1",
-                                    months: Math.floor(Math.random() * 12) + 1,
-                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
-                                })
-                            }
-                        >
-                            <Star size={16} />
-                            <span>Tier 1</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribe(userResultData, {
-                                    tier: "2",
-                                    months: Math.floor(Math.random() * 12) + 1,
-                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
-                                })
-                            }
-                        >
-                            <Star size={16} />
-                            <span>Tier 2</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribe(userResultData, {
-                                    tier: "3",
-                                    months: Math.floor(Math.random() * 12) + 1
-                                })
-                            }
-                        >
-                            <Star size={16} />
-                            <span>Tier 3</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribePrime(userResultData, {
-                                    tier: "prime",
-                                    months: Math.floor(Math.random() * 12) + 1,
-                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
-                                })
-                            }
-                        >
-                            <Crown size={16} />
-                            <span>Prime</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribeGifted(userResultData, {
-                                    count: Math.floor(Math.random() * 10) + 1
-                                })
-                            }
-                        >
-                            <Gift size={16} />
-                            <span>Suscripciones regaladas</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                tip(userResultData, {
-                                    amount: Math.floor(Math.random() * 1000) + 1,
-                                    currency: "€",
-                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
-                                })
-                            }
-                        >
-                            <CircleEuro size={16} />
-                            <span>Donación</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                cheer(userResultData, {
-                                    bits: Math.floor(Math.random() * 10000) + 1,
-                                    message: "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
-                                })
-                            }
-                        >
-                            <Gem size={16} />
-                            <span>Bits</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                raid(userResultData, {
-                                    viewers: Math.floor(Math.random() * 1000) + 1
-                                })
-                            }
-                        >
-                            <Users size={16} />
-                            <span>Raid</span>
-                        </button>
-                    </>
-                )}
-
-                {platform === Platform.Kick && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => follow(userResultData)}
-                        >
-                            <Heart size={16} />
-                            <span>Follow</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribe(userResultData, {
-                                    months: Math.floor(Math.random() * 12) + 1
-                                })
-                            }
-                        >
-                            <Star size={16} />
-                            <span>Suscripción</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribeGifted(userResultData, {
-                                    count: Math.floor(Math.random() * 10) + 1
-                                })
-                            }
-                        >
-                            <Gift size={16} />
-                            <span>Suscripciones regaladas</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                tip(userResultData, {
-                                    amount: Math.floor(Math.random() * 1000) + 1,
-                                    currency: "€"
-                                })
-                            }
-                        >
-                            <CircleEuro size={16} />
-                            <span>Donación</span>
-                        </button>
-                    </>
-                )}
-
-                {platform === Platform.YouTube && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => follow(userResultData)}
-                        >
-                            <Heart size={16} />
-                            <span>Suscripción</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribe(userResultData, {
-                                    months: Math.floor(Math.random() * 12) + 1
-                                })
-                            }
-                        >
-                            <Star size={16} />
-                            <span>Membresía</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                subscribeGifted(userResultData, {
-                                    count: Math.floor(Math.random() * 10) + 1
-                                })
-                            }
-                        >
-                            <Gift size={16} />
-                            <span>Membresias regaladas</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                tip(userResultData, {
-                                    amount: Math.floor(Math.random() * 1000) + 1,
-                                    currency: "€"
-                                })
-                            }
-                        >
-                            <CircleEuro size={16} />
-                            <span>Donación</span>
-                        </button>
-                    </>
-                )}
-            </div>
-        </div>
+        </PanelSection>
     );
 }

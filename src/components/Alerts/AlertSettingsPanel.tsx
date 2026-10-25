@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle, Play, Square } from "lucide-react";
 
 import TtsVoiceSelector from "@/components/Alerts/TtsVoiceSelector";
-import ResetButton from "@/components/Panel/ResetButton";
+import { PanelField } from "@/components/Panel/Fields";
 
 import TtsPreviewService from "@/services/TtsPreviewService";
 
@@ -288,11 +288,10 @@ export default function AlertSettingsPanel({
 
             {EventsWithMessage.includes(alert.id) && (
                 <div className="alert-settings-tts">
-                    <div className="alert-settings-tts-field">
-                        <label>Texto de prueba</label>
-
+                    <PanelField label="Texto de prueba">
                         <div className="alert-settings-tts-test">
                             <input
+                                className="panel-input panel-text"
                                 type="text"
                                 placeholder="Escribe un texto para probar las voces..."
                                 value={ttsPreviewText}
@@ -301,7 +300,9 @@ export default function AlertSettingsPanel({
 
                             <button
                                 type="button"
-                                className="alert-settings-tts-test-button"
+                                className="panel-button panel-button--icon"
+                                aria-label="Probar voz"
+                                title="Probar voz"
                                 disabled={
                                     !variant.tts?.voice ||
                                     !ttsPreviewText.trim() ||
@@ -316,7 +317,7 @@ export default function AlertSettingsPanel({
                                 {previewSource === "global" && previewState === "loading" ? (
                                     <LoaderCircle
                                         size={14}
-                                        className="alert-settings-tts-test-button-loader"
+                                        className="panel-spin"
                                     />
                                 ) : previewSource === "global" && previewState === "playing" ? (
                                     <Square size={12} />
@@ -325,12 +326,16 @@ export default function AlertSettingsPanel({
                                 )}
                             </button>
                         </div>
-                    </div>
+                    </PanelField>
 
-                    <div className="alert-settings-tts-field">
-                        <label>Voz</label>
-
-                        <div className="setting-field-control-with-reset">
+                    <PanelField
+                        label="Voz"
+                        reset={{
+                            value: variant.tts?.voice ?? "",
+                            defaultValue: "",
+                            onReset: () => onVariantChange?.({ tts: { enabled: variant.tts?.enabled ?? false, voice: undefined } })
+                        }}
+                    >
                         <TtsVoiceSelector
                             voices={voices}
                             value={variant.tts?.voice ?? ""}
@@ -350,13 +355,7 @@ export default function AlertSettingsPanel({
                             onPreview={voice => testTtsVoice(voice.id, "selector")}
                             onStopPreview={() => TtsPreviewService.stop()}
                         />
-                        <ResetButton
-                            value={variant.tts?.voice ?? ""}
-                            defaultValue=""
-                            onReset={() => onVariantChange?.({ tts: { enabled: variant.tts?.enabled ?? false, voice: undefined } })}
-                        />
-                        </div>
-                    </div>
+                    </PanelField>
                 </div>
             )}
         </div>

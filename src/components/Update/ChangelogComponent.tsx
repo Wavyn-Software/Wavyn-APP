@@ -2,7 +2,7 @@
 
 "use client";
 
-import { CalendarDays, PackageOpen } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Loading from "@/components/Panel/Loading";
 import ChangelogDataComponent from "./ChangelogDataComponent";
@@ -48,6 +48,28 @@ function getVersionType(type: ChangelogData["type"]) {
         case "patch":
             return "Patch";
     }
+}
+
+interface PageButtonProps {
+    icon: LucideIcon;
+    label: string;
+    disabled: boolean;
+    onClick: () => void;
+}
+
+function PageButton({ icon: Icon, label, disabled, onClick }: Readonly<PageButtonProps>) {
+    return (
+        <button
+            type="button"
+            className="changelog-page-button"
+            aria-label={label}
+            title={label}
+            disabled={disabled}
+            onClick={onClick}
+        >
+            <Icon size={15} />
+        </button>
+    );
 }
 
 export default function ChangelogComponent() {
@@ -167,51 +189,19 @@ export default function ChangelogComponent() {
                     <div className="changelog-tabs-wrapper">
                         <div className="changelog-tabs-pagination">
                             <div className="changelog-tabs-pagination-buttons">
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Primera página de versiones"
-                                    title="Primera página"
+                                <PageButton
+                                    icon={ChevronsLeft}
+                                    label="Primera página"
                                     disabled={currentPage === 0}
                                     onClick={() => setCurrentPage(0)}
-                                >
-                                    {"<<"}
-                                </button>
+                                />
 
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Página anterior de versiones"
-                                    title="Página anterior"
+                                <PageButton
+                                    icon={ChevronLeft}
+                                    label="Página anterior"
                                     disabled={currentPage === 0}
                                     onClick={() => setCurrentPage(page => Math.max(0, page - 1))}
-                                >
-                                    {"<"}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Página siguiente de versiones"
-                                    title="Página siguiente"
-                                    disabled={currentPage >= totalPages - 1}
-                                    onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
-                                    data-button-responsive="true"
-                                >
-                                    {">"}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Última página de versiones"
-                                    title="Última página"
-                                    disabled={currentPage >= totalPages - 1}
-                                    onClick={() => setCurrentPage(totalPages - 1)}
-                                    data-button-responsive="true"
-                                >
-                                    {">>"}
-                                </button>
+                                />
                             </div>
 
                             <div
@@ -235,29 +225,19 @@ export default function ChangelogComponent() {
                             </div>
 
                             <div className="changelog-tabs-pagination-buttons">
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Página siguiente de versiones"
-                                    title="Página siguiente"
+                                <PageButton
+                                    icon={ChevronRight}
+                                    label="Página siguiente"
                                     disabled={currentPage >= totalPages - 1}
                                     onClick={() => setCurrentPage(page => Math.min(totalPages - 1, page + 1))}
-                                    data-button-responsive-hidden="true"
-                                >
-                                    {">"}
-                                </button>
+                                />
 
-                                <button
-                                    type="button"
-                                    className="changelog-page-button"
-                                    aria-label="Última página de versiones"
-                                    title="Última página"
+                                <PageButton
+                                    icon={ChevronsRight}
+                                    label="Última página"
                                     disabled={currentPage >= totalPages - 1}
                                     onClick={() => setCurrentPage(totalPages - 1)}
-                                    data-button-responsive-hidden="true"
-                                >
-                                    {">>"}
-                                </button>
+                                />
                             </div>
                         </div>
                     </div>

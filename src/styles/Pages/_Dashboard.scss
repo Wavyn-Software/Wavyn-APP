@@ -37,32 +37,6 @@ body:has(.dashboard) {
     "Segoe UI",
     sans-serif;
 
-  &-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-    align-items: center;
-    gap: 20px;
-
-    max-width: 1600px;
-
-    margin: 0 auto 24px;
-  }
-
-  &-title {
-    margin: 0;
-
-    font-size: 28px;
-    line-height: 1.2;
-  }
-
-  &-subtitle {
-    margin: 6px 0 0;
-
-    color: $text-secondary;
-
-    font-size: 14px;
-  }
-
   &-connection {
     display: flex;
     align-items: center;
@@ -402,15 +376,6 @@ body:has(.dashboard) {
   @media (max-width: 700px) {
     padding: 20px 14px;
 
-    &-header {
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-    }
-
-    &-header-left {
-      align-items: flex-start;
-    }
-
     &-header-status {
       align-items: flex-start;
     }
@@ -461,58 +426,6 @@ body:has(.dashboard) {
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.dashboard-header-left {
-  display: flex;
-  align-items: center;
-
-  gap: 16px;
-}
-
-.dashboard-header-home {
-  display: inline-flex;
-  align-items: center;
-
-  gap: 6px;
-
-  padding: 8px 12px;
-
-  border: 1px solid $glass-border;
-
-  border-radius: $radius-sm;
-
-  background: $glass-bg;
-
-  color: $text-secondary;
-
-  font-size: 12px;
-  font-weight: 600;
-
-  text-decoration: none;
-
-  box-shadow: $glass-shadow-inset;
-
-  backdrop-filter: blur($glass-blur);
-  -webkit-backdrop-filter: blur($glass-blur);
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  &:hover {
-    background: $glass-bg-hover;
-
-    border-color: $glass-border-hover;
-
-    color: $text;
-
-    box-shadow:
-      $glass-shadow-inset,
-      0 0 18px rgba($primary, 0.04);
-  }
 }
 
 // ==================================================================
