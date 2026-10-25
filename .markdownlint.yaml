@@ -1,4 +1,5 @@
 default: true
+MD013: false
 MD030:
   ul_single: 3
   ul_multi: 3
