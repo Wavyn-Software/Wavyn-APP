@@ -7,10 +7,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import PageHeader from "@/components/Page/PageHeader";
 import { PanelField } from "@/components/Panel/Fields";
-import Loading from "@/components/Panel/Loading";
 import PanelSection from "@/components/Panel/PanelSection";
 import PlatformTabs from "@/components/Panel/PlatformTabs";
-import { SkeletonList } from "@/components/Panel/Skeleton";
+import Skeleton, { SkeletonList } from "@/components/Panel/Skeleton";
 import useAutosaveToast from "@/hooks/useAutosaveToast";
 
 import useEvent from "@/core/events/useEvent";
@@ -411,7 +410,18 @@ export default function Dashboard() {
                     className="dashboard-editor"
                 >
                     {settingsLoading ? (
-                        <Loading message="Preparando el editor visual..." />
+                        <div
+                            className="dashboard-editor-skeleton"
+                            role="status"
+                            aria-label="Preparando el editor visual"
+                        >
+                            <Skeleton height={260} />
+
+                            <SkeletonList
+                                count={3}
+                                height={70}
+                            />
+                        </div>
                     ) : (
                         <AlertVisualEditor
                             key={`${selectedAlert.id}-${selectedVariantId}`}

@@ -5,8 +5,12 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
+import PlatformTabs from "@/components/Panel/PlatformTabs";
+
+import { canPin, PIN_DURATIONS, PIN_UNAVAILABLE_REASONS } from "@/services/ChatPinService";
+
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { PLATFORM_LABELS } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
 
 const TIMEOUT_OPTIONS = [
     { label: "1s", seconds: 1 },
@@ -23,16 +27,16 @@ const TIMEOUT_OPTIONS = [
 ];
 
 interface ModalShellProps {
-    variant: "ban-modal" | "warn-modal" | "timeout-modal";
+    variant: "ban-modal" | "warn-modal" | "timeout-modal" | "pin-modal";
     title: string;
-    message: ChatMessage;
+    platform: Platform;
     loading: boolean;
     onClose: () => void;
     children: React.ReactNode;
     footer?: React.ReactNode;
 }
 
-function ModalShell({ variant, title, message, loading, onClose, children, footer }: Readonly<ModalShellProps>) {
+function ModalShell({ variant, title, platform, loading, onClose, children, footer }: Readonly<ModalShellProps>) {
     const titleId = `${variant}-title`;
 
     return (
@@ -50,7 +54,7 @@ function ModalShell({ variant, title, message, loading, onClose, children, foote
             <div className={`${variant}__content`}>
                 <header className={`${variant}__header`}>
                     <div>
-                        <span>Moderación de {PLATFORM_LABELS[message.platform] ?? message.platform}</span>
+                        <span>Moderación de {PLATFORM_LABELS[platform] ?? platform}</span>
                         <h2 id={titleId}>{title}</h2>
                     </div>
 
@@ -128,7 +132,7 @@ export function ReasonModal({ kind, message, loading, onClose, onConfirm }: Read
         <ModalShell
             variant={texts.variant}
             title={texts.title}
-            message={message}
+            platform={message.platform}
             loading={loading}
             onClose={onClose}
             footer={
@@ -176,7 +180,7 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
         <ModalShell
             variant="timeout-modal"
             title="Timeout"
-            message={message}
+            platform={message.platform}
             loading={loading}
             onClose={onClose}
         >
@@ -207,6 +211,111 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
                     <span className="timeout-modal__spinner" />
                 </div>
             )}
+        </ModalShell>
+    );
+}
+
+interface PinModalProps {
+    /** Mensaje del chat que se fija; sin él, se escribe un mensaje nuevo. */
+    message?: ChatMessage;
+    loading: boolean;
+    onClose: () => void;
+    onConfirm: (durationSeconds: number | null, text?: string) => void;
+}
+
+/**
+ * Fija un mensaje en el chat de Twitch durante el tiempo elegido. Sin
+ * `message`, permite escribir un mensaje nuevo que se envía al chat y se fija.
+ */
+export function PinModal({ message, loading, onClose, onConfirm }: Readonly<PinModalProps>) {
+    const [text, setText] = useState("");
+    const [platform, setPlatform] = useState(message?.platform ?? Platform.Twitch);
+    // undefined = sin elegir; null = hasta el final del directo.
+    const [duration, setDuration] = useState<number | null | undefined>(undefined);
+
+    const compose = !message;
+    const canConfirm = !loading && duration !== undefined && (!compose || Boolean(text.trim()));
+
+    return (
+        <ModalShell
+            variant="pin-modal"
+            title={compose ? "Fijar mensaje nuevo" : "Fijar mensaje"}
+            platform={platform}
+            loading={loading}
+            onClose={onClose}
+            footer={
+                <button
+                    type="button"
+                    className="pin-modal__confirm"
+                    disabled={!canConfirm}
+                    onClick={() => duration !== undefined && onConfirm(duration, compose ? text.trim() : undefined)}
+                >
+                    {loading ? "Fijando..." : "Fijar mensaje"}
+                </button>
+            }
+        >
+            {compose ? (
+                <>
+                    <span className="pin-modal__label">Plataforma</span>
+
+                    <PlatformTabs
+                        value={platform}
+                        onChange={setPlatform}
+                        compact
+                        disabled={Object.fromEntries(
+                            Object.entries(PIN_UNAVAILABLE_REASONS).filter(([key]) => !canPin(key as Platform))
+                        )}
+                    />
+
+                    <label htmlFor="pin-message-text">Mensaje</label>
+
+                    <textarea
+                        id="pin-message-text"
+                        value={text}
+                        onChange={event => setText(event.target.value)}
+                        placeholder="Escribe el mensaje que se enviará al chat y quedará fijado..."
+                        maxLength={500}
+                        rows={3}
+                        disabled={loading}
+                        autoFocus
+                    />
+                </>
+            ) : (
+                <blockquote className="pin-modal__preview">
+                    <strong>{message.user.displayName}:</strong>{" "}
+                    {message.fragments?.map(fragment => fragment.text ?? "").join("")}
+                </blockquote>
+            )}
+
+            <span className="pin-modal__label">Duración</span>
+
+            <div
+                className={`pin-modal__options ${loading ? "pin-modal__options--loading" : ""}`}
+                role="radiogroup"
+                aria-label="Duración"
+            >
+                {PIN_DURATIONS.map(option => (
+                    <button
+                        key={option.label}
+                        type="button"
+                        role="radio"
+                        aria-checked={duration === option.seconds}
+                        className={`pin-modal__option ${option.seconds === null ? "pin-modal__option--wide" : ""} ${
+                            duration === option.seconds ? "pin-modal__option--active" : ""
+                        }`}
+                        disabled={loading}
+                        onClick={() => setDuration(option.seconds)}
+                    >
+                        {option.label}
+                    </button>
+                ))}
+            </div>
+
+            <span className="pin-modal__hint">
+                Solo puede haber un mensaje fijado: el nuevo sustituye al anterior.
+                {compose && " El mensaje se envía al chat con tu cuenta de Twitch."} Kick y YouTube no permiten fijar mensajes
+                desde su API.
+            </span>
         </ModalShell>
     );
 }

@@ -6,6 +6,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import PageHeader from "@/components/Page/PageHeader";
+import Loading from "@/components/Panel/Loading";
 import { usePanelVariant } from "@/components/Panel/PanelVariant";
 import { PanelSkeleton } from "@/components/Panel/Skeleton";
 
@@ -17,6 +18,12 @@ interface Props {
     /** Muestra el estado del autoguardado (como toast) cuando se indica. */
     saving?: boolean;
     loading?: boolean;
+    /**
+     * Qué mostrar mientras carga: secciones vacías (por defecto) o, si se
+     * indica un mensaje, `Loading` con ese texto (p. ej. en los editores de
+     * código, cuya forma no se parece a unas secciones).
+     */
+    loadingMessage?: string;
     /** Botones adicionales a la derecha de la cabecera. */
     actions?: ReactNode;
     /** Contenido fijo entre la cabecera y el área desplazable. */
@@ -39,6 +46,7 @@ export default function PanelPage({
     title,
     saving,
     loading = false,
+    loadingMessage,
     actions,
     toolbar,
     fluid = false,
@@ -49,6 +57,14 @@ export default function PanelPage({
     const variant = usePanelVariant();
 
     const headerActions = actions;
+
+    const loadingContent = loadingMessage ? (
+        <Loading message={loadingMessage} />
+    ) : (
+        <div className="panel__body">
+            <PanelSkeleton />
+        </div>
+    );
 
     return (
         <main className={`panel ${variant === "page" ? "panel--page" : ""} ${className ?? ""}`}>
@@ -74,9 +90,7 @@ export default function PanelPage({
             )}
 
             {loading ? (
-                <div className="panel__body">
-                    <PanelSkeleton />
-                </div>
+                loadingContent
             ) : (
                 <>
                     {toolbar}

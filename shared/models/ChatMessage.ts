@@ -28,6 +28,9 @@ export interface ChatMessage {
 
     isEmoteType?: boolean;
 
+    /** Chat en directo de YouTube al que pertenece (necesario para responder). */
+    liveChatId?: string;
+
     fragments?: {
         type: "text" | "emote" | "mention" | "link";
         id?: string;

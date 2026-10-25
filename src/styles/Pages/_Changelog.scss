@@ -6,9 +6,9 @@
   @include app-page;
 }
 
-.changelog-loading {
-  min-height: 320px;
+.changelog-skeleton {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 20px;
 }

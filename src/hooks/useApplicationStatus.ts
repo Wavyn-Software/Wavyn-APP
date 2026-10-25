@@ -25,7 +25,14 @@ export default function useApplicationStatus() {
         });
     }, [socket]);
 
+    // Respuesta a la consulta inicial (ApplicationGetStatus).
     useEvent<ApplicationStatus>(MessageType.ApplicationStatus, data => {
+        setStatus(data);
+    });
+
+    // Cambios que avisa el servidor (vincular/desvincular cuentas, realtime…):
+    // sin esto, el estado no se actualizaba hasta recargar la página.
+    useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, data => {
         setStatus(data);
     });
 

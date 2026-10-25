@@ -3,11 +3,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { AlertTriangle, Ban, Clock, type LucideIcon, Trash2 } from "lucide-react";
+import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
+import { canPin } from "@/services/ChatPinService";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
@@ -43,6 +44,10 @@ interface Props {
     message: ChatMessage;
     tooltip: (text: string) => object;
     onModerate: (action: ModerationAction, message: ChatMessage) => void;
+    /** Fijar el mensaje en el chat (solo en las plataformas que lo permiten). */
+    onPin?: (message: ChatMessage) => void;
+    /** Responder al mensaje. */
+    onReply?: (message: ChatMessage) => void;
     onOpenLink: (url: string) => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
@@ -52,6 +57,8 @@ export default function MultiChatMessage({
     message,
     tooltip,
     onModerate,
+    onPin,
+    onReply,
     onOpenLink,
     onMouseEnter,
     onMouseLeave
@@ -83,6 +90,28 @@ export default function MultiChatMessage({
                                 <Icon size={15} />
                             </button>
                         ))}
+
+                        {onReply && (
+                            <button
+                                className="multi-chat-panel__message-moderation-button"
+                                type="button"
+                                {...tooltip(`Responder a ${name}`)}
+                                onClick={() => onReply(message)}
+                            >
+                                <CornerUpLeft size={15} />
+                            </button>
+                        )}
+
+                        {onPin && canPin(message.platform) && (
+                            <button
+                                className="multi-chat-panel__message-moderation-button"
+                                type="button"
+                                {...tooltip(`Fijar mensaje de ${name}`)}
+                                onClick={() => onPin(message)}
+                            >
+                                <Pin size={15} />
+                            </button>
+                        )}
                     </div>
 
                     <PlatformBadge platform={message.platform} />

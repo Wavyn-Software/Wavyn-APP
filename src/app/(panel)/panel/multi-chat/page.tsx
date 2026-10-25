@@ -3,26 +3,30 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, Check, MessageSquareText, Pause, Wrench, WrenchOff, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, Wrench, WrenchOff, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import { ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
+import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import ReplyBar from "@/components/MultiChat/ReplyBar";
 import useTooltip from "@/hooks/useTooltip";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
 import { useToast } from "@/contexts/ToastContext";
 
 import useEvent from "@/core/events/useEvent";
+import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChatScrollPause from "@/hooks/useChatScrollPause";
 import useMultiChat from "@/hooks/useMultiChat";
 import useMultiChatSettings from "@/hooks/useMultiChatSettings";
 
 import { moderate, type ModerationAction } from "@/services/ChatModerationService";
+import { replyToMessage } from "@/services/ChatReplyService";
+import { getPinnedMessage, pinMessage, type PinnedMessage, sendPinnedMessage, unpinMessage } from "@/services/ChatPinService";
 
 import type { AutoModMessage } from "@/shared/models/AutoModMessage";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
@@ -117,6 +121,117 @@ export default function MultiChatPanel() {
 
     const [modal, setModal] = useState<{ action: ModalAction; message: ChatMessage } | null>(null);
     const [modalLoading, setModalLoading] = useState(false);
+
+    /*
+     * Mensajes fijados (solo Twitch). `pinModal.message` = fijar un mensaje
+     * del chat; sin mensaje = escribir uno nuevo que se envía y se fija.
+     */
+    const { status } = useApplicationStatus();
+    const canPinTwitch = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
+
+    // Responder: solo en las plataformas con la cuenta de moderación conectada.
+    const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+    const [replySending, setReplySending] = useState(false);
+
+    const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
+
+    async function sendReply(text: string) {
+        if (!replyTo || replySending) return;
+
+        setReplySending(true);
+
+        try {
+            await replyToMessage(replyTo, text);
+
+            setReplyTo(null);
+        } catch (error) {
+            console.error("[MultiChatPanel] Error respondiendo al mensaje:", error);
+
+            toast.error({
+                title: "No se pudo enviar la respuesta",
+                message: error instanceof Error ? error.message : "Error al responder."
+            });
+        } finally {
+            setReplySending(false);
+        }
+    }
+
+    const [pinModal, setPinModal] = useState<{ message?: ChatMessage } | null>(null);
+    const [pinLoading, setPinLoading] = useState(false);
+    const [pinned, setPinned] = useState<PinnedMessage | null>(null);
+
+    const refreshPinned = useCallback(async () => {
+        try {
+            setPinned(await getPinnedMessage());
+        } catch (error) {
+            // No es crítico (p. ej. token caducado): solo deja de mostrarse el aviso.
+            console.warn("[MultiChatPanel] No se pudo obtener el mensaje fijado:", error);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (canPinTwitch) {
+            void refreshPinned();
+        } else {
+            setPinned(null);
+        }
+    }, [canPinTwitch, refreshPinned]);
+
+    // Al caducar el mensaje fijado, se vuelve a consultar.
+    useEffect(() => {
+        if (!pinned?.endsAt) return;
+
+        const remaining = new Date(pinned.endsAt).getTime() - Date.now();
+        const timer = window.setTimeout(() => void refreshPinned(), Math.max(0, remaining) + 1000);
+
+        return () => window.clearTimeout(timer);
+    }, [pinned, refreshPinned]);
+
+    async function confirmPin(durationSeconds: number | null, text?: string) {
+        if (!pinModal || pinLoading) return;
+
+        setPinLoading(true);
+
+        try {
+            if (pinModal.message) {
+                await pinMessage(pinModal.message.id, durationSeconds);
+            } else {
+                await sendPinnedMessage(text ?? "", durationSeconds);
+            }
+
+            toast.success({ title: "Mensaje fijado", message: "El mensaje se ha fijado en el chat de Twitch.", duration: 3000 });
+
+            setPinModal(null);
+
+            await refreshPinned();
+        } catch (error) {
+            console.error("[MultiChatPanel] Error fijando el mensaje:", error);
+
+            toast.error({
+                title: "No se pudo fijar el mensaje",
+                message: error instanceof Error ? error.message : "Error al fijar el mensaje."
+            });
+        } finally {
+            setPinLoading(false);
+        }
+    }
+
+    async function unpin() {
+        if (!pinned) return;
+
+        try {
+            await unpinMessage(pinned.messageId);
+
+            setPinned(null);
+        } catch (error) {
+            console.error("[MultiChatPanel] Error desfijando el mensaje:", error);
+
+            toast.error({
+                title: "No se pudo desfijar el mensaje",
+                message: error instanceof Error ? error.message : "Error al desfijar el mensaje."
+            });
+        }
+    }
 
     const scroll = useChatScrollPause(messages, heldAutoModMessages, showConfiguration);
 
@@ -217,18 +332,35 @@ export default function MultiChatPanel() {
             className="multi-chat-panel"
             fluid
             actions={
-                <HeaderToggle
-                    active={showConfiguration}
-                    activeLabel="Configuración"
-                    inactiveLabel="Configuración"
-                    activeIcon={Wrench}
-                    inactiveIcon={WrenchOff}
-                    title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
-                    onToggle={() => {
-                        scroll.rememberBottom();
-                        setShowConfiguration(current => !current);
-                    }}
-                />
+                <>
+                    {canPinTwitch && (
+                        <button
+                            type="button"
+                            className="panel-button"
+                            title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
+                            onClick={() => {
+                                tooltip.hide();
+                                setPinModal({});
+                            }}
+                        >
+                            <Pin size={14} />
+                            Fijar mensaje
+                        </button>
+                    )}
+
+                    <HeaderToggle
+                        active={showConfiguration}
+                        activeLabel="Configuración"
+                        inactiveLabel="Configuración"
+                        activeIcon={Wrench}
+                        inactiveIcon={WrenchOff}
+                        title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
+                        onToggle={() => {
+                            scroll.rememberBottom();
+                            setShowConfiguration(current => !current);
+                        }}
+                    />
+                </>
             }
         >
             {showConfiguration && (
@@ -241,6 +373,36 @@ export default function MultiChatPanel() {
                     />
 
                     <ClearChatButton onClear={clear} />
+                </div>
+            )}
+
+            {pinned && (
+                <div
+                    className="multi-chat-panel__pinned"
+                    role="status"
+                >
+                    <Pin size={15} />
+
+                    <div className="multi-chat-panel__pinned-content">
+                        <span>
+                            <strong>{pinned.senderName}:</strong> {pinned.text}
+                        </span>
+
+                        <small>
+                            Fijado en Twitch ·{" "}
+                            {pinned.endsAt
+                                ? `hasta las ${new Date(pinned.endsAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
+                                : "hasta el final del directo"}
+                        </small>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => void unpin()}
+                    >
+                        <PinOff size={13} />
+                        Desfijar
+                    </button>
                 </div>
             )}
 
@@ -265,6 +427,22 @@ export default function MultiChatPanel() {
                                 message={message}
                                 tooltip={tooltip.anchor}
                                 onModerate={handleModerate}
+                                onReply={
+                                    canReply(message.platform)
+                                        ? replyMessage => {
+                                              tooltip.hide();
+                                              setReplyTo(replyMessage);
+                                          }
+                                        : undefined
+                                }
+                                onPin={
+                                    canPinTwitch
+                                        ? pinnableMessage => {
+                                              tooltip.hide();
+                                              setPinModal({ message: pinnableMessage });
+                                          }
+                                        : undefined
+                                }
                                 onOpenLink={url => void openChatLink(url)}
                                 onMouseEnter={() => scroll.handleMessageMouseEnter(message.id)}
                                 onMouseLeave={() => scroll.handleMessageMouseLeave(message.id)}
@@ -356,6 +534,24 @@ export default function MultiChatPanel() {
                     loading={modalLoading}
                     onClose={closeModal}
                     onConfirm={seconds => void confirmModal(seconds)}
+                />
+            )}
+
+            {replyTo && (
+                <ReplyBar
+                    message={replyTo}
+                    sending={replySending}
+                    onSend={text => void sendReply(text)}
+                    onCancel={() => setReplyTo(null)}
+                />
+            )}
+
+            {pinModal && (
+                <PinModal
+                    message={pinModal.message}
+                    loading={pinLoading}
+                    onClose={() => setPinModal(null)}
+                    onConfirm={(durationSeconds, text) => void confirmPin(durationSeconds, text)}
                 />
             )}
 

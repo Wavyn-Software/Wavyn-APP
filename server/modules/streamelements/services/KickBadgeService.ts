@@ -1,7 +1,6 @@
 // server/modules/streamelements/services/KickBadgeService.ts
 
-import { access } from "node:fs/promises";
-import path from "node:path";
+import { AppConfig } from "@/config/app";
 
 import AsyncCache from "@/server/cache/AsyncCache";
 
@@ -54,12 +53,10 @@ const GLOBAL_BADGE_BASE_URL = "https://cpwemotes.co.uk/kick/kickBadges";
 
 // Second API: https://www.kickdatabase.com/kickBadges/
 
-// Carpeta /public con los SVG de los badges: junto al proyecto en desarrollo y,
-// en la app instalada (el backend se ejecuta en resources/server), en resources/public.
-const PUBLIC_BADGE_PATHS = [
-    path.join(process.cwd(), "public", "badges", "kick"),
-    path.join(process.cwd(), "..", "public", "badges", "kick")
-];
+// Los SVG locales están en /public/badges/kick y los sirve Next.js. Se comprueba
+// por URL (la misma que usará el navegador) para no depender de la carpeta desde
+// la que se ejecuta el backend, que es distinta en desarrollo y en la app instalada.
+const LOCAL_BADGE_PATH = "/badges/kick";
 
 async function fetchJson<T>(url: string): Promise<T> {
     const response = await fetch(url);
@@ -110,20 +107,25 @@ class KickBadgeService {
         identity => identity !== undefined
     );
 
-    /** id del badge → URL del SVG local, si existe en /public. */
-    private readonly localBadges = new AsyncCache<string | undefined>(async badgeId => {
-        for (const directory of PUBLIC_BADGE_PATHS) {
+    /**
+     * id del badge → URL del SVG local si Next.js lo sirve, null si no existe
+     * (404) o undefined si Next.js no responde; esto último no se guarda en
+     * caché para volver a comprobarlo en el siguiente mensaje.
+     */
+    private readonly localBadges = new AsyncCache<string | null | undefined>(
+        async badgeId => {
+            const url = `${LOCAL_BADGE_PATH}/${encodeURIComponent(badgeId)}.svg`;
+
             try {
-                await access(path.join(directory, `${badgeId}.svg`));
+                const response = await fetch(`${AppConfig.web}${url}`, { method: "HEAD" });
 
-                return `/badges/kick/${encodeURIComponent(badgeId)}.svg`;
+                return response.ok ? url : null;
             } catch {
-                // No está en esta carpeta: se prueba la siguiente.
+                return undefined;
             }
-        }
-
-        return undefined;
-    });
+        },
+        result => result !== undefined
+    );
 
     /**
      * Imagen de un badge: primero el SVG local de /public; si no existe, la
@@ -151,9 +153,15 @@ class KickBadgeService {
         // si no responde se siguen mostrando los badges que trae el mensaje.
         const identity = await this.getIdentity(channelSlug, userId);
 
-        const apiBadges: Array<{ id: string; imageUrl?: string; sort_order?: number }> = [];
+        const apiBadges: Array<{ id: string; imageUrl?: string }> = [];
 
-        for (const badge of identity?.badges_v2 ?? []) {
+        // La API no devuelve badges_v2 en orden (p. ej. GoldenK con sort_order 4
+        // antes que el nivel con 1): se ordenan por su sort_order.
+        const badgesV2 = [...(identity?.badges_v2 ?? [])].sort(
+            (a, b) => (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER)
+        );
+
+        for (const badge of badgesV2) {
             // Kick devuelve también los badges disponibles para el usuario; solo
             // los seleccionados representan los que aparecen junto a su nombre.
             if (badge.selected === false) continue;
@@ -165,74 +173,38 @@ class KickBadgeService {
 
             apiBadges.push({
                 id: badge.name === "level" ? `level:${level}` : badge.name,
-                imageUrl: badge.image_url,
-                sort_order: badge.sort_order
+                imageUrl: badge.image_url
             });
         }
 
         const resolvedBadges: ChatBadge[] = [];
 
-        const add = async (id: string | undefined, sortOrder?: number) => {
+        const add = async (id: string | undefined) => {
             if (!id || resolvedBadges.some(item => item.id === id)) return;
 
             const apiBadge = apiBadges.find(badge => badge.id === id);
 
             resolvedBadges.push({
                 id,
-                imageUrl: await this.getBadgeImageUrl(id, apiBadge?.imageUrl),
-                sort_order: sortOrder ?? apiBadge?.sort_order
+                imageUrl: await this.getBadgeImageUrl(id, apiBadge?.imageUrl)
             });
         };
 
-        // Solo resolvemos los badges presentes en el mensaje. badges_v2 también
-        // contiene insignias disponibles que el usuario no tiene seleccionadas.
+        // Mismo orden que Kick, sin reordenar: primero los badges_v2 seleccionados
+        // (p. ej. el nivel) y después los del mensaje en el orden en que llegan
+        // (p. ej. bot → moderator → verified).
+        for (const badge of apiBadges) {
+            await add(badge.id);
+        }
+
+        // Si el mensaje no trae badges, los de la identidad.
         const badgeList: BadgeData[] = badges?.length ? badges : (identity?.badges?.filter(badge => badge.active) ?? []);
 
         for (const badge of badgeList) {
-            await add(badge?.type ?? badge?.id, badge?.sort_order);
+            await add(badge?.type ?? badge?.id);
         }
 
-        // Los niveles de Kick solo aparecen en badges_v2, no en los badges
-        // normales del mensaje. Añadimos únicamente el nivel activo del usuario.
-        for (const badge of apiBadges) {
-            if (badge.id.startsWith("level:")) await add(badge.id, badge.sort_order);
-        }
-
-        const normalizeBadgeId = (id: string) => {
-            const normalized = id.toLowerCase();
-
-            if (normalized === "mod") return "moderator";
-            if (normalized === "streamer") return "broadcaster";
-
-            return normalized;
-        };
-        const kickRoleOrder: Record<string, number> = { vip: 0, moderator: 1, broadcaster: 2 };
-
-        return resolvedBadges
-            .map((badge, index) => ({ badge, index, id: normalizeBadgeId(badge.id) }))
-            .sort((a, b) => {
-                const aRole = kickRoleOrder[a.id];
-                const bRole = kickRoleOrder[b.id];
-                const aVerified = a.id === "verified";
-                const bVerified = b.id === "verified";
-
-                if (aVerified || bVerified) return aVerified ? (bVerified ? 0 : 1) : -1;
-
-                if (aRole !== undefined || bRole !== undefined) {
-                    if (aRole === undefined) return -1;
-                    if (bRole === undefined) return 1;
-                    return aRole - bRole;
-                }
-
-                // Los niveles se ordenan por número, con el resto de badges
-                // conservando el orden que Kick envía.
-                const aLevel = new RegExp(/^level:(\d+)$/).exec(a.id);
-                const bLevel = new RegExp(/^level:(\d+)$/).exec(b.id);
-                if (aLevel && bLevel) return Number(aLevel[1]) - Number(bLevel[1]);
-
-                return (a.badge.sort_order ?? a.index) - (b.badge.sort_order ?? b.index) || a.index - b.index;
-            })
-            .map(({ badge }) => badge);
+        return resolvedBadges;
     }
 }
 

@@ -31,6 +31,27 @@ type TwitchBanResponse = {
     expires_at: string;
 };
 
+type TwitchPinnedMessageResponse = {
+    message_id: string;
+    sender_user_name: string;
+    message?: { text?: string };
+    ends_at: string | null;
+};
+
+type TwitchSendMessageResponse = {
+    message_id: string;
+    is_sent: boolean;
+    drop_reason?: { code: string; message: string } | null;
+};
+
+export type TwitchPinnedMessage = {
+    messageId: string;
+    text: string;
+    senderName: string;
+    /** null = fijado hasta que acabe el directo. */
+    endsAt: string | null;
+};
+
 class TwitchModerationService {
     private user: TwitchUser | null = null;
     private eventSocket: WebSocket | null = null;
@@ -69,6 +90,13 @@ class TwitchModerationService {
                 details = body.message ?? "";
             } catch {
                 // La respuesta de error puede no contener JSON.
+            }
+
+            // Twitch también responde 401 cuando falta un scope (p. ej. "Missing scope: user:write:chat").
+            if (response.status === 401 && /scope/i.test(details)) {
+                throw new Error(
+                    `La cuenta de Twitch conectada no tiene el permiso necesario (${details}). Vuelve a conectarla aceptando ese permiso.`
+                );
             }
 
             if (response.status === 401) {
@@ -176,7 +204,11 @@ class TwitchModerationService {
 
     private async handleAutoModEventSubMessage(socket: WebSocket, user: TwitchUser, raw: string): Promise<void> {
         let frame: any;
-        try { frame = JSON.parse(raw); } catch { return; }
+        try {
+            frame = JSON.parse(raw);
+        } catch {
+            return;
+        }
         const messageType = frame.metadata?.message_type;
         if (messageType === "session_reconnect" && frame.payload?.session?.reconnect_url) {
             if (this.eventSocket === socket) {
@@ -184,12 +216,18 @@ class TwitchModerationService {
                 socket.close();
                 const replacement = this.eventSocket;
                 this.reconnectingEventSockets.add(replacement);
-                replacement.on("message", next => { void this.handleAutoModEventSubMessage(replacement, user, next.toString()); });
+                replacement.on("message", next => {
+                    void this.handleAutoModEventSubMessage(replacement, user, next.toString());
+                });
                 replacement.on("error", error => console.error("[TwitchAutoMod] EventSub WebSocket error:", error));
                 replacement.on("close", () => {
                     if (this.eventSocket !== replacement) return;
                     this.eventSocket = null;
-                    if (!this.shuttingDown) this.eventSubRetryTimer = setTimeout(() => { this.eventSubRetryTimer = null; void this.connectAutoModEvents(user); }, 5000);
+                    if (!this.shuttingDown)
+                        this.eventSubRetryTimer = setTimeout(() => {
+                            this.eventSubRetryTimer = null;
+                            void this.connectAutoModEvents(user);
+                        }, 5000);
                 });
             }
             return;
@@ -210,7 +248,10 @@ class TwitchModerationService {
                 });
                 console.log("[TwitchAutoMod] Suscripción a mensajes retenidos activa.");
             } catch (error) {
-                console.error("[TwitchAutoMod] No se pudo suscribir. Reconecta Twitch y acepta el scope moderator:manage:automod:", error);
+                console.error(
+                    "[TwitchAutoMod] No se pudo suscribir. Reconecta Twitch y acepta el scope moderator:manage:automod:",
+                    error
+                );
                 socket.close();
             }
             return;
@@ -221,8 +262,12 @@ class TwitchModerationService {
         const held: AutoModMessage = {
             id: String(event.message_id),
             platform: "Twitch",
-            user: { id: String(event.user_id), username: event.user_login ?? event.user_name ?? "unknown", displayName: event.user_name ?? event.user_login ?? "Unknown" },
-            message: typeof event.message === "string" ? event.message : event.message?.text ?? "",
+            user: {
+                id: String(event.user_id),
+                username: event.user_login ?? event.user_name ?? "unknown",
+                displayName: event.user_name ?? event.user_login ?? "Unknown"
+            },
+            message: typeof event.message === "string" ? event.message : (event.message?.text ?? ""),
             heldAt: event.held_at ? new Date(event.held_at).getTime() : Date.now(),
             level: Number(event.level ?? 0),
             category: event.category
@@ -336,6 +381,126 @@ class TwitchModerationService {
                 }
             })
         });
+    }
+
+    /**
+     * Mensaje fijado actualmente en el chat del canal (o null si no hay ninguno).
+     */
+    async getPinnedMessage(): Promise<TwitchPinnedMessage | null> {
+        const moderator = await this.getAuthenticatedUser();
+
+        const params = new URLSearchParams({
+            broadcaster_id: moderator.id,
+            moderator_id: moderator.id
+        });
+
+        const response = await this.request<TwitchApiResponse<TwitchPinnedMessageResponse>>(`/chat/pins?${params.toString()}`);
+
+        const pinned = response.data[0];
+
+        if (!pinned) {
+            return null;
+        }
+
+        return {
+            messageId: pinned.message_id,
+            text: pinned.message?.text ?? "",
+            senderName: pinned.sender_user_name,
+            endsAt: pinned.ends_at
+        };
+    }
+
+    /**
+     * Fija un mensaje del chat. Sin duración, queda fijado hasta que acabe el
+     * directo; con duración, entre 30 segundos y 30 minutos. Solo puede haber
+     * un mensaje fijado: el nuevo sustituye al anterior.
+     */
+    async pinMessage(messageId: string, durationSeconds?: number): Promise<void> {
+        if (!messageId.trim()) {
+            throw new Error("El identificador del mensaje es obligatorio.");
+        }
+
+        if (
+            durationSeconds !== undefined &&
+            (!Number.isInteger(durationSeconds) || durationSeconds < 30 || durationSeconds > 1800)
+        ) {
+            throw new Error("La duración debe estar entre 30 segundos y 30 minutos.");
+        }
+
+        const moderator = await this.getAuthenticatedUser();
+
+        const params = new URLSearchParams({
+            broadcaster_id: moderator.id,
+            moderator_id: moderator.id,
+            message_id: messageId,
+            ...(durationSeconds !== undefined ? { duration_seconds: String(durationSeconds) } : {})
+        });
+
+        await this.request(`/chat/pins?${params.toString()}`, { method: "PUT" });
+    }
+
+    async unpinMessage(messageId: string): Promise<void> {
+        if (!messageId.trim()) {
+            throw new Error("El identificador del mensaje es obligatorio.");
+        }
+
+        const moderator = await this.getAuthenticatedUser();
+
+        const params = new URLSearchParams({
+            broadcaster_id: moderator.id,
+            moderator_id: moderator.id,
+            message_id: messageId
+        });
+
+        await this.request(`/chat/pins?${params.toString()}`, { method: "DELETE" });
+    }
+
+    /**
+     * Envía un mensaje nuevo al chat con la cuenta conectada y lo fija.
+     * Requiere el scope user:write:chat además de moderator:manage:chat_messages.
+     */
+    async sendPinnedMessage(text: string, durationSeconds?: number): Promise<void> {
+        const messageId = await this.sendMessage(text);
+
+        await this.pinMessage(messageId, durationSeconds);
+    }
+
+    /**
+     * Envía un mensaje al chat con la cuenta conectada; con `replyToMessageId`,
+     * como respuesta a ese mensaje. Requiere el scope user:write:chat.
+     */
+    async sendMessage(text: string, replyToMessageId?: string): Promise<string> {
+        const message = text.trim();
+
+        if (!message) {
+            throw new Error("El mensaje no puede estar vacío.");
+        }
+
+        if (message.length > 500) {
+            throw new Error("El mensaje no puede superar los 500 caracteres.");
+        }
+
+        const user = await this.getAuthenticatedUser();
+
+        const response = await this.request<TwitchApiResponse<TwitchSendMessageResponse>>("/chat/messages", {
+            method: "POST",
+            body: JSON.stringify({
+                broadcaster_id: user.id,
+                sender_id: user.id,
+                message,
+                ...(replyToMessageId ? { reply_parent_message_id: replyToMessageId } : {})
+            })
+        });
+
+        const sent = response.data[0];
+
+        if (!sent?.is_sent || !sent.message_id) {
+            throw new Error(
+                `Twitch no ha enviado el mensaje.${sent?.drop_reason?.message ? ` ${sent.drop_reason.message}` : ""}`
+            );
+        }
+
+        return sent.message_id;
     }
 
     invalidateUser(): void {

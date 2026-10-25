@@ -4,12 +4,12 @@
 
 import { CalendarDays, CheckCircle2, CircleCheck, Download, LoaderCircle, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import packageJson from "../../../package.json";
 import useEvent from "@/core/events/useEvent";
 import PageHeader from "@/components/Page/PageHeader";
-import Loading from "@/components/Panel/Loading";
+import Skeleton from "@/components/Panel/Skeleton";
 import { MessageType } from "@/shared/socket/MessageType";
 import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
 
@@ -81,14 +81,12 @@ function InfoRow({ label, children }: Readonly<{ label: string; children: React.
 export default function UpdatePage() {
     const currentVersion = packageJson.version ?? "0.0.0";
 
-    const [localChange, setLocalChange] = useState<ChangelogEntry | null>(null);
+    const [changelog, setChangelog] = useState<ChangelogEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     const [latestVersion, setLatestVersion] = useState<string | null>(null);
     const [status, setStatus] = useState<VersionStatus>("checking");
     const [error, setError] = useState<string | null>(null);
-
-    const [latestChange, setLatestChange] = useState<ChangelogEntry | null>(null);
 
     const [update, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
     const [updating, setUpdating] = useState(false);
@@ -97,8 +95,12 @@ export default function UpdatePage() {
         setLatestVersion(data.version);
     });
 
+    /*
+     * Una sola petición con todo el changelog: el último cambio no depende de
+     * que la comprobación de versión termine (si falla, se muestra el más reciente).
+     */
     useEffect(() => {
-        async function fetchCurrentChangelog() {
+        async function fetchChangelog() {
             try {
                 const response = await fetch("/api/changelog", {
                     method: "GET",
@@ -109,45 +111,31 @@ export default function UpdatePage() {
                     throw new Error(`HTTP ${response.status}`);
                 }
 
-                const data = await response.json();
+                const data = (await response.json()) as ChangelogEntry[];
 
-                setLocalChange(data[0] ?? null);
-            } catch {
-                setLocalChange(null);
+                setChangelog(Array.isArray(data) ? data : []);
+            } catch (error) {
+                console.error("❌ Error obteniendo el changelog:", error);
+
+                setChangelog([]);
+            } finally {
+                setIsLoading(false);
             }
         }
 
-        void fetchCurrentChangelog();
+        void fetchChangelog();
     }, []);
 
-    useEffect(() => {
-        async function fetchLatestChange() {
-            try {
-                if (!latestVersion) {
-                    return;
-                }
+    /** Cambios de la última versión disponible o, si no se conoce, los más recientes. */
+    const latestChange = useMemo(() => {
+        const normalize = (version: string) => version.replace(/^v/, "");
 
-                const response = await fetch(`/api/changelog/${encodeURIComponent(latestVersion)}`, {
-                    method: "GET",
-                    cache: "no-store"
-                });
-
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-
-                setLatestChange(data);
-            } catch {
-                setLatestChange(localChange);
-            }
-
-            setIsLoading(false);
-        }
-
-        void fetchLatestChange();
-    }, [latestVersion]);
+        return (
+            (latestVersion && changelog.find(entry => normalize(entry.version) === normalize(latestVersion))) ||
+            changelog[0] ||
+            null
+        );
+    }, [changelog, latestVersion]);
 
     useEffect(() => {
         async function checkLatestVersion() {
@@ -342,7 +330,16 @@ export default function UpdatePage() {
                             <InfoRow label="Versión instalada">v{currentVersion}</InfoRow>
 
                             <InfoRow label="Última versión">
-                                {isChecking ? "Comprobando..." : latestVersion ? `v${latestVersion}` : "—"}
+                                {isChecking ? (
+                                    <Skeleton
+                                        width={48}
+                                        height={12}
+                                    />
+                                ) : latestVersion ? (
+                                    `v${latestVersion}`
+                                ) : (
+                                    "—"
+                                )}
                             </InfoRow>
 
                             <div className={`update-info-row update-info-row--status update-info-row--${status}`}>
@@ -477,62 +474,74 @@ export default function UpdatePage() {
                 </section>
 
                 <section className="update-page-changelog">
-                    {isLoading ? (
-                        <Loading message="Cargando último cambio..." />
-                    ) : (
-                        <>
-                            <div className="update-changelog-header">
-                                <div className="update-changelog-header-icon">
-                                    <Sparkles size={18} />
-                                </div>
+                    <>
+                        <div className="update-changelog-header">
+                            <div className="update-changelog-header-icon">
+                                <Sparkles size={18} />
+                            </div>
 
-                                <div className="update-changelog-header-content">
-                                    <h2>Último cambio</h2>
+                            <div className="update-changelog-header-content">
+                                <h2>Último cambio</h2>
 
-                                    <p>Novedades de la versión más reciente.</p>
-                                </div>
+                                <p>Novedades de la versión más reciente.</p>
+                            </div>
 
-                                <Link
-                                    href="/changelog"
-                                    className="update-changelog-header-link"
+                            <Link
+                                href="/changelog"
+                                className="update-changelog-header-link"
+                            >
+                                Ver todos los cambios
+                            </Link>
+                        </div>
+
+                        <div className="update-changelog-body">
+                            {isLoading ? (
+                                <div
+                                    className="update-changelog-skeleton"
+                                    role="status"
+                                    aria-label="Cargando último cambio"
                                 >
-                                    Ver todos los cambios
-                                </Link>
-                            </div>
+                                    <Skeleton
+                                        width={150}
+                                        height={18}
+                                    />
+                                    <Skeleton
+                                        width={90}
+                                        height={12}
+                                    />
+                                    <Skeleton height={120} />
+                                </div>
+                            ) : latestChange ? (
+                                <>
+                                    <div className="update-changelog-version">
+                                        <span className="update-changelog-version-number">
+                                            v{latestChange.version?.replace(/^v/, "")}
+                                        </span>
 
-                            <div className="update-changelog-body">
-                                {latestChange ? (
-                                    <>
-                                        <div className="update-changelog-version">
-                                            <span className="update-changelog-version-number">
-                                                v{latestChange.version?.replace(/^v/, "")}
-                                            </span>
-
-                                            <span className={`update-changelog-type update-changelog-type--${latestChange.type}`}>
-                                                {latestChange.type === "major" && "Major"}
-                                                {latestChange.type === "minor" && "Minor"}
-                                                {latestChange.type === "patch" && "Patch"}
-                                            </span>
-                                        </div>
-
-                                        <div className="update-changelog-date">
-                                            <CalendarDays size={14} />
-
-                                            <time>{latestChange.date.split("-").reverse().join("/")}</time>
-                                        </div>
-
-                                        <div className="update-changelog-description">
-                                            <ChangelogDataComponent message={latestChange.description} />
-                                        </div>
-                                    </>
-                                ) : (
-                                    <div className="update-changelog-empty">
-                                        <span>No hay información disponible.</span>
+                                        <span className={`update-changelog-type update-changelog-type--${latestChange.type}`}>
+                                            {latestChange.type === "major" && "Major"}
+                                            {latestChange.type === "minor" && "Minor"}
+                                            {latestChange.type === "patch" && "Patch"}
+                                        </span>
                                     </div>
-                                )}
-                            </div>
-                        </>
-                    )}
+
+                                    <div className="update-changelog-date">
+                                        <CalendarDays size={14} />
+
+                                        <time>{latestChange.date.split("-").reverse().join("/")}</time>
+                                    </div>
+
+                                    <div className="update-changelog-description">
+                                        <ChangelogDataComponent message={latestChange.description} />
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="update-changelog-empty">
+                                    <span>No hay información disponible.</span>
+                                </div>
+                            )}
+                        </div>
+                    </>
                 </section>
             </div>
         </main>

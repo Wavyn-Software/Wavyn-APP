@@ -6,6 +6,7 @@ import { Check, ExternalLink, Eye, EyeOff, Pencil, Save, Trash2, X } from "lucid
 import { useEffect, useState } from "react";
 
 import Modal from "@/components/Modal/Modal";
+import Loading from "@/components/Panel/Loading";
 
 import { useToast } from "@/contexts/ToastContext";
 
@@ -33,7 +34,9 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
     const [editing, setEditing] = useState(false);
     const [jwt, setJwt] = useState("");
     const [showJwt, setShowJwt] = useState(false);
-    const [loading, setLoading] = useState(false);
+    // Mensaje de la acción en curso (comprobar, conectar, desconectar); null = ninguna.
+    const [loadingMessage, setLoadingMessage] = useState<string | null>(null);
+    const loading = loadingMessage !== null;
     const [channels, setChannels] = useState<StreamElementsChannel[]>([]);
     const [selectedChannelId, setSelectedChannelId] = useState("");
 
@@ -62,15 +65,15 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
     /**
      * Ejecuta una acción mostrando el estado de carga y los errores.
      */
-    async function run(action: () => Promise<void>, errorTitle: string, fallbackMessage: string) {
-        setLoading(true);
+    async function run(action: () => Promise<void>, message: string, errorTitle: string, fallbackMessage: string) {
+        setLoadingMessage(message);
 
         try {
             await action();
         } catch (error) {
             showError({ title: errorTitle, message: error instanceof Error ? error.message : fallbackMessage });
         } finally {
-            setLoading(false);
+            setLoadingMessage(null);
         }
     }
 
@@ -103,6 +106,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                 setChannels(found);
                 setSelectedChannelId(found[0]._id);
             },
+            "Comprobando el JWT...",
             "Error de conexión",
             "No se pudo conectar con StreamElements."
         );
@@ -110,7 +114,12 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
 
     function confirmChannel() {
         if (selectedChannelId) {
-            void run(() => connect(selectedChannelId), "Error de conexión", "No se pudo conectar con StreamElements.");
+            void run(
+                () => connect(selectedChannelId),
+                "Conectando el canal...",
+                "Error de conexión",
+                "No se pudo conectar con StreamElements."
+            );
         }
     }
 
@@ -123,6 +132,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
 
                 onClose();
             },
+            "Desconectando...",
             "Error al desconectar",
             "No se pudo desconectar StreamElements."
         );
@@ -145,6 +155,16 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
             size="md"
         >
             <div className="streamelements-modal">
+                {/* No se sabe qué viene después (lista de canales, conexión o error): Loading, no esqueleto. */}
+                {loadingMessage && (
+                    <div
+                        className="streamelements-modal-loading"
+                        role="status"
+                    >
+                        <Loading message={loadingMessage} />
+                    </div>
+                )}
+
                 {!editing && user ? (
                     <>
                         <div className="streamelements-modal-account">

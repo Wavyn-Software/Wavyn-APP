@@ -679,6 +679,10 @@ $panel-transition: $transition;
   &--danger {
     @include button-danger;
   }
+
+  &--primary {
+    @include button-primary;
+  }
 }
 
 .panel-toggle {
@@ -825,6 +829,17 @@ $panel-transition: $transition;
   &:focus-visible {
     @include focus-ring;
     border-color: var(--platform-color);
+  }
+
+  // Visible pero no disponible (el motivo va en el tooltip).
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+
+    &:hover {
+      border-color: $glass-border-soft;
+      color: $text-muted;
+    }
   }
 }
 

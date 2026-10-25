@@ -377,7 +377,8 @@ $line: 20px;
 
 .ban-modal,
 .timeout-modal,
-.warn-modal {
+.warn-modal,
+.pin-modal {
   @include modal-backdrop;
 }
 
@@ -390,15 +391,21 @@ $line: 20px;
   @include modal-card(360px);
 }
 
+.pin-modal__content {
+  @include modal-card(420px);
+}
+
 .ban-modal__header,
 .timeout-modal__header,
-.warn-modal__header {
+.warn-modal__header,
+.pin-modal__header {
   @include modal-header;
 }
 
 .ban-modal__body,
 .timeout-modal__body,
-.warn-modal__body {
+.warn-modal__body,
+.pin-modal__body {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -444,7 +451,8 @@ $line: 20px;
 
 .ban-modal__footer,
 .timeout-modal__footer,
-.warn-modal__footer {
+.warn-modal__footer,
+.pin-modal__footer {
   @include modal-footer;
 }
 
@@ -516,6 +524,185 @@ $line: 20px;
 @keyframes timeout-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+// Fijar mensaje
+.pin-modal__preview {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid $primary;
+  border-radius: $radius-sm;
+  background: rgba($primary, 0.06);
+  color: $text-secondary;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: $text;
+  }
+}
+
+.pin-modal__label {
+  margin-top: 4px;
+  color: $text-secondary;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.pin-modal__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  transition: opacity 0.15s ease;
+
+  &--loading {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+.pin-modal__option {
+  @include button(40px);
+
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+
+  &--active,
+  &--active:hover:not(:disabled) {
+    border-color: $primary;
+    background: rgba($primary, 0.14);
+    color: $primary-hover;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $primary;
+    background: rgba($primary, 0.1);
+    color: $primary-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.pin-modal__footer .pin-modal__confirm {
+  @include button-primary;
+}
+
+.pin-modal__hint {
+  color: $text-muted;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+// Barra de respuesta bajo el chat
+.multi-chat-panel__reply {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid $border-soft;
+  background: $surface;
+
+  &-quote {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: $text-muted;
+    font-size: 11px;
+
+    > svg {
+      flex: 0 0 auto;
+      color: $primary-hover;
+    }
+
+    > span {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      color: $text-secondary;
+    }
+
+    button {
+      @include icon-button(24px);
+
+      flex: 0 0 auto;
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+
+  &-form {
+    display: flex;
+    gap: 8px;
+
+    .panel-input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .panel-button {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+// Mensaje fijado encima del chat
+.multi-chat-panel__pinned {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba($primary, 0.3);
+  border-radius: $radius-md;
+  background: rgba($primary, 0.07);
+  font-size: 12px;
+
+  > svg {
+    flex: 0 0 auto;
+    color: $primary-hover;
+  }
+
+  &-content {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      overflow: hidden;
+      color: $text;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
+
+  button {
+    @include button(30px);
+
+    flex: 0 0 auto;
+    font-size: 11px;
   }
 }
 
