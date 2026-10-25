@@ -1,368 +1,374 @@
 [
-    {
-        "version": "1.0.0",
-        "type": "major",
-        "description": "# 🚨 MAJOR: Bump version to 1.0.0\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Add new styles for components: CodeTabs, ConnectionStatus, PageHeader, Panel, and Mixins\n- New app redesign and code optimization\n",
-        "date": "2026-10-25"
-    },
-    {
-        "version": "0.52.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.52.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement custom finish page with desktop shortcut option management\n",
-        "date": "2026-10-24"
-    },
-    {
-        "version": "0.51.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.51.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update task configurations and add git update script for repository management\n-  add git update script for repository management\n",
-        "date": "2026-10-23"
-    },
-    {
-        "version": "0.50.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.50.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance notification handling and cleanup unused code\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.49.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.49.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement vertical chat overlay with customizable settings and UI enhancements\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.48.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.48.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance installation process with detailed steps and cleanup for previous version\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.47.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.47.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer script to include detailed installation steps and improve UI styles for update progress\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.46.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.46.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to correct file path separators and include necessary files\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.45.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.45.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to include custom installer and improve installation directory handling\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.44.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.44.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  refactor installer scripts and add focus handling for installation directory\n",
-        "date": "2026-10-20"
-    },
-    {
-        "version": "0.43.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.43.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update turbo dependency to version 2.11.9 in package.json and pnpm-lock.yaml\n-  migrate markdownlint configuration to separate file and remove inline settings\n",
-        "date": "2026-10-19"
-    },
-    {
-        "version": "0.42.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.42.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  update path resolution for proto file and improve fetch request formatting\n",
-        "date": "2026-10-18"
-    },
-    {
-        "version": "0.42.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.42.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add task to fix GIF shadow in event display\n",
-        "date": "2026-10-18"
-    },
-    {
-        "version": "0.41.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.41.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add moderation routes for Kick and YouTube, implement custom overlay components, and enhance social media card functionality\n\n🐛 Bug Fixes:\n-  adjust formatting of TODO items for better readability\n",
-        "date": "2026-10-18"
-    },
-    {
-        "version": "0.40.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.40.1\n1 changes: \n\nChanges included in this version:\n💄 Styling:\n-  update disabled state opacity and comment out pointer-events for consistency across panels\n",
-        "date": "2026-10-11"
-    },
-    {
-        "version": "0.40.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.40.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with new icon picker and improved styling options\n",
-        "date": "2026-10-11"
-    },
-    {
-        "version": "0.39.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.39.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with alignment and color options\n",
-        "date": "2026-10-11"
-    },
-    {
-        "version": "0.38.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.38.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor Social Media Panel styles and introduce Social Media Fields\n",
-        "date": "2026-10-11"
-    },
-    {
-        "version": "0.38.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.38.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add social media overlay functionality\n",
-        "date": "2026-10-11"
-    },
-    {
-        "version": "0.37.2",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.37.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(update): add download progress bar for update status\n",
-        "date": "2026-10-10"
-    },
-    {
-        "version": "0.37.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.37.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(twitch): implement moderation features including ban, timeout, warn, and delete message actions\n",
-        "date": "2026-10-10"
-    },
-    {
-        "version": "0.37.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.37.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add new components for Be Right Back, Ending, and Starting Soon screens with corresponding styles\n",
-        "date": "2026-10-09"
-    },
-    {
-        "version": "0.36.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.36.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification handling for port recovery and updates\n",
-        "date": "2026-10-09"
-    },
-    {
-        "version": "0.35.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.35.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification protocol handling and improve port recovery process\n-  add port occupation handling and notification system for service recovery\n",
-        "date": "2026-10-09"
-    },
-    {
-        "version": "0.34.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.34.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add public resources from Electron to Next.js\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.33.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.33.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update Next.js resource copying to exclude node_modules\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.32.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.32.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline uninstallation process and simplify Next.js resource copying\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.31.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.31.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add notification handling for Windows platform\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.30.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.30.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance build process and add better-sqlite3 support\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.29.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.29.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement overlays for Be Right Back, Ending, and Starting Soon settings management\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.28.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.28.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add hooks for Be Right Back, Ending, and Starting Soon settings management\n\n🐛 Bug Fixes:\n-  correct file path and settings key for Be Right Back API\n",
-        "date": "2026-10-08"
-    },
-    {
-        "version": "0.27.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.27.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update modal styles for improved accessibility and visual consistency\n",
-        "date": "2026-10-07"
-    },
-    {
-        "version": "0.26.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.26.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add image URL support and enhance event panel styling\n",
-        "date": "2026-10-07"
-    },
-    {
-        "version": "0.25.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.25.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement update notification system with changelog display\n",
-        "date": "2026-10-06"
-    },
-    {
-        "version": "0.24.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.24.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update UI with new icons and progress label styling\n",
-        "date": "2026-10-05"
-    },
-    {
-        "version": "0.23.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.23.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to create update icon from existing ICO file\n",
-        "date": "2026-10-05"
-    },
-    {
-        "version": "0.22.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.22.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  TODO: add option to include URL in event images\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.22.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.22.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to publish update notifications via WebSocket\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.21.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.21.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance WebSocket update subscription handling and notification system\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.20.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.20.1\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update minimumReleaseAgeExclude in pnpm-workspace.yaml\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.20.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.20.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom check for running application in installer script\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.19.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.19.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom installer script and update application icons\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.18.1",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.18.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.18.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.18.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline application startup by creating tray earlier and improving logging\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.17.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.17.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update process with download progress UI and error handling\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.16.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.16.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.15.0 in package.json\n-  enhance CommandServer to handle Electron connections and commands\n",
-        "date": "2026-10-04"
-    },
-    {
-        "version": "0.15.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.15.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement changelog API and update UI components for changelog display\n",
-        "date": "2026-10-02"
-    },
-    {
-        "version": "0.14.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.14.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.13.0, enhance changelog and update page with new layout and styles\n-  add version check API and changelog page\n",
-        "date": "2026-10-02"
-    },
-    {
-        "version": "0.13.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.13.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  close command socket and clear buffer during shutdown process\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.12.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.12.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  redesign update page with new layout and styles for better user experience\n-  enhance package management by updating dist script and adding remove-exe-files script for cleanup\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.11.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.11.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add ssh2-sftp-client for SFTP uploads and integrate WebSocket for update notifications\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.10.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.10.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer path and enhance GitHub integration for dev branch verification\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.9.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.9.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update functionality with command server integration and update handling\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.8.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.8.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality with status tracking and installer integration\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.7.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.7.0\n3 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality and UI integration\n-  add CHANGELOG.json copying functionality in build process\n\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.6.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.6.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json with new version entries and enhance README.md badge\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.5.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update auto version bump workflow and initialize CHANGELOG.json\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.4.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.4.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance CHANGELOG.json creation messages and update AppConfig structure\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.3.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.3.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json handling and use package version in AppConfig\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.2.0",
-        "type": "minor",
-        "description": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add auto version bump workflow for automated versioning and changelog generation\n",
-        "date": "2026-09-30"
-    },
-    {
-        "version": "0.1.0",
-        "type": "patch",
-        "description": "# 🔧 PATCH: Bump version to 0.1.0\n1 changes: initial release\n\nChanges included in this version:\n\n🔧 Initial Release:\n-  initial release of the application with basic functionality and features\n",
-        "date": "2026-06-30"
-    }
+  {
+    "version": "1.0.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.0.1\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update version to 1.0.0 in README and package.json\n",
+    "date": "2026-10-25"
+  },
+  {
+    "version": "1.0.0",
+    "type": "major",
+    "description": "# 🚨 MAJOR: Bump version to 1.0.0\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Add new styles for components: CodeTabs, ConnectionStatus, PageHeader, Panel, and Mixins\n- New app redesign and code optimization\n",
+    "date": "2026-10-25"
+  },
+  {
+    "version": "0.52.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.52.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement custom finish page with desktop shortcut option management\n",
+    "date": "2026-10-24"
+  },
+  {
+    "version": "0.51.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.51.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update task configurations and add git update script for repository management\n-  add git update script for repository management\n",
+    "date": "2026-10-23"
+  },
+  {
+    "version": "0.50.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.50.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance notification handling and cleanup unused code\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.49.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.49.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement vertical chat overlay with customizable settings and UI enhancements\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.48.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.48.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance installation process with detailed steps and cleanup for previous version\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.47.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.47.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer script to include detailed installation steps and improve UI styles for update progress\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.46.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.46.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to correct file path separators and include necessary files\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.45.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.45.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to include custom installer and improve installation directory handling\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.44.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.44.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  refactor installer scripts and add focus handling for installation directory\n",
+    "date": "2026-10-20"
+  },
+  {
+    "version": "0.43.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.43.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update turbo dependency to version 2.11.9 in package.json and pnpm-lock.yaml\n-  migrate markdownlint configuration to separate file and remove inline settings\n",
+    "date": "2026-10-19"
+  },
+  {
+    "version": "0.42.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.42.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  update path resolution for proto file and improve fetch request formatting\n",
+    "date": "2026-10-18"
+  },
+  {
+    "version": "0.42.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.42.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add task to fix GIF shadow in event display\n",
+    "date": "2026-10-18"
+  },
+  {
+    "version": "0.41.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.41.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add moderation routes for Kick and YouTube, implement custom overlay components, and enhance social media card functionality\n\n🐛 Bug Fixes:\n-  adjust formatting of TODO items for better readability\n",
+    "date": "2026-10-18"
+  },
+  {
+    "version": "0.40.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.40.1\n1 changes: \n\nChanges included in this version:\n💄 Styling:\n-  update disabled state opacity and comment out pointer-events for consistency across panels\n",
+    "date": "2026-10-11"
+  },
+  {
+    "version": "0.40.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.40.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with new icon picker and improved styling options\n",
+    "date": "2026-10-11"
+  },
+  {
+    "version": "0.39.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.39.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with alignment and color options\n",
+    "date": "2026-10-11"
+  },
+  {
+    "version": "0.38.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.38.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor Social Media Panel styles and introduce Social Media Fields\n",
+    "date": "2026-10-11"
+  },
+  {
+    "version": "0.38.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.38.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add social media overlay functionality\n",
+    "date": "2026-10-11"
+  },
+  {
+    "version": "0.37.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.37.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(update): add download progress bar for update status\n",
+    "date": "2026-10-10"
+  },
+  {
+    "version": "0.37.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.37.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(twitch): implement moderation features including ban, timeout, warn, and delete message actions\n",
+    "date": "2026-10-10"
+  },
+  {
+    "version": "0.37.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.37.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add new components for Be Right Back, Ending, and Starting Soon screens with corresponding styles\n",
+    "date": "2026-10-09"
+  },
+  {
+    "version": "0.36.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.36.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification handling for port recovery and updates\n",
+    "date": "2026-10-09"
+  },
+  {
+    "version": "0.35.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.35.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification protocol handling and improve port recovery process\n-  add port occupation handling and notification system for service recovery\n",
+    "date": "2026-10-09"
+  },
+  {
+    "version": "0.34.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.34.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add public resources from Electron to Next.js\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.33.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.33.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update Next.js resource copying to exclude node_modules\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.32.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.32.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline uninstallation process and simplify Next.js resource copying\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.31.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.31.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add notification handling for Windows platform\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.30.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.30.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance build process and add better-sqlite3 support\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.29.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.29.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement overlays for Be Right Back, Ending, and Starting Soon settings management\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.28.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.28.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add hooks for Be Right Back, Ending, and Starting Soon settings management\n\n🐛 Bug Fixes:\n-  correct file path and settings key for Be Right Back API\n",
+    "date": "2026-10-08"
+  },
+  {
+    "version": "0.27.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.27.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update modal styles for improved accessibility and visual consistency\n",
+    "date": "2026-10-07"
+  },
+  {
+    "version": "0.26.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.26.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add image URL support and enhance event panel styling\n",
+    "date": "2026-10-07"
+  },
+  {
+    "version": "0.25.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.25.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement update notification system with changelog display\n",
+    "date": "2026-10-06"
+  },
+  {
+    "version": "0.24.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.24.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update UI with new icons and progress label styling\n",
+    "date": "2026-10-05"
+  },
+  {
+    "version": "0.23.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.23.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to create update icon from existing ICO file\n",
+    "date": "2026-10-05"
+  },
+  {
+    "version": "0.22.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.22.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  TODO: add option to include URL in event images\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.22.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.22.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to publish update notifications via WebSocket\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.21.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.21.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance WebSocket update subscription handling and notification system\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.20.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.20.1\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update minimumReleaseAgeExclude in pnpm-workspace.yaml\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.20.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.20.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom check for running application in installer script\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.19.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.19.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom installer script and update application icons\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.18.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.18.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.18.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.18.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline application startup by creating tray earlier and improving logging\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.17.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.17.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update process with download progress UI and error handling\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.16.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.16.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.15.0 in package.json\n-  enhance CommandServer to handle Electron connections and commands\n",
+    "date": "2026-10-04"
+  },
+  {
+    "version": "0.15.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.15.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement changelog API and update UI components for changelog display\n",
+    "date": "2026-10-02"
+  },
+  {
+    "version": "0.14.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.14.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.13.0, enhance changelog and update page with new layout and styles\n-  add version check API and changelog page\n",
+    "date": "2026-10-02"
+  },
+  {
+    "version": "0.13.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.13.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  close command socket and clear buffer during shutdown process\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.12.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.12.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  redesign update page with new layout and styles for better user experience\n-  enhance package management by updating dist script and adding remove-exe-files script for cleanup\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.11.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.11.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add ssh2-sftp-client for SFTP uploads and integrate WebSocket for update notifications\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.10.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.10.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer path and enhance GitHub integration for dev branch verification\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.9.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.9.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update functionality with command server integration and update handling\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.8.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.8.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality with status tracking and installer integration\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.7.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.7.0\n3 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality and UI integration\n-  add CHANGELOG.json copying functionality in build process\n\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.6.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.6.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json with new version entries and enhance README.md badge\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.5.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update auto version bump workflow and initialize CHANGELOG.json\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.4.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.4.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance CHANGELOG.json creation messages and update AppConfig structure\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.3.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.3.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json handling and use package version in AppConfig\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.2.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add auto version bump workflow for automated versioning and changelog generation\n",
+    "date": "2026-09-30"
+  },
+  {
+    "version": "0.1.0",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.1.0\n1 changes: initial release\n\nChanges included in this version:\n\n🔧 Initial Release:\n-  initial release of the application with basic functionality and features\n",
+    "date": "2026-06-30"
+  }
 ]
