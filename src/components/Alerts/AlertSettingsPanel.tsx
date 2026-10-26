@@ -7,13 +7,12 @@ import { useEffect, useState } from "react";
 import { LoaderCircle, Play, Square } from "lucide-react";
 
 import TtsVoiceSelector from "@/components/Alerts/TtsVoiceSelector";
-import { PanelField } from "@/components/Panel/Fields";
+import { PanelField, SwitchField } from "@/components/Panel/Fields";
 
 import TtsPreviewService from "@/services/TtsPreviewService";
 
 import AlertSection from "@/components/Alerts/AlertSection";
 import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
-import type { SettingsSection } from "@/shared/settings/SettingsSection";
 
 import { useToast } from "@/contexts/ToastContext";
 import useTtsVoices from "@/hooks/useTtsVoices";
@@ -139,54 +138,17 @@ export default function AlertSettingsPanel({
         [`${alertKey}.sound`]: variant.sound ?? ""
     };
 
-    if (EventsWithMessage.includes(alert.id)) {
-        mergedSettings[`${alertKey}.tts.enabled`] = variant.tts?.enabled ? "true" : "false";
-
-        mergedSettings[`${alertKey}.tts.voice`] = variant.tts?.voice ?? undefined;
-    }
-
-    const section: SettingsSection = EventsWithMessage.includes(alert.id)
-        ? {
-              ...alert.settings,
-
-              fields: [
-                  ...alert.settings.fields,
-
-                  {
-                      key: "tts.enabled",
-                      label: "Activar TTS",
-                      type: "boolean"
-                  }
-              ]
-          }
-        : alert.settings;
-
     const minimumThreshold = ALERT_THRESHOLD_MINIMUMS[alert.id] ?? 0;
 
     return (
         <div className="alert-settings">
             <AlertSection
-                section={section}
+                section={alert.settings}
                 variables={alert.variables ?? []}
                 settings={mergedSettings}
                 settingsPrefix={`streamelements.${platform}`}
                 onChange={(key, value) => {
                     const field = key.split(".").pop()!;
-
-                    if (key.startsWith(`${alertKey}.tts.`)) {
-                        const ttsField = field as "enabled" | "voice";
-
-                        onVariantChange?.({
-                            tts: {
-                                enabled: ttsField === "enabled" ? value === "true" : (variant.tts?.enabled ?? false),
-
-                                voice:
-                                    ttsField === "voice" ? (value as TikTokVoice | undefined) : (variant.tts?.voice ?? undefined)
-                            }
-                        });
-
-                        return;
-                    }
 
                     if (VARIANT_FIELDS.has(field)) {
                         onVariantChange?.({
@@ -286,8 +248,48 @@ export default function AlertSettingsPanel({
                 }
             />
 
+            {/* Todo lo del TTS junto: activarlo, elegir la voz y probarla. */}
             {EventsWithMessage.includes(alert.id) && (
-                <div className="alert-settings-tts">
+                <div className="panel-group alert-settings-tts">
+                    <span className="panel-field__label">Texto a voz (TTS)</span>
+
+                    <SwitchField
+                        label="Activar TTS"
+                        value={variant.tts?.enabled ?? false}
+                        defaultValue={false}
+                        onChange={enabled => onVariantChange?.({ tts: { enabled, voice: variant.tts?.voice ?? undefined } })}
+                    />
+
+                    <PanelField
+                        label="Voz"
+                        reset={{
+                            value: variant.tts?.voice ?? "",
+                            defaultValue: "",
+                            onReset: () =>
+                                onVariantChange?.({ tts: { enabled: variant.tts?.enabled ?? false, voice: undefined } })
+                        }}
+                    >
+                        <TtsVoiceSelector
+                            voices={voices}
+                            value={variant.tts?.voice ?? ""}
+                            testText={ttsPreviewText}
+                            loading={voicesLoading}
+                            previewState={previewState}
+                            previewVoiceId={previewVoiceId}
+                            onChange={voice => {
+                                onVariantChange?.({
+                                    tts: {
+                                        enabled: variant.tts?.enabled ?? false,
+
+                                        voice
+                                    }
+                                });
+                            }}
+                            onPreview={voice => testTtsVoice(voice.id, "selector")}
+                            onStopPreview={() => TtsPreviewService.stop()}
+                        />
+                    </PanelField>
+
                     <PanelField label="Texto de prueba">
                         <div className="alert-settings-tts-test">
                             <input
@@ -326,35 +328,6 @@ export default function AlertSettingsPanel({
                                 )}
                             </button>
                         </div>
-                    </PanelField>
-
-                    <PanelField
-                        label="Voz"
-                        reset={{
-                            value: variant.tts?.voice ?? "",
-                            defaultValue: "",
-                            onReset: () => onVariantChange?.({ tts: { enabled: variant.tts?.enabled ?? false, voice: undefined } })
-                        }}
-                    >
-                        <TtsVoiceSelector
-                            voices={voices}
-                            value={variant.tts?.voice ?? ""}
-                            testText={ttsPreviewText}
-                            loading={voicesLoading}
-                            previewState={previewState}
-                            previewVoiceId={previewVoiceId}
-                            onChange={voice => {
-                                onVariantChange?.({
-                                    tts: {
-                                        enabled: variant.tts?.enabled ?? false,
-
-                                        voice
-                                    }
-                                });
-                            }}
-                            onPreview={voice => testTtsVoice(voice.id, "selector")}
-                            onStopPreview={() => TtsPreviewService.stop()}
-                        />
                     </PanelField>
                 </div>
             )}

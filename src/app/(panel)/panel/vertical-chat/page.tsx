@@ -26,7 +26,7 @@ export default function VerticalChatPanel() {
             saving={saving}
             loading={loading}
         >
-            <ChatConnectionSection moderation={false} />
+            <ChatConnectionSection />
 
             <PanelSection
                 title="Color de referencia"

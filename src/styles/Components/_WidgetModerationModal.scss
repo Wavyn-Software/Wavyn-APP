@@ -24,6 +24,18 @@
     grid-template-columns: 210px minmax(0, 1fr);
   }
 
+  // Dentro de una página (dashboard): tarjeta con borde y altura según contenido.
+  &__layout--inline {
+    overflow: hidden;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.01);
+
+    .widget-moderation-modal__body {
+      overflow: visible;
+    }
+  }
+
   // ================================================================
   // Plataformas
   // ================================================================

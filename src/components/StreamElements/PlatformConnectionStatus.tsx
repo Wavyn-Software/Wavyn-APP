@@ -62,43 +62,56 @@ export function ConnectionIndicator({
 }
 
 /**
- * Estado de la cuenta y del realtime de cada plataforma, en columnas.
+ * Lista simple con una fila por plataforma: usuario conectado y estado de la
+ * cuenta, del realtime y de la moderación. Se configuran desde el dashboard.
  */
-export default function PlatformConnectionGrid() {
+export default function PlatformConnectionList() {
     const { status } = useApplicationStatus();
 
     return (
-        <div className="panel-grid panel-grid--3">
+        <ul className="connection-list">
             {CHAT_PLATFORMS.map(({ key, icon, color }) => {
-                const { account, realtime } = getConnectionState(status?.streamElements[PLATFORM_BY_KEY[key]]);
+                const platformStatus = status?.streamElements[PLATFORM_BY_KEY[key]];
+                const { account, realtime } = getConnectionState(platformStatus);
+                const user = platformStatus?.user;
+                // Cuenta OAuth de moderación (borrar, timeout, ban, responder…).
+                const moderation = Boolean(platformStatus?.widgetModeration?.connected);
 
                 return (
-                    <div
+                    <li
                         key={key}
-                        className="panel-group panel-group--platform connection-group"
                         style={platformColorStyle(color)}
                     >
-                        <h3>
+                        <span
+                            className="connection-list__icon"
+                            title={key}
+                        >
                             <SimpleIconComponent
                                 icon={icon}
                                 size={16}
                                 color="currentColor"
                             />
-                            {key}
-                        </h3>
+                        </span>
 
-                        <ConnectionIndicator
-                            label="Cuenta"
-                            {...account}
-                        />
+                        <span className="connection-list__user">{user ? user.displayName : "Sin cuenta"}</span>
 
-                        <ConnectionIndicator
-                            label="Realtime"
-                            {...realtime}
-                        />
-                    </div>
+                        <span className={`connection-list__status connection-indicator--${account.state}`}>
+                            <span className="status-dot" />
+                            {account.text}
+                        </span>
+
+                        <span className={`connection-list__status connection-indicator--${realtime.state}`}>
+                            <span className="status-dot" />
+                            Realtime {realtime.text.toLowerCase()}
+                        </span>
+
+                        <span className={`connection-list__status connection-indicator--${moderation ? "online" : "offline"}`}>
+                            <span className="status-dot" />
+                            {moderation ? "Moderación activa" : "Moderación sin conectar"}
+                        </span>
+                    </li>
                 );
             })}
-        </div>
+        </ul>
     );
 }

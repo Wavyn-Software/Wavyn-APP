@@ -2,56 +2,75 @@
 
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { Link2, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import PanelSection from "@/components/Panel/PanelSection";
-import PlatformConnectionGrid from "@/components/StreamElements/PlatformConnectionStatus";
+import { usePanelVariant } from "@/components/Panel/PanelVariant";
+import PlatformConnectionList from "@/components/StreamElements/PlatformConnectionStatus";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
 /**
- * Estado de la cuenta y del realtime de cada plataforma en los paneles de chat.
- * Con `moderation`, añade el acceso a la configuración de la moderación.
+ * Estado de cada plataforma en los paneles de chat (usuario, cuenta, realtime y
+ * moderación), con acceso al modal de moderación y a las conexiones del dashboard.
  */
-export default function ChatConnectionSection({ moderation = true }: Readonly<{ moderation?: boolean }>) {
+export default function ChatConnectionSection() {
     const { status } = useApplicationStatus();
+    const variant = usePanelVariant();
 
-    const [open, setOpen] = useState(false);
+    const [moderationOpen, setModerationOpen] = useState(false);
+
+    // Alguna plataforma sin cuenta o sin realtime: el acceso al dashboard se resalta.
+    const disconnected = status
+        ? Object.values(status.streamElements).some(platform => !platform.connected || !platform.realtime.connected)
+        : false;
 
     return (
         <>
             <PanelSection
                 title="Conexiones"
-                description={
-                    moderation
-                        ? "Estado de cada plataforma. Conecta tus cuentas para moderar el chat y detectar los mensajes borrados."
-                        : "Estado de la cuenta y del realtime de cada plataforma."
-                }
                 actions={
-                    moderation && (
+                    <>
                         <button
                             type="button"
                             className="panel-button"
-                            onClick={() => setOpen(true)}
+                            onClick={() => setModerationOpen(true)}
                         >
                             <ShieldCheck size={14} />
                             Moderación
                         </button>
-                    )
+
+                        {/*
+                         * Los paneles suelen usarse como dock (p. ej. en OBS): ahí el dashboard
+                         * se abre en otra pestaña para no sustituir el panel.
+                         */}
+                        <Link
+                            href="/dashboard"
+                            target={variant === "page" ? undefined : "_blank"}
+                            className={`panel-button ${disconnected ? "panel-button--primary" : ""}`}
+                            title={
+                                disconnected
+                                    ? "Hay plataformas desconectadas: configúralas en el dashboard"
+                                    : "Configurar las conexiones en el dashboard"
+                            }
+                        >
+                            <Link2 size={14} />
+                            Configurar conexiones
+                        </Link>
+                    </>
                 }
             >
-                <PlatformConnectionGrid />
+                <PlatformConnectionList />
             </PanelSection>
 
-            {moderation && (
-                <WidgetModerationModal
-                    open={open}
-                    onClose={() => setOpen(false)}
-                    status={status}
-                />
-            )}
+            <WidgetModerationModal
+                open={moderationOpen}
+                onClose={() => setModerationOpen(false)}
+                status={status}
+            />
         </>
     );
 }

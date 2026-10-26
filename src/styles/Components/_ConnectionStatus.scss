@@ -105,7 +105,73 @@
   }
 }
 
-// Cada plataforma en los paneles de chat: una fila por indicador.
+// Paneles de chat: una fila simple por plataforma.
+.connection-list {
+  // Las filas comparten columnas (subgrid): los tres estados en columnas del
+  // mismo ancho y alineadas entre filas.
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, minmax(0, 170px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: 14px;
+    padding: 9px 2px;
+    font-size: 12px;
+
+    & + li {
+      border-top: 1px solid $border-soft;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    color: var(--platform-color);
+  }
+
+  &__user {
+    overflow: hidden;
+    color: $text;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-muted;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  // Pantallas estrechas: usuario arriba y los estados seguidos en la línea de abajo.
+  @media (max-width: 560px) {
+    display: flex;
+    flex-direction: column;
+
+    > li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 12px;
+      row-gap: 4px;
+    }
+
+    .connection-list__user {
+      flex: 1 1 calc(100% - 40px);
+    }
+  }
+}
+
+// Dashboard: cada indicador en su propia fila dentro de la tarjeta.
 .connection-group .connection-indicator {
   padding: 8px 10px;
   border: 1px solid $border-soft;

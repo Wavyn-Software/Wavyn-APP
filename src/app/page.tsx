@@ -30,7 +30,8 @@ const pages = [
         description: "Sistema de alertas del stream.",
         routes: {
             overlay: "/alerts",
-            panel: "/panel/alerts"
+            panel: "/panel/alerts",
+            config: "/config/alerts"
         }
     },
     {
