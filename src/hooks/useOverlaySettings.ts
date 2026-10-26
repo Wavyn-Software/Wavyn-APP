@@ -5,6 +5,7 @@
 import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
 import useSocket from "@/core/socket/useSocket";
+import { OVERLAYS, type OverlayId, type OverlaySettingsOf } from "@/shared/overlays/OverlayRegistry";
 import type { MessageType } from "@/shared/socket/MessageType";
 
 const AUTOSAVE_DELAY = 500;
@@ -51,7 +52,12 @@ export default function useOverlaySettings<T extends object>(
     const [saving, setSaving] = useState(false);
 
     const loaded = useRef(false);
-    const skipNextSave = useRef(false);
+    /*
+     * Últimos ajustes que coinciden con los del servidor (serializados).
+     * Solo se guarda si los ajustes actuales son distintos: así ni la carga
+     * ni las actualizaciones externas provocan un guardado.
+     */
+    const persisted = useRef<string | null>(null);
     const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const optionsRef = useRef(options);
@@ -77,8 +83,10 @@ export default function useOverlaySettings<T extends object>(
                 return;
             }
 
-            skipNextSave.current = true;
-            setSettingsState((await response.json()) as T);
+            const data = (await response.json()) as T;
+
+            persisted.current = JSON.stringify(data);
+            setSettingsState(data);
 
             loaded.current = true;
         } catch (error) {
@@ -99,8 +107,9 @@ export default function useOverlaySettings<T extends object>(
             return;
         }
 
-        if (skipNextSave.current) {
-            skipNextSave.current = false;
+        const body = JSON.stringify(settings);
+
+        if (body === persisted.current) {
             return;
         }
 
@@ -114,7 +123,7 @@ export default function useOverlaySettings<T extends object>(
                 const response = await fetch(endpoint, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(settings)
+                    body
                 });
 
                 if (!response.ok) {
@@ -122,6 +131,8 @@ export default function useOverlaySettings<T extends object>(
                 }
 
                 const data = (await response.json()) as { ok: boolean; settings: T };
+
+                persisted.current = body;
                 const { onSaved, broadcast } = optionsRef.current;
 
                 onSaved?.(data.settings);
@@ -185,7 +196,7 @@ export default function useOverlaySettings<T extends object>(
         (value: T) => {
             cancelPendingSave();
 
-            skipNextSave.current = true;
+            persisted.current = JSON.stringify(value);
             setSettingsState(value);
         },
         [cancelPendingSave]
@@ -206,3 +217,21 @@ export default function useOverlaySettings<T extends object>(
 }
 
 export type OverlaySettingsState<T extends object> = ReturnType<typeof useOverlaySettings<T>>;
+
+export interface OverlaySettingsOfOptions<T> extends Omit<OverlaySettingsOptions<T>, "broadcast"> {
+    /** Envía los ajustes guardados por el socket para que el overlay se actualice. */
+    broadcast?: boolean;
+}
+
+/**
+ * Ajustes de un overlay del registro (`OVERLAYS`): endpoint, valores
+ * por defecto y mensaje de actualización salen de su definición.
+ */
+export function useOverlaySettingsOf<K extends OverlayId>(overlay: K, options: OverlaySettingsOfOptions<OverlaySettingsOf<K>> = {}) {
+    const { endpoint, defaults, label, updatedMessage } = OVERLAYS[overlay];
+
+    return useOverlaySettings<OverlaySettingsOf<K>>(
+        { endpoint, defaults: defaults as OverlaySettingsOf<K>, label },
+        { ...options, broadcast: options.broadcast ? updatedMessage : undefined }
+    );
+}

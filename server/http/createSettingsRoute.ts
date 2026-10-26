@@ -2,8 +2,8 @@
 
 import { NextResponse } from "next/server";
 
-import SettingsRepository from "@/server/repositories/SettingsRepository";
-import type { SettingsKey } from "@/shared/settings/SettingsKey";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
+import { OVERLAYS, type OverlayId, type OverlaySettingsOf } from "@/shared/overlays/OverlayRegistry";
 
 type PlainObject = Record<string, unknown>;
 
@@ -71,14 +71,18 @@ interface SettingsRouteOptions<T> {
 }
 
 /**
- * Crea los handlers GET/PUT de una ruta que guarda un objeto de
- * configuración como JSON bajo una clave de `settings`.
+ * Crea los handlers GET/PUT de la ruta de ajustes de un overlay,
+ * que se guardan como JSON bajo su clave de `settings`.
  */
-export default function createSettingsRoute<T extends object>(
-    key: SettingsKey,
-    defaults: T,
-    { normalize }: SettingsRouteOptions<T> = {}
+export default function createSettingsRoute<K extends OverlayId>(
+    overlay: K,
+    { normalize }: SettingsRouteOptions<OverlaySettingsOf<K>> = {}
 ) {
+    type T = OverlaySettingsOf<K>;
+
+    const { settingsKey: key } = OVERLAYS[overlay];
+    const defaults = OVERLAYS[overlay].defaults as T;
+
     function read(): T {
         const value = SettingsRepository.get(key);
 

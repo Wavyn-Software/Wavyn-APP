@@ -1,4 +1,4 @@
-// src/components/Modal/RenameAssetModal.tsx
+// src/components/Assets/RenameAssetModal.tsx
 
 "use client";
 

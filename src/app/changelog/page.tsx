@@ -1,6 +1,6 @@
 "use client";
 
-import PageHeader from "@/components/Page/PageHeader";
+import PageHeader from "@/components/Layout/PageHeader";
 import ChangelogComponent from "@/components/Update/ChangelogComponent";
 
 export default function changelogPage() {

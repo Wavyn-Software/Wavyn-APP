@@ -15,17 +15,14 @@
             "@/server/*": ["./*"],
             "@/types/*": ["../src/types/*"],
             "@/shared/*": ["../shared/*"],
-            "@/config/*": ["../config/*"],
-            "@/s.utils/*": ["../utils/*"]
+            "@/config/*": ["../config/*"]
         }
     },
     "include": [
         "**/*.ts",
         "**/*.mts",
         "../shared/**/*.ts",
-        "../config/**/*.ts",
-        "../utils/**/*.ts",
-        "../src/services/ApplicationStatusService/ApplicationNotifier.ts"
+        "../config/**/*.ts"
     ],
     "exclude": ["../node_modules"]
 }

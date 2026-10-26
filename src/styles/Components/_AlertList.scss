@@ -19,6 +19,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    // Misma altura que el botón de pausa para que las tres columnas queden alineadas
+    min-height: 28px;
     margin-bottom: 12px;
     &-actions {
       display: flex;

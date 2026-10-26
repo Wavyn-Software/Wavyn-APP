@@ -1,10 +1,10 @@
-// server/alerts/resolvers/GenericResolver.ts
+// server/modules/alerts/resolvers/GenericResolver.ts
 
-import SettingsRepository from "@/server/repositories/SettingsRepository";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 
-import TemplateEngine from "@/server/templates/TemplateEngine";
+import TemplateEngine from "@/server/modules/alerts/resolvers/TemplateEngine";
 
-import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
+import { getAlertDefinition } from "@/shared/alerts/AlertRegistry";
 import type { Alert } from "@/shared/models/Alert";
 import type { AlertView } from "@/shared/models/AlertView";
 import { parseAlertVisualSettings } from "@/shared/models/AlertVisualSettings";
@@ -18,7 +18,6 @@ type PayloadContextBuilder = (payload: Record<string, unknown>) => Record<string
 export default class GenericResolver implements AlertResolver {
     constructor(
         readonly type: string,
-        private readonly definition: AlertDefinition,
         private readonly buildContext: PayloadContextBuilder = () => ({})
     ) {}
 
@@ -30,7 +29,13 @@ export default class GenericResolver implements AlertResolver {
             ...this.buildContext(payload)
         };
 
-        const settings = resolveAlertSettings(alert.platform, this.definition, payload, SettingsRepository);
+        const definition = getAlertDefinition(alert.platform, this.type);
+
+        if (!definition) {
+            throw new Error(`Definición de alerta no encontrada para ${this.type}`);
+        }
+
+        const settings = resolveAlertSettings(alert.platform, definition, payload, SettingsRepository);
 
         const title = settings.title ?? "";
 

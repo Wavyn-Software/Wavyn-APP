@@ -1,4 +1,4 @@
-// src/components/Alerts/AlertHistory.tsx
+// src/components/Alerts/Queue/AlertHistory.tsx
 
 "use client";
 
@@ -6,9 +6,9 @@ import { History } from "lucide-react";
 
 import type { Alert } from "@/shared/models/Alert";
 
-import Pagination from "@/components/Panel/Pagination";
-import { SkeletonList } from "@/components/Panel/Skeleton";
-import AlertCard from "./AlertCard";
+import Pagination from "@/components/ui/Pagination";
+import { SkeletonList } from "@/components/ui/Skeleton";
+import AlertCard from "@/components/Alerts/Queue/AlertCard";
 
 interface Props {
     alerts: Alert[];

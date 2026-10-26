@@ -18,13 +18,15 @@ import { javascript } from "@codemirror/lang-javascript";
 
 import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 
-import { validateCss, validateHtml, validateJavaScript, type CodeEditorLanguage } from "./validators";
+import { validateCss, validateHtml, validateJavaScript, type CodeEditorLanguage } from "@/components/CodeEditor/validators";
 
 interface CodeEditorProps {
     value: string;
     language: CodeEditorLanguage;
     onChange: (value: string) => void;
     onBlur?: () => void;
+    /** Se llama con Ctrl+S / Cmd+S. */
+    onSave?: () => void;
 }
 
 function getLanguageExtension(language: CodeEditorLanguage) {
@@ -55,12 +57,13 @@ async function validate(language: CodeEditorLanguage, code: string): Promise<Dia
     }
 }
 
-export default function CodeEditor({ value, language, onChange, onBlur }: Readonly<CodeEditorProps>) {
+export default function CodeEditor({ value, language, onChange, onBlur, onSave }: Readonly<CodeEditorProps>) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const editorRef = useRef<EditorView | null>(null);
 
     const onChangeRef = useRef(onChange);
     const onBlurRef = useRef(onBlur);
+    const onSaveRef = useRef(onSave);
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -69,6 +72,10 @@ export default function CodeEditor({ value, language, onChange, onBlur }: Readon
     useEffect(() => {
         onBlurRef.current = onBlur;
     }, [onBlur]);
+
+    useEffect(() => {
+        onSaveRef.current = onSave;
+    }, [onSave]);
 
     useEffect(() => {
         if (!containerRef.current) {
@@ -106,7 +113,19 @@ export default function CodeEditor({ value, language, onChange, onBlur }: Readon
                     }
                 ),
 
-                keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
+                keymap.of([
+                    {
+                        key: "Mod-s",
+                        preventDefault: true,
+                        run: () => {
+                            onSaveRef.current?.();
+                            return true;
+                        }
+                    },
+                    indentWithTab,
+                    ...defaultKeymap,
+                    ...historyKeymap
+                ]),
 
                 EditorView.lineWrapping,
 

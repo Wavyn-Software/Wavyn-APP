@@ -2,7 +2,7 @@
 
 "use client";
 
-import { CHAT_PLATFORMS, platformColorStyle } from "@/components/Chat/platforms";
+import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";

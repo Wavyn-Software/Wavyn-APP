@@ -4,7 +4,7 @@
 
 import { useEffect } from "react";
 
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/core/toast/ToastContext";
 
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 

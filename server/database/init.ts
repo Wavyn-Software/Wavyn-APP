@@ -1,7 +1,10 @@
 // server/database/init.ts
 
 import { getDatabase } from "./db";
-import schema from "./schema";
+import migration0001 from "./migrations/0001-initial";
+import migration0002 from "./migrations/0002-alert-indexes";
+
+const schema = [...migration0001, ...migration0002];
 
 export default function initDatabase() {
     const db = getDatabase();

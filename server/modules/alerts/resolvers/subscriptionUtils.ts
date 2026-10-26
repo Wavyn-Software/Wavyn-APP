@@ -1,4 +1,4 @@
-// server/alerts/resolvers/subscriptionUtils.ts
+// server/modules/alerts/resolvers/subscriptionUtils.ts
 export interface SubscriptionPayload {
     user: string;
     tier?: string;

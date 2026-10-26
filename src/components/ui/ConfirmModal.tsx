@@ -1,4 +1,4 @@
-// src/components/Modal/ConfirmModal.tsx
+// src/components/ui/ConfirmModal.tsx
 
 "use client";
 

@@ -1,81 +1,34 @@
 // src/services/StreamElementsConnectionService.ts
 
+import { apiRequest } from "@/lib/api";
+
 import type { Platform } from "@/shared/platform/Platform";
 
 import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
 
 class StreamElementsConnectionService {
-    async test(platform: Platform, jwt: string) {
-        const response = await fetch("/api/streamelements/test", {
+    test(platform: Platform, jwt: string) {
+        return apiRequest<{ success: true; channels: StreamElementsChannel[] }>("/api/streamelements/test", {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                platform,
-                jwt
-            })
+            body: { platform, jwt },
+            fallbackError: "No se pudo comprobar la conexión con StreamElements."
         });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.error ?? "No se pudo comprobar la conexión con StreamElements.");
-        }
-
-        return result as {
-            success: true;
-
-            channels: StreamElementsChannel[];
-        };
     }
 
     async connect(platform: Platform, jwt: string, channelId: string) {
-        const response = await fetch("/api/streamelements/connect", {
+        await apiRequest("/api/streamelements/connect", {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                platform,
-                jwt,
-                channelId
-            })
+            body: { platform, jwt, channelId },
+            fallbackError: "No se pudo conectar con StreamElements."
         });
-
-        if (!response.ok) {
-            const error = (await response.json()) as {
-                error?: string;
-            };
-
-            throw new Error(error.error ?? "No se pudo conectar con StreamElements.");
-        }
     }
 
     async disconnect(platform: Platform) {
-        const response = await fetch("/api/streamelements/disconnect", {
+        await apiRequest("/api/streamelements/disconnect", {
             method: "DELETE",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                platform
-            })
+            body: { platform },
+            fallbackError: "No se pudo desconectar StreamElements."
         });
-
-        if (!response.ok) {
-            const error = (await response.json()) as {
-                error?: string;
-            };
-
-            throw new Error(error.error ?? "No se pudo desconectar StreamElements.");
-        }
     }
 }
 

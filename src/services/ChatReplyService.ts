@@ -2,6 +2,7 @@
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
+import { apiRequest } from "@/lib/api";
 
 /**
  * Responder a mensajes del chat con la cuenta conectada de cada plataforma.
@@ -22,21 +23,15 @@ export function getReplyMaxLength(message: ChatMessage) {
 }
 
 export async function replyToMessage(message: ChatMessage, text: string) {
-    const response = await fetch("/api/chat/reply", {
+    await apiRequest("/api/chat/reply", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: {
             platform: message.platform,
             messageId: message.id,
             authorName: message.user.displayName,
             liveChatId: message.liveChatId,
             text
-        })
+        },
+        fallbackError: "No se pudo enviar la respuesta."
     });
-
-    if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
-
-        throw new Error(data?.error ?? "No se pudo enviar la respuesta.");
-    }
 }

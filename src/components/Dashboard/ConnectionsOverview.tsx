@@ -6,9 +6,9 @@ import { Link2, Link2Off } from "lucide-react";
 import { useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import { platformColorStyle } from "@/components/Chat/platforms";
+import { platformColorStyle } from "@/lib/chat/platforms";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import Skeleton from "@/components/Panel/Skeleton";
+import Skeleton from "@/components/ui/Skeleton";
 import { ConnectionIndicator, getConnectionState } from "@/components/StreamElements/PlatformConnectionStatus";
 import StreamElementsConnectionModal from "@/components/StreamElements/StreamElementsConnectionModal";
 

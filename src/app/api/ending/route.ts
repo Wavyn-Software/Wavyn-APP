@@ -2,11 +2,7 @@
 
 import createSettingsRoute from "@/server/http/createSettingsRoute";
 
-import { DEFAULT_CUSTOM_CODE_OVERLAY_SETTINGS } from "@/shared/models/CustomCodeOverlaySettings";
-
-import { SettingsKey } from "@/shared/settings/SettingsKey";
-
-const route = createSettingsRoute(SettingsKey.ENDING_OVERLAY, DEFAULT_CUSTOM_CODE_OVERLAY_SETTINGS);
+const route = createSettingsRoute("ending");
 
 export const GET = route.GET;
 export const PUT = route.PUT;

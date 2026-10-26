@@ -1,19 +1,19 @@
 // src/app/api/settings/route.ts
 import { NextResponse } from "next/server";
 
-import SettingsService from "@/server/services/SettingsService";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 import CommandClient from "@/server/commands/CommandClient";
 import { CommandType } from "@/server/commands/CommandType";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 export async function GET() {
-    return NextResponse.json(SettingsService.getAll());
+    return NextResponse.json(SettingsRepository.all());
 }
 
 export async function PUT(request: Request) {
     const body = await request.json();
 
-    SettingsService.update(
+    SettingsRepository.set(
         body.key,
 
         body.value

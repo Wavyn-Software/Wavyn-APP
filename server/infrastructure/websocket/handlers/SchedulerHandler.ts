@@ -1,7 +1,7 @@
 // server/websocket/handlers/SchedulerHandler.ts
 import type { WebSocket } from "ws";
 
-import AlertScheduler from "@/server/alerts/AlertScheduler";
+import AlertScheduler from "@/server/modules/alerts/AlertScheduler";
 
 import { MessageType } from "@/shared/socket/MessageType";
 

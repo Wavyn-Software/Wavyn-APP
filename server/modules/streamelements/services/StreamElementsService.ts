@@ -1,6 +1,6 @@
 // server/modules/streamelements/services/StreamElementsService.ts
 
-import SettingsRepository from "@/server/repositories/SettingsRepository";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 
 import type { Platform } from "@/shared/platform/Platform";
 import { SettingsKey, type StreamElementsPlatformField, streamElementsKey } from "@/shared/settings/SettingsKey";

@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
+import { resolveAssetUrl } from "@/lib/assetUrl";
 
 function formatTime(seconds: number) {
     if (!Number.isFinite(seconds) || seconds < 0) {
@@ -101,7 +101,7 @@ export default function useAudioPreview() {
 
             stop();
 
-            const src = resolveAlertAssetUrl(path, "audio");
+            const src = resolveAssetUrl(path, "audio");
 
             if (!src) {
                 return;

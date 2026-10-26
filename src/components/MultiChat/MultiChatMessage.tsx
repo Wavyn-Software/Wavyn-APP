@@ -12,7 +12,7 @@ import { canPin } from "@/services/ChatPinService";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
-import { getColorSimilarity, invertColor } from "@/utils/colors";
+import { getAuthorColor } from "@/lib/colors";
 
 const PANEL_BACKGROUND = "#0f141c";
 
@@ -23,10 +23,6 @@ const ACTIONS: { action: ModerationAction; icon: LucideIcon; label: string; user
     { action: "deleteMessage", icon: Trash2, label: "Eliminar mensaje de", userAction: false }
 ];
 
-function getAuthorColor(authorColor: string) {
-    // 75% o más de similitud con el fondo: invertir.
-    return getColorSimilarity(authorColor, PANEL_BACKGROUND) >= 0.75 ? invertColor(authorColor) : authorColor;
-}
 
 export const MESSAGE_ANIMATION = {
     layout: "position" as const,
@@ -131,7 +127,7 @@ export default function MultiChatMessage({
 
                     <strong
                         className="multi-chat-panel__author-name"
-                        style={{ color: getAuthorColor(message.user.color ?? "#000000") }}
+                        style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
                     >
                         {name}:
                     </strong>

@@ -1,4 +1,4 @@
-// src/components/Dashboard/DashboardActions.tsx
+// src/components/Alerts/AlertTestActions.tsx
 
 "use client";
 
@@ -171,10 +171,10 @@ const TEST_ACTIONS: Record<Platform, TestAction[]> = {
         { label: "Raid", icon: Users, run: (a, user) => a.raid(user, { viewers: randomInt(1000) }) }
     ],
     [Platform.Kick]: [follow("Follow"), subscription("Suscripción"), gifted("Suscripciones regaladas"), tip()],
-    [Platform.YouTube]: [follow("Suscripción"), subscription("Membresía"), gifted("Membresias regaladas"), tip()]
+    [Platform.YouTube]: [follow("Suscripción"), subscription("Membresía"), gifted("Membresías regaladas"), tip()]
 };
 
-export default function DashboardActions({ platform, onPlatformChange, ...actions }: Readonly<Props>) {
+export default function AlertTestActions({ platform, onPlatformChange, ...actions }: Readonly<Props>) {
     return (
         <PanelSection
             title="Simular eventos"

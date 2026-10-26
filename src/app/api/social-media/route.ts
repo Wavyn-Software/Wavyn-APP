@@ -2,9 +2,7 @@
 
 import createSettingsRoute from "@/server/http/createSettingsRoute";
 
-import { DEFAULT_SOCIAL_MEDIA_SETTINGS, type SocialMediaStyle } from "@/shared/models/SocialMediaSettings";
-
-import { SettingsKey } from "@/shared/settings/SettingsKey";
+import type { SocialMediaStyle } from "@/shared/models/SocialMediaSettings";
 
 /**
  * Migra los valores de versiones antiguas del overlay.
@@ -17,7 +15,7 @@ function migrateTextStyle(style: SocialMediaStyle, legacyFontSize: number, fontS
     };
 }
 
-const route = createSettingsRoute(SettingsKey.SOCIAL_MEDIA_OVERLAY, DEFAULT_SOCIAL_MEDIA_SETTINGS, {
+const route = createSettingsRoute("social-media", {
     normalize: settings => ({
         ...settings,
         width: settings.width === 1000 ? 500 : settings.width,

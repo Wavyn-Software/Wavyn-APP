@@ -1,4 +1,4 @@
-// server/modules/streamelements/StreamElementsEventType.ts
+// shared/alerts/StreamElementsEventType.ts
 enum StreamElementsEventType {
     Follow = "follow",
     Subscribe = "subscribe",

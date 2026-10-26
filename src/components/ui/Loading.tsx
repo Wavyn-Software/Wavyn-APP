@@ -1,4 +1,4 @@
-// src/components/Panel/Loading.tsx
+// src/components/ui/Loading.tsx
 
 "use client";
 

@@ -1,5 +1,6 @@
 // server/modules/streamelements/services/KickChatProcessor.ts
 
+import KickConfig from "@/config/kick";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import { Platform } from "@/shared/platform/Platform";
@@ -40,7 +41,7 @@ class KickChatProcessor {
                 type: "emote",
                 id: emoteId,
                 text: match[2],
-                imageUrl: `https://files.kick.com/emotes/${emoteId}/fullsize`
+                imageUrl: `${KickConfig.emotesCdn}/${emoteId}/fullsize`
             });
 
             lastIndex = matchIndex + match[0].length;

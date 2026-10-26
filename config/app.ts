@@ -14,6 +14,12 @@ export const AppConfig = {
 
     websocket: "ws://localhost:5181",
 
+    /** Servidor TCP de comandos del backend (Next.js y Electron → servidor). */
+    commandServer: {
+        host: "127.0.0.1",
+        port: 5182
+    },
+
     overlay: {
         width: 1920,
         height: 1080

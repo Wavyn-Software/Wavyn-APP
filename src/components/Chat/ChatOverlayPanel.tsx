@@ -12,7 +12,7 @@ import ClearChatButton from "@/components/Chat/ClearChatButton";
 import { NumberField, SwitchField } from "@/components/Panel/Fields";
 import FontStyleField, { type FontStyle } from "@/components/Panel/FontStyleField";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 
 import useChatPersistent from "@/hooks/useChatPersistent";
 import type { FilterableChatSettings } from "@/hooks/useOverlayChat";
@@ -29,8 +29,10 @@ interface Props<T extends ChatPanelSettings> {
     source: OverlaySettingsState<T>;
     /** Sección de colores/burbujas propia de cada overlay. */
     appearance: ReactNode;
-    /** Campos de tamaño de imágenes propios de cada overlay. */
-    imageFields: ReactNode;
+    /** Campos de los emotes propios de cada overlay (tamaños). */
+    emoteFields: ReactNode;
+    /** Campos de los badges propios de cada overlay, si los muestra. */
+    badgeFields?: ReactNode;
 }
 
 /**
@@ -41,7 +43,8 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
     title,
     source,
     appearance,
-    imageFields
+    emoteFields,
+    badgeFields
 }: Readonly<Props<T>>) {
     const { settings, defaults, loading, saving, change, patch } = source;
 
@@ -96,17 +99,21 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
 
             <PanelSection
                 title="Imágenes"
-                description="Tamaño y fuentes de los emotes."
+                description="Tamaño y fuentes de los emotes y los badges."
             >
-                <div className="panel-row">
-                    <SwitchField
-                        label="Usar emotes de 7TV"
-                        value={settings.enableEmote["7TV"]}
-                        defaultValue={defaults.enableEmote["7TV"]}
-                        onChange={value => patch("enableEmote", { "7TV": value } as Partial<T["enableEmote"]>)}
-                    />
+                <div className="panel-grid panel-grid--2">
+                    <PanelGroup title="Emotes">
+                        <SwitchField
+                            label="Usar emotes de 7TV"
+                            value={settings.enableEmote["7TV"]}
+                            defaultValue={defaults.enableEmote["7TV"]}
+                            onChange={value => patch("enableEmote", { "7TV": value } as Partial<T["enableEmote"]>)}
+                        />
 
-                    {imageFields}
+                        {emoteFields}
+                    </PanelGroup>
+
+                    {badgeFields && <PanelGroup title="Badges">{badgeFields}</PanelGroup>}
                 </div>
             </PanelSection>
 

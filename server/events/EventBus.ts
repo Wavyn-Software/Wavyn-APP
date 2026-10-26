@@ -1,4 +1,4 @@
-// server/core/events/EventBus.ts
+// server/events/EventBus.ts
 
 import { EventBus } from "@/shared/core/events/EventBus";
 

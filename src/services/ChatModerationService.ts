@@ -2,6 +2,7 @@
 
 import type { AutoModMessage } from "@/shared/models/AutoModMessage";
 import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { apiRequest } from "@/lib/api";
 
 export type ModerationAction = "ban" | "timeout" | "warn" | "deleteMessage";
 
@@ -42,15 +43,9 @@ export async function moderate(platform: Platform, request: ModerationRequest): 
         throw new Error(`La moderación no está disponible en ${platform}.`);
     }
 
-    const response = await fetch(endpoint, {
+    await apiRequest(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request)
+        body: request,
+        fallbackError: `No se pudo completar la acción en ${PLATFORM_LABELS[platform]}.`
     });
-
-    if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
-
-        throw new Error(data?.error ?? `No se pudo completar la acción en ${PLATFORM_LABELS[platform]}.`);
-    }
 }

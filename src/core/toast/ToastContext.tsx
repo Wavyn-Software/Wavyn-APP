@@ -1,12 +1,12 @@
-// src/contexts/ToastContext.tsx
+// src/core/toast/ToastContext.tsx
 
 "use client";
 
 import { type ReactNode, createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
-import ToastContainer from "@/components/Toast/ToastContainer";
+import ToastContainer from "@/components/ui/ToastContainer";
 
-import type { ToastData, ToastType } from "@/components/Toast/Toast";
+import type { ToastData, ToastType } from "@/components/ui/Toast";
 
 interface ToastOptions {
     /** Con un id fijo, el toast existente se actualiza en lugar de añadir otro. */

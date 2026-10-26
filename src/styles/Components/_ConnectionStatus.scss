@@ -24,34 +24,6 @@
   }
 }
 
-.connection-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-
-  &__app {
-    @include pill;
-
-    height: 32px;
-    gap: 7px;
-    padding: 0 12px;
-    font-size: 11px;
-
-    &--online {
-      border-color: rgba($success, 0.3);
-      color: $text-secondary;
-
-      .status-dot {
-        background: $success;
-        opacity: 1;
-        box-shadow: 0 0 8px rgba($success, 0.6);
-      }
-    }
-  }
-}
-
 // Punto de estado con etiqueta: "● Cuenta Conectada", "● Realtime Activo".
 .connection-indicator {
   display: inline-flex;

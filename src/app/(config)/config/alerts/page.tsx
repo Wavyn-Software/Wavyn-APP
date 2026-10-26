@@ -6,18 +6,18 @@ import { Code2, Radio } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import AlertHistory from "@/components/Alerts/AlertHistory";
-import AlertSettingsPanel from "@/components/Alerts/AlertSettingsPanel";
-import AlertVisualEditor from "@/components/Alerts/AlertVisualEditor";
-import PendingAlerts from "@/components/Alerts/PendingAlerts";
-import PlayingAlert from "@/components/Alerts/PlayingAlert";
-import DashboardActions from "@/components/Dashboard/DashboardActions";
+import AlertHistory from "@/components/Alerts/Queue/AlertHistory";
+import AlertSettingsPanel from "@/components/Alerts/Settings/AlertSettingsPanel";
+import AlertVisualEditor from "@/components/Alerts/VisualEditor/AlertVisualEditor";
+import PendingAlerts from "@/components/Alerts/Queue/PendingAlerts";
+import PlayingAlert from "@/components/Alerts/Queue/PlayingAlert";
+import AlertTestActions from "@/components/Alerts/AlertTestActions";
 import { PanelField } from "@/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection from "@/components/Panel/PanelSection";
 import PlatformTabs from "@/components/Panel/PlatformTabs";
-import Skeleton, { SkeletonList } from "@/components/Panel/Skeleton";
-import SettingSelect from "@/components/Settings/SettingSelect";
+import Skeleton, { SkeletonList } from "@/components/ui/Skeleton";
+import Select from "@/components/ui/Select";
 
 import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
@@ -81,7 +81,7 @@ export default function AlertsConfigPage() {
 
     // ---------------------------------------------------------------- estado de las alertas
 
-    const { alerts, loading: alertsLoading, page, setPage, reload } = useAlerts();
+    const { alerts, loading: alertsLoading, page, setPage, runAction } = useAlerts();
 
     const [schedulerPaused, setSchedulerPaused] = useState(true);
     const [alertOverlayConnected, setAlertOverlayConnected] = useState<boolean | null>(null);
@@ -103,21 +103,8 @@ export default function AlertsConfigPage() {
         socket.send({ type: MessageType.AlertOverlayGetStatus, data: {} });
     }, [socket.connected]);
 
-    async function replayAlert(alert: Alert) {
-        const response = await fetch(`/api/alerts/${alert.id}/replay`, { method: "POST" });
-
-        if (response.ok) {
-            await reload();
-        }
-    }
-
-    async function cancelAlert(alert: Alert) {
-        const response = await fetch(`/api/alerts/${alert.id}/cancel`, { method: "POST" });
-
-        if (response.ok) {
-            await reload();
-        }
-    }
+    const replayAlert = (alert: Alert) => void runAction(alert, "replay");
+    const cancelAlert = (alert: Alert) => void runAction(alert, "cancel");
 
     function toggleScheduler() {
         socket.send({
@@ -250,7 +237,7 @@ export default function AlertsConfigPage() {
                 </Link>
             }
         >
-            <DashboardActions
+            <AlertTestActions
                 platform={selectedActionPlatform}
                 onPlatformChange={setSelectedActionPlatform}
                 follow={follow}
@@ -275,7 +262,7 @@ export default function AlertsConfigPage() {
                     />
 
                     <PanelField label="Tipo de alerta">
-                        <SettingSelect
+                        <Select
                             value={selectedAlertType}
                             onChange={setSelectedAlertType}
                             options={alertsForPlatform.map(alert => {

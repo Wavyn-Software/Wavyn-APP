@@ -3,25 +3,62 @@
 import type { CustomOverlaySettings } from "./CustomOverlaySettings";
 import { DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "./CustomOverlaySettings";
 
-export type AlignmentBottons = "left" | "center" | "right";
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 
-export type SocialMediaIcons =
-    | "twitch"
-    | "kick"
-    | "youtube"
-    | "facebook"
-    | "x"
-    | "instagram"
-    | "discord"
-    | "tiktok"
-    | "snapchat"
-    | "github"
-    | "reddit"
-    | "pinterest"
-    | "whatsapp"
-    | "telegram"
-    | "spotify"
-    | "soundcloud";
+/**
+ * Iconos disponibles para las redes sociales (marcas de simple-icons).
+ */
+export const SOCIAL_MEDIA_ICONS = [
+    // Streaming
+    "twitch",
+    "kick",
+    "youtube",
+    "rumble",
+    // Redes sociales
+    "instagram",
+    "tiktok",
+    "x",
+    "bluesky",
+    "threads",
+    "facebook",
+    "mastodon",
+    "snapchat",
+    "reddit",
+    "tumblr",
+    "pinterest",
+    "vk",
+    // Mensajería y comunidad
+    "discord",
+    "whatsapp",
+    "telegram",
+    "signal",
+    "messenger",
+    "line",
+    // Apoyo y donaciones
+    "patreon",
+    "kofi",
+    "paypal",
+    "buymeacoffee",
+    "streamlabs",
+    // Enlaces
+    "linktree",
+    "carrd",
+    // Música
+    "spotify",
+    "applemusic",
+    "youtubemusic",
+    "soundcloud",
+    "bandcamp",
+    // Videojuegos
+    "steam",
+    "playstation",
+    "epicgames",
+    // Otros
+    "github",
+    "vimeo"
+] as const;
+
+export type SocialMediaIcons = (typeof SOCIAL_MEDIA_ICONS)[number];
 
 export interface SocialMediaItem {
     icon: SocialMediaIcons;
@@ -38,7 +75,7 @@ export interface SocialMediaStyle {
     fontWeight: number;
     color: string;
 
-    align: AlignmentBottons;
+    align: HorizontalAlignment;
 }
 
 export interface SocialMediaIconStyle {

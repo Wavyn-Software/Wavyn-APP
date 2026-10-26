@@ -1216,7 +1216,7 @@ $panel-transition: $transition;
   .font-selector-trigger,
   .form-select-trigger,
   .icon-picker__trigger,
-  .alignment-bottons,
+  .alignment-buttons,
   .panel-number .panel-number-input {
     border-radius: $radius-sm;
     box-shadow: none;
@@ -1239,7 +1239,7 @@ $panel-transition: $transition;
     }
   }
 
-  .alignment-bottons {
+  .alignment-buttons {
     border-color: $input-border;
   }
 

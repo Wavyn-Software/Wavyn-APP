@@ -1,4 +1,4 @@
-// src/components/Alerts/AlertCard.tsx
+// src/components/Alerts/Queue/AlertCard.tsx
 
 import {
     Ban,

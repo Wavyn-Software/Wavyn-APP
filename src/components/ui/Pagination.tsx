@@ -1,11 +1,11 @@
-// src/components/Panel/Pagination.tsx
+// src/components/ui/Pagination.tsx
 
 "use client";
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import NumberInput from "@/components/Panel/NumberInput";
+import NumberInput from "@/components/ui/NumberInput";
 
 interface Props {
     page: number;

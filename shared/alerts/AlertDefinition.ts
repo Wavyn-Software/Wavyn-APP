@@ -1,4 +1,4 @@
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
 import type { AlertVariable } from "./AlertVariable";
 import type { AlertVariantRule } from "./AlertVariantRule";

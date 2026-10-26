@@ -1,4 +1,4 @@
-// shared/services/ApplicationNotifier.ts
+// server/services/ApplicationNotifier.ts
 
 import WebSocket from "ws";
 
@@ -8,6 +8,14 @@ import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
 import { createApplicationStatusUpdatedMessage } from "@/shared/socket/messages/ApplicationStatusMessage";
 
+import manager from "@/server/infrastructure/websocket/manager";
+
+/**
+ * Envía el estado de la aplicación a los clientes.
+ *
+ * En el proceso del servidor se emite directamente; desde las rutas de
+ * Next (otro proceso) se envía como cliente WebSocket y el servidor lo reenvía.
+ */
 class ApplicationNotifier {
     private socket: WebSocket | null = null;
 
@@ -100,6 +108,11 @@ class ApplicationNotifier {
 
     async broadcast(status: ApplicationStatus) {
         const message = createApplicationStatusUpdatedMessage(status);
+
+        if (manager.isHosting()) {
+            manager.broadcast(message);
+            return;
+        }
 
         if (this.socket?.readyState !== WebSocket.OPEN) {
             try {

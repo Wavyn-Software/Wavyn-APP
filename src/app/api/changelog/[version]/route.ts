@@ -1,8 +1,7 @@
 // src/app/api/changelog/[version]/route.ts
 
 import { NextResponse } from "next/server";
-
-const CHANGELOG_URL = "https://bcknd.xtomanuel.dev/wavyn-app/changelog";
+import BackendConfig from "@/config/backend";
 
 type RouteContext = {
     params: Promise<{
@@ -25,7 +24,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
             );
         }
 
-        const response = await fetch(`${CHANGELOG_URL}/${encodeURIComponent(version)}`, {
+        const response = await fetch(`${BackendConfig.changelog}/${encodeURIComponent(version)}`, {
             method: "GET",
             cache: "no-store"
         });

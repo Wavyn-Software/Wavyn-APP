@@ -2,77 +2,60 @@
 
 import { randomUUID } from "node:crypto";
 
+import AlertScheduler from "@/server/modules/alerts/AlertScheduler";
 import manager from "@/server/infrastructure/websocket/manager";
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 
-import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import { getAlertDefinition } from "@/shared/alerts/AlertRegistry";
+import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
+import { isTestAlertProvider } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
-import type { UserData } from "@/shared/models/UserData";
 import type { Platform } from "@/shared/platform/Platform";
+import type { SettingsKey } from "@/shared/settings/SettingsKey";
 import { MessageType } from "@/shared/socket/MessageType";
 
-import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
-
-interface FollowPayload {
-    platform: Platform;
-    user: UserData;
-}
-
-interface SubscribePayload {
-    platform: Platform;
-    user: UserData;
-    months?: number;
-    tier?: string;
-    message?: string;
-}
-
-interface RaidPayload {
-    platform: Platform;
-    user: UserData;
-    viewers: number;
-}
-
-interface CheerPayload {
-    platform: Platform;
-    user: UserData;
-    bits: number;
-    message?: string;
-}
-
-interface TipPayload {
-    platform: Platform;
-    user: UserData;
-    amount: number;
-    currency?: string;
-    message?: string;
-}
-
-interface SubscribeGiftedPayload {
-    platform: Platform;
-    user: UserData;
-    count: number;
-}
-
-interface SubscribePrimePayload {
-    platform: Platform;
-    user: UserData;
-    months?: number;
-    tier?: string;
-    message?: string;
-}
+/**
+ * Valores por defecto del payload de las alertas de prueba del panel.
+ */
+const TEST_PAYLOAD_DEFAULTS: Partial<Record<StreamElementsEventType, Record<string, unknown>>> = {
+    [StreamElementsEventType.Subscribe]: { months: 1, tier: "", message: "" },
+    [StreamElementsEventType.SubscribePrime]: { months: 1, tier: "1", message: "" },
+    [StreamElementsEventType.Tip]: { message: "" },
+    [StreamElementsEventType.Cheer]: { message: "" }
+};
 
 class AlertService {
-    private shouldCreateAlert(type: StreamElementsEventType, value?: number): boolean {
-        if (value === undefined) {
-            return true;
-        }
-
-        const minimum = ALERT_THRESHOLD_MINIMUMS[type] ?? 0;
-
-        return value >= minimum;
+    private getSetting(platform: Platform, type: StreamElementsEventType, field: string) {
+        return SettingsRepository.get(`streamelements.${platform}.${type}.${field}` as SettingsKey);
     }
 
-    create(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority = 0) {
+    private notifyChanged() {
+        manager.broadcast({
+            type: MessageType.AlertsUpdated,
+
+            data: {}
+        });
+
+        AlertScheduler.notify();
+    }
+
+    /**
+     * Encola una alerta. Las alertas reales de un tipo desactivado ("Activada")
+     * no se crean; las de prueba sí, para poder probarlas desde el panel.
+     *
+     * Si no se indica la prioridad, se usa la configurada para ese tipo de alerta.
+     */
+    create(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority?: number) {
+        if (!isTestAlertProvider(provider) && this.getSetting(platform, type, "enabled") === "false") {
+            return null;
+        }
+
+        return this.enqueue(platform, type, provider, payload, priority ?? (Number(this.getSetting(platform, type, "priority")) || 0));
+    }
+
+    private enqueue(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority: number) {
         const id = randomUUID();
 
         AlertRepository.create({
@@ -97,13 +80,34 @@ class AlertService {
             finished_at: null
         });
 
-        manager.broadcast({
-            type: MessageType.AlertsUpdated,
-
-            data: {}
-        });
+        this.notifyChanged();
 
         return id;
+    }
+
+    /**
+     * Alerta de prueba enviada desde el panel. Respeta los mínimos
+     * (bits, espectadores, cantidad...) de cada tipo de alerta.
+     */
+    createTest(type: StreamElementsEventType, data: Record<string, unknown> & { platform: Platform }) {
+        const { platform, ...fields } = data;
+
+        const payload: Record<string, unknown> = { ...TEST_PAYLOAD_DEFAULTS[type] };
+
+        for (const [key, value] of Object.entries(fields)) {
+            if (value !== undefined) {
+                payload[key] = value;
+            }
+        }
+
+        const field = getAlertDefinition(platform, type)?.variantsRule?.field;
+        const value = field === undefined ? undefined : payload[field];
+
+        if (typeof value === "number" && value < (ALERT_THRESHOLD_MINIMUMS[type] ?? 0)) {
+            return null;
+        }
+
+        return this.create(platform, type, "DashboardTest", payload);
     }
 
     replay(id: string) {
@@ -113,7 +117,8 @@ class AlertService {
             return null;
         }
 
-        return this.create(
+        // Volver a reproducir es una acción explícita: no depende de "Activada".
+        return this.enqueue(
             alert.platform,
 
             alert.type,
@@ -133,159 +138,17 @@ class AlertService {
             return false;
         }
 
-        const isTestAlert = alert.provider === "DashboardTest" || alert.provider === "StreamElementsTest";
-        const resolved = isTestAlert ? AlertRepository.removePending(id) : AlertRepository.completePending(id);
+        const resolved = isTestAlertProvider(alert.provider)
+            ? AlertRepository.removePending(id)
+            : AlertRepository.completePending(id);
 
         if (!resolved) {
             return false;
         }
 
-        manager.broadcast({
-            type: MessageType.AlertsUpdated,
-
-            data: {}
-        });
+        this.notifyChanged();
 
         return true;
-    }
-
-    handleFollow(payload: FollowPayload) {
-        this.create(
-            payload.platform,
-
-            StreamElementsEventType.Follow,
-
-            "DashboardTest",
-
-            {
-                user: payload.user
-            }
-        );
-    }
-
-    handleSubscribe(payload: SubscribePayload) {
-        this.create(
-            payload.platform,
-
-            StreamElementsEventType.Subscribe,
-
-            "DashboardTest",
-
-            {
-                user: payload.user,
-
-                months: payload.months ?? 1,
-
-                tier: payload.tier ?? "",
-
-                message: payload.message ?? ""
-            }
-        );
-    }
-
-    handleRaid(payload: RaidPayload) {
-        if (!this.shouldCreateAlert(StreamElementsEventType.Raid, payload.viewers)) {
-            return;
-        }
-
-        this.create(
-            payload.platform,
-
-            StreamElementsEventType.Raid,
-
-            "DashboardTest",
-
-            {
-                user: payload.user,
-
-                viewers: payload.viewers
-            }
-        );
-    }
-
-    handleTip(payload: TipPayload) {
-        if (!this.shouldCreateAlert(StreamElementsEventType.Tip, payload.amount)) {
-            return;
-        }
-
-        this.create(
-            payload.platform,
-
-            StreamElementsEventType.Tip,
-
-            "DashboardTest",
-
-            {
-                user: payload.user,
-
-                amount: payload.amount,
-
-                currency: payload.currency,
-
-                message: payload.message ?? ""
-            }
-        );
-    }
-
-    handleCheer(payload: CheerPayload) {
-        if (!this.shouldCreateAlert(StreamElementsEventType.Cheer, payload.bits)) {
-            return;
-        }
-
-        this.create(
-            payload.platform,
-            StreamElementsEventType.Cheer,
-
-            "DashboardTest",
-
-            {
-                user: payload.user,
-
-                bits: payload.bits,
-
-                message: payload.message ?? ""
-            }
-        );
-    }
-
-    handleSubscribeGifted(payload: SubscribeGiftedPayload) {
-        if (!this.shouldCreateAlert(StreamElementsEventType.SubscribeGifted, payload.count)) {
-            return;
-        }
-
-        this.create(
-            payload.platform,
-
-            StreamElementsEventType.SubscribeGifted,
-
-            "DashboardTest",
-
-            {
-                user: payload.user,
-
-                count: payload.count
-            }
-        );
-    }
-
-    handleSubscribePrime(payload: SubscribePrimePayload) {
-        this.create(
-            payload.platform,
-
-            StreamElementsEventType.SubscribePrime,
-
-            "DashboardTest",
-
-            {
-                user: payload.user,
-
-                months: payload.months ?? 1,
-
-                tier: payload.tier ?? "1",
-
-                message: payload.message ?? ""
-            }
-        );
     }
 }
 

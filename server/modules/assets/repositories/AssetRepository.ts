@@ -1,6 +1,6 @@
 // server/modules/assets/repositories/AssetRepository.ts
 
-import Database from "@/server/services/Database";
+import Database from "@/server/database/Database";
 
 import type { Asset } from "@/shared/models/Asset";
 

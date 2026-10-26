@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 
-import AlertScheduler from "@/server/alerts/AlertScheduler";
+import AlertScheduler from "@/server/modules/alerts/AlertScheduler";
 
 export async function GET() {
     return NextResponse.json({

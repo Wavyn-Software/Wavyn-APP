@@ -8,16 +8,17 @@ import { useEffect, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/core/toast/ToastContext";
 
 import useEvent from "@/core/events/useEvent";
 
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
 
-import { WidgetModerationCode, type WidgetModerationPlatform } from "@/shared/code/widgetModerationCode";
+import { WidgetModerationCode, type WidgetModerationPlatform } from "@/components/StreamElements/widgetModerationCode";
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
+import BackendConfig from "@/config/backend";
 
 type ModalPlatform = "Twitch" | "Kick" | "YouTube";
 
@@ -429,7 +430,7 @@ export default function WidgetModerationModal({
                             </button>
                         ) : (
                             <Link
-                                href={`https://bcknd.xtomanuel.dev/${config.key}-oauth/authorize?origin=wavyn-app`}
+                                href={BackendConfig.oauthAuthorize(config.key)}
                                 target="_blank"
                                 className="widget-moderation-modal__login"
                                 onClick={() => pendingLogins.current.add(platform)}

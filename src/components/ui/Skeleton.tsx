@@ -1,4 +1,4 @@
-// src/components/Panel/Skeleton.tsx
+// src/components/ui/Skeleton.tsx
 
 "use client";
 

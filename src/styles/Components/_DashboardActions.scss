@@ -35,7 +35,18 @@
   &-tests {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 8px;
+
+    // Cada botón ocupa lo que necesita su texto; si no caben, pasan a otra fila.
+    > .panel-button {
+      flex: 1 1 auto;
+      white-space: nowrap;
+
+      > svg {
+        flex-shrink: 0;
+      }
+    }
   }
 
   &-groups {

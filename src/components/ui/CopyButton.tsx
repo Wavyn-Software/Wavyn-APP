@@ -1,4 +1,4 @@
-// src/components/CopyButton/CopyButton.tsx
+// src/components/ui/CopyButton.tsx
 "use client";
 
 import { Check, Copy } from "lucide-react";

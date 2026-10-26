@@ -1,6 +1,6 @@
 // shared/alerts/AlertThresholds.ts
 
-import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 
 export const ALERT_THRESHOLD_MINIMUMS: Partial<Record<StreamElementsEventType, number>> = {
     [StreamElementsEventType.Cheer]: 1,

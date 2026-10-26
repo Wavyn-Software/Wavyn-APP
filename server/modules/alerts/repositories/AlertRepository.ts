@@ -1,6 +1,6 @@
 // server/modules/alerts/repositories/AlertRepository.ts
 
-import Database from "@/server/services/Database";
+import Database from "@/server/database/Database";
 
 import type { AlertRow } from "@/server/database/models/AlertRow";
 import type { Alert } from "@/shared/models/Alert";
@@ -8,6 +8,8 @@ import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
 
 class AlertRepository {
+    private static readonly MAX_HISTORY = 1000;
+
     private map(row: AlertRow): Alert {
         return {
             ...row,
@@ -181,6 +183,27 @@ class AlertRepository {
             WHERE id=?
             `
         ).run(AlertStatus.Completed, Date.now(), id);
+
+        this.pruneHistory();
+    }
+
+    /**
+     * Mantiene solo las alertas completadas más recientes.
+     */
+    private pruneHistory() {
+        Database.prepare(
+            `
+            DELETE FROM alerts
+
+            WHERE status=?
+              AND id NOT IN (
+                  SELECT id FROM alerts
+                  WHERE status=?
+                  ORDER BY finished_at DESC
+                  LIMIT ?
+              )
+            `
+        ).run(AlertStatus.Completed, AlertStatus.Completed, AlertRepository.MAX_HISTORY);
     }
 
     remove(id: string) {

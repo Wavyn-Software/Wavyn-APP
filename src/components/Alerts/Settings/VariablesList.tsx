@@ -1,4 +1,4 @@
-// src/components/Settings/VariablesList.tsx
+// src/components/Alerts/Settings/VariablesList.tsx
 
 import { Braces } from "lucide-react";
 

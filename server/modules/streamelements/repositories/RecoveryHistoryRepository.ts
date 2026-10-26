@@ -1,6 +1,6 @@
 // server/modules/streamelements/repositories/RecoveryHistoryRepository.ts
 
-import Database from "@/server/services/Database";
+import Database from "@/server/database/Database";
 
 import type { RecoveryResult } from "@/shared/models/RecoveryResult";
 

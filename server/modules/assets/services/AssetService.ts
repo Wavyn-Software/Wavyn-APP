@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import AssetRepository from "@/server/modules/assets/repositories/AssetRepository";
-import AssetStorage from "@/server/storage/AssetStorage";
+import AssetStorage from "@/server/modules/assets/AssetStorage";
 
 import type { Asset } from "@/shared/models/Asset";
 import type AssetType from "@/shared/models/AssetType";

@@ -1,4 +1,4 @@
-// src/components/Modal/Modal.tsx
+// src/components/ui/Modal.tsx
 
 "use client";
 

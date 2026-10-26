@@ -4,22 +4,24 @@ import { type WebSocket, WebSocketServer } from "ws";
 
 import { MessageType } from "@/shared/socket/MessageType";
 import type { SocketMessage } from "@/shared/socket/SocketMessage";
+import { OVERLAYS } from "@/shared/overlays/OverlayRegistry";
 
 import type { Lifecycle } from "@/server/core/Lifecycle";
 
 import manager from "./manager";
 
-import AlertEngine from "@/server/alerts/AlertEngine";
+import AlertEngine from "@/server/modules/alerts/AlertEngine";
+import AlertScheduler from "@/server/modules/alerts/AlertScheduler";
+import AlertService from "@/server/modules/alerts/services/AlertService";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 
 import ApplicationHandler from "./handlers/ApplicationHandler";
-import DashboardHandler from "./handlers/DashboardHandler";
 import SchedulerHandler from "./handlers/SchedulerHandler";
 
-import EventBus from "@/server/core/events/EventBus";
+import EventBus from "@/server/events/EventBus";
 
-import ChatCache from "@/server/cache/ChatCache";
+import ChatCache from "@/server/modules/chat/ChatCache";
 
-import CoreEventBus from "@/shared/core/events/EventBus";
 
 import { AppConfig } from "@/config/app";
 
@@ -28,41 +30,51 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 type MessageHandler = (data: any, socket: WebSocket, clientId: string) => void;
 
 /**
+ * Mensajes del panel que crean una alerta de prueba de cada tipo.
+ */
+const TEST_ALERTS: Partial<Record<MessageType, StreamElementsEventType>> = {
+    [MessageType.DashboardFollow]: StreamElementsEventType.Follow,
+    [MessageType.DashboardSubscribe]: StreamElementsEventType.Subscribe,
+    [MessageType.DashboardSubscribeGifted]: StreamElementsEventType.SubscribeGifted,
+    [MessageType.DashboardSubscribePrime]: StreamElementsEventType.SubscribePrime,
+    [MessageType.DashboardRaid]: StreamElementsEventType.Raid,
+    [MessageType.DashboardTip]: StreamElementsEventType.Tip,
+    [MessageType.DashboardCheer]: StreamElementsEventType.Cheer
+};
+
+/**
  * Mensajes que un cliente envía y el servidor reenvía tal cual a
  * todos los clientes (p. ej. un panel que actualiza los ajustes
  * de un overlay).
  */
 const RELAYED_MESSAGES: readonly MessageType[] = [
     MessageType.ApplicationStatusUpdated,
-    MessageType.EventSettingsUpdated,
-    MessageType.SocialMediaSettingsUpdated,
-    MessageType.ChatSettingsUpdated,
-    MessageType.WaChatSettingsUpdated,
-    MessageType.LinealChatSettingsUpdated,
-    MessageType.MultiChatSettingsUpdated,
-    MessageType.VerticalChatSettingsUpdated,
-    MessageType.StartingSoonSettingsUpdated,
-    MessageType.EndingSettingsUpdated,
-    MessageType.BeRightBackSettingsUpdated
+    ...Object.values(OVERLAYS).map(overlay => overlay.updatedMessage)
 ];
 
 function send(socket: WebSocket, message: SocketMessage) {
     socket.send(JSON.stringify(message));
 }
 
+/**
+ * Tras un cambio en la caché del chat hecho desde un panel (borrar o limpiar),
+ * se envía a todos los clientes para que los overlays también lo reflejen.
+ */
+function broadcastChatCache() {
+    manager.broadcast({ type: MessageType.ChatCacheState, data: ChatCache.getAll() });
+}
+
 const HANDLERS: Partial<Record<string, MessageHandler>> = {
-    // Dashboard
-    [MessageType.DashboardFollow]: data => DashboardHandler.follow(data),
-    [MessageType.DashboardSubscribe]: data => DashboardHandler.subscribe(data),
-    [MessageType.DashboardSubscribeGifted]: data => DashboardHandler.SubscribeGifted(data),
-    [MessageType.DashboardRaid]: data =>
-        DashboardHandler.raid({ platform: data.platform, user: data.user, viewers: data.viewers }),
-    [MessageType.DashboardTip]: data => DashboardHandler.tip(data),
-    [MessageType.DashboardCheer]: data => DashboardHandler.cheer(data),
-    [MessageType.DashboardSubscribePrime]: data => DashboardHandler.SubscribePrime(data),
+    // Alertas de prueba del panel
+    ...Object.fromEntries(
+        Object.entries(TEST_ALERTS).map(([messageType, alertType]) => [messageType, (data: any) => AlertService.createTest(alertType, data)])
+    ),
 
     // Overlay de alertas
-    [MessageType.AlertOverlayConnect]: (_data, _socket, clientId) => manager.setAlertOverlayConnected(clientId, true),
+    [MessageType.AlertOverlayConnect]: (_data, _socket, clientId) => {
+        manager.setAlertOverlayConnected(clientId, true);
+        AlertScheduler.notify();
+    },
     [MessageType.AlertOverlayDisconnect]: (_data, _socket, clientId) => manager.setAlertOverlayConnected(clientId, false),
     [MessageType.AlertOverlayGetStatus]: (_data, socket) =>
         send(socket, { type: MessageType.AlertOverlayStatus, data: { connected: manager.hasAlertOverlayClient() } }),
@@ -70,9 +82,16 @@ const HANDLERS: Partial<Record<string, MessageHandler>> = {
 
     // Chat
     [MessageType.ChatCacheGet]: (_data, socket) => send(socket, { type: MessageType.ChatCacheState, data: ChatCache.getAll() }),
-    [MessageType.ChatCacheRemove]: data => ChatCache.removeById(data.messageId),
-    [MessageType.ChatCacheRemoveByUser]: data => ChatCache.removeByUserId(data.userId),
-    [MessageType.ChatCacheClear]: () => ChatCache.clear(),
+    [MessageType.ChatCacheRemove]: data => {
+        if (ChatCache.removeById(data.messageId)) broadcastChatCache();
+    },
+    [MessageType.ChatCacheRemoveByUser]: data => {
+        if (ChatCache.removeByUserId(data.userId).length > 0) broadcastChatCache();
+    },
+    [MessageType.ChatCacheClear]: () => {
+        ChatCache.clear();
+        broadcastChatCache();
+    },
 
     // Scheduler
     [MessageType.AlertSchedulerPause]: () => SchedulerHandler.pause(),
@@ -114,21 +133,17 @@ class WebSocketModule implements Lifecycle {
 
         this.server = websocketServer;
 
+        manager.setHosting(true);
+
         /*
-         * Eventos SocketMessage.
+         * Mensajes del servidor para los clientes. La caché del chat
+         * se mantiene al día antes de reenviarlos.
          */
         EventBus.subscribe(event => {
             if (event.type === MessageType.ChatMessage) {
                 ChatCache.add(event.data as ChatMessage);
             }
 
-            manager.broadcast(event);
-        });
-
-        /*
-         * Eventos internos del sistema.
-         */
-        CoreEventBus.subscribe(event => {
             if (event.type === MessageType.StreamElementsModeration) {
                 const moderation = event.data as {
                     type: "delete-message" | "delete-messages";
@@ -183,6 +198,8 @@ class WebSocketModule implements Lifecycle {
         }
 
         this.server = null;
+
+        manager.setHosting(false);
 
         for (const client of server.clients) {
             client.close();

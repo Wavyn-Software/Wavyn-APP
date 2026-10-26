@@ -2,7 +2,8 @@
 
 import { NextResponse } from "next/server";
 
-import AlertService from "@/server/modules/alerts/services/AlertService";
+import CommandClient from "@/server/commands/CommandClient";
+import { CommandType } from "@/server/commands/CommandType";
 
 interface Context {
     params: Promise<{
@@ -10,16 +11,20 @@ interface Context {
     }>;
 }
 
+/**
+ * La acción la ejecuta el servidor de la aplicación, que es quien
+ * avisa a los paneles y gestiona la cola de alertas.
+ */
 export async function POST(_request: Request, { params }: Context) {
     const { id } = await params;
 
-    const cancelled = AlertService.cancel(id);
-
-    if (!cancelled) {
+    try {
+        await CommandClient.dispatch({ type: CommandType.AlertCancel, data: { id } });
+    } catch (error) {
         return NextResponse.json(
             {
                 ok: false,
-                error: "La alerta no existe o ya no está pendiente."
+                error: error instanceof Error ? error.message : String(error)
             },
             {
                 status: 404

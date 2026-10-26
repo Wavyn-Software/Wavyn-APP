@@ -1,12 +1,12 @@
-// src/components/Settings/AlertSection.tsx
+// src/components/Alerts/Settings/AlertSection.tsx
 
 "use client";
 
 import { Fragment } from "react";
 
-import SettingField from "@/components/Settings/SettingField";
+import SettingField from "@/components/Alerts/Settings/SettingField";
 
-import VariablesList from "@/components/Settings/VariablesList";
+import VariablesList from "@/components/Alerts/Settings/VariablesList";
 
 import type { AlertVariable } from "@/shared/alerts/AlertVariable";
 
@@ -28,6 +28,20 @@ interface Props {
     settingsPrefix?: string;
 }
 
+const ASSET_FIELD_TYPES = new Set(["image", "audio", "video"]);
+
+/**
+ * Valor por defecto con el que se compara el campo para mostrar "restablecer".
+ */
+function getDefaultValue(field: SettingsSection["fields"][number]): string | undefined {
+    if (field.key === "enabled") return "true";
+    if (field.key === "tts.enabled") return "false";
+    if (field.type === "variants") return undefined;
+    if (ASSET_FIELD_TYPES.has(field.type)) return "";
+
+    return field.placeholder;
+}
+
 export default function AlertSection({ section, variables, settings, onChange, variantField, settingsPrefix }: Readonly<Props>) {
     const fields = [
         ...section.fields.filter(field => field.key === "enabled"),
@@ -41,17 +55,8 @@ export default function AlertSection({ section, variables, settings, onChange, v
         <section className="alert-settings-section">
             <div className="alert-settings-section-fields">
                 {fields.map(field => {
-                    const settingKey = `${settingsPrefix ? `${settingsPrefix}.` : ""}${section.id}.${field.key}`;
-                    const defaultValue =
-                        field.key === "enabled"
-                            ? "true"
-                            : field.key === "tts.enabled"
-                              ? "false"
-                              : field.type === "variants"
-                                ? undefined
-                                : field.type === "image" || field.type === "audio" || field.type === "video"
-                                  ? ""
-                                  : field.placeholder;
+                    const settingKey = [settingsPrefix, section.id, field.key].filter(Boolean).join(".");
+                    const defaultValue = getDefaultValue(field);
 
                     return (
                         <Fragment key={settingKey}>

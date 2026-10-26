@@ -10,27 +10,14 @@ import useFont from "@/hooks/useFont";
 
 import type { AlertView } from "@/shared/models/AlertView";
 
-import { resolveAlertAssetUrl } from "./resolveAlertAssetUrl";
+import { isPlural, resolvePluralText } from "@/lib/alertText";
+import { resolveAssetUrl } from "@/lib/assetUrl";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 
 interface Props {
     alert: AlertView;
 
     playAudio?: boolean;
-}
-
-export function resolvePluralText(text: string | undefined, isPlural: boolean) {
-    return text?.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, singular: string, plural: string) => (isPlural ? plural : singular));
-}
-
-export function isPlural(alert: AlertView): boolean {
-    const pluralValue =
-        Number(alert.payload?.count ?? 0) ||
-        Number(alert.payload?.months ?? 0) ||
-        Number(alert.payload?.viewers ?? 0) ||
-        Number(alert.payload?.bits ?? 0);
-
-    return pluralValue > 1;
 }
 
 export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
@@ -79,7 +66,7 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
     const alertSubtitle = resolvePluralText(alert.subtitle, isPlural(alert));
     const alertMessage = alert.payload?.message ?? null;
 
-    const imageUrl = alert.image ? resolveAlertAssetUrl(alert.image, "image") : null;
+    const imageUrl = alert.image ? resolveAssetUrl(alert.image, "image") : null;
 
     const hasImage = Boolean(imageUrl);
 

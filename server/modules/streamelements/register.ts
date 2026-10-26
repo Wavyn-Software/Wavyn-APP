@@ -5,7 +5,7 @@ import ModuleManager from "@/server/core/ModuleManager";
 import StreamElementsModerationModule from "./StreamElementsModerationModule";
 import StreamElementsModule from "./StreamElementsModule";
 
-import { registerStreamElementsCommands } from "./commands/handlers/StreamElementsCommands";
+import { registerStreamElementsCommands } from "./commands/StreamElementsCommands";
 
 export function registerStreamElementsModule() {
     registerStreamElementsCommands();

@@ -1,12 +1,12 @@
-// src/components/Alerts/PendingAlerts.tsx
+// src/components/Alerts/Queue/PendingAlerts.tsx
 
 import { Clock3, Pause, Play } from "lucide-react";
 
-import { SkeletonList } from "@/components/Panel/Skeleton";
+import { SkeletonList } from "@/components/ui/Skeleton";
 
 import type { Alert } from "@/shared/models/Alert";
 
-import AlertCard from "./AlertCard";
+import AlertCard from "@/components/Alerts/Queue/AlertCard";
 
 interface Props {
     alerts: Alert[];

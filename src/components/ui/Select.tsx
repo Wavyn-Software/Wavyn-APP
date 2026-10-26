@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { createPortal } from "react-dom";
 
 import { Check, ChevronDown } from "lucide-react";
 
-interface SettingSelectProps {
+import useDropdownPosition from "@/hooks/useDropdownPosition";
+
+interface SelectProps {
     value: string;
     options: {
         value: string;
@@ -18,82 +20,16 @@ interface SettingSelectProps {
     onChange(value: string): void;
 }
 
-interface DropdownPosition {
-    top: number;
-    left: number;
-    width: number;
-}
-
-export default function SettingSelect({ value, options, disabled = false, onChange }: Readonly<SettingSelectProps>) {
+export default function Select({ value, options, disabled = false, onChange }: Readonly<SelectProps>) {
     const [open, setOpen] = useState(false);
-
-    const [dropdownPosition, setDropdownPosition] = useState<DropdownPosition | null>(null);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
+    const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
+
     const selectedOption = options.find(option => option.value === value);
-
-    /*
-     * Calcula la posición y el ancho del dropdown
-     * directamente a partir del trigger.
-     */
-    const updateDropdownPosition = useCallback(() => {
-        const trigger = triggerRef.current;
-
-        if (!trigger) {
-            return;
-        }
-
-        const rect = trigger.getBoundingClientRect();
-
-        setDropdownPosition({
-            top: rect.bottom + 6,
-            left: rect.left,
-            width: rect.width
-        });
-    }, []);
-
-    /*
-     * Actualiza la posición al abrir.
-     */
-    useEffect(() => {
-        if (!open) {
-            setDropdownPosition(null);
-            return;
-        }
-
-        updateDropdownPosition();
-
-        requestAnimationFrame(() => {
-            updateDropdownPosition();
-        });
-    }, [open, updateDropdownPosition]);
-
-    /*
-     * Mantiene el dropdown pegado al selector
-     * durante scroll y resize.
-     */
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        const handlePositionUpdate = () => {
-            updateDropdownPosition();
-        };
-
-        window.addEventListener("resize", handlePositionUpdate);
-
-        window.addEventListener("scroll", handlePositionUpdate, true);
-
-        return () => {
-            window.removeEventListener("resize", handlePositionUpdate);
-
-            window.removeEventListener("scroll", handlePositionUpdate, true);
-        };
-    }, [open, updateDropdownPosition]);
 
     /*
      * Cierra al pulsar fuera tanto del selector
@@ -137,16 +73,12 @@ export default function SettingSelect({ value, options, disabled = false, onChan
     }
 
     const dropdown =
-        open && dropdownPosition && typeof document !== "undefined"
+        open && dropdownStyle && typeof document !== "undefined"
             ? createPortal(
                   <div
                       ref={dropdownRef}
                       className="form-select-dropdown"
-                      style={{
-                          top: dropdownPosition.top,
-                          left: dropdownPosition.left,
-                          width: dropdownPosition.width
-                      }}
+                      style={dropdownStyle}
                   >
                       <div
                           className="form-select-options"

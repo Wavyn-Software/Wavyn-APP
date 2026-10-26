@@ -4,7 +4,7 @@
 
 import { FileImage, FileVideo, Pencil, Play, Square, Trash2 } from "lucide-react";
 
-import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
+import { resolveAssetUrl } from "@/lib/assetUrl";
 
 import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
@@ -29,7 +29,7 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
     function renderPreview() {
         switch (asset.type) {
             case AssetType.Image: {
-                const src = resolveAlertAssetUrl(asset.path, "image");
+                const src = resolveAssetUrl(asset.path, "image");
 
                 if (!src) {
                     return <FileImage size={22} />;

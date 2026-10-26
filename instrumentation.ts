@@ -1,7 +1,10 @@
 // instrumentation.ts
 
-import ApplicationNotifier from "@/shared/services/ApplicationNotifier";
-
 export async function register() {
-    await ApplicationNotifier.initialize();
+    // El notificador usa módulos de Node (ws, crypto): no se carga en el runtime Edge.
+    if (process.env.NEXT_RUNTIME === "nodejs") {
+        const { default: ApplicationNotifier } = await import("@/server/services/ApplicationNotifier");
+
+        await ApplicationNotifier.initialize();
+    }
 }

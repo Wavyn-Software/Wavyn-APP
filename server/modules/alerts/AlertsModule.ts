@@ -1,13 +1,16 @@
 // server/modules/alerts/AlertsModule.ts
+
 import type { Lifecycle } from "@/server/core/Lifecycle";
+
+import AlertScheduler from "@/server/modules/alerts/AlertScheduler";
 
 const AlertsModule: Lifecycle = {
     async initialize() {
-        // No startup required for alerts at module level currently
+        await AlertScheduler.initialize();
     },
 
     async shutdown() {
-        // No shutdown hooks for alerts currently
+        await AlertScheduler.shutdown();
     }
 };
 

@@ -3,7 +3,7 @@
 import { parse } from "acorn";
 import * as csstree from "css-tree";
 import { type Diagnostic } from "@codemirror/lint";
-import { HtmlValidate } from "html-validate";
+import { HtmlValidate } from "html-validate/browser";
 
 const htmlValidator = new HtmlValidate({
     extends: ["html-validate:recommended"]

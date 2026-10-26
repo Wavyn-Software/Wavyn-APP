@@ -1,4 +1,4 @@
-// server/infrastructure/path/appplicationPath.ts
+// server/infrastructure/path/applicationPath.ts
 
 import fs from "node:fs";
 import path from "node:path";

@@ -1,12 +1,12 @@
-// src/components/Settings/SettingVariantField.tsx
+// src/components/Alerts/Settings/SettingVariantField.tsx
 
 "use client";
 
 import { Copy, Plus, Trash2 } from "lucide-react";
 
-import SettingField from "./SettingField";
+import SettingField from "@/components/Alerts/Settings/SettingField";
 import { PanelField } from "@/components/Panel/Fields";
-import SettingSelect from "./SettingSelect";
+import Select from "@/components/ui/Select";
 
 import type { SettingVariantFieldProps } from "@/shared/settings/SettingVariantFieldProps";
 
@@ -29,7 +29,7 @@ export default function SettingVariantField({
     return (
         <div className="setting-variant-field">
             <PanelField description="Selecciona la variante que deseas editar.">
-                <SettingSelect
+                <Select
                     value={selectedVariantId}
                     options={variants.map(variant => ({
                         value: variant.id,

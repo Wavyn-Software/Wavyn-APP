@@ -1,4 +1,4 @@
-// src/components/Panel/NumberInput.tsx
+// src/components/ui/NumberInput.tsx
 
 "use client";
 

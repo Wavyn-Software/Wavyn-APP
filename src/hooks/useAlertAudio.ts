@@ -31,15 +31,21 @@ export default function useAlertAudio({
         }
 
         async function play() {
-            await AlertAudioService.play(alert);
+            try {
+                await AlertAudioService.play(alert);
+            } catch (error) {
+                // P. ej. el navegador bloquea el autoplay si no se ha interactuado con la página.
+                console.warn("[AlertAudio] No se pudo reproducir el audio de la alerta:", error);
+            } finally {
+                // Siempre se avisa al servidor: si no, la cola espera al timeout de audio (60 s).
+                socket.send({
+                    type: MessageType.AlertAudioEnded,
 
-            socket.send({
-                type: MessageType.AlertAudioEnded,
-
-                data: {
-                    id: alert.id
-                }
-            });
+                    data: {
+                        id: alert.id
+                    }
+                });
+            }
         }
 
         void play();

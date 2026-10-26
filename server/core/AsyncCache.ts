@@ -1,4 +1,4 @@
-// server/cache/AsyncCache.ts
+// server/core/AsyncCache.ts
 
 /**
  * Caché de valores asíncronos por clave.

@@ -1,4 +1,4 @@
-// server/alerts/resolvers/resolveAlertSettings.ts
+// server/modules/alerts/resolvers/resolveAlertSettings.ts
 
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 

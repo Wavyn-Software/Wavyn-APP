@@ -1,4 +1,4 @@
-// server/websocket/manager.ts
+// server/infrastructure/websocket/manager.ts
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 
@@ -9,6 +9,17 @@ import type { Client } from "./types";
 class WebSocketManager {
     private readonly clients = new Map<string, Client>();
     private readonly alertOverlayClients = new Set<string>();
+
+    /** `true` en el proceso que aloja el servidor WebSocket. */
+    private hosting = false;
+
+    setHosting(hosting: boolean) {
+        this.hosting = hosting;
+    }
+
+    isHosting() {
+        return this.hosting;
+    }
 
     add(socket: WebSocket) {
         const id = randomUUID();

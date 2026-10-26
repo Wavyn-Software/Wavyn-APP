@@ -6,6 +6,7 @@ import TwitchModerationService from "@/server/modules/twitch/services/TwitchMode
 import ChatHandler from "@/server/infrastructure/websocket/handlers/ChatHandler";
 import type { AutoModMessage } from "@/shared/models/AutoModMessage";
 import { Platform } from "@/shared/platform/Platform";
+import twitchErrorResponse from "@/server/http/twitchErrorResponse";
 
 type ModerationAction = "deleteMessage" | "warn" | "timeout" | "ban" | "automod";
 
@@ -111,14 +112,6 @@ export async function POST(request: NextRequest) {
             action
         });
     } catch (error) {
-        console.error("[Twitch Moderation API] Error:", error);
-
-        return NextResponse.json(
-            {
-                success: false,
-                error: error instanceof Error ? error.message : "No se pudo ejecutar la acción de moderación."
-            },
-            { status: 500 }
-        );
+        return twitchErrorResponse("[Twitch Moderation API]", error, "No se pudo ejecutar la acción de moderación.");
     }
 }

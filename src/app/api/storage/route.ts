@@ -3,13 +3,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import net from "node:net";
 import crypto from "node:crypto";
 
 import { ZipArchive } from "archiver";
 
 import { getDatabase } from "@/server/database/db";
-import { STORAGE_PATH } from "@/server/infrastructure/path/appplicationPath";
+import { STORAGE_PATH } from "@/server/infrastructure/path/applicationPath";
+import CommandClient from "@/server/commands/CommandClient";
+import { CommandType } from "@/server/commands/CommandType";
 
 function getExportFileName() {
     const now = new Date();
@@ -21,46 +22,6 @@ function getExportFileName() {
     const time = [pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join("-");
 
     return `Wavyn-APP-${date}_${time}.zip`;
-}
-
-function sendCommand(command: object): Promise<{
-    success: boolean;
-    result?: {
-        success?: boolean;
-        message?: string;
-    };
-    error?: string;
-}> {
-    return new Promise((resolve, reject) => {
-        const socket = net.createConnection({
-            host: "127.0.0.1",
-            port: 5182
-        });
-
-        let response = "";
-
-        socket.setEncoding("utf8");
-
-        socket.on("connect", () => {
-            socket.write(JSON.stringify(command));
-        });
-
-        socket.on("data", data => {
-            response += data;
-        });
-
-        socket.on("end", () => {
-            try {
-                resolve(JSON.parse(response));
-            } catch {
-                reject(new Error("El servidor de comandos devolvió una respuesta no válida."));
-            }
-        });
-
-        socket.on("error", error => {
-            reject(error);
-        });
-    });
 }
 
 export async function GET() {
@@ -218,26 +179,19 @@ export async function POST(request: Request) {
          * La importación real se ejecuta en el proceso
          * server/index.ts mediante CommandServer.
          */
-        const response = await sendCommand({
-            type: "storage.import",
+        const result = await CommandClient.dispatch<{ success?: boolean; message?: string }>({
+            type: CommandType.StorageImport,
             data: {
                 filePath: temporaryFilePath
             }
         });
 
         /*
-         * Si CommandServer devuelve un error.
-         */
-        if (!response.success) {
-            throw new Error(response.error ?? "No se ha podido importar el almacenamiento.");
-        }
-
-        /*
          * El StorageService devuelve el resultado
          * de la importación.
          */
-        if (response.result?.success === false) {
-            throw new Error(response.result.message ?? "No se ha podido importar el almacenamiento.");
+        if (result?.success === false) {
+            throw new Error(result.message ?? "No se ha podido importar el almacenamiento.");
         }
 
         /*
@@ -248,7 +202,7 @@ export async function POST(request: Request) {
 
         return Response.json({
             success: true,
-            message: response.result?.message ?? "Almacenamiento importado correctamente."
+            message: result?.message ?? "Almacenamiento importado correctamente."
         });
     } catch (error) {
         console.error("[Storage] Error importando almacenamiento:", error);

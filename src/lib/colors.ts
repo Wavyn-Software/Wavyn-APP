@@ -1,49 +1,73 @@
-export function invertColor(color: string) {
-    const hex = color.replace("#", "").trim();
+// src/lib/colors.ts
 
-    if (hex.length !== 6) {
-        return color;
+type Rgb = [number, number, number];
+
+/** Contraste mínimo para que el nombre se lea (3:1, el de WCAG AA para texto grande o en negrita). */
+const MIN_CONTRAST = 3;
+
+/** Admite `#rgb` y `#rrggbb`; devuelve null con cualquier otro formato. */
+function parseHex(color: string): Rgb | null {
+    let hex = color.replace("#", "").trim();
+
+    if (hex.length === 3) {
+        hex = [...hex].map(char => char + char).join("");
+    }
+
+    if (!/^[\da-f]{6}$/i.test(hex)) {
+        return null;
     }
 
     const value = Number.parseInt(hex, 16);
 
-    if (Number.isNaN(value)) {
-        return color;
-    }
-
-    const r = 255 - ((value >> 16) & 255);
-    const g = 255 - ((value >> 8) & 255);
-    const b = 255 - (value & 255);
-
-    return `rgb(${r}, ${g}, ${b})`;
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-export function getColorSimilarity(color1: string, color2: string) {
-    const hex1 = color1.replace("#", "").trim();
-    const hex2 = color2.replace("#", "").trim();
+function toHex([r, g, b]: Rgb) {
+    return `#${[r, g, b].map(channel => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+}
 
-    if (hex1.length !== 6 || hex2.length !== 6) {
-        return 0;
+/** Luminancia relativa (WCAG 2.x). */
+function luminance([r, g, b]: Rgb) {
+    const [lr, lg, lb] = [r, g, b].map(channel => {
+        const value = channel / 255;
+
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+/** Contraste entre dos colores, de 1 (iguales) a 21 (negro sobre blanco). */
+function contrast(a: Rgb, b: Rgb) {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+
+    return (light + 0.05) / (dark + 0.05);
+}
+
+function invert([r, g, b]: Rgb): Rgb {
+    return [255 - r, 255 - g, 255 - b];
+}
+
+/**
+ * Color del nombre del autor sobre el fondo del mensaje: su propio color o su
+ * color inverso. Se invierte solo si su color no se lee bien sobre el fondo y,
+ * además, el inverso se lee mejor (con fondos de brillo medio a veces no es así).
+ */
+export function getAuthorColor(authorColor: string, backgroundColor: string) {
+    const author = parseHex(authorColor);
+    const background = parseHex(backgroundColor);
+
+    if (!author || !background) {
+        return authorColor;
     }
 
-    const value1 = Number.parseInt(hex1, 16);
-    const value2 = Number.parseInt(hex2, 16);
+    const ownContrast = contrast(author, background);
 
-    if (Number.isNaN(value1) || Number.isNaN(value2)) {
-        return 0;
+    if (ownContrast >= MIN_CONTRAST) {
+        return authorColor;
     }
 
-    const r1 = (value1 >> 16) & 255;
-    const g1 = (value1 >> 8) & 255;
-    const b1 = value1 & 255;
+    const inverted = invert(author);
 
-    const r2 = (value2 >> 16) & 255;
-    const g2 = (value2 >> 8) & 255;
-    const b2 = value2 & 255;
-
-    const distance = Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
-
-    const maxDistance = Math.sqrt(255 ** 2 * 3);
-
-    return 1 - distance / maxDistance;
+    return contrast(inverted, background) > ownContrast ? toHex(inverted) : authorColor;
 }

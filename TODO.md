@@ -2,14 +2,6 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
--   [ ] Alineacion del estado de las alertas
--   [ ] Arreglar el tts
--   [ ] El último dropdown de las opciones de eventos
--   [ ] La alineaciónd de los textos de eventos es centrada
--   [ ] Revisar si está aun programado la detección de mensajes elimiandos en YouTube, y si lo está quitarlo
-
--   [ ] Revisar /shared y /server para reorganizar el codigo y optimizarlo
-
 ## Futuro / dependencias externas
 
 -   [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.

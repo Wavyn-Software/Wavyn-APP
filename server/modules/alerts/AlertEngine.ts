@@ -1,14 +1,16 @@
-// server/alerts/AlertEngine.ts
+// server/modules/alerts/AlertEngine.ts
+
+import { setTimeout as wait } from "node:timers/promises";
+
+import ResolverRegistry from "@/server/modules/alerts/resolvers/ResolverRegistry";
 
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 
 import manager from "@/server/infrastructure/websocket/manager";
 
+import { isTestAlertProvider } from "@/shared/models/Alert";
+import type { AlertView } from "@/shared/models/AlertView";
 import { MessageType } from "@/shared/socket/MessageType";
-
-import TemplateService from "@/server/services/TemplateService";
-
-import AlertPlayer from "./AlertPlayer";
 
 export default class AlertEngine {
     private static readonly AUDIO_TIMEOUT = 60_000;
@@ -22,6 +24,23 @@ export default class AlertEngine {
             return;
         }
 
+        let view: AlertView;
+
+        try {
+            const resolver = ResolverRegistry.get(alert.type);
+
+            if (!resolver) {
+                throw new Error(`Resolver no encontrado para ${alert.type}`);
+            }
+
+            view = resolver.build(alert);
+        } catch (error) {
+            // Si no se puede mostrar, se da por terminada para no bloquear la cola.
+            console.error(`[AlertEngine] No se pudo preparar la alerta ${alert.id}:`, error);
+            AlertRepository.setCompleted(alert.id);
+            return;
+        }
+
         AlertRepository.setPlaying(alert.id);
 
         manager.broadcast({
@@ -29,8 +48,6 @@ export default class AlertEngine {
 
             data: {}
         });
-
-        const view = TemplateService.build(alert);
 
         const audioEnded = AlertEngine.waitForAudio(alert.id);
 
@@ -40,9 +57,9 @@ export default class AlertEngine {
             data: view
         });
 
-        await Promise.all([AlertPlayer.wait(view.duration), audioEnded]);
+        await Promise.all([wait(view.duration), audioEnded]);
 
-        if (alert.provider === "DashboardTest" || alert.provider === "StreamElementsTest") {
+        if (isTestAlertProvider(alert.provider)) {
             AlertRepository.remove(alert.id);
         } else {
             AlertRepository.setCompleted(alert.id);

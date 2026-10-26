@@ -11,11 +11,14 @@ import AssetPreview from "@/components/Assets/AssetPreview";
 import AssetSearch from "@/components/Assets/AssetSearch";
 import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsset";
 
-import ConfirmModal from "@/components/Modal/ConfirmModal";
-import RenameAssetModal from "@/components/Modal/RenameAssetModal";
-import Skeleton from "@/components/Panel/Skeleton";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import RenameAssetModal from "@/components/Assets/RenameAssetModal";
+import Skeleton from "@/components/ui/Skeleton";
+
+import { useToast } from "@/core/toast/ToastContext";
 
 import useAssets from "@/hooks/useAssets";
+import { apiRequest } from "@/lib/api";
 import useAudioPreview from "@/hooks/useAudioPreview";
 
 import type { Asset } from "@/shared/models/Asset";
@@ -32,6 +35,8 @@ interface Props {
 const ITEMS_PER_PAGE = 10;
 
 export default function AssetSelector({ type, value, onChange }: Readonly<Props>) {
+    const toast = useToast();
+
     const { assets, loading, reload } = useAssets();
 
     const { playing, progress, formattedCurrentTime, formattedDuration, play, stop } = useAudioPreview();
@@ -89,27 +94,19 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
         setRenaming(true);
 
         try {
-            const response = await fetch(`/api/assets/rename/${renameAsset.id}`, {
+            await apiRequest(`/api/assets/rename/${renameAsset.id}`, {
                 method: "PATCH",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    name
-                })
+                body: { name },
+                fallbackError: "No se pudo renombrar el archivo."
             });
-
-            if (!response.ok) {
-                throw new Error("No se pudo renombrar el archivo.");
-            }
 
             setRenameAsset(null);
 
             await reload();
         } catch (error) {
             console.error("Error renombrando asset:", error);
+
+            toast.error({ title: "No se pudo renombrar el archivo", message: error instanceof Error ? error.message : undefined });
         } finally {
             setRenaming(false);
         }
@@ -123,13 +120,10 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
         setDeleting(true);
 
         try {
-            const response = await fetch(`/api/assets/delete/${deleteAsset.id}`, {
-                method: "DELETE"
+            await apiRequest(`/api/assets/delete/${deleteAsset.id}`, {
+                method: "DELETE",
+                fallbackError: "No se pudo eliminar el archivo."
             });
-
-            if (!response.ok) {
-                throw new Error("No se pudo eliminar el archivo.");
-            }
 
             if (value === deleteAsset.path) {
                 onChange("");
@@ -144,6 +138,8 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
             await reload();
         } catch (error) {
             console.error("Error eliminando asset:", error);
+
+            toast.error({ title: "No se pudo eliminar el archivo", message: error instanceof Error ? error.message : undefined });
         } finally {
             setDeleting(false);
         }

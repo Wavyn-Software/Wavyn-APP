@@ -5,19 +5,24 @@
 import { MessageSquareMore } from "lucide-react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
-import { ColorField, NumberField } from "@/components/Panel/Fields";
+import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSection";
+import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
+import ClearChatButton from "@/components/Chat/ClearChatButton";
+import { ColorField, NumberField, SwitchField } from "@/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 
-import useVerticalChatSettings from "@/hooks/useVerticalChatSettings";
-
-import { MessageType } from "@/shared/socket/MessageType";
+import useChatPersistent from "@/hooks/useChatPersistent";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 export default function VerticalChatPanel() {
-    const { settings, defaults, loading, saving, bind, patch } = useVerticalChatSettings({
-        broadcast: MessageType.VerticalChatSettingsUpdated
+    const { settings, defaults, loading, saving, bind, change, patch } = useOverlaySettingsOf("vertical-chat", {
+        broadcast: true
     });
+
+    // La caché de mensajes es común a todos los overlays de chat.
+    const { clear } = useChatPersistent();
 
     return (
         <PanelPage
@@ -27,6 +32,13 @@ export default function VerticalChatPanel() {
             loading={loading}
         >
             <ChatConnectionSection />
+
+            <ChatPlatformsSection
+                value={settings.enableChats}
+                onChange={value => change("enableChats", value)}
+            />
+
+            <ClearChatButton onClear={clear} />
 
             <PanelSection
                 title="Color de referencia"
@@ -38,13 +50,15 @@ export default function VerticalChatPanel() {
                 />
             </PanelSection>
 
-            <PanelSection title="Badges">
+            <PanelSection
+                title="Eliminar mensajes después de un tiempo"
+                description="Establece el tiempo de vida de los mensajes. 0 = ∞ (no se elimina)."
+            >
                 <NumberField
-                    label="Altura de las badges"
-                    unit="px"
-                    min={8}
-                    max={120}
-                    {...bind("badgeHeight")}
+                    label="Tiempo de vida de los mensajes"
+                    unit="segundos"
+                    min={0}
+                    {...bind("messageTimeout")}
                 />
             </PanelSection>
 
@@ -61,6 +75,38 @@ export default function VerticalChatPanel() {
                 defaultValue={defaults.messageStyle}
                 colorKey="fontColor"
                 onChange={values => patch("messageStyle", values)}
+            />
+
+            <PanelSection
+                title="Imágenes"
+                description="Tamaño y fuentes de los emotes y los badges."
+            >
+                <div className="panel-grid panel-grid--2">
+                    <PanelGroup title="Emotes">
+                        <SwitchField
+                            label="Usar emotes de 7TV"
+                            {...bind("enableEmote", "7TV")}
+                        />
+                    </PanelGroup>
+
+                    <PanelGroup title="Badges">
+                        <NumberField
+                            label="Altura de las badges"
+                            unit="px"
+                            min={8}
+                            max={120}
+                            {...bind("badgeHeight")}
+                        />
+                    </PanelGroup>
+                </div>
+            </PanelSection>
+
+            <ChatMessageFiltersSection
+                ignoreCommands={settings.ignoreCommands}
+                ignoreUsers={settings.ignoreUsers}
+                defaultIgnoreCommands={defaults.ignoreCommands}
+                onIgnoreCommandsChange={value => change("ignoreCommands", value)}
+                onIgnoreUsersChange={value => change("ignoreUsers", value)}
             />
         </PanelPage>
     );

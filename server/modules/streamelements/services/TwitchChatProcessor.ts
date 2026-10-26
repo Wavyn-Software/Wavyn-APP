@@ -1,5 +1,6 @@
 // server/modules/streamelements/services/TwitchChatProcessor.ts
 
+import TwitchConfig from "@/config/twitch";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
 import { Platform } from "@/shared/platform/Platform";
@@ -15,7 +16,7 @@ class TwitchChatProcessor {
                 return {
                     type: "emote",
                     text: fragment.text,
-                    imageUrl: `https://static-cdn.jtvnw.net/emoticons/v2/${fragment.emote.id}/default/dark/3.0`
+                    imageUrl: `${TwitchConfig.emotesCdn}/${fragment.emote.id}/default/dark/3.0`
                 };
             }
 

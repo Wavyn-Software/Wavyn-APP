@@ -4,7 +4,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, Wrench, WrenchOff, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
@@ -13,27 +13,17 @@ import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/Mode
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useTooltip from "@/hooks/useTooltip";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import { useToast } from "@/contexts/ToastContext";
 
-import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChatScrollPause from "@/hooks/useChatScrollPause";
 import useMultiChat from "@/hooks/useMultiChat";
-import useMultiChatSettings from "@/hooks/useMultiChatSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
-import { moderate, type ModerationAction } from "@/services/ChatModerationService";
-import { replyToMessage } from "@/services/ChatReplyService";
-import { getPinnedMessage, pinMessage, type PinnedMessage, sendPinnedMessage, unpinMessage } from "@/services/ChatPinService";
-
-import type { AutoModMessage } from "@/shared/models/AutoModMessage";
-import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
-import { MessageType } from "@/shared/socket/MessageType";
-
-type ModalAction = Exclude<ModerationAction, "deleteMessage">;
 
 async function openChatLink(url: string) {
     try {
@@ -107,221 +97,32 @@ function PausedStatus({
 }
 
 export default function MultiChatPanel() {
-    const toast = useToast();
     const tooltip = useTooltip();
 
-    const { settings, loading, saving, change } = useMultiChatSettings({ broadcast: MessageType.MultiChatSettingsUpdated });
+    const { settings, loading, saving, change } = useOverlaySettingsOf("multi-chat", { broadcast: true });
 
     const { messages, remove, removeByUserId, clear } = useMultiChat();
 
-    const [heldAutoModMessages, setHeldAutoModMessages] = useState<AutoModMessage[]>([]);
-    const [resolvingAutoModId, setResolvingAutoModId] = useState<string | null>(null);
-
     const [showConfiguration, setShowConfiguration] = useState(false);
 
-    const [modal, setModal] = useState<{ action: ModalAction; message: ChatMessage } | null>(null);
-    const [modalLoading, setModalLoading] = useState(false);
-
-    /*
-     * Mensajes fijados (solo Twitch). `pinModal.message` = fijar un mensaje
-     * del chat; sin mensaje = escribir uno nuevo que se envía y se fija.
-     */
+    // Fijar y responder: solo con la cuenta de moderación de la plataforma conectada.
     const { status } = useApplicationStatus();
     const canPinTwitch = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
-
-    // Responder: solo en las plataformas con la cuenta de moderación conectada.
-    const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
-    const [replySending, setReplySending] = useState(false);
-
     const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
 
-    async function sendReply(text: string) {
-        if (!replyTo || replySending) return;
+    const { pinned, pinModal, setPinModal, pinLoading, confirmPin, unpin } = usePinnedMessage(canPinTwitch);
 
-        setReplySending(true);
+    const { replyTo, setReplyTo, replySending, sendReply } = useChatReply();
 
-        try {
-            await replyToMessage(replyTo, text);
+    const { heldAutoModMessages, resolvingAutoModId, resolveAutoModMessage } = useAutoModQueue();
 
-            setReplyTo(null);
-        } catch (error) {
-            console.error("[MultiChatPanel] Error respondiendo al mensaje:", error);
-
-            toast.error({
-                title: "No se pudo enviar la respuesta",
-                message: error instanceof Error ? error.message : "Error al responder."
-            });
-        } finally {
-            setReplySending(false);
-        }
-    }
-
-    const [pinModal, setPinModal] = useState<{ message?: ChatMessage } | null>(null);
-    const [pinLoading, setPinLoading] = useState(false);
-    const [pinned, setPinned] = useState<PinnedMessage | null>(null);
-
-    const refreshPinned = useCallback(async () => {
-        try {
-            setPinned(await getPinnedMessage());
-        } catch (error) {
-            // No es crítico (p. ej. token caducado): solo deja de mostrarse el aviso.
-            console.warn("[MultiChatPanel] No se pudo obtener el mensaje fijado:", error);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (canPinTwitch) {
-            void refreshPinned();
-        } else {
-            setPinned(null);
-        }
-    }, [canPinTwitch, refreshPinned]);
-
-    // Al caducar el mensaje fijado, se vuelve a consultar.
-    useEffect(() => {
-        if (!pinned?.endsAt) return;
-
-        const remaining = new Date(pinned.endsAt).getTime() - Date.now();
-        const timer = window.setTimeout(() => void refreshPinned(), Math.max(0, remaining) + 1000);
-
-        return () => window.clearTimeout(timer);
-    }, [pinned, refreshPinned]);
-
-    async function confirmPin(durationSeconds: number | null, text?: string) {
-        if (!pinModal || pinLoading) return;
-
-        setPinLoading(true);
-
-        try {
-            if (pinModal.message) {
-                await pinMessage(pinModal.message.id, durationSeconds);
-            } else {
-                await sendPinnedMessage(text ?? "", durationSeconds);
-            }
-
-            toast.success({ title: "Mensaje fijado", message: "El mensaje se ha fijado en el chat de Twitch.", duration: 3000 });
-
-            setPinModal(null);
-
-            await refreshPinned();
-        } catch (error) {
-            console.error("[MultiChatPanel] Error fijando el mensaje:", error);
-
-            toast.error({
-                title: "No se pudo fijar el mensaje",
-                message: error instanceof Error ? error.message : "Error al fijar el mensaje."
-            });
-        } finally {
-            setPinLoading(false);
-        }
-    }
-
-    async function unpin() {
-        if (!pinned) return;
-
-        try {
-            await unpinMessage(pinned.messageId);
-
-            setPinned(null);
-        } catch (error) {
-            console.error("[MultiChatPanel] Error desfijando el mensaje:", error);
-
-            toast.error({
-                title: "No se pudo desfijar el mensaje",
-                message: error instanceof Error ? error.message : "Error al desfijar el mensaje."
-            });
-        }
-    }
-
-    const scroll = useChatScrollPause(messages, heldAutoModMessages, showConfiguration);
-
-    useEvent<AutoModMessage>(MessageType.AutoModMessageHeld, message => {
-        setHeldAutoModMessages(current => (current.some(item => item.id === message.id) ? current : [...current, message]));
+    const { modal, modalLoading, handleModerate, confirmModal, closeModal } = useChatModeration({
+        remove,
+        removeByUserId,
+        onAction: () => tooltip.hide()
     });
 
-    async function resolveAutoModMessage(message: AutoModMessage, decision: "ALLOW" | "DENY") {
-        if (resolvingAutoModId) return;
-
-        setResolvingAutoModId(message.id);
-
-        try {
-            await moderate(Platform.Twitch, { action: "automod", messageId: message.id, decision, heldMessage: message });
-
-            setHeldAutoModMessages(current => current.filter(item => item.id !== message.id));
-        } catch (error) {
-            console.error("[MultiChatPanel] Error resolviendo mensaje de AutoMod:", error);
-        } finally {
-            setResolvingAutoModId(null);
-        }
-    }
-
-    async function deleteMessage(message: ChatMessage) {
-        try {
-            await moderate(message.platform, { action: "deleteMessage", messageId: message.id });
-
-            // YouTube no notifica la eliminación por el socket.
-            if (message.platform === Platform.YouTube) {
-                remove(message.id);
-                toast.success({ title: "Mensaje eliminado", message: "El mensaje se eliminó del chat de YouTube." });
-            }
-        } catch (error) {
-            console.error("[MultiChatPanel] Error eliminando mensaje:", error);
-
-            toast.error({
-                title: "No se pudo eliminar el mensaje",
-                message: error instanceof Error ? error.message : "No se pudo eliminar el mensaje."
-            });
-        }
-    }
-
-    function handleModerate(action: ModerationAction, message: ChatMessage) {
-        tooltip.hide();
-
-        if (action === "deleteMessage") {
-            void deleteMessage(message);
-            return;
-        }
-
-        setModal({ action, message });
-    }
-
-    async function confirmModal(value: string | number) {
-        if (!modal || modalLoading) return;
-
-        const { action, message } = modal;
-        const userId = message.user.id;
-
-        setModalLoading(true);
-
-        try {
-            if (action === "timeout") {
-                await moderate(message.platform, { action, userId, duration: Number(value) });
-            } else if (action === "warn") {
-                await moderate(message.platform, { action, userId, reason: String(value) });
-            } else {
-                await moderate(message.platform, { action, userId, reason: String(value) || undefined });
-            }
-
-            if (action === "warn") {
-                remove(message.id);
-            } else {
-                removeByUserId(userId);
-            }
-
-            setModal(null);
-        } catch (error) {
-            console.error(`[MultiChatPanel] Error aplicando ${action}:`, error);
-
-            toast.error({
-                title: "No se pudo completar la acción",
-                message: error instanceof Error ? error.message : "Error de moderación."
-            });
-        } finally {
-            setModalLoading(false);
-        }
-    }
-
-    const closeModal = () => setModal(null);
+    const scroll = useChatScrollPause(messages, heldAutoModMessages, showConfiguration);
 
     return (
         <PanelPage

@@ -6,11 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
 import useChatPersistent from "@/hooks/useChatPersistent";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import useSevenTVEmotes from "@/hooks/useSevenTVEmotes";
 
 import { decorateMessage, getMessageText, getPlatformSettingKey, type ChatPlatformKey } from "@/lib/chat/fragments";
 
-import type { MessageType } from "@/shared/socket/MessageType";
+import { OVERLAYS } from "@/shared/overlays/OverlayRegistry";
 
 type PlatformRecord<T> = Record<ChatPlatformKey, T>;
 
@@ -25,26 +26,27 @@ export interface FilterableChatSettings {
     messageTimeout: number;
 }
 
-interface SettingsHookResult<T> {
-    settings: T;
-    updateFromServer: (settings: T) => void;
+type ChatOverlayId = "chat" | "wa-chat" | "lineal-chat" | "vertical-chat";
+
+interface OverlayChatOptions {
+    /** Convierte las URL de los mensajes en enlaces. */
+    parseLinks?: boolean;
 }
 
 /**
- * Lógica compartida de los overlays Chat, WA-Chat y Lineal-Chat:
+ * Lógica compartida de los overlays de chat (Chat, WA-Chat, Lineal-Chat y Vertical Chat):
  * filtra los mensajes de la caché según los ajustes, aplica el
  * tiempo de vida y añade emotes 7TV y emojis.
  */
-export default function useOverlayChat<T extends FilterableChatSettings>(
-    { settings, updateFromServer }: SettingsHookResult<T>,
-    settingsUpdatedType: MessageType
-) {
+export default function useOverlayChat<K extends ChatOverlayId>(overlay: K, { parseLinks = false }: OverlayChatOptions = {}) {
+    const { settings, updateFromServer } = useOverlaySettingsOf(overlay);
+
     const { messages, remove, removeByUserId, clear } = useChatPersistent();
     const [now, setNow] = useState(() => Date.now());
 
     const getEmotes = useSevenTVEmotes(settings.enableEmote["7TV"]);
 
-    useEvent<T>(settingsUpdatedType, updateFromServer);
+    useEvent<typeof settings>(OVERLAYS[overlay].updatedMessage, updateFromServer);
 
     const { enableChats, ignoreCommands, ignoreUsers, messageTimeout } = settings;
 
@@ -71,8 +73,8 @@ export default function useOverlayChat<T extends FilterableChatSettings>(
     }, [messages, enableChats, ignoreCommands, ignoreUsers]);
 
     const decoratedMessages = useMemo(
-        () => visibleMessages.map(message => decorateMessage(message, { emotes: getEmotes(message) })),
-        [visibleMessages, getEmotes]
+        () => visibleMessages.map(message => decorateMessage(message, { emotes: getEmotes(message), parseLinks })),
+        [visibleMessages, getEmotes, parseLinks]
     );
 
     const lifetime = messageTimeout * 1000;

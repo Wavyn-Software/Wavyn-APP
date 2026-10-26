@@ -14,14 +14,13 @@ import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection from "@/components/Panel/PanelSection";
 import SocialMediaPreview from "@/components/SocialMedia/SocialMediaPreview";
 
-import useSocialMediaSettings from "@/hooks/useSocialMediaSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import type { SocialMediaItem } from "@/shared/models/SocialMediaSettings";
-import { MessageType } from "@/shared/socket/MessageType";
 
 export default function SocialMediaPanel() {
-    const { settings, defaults, loading, saving, change, patch, bind, setSettings } = useSocialMediaSettings({
-        broadcast: MessageType.SocialMediaSettingsUpdated
+    const { settings, defaults, loading, saving, change, patch, bind, setSettings } = useOverlaySettingsOf("social-media", {
+        broadcast: true
     });
 
     const { iconStyle } = settings;

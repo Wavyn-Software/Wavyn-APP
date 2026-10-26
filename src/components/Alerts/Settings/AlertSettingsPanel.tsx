@@ -1,20 +1,21 @@
-// src/components/Alerts/AlertSettingsPanel.tsx
+// src/components/Alerts/Settings/AlertSettingsPanel.tsx
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { LoaderCircle, Play, Square } from "lucide-react";
 
-import TtsVoiceSelector from "@/components/Alerts/TtsVoiceSelector";
+import TtsVoiceSelector from "@/components/Alerts/Settings/TtsVoiceSelector";
 import { PanelField, SwitchField } from "@/components/Panel/Fields";
+import { PanelGroup } from "@/components/Panel/PanelSection";
 
-import TtsPreviewService from "@/services/TtsPreviewService";
+import TtsPreviewService, { type TtsPreviewState } from "@/services/TtsPreviewService";
 
-import AlertSection from "@/components/Alerts/AlertSection";
-import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
+import AlertSection from "@/components/Alerts/Settings/AlertSection";
+import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/core/toast/ToastContext";
 import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
@@ -50,6 +51,18 @@ interface Props {
 
 const VARIANT_FIELDS = new Set(["title", "subtitle", "image", "sound"]);
 
+/** Icono del botón de probar la voz según el estado de la prueba. */
+const PREVIEW_ICONS: Record<TtsPreviewState, ReactNode> = {
+    loading: (
+        <LoaderCircle
+            size={14}
+            className="panel-spin"
+        />
+    ),
+    playing: <Square size={12} />,
+    idle: <Play size={14} />
+};
+
 export default function AlertSettingsPanel({
     platform,
     alert,
@@ -76,7 +89,7 @@ export default function AlertSettingsPanel({
 
     const [previewVoiceId, setPreviewVoiceId] = useState<TikTokVoice | undefined>(TtsPreviewService.getVoiceId());
 
-    const { warning } = useToast();
+    const { warning, error: errorToast } = useToast();
 
     useEffect(() => {
         return TtsPreviewService.subscribe((state, voiceId) => {
@@ -118,6 +131,11 @@ export default function AlertSettingsPanel({
             await TtsPreviewService.play(text, voiceId);
         } catch (error) {
             console.error("[TTS] Error probando voz:", error);
+
+            errorToast({
+                title: "No se pudo reproducir la voz",
+                message: error instanceof Error ? error.message : "La petición de TTS ha fallado."
+            });
 
             if (previewSource === source && previewVoiceId === voiceId) {
                 setPreviewSource(null);
@@ -250,9 +268,10 @@ export default function AlertSettingsPanel({
 
             {/* Todo lo del TTS junto: activarlo, elegir la voz y probarla. */}
             {EventsWithMessage.includes(alert.id) && (
-                <div className="panel-group alert-settings-tts">
-                    <span className="panel-field__label">Texto a voz (TTS)</span>
-
+                <PanelGroup
+                    title="Texto a voz (TTS)"
+                    className="alert-settings-tts"
+                >
                     <SwitchField
                         label="Activar TTS"
                         value={variant.tts?.enabled ?? false}
@@ -316,20 +335,11 @@ export default function AlertSettingsPanel({
                                     }
                                 }}
                             >
-                                {previewSource === "global" && previewState === "loading" ? (
-                                    <LoaderCircle
-                                        size={14}
-                                        className="panel-spin"
-                                    />
-                                ) : previewSource === "global" && previewState === "playing" ? (
-                                    <Square size={12} />
-                                ) : (
-                                    <Play size={14} />
-                                )}
+                                {PREVIEW_ICONS[previewSource === "global" ? previewState : "idle"]}
                             </button>
                         </div>
                     </PanelField>
-                </div>
+                </PanelGroup>
             )}
         </div>
     );

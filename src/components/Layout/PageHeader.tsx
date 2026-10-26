@@ -1,4 +1,4 @@
-// src/components/Page/PageHeader.tsx
+// src/components/Layout/PageHeader.tsx
 
 "use client";
 

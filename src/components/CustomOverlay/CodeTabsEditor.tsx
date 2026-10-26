@@ -3,7 +3,7 @@
 "use client";
 
 import { Save } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import CodeEditor from "@/components/CodeEditor/CodeEditor";
 
@@ -18,66 +18,109 @@ const TABS: { id: CodeTab; label: string; language: "html" | "css" | "javascript
 ];
 
 interface Props {
+    /** Código guardado. */
     sources: CodeSources;
-    onChange: (tab: CodeTab, value: string) => void;
-    onSave: (tab: CodeTab) => void;
-    /** Guarda también al perder el foco. */
-    saveOnBlur?: boolean;
+    /** Se llama al guardar (botón o Ctrl+S) con el código de las tres pestañas. */
+    onSave: (sources: CodeSources) => void;
     label?: string;
 }
 
 /**
- * Editor de código con pestañas HTML / CSS / JS y botón de guardar.
+ * Editor de código con pestañas HTML / CSS / JS.
+ *
+ * Los cambios no se guardan solos: se editan en local y solo se guardan
+ * con el botón o con Ctrl+S. Mientras haya cambios sin guardar se avisa.
+ *
+ * Para editar otro código (p. ej. otra alerta o variante), el padre debe
+ * cambiar la `key` del componente, así se descarta el borrador anterior.
  */
-export default function CodeTabsEditor({
-    sources,
-    onChange,
-    onSave,
-    saveOnBlur = false,
-    label = "Código personalizado"
-}: Readonly<Props>) {
+export default function CodeTabsEditor({ sources, onSave, label = "Código personalizado" }: Readonly<Props>) {
     const [tab, setTab] = useState<CodeTab>("html");
+
+    const [draft, setDraft] = useState<CodeSources>(sources);
+
+    const isTabDirty = (id: CodeTab) => draft[id] !== sources[id];
+
+    const dirty = TABS.some(item => isTabDirty(item.id));
+
+    const previousSources = useRef(sources);
+
+    /*
+     * Si el código guardado cambia desde fuera y no había nada pendiente
+     * respecto al valor anterior, el borrador se sincroniza.
+     */
+    useEffect(() => {
+        const previous = previousSources.current;
+
+        previousSources.current = sources;
+
+        setDraft(currentDraft => (TABS.every(item => currentDraft[item.id] === previous[item.id]) ? sources : currentDraft));
+    }, [sources.html, sources.css, sources.js]);
 
     const current = TABS.find(item => item.id === tab) ?? TABS[0];
 
+    function save() {
+        if (dirty) {
+            onSave(draft);
+        }
+    }
+
     return (
-        <div className="code-tabs">
-            <div
-                className="code-tabs__list"
-                role="tablist"
-                aria-label={label}
-            >
-                {TABS.map(item => (
-                    <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === item.id}
-                        className={`code-tabs__tab ${tab === item.id ? "code-tabs__tab--active" : ""}`}
-                        onClick={() => setTab(item.id)}
+        <div className={`code-tabs ${dirty ? "code-tabs--dirty" : ""}`}>
+            <div className="code-tabs__header">
+                <div
+                    className="code-tabs__list"
+                    role="tablist"
+                    aria-label={label}
+                >
+                    {TABS.map(item => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === item.id}
+                            className={`code-tabs__tab ${tab === item.id ? "code-tabs__tab--active" : ""}`}
+                            onClick={() => setTab(item.id)}
+                        >
+                            {item.label}
+
+                            {isTabDirty(item.id) && (
+                                <span
+                                    className="code-tabs__dirty-dot"
+                                    title="Cambios sin guardar"
+                                />
+                            )}
+                        </button>
+                    ))}
+                </div>
+
+                {dirty && (
+                    <div
+                        className="code-tabs__unsaved"
+                        role="status"
                     >
-                        {item.label}
-                    </button>
-                ))}
+                        <span>Hay cambios sin guardar</span>
+
+                        <button
+                            type="button"
+                            className="code-tabs__unsaved-save"
+                            onClick={save}
+                            title="Guardar (Ctrl+S)"
+                        >
+                            <Save size={13} />
+                            Guardar
+                        </button>
+                    </div>
+                )}
             </div>
 
             <div className="code-tabs__editor">
                 <CodeEditor
-                    value={sources[tab]}
+                    value={draft[tab]}
                     language={current.language}
-                    onChange={value => onChange(tab, value)}
-                    onBlur={saveOnBlur ? () => onSave(tab) : undefined}
+                    onChange={value => setDraft(currentDraft => ({ ...currentDraft, [tab]: value }))}
+                    onSave={save}
                 />
-
-                <button
-                    type="button"
-                    className="code-tabs__save"
-                    onClick={() => onSave(tab)}
-                    title="Guardar código"
-                    aria-label="Guardar código"
-                >
-                    <Save size={16} />
-                </button>
             </div>
         </div>
     );

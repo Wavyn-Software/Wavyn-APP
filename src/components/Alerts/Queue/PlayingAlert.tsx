@@ -1,10 +1,10 @@
-// src/components/Alerts/PlayingAlert.tsx
+// src/components/Alerts/Queue/PlayingAlert.tsx
 
 import { PlayCircle } from "lucide-react";
 
 import type { Alert } from "@/shared/models/Alert";
 
-import AlertCard from "./AlertCard";
+import AlertCard from "@/components/Alerts/Queue/AlertCard";
 
 interface Props {
     alert: Alert | null;

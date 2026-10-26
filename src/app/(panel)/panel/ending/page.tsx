@@ -6,12 +6,10 @@ import { PowerOff } from "lucide-react";
 
 import CustomOverlayCodePanel from "@/components/CustomOverlay/CustomOverlayCodePanel";
 
-import useEndingSettings from "@/hooks/useEndingSettings";
-
-import { MessageType } from "@/shared/socket/MessageType";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 export default function EndingPanel() {
-    const source = useEndingSettings({ broadcast: MessageType.EndingSettingsUpdated });
+    const source = useOverlaySettingsOf("ending", { broadcast: true });
 
     return (
         <CustomOverlayCodePanel

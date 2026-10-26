@@ -12,14 +12,13 @@ import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection from "@/components/Panel/PanelSection";
 
 import useEventCountdown from "@/hooks/useEventCountdown";
-import useEventSettings from "@/hooks/useEventSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import useTooltip from "@/hooks/useTooltip";
 
 import AssetType from "@/shared/models/AssetType";
 import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
-import { MessageType } from "@/shared/socket/MessageType";
 
-import { formatEventDate } from "@/utils/eventFormatters";
+import { formatEventDate } from "@/lib/eventFormatters";
 
 type StyleKey = "titleStyle" | "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle" | "hashtagStyle";
 
@@ -37,8 +36,8 @@ function formatNumber(value: number) {
 }
 
 export default function EventPanel() {
-    const { settings, defaults, loading, saving, change, patch, bind } = useEventSettings({
-        broadcast: MessageType.EventSettingsUpdated
+    const { settings, defaults, loading, saving, change, patch, bind } = useOverlaySettingsOf("event", {
+        broadcast: true
     });
 
     const countdown = useEventCountdown(settings.date, settings.time);

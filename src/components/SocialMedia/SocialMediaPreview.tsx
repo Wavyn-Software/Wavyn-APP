@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
-import SocialMediaCard from "./SocialMediaCard";
+import SocialMediaCard from "@/components/SocialMedia/SocialMediaCard";
 import type { SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { ICON_OPTIONS } from "@/components/Icons/IconPicker";

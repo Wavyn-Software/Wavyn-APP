@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { NextResponse } from "next/server";
 
-import AssetStorage from "@/server/storage/AssetStorage";
+import AssetStorage from "@/server/modules/assets/AssetStorage";
 
 import AssetType from "@/shared/models/AssetType";
 

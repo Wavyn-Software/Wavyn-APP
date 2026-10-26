@@ -1,7 +1,7 @@
 // shared/models/AlertSettingsStorage.ts
 
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
-import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
+import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
 import type { Platform } from "@/shared/platform/Platform";

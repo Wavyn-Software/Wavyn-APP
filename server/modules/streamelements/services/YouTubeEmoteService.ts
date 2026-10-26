@@ -1,5 +1,7 @@
 // server/modules/streamelements/services/YouTubeEmoteService.ts
 
+import YouTubeConfig from "@/config/youtube";
+
 interface YouTubeEmote {
     id: string;
     name: string;
@@ -22,9 +24,7 @@ class YouTubeEmoteService {
         }
 
         try {
-            const response = await fetch(
-                "https://gist.githubusercontent.com/ZonianMidian/fc833761e7d31a3e64cd0ff288d61067/raw/youtube_emojis.json"
-            );
+            const response = await fetch(YouTubeConfig.emojis);
 
             if (!response.ok) {
                 throw new Error(`YouTube emotes API: ${response.status} ${response.statusText}`);

@@ -3,6 +3,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import TwitchModerationService from "@/server/modules/twitch/services/TwitchModerationService";
+import twitchErrorResponse from "@/server/http/twitchErrorResponse";
 
 type PinRequest = {
     /** Mensaje existente del chat (fijar o desfijar). */
@@ -18,9 +19,7 @@ function badRequest(message: string) {
 }
 
 function failure(error: unknown, fallback: string) {
-    console.error("[Twitch Pin API] Error:", error);
-
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : fallback }, { status: 500 });
+    return twitchErrorResponse("[Twitch Pin API]", error, fallback);
 }
 
 async function readBody(request: NextRequest): Promise<PinRequest | null> {

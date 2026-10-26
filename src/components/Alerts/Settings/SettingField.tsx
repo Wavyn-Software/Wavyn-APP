@@ -1,14 +1,14 @@
-// src/components/Settings/SettingField.tsx
+// src/components/Alerts/Settings/SettingField.tsx
 "use client";
 
 import AssetSelector from "@/components/Assets/AssetSelector";
 
 import { PanelField, Switch } from "@/components/Panel/Fields";
-import NumberInput from "@/components/Panel/NumberInput";
+import NumberInput from "@/components/ui/NumberInput";
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
-import SettingSelect from "./SettingSelect";
-import SettingVariantField from "./SettingVariantField";
+import Select from "@/components/ui/Select";
+import SettingVariantField from "@/components/Alerts/Settings/SettingVariantField";
 
 export interface SettingFieldProps extends SettingFieldDefinition {
     value: string;
@@ -74,7 +74,7 @@ export default function SettingField({
 
             case "select":
                 return (
-                    <SettingSelect
+                    <Select
                         value={value}
                         disabled={disabled}
                         options={options ?? []}

@@ -1,20 +1,20 @@
-// src/components/Alerts/AlertVisualEditor.tsx
+// src/components/Alerts/VisualEditor/AlertVisualEditor.tsx
 
 "use client";
 
 import { useCallback } from "react";
 
-import AlertPreviewPanel from "./AlertPreviewPanel";
-import AlertTextStyleField from "./AlertTextStyleField";
+import AlertPreviewPanel from "@/components/Alerts/VisualEditor/AlertPreviewPanel";
+import AlertTextStyleField from "@/components/Alerts/VisualEditor/AlertTextStyleField";
 
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
-import AlertImageStyleField from "./AlertImageStyleField";
+import AlertImageStyleField from "@/components/Alerts/VisualEditor/AlertImageStyleField";
 
 import { NumberField } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
 import { DEFAULT_ALERT_VISUAL_SETTINGS } from "@/shared/models/AlertVisualSettings";
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
-import { EventsWithMessage } from "@/server/modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
+import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { Platform } from "@/shared/platform/Platform";
 

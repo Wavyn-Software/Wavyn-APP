@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { createPortal } from "react-dom";
 
 import { Check, ChevronDown, Search, Type } from "lucide-react";
 
-import { SkeletonList } from "@/components/Panel/Skeleton";
+import { SkeletonList } from "@/components/ui/Skeleton";
 
+import useDropdownPosition from "@/hooks/useDropdownPosition";
 import useFonts from "@/hooks/useFonts";
+import { getFontPreview, loadFontPreview } from "@/lib/fontPreview";
 
 interface Props {
     fontId: string;
@@ -23,24 +25,24 @@ export function isSystemFont(fontId: string): boolean {
     return !fontId || fontId === "default";
 }
 
-interface DropdownPosition {
-    top: number;
-    left: number;
-    width: number;
-}
-
 export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<Props>) {
     const { fonts, loading, error } = useFonts();
 
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState("");
 
-    const [dropdownPosition, setDropdownPosition] = useState<DropdownPosition | null>(null);
-
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+
+    // Se vuelve a pintar cuando termina de cargar la vista previa de alguna tipografía.
+    const [, onPreviewLoaded] = useReducer((count: number) => count + 1, 0);
+
+    const fontsById = useMemo(() => new Map(fonts.map(font => [font.id, font])), [fonts]);
+
+    const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
 
     const filteredSystemFonts = useMemo(() => {
         const value = search.trim().toLowerCase();
@@ -63,64 +65,69 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     }, [fonts, search]);
 
     /*
-     * Calcula la posición del dropdown respecto al viewport.
-     * Como el dropdown usa position: fixed, getBoundingClientRect()
-     * nos da exactamente las coordenadas que necesitamos.
+     * Vista previa de la tipografía seleccionada en el botón.
      */
-    const updateDropdownPosition = useCallback(() => {
-        const trigger = triggerRef.current;
+    useEffect(() => {
+        const font = fontsById.get(fontId);
 
-        if (!trigger) {
+        if (font && !getFontPreview(font.id)) {
+            void loadFontPreview(font).then(family => family && onPreviewLoaded());
+        }
+    }, [fontId, fontsById]);
+
+    /*
+     * Vista previa de las tipografías de la lista: solo se cargan las que
+     * se ven (con margen para que al desplazarse ya estén listas).
+     */
+    useEffect(() => {
+        const list = listRef.current;
+
+        if (!open || !list) {
             return;
         }
 
-        const rect = trigger.getBoundingClientRect();
+        const observer = new IntersectionObserver(
+            entries => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) {
+                        continue;
+                    }
 
-        setDropdownPosition({
-            top: rect.bottom + 6,
-            left: rect.left,
-            width: rect.width
-        });
-    }, []);
+                    observer.unobserve(entry.target);
+
+                    const font = fontsById.get((entry.target as HTMLElement).dataset.fontId ?? "");
+
+                    if (font) {
+                        void loadFontPreview(font).then(family => family && onPreviewLoaded());
+                    }
+                }
+            },
+            { root: list, rootMargin: "200px 0px" }
+        );
+
+        for (const element of list.querySelectorAll<HTMLElement>("[data-font-id]")) {
+            if (!getFontPreview(element.dataset.fontId ?? "")) {
+                observer.observe(element);
+            }
+        }
+
+        return () => observer.disconnect();
+    }, [open, Boolean(dropdownStyle), filteredFonts, fontsById]);
 
     /*
-     * Actualiza posición al abrir.
+     * Enfoca la búsqueda al abrir.
      */
     useEffect(() => {
         if (!open) {
-            setDropdownPosition(null);
             return;
         }
 
-        updateDropdownPosition();
-
-        requestAnimationFrame(() => {
-            updateDropdownPosition();
+        const frame = requestAnimationFrame(() => {
             searchRef.current?.focus();
         });
-    }, [open, updateDropdownPosition]);
 
-    /*
-     * Mantiene el dropdown pegado al selector mientras
-     * se hace scroll o cambia el tamaño de la ventana.
-     */
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        const handlePositionUpdate = () => {
-            updateDropdownPosition();
-        };
-
-        window.addEventListener("resize", handlePositionUpdate);
-        window.addEventListener("scroll", handlePositionUpdate, true);
-
-        return () => {
-            window.removeEventListener("resize", handlePositionUpdate);
-            window.removeEventListener("scroll", handlePositionUpdate, true);
-        };
-    }, [open, updateDropdownPosition]);
+        return () => cancelAnimationFrame(frame);
+    }, [open]);
 
     /*
      * Cierra al pulsar fuera tanto del selector como
@@ -164,16 +171,12 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     }
 
     const dropdown =
-        open && dropdownPosition && typeof document !== "undefined"
+        open && dropdownStyle && typeof document !== "undefined"
             ? createPortal(
                   <div
                       ref={dropdownRef}
                       className="font-selector-dropdown"
-                      style={{
-                          top: dropdownPosition.top,
-                          left: dropdownPosition.left,
-                          width: dropdownPosition.width
-                      }}
+                      style={dropdownStyle}
                   >
                       <div className="font-selector-search">
                           <Search size={14} />
@@ -188,6 +191,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                       </div>
 
                       <div
+                          ref={listRef}
                           className="font-selector-list"
                           role="listbox"
                       >
@@ -234,6 +238,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
 
                                   {filteredFonts.map(font => {
                                       const selected = fontId === font.id;
+                                      const preview = getFontPreview(font.id);
 
                                       return (
                                           <button
@@ -245,9 +250,12 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                                   selected ? "font-selector-option--selected" : ""
                                               }`}
                                               onClick={() => selectFont(font.id, font.family, font.weights)}
+                                              data-font-id={font.id}
                                           >
                                               <div className="font-selector-option-content">
-                                                  <span>{font.family}</span>
+                                                  <span style={preview ? { fontFamily: `"${preview}", sans-serif` } : undefined}>
+                                                      {font.family}
+                                                  </span>
 
                                                   <small>{font.category}</small>
                                               </div>
@@ -299,7 +307,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                     <span
                         className="font-selector-trigger-value"
                         style={{
-                            fontFamily
+                            fontFamily: getFontPreview(fontId) ? `"${getFontPreview(fontId)}", "${fontFamily}"` : fontFamily
                         }}
                     >
                         {fontFamily}

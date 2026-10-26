@@ -2,10 +2,10 @@
 
 "use client";
 
-import { isPlural, resolvePluralText } from "@/components/Alerts/Alert";
-import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
+import { isPlural, resolvePluralText } from "@/lib/alertText";
+import { resolveAssetUrl } from "@/lib/assetUrl";
 
-import { sleep } from "@/s.utils/util";
+import { sleep } from "@/lib/sleep";
 import type { AlertView } from "@/shared/models/AlertView";
 
 class AlertAudioService {
@@ -34,7 +34,7 @@ class AlertAudioService {
     }
 
     private async playAlert(alert: AlertView): Promise<void> {
-        const soundUrl = resolveAlertAssetUrl(alert.sound, "audio");
+        const soundUrl = resolveAssetUrl(alert.sound, "audio");
 
         const text = [resolvePluralText(alert.subtitle, isPlural(alert)), alert.payload?.message]
             .filter(Boolean)

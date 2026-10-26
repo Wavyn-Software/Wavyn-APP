@@ -4,6 +4,7 @@ import type { SevenTVEmote } from "@/services/7tv/SevenTVEmoteService";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
+import ServicesConfig from "@/config/services";
 
 export type ChatFragments = NonNullable<ChatMessage["fragments"]>;
 
@@ -176,7 +177,7 @@ export function parseEmojiText(text: string): ChatFragments {
                 type: "emote",
                 id: `emoji:${codePoints}`,
                 text: emoji,
-                imageUrl: `https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/72x72/${codePoints}.png`
+                imageUrl: `${ServicesConfig.twemoji}/${codePoints}.png`
             }
         ];
     });

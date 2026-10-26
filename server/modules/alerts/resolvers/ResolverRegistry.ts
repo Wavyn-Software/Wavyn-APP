@@ -1,19 +1,14 @@
-// server/alerts/resolvers/ResolverRegistry.ts
+// server/modules/alerts/resolvers/ResolverRegistry.ts
 
-import CheerDefinition from "@/shared/alerts/platform/twitch/Cheer";
-import FollowDefinition from "@/shared/alerts/platform/twitch/Follow";
-import RaidDefinition from "@/shared/alerts/platform/twitch/Raid";
-import SubscribeDefinition from "@/shared/alerts/platform/twitch/Subscribe";
-import GiftedSubscriptionDefinition from "@/shared/alerts/platform/twitch/SubscribeGifted";
-import PrimeSubscriptionDefinition from "@/shared/alerts/platform/twitch/SubscribePrime";
-import TipDefinition from "@/shared/alerts/platform/twitch/Tip";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
+
 import GenericResolver from "./GenericResolver";
 import { getSubscriptionSummary } from "./subscriptionUtils";
 
 class ResolverRegistry {
     private readonly resolvers = [
-        new GenericResolver("follow", FollowDefinition),
-        new GenericResolver("subscribe", SubscribeDefinition, payload => {
+        new GenericResolver(StreamElementsEventType.Follow),
+        new GenericResolver(StreamElementsEventType.Subscribe, payload => {
             const subscription = payload as Record<string, unknown>;
             const summary = getSubscriptionSummary({
                 user: String(subscription.user ?? ""),
@@ -26,11 +21,11 @@ class ResolverRegistry {
                 months: subscription.months ?? 1
             };
         }),
-        new GenericResolver("subscribe-gifted", GiftedSubscriptionDefinition),
-        new GenericResolver("raid", RaidDefinition),
-        new GenericResolver("tip", TipDefinition),
-        new GenericResolver("cheer", CheerDefinition),
-        new GenericResolver("subscribe-prime", PrimeSubscriptionDefinition)
+        new GenericResolver(StreamElementsEventType.SubscribeGifted),
+        new GenericResolver(StreamElementsEventType.Raid),
+        new GenericResolver(StreamElementsEventType.Tip),
+        new GenericResolver(StreamElementsEventType.Cheer),
+        new GenericResolver(StreamElementsEventType.SubscribePrime)
     ];
 
     get(type: string) {

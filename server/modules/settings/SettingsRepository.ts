@@ -1,11 +1,32 @@
-// server/repositories/SettingsRepository.ts
+// server/modules/settings/SettingsRepository.ts
 
 import type { Setting } from "@/shared/models/Setting";
 
-import Database from "@/server/services/Database";
+import Database from "@/server/database/Database";
+import defaults from "@/shared/settings/defaults.json";
 import type { SettingsKey } from "@/shared/settings/SettingsKey";
 
 class SettingsRepository {
+    /**
+     * Inserta los valores por defecto que todavía no existan (una sola transacción).
+     */
+    initializeDefaults() {
+        const insert = Database.prepare(
+            `
+            INSERT OR IGNORE INTO settings (key, value, type, category, updated_at)
+            VALUES (?, ?, 'string', 'general', ?)
+            `
+        );
+
+        const now = Date.now();
+
+        Database.transaction(() => {
+            for (const [key, value] of Object.entries(defaults)) {
+                insert.run(key, String(value), now);
+            }
+        });
+    }
+
     all() {
         return Database.prepare(`SELECT key, value FROM settings ORDER BY key`).all() as Setting[];
     }

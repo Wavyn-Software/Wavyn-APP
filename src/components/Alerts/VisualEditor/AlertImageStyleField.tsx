@@ -1,4 +1,4 @@
-// src/components/Alerts/AlertImageStyleField.tsx
+// src/components/Alerts/VisualEditor/AlertImageStyleField.tsx
 
 "use client";
 

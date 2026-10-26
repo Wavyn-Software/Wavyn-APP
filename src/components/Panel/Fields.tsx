@@ -4,10 +4,11 @@
 
 import type { ReactNode } from "react";
 
-import AlignmentBottons from "@/components/Panel/AlignmentBottons";
-import NumberInput from "@/components/Panel/NumberInput";
+import AlignmentButtons from "@/components/Panel/AlignmentButtons";
+import NumberInput from "@/components/ui/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 /**
  * Props comunes de los campos enlazables con `bind()` de useOverlaySettings.
  * Si se indica `defaultValue` se muestra el botón de restablecer.
@@ -285,7 +286,7 @@ export function TextField({
     );
 }
 
-type Alignment = "left" | "center" | "right";
+type Alignment = HorizontalAlignment;
 type VerticalAlignment = "top" | "center" | "bottom";
 
 export function AlignmentField(props: Readonly<FieldProps<Alignment> & { isTextAlign?: boolean }>) {
@@ -295,7 +296,7 @@ export function AlignmentField(props: Readonly<FieldProps<Alignment> & { isTextA
             label={props.label ?? "Alineación"}
             reset={resetFor(props)}
         >
-            <AlignmentBottons
+            <AlignmentButtons
                 value={props.value}
                 isTextAlign={props.isTextAlign}
                 onChange={props.onChange}
@@ -311,7 +312,7 @@ export function VerticalAlignmentField(props: Readonly<FieldProps<VerticalAlignm
             label={props.label ?? "Posición"}
             reset={resetFor(props)}
         >
-            <AlignmentBottons
+            <AlignmentButtons
                 axis="vertical"
                 value={props.value}
                 onChange={props.onChange}

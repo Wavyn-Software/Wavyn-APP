@@ -1,9 +1,9 @@
-// src/components/Alerts/AlertPreviewPanel.tsx
+// src/components/Alerts/VisualEditor/AlertPreviewPanel.tsx
 
 "use client";
 
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
-import Alert from "./Alert";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
+import Alert from "@/components/Alerts/Alert";
 
 import type { AlertView } from "@/shared/models/AlertView";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";

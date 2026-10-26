@@ -2,6 +2,8 @@
 
 import net from "node:net";
 
+import { AppConfig } from "@/config/app";
+
 import type { Lifecycle } from "@/server/core/Lifecycle";
 import type { Command } from "@/server/commands/Command";
 
@@ -66,9 +68,11 @@ class CommandServer implements Lifecycle {
             console.error("[CommandServer] Error del servidor:", error);
         });
 
-        server.listen(5182, "127.0.0.1", () => {
+        const { host, port } = AppConfig.commandServer;
+
+        server.listen(port, host, () => {
             console.log("🚀 Command Server iniciado");
-            console.log("tcp://127.0.0.1:5182");
+            console.log(`tcp://${host}:${port}`);
         });
 
         this.server = server;

@@ -1,4 +1,4 @@
-// src/utils/eventFormatters.ts
+// src/lib/eventFormatters.ts
 
 const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 

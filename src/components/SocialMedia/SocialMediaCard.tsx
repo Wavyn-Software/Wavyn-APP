@@ -2,6 +2,7 @@
 
 import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import { useFontStyles } from "@/hooks/useFont";
 import type { SocialMediaItem, SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export default function SocialMediaCard({ item, settings }: Readonly<Props>) {
+    useFontStyles([settings.titleStyle, settings.subtitleStyle]);
+
     const iconOption = ICON_OPTIONS.find(option => option.id === item.icon);
     const icon = iconOption?.icon;
     const title = iconOption?.name ?? item.icon;

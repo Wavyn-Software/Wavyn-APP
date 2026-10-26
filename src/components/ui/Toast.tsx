@@ -1,4 +1,4 @@
-// src/components/Toast/Toast.tsx
+// src/components/ui/Toast.tsx
 
 "use client";
 

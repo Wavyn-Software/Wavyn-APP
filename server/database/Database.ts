@@ -1,4 +1,4 @@
-// server/services/Database.ts
+// server/database/Database.ts
 
 import type BetterSqlite3 from "better-sqlite3";
 
@@ -15,6 +15,10 @@ class DatabaseService {
 
     exec(sql: string) {
         return getDatabase().exec(sql);
+    }
+
+    transaction(run: () => void) {
+        getDatabase().transaction(run)();
     }
 
     prepare(sql: string) {

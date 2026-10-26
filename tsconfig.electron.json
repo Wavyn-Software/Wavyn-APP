@@ -18,8 +18,7 @@
             "@/server/*": ["./server/*"],
             "@/types/*": ["./src/types/*"],
             "@/shared/*": ["./shared/*"],
-            "@/config/*": ["./config/*"],
-            "@/s.utils/*": ["./utils/*"]
+            "@/config/*": ["./config/*"]
         }
     },
     "include": ["electron/**/*.ts", "server/**/*.ts", "shared/**/*.ts"],

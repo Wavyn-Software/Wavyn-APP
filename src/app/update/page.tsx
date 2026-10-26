@@ -8,8 +8,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import packageJson from "../../../package.json";
 import useEvent from "@/core/events/useEvent";
-import PageHeader from "@/components/Page/PageHeader";
-import Skeleton from "@/components/Panel/Skeleton";
+import PageHeader from "@/components/Layout/PageHeader";
+import Skeleton from "@/components/ui/Skeleton";
 import { MessageType } from "@/shared/socket/MessageType";
 import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
 

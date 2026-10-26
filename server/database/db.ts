@@ -1,7 +1,7 @@
 // server/database/db.ts
 import path from "node:path";
 import Database from "better-sqlite3";
-import { DATABASE_PATH } from "@/server/infrastructure/path/appplicationPath";
+import { DATABASE_PATH } from "@/server/infrastructure/path/applicationPath";
 
 let db: Database.Database | null = null;
 

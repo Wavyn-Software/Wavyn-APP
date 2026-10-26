@@ -1,4 +1,4 @@
-// src/components/Overlay/CustomCodeOverlay.tsx
+// src/components/CustomOverlay/CustomCodeOverlay.tsx
 
 "use client";
 

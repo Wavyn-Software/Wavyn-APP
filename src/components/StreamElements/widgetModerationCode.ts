@@ -1,4 +1,4 @@
-// shared/code/widgetModerationCode.ts
+// src/components/StreamElements/widgetModerationCode.ts
 
 export type WidgetModerationPlatform = "twitch" | "kick" | "youtube";
 // | "youtube";

@@ -5,10 +5,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import PageHeader from "@/components/Page/PageHeader";
-import Loading from "@/components/Panel/Loading";
+import PageHeader from "@/components/Layout/PageHeader";
+import Loading from "@/components/ui/Loading";
 import { usePanelVariant } from "@/components/Panel/PanelVariant";
-import { PanelSkeleton } from "@/components/Panel/Skeleton";
+import { PanelSkeleton } from "@/components/ui/Skeleton";
 
 import useAutosaveToast from "@/hooks/useAutosaveToast";
 

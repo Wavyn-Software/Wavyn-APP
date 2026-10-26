@@ -12,13 +12,20 @@
   background: $surface;
   transition: opacity 0.15s ease;
 
-  &__list {
+  &__header {
     flex: 0 0 40px;
     display: flex;
-    gap: 2px;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 12px;
     padding: 0 8px;
     border-bottom: 1px solid $glass-border-soft;
     background: rgba($text, 0.025);
+  }
+
+  &__list {
+    display: flex;
+    gap: 2px;
   }
 
   &__tab {
@@ -47,6 +54,49 @@
     }
   }
 
+  &__dirty-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: $warning;
+    vertical-align: middle;
+  }
+
+  &__unsaved {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: $warning;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__unsaved-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid rgba($warning, 0.45);
+    border-radius: $radius-sm;
+    background: rgba($warning, 0.1);
+    color: $warning;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+    &:hover {
+      border-color: rgba($warning, 0.7);
+      background: rgba($warning, 0.18);
+    }
+  }
+
   &__editor {
     position: relative;
     flex: 1 1 auto;
@@ -57,40 +107,5 @@
       height: 100%;
       min-height: 0;
     }
-  }
-
-  &__save {
-    position: absolute;
-    z-index: 2;
-    top: 10px;
-    right: 10px;
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border: 1px solid $glass-border;
-    border-radius: $radius-sm;
-    background: $surface-raised;
-    color: $text-secondary;
-    opacity: 0;
-    pointer-events: none;
-    cursor: pointer;
-    transition:
-      opacity 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background 0.15s ease;
-
-    &:hover {
-      border-color: rgba($primary, 0.55);
-      background: rgba($primary, 0.12);
-      color: $text;
-    }
-  }
-
-  &__editor:hover &__save,
-  &__editor:focus-within &__save {
-    opacity: 1;
-    pointer-events: auto;
   }
 }

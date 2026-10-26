@@ -1,4 +1,4 @@
-// src/components/Chat/platforms.ts
+// src/lib/chat/platforms.ts
 
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 

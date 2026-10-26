@@ -1,9 +1,9 @@
-// server/modules/streamelements/commands/handlers/StreamElementsCommands.ts
+// server/modules/streamelements/commands/StreamElementsCommands.ts
 
 import CommandBus from "@/server/commands/CommandBus";
 import { CommandType } from "@/server/commands/CommandType";
 
-import StreamElementsConnectionManager from "@/server/modules/streamelements/services/StreamElementsConnectionManager";
+import StreamElementsRealtimeService from "@/server/modules/streamelements/services/StreamElementsRealtimeService";
 
 import type { Platform } from "@/shared/platform/Platform";
 
@@ -13,7 +13,7 @@ export function registerStreamElementsCommands() {
             platform: Platform;
         };
 
-        await StreamElementsConnectionManager.connect(platform);
+        await StreamElementsRealtimeService.reconnect(platform);
     });
 
     CommandBus.register(CommandType.StreamElementsDisconnect, command => {
@@ -21,6 +21,6 @@ export function registerStreamElementsCommands() {
             platform: Platform;
         };
 
-        StreamElementsConnectionManager.disconnect(platform);
+        StreamElementsRealtimeService.disconnect(platform);
     });
 }

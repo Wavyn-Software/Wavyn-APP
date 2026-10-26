@@ -4,7 +4,7 @@ import fs, { createWriteStream } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const UPDATE_DOWNLOAD_URL = "https://bcknd.xtomanuel.dev/wavyn-app/download";
+import BackendConfig from "@/config/backend";
 
 export type UpdateStatus = "idle" | "downloading" | "ready" | "installing" | "completed" | "error";
 
@@ -74,7 +74,7 @@ class UpdateService {
     }
 
     private async download(): Promise<string> {
-        const response = await fetch(UPDATE_DOWNLOAD_URL, {
+        const response = await fetch(BackendConfig.download, {
             headers: {
                 Accept: "application/octet-stream",
                 "User-Agent": "Wavyn-APP"

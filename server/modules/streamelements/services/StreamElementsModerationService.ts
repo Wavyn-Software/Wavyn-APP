@@ -2,7 +2,7 @@
 
 import WebSocket from "ws";
 
-import EventBus from "@/shared/core/events/EventBus";
+import EventBus from "@/server/events/EventBus";
 import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 

@@ -1,6 +1,6 @@
-// src/components/Alerts/resolveAlertAssetUrl.ts
+// src/lib/assetUrl.ts
 
-export function resolveAlertAssetUrl(value: string | null | undefined, type: "audio" | "image" | "video") {
+export function resolveAssetUrl(value: string | null | undefined, type: "audio" | "image" | "video") {
     if (!value) {
         return null;
     }

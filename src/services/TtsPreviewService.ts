@@ -80,7 +80,9 @@ class TtsPreviewService {
             });
 
             if (!response.ok) {
-                throw new Error(await response.text());
+                const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+
+                throw new Error(payload?.error ?? `No se pudo generar el audio (HTTP ${response.status}).`);
             }
 
             const blob = await response.blob();

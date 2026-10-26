@@ -1,4 +1,4 @@
-// src/components/Panel/AlignmentBottons.tsx
+// src/components/Panel/AlignmentButtons.tsx
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
     type LucideIcon
 } from "lucide-react";
 
-type HorizontalAlignment = "left" | "center" | "right";
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 type VerticalAlignment = "top" | "center" | "bottom";
 
 interface Option<T extends string> {
@@ -56,17 +56,17 @@ type Props =
           onChange(value: VerticalAlignment): void;
       };
 
-export default function AlignmentBottons(props: Readonly<Props>) {
+export default function AlignmentButtons(props: Readonly<Props>) {
     const options: Option<string>[] = props.axis === "vertical" ? VERTICAL : props.isTextAlign ? TEXT : HORIZONTAL;
     const onChange = props.onChange as (value: string) => void;
 
     return (
-        <div className="alignment-bottons">
+        <div className="alignment-buttons">
             {options.map(({ value, label, icon: Icon }) => (
                 <button
                     key={value}
                     type="button"
-                    className={props.value === value ? "alignment-bottons__button--active" : ""}
+                    className={props.value === value ? "alignment-buttons__button--active" : ""}
                     title={label}
                     aria-label={label}
                     aria-pressed={props.value === value}
