@@ -5,30 +5,53 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
 
 import {
-    siTwitch,
-    siKick,
-    siYoutube,
-    siInstagram,
-    siTiktok,
-    siX,
+    siApplemusic,
+    siBandcamp,
+    siBluesky,
+    siBuymeacoffee,
+    siCarrd,
     siDiscord,
+    siEpicgames,
     siFacebook,
-    siSnapchat,
     siGithub,
-    siReddit,
+    siInstagram,
+    siKick,
+    siKofi,
+    siLine,
+    siLinktree,
+    siMastodon,
+    siMessenger,
+    siPatreon,
+    siPaypal,
     siPinterest,
+    siPlaystation,
+    siReddit,
+    siRumble,
+    siSignal,
+    siSnapchat,
+    siSoundcloud,
     siSpotify,
+    siSteam,
+    siStreamlabs,
     siTelegram,
+    siThreads,
+    siTiktok,
+    siTumblr,
+    siTwitch,
+    siVimeo,
+    siVk,
     siWhatsapp,
-    siSoundcloud
+    siX,
+    siYoutube,
+    siYoutubemusic
 } from "simple-icons";
 
 import type { SimpleIcon } from "simple-icons";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { SocialMediaIcons } from "@/shared/models/SocialMediaSettings";
+import type { SocialMediaIcons } from "@/shared/models/SocialMediaSettings";
 
 interface IconOption {
-    id: string;
+    id: SocialMediaIcons;
     name: string;
     icon: SimpleIcon;
 }
@@ -40,22 +63,53 @@ interface IconPickerProps {
 }
 
 export const ICON_OPTIONS: IconOption[] = [
+    // Streaming
     { id: "twitch", name: "Twitch", icon: siTwitch },
     { id: "kick", name: "Kick", icon: siKick },
     { id: "youtube", name: "YouTube", icon: siYoutube },
-    { id: "facebook", name: "Facebook", icon: siFacebook },
-    { id: "x", name: "X", icon: siX },
+    { id: "rumble", name: "Rumble", icon: siRumble },
+    // Redes sociales
     { id: "instagram", name: "Instagram", icon: siInstagram },
-    { id: "discord", name: "Discord", icon: siDiscord },
     { id: "tiktok", name: "TikTok", icon: siTiktok },
+    { id: "x", name: "X", icon: siX },
+    { id: "bluesky", name: "Bluesky", icon: siBluesky },
+    { id: "threads", name: "Threads", icon: siThreads },
+    { id: "facebook", name: "Facebook", icon: siFacebook },
+    { id: "mastodon", name: "Mastodon", icon: siMastodon },
     { id: "snapchat", name: "Snapchat", icon: siSnapchat },
-    { id: "github", name: "GitHub", icon: siGithub },
     { id: "reddit", name: "Reddit", icon: siReddit },
+    { id: "tumblr", name: "Tumblr", icon: siTumblr },
     { id: "pinterest", name: "Pinterest", icon: siPinterest },
+    { id: "vk", name: "VK", icon: siVk },
+    // Mensajería y comunidad
+    { id: "discord", name: "Discord", icon: siDiscord },
     { id: "whatsapp", name: "WhatsApp", icon: siWhatsapp },
     { id: "telegram", name: "Telegram", icon: siTelegram },
+    { id: "signal", name: "Signal", icon: siSignal },
+    { id: "messenger", name: "Messenger", icon: siMessenger },
+    { id: "line", name: "LINE", icon: siLine },
+    // Apoyo y donaciones
+    { id: "patreon", name: "Patreon", icon: siPatreon },
+    { id: "kofi", name: "Ko-fi", icon: siKofi },
+    { id: "paypal", name: "PayPal", icon: siPaypal },
+    { id: "buymeacoffee", name: "Buy Me a Coffee", icon: siBuymeacoffee },
+    { id: "streamlabs", name: "Streamlabs", icon: siStreamlabs },
+    // Enlaces
+    { id: "linktree", name: "Linktree", icon: siLinktree },
+    { id: "carrd", name: "Carrd", icon: siCarrd },
+    // Música
     { id: "spotify", name: "Spotify", icon: siSpotify },
-    { id: "soundcloud", name: "SoundCloud", icon: siSoundcloud }
+    { id: "applemusic", name: "Apple Music", icon: siApplemusic },
+    { id: "youtubemusic", name: "YouTube Music", icon: siYoutubemusic },
+    { id: "soundcloud", name: "SoundCloud", icon: siSoundcloud },
+    { id: "bandcamp", name: "Bandcamp", icon: siBandcamp },
+    // Videojuegos
+    { id: "steam", name: "Steam", icon: siSteam },
+    { id: "playstation", name: "PlayStation", icon: siPlaystation },
+    { id: "epicgames", name: "Epic Games", icon: siEpicgames },
+    // Otros
+    { id: "github", name: "GitHub", icon: siGithub },
+    { id: "vimeo", name: "Vimeo", icon: siVimeo }
 ];
 
 interface IconPickerProps {

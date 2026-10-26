@@ -2,11 +2,7 @@
 
 import createSettingsRoute from "@/server/http/createSettingsRoute";
 
-import { DEFAULT_EVENT_OVERLAY_SETTINGS } from "@/shared/models/EventOverlaySettings";
-
-import { SettingsKey } from "@/shared/settings/SettingsKey";
-
-const route = createSettingsRoute(SettingsKey.EVENT_OVERLAY, DEFAULT_EVENT_OVERLAY_SETTINGS);
+const route = createSettingsRoute("event");
 
 export const GET = route.GET;
 export const PUT = route.PUT;

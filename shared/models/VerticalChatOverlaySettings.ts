@@ -14,11 +14,42 @@ export interface VerticalChatOverlaySettings {
         fontWeight: number;
         fontColor: string;
     };
+
+    /** Plataformas cuyos mensajes se muestran. */
+    enableChats: {
+        Twitch: boolean;
+        Kick: boolean;
+        YouTube: boolean;
+    };
+
+    ignoreCommands: {
+        Twitch: boolean;
+        Kick: boolean;
+        YouTube: boolean;
+    };
+
+    ignoreUsers: {
+        Twitch: string[];
+        Kick: string[];
+        YouTube: string[];
+    };
+
+    enableEmote: {
+        "7TV": boolean;
+    };
+
+    /** Segundos que se muestra cada mensaje (0 = sin límite). */
+    messageTimeout: number;
 }
 
 export const DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS: VerticalChatOverlaySettings = {
     authorContrastColor: "#000000",
     badgeHeight: 20,
     authorStyle: { fontSize: 16, fontFamily: "Inter", fontId: "inter", fontWeight: 700 },
-    messageStyle: { fontSize: 15, fontFamily: "Inter", fontId: "inter", fontWeight: 400, fontColor: "#FFFFFF" }
+    messageStyle: { fontSize: 15, fontFamily: "Inter", fontId: "inter", fontWeight: 400, fontColor: "#FFFFFF" },
+    enableChats: { Twitch: true, Kick: true, YouTube: true },
+    ignoreCommands: { Twitch: false, Kick: false, YouTube: false },
+    ignoreUsers: { Twitch: [], Kick: [], YouTube: [] },
+    enableEmote: { "7TV": true },
+    messageTimeout: 0
 };

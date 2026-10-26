@@ -5,11 +5,11 @@
 import { Download, Upload } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
-import ConfirmModal from "@/components/Modal/ConfirmModal";
-import PageHeader from "@/components/Page/PageHeader";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import PageHeader from "@/components/Layout/PageHeader";
 import { Switch } from "@/components/Panel/Fields";
-import { SkeletonList } from "@/components/Panel/Skeleton";
-import { useToast } from "@/contexts/ToastContext";
+import { SkeletonList } from "@/components/ui/Skeleton";
+import { useToast } from "@/core/toast/ToastContext";
 
 import useSettings from "@/hooks/useSettings";
 

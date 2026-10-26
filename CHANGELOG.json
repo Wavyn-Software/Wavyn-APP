@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.2.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 1.2.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add Pagination component for page navigation with editable input\n\n📝 Other Changes:\n- Refactor and reorganize code structure\n",
+    "date": "2026-10-26"
+  },
+  {
+    "version": "1.1.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.1.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor platform connection status and moderation modal components\n",
+    "date": "2026-10-26"
+  },
+  {
     "version": "1.1.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 1.1.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add pinning functionality for chat messages on Twitch\n",

@@ -6,12 +6,10 @@ import { SkipBack } from "lucide-react";
 
 import CustomOverlayCodePanel from "@/components/CustomOverlay/CustomOverlayCodePanel";
 
-import useBeRightBackSettings from "@/hooks/useBeRightBackSettings";
-
-import { MessageType } from "@/shared/socket/MessageType";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 export default function BeRightBackPanel() {
-    const source = useBeRightBackSettings({ broadcast: MessageType.BeRightBackSettingsUpdated });
+    const source = useOverlaySettingsOf("be-right-back", { broadcast: true });
 
     return (
         <CustomOverlayCodePanel

@@ -95,6 +95,13 @@
 .font-selector-dropdown {
   position: fixed;
 
+  /*
+   * Columna flexible: si useDropdownPosition limita la altura,
+   * la lista se encoge y hace scroll en lugar de cortarse.
+   */
+  display: flex;
+  flex-direction: column;
+
   z-index: 999999;
 
   box-sizing: border-box;
@@ -120,6 +127,8 @@
 }
 
 .font-selector-search {
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
 
@@ -175,6 +184,7 @@
 }
 
 .font-selector-list {
+  min-height: 0;
   max-height: 280px;
 
   overflow-y: auto;

@@ -1,8 +1,9 @@
 // server/modules/streamelements/services/KickBadgeService.ts
 
+import KickConfig from "@/config/kick";
 import { AppConfig } from "@/config/app";
 
-import AsyncCache from "@/server/cache/AsyncCache";
+import AsyncCache from "@/server/core/AsyncCache";
 
 import type { ChatBadge } from "./ChatBadgeService";
 
@@ -49,10 +50,6 @@ interface BadgeData {
     sort_order?: number;
 }
 
-const GLOBAL_BADGE_BASE_URL = "https://cpwemotes.co.uk/kick/kickBadges";
-
-// Second API: https://www.kickdatabase.com/kickBadges/
-
 // Los SVG locales están en /public/badges/kick y los sirve Next.js. Se comprueba
 // por URL (la misma que usará el navegador) para no depender de la carpeta desde
 // la que se ejecuta el backend, que es distinta en desarrollo y en la app instalada.
@@ -74,7 +71,7 @@ class KickBadgeService {
         async channelSlug => {
             try {
                 const data = await fetchJson<KickChannelResponse>(
-                    `https://kick.com/api/v2/channels/${encodeURIComponent(channelSlug)}`
+                    `${KickConfig.webApi}/channels/${encodeURIComponent(channelSlug)}`
                 );
 
                 return data.id ? String(data.id) : undefined;
@@ -94,7 +91,7 @@ class KickBadgeService {
 
             try {
                 const result = await fetchJson<KickIdentityResponse>(
-                    `https://kick.com/api/v2/channels/${channelId}/users/${encodeURIComponent(userId)}/identity`
+                    `${KickConfig.webApi}/channels/${channelId}/users/${encodeURIComponent(userId)}/identity`
                 );
 
                 return result.data?.identity;
@@ -133,7 +130,7 @@ class KickBadgeService {
      */
     private async getBadgeImageUrl(badgeId: string, apiImageUrl?: string): Promise<string> {
         return (
-            (await this.localBadges.get(badgeId)) ?? apiImageUrl ?? `${GLOBAL_BADGE_BASE_URL}/${encodeURIComponent(badgeId)}.svg`
+            (await this.localBadges.get(badgeId)) ?? apiImageUrl ?? `${KickConfig.badgeDatabases[0]}/${encodeURIComponent(badgeId)}.svg`
         );
     }
 

@@ -1,6 +1,7 @@
 // server/modules/streamelements/services/TwitchBadgeService.ts
 
-import AsyncCache from "@/server/cache/AsyncCache";
+import TwitchConfig from "@/config/twitch";
+import AsyncCache from "@/server/core/AsyncCache";
 
 import type { ChatBadge } from "./ChatBadgeService";
 
@@ -50,8 +51,8 @@ class TwitchBadgeService {
     private readonly badges = new AsyncCache<BadgeMap | null>(
         key =>
             key === GLOBAL_KEY
-                ? loadBadges("https://api.ivr.fi/v2/twitch/badges/global", "global")
-                : loadBadges(`https://api.ivr.fi/v2/twitch/badges/channel?id=${encodeURIComponent(key)}`, `channel ${key}`),
+                ? loadBadges(`${TwitchConfig.badgesApi}/global`, "global")
+                : loadBadges(`${TwitchConfig.badgesApi}/channel?id=${encodeURIComponent(key)}`, `channel ${key}`),
         badges => badges !== null
     );
 

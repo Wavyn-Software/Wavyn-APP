@@ -130,6 +130,13 @@
 .form-select-dropdown {
   position: fixed;
 
+  /*
+   * Columna flexible: si useDropdownPosition limita la altura,
+   * la lista se encoge y hace scroll en lugar de cortarse.
+   */
+  display: flex;
+  flex-direction: column;
+
   z-index: 999999;
 
   box-sizing: border-box;
@@ -158,6 +165,7 @@
 }
 
 .form-select-options {
+  min-height: 0;
   display: flex;
   flex-direction: column;
 

@@ -4,8 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import type { Font } from "@/shared/fonts/Font";
-
-const FONTS_API = "https://api.fontsource.org/v1/fonts";
+import ServicesConfig from "@/config/services";
 
 export default function useFonts() {
     const [fonts, setFonts] = useState<Font[]>([]);
@@ -23,7 +22,7 @@ export default function useFonts() {
 
                 setError(null);
 
-                const response = await fetch(FONTS_API, {
+                const response = await fetch(ServicesConfig.fontsource.api, {
                     signal: controller.signal
                 });
 

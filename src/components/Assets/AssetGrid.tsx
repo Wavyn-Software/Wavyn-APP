@@ -4,7 +4,7 @@
 
 import type { Asset } from "@/shared/models/Asset";
 
-import AssetCard from "./AssetCard";
+import AssetCard from "@/components/Assets/AssetCard";
 
 interface Props {
     assets: Asset[];

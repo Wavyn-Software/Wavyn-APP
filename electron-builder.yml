@@ -70,9 +70,6 @@ extraResources:
   - from: dist/electron/public
     to: public
 
-  - from: dist/electron/utils
-    to: utils
-
   - from: dist/electron/config
     to: config
 

@@ -5,6 +5,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
+import { useToast } from "@/core/toast/ToastContext";
+
+import { apiRequest } from "@/lib/api";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -49,6 +52,8 @@ const initialState: AlertsResponse = {
 };
 
 export default function useAlerts() {
+    const toast = useToast();
+
     const [alerts, setAlerts] = useState<AlertsResponse>(initialState);
 
     const [page, setPage] = useState(1);
@@ -83,6 +88,25 @@ export default function useAlerts() {
         void load();
     });
 
+    /**
+     * Cancela una alerta pendiente o vuelve a reproducirla.
+     */
+    const runAction = useCallback(
+        async (alert: Alert, action: "cancel" | "replay") => {
+            try {
+                await apiRequest(`/api/alerts/${alert.id}/${action}`, { method: "POST" });
+
+                await load();
+            } catch (error) {
+                toast.error({
+                    title: action === "cancel" ? "No se pudo cancelar la alerta" : "No se pudo repetir la alerta",
+                    message: error instanceof Error ? error.message : undefined
+                });
+            }
+        },
+        [load, toast]
+    );
+
     return {
         alerts,
 
@@ -93,6 +117,8 @@ export default function useAlerts() {
 
         setPage,
 
-        reload: load
+        reload: load,
+
+        runAction
     };
 }

@@ -36,9 +36,9 @@ export default function PanelSection({ title, description, actions, muted = fals
 /**
  * Subgrupo con título dentro de una sección.
  */
-export function PanelGroup({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
+export function PanelGroup({ title, className, children }: Readonly<{ title: string; className?: string; children: ReactNode }>) {
     return (
-        <div className="panel-group">
+        <div className={`panel-group ${className ?? ""}`}>
             <h3>{title}</h3>
 
             {children}

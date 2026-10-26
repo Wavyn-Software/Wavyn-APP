@@ -2,17 +2,17 @@
 
 "use client";
 
-import BeRightBackDefault from "@/components/Default/BeRightBackDefault";
-import CustomCodeOverlay from "@/components/Overlay/CustomCodeOverlay";
+import BeRightBackDefault from "@/components/DefaultOverlays/BeRightBackDefault";
+import CustomCodeOverlay from "@/components/CustomOverlay/CustomCodeOverlay";
 
-import useBeRightBackSettings from "@/hooks/useBeRightBackSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
 export default function BeRightBackOverlay() {
     return (
         <CustomCodeOverlay
-            source={useBeRightBackSettings()}
+            source={useOverlaySettingsOf("be-right-back")}
             settingsUpdatedType={MessageType.BeRightBackSettingsUpdated}
             className="be-right-back-overlay"
             name="BeRightBack"

@@ -5,7 +5,7 @@ import type { Platform } from "@/shared/platform/Platform";
 
 import CrashLogService from "@/server/services/CrashLogService";
 
-import AlertDispatcher from "@/server/modules/alerts/services/AlertDispatcher";
+import AlertService from "@/server/modules/alerts/services/AlertService";
 import ExternalEventRepository from "@/server/modules/streamelements/repositories/ExternalEventRepository";
 import StreamElementsActivityMapper from "@/server/modules/streamelements/services/StreamElementsActivityMapper";
 
@@ -35,7 +35,7 @@ class StreamElementsEventProcessor {
             return false;
         }
 
-        AlertDispatcher.dispatch(event);
+        AlertService.create(event.platform, event.type, event.provider, event.payload);
 
         return true;
     }

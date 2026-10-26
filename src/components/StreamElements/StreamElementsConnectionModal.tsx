@@ -5,10 +5,10 @@
 import { Check, ExternalLink, Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import Modal from "@/components/Modal/Modal";
-import Loading from "@/components/Panel/Loading";
+import Modal from "@/components/ui/Modal";
+import Loading from "@/components/ui/Loading";
 
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/core/toast/ToastContext";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import StreamElementsConnectionService from "@/services/StreamElementsConnectionService";
@@ -17,6 +17,7 @@ import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
 import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
 
 import Link from "next/link";
+import StreamElementsConfig from "@/config/streamElements";
 
 interface Props {
     open: boolean;
@@ -310,7 +311,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
 
                                 <Link
                                     className="streamelements-modal-link"
-                                    href="https://streamelements.com/dashboard/account/channels"
+                                    href={StreamElementsConfig.channelsDashboard}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

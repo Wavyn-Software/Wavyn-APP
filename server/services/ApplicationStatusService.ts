@@ -2,7 +2,7 @@
 
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 
-import ApplicationNotifier from "@/shared/services/ApplicationNotifier";
+import ApplicationNotifier from "@/server/services/ApplicationNotifier";
 
 import { Platform } from "@/shared/platform/Platform";
 

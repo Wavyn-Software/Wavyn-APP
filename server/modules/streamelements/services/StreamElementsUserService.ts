@@ -1,6 +1,6 @@
 // server/modules/streamelements/services/StreamElementsUserService.ts
 
-import SettingsRepository from "@/server/repositories/SettingsRepository";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 
 import type { UserProfile } from "@/shared/models/UserProfile";
 import type { Platform } from "@/shared/platform/Platform";

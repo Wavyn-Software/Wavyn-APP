@@ -4,15 +4,16 @@
 
 import type { ReactNode } from "react";
 
-import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Fonts/FontSelector";
-import AlignmentBottons from "@/components/Panel/AlignmentBottons";
+import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Panel/FontSelector";
+import AlignmentButtons from "@/components/Panel/AlignmentButtons";
 import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
 import ResetButton from "@/components/Panel/ResetButton";
-import SettingSelect from "@/components/Settings/SettingSelect";
+import Select from "@/components/ui/Select";
 
 import useFonts from "@/hooks/useFonts";
 
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
     200: "Extra Light",
@@ -32,7 +33,7 @@ export interface FontStyle {
     fontWeight: number;
     color?: string;
     fontColor?: string;
-    align?: "left" | "center" | "right";
+    align?: HorizontalAlignment;
     visible?: boolean;
 }
 
@@ -147,7 +148,7 @@ export default function FontStyleField<T extends FontStyle>({
                     label="Peso"
                     className="panel-field--select"
                 >
-                    <SettingSelect
+                    <Select
                         value={String(value.fontWeight)}
                         options={fontWeights.map(weight => ({
                             value: String(weight),
@@ -174,7 +175,7 @@ export default function FontStyleField<T extends FontStyle>({
                         label="Alineación"
                         className="panel-field--align"
                     >
-                        <AlignmentBottons
+                        <AlignmentButtons
                             isTextAlign
                             value={value.align}
                             onChange={align => onChange({ align } as Partial<T>)}

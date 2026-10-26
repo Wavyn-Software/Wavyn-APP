@@ -36,6 +36,14 @@ export interface CommandDataMap {
     [CommandType.StorageImport]: {
         filePath: string;
     };
+
+    [CommandType.AlertReplay]: {
+        id: string;
+    };
+
+    [CommandType.AlertCancel]: {
+        id: string;
+    };
 }
 
 export type Command<T extends CommandType = CommandType> = {

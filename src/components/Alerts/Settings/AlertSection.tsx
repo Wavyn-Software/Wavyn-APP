@@ -1,0 +1,83 @@
+// src/components/Alerts/Settings/AlertSection.tsx
+
+"use client";
+
+import { Fragment } from "react";
+
+import SettingField from "@/components/Alerts/Settings/SettingField";
+
+import VariablesList from "@/components/Alerts/Settings/VariablesList";
+
+import type { AlertVariable } from "@/shared/alerts/AlertVariable";
+
+import type { SettingsSection } from "@/shared/settings/SettingsSection";
+
+import type { SettingVariantFieldProps } from "@/shared/settings/SettingVariantFieldProps";
+
+interface Props {
+    section: SettingsSection;
+
+    variables: AlertVariable[];
+
+    settings: Record<string, string | undefined>;
+
+    onChange(key: string, value: string): void;
+
+    variantField?: SettingVariantFieldProps;
+
+    settingsPrefix?: string;
+}
+
+const ASSET_FIELD_TYPES = new Set(["image", "audio", "video"]);
+
+/**
+ * Valor por defecto con el que se compara el campo para mostrar "restablecer".
+ */
+function getDefaultValue(field: SettingsSection["fields"][number]): string | undefined {
+    if (field.key === "enabled") return "true";
+    if (field.key === "tts.enabled") return "false";
+    if (field.type === "variants") return undefined;
+    if (ASSET_FIELD_TYPES.has(field.type)) return "";
+
+    return field.placeholder;
+}
+
+export default function AlertSection({ section, variables, settings, onChange, variantField, settingsPrefix }: Readonly<Props>) {
+    const fields = [
+        ...section.fields.filter(field => field.key === "enabled"),
+
+        ...section.fields.filter(field => field.key === "variants"),
+
+        ...section.fields.filter(field => field.key !== "enabled" && field.key !== "variants")
+    ];
+
+    return (
+        <section className="alert-settings-section">
+            <div className="alert-settings-section-fields">
+                {fields.map(field => {
+                    const settingKey = [settingsPrefix, section.id, field.key].filter(Boolean).join(".");
+                    const defaultValue = getDefaultValue(field);
+
+                    return (
+                        <Fragment key={settingKey}>
+                            <SettingField
+                                label={field.label}
+                                description={field.description}
+                                placeholder={field.placeholder}
+                                type={field.type}
+                                disabled={field.disabled}
+                                options={field.options}
+                                value={settings[settingKey] ?? ""}
+                                defaultValue={defaultValue}
+                                variantField={field.type === "variants" && variantField ? variantField : undefined}
+                                onChange={value => onChange(settingKey, value)}
+                            />
+
+                            {field.key === "message" && variables.length > 0 && <VariablesList variables={variables} />}
+                        </Fragment>
+                    );
+                })}
+            </div>
+        </section>
+    );
+}

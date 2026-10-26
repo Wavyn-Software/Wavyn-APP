@@ -1,8 +1,8 @@
 // src/services/7tv/SevenTVEmoteService.ts
 
 import { Platform } from "@/shared/platform/Platform";
+import ServicesConfig from "@/config/services";
 
-const SEVENTV_API = "https://7tv.io/v3";
 const CACHE_TTL = 5 * 60 * 1000;
 
 export interface SevenTVEmote {
@@ -123,7 +123,7 @@ class SevenTVEmoteService {
         }
 
         try {
-            const response = await fetch(`${SEVENTV_API}/emote-sets/global`);
+            const response = await fetch(`${ServicesConfig.sevenTV}/emote-sets/global`);
 
             if (!response.ok) {
                 throw new Error(`7TV global API: ${response.status} ${response.statusText}`);
@@ -158,7 +158,7 @@ class SevenTVEmoteService {
 
     private async loadChannelEmotes(platform: "twitch" | "kick", userId: string): Promise<Map<string, SevenTVEmote>> {
         try {
-            const response = await fetch(`${SEVENTV_API}/users/${platform}/${encodeURIComponent(userId)}`);
+            const response = await fetch(`${ServicesConfig.sevenTV}/users/${platform}/${encodeURIComponent(userId)}`);
 
             if (!response.ok) {
                 /*

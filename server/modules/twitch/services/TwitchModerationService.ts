@@ -1,13 +1,12 @@
 // src/server/modules/twitch/services/TwitchModerationService.ts
 
+import TwitchConfig from "@/config/twitch";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import { Platform } from "@/shared/platform/Platform";
 import { WebSocket } from "ws";
-import EventBus from "@/server/core/events/EventBus";
+import EventBus from "@/server/events/EventBus";
 import { MessageType } from "@/shared/socket/MessageType";
 import type { AutoModMessage } from "@/shared/models/AutoModMessage";
-
-const TWITCH_API_URL = "https://api.twitch.tv/helix";
 
 type TwitchUser = {
     id: string;
@@ -52,6 +51,14 @@ export type TwitchPinnedMessage = {
     endsAt: string | null;
 };
 
+/**
+ * La cuenta de Twitch no está conectada, el token ha caducado o le falta un permiso:
+ * hay que volver a conectarla. No es un fallo inesperado.
+ */
+export class TwitchAuthError extends Error {
+    readonly status = 401;
+}
+
 class TwitchModerationService {
     private user: TwitchUser | null = null;
     private eventSocket: WebSocket | null = null;
@@ -63,7 +70,7 @@ class TwitchModerationService {
         const token = StreamElementsService.getWidgetModerationAccessToken(Platform.Twitch);
 
         if (!token) {
-            throw new Error("Twitch no está conectado. Inicia sesión con Twitch desde Wavyn.");
+            throw new TwitchAuthError("Twitch no está conectado. Inicia sesión con Twitch desde Wavyn.");
         }
 
         return token;
@@ -72,7 +79,7 @@ class TwitchModerationService {
     private async request<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
         const accessToken = this.getAccessToken();
 
-        const response = await fetch(`${TWITCH_API_URL}${endpoint}`, {
+        const response = await fetch(`${TwitchConfig.api}${endpoint}`, {
             ...init,
             headers: {
                 Authorization: `Bearer ${accessToken}`,
@@ -94,7 +101,7 @@ class TwitchModerationService {
 
             // Twitch también responde 401 cuando falta un scope (p. ej. "Missing scope: user:write:chat").
             if (response.status === 401 && /scope/i.test(details)) {
-                throw new Error(
+                throw new TwitchAuthError(
                     `La cuenta de Twitch conectada no tiene el permiso necesario (${details}). Vuelve a conectarla aceptando ese permiso.`
                 );
             }
@@ -102,7 +109,7 @@ class TwitchModerationService {
             if (response.status === 401) {
                 this.user = null;
 
-                throw new Error("El token de Twitch ha caducado o no es válido. Vuelve a conectar la cuenta.");
+                throw new TwitchAuthError("El token de Twitch ha caducado o no es válido. Vuelve a conectar la cuenta.");
             }
 
             if (response.status === 403) {
@@ -168,7 +175,11 @@ class TwitchModerationService {
         } catch (error) {
             this.user = null;
 
-            console.error("[TwitchModeration] No se pudo preparar la cuenta:", error);
+            if (error instanceof TwitchAuthError) {
+                console.warn(`[TwitchModeration] ${error.message}`);
+            } else {
+                console.error("[TwitchModeration] No se pudo preparar la cuenta:", error);
+            }
         }
     }
 

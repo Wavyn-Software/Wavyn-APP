@@ -5,28 +5,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-import useApplicationStatus from "@/hooks/useApplicationStatus";
+import useModerationWidgets from "@/hooks/useModerationWidgets";
 import useFont from "@/hooks/useFont";
-import useLinealChat from "@/hooks/useLinealChat";
+import useOverlayChat from "@/hooks/useOverlayChat";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
-import { getColorSimilarity, invertColor } from "@/utils/colors";
-
-function getAuthorColor(authorColor: string, backgroundColor: string) {
-    const similarity = getColorSimilarity(authorColor, backgroundColor);
-
-    // 75% o más de similitud → invertir.
-    if (similarity >= 0.75) {
-        return invertColor(authorColor);
-    }
-
-    return authorColor;
-}
+import { getAuthorColor } from "@/lib/colors";
 
 export default function LinealChatOverlay() {
-    const { messages, settings } = useLinealChat();
-    const { status } = useApplicationStatus();
+    const { messages, settings } = useOverlayChat("lineal-chat");
 
     const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
 
@@ -137,27 +125,7 @@ export default function LinealChatOverlay() {
         };
     }, []);
 
-    const moderationWidgets = [
-        {
-            platform: "twitch",
-            url: status?.streamElements.twitch.widgetModeration?.url
-        },
-        {
-            platform: "kick",
-            url: status?.streamElements.kick.widgetModeration?.url
-        },
-        {
-            platform: "youtube",
-            url: status?.streamElements.youtube.widgetModeration?.url
-        }
-    ].filter(
-        (
-            widget
-        ): widget is {
-            platform: string;
-            url: string;
-        } => Boolean(widget.url)
-    );
+    const moderationWidgets = useModerationWidgets();
 
     return (
         <main className="overlay-root lineal-chat">

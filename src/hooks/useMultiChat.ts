@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import useEvent from "@/core/events/useEvent";
 import useChatPersistent from "@/hooks/useChatPersistent";
-import useMultiChatSettings from "@/hooks/useMultiChatSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import useSevenTVEmotes from "@/hooks/useSevenTVEmotes";
 
 import { decorateMessage, getPlatformSettingKey } from "@/lib/chat/fragments";
@@ -15,7 +15,7 @@ import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
 export default function useMultiChat() {
-    const { settings, updateFromServer } = useMultiChatSettings();
+    const { settings, updateFromServer } = useOverlaySettingsOf("multi-chat");
     const { messages, remove, removeByUserId, clear } = useChatPersistent();
 
     const getEmotes = useSevenTVEmotes();

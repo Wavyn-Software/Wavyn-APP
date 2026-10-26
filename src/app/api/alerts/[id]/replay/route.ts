@@ -2,31 +2,30 @@
 
 import { NextResponse } from "next/server";
 
-import AlertService from "@/server/modules/alerts/services/AlertService";
+import CommandClient from "@/server/commands/CommandClient";
+import { CommandType } from "@/server/commands/CommandType";
 
-interface Params {
+interface Context {
     params: Promise<{
         id: string;
     }>;
 }
 
-export async function POST(
-    request: Request,
-
-    { params }: Params
-) {
+/**
+ * La acción la ejecuta el servidor de la aplicación, que es quien
+ * avisa a los paneles y gestiona la cola de alertas.
+ */
+export async function POST(_request: Request, { params }: Context) {
     const { id } = await params;
 
-    const replayId = AlertService.replay(id);
-
-    if (!replayId) {
+    try {
+        await CommandClient.dispatch({ type: CommandType.AlertReplay, data: { id } });
+    } catch (error) {
         return NextResponse.json(
             {
                 ok: false,
-
-                error: "Alerta no encontrada"
+                error: error instanceof Error ? error.message : String(error)
             },
-
             {
                 status: 404
             }
@@ -34,8 +33,6 @@ export async function POST(
     }
 
     return NextResponse.json({
-        ok: true,
-
-        id: replayId
+        ok: true
     });
 }

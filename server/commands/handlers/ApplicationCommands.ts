@@ -3,7 +3,7 @@
 import ApplicationHost from "@/server/application/ApplicationHost";
 import CommandBus from "@/server/commands/CommandBus";
 import { CommandType } from "@/server/commands/CommandType";
-import SettingsService from "@/server/services/SettingsService";
+import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 import CommandServer from "@/server/infrastructure/tcp/CommandServer";
@@ -11,8 +11,8 @@ import CommandServer from "@/server/infrastructure/tcp/CommandServer";
 export function registerApplicationCommands() {
     CommandBus.register(CommandType.ApplicationGetConfiguration, () => {
         return {
-            autoStart: SettingsService.get(SettingsKey.AUTO_START) === "true",
-            autoOpenBrowser: SettingsService.get(SettingsKey.AUTO_OPEN_BROWSER) === "true"
+            autoStart: SettingsRepository.get(SettingsKey.AUTO_START) === "true",
+            autoOpenBrowser: SettingsRepository.get(SettingsKey.AUTO_OPEN_BROWSER) === "true"
         };
     });
 
@@ -49,11 +49,5 @@ export function registerApplicationCommands() {
         });
 
         return result;
-    });
-
-    CommandBus.register(CommandType.ApplicationStatusRefresh, () => {
-        return {
-            state: ApplicationHost.getUpdateStatus()
-        };
     });
 }

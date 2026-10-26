@@ -1,6 +1,6 @@
 // shared/models/Alert.ts
 
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { Platform } from "@/shared/platform/Platform";
 import type AlertStatus from "./AlertStatus";
 
@@ -24,4 +24,11 @@ export interface Alert {
     started_at: number | null;
 
     finished_at: number | null;
+}
+
+/** Proveedores de las alertas de prueba (panel y StreamElements): no se guardan en el historial. */
+const TEST_ALERT_PROVIDERS = new Set(["DashboardTest", "StreamElementsTest"]);
+
+export function isTestAlertProvider(provider: string) {
+    return TEST_ALERT_PROVIDERS.has(provider);
 }

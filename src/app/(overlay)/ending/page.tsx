@@ -2,17 +2,17 @@
 
 "use client";
 
-import EndingDefault from "@/components/Default/EndingDefault";
-import CustomCodeOverlay from "@/components/Overlay/CustomCodeOverlay";
+import EndingDefault from "@/components/DefaultOverlays/EndingDefault";
+import CustomCodeOverlay from "@/components/CustomOverlay/CustomCodeOverlay";
 
-import useEndingSettings from "@/hooks/useEndingSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import { MessageType } from "@/shared/socket/MessageType";
 
 export default function EndingOverlay() {
     return (
         <CustomCodeOverlay
-            source={useEndingSettings()}
+            source={useOverlaySettingsOf("ending")}
             settingsUpdatedType={MessageType.EndingSettingsUpdated}
             className="ending-overlay"
             name="Ending"

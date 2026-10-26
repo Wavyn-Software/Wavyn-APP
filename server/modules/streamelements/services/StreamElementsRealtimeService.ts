@@ -143,11 +143,6 @@ class StreamElementsRealtimeService implements Lifecycle {
                             case "channel.chat.message": {
                                 StreamElementsChatProcessor.process(platform, packet.data);
 
-                                if (platform === Platform.YouTube) {
-                                    console.log(`[SE:${platform}]`, packet.data);
-                                    // YouTubeChatDeletionService.connectFromChat(data.channelId);
-                                }
-
                                 break;
                             }
                         }

@@ -1,6 +1,6 @@
 // shared/models/AlertEvent.ts
 
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { Platform } from "@/shared/platform/Platform";
 
 export interface AlertEvent {

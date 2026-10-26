@@ -1,6 +1,6 @@
 // shared/alerts/EmptyAlert.ts
 
-import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { AlertDefinition } from "./AlertDefinition";
 
 const EmptyAlert: AlertDefinition = {

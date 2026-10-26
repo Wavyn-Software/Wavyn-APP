@@ -1,43 +1,56 @@
 // server/commands/CommandClient.ts
 import net from "node:net";
 
+import { AppConfig } from "@/config/app";
+
 import type { Command } from "./Command";
 
+interface CommandResponse<T> {
+    success: boolean;
+
+    result?: T;
+
+    error?: string;
+}
+
+/**
+ * Envía comandos al servidor de la aplicación (CommandServer) desde otro
+ * proceso, como las rutas de Next.js. Devuelve el resultado del comando o
+ * lanza un error con el mensaje del servidor.
+ */
 class CommandClient {
-    dispatch(command: Command) {
-        return new Promise<void>((resolve, reject) => {
-            const socket = net.createConnection(
-                {
-                    host: "127.0.0.1",
+    dispatch<T = unknown>(command: Command) {
+        return new Promise<T>((resolve, reject) => {
+            const socket = net.createConnection(AppConfig.commandServer, () => {
+                // CommandServer procesa cada comando al recibir un salto de línea.
+                socket.write(`${JSON.stringify(command)}\n`);
+            });
 
-                    port: 5182
-                },
-                () => {
-                    // CommandServer procesa cada comando al recibir un salto de línea.
-                    socket.write(`${JSON.stringify(command)}\n`);
-                }
-            );
+            let buffer = "";
 
-            socket.on("data", buffer => {
+            socket.setEncoding("utf8");
+
+            socket.on("data", data => {
+                buffer += data;
+            });
+
+            // El servidor cierra la conexión después de responder.
+            socket.on("end", () => {
+                let response: CommandResponse<T>;
+
                 try {
-                    const response = JSON.parse(buffer.toString()) as {
-                        success: boolean;
-
-                        error?: string;
-                    };
-
-                    socket.end();
-
-                    if (!response.success) {
-                        reject(new Error(response.error ?? "Error ejecutando comando."));
-
-                        return;
-                    }
-
-                    resolve();
-                } catch (error) {
-                    reject(error);
+                    response = JSON.parse(buffer) as CommandResponse<T>;
+                } catch {
+                    reject(new Error("El servidor de comandos devolvió una respuesta no válida."));
+                    return;
                 }
+
+                if (!response.success) {
+                    reject(new Error(response.error ?? "Error ejecutando comando."));
+                    return;
+                }
+
+                resolve(response.result as T);
             });
 
             socket.on("error", reject);

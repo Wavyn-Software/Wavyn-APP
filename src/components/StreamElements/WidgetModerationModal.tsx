@@ -8,16 +8,17 @@ import { useEffect, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/core/toast/ToastContext";
 
 import useEvent from "@/core/events/useEvent";
 
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
 
-import { WidgetModerationCode, type WidgetModerationPlatform } from "@/shared/code/widgetModerationCode";
+import { WidgetModerationCode, type WidgetModerationPlatform } from "@/components/StreamElements/widgetModerationCode";
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 import type { Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
+import BackendConfig from "@/config/backend";
 
 type ModalPlatform = "Twitch" | "Kick" | "YouTube";
 
@@ -43,29 +44,39 @@ const ACTION_LABELS: Record<ModerationAction, string> = {
     warn: "Advertencias"
 };
 
+/**
+ * Aviso para las plataformas que no envían el evento de mensaje eliminado:
+ * lo que se borra desde su chat no se quita de los overlays.
+ */
+function deletedMessageWarning(platform: ModalPlatform) {
+    return `${platform} no envía el evento de mensaje eliminado: los mensajes que se borran desde el chat de ${platform} no se quitan de los overlays; los que se borran desde Wavyn - APP sí.`;
+}
+
 const PLATFORMS: Record<ModalPlatform, PlatformConfig> = {
     Twitch: {
         key: "twitch",
         icon: siTwitch,
         description: "Permite moderar el chat de Twitch desde el Multi-Chat de Wavyn - APP.",
         notice: "Inicia sesión con la cuenta de Twitch que administra el canal que quieres moderar.",
-        extraActions: ["AutoMod"],
+        extraActions: ["AutoMod", "Responder", "Fijar mensajes"],
         hasWidget: true
     },
     Kick: {
         key: "kick",
         icon: siKick,
         description: "Permite moderar el chat de Kick desde el Multi-Chat de Wavyn - APP.",
+        warning: deletedMessageWarning("Kick"),
         notice: "Inicia sesión con la cuenta propietaria o moderadora del canal.",
+        extraActions: ["Responder"],
         hasWidget: false
     },
     YouTube: {
         key: "youtube",
         icon: siYoutube,
-        description: "Permite borrar mensajes del chat de YouTube desde el Multi-Chat de Wavyn - APP.",
-        warning:
-            "StreamElements todavía no envía los mensajes borrados en YouTube, así que esta conexión también se usa para detectarlos.",
+        description: "Permite borrar y responder mensajes del chat de YouTube desde el Multi-Chat de Wavyn - APP.",
+        warning: deletedMessageWarning("YouTube"),
         notice: "Inicia sesión con la cuenta de YouTube que administra el canal que quieres moderar.",
+        extraActions: ["Responder (con mención)"],
         hasWidget: false
     }
 };
@@ -111,12 +122,23 @@ async function request(url: string, init: RequestInit, fallbackError: string) {
 }
 
 interface WidgetModerationModalProps {
-    open: boolean;
-    onClose: () => void;
+    open?: boolean;
+    onClose?: () => void;
     status: ApplicationStatus | null;
+    /** Muestra solo el contenido (plataformas y su configuración), sin modal. */
+    inline?: boolean;
 }
 
-export default function WidgetModerationModal({ open, onClose, status }: Readonly<WidgetModerationModalProps>) {
+/**
+ * Conexiones de moderación de cada plataforma (cuenta OAuth y widget de
+ * mensajes borrados). Como modal o, con `inline`, dentro de la página.
+ */
+export default function WidgetModerationModal({
+    open = false,
+    onClose = () => {},
+    status,
+    inline = false
+}: Readonly<WidgetModerationModalProps>) {
     const { success, error } = useToast();
 
     const [platform, setPlatform] = useState<ModalPlatform>("Twitch");
@@ -317,11 +339,206 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
         );
     }
 
-    if (!open) {
+    if (!open && !inline) {
         return null;
     }
 
     const actions = getActions(config);
+
+    const layout = (
+        <div className={`widget-moderation-modal__layout ${inline ? "widget-moderation-modal__layout--inline" : ""}`}>
+            <nav
+                className="widget-moderation-modal__nav"
+                aria-label="Plataformas"
+            >
+                {PLATFORM_NAMES.map(item => {
+                    const itemConnected = isConnected(applicationStatus, item);
+
+                    return (
+                        <button
+                            key={item}
+                            type="button"
+                            className={`widget-moderation-modal__nav-item ${platform === item ? "widget-moderation-modal__nav-item--active" : ""}`}
+                            style={{ "--platform-color": platformColor(item) } as React.CSSProperties}
+                            aria-current={platform === item}
+                            onClick={() => setPlatform(item)}
+                        >
+                            <SimpleIconComponent
+                                icon={PLATFORMS[item].icon}
+                                size={18}
+                            />
+
+                            <span className="widget-moderation-modal__nav-text">
+                                <strong>{item}</strong>
+                                <small>{itemConnected ? "Conectado" : "Sin conectar"}</small>
+                            </span>
+
+                            <span className={`status-dot ${itemConnected ? "status-dot--online" : ""}`} />
+                        </button>
+                    );
+                })}
+            </nav>
+
+            <div
+                className="widget-moderation-modal__body"
+                style={{ "--platform-color": color } as React.CSSProperties}
+            >
+                <section className="widget-moderation-modal__account">
+                    <div className="widget-moderation-modal__account-main">
+                        <span className="widget-moderation-modal__account-icon">
+                            <SimpleIconComponent
+                                icon={config.icon}
+                                size={22}
+                            />
+                        </span>
+
+                        <div className="widget-moderation-modal__account-text">
+                            <strong>Cuenta de {platform}</strong>
+                            <span>{config.description}</span>
+                        </div>
+
+                        <span
+                            className={`widget-moderation-modal__account-status ${connected ? "widget-moderation-modal__account-status--connected" : ""}`}
+                        >
+                            {connected ? <Check size={12} /> : <Link2 size={12} />}
+                            {connected ? "Conectada" : "Sin conectar"}
+                        </span>
+                    </div>
+
+                    <div className="widget-moderation-modal__actions-list">
+                        <ShieldCheck size={14} />
+
+                        {actions.map(action => (
+                            <span key={action}>{action}</span>
+                        ))}
+                    </div>
+
+                    {config.warning && <p className="widget-moderation-modal__warning">{config.warning}</p>}
+
+                    <div className="widget-moderation-modal__account-footer">
+                        {!connected && <span>{config.notice}</span>}
+
+                        {connected ? (
+                            <button
+                                type="button"
+                                className="widget-moderation-modal__disconnect"
+                                onClick={disconnect}
+                                disabled={saving}
+                            >
+                                <Trash2 size={14} />
+                                {saving ? "Desconectando..." : "Desconectar"}
+                            </button>
+                        ) : (
+                            <Link
+                                href={BackendConfig.oauthAuthorize(config.key)}
+                                target="_blank"
+                                className="widget-moderation-modal__login"
+                                onClick={() => pendingLogins.current.add(platform)}
+                            >
+                                <LogIn size={14} />
+                                Iniciar sesión con {platform}
+                            </Link>
+                        )}
+                    </div>
+                </section>
+
+                {config.hasWidget && (
+                    <section className="widget-moderation-modal__widget">
+                        <div className="widget-moderation-modal__widget-header">
+                            <strong>Detectar mensajes borrados</strong>
+                            <span>
+                                Un Custom Widget de StreamElements avisa a Wavyn - APP cuando se borra un mensaje en el chat de{" "}
+                                {platform}, para quitarlo también de los overlays.
+                            </span>
+                        </div>
+
+                        <ol className="widget-moderation-modal__steps">
+                            <li className="widget-moderation-modal__step">
+                                <div className="widget-moderation-modal__step-title">
+                                    <strong>Añade el código a un Custom Widget</strong>
+
+                                    <div className="widget-moderation-modal__step-actions">
+                                        <button
+                                            type="button"
+                                            className="widget-moderation-modal__ghost"
+                                            aria-expanded={showCode}
+                                            onClick={() => setShowCode(current => !current)}
+                                        >
+                                            <ChevronDown
+                                                size={14}
+                                                className={showCode ? "widget-moderation-modal__chevron--open" : ""}
+                                            />
+                                            {showCode ? "Ocultar código" : "Ver código"}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="widget-moderation-modal__copy"
+                                            onClick={copyCode}
+                                        >
+                                            {copied ? <Check size={14} /> : <Copy size={14} />}
+                                            {copied ? "Copiado" : "Copiar código"}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <p>Crea un Custom Widget en tu overlay de StreamElements y pega el código en la pestaña JS.</p>
+
+                                {showCode && (
+                                    <pre className="widget-moderation-modal__code">
+                                        <code>{code}</code>
+                                    </pre>
+                                )}
+                            </li>
+
+                            <li className="widget-moderation-modal__step">
+                                <div className="widget-moderation-modal__step-title">
+                                    <strong>Guarda la URL del overlay</strong>
+                                </div>
+
+                                <p>Wavyn - APP la abrirá en segundo plano para recibir los eventos de moderación.</p>
+
+                                <div className="widget-moderation-modal__url">
+                                    <input
+                                        type="url"
+                                        value={url}
+                                        placeholder="https://streamelements.com/overlay/..."
+                                        onChange={event => setUrls(current => ({ ...current, [platform]: event.target.value }))}
+                                        disabled={saving}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className="widget-moderation-modal__delete"
+                                        onClick={deleteUrl}
+                                        disabled={!url.trim() || saving}
+                                        aria-label={`Eliminar URL de ${platform}`}
+                                        title={`Eliminar URL de ${platform}`}
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="widget-moderation-modal__save"
+                                        onClick={saveUrl}
+                                        disabled={saving}
+                                    >
+                                        <Save size={14} />
+                                        {saving ? "Guardando..." : "Guardar"}
+                                    </button>
+                                </div>
+                            </li>
+                        </ol>
+                    </section>
+                )}
+            </div>
+        </div>
+    );
+
+    if (inline) {
+        return layout;
+    }
 
     return (
         <div
@@ -354,199 +571,7 @@ export default function WidgetModerationModal({ open, onClose, status }: Readonl
                     </button>
                 </header>
 
-                <div className="widget-moderation-modal__layout">
-                    <nav
-                        className="widget-moderation-modal__nav"
-                        aria-label="Plataformas"
-                    >
-                        {PLATFORM_NAMES.map(item => {
-                            const itemConnected = isConnected(applicationStatus, item);
-
-                            return (
-                                <button
-                                    key={item}
-                                    type="button"
-                                    className={`widget-moderation-modal__nav-item ${platform === item ? "widget-moderation-modal__nav-item--active" : ""}`}
-                                    style={{ "--platform-color": platformColor(item) } as React.CSSProperties}
-                                    aria-current={platform === item}
-                                    onClick={() => setPlatform(item)}
-                                >
-                                    <SimpleIconComponent
-                                        icon={PLATFORMS[item].icon}
-                                        size={18}
-                                    />
-
-                                    <span className="widget-moderation-modal__nav-text">
-                                        <strong>{item}</strong>
-                                        <small>{itemConnected ? "Conectado" : "Sin conectar"}</small>
-                                    </span>
-
-                                    <span className={`status-dot ${itemConnected ? "status-dot--online" : ""}`} />
-                                </button>
-                            );
-                        })}
-                    </nav>
-
-                    <div
-                        className="widget-moderation-modal__body"
-                        style={{ "--platform-color": color } as React.CSSProperties}
-                    >
-                        <section className="widget-moderation-modal__account">
-                            <div className="widget-moderation-modal__account-main">
-                                <span className="widget-moderation-modal__account-icon">
-                                    <SimpleIconComponent
-                                        icon={config.icon}
-                                        size={22}
-                                    />
-                                </span>
-
-                                <div className="widget-moderation-modal__account-text">
-                                    <strong>Cuenta de {platform}</strong>
-                                    <span>{config.description}</span>
-                                </div>
-
-                                <span
-                                    className={`widget-moderation-modal__account-status ${connected ? "widget-moderation-modal__account-status--connected" : ""}`}
-                                >
-                                    {connected ? <Check size={12} /> : <Link2 size={12} />}
-                                    {connected ? "Conectada" : "Sin conectar"}
-                                </span>
-                            </div>
-
-                            <div className="widget-moderation-modal__actions-list">
-                                <ShieldCheck size={14} />
-
-                                {actions.map(action => (
-                                    <span key={action}>{action}</span>
-                                ))}
-                            </div>
-
-                            {config.warning && <p className="widget-moderation-modal__warning">{config.warning}</p>}
-
-                            <div className="widget-moderation-modal__account-footer">
-                                {!connected && <span>{config.notice}</span>}
-
-                                {connected ? (
-                                    <button
-                                        type="button"
-                                        className="widget-moderation-modal__disconnect"
-                                        onClick={disconnect}
-                                        disabled={saving}
-                                    >
-                                        <Trash2 size={14} />
-                                        {saving ? "Desconectando..." : "Desconectar"}
-                                    </button>
-                                ) : (
-                                    <Link
-                                        href={`https://bcknd.xtomanuel.dev/${config.key}-oauth/authorize?origin=wavyn-app`}
-                                        target="_blank"
-                                        className="widget-moderation-modal__login"
-                                        onClick={() => pendingLogins.current.add(platform)}
-                                    >
-                                        <LogIn size={14} />
-                                        Iniciar sesión con {platform}
-                                    </Link>
-                                )}
-                            </div>
-                        </section>
-
-                        {config.hasWidget && (
-                            <section className="widget-moderation-modal__widget">
-                                <div className="widget-moderation-modal__widget-header">
-                                    <strong>Detectar mensajes borrados</strong>
-                                    <span>
-                                        Un Custom Widget de StreamElements avisa a Wavyn - APP cuando se borra un mensaje en el
-                                        chat de {platform}, para quitarlo también de los overlays.
-                                    </span>
-                                </div>
-
-                                <ol className="widget-moderation-modal__steps">
-                                    <li className="widget-moderation-modal__step">
-                                        <div className="widget-moderation-modal__step-title">
-                                            <strong>Añade el código a un Custom Widget</strong>
-
-                                            <div className="widget-moderation-modal__step-actions">
-                                                <button
-                                                    type="button"
-                                                    className="widget-moderation-modal__ghost"
-                                                    aria-expanded={showCode}
-                                                    onClick={() => setShowCode(current => !current)}
-                                                >
-                                                    <ChevronDown
-                                                        size={14}
-                                                        className={showCode ? "widget-moderation-modal__chevron--open" : ""}
-                                                    />
-                                                    {showCode ? "Ocultar código" : "Ver código"}
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    className="widget-moderation-modal__copy"
-                                                    onClick={copyCode}
-                                                >
-                                                    {copied ? <Check size={14} /> : <Copy size={14} />}
-                                                    {copied ? "Copiado" : "Copiar código"}
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <p>
-                                            Crea un Custom Widget en tu overlay de StreamElements y pega el código en la pestaña
-                                            JS.
-                                        </p>
-
-                                        {showCode && (
-                                            <pre className="widget-moderation-modal__code">
-                                                <code>{code}</code>
-                                            </pre>
-                                        )}
-                                    </li>
-
-                                    <li className="widget-moderation-modal__step">
-                                        <div className="widget-moderation-modal__step-title">
-                                            <strong>Guarda la URL del overlay</strong>
-                                        </div>
-
-                                        <p>Wavyn - APP la abrirá en segundo plano para recibir los eventos de moderación.</p>
-
-                                        <div className="widget-moderation-modal__url">
-                                            <input
-                                                type="url"
-                                                value={url}
-                                                placeholder="https://streamelements.com/overlay/..."
-                                                onChange={event =>
-                                                    setUrls(current => ({ ...current, [platform]: event.target.value }))
-                                                }
-                                                disabled={saving}
-                                            />
-
-                                            <button
-                                                type="button"
-                                                className="widget-moderation-modal__delete"
-                                                onClick={deleteUrl}
-                                                disabled={!url.trim() || saving}
-                                                aria-label={`Eliminar URL de ${platform}`}
-                                                title={`Eliminar URL de ${platform}`}
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="widget-moderation-modal__save"
-                                                onClick={saveUrl}
-                                                disabled={saving}
-                                            >
-                                                <Save size={14} />
-                                                {saving ? "Guardando..." : "Guardar"}
-                                            </button>
-                                        </div>
-                                    </li>
-                                </ol>
-                            </section>
-                        )}
-                    </div>
-                </div>
+                {layout}
             </div>
         </div>
     );

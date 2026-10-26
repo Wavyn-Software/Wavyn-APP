@@ -4,12 +4,16 @@
 
 import { useEffect, useState } from "react";
 
+import { useToast } from "@/core/toast/ToastContext";
+
 import type { TtsVoice } from "@/shared/models/TtsVoice";
 
 export default function useTtsVoices() {
     const [voices, setVoices] = useState<TtsVoice[]>([]);
 
     const [loading, setLoading] = useState(true);
+
+    const { error: errorToast } = useToast();
 
     useEffect(() => {
         async function load() {
@@ -25,6 +29,11 @@ export default function useTtsVoices() {
                 setVoices(data);
             } catch (error) {
                 console.error("[TTS] Error cargando voces:", error);
+
+                errorToast({
+                    title: "No se pudieron cargar las voces",
+                    message: error instanceof Error ? error.message : "La petición de TTS ha fallado."
+                });
             } finally {
                 setLoading(false);
             }

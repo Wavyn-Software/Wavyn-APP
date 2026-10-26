@@ -151,6 +151,8 @@ $panel-transition: $transition;
 
   &__header {
     display: flex;
+    // Si las acciones no caben junto al título, bajan a otra línea.
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -346,6 +348,16 @@ $panel-transition: $transition;
     justify-content: space-between;
     gap: 6px;
     min-width: 0;
+  }
+
+  // Si el control es un interruptor, se centra con el botón de reset (que es más alto).
+  &__row:has(> .panel-field__control > .panel-switch) {
+    align-items: center;
+  }
+
+  &__row:has(> .panel-field__control > .panel-switch) > .panel-field__control {
+    display: flex;
+    align-items: center;
   }
 
   &__control {
@@ -1204,7 +1216,7 @@ $panel-transition: $transition;
   .font-selector-trigger,
   .form-select-trigger,
   .icon-picker__trigger,
-  .alignment-bottons,
+  .alignment-buttons,
   .panel-number .panel-number-input {
     border-radius: $radius-sm;
     box-shadow: none;
@@ -1227,7 +1239,7 @@ $panel-transition: $transition;
     }
   }
 
-  .alignment-bottons {
+  .alignment-buttons {
     border-color: $input-border;
   }
 

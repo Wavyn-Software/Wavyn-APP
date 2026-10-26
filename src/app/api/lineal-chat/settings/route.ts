@@ -2,11 +2,7 @@
 
 import createSettingsRoute from "@/server/http/createSettingsRoute";
 
-import { DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/LinealChatOverlaySettings";
-
-import { SettingsKey } from "@/shared/settings/SettingsKey";
-
-const route = createSettingsRoute(SettingsKey.LINEAL_CHAT_OVERLAY, DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS);
+const route = createSettingsRoute("lineal-chat");
 
 export const GET = route.GET;
 export const PUT = route.PUT;

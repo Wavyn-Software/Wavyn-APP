@@ -1,6 +1,6 @@
 // server/modules/streamelements/services/StreamElementsActivityMapper.ts
 
-import StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { AlertEvent } from "@/shared/models/AlertEvent";
 import type { StreamElementsActivity } from "@/shared/models/StreamElementsActivity";
 import type { Platform } from "@/shared/platform/Platform";

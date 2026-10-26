@@ -3,39 +3,23 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Bubble, BubbleContent } from "@/components/ui/Bubble";
 
-import useApplicationStatus from "@/hooks/useApplicationStatus";
-import useChat from "@/hooks/useChat";
-
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import useModerationWidgets from "@/hooks/useModerationWidgets";
+import useOverlayChat from "@/hooks/useOverlayChat";
+import useScrollingChatMessages from "@/hooks/useScrollingChatMessages";
 
 import useFont from "@/hooks/useFont";
 
-import { getColorSimilarity, invertColor } from "@/utils/colors";
-
-const EXIT_THRESHOLD = 10;
-
-function getAuthorColor(authorColor: string, backgroundColor: string) {
-    const similarity = getColorSimilarity(authorColor, backgroundColor);
-
-    // 75% o más de similitud → invertir.
-    if (similarity >= 0.75) {
-        return invertColor(authorColor);
-    }
-
-    return authorColor;
-}
+import { getAuthorColor } from "@/lib/colors";
 
 export default function ChatOverlay() {
-    const { messages, settings } = useChat();
-    const { status } = useApplicationStatus();
+    const { messages, settings } = useOverlayChat("chat");
 
-    const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
+    const { displayMessages, containerRef, setMessageRef } = useScrollingChatMessages(messages);
 
-    const hiddenMessageIds = useRef(new Set<string>());
+    const moderationWidgets = useModerationWidgets();
 
     useFont({
         id: settings.authorStyle.fontId,
@@ -48,235 +32,6 @@ export default function ChatOverlay() {
         family: settings.messageStyle.fontFamily,
         weight: settings.messageStyle.fontWeight
     });
-
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const messageRefs = useRef(new Map<string, HTMLDivElement>());
-
-    const displayMessagesRef = useRef<ChatMessage[]>([]);
-
-    useEffect(() => {
-        displayMessagesRef.current = displayMessages;
-    }, [displayMessages]);
-
-    const setMessageRef = useCallback((id: string, element: HTMLDivElement | null) => {
-        if (element) {
-            messageRefs.current.set(id, element);
-        } else {
-            messageRefs.current.delete(id);
-        }
-    }, []);
-
-    const visibleMessages = useMemo(() => {
-        return messages.filter(message => {
-            const platform = message.platform;
-
-            if (!platform) {
-                return true;
-            }
-
-            const platformKey = (() => {
-                switch (platform) {
-                    case "twitch":
-                        return "Twitch";
-
-                    case "kick":
-                        return "Kick";
-
-                    case "youtube":
-                        return "YouTube";
-
-                    default:
-                        return null;
-                }
-            })();
-
-            if (!platformKey) {
-                return true;
-            }
-
-            // Ignorar comandos según la plataforma.
-            if (settings.ignoreCommands[platformKey]) {
-                const text = message.fragments
-                    ?.map(fragment => fragment.text ?? "")
-                    .join("")
-                    .trim();
-
-                if (text?.startsWith("!")) {
-                    return false;
-                }
-            }
-
-            // Ignorar usuarios según la plataforma.
-            const ignoredUsers: string[] = settings.ignoreUsers[platformKey];
-
-            const username = message.user.displayName?.toLowerCase();
-
-            if (username && ignoredUsers.some(user => user.toLowerCase() === username)) {
-                return false;
-            }
-
-            return true;
-        });
-    }, [messages, settings.ignoreCommands, settings.ignoreUsers]);
-
-    /*
-     * Sincronizamos los mensajes nuevos con la lista
-     * que se está mostrando.
-     *
-     * Los mensajes que están en hiddenMessageIds no
-     * vuelven a entrar aunque sigan existiendo en la caché.
-     */
-    useEffect(() => {
-        setDisplayMessages(current => {
-            const currentIds = new Set(current.map(message => message.id));
-
-            const newMessages = visibleMessages.filter(
-                message => !currentIds.has(message.id) && !hiddenMessageIds.current.has(message.id)
-            );
-
-            if (newMessages.length === 0) {
-                return current;
-            }
-
-            const nextMessages = [...current, ...newMessages];
-
-            displayMessagesRef.current = nextMessages;
-
-            return nextMessages;
-        });
-    }, [visibleMessages]);
-
-    /*
-     * Si un mensaje desaparece realmente de messages
-     * (por moderación, clear, etc.), también lo quitamos
-     * de la lista visual.
-     *
-     * Esto NO ocurre cuando simplemente sale por arriba,
-     * porque en ese caso sigue existiendo en messages.
-     */
-    useEffect(() => {
-        const messageIds = new Set(visibleMessages.map(message => message.id));
-
-        setDisplayMessages(current => {
-            const nextMessages = current.filter(
-                message => messageIds.has(message.id) || hiddenMessageIds.current.has(message.id)
-            );
-
-            if (nextMessages.length === current.length) {
-                return current;
-            }
-
-            displayMessagesRef.current = nextMessages;
-
-            return nextMessages;
-        });
-    }, [visibleMessages]);
-
-    /*
-     * Limpieza de IDs que ya no existen en la caché.
-     *
-     * Esto evita que hiddenMessageIds crezca
-     * indefinidamente durante una sesión.
-     */
-    useEffect(() => {
-        const messageIds = new Set(messages.map(message => message.id));
-
-        for (const id of hiddenMessageIds.current) {
-            if (!messageIds.has(id)) {
-                hiddenMessageIds.current.delete(id);
-            }
-        }
-    }, [messages]);
-
-    /*
-     * Detectar cuándo un mensaje sale por la parte superior.
-     *
-     * Solo se elimina de displayMessages.
-     * NO se toca useChat() ni la caché.
-     */
-    useEffect(() => {
-        let animationFrame = 0;
-        let running = true;
-
-        const checkPositions = () => {
-            if (!running) {
-                return;
-            }
-
-            const container = containerRef.current;
-
-            if (container) {
-                const containerRect = container.getBoundingClientRect();
-
-                const topLimit = containerRect.top;
-
-                const messagesToHide: string[] = [];
-
-                for (const message of displayMessagesRef.current) {
-                    const element = messageRefs.current.get(message.id);
-
-                    if (!element) {
-                        continue;
-                    }
-
-                    const rect = element.getBoundingClientRect();
-
-                    if (rect.top <= topLimit + EXIT_THRESHOLD) {
-                        messagesToHide.push(message.id);
-                    }
-                }
-
-                if (messagesToHide.length > 0) {
-                    for (const id of messagesToHide) {
-                        hiddenMessageIds.current.add(id);
-                    }
-
-                    const idsToHide = new Set(messagesToHide);
-
-                    setDisplayMessages(current => {
-                        const nextMessages = current.filter(message => !idsToHide.has(message.id));
-
-                        displayMessagesRef.current = nextMessages;
-
-                        return nextMessages;
-                    });
-                }
-            }
-
-            animationFrame = requestAnimationFrame(checkPositions);
-        };
-
-        animationFrame = requestAnimationFrame(checkPositions);
-
-        return () => {
-            running = false;
-
-            cancelAnimationFrame(animationFrame);
-        };
-    }, []);
-
-    const moderationWidgets = [
-        {
-            platform: "twitch",
-            url: status?.streamElements.twitch.widgetModeration?.url
-        },
-        {
-            platform: "kick",
-            url: status?.streamElements.kick.widgetModeration?.url
-        },
-        {
-            platform: "youtube",
-            url: status?.streamElements.youtube.widgetModeration?.url
-        }
-    ].filter(
-        (
-            widget
-        ): widget is {
-            platform: string;
-            url: string;
-        } => Boolean(widget.url)
-    );
 
     const Position = (position: "left" | "center" | "right" = "left") => {
         switch (position) {

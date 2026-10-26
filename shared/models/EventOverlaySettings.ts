@@ -1,6 +1,6 @@
 // shared/models/EventOverlaySettings.ts
 
-export type AlignmentBottons = "left" | "center" | "right";
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 
 export interface EventTextStyle {
     visible: boolean;
@@ -11,7 +11,7 @@ export interface EventTextStyle {
     fontWeight: number;
     color: string;
 
-    align: AlignmentBottons;
+    align: HorizontalAlignment;
 }
 
 export interface EventOverlaySettings {
@@ -20,7 +20,7 @@ export interface EventOverlaySettings {
     image: string;
     imageUrl: string;
     imageVisible: boolean;
-    imageAlign: AlignmentBottons;
+    imageAlign: HorizontalAlignment;
 
     title: string;
     subtitle: string;
@@ -48,7 +48,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
 
     imageVisible: true,
 
-    imageAlign: "right",
+    imageAlign: "center",
 
     title: "Próximo evento",
 
@@ -67,7 +67,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontSize: 48,
         fontWeight: 700,
         color: "#ffffff",
-        align: "right"
+        align: "center"
     },
 
     subtitleStyle: {
@@ -77,7 +77,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontSize: 24,
         fontWeight: 400,
         color: "#ffffff",
-        align: "right"
+        align: "center"
     },
 
     dateStyle: {
@@ -87,7 +87,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontSize: 20,
         fontWeight: 400,
         color: "#ffffff",
-        align: "right"
+        align: "center"
     },
 
     timeStyle: {
@@ -97,7 +97,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontSize: 28,
         fontWeight: 600,
         color: "#ffffff",
-        align: "right"
+        align: "center"
     },
 
     countdownStyle: {
@@ -107,7 +107,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontSize: 48,
         fontWeight: 700,
         color: "#ffffff",
-        align: "right"
+        align: "center"
     },
 
     countdownFinishedText: "",
@@ -121,6 +121,6 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontSize: 20,
         fontWeight: 400,
         color: "#ffffff",
-        align: "right"
+        align: "center"
     }
 };

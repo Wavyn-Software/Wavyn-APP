@@ -1,5 +1,5 @@
 // shared/models/AlertView.ts
-import type StreamElementsEventType from "@/server/modules/streamelements/StreamElementsEventType";
+import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import type { AlertTtsSettings } from "./AlertTtsSettings";
 import type { CustomOverlaySettings } from "./CustomOverlaySettings";

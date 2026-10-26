@@ -8,9 +8,7 @@ import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
 import { AlignmentField, ColorField, NumberField, OpacityField } from "@/components/Panel/Fields";
 import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 
-import useChatSettings from "@/hooks/useChatSettings";
-
-import { MessageType } from "@/shared/socket/MessageType";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 const BUBBLES = [
     { title: "Burbuja del broadcaster", prefix: "broadcaster" },
@@ -19,7 +17,7 @@ const BUBBLES = [
 ] as const;
 
 export default function ChatPanel() {
-    const source = useChatSettings({ broadcast: MessageType.ChatSettingsUpdated });
+    const source = useOverlaySettingsOf("chat", { broadcast: true });
     const { bind } = source;
 
     return (
@@ -54,7 +52,24 @@ export default function ChatPanel() {
                     </div>
                 </PanelSection>
             }
-            imageFields={
+            emoteFields={
+                <>
+                    <NumberField
+                        label="Altura de los emotes en el mensaje"
+                        unit="px"
+                        min={1}
+                        {...bind("imageHeight")}
+                    />
+
+                    <NumberField
+                        label="Altura de los emotes de solo emote"
+                        unit="px"
+                        min={1}
+                        {...bind("emoteTypeImageHeight")}
+                    />
+                </>
+            }
+            badgeFields={
                 <>
                     <NumberField
                         label="Altura de los badges del broadcaster"
@@ -68,20 +83,6 @@ export default function ChatPanel() {
                         unit="px"
                         min={1}
                         {...bind("viewerBadgeHeight")}
-                    />
-
-                    <NumberField
-                        label="Altura de los emotes en el mensaje"
-                        unit="px"
-                        min={1}
-                        {...bind("imageHeight")}
-                    />
-
-                    <NumberField
-                        label="Altura de los emotes de solo emote"
-                        unit="px"
-                        min={1}
-                        {...bind("emoteTypeImageHeight")}
                     />
                 </>
             }

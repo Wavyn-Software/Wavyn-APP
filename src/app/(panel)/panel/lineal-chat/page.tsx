@@ -8,12 +8,10 @@ import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
 import { ColorField, NumberField, OpacityField, VerticalAlignmentField } from "@/components/Panel/Fields";
 import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 
-import useLinealChatSettings from "@/hooks/useLinealChatSettings";
-
-import { MessageType } from "@/shared/socket/MessageType";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 export default function LinealChatPanel() {
-    const source = useLinealChatSettings({ broadcast: MessageType.LinealChatSettingsUpdated });
+    const source = useOverlaySettingsOf("lineal-chat", { broadcast: true });
     const { bind } = source;
 
     return (
@@ -59,7 +57,7 @@ export default function LinealChatPanel() {
                     </div>
                 </PanelSection>
             }
-            imageFields={
+            emoteFields={
                 <NumberField
                     label="Altura de los emotes en el mensaje"
                     unit="px"

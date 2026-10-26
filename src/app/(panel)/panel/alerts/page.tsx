@@ -5,12 +5,12 @@
 import { Pause, Play, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import AlertCard from "@/components/Alerts/AlertCard";
+import AlertCard from "@/components/Alerts/Queue/AlertCard";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
-import Pagination from "@/components/Panel/Pagination";
+import Pagination from "@/components/ui/Pagination";
 import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection from "@/components/Panel/PanelSection";
-import { SkeletonList } from "@/components/Panel/Skeleton";
+import { SkeletonList } from "@/components/ui/Skeleton";
 
 import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
@@ -25,16 +25,10 @@ function getAlertTimestamp(alert: Alert) {
     return alert.finished_at ?? alert.started_at ?? alert.created_at;
 }
 
-async function postAlertAction(alert: Alert, action: "cancel" | "replay") {
-    const response = await fetch(`/api/alerts/${alert.id}/${action}`, { method: "POST" });
-
-    return response.ok;
-}
-
 export default function AlertsPanel() {
     const socket = useSocket();
 
-    const { alerts, loading, reload } = useAlerts();
+    const { alerts, loading, runAction } = useAlerts();
 
     const [paused, setPaused] = useState(true);
     const [page, setPage] = useState(1);
@@ -45,10 +39,6 @@ export default function AlertsPanel() {
         if (typeof status?.paused === "boolean") {
             setPaused(status.paused);
         }
-    });
-
-    useEvent(MessageType.AlertsUpdated, () => {
-        void reload();
     });
 
     useEffect(() => {
@@ -62,12 +52,6 @@ export default function AlertsPanel() {
             type: paused ? MessageType.AlertSchedulerResume : MessageType.AlertSchedulerPause,
             data: {}
         });
-    }
-
-    async function runAction(alert: Alert, action: "cancel" | "replay") {
-        if (await postAlertAction(alert, action)) {
-            await reload();
-        }
     }
 
     /*

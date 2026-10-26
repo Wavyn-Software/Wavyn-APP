@@ -1,6 +1,6 @@
 // shared/models/AlertVisualSettings.ts
 
-export type AlertAlignment = "left" | "center" | "right";
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 
 export interface AlertTextStyle {
     visible: boolean;
@@ -15,13 +15,13 @@ export interface AlertTextStyle {
 
     color: string;
 
-    align: AlertAlignment;
+    align: HorizontalAlignment;
 }
 
 export interface AlertImageStyle {
     visible: boolean;
 
-    align: AlertAlignment;
+    align: HorizontalAlignment;
 
     maxWidth: number;
 

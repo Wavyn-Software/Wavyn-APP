@@ -3,19 +3,29 @@
 "use client";
 
 import useEventCountdown from "@/hooks/useEventCountdown";
-import useEventSettings from "@/hooks/useEventSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import useEvent from "@/core/events/useEvent";
 
 import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
-import { resolveAlertAssetUrl } from "@/components/Alerts/resolveAlertAssetUrl";
+import { resolveAssetUrl } from "@/lib/assetUrl";
 
-import { formatEventCountdown, formatEventDate } from "@/utils/eventFormatters";
+import { formatEventCountdown, formatEventDate } from "@/lib/eventFormatters";
+import { useFontStyles } from "@/hooks/useFont";
 
 export default function EventOverlay() {
-    const { settings, loading, updateFromServer } = useEventSettings();
+    const { settings, loading, updateFromServer } = useOverlaySettingsOf("event");
+
+    useFontStyles([
+        settings.titleStyle,
+        settings.subtitleStyle,
+        settings.dateStyle,
+        settings.timeStyle,
+        settings.countdownStyle,
+        settings.hashtagStyle
+    ]);
 
     useEvent<EventOverlaySettings>(
         MessageType.EventSettingsUpdated,
@@ -37,7 +47,7 @@ export default function EventOverlay() {
 
     const remaining = formatEventCountdown(countdown);
 
-    const imageAssetUrl = settings.image ? resolveAlertAssetUrl(settings.image, "image") : null;
+    const imageAssetUrl = settings.image ? resolveAssetUrl(settings.image, "image") : null;
     const imageUrl = settings.imageUrl || imageAssetUrl || null;
     const isGifImage = imageUrl ? /\.gif(?:$|[?#])/i.test(imageUrl) : false;
 

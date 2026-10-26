@@ -1,6 +1,7 @@
 // server/modules/tts/services/TtsService.ts
 
 import { TIKTOK_VOICES, type TikTokVoice, type TtsVoice } from "@/shared/models/TtsVoice";
+import ServicesConfig from "@/config/services";
 
 interface TikTokTtsResponse {
     success: boolean;
@@ -16,7 +17,7 @@ class TtsService {
     }
 
     async synthesize(text: string, voice: TikTokVoice): Promise<Blob> {
-        const response = await fetch("https://tiktok-tts.weilnet.workers.dev/api/generation", {
+        const response = await fetch(ServicesConfig.tts, {
             method: "POST",
 
             headers: {

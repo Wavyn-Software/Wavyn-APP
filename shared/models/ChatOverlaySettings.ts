@@ -1,21 +1,21 @@
 // shared/models/ChatOverlaySettings.ts
 
-type Position = "left" | "center" | "right";
+import type { HorizontalAlignment } from "@/shared/models/Alignment";
 
 export interface ChatOverlaySettings {
     broadcasterBubbleColor: string;
     broadcasterBadgeHeight: number;
     broadcasterBubbleOpacity: number;
-    broadcasterBubblePosition: Position;
+    broadcasterBubblePosition: HorizontalAlignment;
 
     viewerBubbleColor: string;
     viewerBadgeHeight: number;
     viewerBubbleOpacity: number;
-    viewerBubblePosition: Position;
+    viewerBubblePosition: HorizontalAlignment;
 
     messageBubbleColor: string;
     messageBubbleOpacity: number;
-    messageBubblePosition: Position;
+    messageBubblePosition: HorizontalAlignment;
 
     authorStyle: {
         fontSize: number;

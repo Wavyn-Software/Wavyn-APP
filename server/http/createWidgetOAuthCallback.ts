@@ -3,7 +3,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
-import ApplicationStatusService from "@/server/services/ApplicationStatusService";
+import CommandClient from "@/server/commands/CommandClient";
+import { CommandType } from "@/server/commands/CommandType";
 
 import type { Platform } from "@/shared/platform/Platform";
 
@@ -68,6 +69,19 @@ function errorResponse(error: string, status: number) {
  * Crea los handlers GET (guardar tokens tras el OAuth) y DELETE
  * (desconectar) del widget de moderación de una plataforma.
  */
+/**
+ * Pide al servidor de la aplicación que envíe el estado actualizado a los
+ * paneles: esta ruta corre en el proceso de Next.js, que no conoce el estado
+ * real (servicios iniciados, conexión en tiempo real...).
+ */
+async function refreshApplicationStatus() {
+    try {
+        await CommandClient.dispatch({ type: CommandType.ApplicationStatusRefresh });
+    } catch (error) {
+        console.error("[OAuth] No se pudo actualizar el estado de la aplicación:", error);
+    }
+}
+
 export default function createWidgetOAuthCallback({
     platform,
     label,
@@ -106,7 +120,7 @@ export default function createWidgetOAuthCallback({
 
             await onConnected?.();
 
-            ApplicationStatusService.notifyChanged();
+            await refreshApplicationStatus();
 
             console.log(`${logPrefix} Tokens guardados correctamente`);
 
@@ -130,7 +144,7 @@ export default function createWidgetOAuthCallback({
 
             onDisconnected?.();
 
-            ApplicationStatusService.notifyChanged();
+            await refreshApplicationStatus();
 
             console.log(`${logPrefix} Tokens eliminados correctamente`);
 

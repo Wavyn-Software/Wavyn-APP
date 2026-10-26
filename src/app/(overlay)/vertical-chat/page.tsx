@@ -2,30 +2,20 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import useEvent from "@/core/events/useEvent";
 import useFont from "@/hooks/useFont";
-import useMultiChat from "@/hooks/useMultiChat";
-import useVerticalChatSettings from "@/hooks/useVerticalChatSettings";
+import useOverlayChat from "@/hooks/useOverlayChat";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import type { VerticalChatOverlaySettings } from "@/shared/models/VerticalChatOverlaySettings";
 import { Platform } from "@/shared/platform/Platform";
-import { MessageType } from "@/shared/socket/MessageType";
-import { getColorSimilarity, invertColor } from "@/utils/colors";
+import { getAuthorColor } from "@/lib/colors";
 
 const LOCAL_KICK_BADGES = new Set(["bot", "broadcaster", "moderator", "verified"]);
 
-function authorColor(color: string, reference: string) {
-    return getColorSimilarity(color, reference) >= 0.75 ? invertColor(color) : color;
-}
-
 export default function VerticalChatOverlay() {
-    const { messages } = useMultiChat();
-    const { settings, updateFromServer } = useVerticalChatSettings();
+    const { messages, settings } = useOverlayChat("vertical-chat", { parseLinks: true });
     const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
     const containerRef = useRef<HTMLDivElement>(null);
     const itemRefs = useRef(new Map<string, HTMLElement>());
 
-    useEvent<VerticalChatOverlaySettings>(MessageType.VerticalChatSettingsUpdated, updateFromServer);
     useFont({ id: settings.authorStyle.fontId, family: settings.authorStyle.fontFamily, weight: settings.authorStyle.fontWeight });
     useFont({ id: settings.messageStyle.fontId, family: settings.messageStyle.fontFamily, weight: settings.messageStyle.fontWeight });
 
@@ -85,7 +75,7 @@ export default function VerticalChatOverlay() {
                                                 : badge.imageUrl;
                                             return src ? <img key={badge.id} src={src} alt="" style={{ height: settings.badgeHeight }} /> : null;
                                         })}
-                                        <strong style={{ color: authorColor(message.user.color || "#000000", settings.authorContrastColor), fontFamily: settings.authorStyle.fontFamily, fontSize: settings.authorStyle.fontSize, lineHeight: `${settings.authorStyle.fontSize + 5}px`, fontWeight: settings.authorStyle.fontWeight }}>
+                                        <strong style={{ color: getAuthorColor(message.user.color || "#000000", settings.authorContrastColor), fontFamily: settings.authorStyle.fontFamily, fontSize: settings.authorStyle.fontSize, lineHeight: `${settings.authorStyle.fontSize + 5}px`, fontWeight: settings.authorStyle.fontWeight }}>
                                             {message.user.displayName}:
                                         </strong>
                                     </span>

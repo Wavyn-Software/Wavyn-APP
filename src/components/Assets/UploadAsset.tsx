@@ -3,6 +3,8 @@
 
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
+import { useToast } from "@/core/toast/ToastContext";
+
 import AssetType from "@/shared/models/AssetType";
 
 export interface UploadAssetRef {
@@ -16,6 +18,8 @@ interface Props {
 }
 
 const UploadAsset = forwardRef<UploadAssetRef, Props>(({ type, onUploaded }, ref) => {
+    const toast = useToast();
+
     const input = useRef<HTMLInputElement>(null);
 
     useImperativeHandle(ref, () => ({
@@ -31,13 +35,25 @@ const UploadAsset = forwardRef<UploadAssetRef, Props>(({ type, onUploaded }, ref
 
         form.append("type", type);
 
-        await fetch("/api/assets/upload", {
-            method: "POST",
+        try {
+            const response = await fetch("/api/assets/upload", {
+                method: "POST",
 
-            body: form
-        });
+                body: form
+            });
 
-        onUploaded();
+            if (!response.ok) {
+                const data = (await response.json().catch(() => null)) as { error?: string } | null;
+
+                throw new Error(data?.error ?? "No se pudo subir el archivo.");
+            }
+
+            onUploaded();
+        } catch (error) {
+            console.error("Error subiendo asset:", error);
+
+            toast.error({ title: "No se pudo subir el archivo", message: error instanceof Error ? error.message : undefined });
+        }
     }
 
     return (

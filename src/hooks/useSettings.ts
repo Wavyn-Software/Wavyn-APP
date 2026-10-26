@@ -4,6 +4,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { apiRequest } from "@/lib/api";
+
 export default function useSettings() {
     const [settings, setSettings] = useState<Record<string, string>>({});
 
@@ -23,9 +25,7 @@ export default function useSettings() {
         setLoading(true);
 
         try {
-            const response = await fetch("/api/settings");
-
-            const rows = await response.json();
+            const rows = await apiRequest<{ key: string; value: string }[]>("/api/settings");
 
             const values: Record<string, string> = {};
 
@@ -38,6 +38,8 @@ export default function useSettings() {
             setSettings(values);
 
             loaded.current = true;
+        } catch (error) {
+            console.error("[Settings] Error cargando la configuración:", error);
         } finally {
             setLoading(false);
         }

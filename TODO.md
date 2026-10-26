@@ -2,8 +2,6 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
--   [ ] Revisar /shared y /server para reorganizar el codigo y optimizarlo
-
 ## Futuro / dependencias externas
 
 -   [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.

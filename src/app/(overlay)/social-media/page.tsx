@@ -5,14 +5,14 @@ import { useEffect, useState } from "react";
 
 import SocialMediaCard from "@/components/SocialMedia/SocialMediaCard";
 import useEvent from "@/core/events/useEvent";
-import useSocialMediaSettings from "@/hooks/useSocialMediaSettings";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import type { SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
 
 export default function SocialMediaOverlay() {
-    const { settings, loading, updateFromServer } = useSocialMediaSettings();
+    const { settings, loading, updateFromServer } = useOverlaySettingsOf("social-media");
     const [index, setIndex] = useState(0);
     // Pausa tras la última red social (tiempo de espera) antes de la siguiente vuelta.
     const [waiting, setWaiting] = useState(false);

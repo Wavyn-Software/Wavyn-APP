@@ -1,6 +1,6 @@
 // server/infrastructure/websocket/handlers/ChatHandler.ts
 
-import EventBus from "@/server/core/events/EventBus";
+import EventBus from "@/server/events/EventBus";
 
 import { MessageType } from "@/shared/socket/MessageType";
 

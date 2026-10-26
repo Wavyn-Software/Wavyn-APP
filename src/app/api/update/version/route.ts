@@ -2,11 +2,11 @@
 
 import { NextResponse } from "next/server";
 
-const VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
+import BackendConfig from "@/config/backend";
 
 export async function GET() {
     try {
-        const response = await fetch(VERSION_URL, {
+        const response = await fetch(BackendConfig.version, {
             method: "GET",
             cache: "no-store"
         });

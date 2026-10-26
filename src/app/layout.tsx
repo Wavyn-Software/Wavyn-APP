@@ -9,8 +9,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import "@/styles/main.scss";
 
-import AppReloadListener from "@/components/AppReloadListener/AppReloadListener";
-import { ToastProvider } from "@/contexts/ToastContext";
+import AppReloadListener from "@/components/Layout/AppReloadListener";
+import { ToastProvider } from "@/core/toast/ToastContext";
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
 

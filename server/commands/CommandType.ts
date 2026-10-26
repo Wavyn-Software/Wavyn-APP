@@ -14,5 +14,8 @@ export enum CommandType {
     ApplicationUpdateStatus = "application.update.status",
     ApplicationUpdateInstall = "application.update.install",
 
-    StorageImport = "storage.import"
+    StorageImport = "storage.import",
+
+    AlertReplay = "alert.replay",
+    AlertCancel = "alert.cancel"
 }

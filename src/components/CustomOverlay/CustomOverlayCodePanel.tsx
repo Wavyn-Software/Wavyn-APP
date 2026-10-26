@@ -3,9 +3,8 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useState } from "react";
 
-import CodeTabsEditor, { type CodeSources, type CodeTab } from "@/components/CustomOverlay/CodeTabsEditor";
+import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import PanelPage from "@/components/Panel/PanelPage";
 
@@ -22,23 +21,17 @@ interface Props {
 /**
  * Panel de los overlays basados únicamente en código personalizado.
  *
- * El código se edita en local y solo se guarda al perder el foco
- * o al pulsar el botón de guardar, para no guardar en cada tecla.
+ * El código se edita en local y solo se guarda con el botón
+ * de guardar o con Ctrl+S (ver `CodeTabsEditor`).
  */
 export default function CustomOverlayCodePanel({ title, icon, source }: Readonly<Props>) {
     const { settings, loading, saving, change } = source;
 
-    const [sources, setSources] = useState<CodeSources>({ html: "", css: "", js: "" });
-
-    useEffect(() => {
-        if (!loading) {
-            setSources({ html: settings.html, css: settings.css, js: settings.js });
-        }
-    }, [loading]);
-
-    function save(tab: CodeTab) {
-        if (sources[tab] !== settings[tab]) {
-            change(tab, sources[tab]);
+    function save(sources: CodeSources) {
+        for (const tab of ["html", "css", "js"] as const) {
+            if (sources[tab] !== settings[tab]) {
+                change(tab, sources[tab]);
+            }
         }
     }
 
@@ -58,9 +51,7 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
 
             <CodeTabsEditor
                 label={`Código de ${title}`}
-                sources={sources}
-                saveOnBlur
-                onChange={(tab, value) => setSources(current => ({ ...current, [tab]: value }))}
+                sources={{ html: settings.html, css: settings.css, js: settings.js }}
                 onSave={save}
             />
         </PanelPage>

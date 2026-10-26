@@ -13,7 +13,8 @@ export async function POST(request: Request) {
     if (!file || !type) {
         return NextResponse.json(
             {
-                ok: false
+                ok: false,
+                error: "Falta el archivo o el tipo."
             },
             {
                 status: 400
@@ -21,11 +22,23 @@ export async function POST(request: Request) {
         );
     }
 
-    const id = await AssetService.upload(
-        file,
+    let id: string;
 
-        type
-    );
+    try {
+        id = await AssetService.upload(file, type);
+    } catch (error) {
+        console.error("[Assets] Error subiendo archivo:", error);
+
+        return NextResponse.json(
+            {
+                ok: false,
+                error: error instanceof Error ? error.message : "No se pudo subir el archivo."
+            },
+            {
+                status: 500
+            }
+        );
+    }
 
     return NextResponse.json({
         ok: true,

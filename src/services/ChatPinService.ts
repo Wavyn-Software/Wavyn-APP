@@ -1,6 +1,7 @@
 // src/services/ChatPinService.ts
 
 import { Platform } from "@/shared/platform/Platform";
+import { apiRequest } from "@/lib/api";
 
 /**
  * Fijar mensajes del chat. Solo Twitch lo permite por API: Kick no tiene
@@ -37,21 +38,8 @@ export const PIN_UNAVAILABLE_REASONS: Partial<Record<Platform, string>> = {
     [Platform.YouTube]: "YouTube no permite fijar mensajes desde su API."
 };
 
-async function request<T>(method: string, body?: object): Promise<T> {
-    const response = await fetch(ENDPOINT, {
-        method,
-        headers: body ? { "Content-Type": "application/json" } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-        cache: "no-store"
-    });
-
-    const data = (await response.json().catch(() => null)) as ({ error?: string } & T) | null;
-
-    if (!response.ok || !data) {
-        throw new Error(data?.error ?? "No se pudo completar la acción en Twitch.");
-    }
-
-    return data;
+function request<T>(method: "GET" | "POST" | "PUT" | "DELETE", body?: object): Promise<T> {
+    return apiRequest<T>(ENDPOINT, { method, body, fallbackError: "No se pudo completar la acción en Twitch." });
 }
 
 export async function getPinnedMessage(): Promise<PinnedMessage | null> {

@@ -4,8 +4,8 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Skeleton, { SkeletonList } from "@/components/Panel/Skeleton";
-import ChangelogDataComponent from "./ChangelogDataComponent";
+import Skeleton, { SkeletonList } from "@/components/ui/Skeleton";
+import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
 
 // Ancho por defecto de .changelog-tab (se mide el real) y gap de .changelog-tabs.
 const TAB_WIDTH = 88;

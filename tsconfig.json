@@ -19,8 +19,7 @@
             "@/server/*": ["./server/*"],
             "@/types/*": ["./src/types/*"],
             "@/shared/*": ["./shared/*"],
-            "@/config/*": ["./config/*"],
-            "@/s.utils/*": ["./utils/*"]
+            "@/config/*": ["./config/*"]
         }
     },
     "include": [

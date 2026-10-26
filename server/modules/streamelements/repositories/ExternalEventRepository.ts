@@ -1,6 +1,6 @@
 // server/modules/streamelements/repositories/ExternalEventRepository.ts
 
-import Database from "@/server/services/Database";
+import Database from "@/server/database/Database";
 
 import type { Platform } from "@/shared/platform/Platform";
 

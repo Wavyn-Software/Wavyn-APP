@@ -8,12 +8,10 @@ import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
 import { ColorField, NumberField, OpacityField } from "@/components/Panel/Fields";
 import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 
-import useWaChatSettings from "@/hooks/useWaChatSettings";
-
-import { MessageType } from "@/shared/socket/MessageType";
+import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 export default function WaChatPanel() {
-    const source = useWaChatSettings({ broadcast: MessageType.WaChatSettingsUpdated });
+    const source = useOverlaySettingsOf("wa-chat", { broadcast: true });
     const { bind } = source;
 
     return (
@@ -54,7 +52,24 @@ export default function WaChatPanel() {
                     </div>
                 </PanelSection>
             }
-            imageFields={
+            emoteFields={
+                <>
+                    <NumberField
+                        label="Altura de los emotes en el mensaje"
+                        unit="px"
+                        min={1}
+                        {...bind("imageHeight")}
+                    />
+
+                    <NumberField
+                        label="Altura de los emotes de solo emote"
+                        unit="px"
+                        min={1}
+                        {...bind("emoteTypeImageHeight")}
+                    />
+                </>
+            }
+            badgeFields={
                 <>
                     <NumberField
                         label="Altura de los badges del broadcaster"
@@ -68,20 +83,6 @@ export default function WaChatPanel() {
                         unit="px"
                         min={1}
                         {...bind("viewerBadgeHeight")}
-                    />
-
-                    <NumberField
-                        label="Altura de los emotes en el mensaje"
-                        unit="px"
-                        min={1}
-                        {...bind("imageHeight")}
-                    />
-
-                    <NumberField
-                        label="Altura de los emotes de solo emote"
-                        unit="px"
-                        min={1}
-                        {...bind("emoteTypeImageHeight")}
                     />
                 </>
             }

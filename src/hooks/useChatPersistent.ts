@@ -60,10 +60,8 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
     }, [socket.connected, socket.send]);
 
     /*
-     * Estado inicial de la caché.
-     *
-     * El servidor responde con todos los
-     * mensajes que existen actualmente en SQLite.
+     * Estado de la caché del servidor: al conectar y cada vez que
+     * un panel borra mensajes o limpia el chat.
      */
     useEvent<ChatMessage[]>(MessageType.ChatCacheState, cachedMessages => {
         setMessages(cachedMessages);
@@ -122,7 +120,7 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
     /*
      * Eliminación manual de un mensaje.
      *
-     * También se elimina del SQLite del servidor.
+     * También se elimina de la caché del servidor, que avisa al resto de clientes.
      */
     const remove = useCallback(
         (id: string) => {
@@ -157,7 +155,7 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
     );
 
     /*
-     * Limpia toda la caché del servidor.
+     * Limpia toda la caché del servidor (y, con ella, los overlays de chat).
      */
     const clear = useCallback(() => {
         setMessages([]);

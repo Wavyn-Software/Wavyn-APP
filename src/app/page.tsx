@@ -6,7 +6,8 @@ import { ExternalLink, ListClock, Monitor, RotateCwClock, Settings, SlidersHoriz
 
 import Link from "next/link";
 
-import CopyButton from "@/components/CopyButton/CopyButton";
+import CopyButton from "@/components/ui/CopyButton";
+import { AppConfig } from "@/config/app";
 import { useState } from "react";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -30,7 +31,8 @@ const pages = [
         description: "Sistema de alertas del stream.",
         routes: {
             overlay: "/alerts",
-            panel: "/panel/alerts"
+            panel: "/panel/alerts",
+            config: "/config/alerts"
         }
     },
     {
@@ -164,7 +166,7 @@ function RouteColumn({ title, route }: Readonly<{ title: string; route?: string 
 
             <div className="home-page-column-actions">
                 <CopyButton
-                    value={`http://localhost:5180${route}`}
+                    value={`${AppConfig.web}${route}`}
                     label={`Copiar URL del ${title.toLowerCase()}`}
                 />
 
