@@ -25,25 +25,10 @@ import useChatScrollPause from "@/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
+import openExternal from "@/lib/openExternal";
 
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { Platform } from "@/shared/platform/Platform";
-
-async function openChatLink(url: string) {
-    try {
-        const response = await fetch("/api/open-url", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url })
-        });
-
-        if (!response.ok) {
-            console.error("[MultiChat] No se pudo abrir el enlace");
-        }
-    } catch (error) {
-        console.error("[MultiChat] Error abriendo enlace:", error);
-    }
-}
 
 /** Variables CSS con la tipografía y el tamaño del texto del chat. */
 function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textStyle"]): CSSProperties {
@@ -272,7 +257,7 @@ export default function MultiChatPanel() {
                                           }
                                         : undefined
                                 }
-                                onOpenLink={url => void openChatLink(url)}
+                                onOpenLink={url => void openExternal(url)}
                                 onMouseEnter={() => scroll.handleMessageMouseEnter(message.id)}
                                 onMouseLeave={() => scroll.handleMessageMouseLeave(message.id)}
                             />

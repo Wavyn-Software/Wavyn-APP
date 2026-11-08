@@ -1,4 +1,11 @@
 // scripts/dist-new-version.mjs
+//
+// Publica una nueva versión: comprueba el último commit de dev, integra dev en master,
+// sube el instalador por SFTP y avisa por Redis a las apps abiertas.
+//
+// Con --check solo comprueba que el último commit de dev sea el del workflow Auto Version Bump
+// (y que el repositorio local esté en ese commit). Se ejecuta antes de empaquetar para no
+// gastar un build en una versión sin subir.
 
 import "dotenv/config";
 import fs from "node:fs";
@@ -29,6 +36,11 @@ if (!wavynAppGithubToken) {
     throw new Error("Falta WAVYN_APP_GITHUB_TOKEN.");
 }
 
+const checkOnly = process.argv.includes("--check");
+
+// Autor de los commits del workflow Auto Version Bump.
+const VERSION_BOT_LOGIN = "actions-user";
+
 const version = packageJson.version;
 
 if (!version) {
@@ -37,7 +49,12 @@ if (!version) {
 
 const installerPath = path.resolve("release", `Wavyn - APP Setup ${version}.exe`);
 
-if (!fs.existsSync(installerPath)) {
+function verifyInstaller() {
+    if (fs.existsSync(installerPath)) {
+        console.log(`📁 Instalador: ${installerPath}`);
+        return;
+    }
+
     // electron-builder writes the version it packaged in latest.yml: if package.json changed while packaging
     // (e.g. a pull of the Auto Version Bump commit), the installer has the old version.
     const latestPath = path.resolve("release", "latest.yml");
@@ -53,7 +70,6 @@ if (!fs.existsSync(installerPath)) {
 }
 
 console.log(`📦 Versión: ${version}`);
-console.log(`📁 Instalador: ${installerPath}`);
 
 const githubHeaders = {
     Authorization: `Bearer ${wavynAppGithubToken}`,
@@ -198,11 +214,19 @@ async function verifyLastDevCommit() {
     console.log(`📝 Último commit de dev: ${commitSha}`);
     console.log(`👤 Autor GitHub: ${authorLogin ?? "desconocido"}`);
 
-    if (authorLogin !== "actions-user") {
-        throw new Error(`El último commit de dev no pertenece a actions-user. Autor: ${authorLogin ?? "desconocido"}`);
+    if (authorLogin !== VERSION_BOT_LOGIN) {
+        throw new Error(
+            `El último commit de dev no es del bot de versiones (${VERSION_BOT_LOGIN}). Autor: ${authorLogin ?? "desconocido"}. Espera a que termine el workflow Auto Version Bump y haz pull.`
+        );
     }
 
-    console.log("✅ El último commit de dev pertenece a actions-user.");
+    const headCommit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+
+    if (headCommit !== commitSha) {
+        throw new Error(`El repositorio local (${headCommit}) no coincide con dev en GitHub (${commitSha}). Haz pull.`);
+    }
+
+    console.log(`✅ El último commit de dev pertenece a ${VERSION_BOT_LOGIN}.`);
 }
 
 async function publishUpdate() {
@@ -239,7 +263,14 @@ async function publishUpdate() {
 }
 
 async function main() {
+    if (checkOnly) {
+        await verifyLastDevCommit();
+        return;
+    }
+
     console.log(`🚀 Publicando Wavyn-APP v${version}...`);
+
+    verifyInstaller();
 
     await verifyLastDevCommit();
 
@@ -252,4 +283,11 @@ async function main() {
     console.log(`🎉 Wavyn-APP v${version} publicada correctamente.`);
 }
 
-await main();
+try {
+    await main();
+} catch (error) {
+    // Sin traza: el mensaje ya dice qué hacer. El código de salida detiene electron:dist.
+    console.log("");
+    console.log(`⏹️ Proceso detenido: ${error instanceof Error ? error.message : error}`);
+    process.exit(1);
+}

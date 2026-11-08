@@ -17,6 +17,7 @@ const DEFAULT_METADATA: AppMetadata = {
  */
 const SECTION_NAMES: Record<string, string> = {
     alerts: "Alertas",
+    "activity-feed": "Feed de actividad",
     "multi-chat": "Multi Chat",
     chat: "Chat",
     "wa-chat": "WA - Chat",
