@@ -1,0 +1,65 @@
+// src/components/MultiChat/MultiChatTextSection.tsx
+
+"use client";
+
+import FontSelector from "@/components/Panel/FontSelector";
+import { PanelField, UnitNumberInput } from "@/components/Panel/Fields";
+import PanelSection from "@/components/Panel/PanelSection";
+import ResetButton from "@/components/Panel/ResetButton";
+
+import { DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS, type MultiChatSettings } from "@/shared/models/MultiChatSettings";
+
+type TextStyle = MultiChatSettings["textStyle"];
+
+interface Props {
+    value: TextStyle;
+    onChange: (value: TextStyle) => void;
+}
+
+const DEFAULT_TEXT_STYLE = DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS.textStyle;
+
+/**
+ * Tipografía y tamaño del texto del chat: se aplican a la vez al nombre del
+ * autor y al mensaje.
+ */
+export default function MultiChatTextSection({ value, onChange }: Readonly<Props>) {
+    return (
+        <PanelSection
+            title="Texto"
+            description="Tipografía y tamaño del nombre del autor y del mensaje."
+            actions={
+                <ResetButton
+                    value={value}
+                    defaultValue={DEFAULT_TEXT_STYLE}
+                    onReset={() => onChange(DEFAULT_TEXT_STYLE)}
+                />
+            }
+        >
+            <div className="panel-font multi-chat-panel__text-style">
+                <PanelField
+                    label="Tipografía"
+                    className="panel-font__family"
+                >
+                    <FontSelector
+                        fontId={value.fontId}
+                        fontFamily={value.fontFamily}
+                        onChange={(fontId, fontFamily) => onChange({ ...value, fontId, fontFamily })}
+                    />
+                </PanelField>
+
+                <PanelField
+                    label="Tamaño"
+                    className="panel-field--number"
+                >
+                    <UnitNumberInput
+                        value={value.fontSize}
+                        min={10}
+                        max={32}
+                        unit="px"
+                        onChange={fontSize => onChange({ ...value, fontSize })}
+                    />
+                </PanelField>
+            </div>
+        </PanelSection>
+    );
+}

@@ -1,7 +1,7 @@
 // server/modules/youtube/services/YouTubeChatDeletionService.ts
 
 import YouTubeConfig from "@/config/youtube";
-import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
+import OAuthTokenService from "@/server/modules/oauth/services/OAuthTokenService";
 import { Platform } from "@/shared/platform/Platform";
 
 /**
@@ -15,25 +15,18 @@ class YouTubeChatDeletionService {
 
     private accessToken: string | null = null;
 
-    private expiresAt: number | null = null;
-
     async initialize() {
         if (this.running) {
             return;
         }
 
         this.running = true;
-
-        this.accessToken = StreamElementsService.getWidgetModerationAccessToken(Platform.YouTube);
-
-        this.expiresAt = StreamElementsService.getWidgetModerationExpiresAt(Platform.YouTube);
     }
 
     async shutdown() {
         this.running = false;
 
         this.accessToken = null;
-        this.expiresAt = null;
     }
 
     async deleteMessage(messageId: string) {
@@ -127,57 +120,9 @@ class YouTubeChatDeletionService {
         throw new Error(payload?.error?.message ?? `YouTube no pudo enviar el mensaje (HTTP ${response.status}).`);
     }
 
+    /** Token vigente (lo renueva `OAuthTokenRefreshModule` antes de que caduque). */
     private async ensureAccessToken() {
-        if (!this.accessToken) {
-            this.accessToken = StreamElementsService.getWidgetModerationAccessToken(Platform.YouTube);
-        }
-
-        if (!this.expiresAt) {
-            this.expiresAt = StreamElementsService.getWidgetModerationExpiresAt(Platform.YouTube);
-        }
-
-        const refreshBefore = 60_000;
-
-        if (this.accessToken && this.expiresAt && this.expiresAt > Date.now() + refreshBefore) {
-            return;
-        }
-
-        const refreshToken = StreamElementsService.getWidgetModerationRefreshToken(Platform.YouTube);
-
-        if (!refreshToken) {
-            this.accessToken = null;
-            return;
-        }
-
-        const response = await fetch(YouTubeConfig.oauthRefresh, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                refreshToken
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`YouTube OAuth refresh failed: ${response.status} ${response.statusText}`);
-        }
-
-        const data = (await response.json()) as {
-            accessToken?: string;
-            expiresAt?: number;
-        };
-
-        if (!data.accessToken || !data.expiresAt) {
-            throw new Error("YouTube OAuth refresh returned incomplete tokens");
-        }
-
-        this.accessToken = data.accessToken;
-        this.expiresAt = data.expiresAt;
-
-        StreamElementsService.setWidgetModerationAccessToken(Platform.YouTube, data.accessToken);
-
-        StreamElementsService.setWidgetModerationExpiresAt(Platform.YouTube, data.expiresAt);
+        this.accessToken = await OAuthTokenService.getAccessToken(Platform.YouTube);
     }
 }
 

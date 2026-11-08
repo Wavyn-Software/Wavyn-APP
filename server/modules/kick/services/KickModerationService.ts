@@ -1,6 +1,7 @@
 // server/modules/kick/services/KickModerationService.ts
 
 import KickConfig from "@/config/kick";
+import OAuthTokenService from "@/server/modules/oauth/services/OAuthTokenService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import { Platform } from "@/shared/platform/Platform";
 
@@ -10,26 +11,61 @@ interface KickUser {
     channel_id?: number;
 }
 
+const RECONNECT_MESSAGE = "La sesión de Kick ha caducado o no es válida. Vuelve a conectar la cuenta de Kick desde Wavyn.";
+
 class KickModerationService {
     private user: KickUser | null = null;
 
-    private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-        const token = StreamElementsService.getWidgetModerationAccessToken(Platform.Kick);
-        const clientId = StreamElementsService.getWidgetModerationClientId(Platform.Kick);
+    /** Token vigente (lo renueva `OAuthTokenRefreshModule` antes de que caduque). */
+    private async getAccessToken(): Promise<string> {
+        const token = await OAuthTokenService.getAccessToken(Platform.Kick).catch(() => {
+            throw new Error(RECONNECT_MESSAGE);
+        });
 
-        if (!token || !clientId) {
+        if (!token) {
             throw new Error("Kick no está conectado. Inicia sesión con Kick desde Wavyn.");
         }
 
-        const response = await fetch(`${KickConfig.api}${path}`, {
-            ...init,
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Client-Id": clientId,
-                ...(init.body ? { "Content-Type": "application/json" } : {}),
-                ...init.headers
-            }
+        return token;
+    }
+
+    private async refreshAccessToken(staleToken: string): Promise<string> {
+        return OAuthTokenService.refresh(Platform.Kick, staleToken).catch(() => {
+            throw new Error(RECONNECT_MESSAGE);
         });
+    }
+
+    private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+        const clientId = StreamElementsService.getWidgetModerationClientId(Platform.Kick);
+
+        if (!clientId) {
+            throw new Error("Kick no está conectado. Inicia sesión con Kick desde Wavyn.");
+        }
+
+        const send = (token: string) =>
+            fetch(`${KickConfig.api}${path}`, {
+                ...init,
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Client-Id": clientId,
+                    ...(init.body ? { "Content-Type": "application/json" } : {}),
+                    ...init.headers
+                }
+            });
+
+        const token = await this.getAccessToken();
+        let response = await send(token);
+
+        // Si aun así el token no es válido (revocado o caducado antes de tiempo), se renueva y se reintenta una vez.
+        if (response.status === 401) {
+            response = await send(await this.refreshAccessToken(token));
+
+            if (response.status === 401) {
+                this.user = null;
+
+                throw new Error(`${RECONNECT_MESSAGE} Si el problema continúa, acepta todos los permisos (incluido chat:write) al conectar.`);
+            }
+        }
 
         if (!response.ok) {
             throw new Error(`Error de Kick (${response.status}): ${await response.text()}`);
