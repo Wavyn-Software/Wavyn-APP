@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.5.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 1.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance dist-new-version script with --check option and improve commit verification\n",
+    "date": "2026-11-08"
+  },
+  {
     "version": "1.4.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 1.4.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add Activity Feed panel with filtering and pagination\n",
