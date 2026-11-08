@@ -12,7 +12,8 @@ import { Menu, Notification, Tray, app, nativeImage, shell, type MenuItemConstru
 
 interface OccupiedPort {
     port: number;
-    pid: number;
+    /** `null` si el puerto está ocupado pero no se sabe por qué proceso. */
+    pid: number | null;
 }
 
 const NOTIFICATION_PROTOCOL = "wavyn-app";
@@ -183,7 +184,7 @@ function handleNotificationProtocol(uri: string): void {
                 try {
                     portErrorNotification?.close();
 
-                    const pids = [...new Set(ports.map(({ pid }) => pid))];
+                    const pids = [...new Set(ports.map(({ pid }) => pid).filter((pid): pid is number => pid !== null))];
 
                     for (const pid of pids) {
                         try {
@@ -264,7 +265,7 @@ function showPortErrorNotification(ports: OccupiedPort[]): void {
         return;
     }
 
-    const details = ports.map(({ port, pid }) => `Puerto ${port}: PID ${pid}`).join("\n");
+    const details = ports.map(({ port, pid }) => `Puerto ${port}: ${pid === null ? "proceso desconocido" : `PID ${pid}`}`).join("\n");
 
     portErrorNotification?.close();
 
@@ -379,7 +380,7 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
         return;
     }
 
-    console.log(`🌐 Next.js disponible en ${URL}`);
+    console.log(`🌐 Next.js disponible en ${APP_URL}`);
 
     createTray();
     connectCommandServer();
@@ -399,22 +400,52 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
 }
 
 /**
- * Obtiene los procesos que están escuchando en los puertos
- * TCP utilizados por Wavyn - APP.
+ * Puertos TCP de Wavyn - APP: Next.js, WebSocket y Command Server.
  */
-async function getOccupiedPorts(): Promise<OccupiedPort[]> {
-    if (process.platform !== "win32") {
-        throw new Error("La comprobación de puertos solo está implementada para Windows.");
+const APP_PORTS = [5180, 5181, 5182];
+
+/**
+ * Comprueba si se puede escuchar en un puerto (en IPv4 e IPv6).
+ *
+ * Es la comprobación fiable: en algunas versiones de Windows los sockets en escucha
+ * no tienen estado en Get-NetTCPConnection y `-State Listen` no los devuelve.
+ */
+async function isPortInUse(port: number): Promise<boolean> {
+    for (const host of ["127.0.0.1", "::"]) {
+        const inUse = await new Promise<boolean>(resolve => {
+            const server = net.createServer();
+
+            server.once("error", (error: NodeJS.ErrnoException) => {
+                // Sin IPv6 en el equipo no se puede comprobar ese host: no cuenta como ocupado.
+                resolve(error.code === "EADDRINUSE" || error.code === "EACCES");
+            });
+
+            server.listen({ port, host, exclusive: true }, () => {
+                server.close(() => resolve(false));
+            });
+        });
+
+        if (inUse) {
+            return true;
+        }
     }
 
+    return false;
+}
+
+/**
+ * Procesos que están escuchando en cada puerto (PID > 0). Un socket en escucha
+ * es el que no tiene puerto remoto; no se filtra por estado (ver `isPortInUse`).
+ */
+async function getListeningProcesses(ports: number[]): Promise<Map<number, Set<number>>> {
     const command = [
-        "$ports = @(5180, 5181, 5182);",
-        "$connections = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue;",
-        "$connections = $connections | Where-Object { $ports -contains $_.LocalPort };",
-        "$connections | Select-Object LocalPort, OwningProcess | ConvertTo-Json -Compress"
+        `$ports = @(${ports.join(", ")});`,
+        "Get-NetTCPConnection -ErrorAction SilentlyContinue |",
+        "Where-Object { ($ports -contains $_.LocalPort) -and ($_.RemotePort -eq 0) -and ($_.OwningProcess -gt 0) } |",
+        "Select-Object LocalPort, OwningProcess | ConvertTo-Json -Compress"
     ].join(" ");
 
-    const output = await new Promise<string>((resolve, reject) => {
+    const output = await new Promise<string>(resolve => {
         execFile(
             "powershell.exe",
             ["-NoProfile", "-NonInteractive", "-Command", command],
@@ -426,7 +457,9 @@ async function getOccupiedPorts(): Promise<OccupiedPort[]> {
             },
             (error, stdout, stderr) => {
                 if (error) {
-                    reject(new Error(`No se pudieron comprobar los puertos: ${stderr.trim() || error.message}`));
+                    // Sin PID se sigue avisando del puerto ocupado.
+                    console.warn(`⚠️ No se pudieron obtener los procesos de los puertos: ${stderr.trim() || error.message}`);
+                    resolve("");
                     return;
                 }
 
@@ -435,36 +468,58 @@ async function getOccupiedPorts(): Promise<OccupiedPort[]> {
         );
     });
 
+    const result = new Map<number, Set<number>>();
+
     if (!output) {
-        return [];
+        return result;
     }
 
-    const parsed = JSON.parse(output) as
-        | {
-              LocalPort: number;
-              OwningProcess: number;
-          }
-        | Array<{
-              LocalPort: number;
-              OwningProcess: number;
-          }>;
+    const parsed = JSON.parse(output) as { LocalPort: number; OwningProcess: number } | Array<{ LocalPort: number; OwningProcess: number }>;
 
-    const entries = Array.isArray(parsed) ? parsed : [parsed];
-
-    const unique = new Map<string, OccupiedPort>();
-
-    for (const entry of entries) {
+    for (const entry of Array.isArray(parsed) ? parsed : [parsed]) {
         const port = Number(entry.LocalPort);
         const pid = Number(entry.OwningProcess);
 
-        if (![5180, 5181, 5182].includes(port) || !Number.isInteger(pid) || pid <= 0) {
+        if (!Number.isInteger(pid) || pid <= 0) {
             continue;
         }
 
-        unique.set(`${port}:${pid}`, { port, pid });
+        const pids = result.get(port) ?? new Set<number>();
+        pids.add(pid);
+        result.set(port, pids);
     }
 
-    return [...unique.values()];
+    return result;
+}
+
+/**
+ * Obtiene los puertos de Wavyn - APP que están ocupados y, si se conocen,
+ * los procesos que los usan (`pid: null` si no se ha podido averiguar).
+ */
+async function getOccupiedPorts(): Promise<OccupiedPort[]> {
+    if (process.platform !== "win32") {
+        throw new Error("La comprobación de puertos solo está implementada para Windows.");
+    }
+
+    const occupiedPorts: number[] = [];
+
+    for (const port of APP_PORTS) {
+        if (await isPortInUse(port)) {
+            occupiedPorts.push(port);
+        }
+    }
+
+    if (occupiedPorts.length === 0) {
+        return [];
+    }
+
+    const processes = await getListeningProcesses(occupiedPorts);
+
+    return occupiedPorts.flatMap((port): OccupiedPort[] => {
+        const pids = [...(processes.get(port) ?? [])];
+
+        return pids.length > 0 ? pids.map(pid => ({ port, pid })) : [{ port, pid: null }];
+    });
 }
 
 function connectCommandServer() {
@@ -1115,7 +1170,7 @@ function waitForNext(): Promise<void> {
 
                 clearTimeout(timeout);
 
-                console.log(`✅ Next.js responde en ${URL}`);
+                console.log(`✅ Next.js responde en ${APP_URL}`);
 
                 resolve();
             });
@@ -1466,7 +1521,7 @@ async function start() {
 
     await waitForNext();
 
-    console.log(`🌐 Next.js disponible en ${URL}`);
+    console.log(`🌐 Next.js disponible en ${APP_URL}`);
 
     createTray();
 
