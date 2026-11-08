@@ -18,7 +18,7 @@
         "electron:dev": "pnpm build && pnpm electron:build && electron dist/electron/electron/main-dev.js",
         "electron:builder": "electron-builder",
         "electron:package": "pnpm build && pnpm electron:build && electron-builder",
-        "electron:dist": "node scripts/remove-exe-files.mjs && pnpm electron:package && node scripts/dist-new-version.mjs"
+        "electron:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && pnpm electron:package && node scripts/dist-new-version.mjs"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
