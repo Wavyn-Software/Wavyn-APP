@@ -283,4 +283,11 @@ async function main() {
     console.log(`🎉 Wavyn-APP v${version} publicada correctamente.`);
 }
 
-await main();
+try {
+    await main();
+} catch (error) {
+    // Sin traza: el mensaje ya dice qué hacer. El código de salida detiene electron:dist.
+    console.log("");
+    console.log(`⏹️ Proceso detenido: ${error instanceof Error ? error.message : error}`);
+    process.exit(1);
+}
