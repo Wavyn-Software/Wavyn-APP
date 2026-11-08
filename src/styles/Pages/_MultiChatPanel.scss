@@ -131,6 +131,30 @@ $line: var(--multi-chat-line, 20px);
   }
 }
 
+// Canal de origen en un chat compartido de Twitch
+.multi-chat-panel__source {
+  width: $line;
+  height: $line;
+  flex: 0 0 $line;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: $surface-hover;
+  box-shadow: 0 0 0 1px rgba(#9146ff, 0.6);
+  color: $text-secondary;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 .multi-chat-panel__separator {
   width: 1px;
   height: 14px;

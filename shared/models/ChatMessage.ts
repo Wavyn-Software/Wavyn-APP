@@ -28,6 +28,17 @@ export interface ChatMessage {
 
     isEmoteType?: boolean;
 
+    /**
+     * Canal de origen del mensaje en un chat compartido de Twitch (Stream Together).
+     * No existe fuera de un chat compartido.
+     */
+    source?: {
+        id: string;
+        login: string;
+        displayName: string;
+        profileImageUrl?: string;
+    };
+
     /** Chat en directo de YouTube al que pertenece (necesario para responder). */
     liveChatId?: string;
 
