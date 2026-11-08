@@ -19,6 +19,13 @@ files:
   # package.json que utiliza electron/main.js
   - dist/electron/package.json
 
+  # electron-builder añade por defecto todas las `dependencies` del package.json
+  # (Next, React, SWC, sharp...) dentro de app.asar. El proceso principal solo
+  # usa módulos de Node y de Electron: el servidor y Next.js llevan sus propias
+  # dependencias en resources/node_modules y resources/next/node_modules.
+  # Sin esto, el instalador copiaba ~420 MB que nunca se usan.
+  - "!**/node_modules/**"
+
 extraResources:
   # ─────────────────────────────────────────
   # Node.js embebido
