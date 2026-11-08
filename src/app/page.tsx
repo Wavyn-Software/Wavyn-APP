@@ -36,6 +36,14 @@ const pages = [
         }
     },
     {
+        name: "Feed de actividad",
+        isInDevelopment: false,
+        description: "Historial de todos los eventos de alertas, con filtros y búsqueda.",
+        routes: {
+            panel: "/panel/activity-feed"
+        }
+    },
+    {
         name: "Multi Chat",
         isInDevelopment: false,
         description: "Gestor de múltiples chats para el stream.",
