@@ -56,6 +56,34 @@ console.log(`   Hasta: ${destination}`);
  * Por eso resolvemos cualquier enlace mediante realpathSync()
  * y copiamos físicamente el contenido.
  */
+const rootPnpm = path.join(root, "node_modules", ".pnpm");
+const standalonePnpm = path.join(source, "node_modules", ".pnpm");
+
+/**
+ * Los enlaces del standalone apuntan al paquete COMPLETO de node_modules/.pnpm
+ * del proyecto, pero Next ya deja dentro de .next/standalone/node_modules/.pnpm
+ * una copia con solo los archivos que necesita en ejecución (output tracing).
+ *
+ * Copiar el paquete completo multiplicaba los archivos del instalador
+ * (p. ej. `next` pasaba de ~1.200 archivos a ~8.500), y la copia de archivos
+ * durante la instalación tardaba mucho más. Si existe la copia reducida, se usa.
+ */
+function resolveTracedPath(realPath) {
+    const relative = path.relative(rootPnpm, realPath);
+
+    if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+        return realPath;
+    }
+
+    const traced = path.join(standalonePnpm, relative);
+
+    if (fs.existsSync(traced) && !fs.lstatSync(traced).isSymbolicLink()) {
+        return traced;
+    }
+
+    return realPath;
+}
+
 function copyRecursive(sourcePath, destinationPath) {
     const stat = fs.lstatSync(sourcePath);
 
@@ -63,11 +91,7 @@ function copyRecursive(sourcePath, destinationPath) {
      * Symlink / junction
      */
     if (stat.isSymbolicLink()) {
-        const realPath = fs.realpathSync(sourcePath);
-
-        console.log("🔗 Resolviendo enlace:");
-        console.log(`   ${sourcePath}`);
-        console.log(`   -> ${realPath}`);
+        const realPath = resolveTracedPath(fs.realpathSync(sourcePath));
 
         copyRecursive(realPath, destinationPath);
         return;
@@ -223,6 +247,17 @@ const requiredPackages = ["next", "react", "react-dom", "@next/env", "@swc/helpe
 function findPackageSource(packageName) {
     const packageParts = packageName.split("/");
 
+    // Primero, la copia reducida del standalone (solo los archivos que Next necesita).
+    if (fs.existsSync(standalonePnpm)) {
+        for (const entry of fs.readdirSync(standalonePnpm)) {
+            const candidate = path.join(standalonePnpm, entry, "node_modules", ...packageParts);
+
+            if (fs.existsSync(candidate) && !fs.lstatSync(candidate).isSymbolicLink()) {
+                return candidate;
+            }
+        }
+    }
+
     const candidates = [
         path.join(standaloneNodeModules, ".pnpm", "node_modules", ...packageParts),
         path.join(root, "node_modules", ...packageParts)
@@ -230,7 +265,7 @@ function findPackageSource(packageName) {
 
     for (const candidate of candidates) {
         if (fs.existsSync(candidate)) {
-            return candidate;
+            return resolveTracedPath(fs.realpathSync(candidate));
         }
     }
 
@@ -276,6 +311,24 @@ for (const packageName of requiredPackages) {
 
     console.warn(`   ⚠️ No se encontró ${packageName}`);
 }
+
+/**
+ * ------------------------------------------------------------
+ * Eliminar node_modules/.pnpm
+ * ------------------------------------------------------------
+ *
+ * Con los paquetes ya materializados en node_modules, Node nunca resuelve
+ * nada dentro de .pnpm: era una segunda copia de cada paquete (más de la
+ * mitad de los archivos) que solo alargaba la instalación.
+ */
+
+fs.rmSync(path.join(standaloneNodeModules, ".pnpm"), {
+    recursive: true,
+    force: true
+});
+
+console.log("");
+console.log("🧹 Eliminada la copia duplicada node_modules/.pnpm");
 
 /**
  * ------------------------------------------------------------

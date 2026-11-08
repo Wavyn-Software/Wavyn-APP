@@ -3,7 +3,8 @@
 @use "../variables" as *;
 @use "../mixins" as *;
 
-$line: 20px;
+// Altura de línea: depende del tamaño de texto elegido en la configuración.
+$line: var(--multi-chat-line, 20px);
 
 // ============================================================
 // Visor de mensajes
@@ -63,7 +64,8 @@ $line: 20px;
   box-sizing: border-box;
   border-radius: $radius-sm;
   color: $text;
-  font-size: 15px;
+  font-family: var(--multi-chat-font-family, inherit);
+  font-size: var(--multi-chat-font-size, 15px);
   line-height: $line;
   transition: background 0.12s ease;
 
@@ -121,6 +123,36 @@ $line: 20px;
   align-items: center;
   justify-content: center;
   border-radius: 5px;
+
+  // El icono escala con el cuadrado (15 px sobre 20 px con el tamaño por defecto).
+  svg {
+    width: 75%;
+    height: 75%;
+  }
+}
+
+// Canal de origen en un chat compartido de Twitch
+.multi-chat-panel__source {
+  width: $line;
+  height: $line;
+  flex: 0 0 $line;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: $surface-hover;
+  box-shadow: 0 0 0 1px rgba(#9146ff, 0.6);
+  color: $text-secondary;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .multi-chat-panel__separator {
@@ -660,6 +692,21 @@ $line: 20px;
   }
 }
 
+// Configuración del texto: tipografía ancha y tamaño estrecho
+.multi-chat-panel__text-style {
+  flex-wrap: nowrap;
+
+  > .panel-font__family {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 560px;
+  }
+
+  > .panel-field--number {
+    flex: 0 0 96px;
+  }
+}
+
 // Mensaje fijado encima del chat
 .multi-chat-panel__pinned {
   flex: 0 0 auto;
@@ -709,5 +756,65 @@ $line: 20px;
 @media (max-width: 500px) {
   .multi-chat-panel__scroll-paused-label {
     display: none;
+  }
+}
+
+// Campo para escribir en los chats, fijo bajo el chat
+.multi-chat-panel__composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid $border-soft;
+  background: $surface;
+
+  &-platforms {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+
+  &-toggle {
+    @include icon-button($control-height);
+
+    color: $text-muted;
+    opacity: 0.6;
+
+    &--active {
+      border-color: rgba(#fff, 0.18);
+      border-color: color-mix(in srgb, var(--platform-color) 55%, transparent);
+      background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+      opacity: 1;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  }
+
+  &-input {
+    @include thin-scrollbar;
+
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: $control-height;
+    max-height: 96px;
+    padding: 8px 11px;
+    line-height: 16px;
+    outline: none;
+    resize: none;
+    overflow-y: auto;
+  }
+
+  &-send {
+    @include icon-button($control-height);
+    @include button-primary;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
 }

@@ -6,6 +6,12 @@ export interface MultiChatSettings {
         Kick: boolean;
         YouTube: boolean;
     };
+    /** Tipografía y tamaño del texto de los mensajes (autor y mensaje). */
+    textStyle: {
+        fontId: string;
+        fontFamily: string;
+        fontSize: number;
+    };
 }
 
 export const DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS: MultiChatSettings = {
@@ -13,5 +19,10 @@ export const DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS: MultiChatSettings = {
         Twitch: true,
         Kick: true,
         YouTube: true
+    },
+    textStyle: {
+        fontId: "inter",
+        fontFamily: "Inter",
+        fontSize: 15
     }
 };

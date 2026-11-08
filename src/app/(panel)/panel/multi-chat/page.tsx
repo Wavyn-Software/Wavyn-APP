@@ -4,13 +4,15 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, Wrench, WrenchOff, X } from "lucide-react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
+import ChatComposer from "@/components/MultiChat/ChatComposer";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
+import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -20,9 +22,11 @@ import PanelPage from "@/components/Panel/PanelPage";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChatScrollPause from "@/hooks/useChatScrollPause";
+import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
+import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { Platform } from "@/shared/platform/Platform";
 
 async function openChatLink(url: string) {
@@ -39,6 +43,17 @@ async function openChatLink(url: string) {
     } catch (error) {
         console.error("[MultiChat] Error abriendo enlace:", error);
     }
+}
+
+/** Variables CSS con la tipografía y el tamaño del texto del chat. */
+function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textStyle"]): CSSProperties {
+    const size = Math.min(32, Math.max(10, fontSize || 15));
+
+    return {
+        "--multi-chat-font-family": `"${fontFamily}", Inter, system-ui, sans-serif`,
+        "--multi-chat-font-size": `${size}px`,
+        "--multi-chat-line": `${size + 5}px`
+    } as CSSProperties;
 }
 
 function PausedStatus({
@@ -104,6 +119,11 @@ export default function MultiChatPanel() {
     const { messages, remove, removeByUserId, clear } = useMultiChat();
 
     const [showConfiguration, setShowConfiguration] = useState(false);
+
+    // Autor en negrita y mensaje en peso normal: se cargan los dos pesos.
+    const { textStyle } = settings;
+    useFont({ id: textStyle.fontId, family: textStyle.fontFamily, weight: 400 });
+    useFont({ id: textStyle.fontId, family: textStyle.fontFamily, weight: 700 });
 
     // Fijar y responder: solo con la cuenta de moderación de la plataforma conectada.
     const { status } = useApplicationStatus();
@@ -173,6 +193,11 @@ export default function MultiChatPanel() {
                         onChange={value => change("enableChats", value)}
                     />
 
+                    <MultiChatTextSection
+                        value={textStyle}
+                        onChange={value => change("textStyle", value)}
+                    />
+
                     <ClearChatButton onClear={clear} />
                 </div>
             )}
@@ -207,7 +232,10 @@ export default function MultiChatPanel() {
                 </div>
             )}
 
-            <div className="multi-chat-panel__chat-wrapper">
+            <div
+                className="multi-chat-panel__chat-wrapper"
+                style={textStyleVariables(textStyle)}
+            >
                 <div
                     ref={scroll.chatRef}
                     className="multi-chat-panel__chat"
@@ -338,13 +366,15 @@ export default function MultiChatPanel() {
                 />
             )}
 
-            {replyTo && (
+            {replyTo ? (
                 <ReplyBar
                     message={replyTo}
                     sending={replySending}
                     onSend={text => void sendReply(text)}
                     onCancel={() => setReplyTo(null)}
                 />
+            ) : (
+                <ChatComposer isAvailable={canReply} />
             )}
 
             {pinModal && (

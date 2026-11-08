@@ -112,6 +112,22 @@ export default function MultiChatMessage({
 
                     <PlatformBadge platform={message.platform} />
 
+                    {message.source && (
+                        <span
+                            className="multi-chat-panel__source"
+                            {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}
+                        >
+                            {message.source.profileImageUrl ? (
+                                <img
+                                    src={message.source.profileImageUrl}
+                                    alt={message.source.displayName}
+                                />
+                            ) : (
+                                message.source.displayName.charAt(0).toUpperCase()
+                            )}
+                        </span>
+                    )}
+
                     <div className="multi-chat-panel__separator" />
 
                     {message.badges?.map(badge =>

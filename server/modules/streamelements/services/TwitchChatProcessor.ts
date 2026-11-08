@@ -6,10 +6,33 @@ import type { ChatMessage } from "@/shared/models/ChatMessage";
 import { Platform } from "@/shared/platform/Platform";
 
 import ChatBadgeService from "./ChatBadgeService";
+import TwitchChannelService from "./TwitchChannelService";
+
+/**
+ * Canal de origen en un chat compartido. Twitch rellena `source_broadcaster_*`
+ * solo durante una sesión de chat compartido (y es null en el resto de casos).
+ */
+async function resolveSource(data: any): Promise<ChatMessage["source"]> {
+    const id = data.source_broadcaster_user_id;
+
+    if (!id) {
+        return undefined;
+    }
+
+    return {
+        id: String(id),
+        login: data.source_broadcaster_user_login ?? "",
+        displayName: data.source_broadcaster_user_name ?? data.source_broadcaster_user_login ?? "",
+        profileImageUrl: (await TwitchChannelService.getProfileImage(String(id))) ?? undefined
+    };
+}
 
 class TwitchChatProcessor {
     async process(data: any): Promise<ChatMessage> {
-        const badges = await ChatBadgeService.resolveAll(Platform.Twitch, data.broadcaster_user_id, data.badges ?? []);
+        const [badges, source] = await Promise.all([
+            ChatBadgeService.resolveAll(Platform.Twitch, data.broadcaster_user_id, data.badges ?? []),
+            resolveSource(data)
+        ]);
 
         const fragments: ChatMessage["fragments"] = data.message.fragments.map((fragment: any) => {
             if (fragment.type === "emote" && fragment.emote?.id) {
@@ -44,7 +67,9 @@ class TwitchChatProcessor {
 
             isBroadcaster: data.badges?.some((badge: any) => badge.set_id === "broadcaster") ?? false,
 
-            fragments
+            fragments,
+
+            ...(source ? { source } : {})
         };
 
         return message;

@@ -1,6 +1,7 @@
 // src/server/modules/twitch/services/TwitchModerationService.ts
 
 import TwitchConfig from "@/config/twitch";
+import OAuthTokenService from "@/server/modules/oauth/services/OAuthTokenService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import { Platform } from "@/shared/platform/Platform";
 import { WebSocket } from "ws";
@@ -59,6 +60,17 @@ export class TwitchAuthError extends Error {
     readonly status = 401;
 }
 
+const EXPIRED_MESSAGE = "El token de Twitch ha caducado o no es válido. Vuelve a conectar la cuenta.";
+
+async function readErrorMessage(response: Response): Promise<string> {
+    try {
+        return ((await response.json()) as TwitchApiError).message ?? "";
+    } catch {
+        // La respuesta de error puede no contener JSON.
+        return "";
+    }
+}
+
 class TwitchModerationService {
     private user: TwitchUser | null = null;
     private eventSocket: WebSocket | null = null;
@@ -66,8 +78,11 @@ class TwitchModerationService {
     private shuttingDown = false;
     private readonly reconnectingEventSockets = new WeakSet<WebSocket>();
 
-    private getAccessToken(): string {
-        const token = StreamElementsService.getWidgetModerationAccessToken(Platform.Twitch);
+    /** Token vigente (lo renueva `OAuthTokenRefreshModule` antes de que caduque). */
+    private async getAccessToken(): Promise<string> {
+        const token = await OAuthTokenService.getAccessToken(Platform.Twitch).catch(() => {
+            throw new TwitchAuthError(EXPIRED_MESSAGE);
+        });
 
         if (!token) {
             throw new TwitchAuthError("Twitch no está conectado. Inicia sesión con Twitch desde Wavyn.");
@@ -77,28 +92,34 @@ class TwitchModerationService {
     }
 
     private async request<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
-        const accessToken = this.getAccessToken();
+        const clientId = this.getClientId();
 
-        const response = await fetch(`${TwitchConfig.api}${endpoint}`, {
-            ...init,
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-                "Client-Id": this.getClientId(),
-                ...(init.body ? { "Content-Type": "application/json" } : {}),
-                ...init.headers
+        const send = (accessToken: string) =>
+            fetch(`${TwitchConfig.api}${endpoint}`, {
+                ...init,
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    "Client-Id": clientId,
+                    ...(init.body ? { "Content-Type": "application/json" } : {}),
+                    ...init.headers
+                }
+            });
+
+        const accessToken = await this.getAccessToken();
+        let response = await send(accessToken);
+        let details = response.ok ? "" : await readErrorMessage(response);
+
+        // Token revocado o caducado antes de tiempo (no por falta de un scope): se renueva y se reintenta una vez.
+        if (response.status === 401 && !/scope/i.test(details)) {
+            const refreshed = await OAuthTokenService.refresh(Platform.Twitch, accessToken).catch(() => null);
+
+            if (refreshed) {
+                response = await send(refreshed);
+                details = response.ok ? "" : await readErrorMessage(response);
             }
-        });
+        }
 
         if (!response.ok) {
-            let details = "";
-
-            try {
-                const body = (await response.json()) as TwitchApiError;
-                details = body.message ?? "";
-            } catch {
-                // La respuesta de error puede no contener JSON.
-            }
-
             // Twitch también responde 401 cuando falta un scope (p. ej. "Missing scope: user:write:chat").
             if (response.status === 401 && /scope/i.test(details)) {
                 throw new TwitchAuthError(
@@ -109,7 +130,7 @@ class TwitchModerationService {
             if (response.status === 401) {
                 this.user = null;
 
-                throw new TwitchAuthError("El token de Twitch ha caducado o no es válido. Vuelve a conectar la cuenta.");
+                throw new TwitchAuthError(EXPIRED_MESSAGE);
             }
 
             if (response.status === 403) {
