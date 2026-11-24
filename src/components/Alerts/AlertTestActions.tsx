@@ -2,7 +2,10 @@
 
 "use client";
 
-import { CircleEuro, Crown, Gem, Gift, Heart, type LucideIcon, Star, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import PanelSection from "@/components/Panel/PanelSection";
 import PlatformTabs from "@/components/Panel/PlatformTabs";
 
@@ -34,6 +37,18 @@ interface CheerOptions {
     message?: string;
 }
 
+interface RedemptionOptions {
+    reward: string;
+    cost: number;
+    message?: string;
+}
+
+interface KicksOptions {
+    kicks: number;
+    gift: string;
+    message?: string;
+}
+
 interface Props {
     platform: Platform;
 
@@ -52,6 +67,10 @@ interface Props {
     subscribeGifted(user: UserData, options: SubscriptionGiftedOptions): void;
 
     subscribePrime(user: UserData, options: SubscriptionOptions): void;
+
+    redemption(user: UserData, options: RedemptionOptions): void;
+
+    kicks(user: UserData, options: KicksOptions): void;
 }
 
 const usernamePrefixes = [
@@ -131,27 +150,39 @@ type Actions = Omit<Props, "platform" | "onPlatformChange">;
 interface TestAction {
     label: string;
     icon: LucideIcon;
+    /** Color del icono: el del tipo de evento (src/lib/eventIcons.ts). */
+    color: string;
     run(actions: Actions, user: UserData): void;
 }
 
-const follow = (label: string): TestAction => ({ label, icon: Heart, run: (a, user) => a.follow(user) });
+const follow = (label: string): TestAction => ({ label, icon: EVENT_TYPE_ICONS[StreamElementsEventType.Follow], color: EVENT_TYPE_COLORS[StreamElementsEventType.Follow], run: (a, user) => a.follow(user) });
 
 const subscription = (label: string, options: () => Omit<SubscriptionOptions, "months"> = () => ({})): TestAction => ({
     label,
-    icon: Star,
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Subscribe], color: EVENT_TYPE_COLORS[StreamElementsEventType.Subscribe],
     run: (a, user) => a.subscribe(user, { ...options(), months: randomInt(12) })
 });
 
 const gifted = (label: string): TestAction => ({
     label,
-    icon: Gift,
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.SubscribeGifted], color: EVENT_TYPE_COLORS[StreamElementsEventType.SubscribeGifted],
     run: (a, user) => a.subscribeGifted(user, { count: randomInt(10) })
 });
 
 const tip = (message?: string): TestAction => ({
     label: "Donación",
-    icon: CircleEuro,
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Tip], color: EVENT_TYPE_COLORS[StreamElementsEventType.Tip],
     run: (a, user) => a.tip(user, { amount: randomInt(1000), currency: "€", message })
+});
+
+const TEST_KICK_GIFTS = ["Rage Quit", "Hype", "Full Send", "Hell Yeah"];
+
+const TEST_REWARDS = ["Hidratarse", "Elegir la próxima canción", "Hacer 10 flexiones", "Saludo en directo"];
+
+const redemption = (): TestAction => ({
+    label: "Puntos",
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Redemption], color: EVENT_TYPE_COLORS[StreamElementsEventType.Redemption],
+    run: (a, user) => a.redemption(user, { reward: randomItem(TEST_REWARDS), cost: randomInt(5000), message: USER_MESSAGE })
 });
 
 const TEST_ACTIONS: Record<Platform, TestAction[]> = {
@@ -162,19 +193,38 @@ const TEST_ACTIONS: Record<Platform, TestAction[]> = {
         subscription("Tier 3", () => ({ tier: "3" })),
         {
             label: "Prime",
-            icon: Crown,
+            icon: EVENT_TYPE_ICONS[StreamElementsEventType.SubscribePrime], color: EVENT_TYPE_COLORS[StreamElementsEventType.SubscribePrime],
             run: (a, user) => a.subscribePrime(user, { tier: "prime", months: randomInt(12), message: USER_MESSAGE })
         },
         gifted("Suscripciones regaladas"),
         tip(USER_MESSAGE),
-        { label: "Bits", icon: Gem, run: (a, user) => a.cheer(user, { bits: randomInt(10000), message: USER_MESSAGE }) },
-        { label: "Raid", icon: Users, run: (a, user) => a.raid(user, { viewers: randomInt(1000) }) }
+        { label: "Bits", icon: EVENT_TYPE_ICONS[StreamElementsEventType.Cheer], color: EVENT_TYPE_COLORS[StreamElementsEventType.Cheer], run: (a, user) => a.cheer(user, { bits: randomInt(10000), message: USER_MESSAGE }) },
+        { label: "Raid", icon: EVENT_TYPE_ICONS[StreamElementsEventType.Raid], color: EVENT_TYPE_COLORS[StreamElementsEventType.Raid], run: (a, user) => a.raid(user, { viewers: randomInt(1000) }) },
+        redemption()
     ],
-    [Platform.Kick]: [follow("Follow"), subscription("Suscripción"), gifted("Suscripciones regaladas"), tip()],
+    [Platform.Kick]: [
+        follow("Follow"),
+        subscription("Suscripción"),
+        gifted("Suscripciones regaladas"),
+        tip(),
+        {
+            label: "KICKs",
+            icon: EVENT_TYPE_ICONS[StreamElementsEventType.Kicks], color: EVENT_TYPE_COLORS[StreamElementsEventType.Kicks],
+            run: (a, user) => a.kicks(user, { kicks: randomInt(5000), gift: randomItem(TEST_KICK_GIFTS), message: USER_MESSAGE })
+        },
+        redemption()
+    ],
     [Platform.YouTube]: [follow("Suscripción"), subscription("Membresía"), gifted("Membresías regaladas"), tip()]
 };
 
+/** Hasta 6 botones, todos en una fila; con más, en dos filas iguales (Twitch: 2 filas de 5). */
+function columnsFor(count: number) {
+    return count <= 6 ? count : Math.ceil(count / 2);
+}
+
 export default function AlertTestActions({ platform, onPlatformChange, ...actions }: Readonly<Props>) {
+    const testActions = TEST_ACTIONS[platform];
+
     return (
         <PanelSection
             title="Simular eventos"
@@ -186,15 +236,21 @@ export default function AlertTestActions({ platform, onPlatformChange, ...action
                 onChange={onPlatformChange}
             />
 
-            <div className="dashboard-actions-tests">
-                {TEST_ACTIONS[platform].map(({ label, icon: Icon, run }) => (
+            <div
+                className="dashboard-actions-tests"
+                style={{ "--test-columns": columnsFor(testActions.length) } as React.CSSProperties}
+            >
+                {testActions.map(({ label, icon: Icon, color, run }) => (
                     <button
                         key={label}
                         type="button"
                         className="panel-button"
                         onClick={() => run(actions, randomUser())}
                     >
-                        <Icon size={15} />
+                        <Icon
+                            size={15}
+                            style={{ color }}
+                        />
                         <span>{label}</span>
                     </button>
                 ))}

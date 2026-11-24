@@ -4,6 +4,8 @@ import { registerApplicationCommands } from "./handlers/ApplicationCommands";
 
 import { registerApplicationStatusCommands } from "./handlers/ApplicationStatusCommands";
 
+import { registerPlatformCommands } from "./handlers/PlatformCommands";
+
 import { registerStorageCommands } from "./handlers/StorageCommands";
 
 export function registerCommands() {
@@ -12,4 +14,6 @@ export function registerCommands() {
     registerApplicationStatusCommands();
 
     registerStorageCommands();
+
+    registerPlatformCommands();
 }

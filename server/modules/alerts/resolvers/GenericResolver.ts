@@ -66,6 +66,8 @@ export default class GenericResolver implements AlertResolver {
 
             sound: settings.sound || null,
 
+            soundVolume: settings.soundVolume,
+
             image: settings.image || null,
 
             tts: settings.tts,
@@ -74,7 +76,7 @@ export default class GenericResolver implements AlertResolver {
 
             custom,
 
-            enabled: settings.enabled === "true",
+            enabled: settings.enabled === "true" && settings.variantEnabled,
 
             priority: Number(settings.priority ?? "0"),
 

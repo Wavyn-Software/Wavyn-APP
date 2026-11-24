@@ -39,7 +39,9 @@ const TEST_ALERTS: Partial<Record<MessageType, StreamElementsEventType>> = {
     [MessageType.DashboardSubscribePrime]: StreamElementsEventType.SubscribePrime,
     [MessageType.DashboardRaid]: StreamElementsEventType.Raid,
     [MessageType.DashboardTip]: StreamElementsEventType.Tip,
-    [MessageType.DashboardCheer]: StreamElementsEventType.Cheer
+    [MessageType.DashboardCheer]: StreamElementsEventType.Cheer,
+    [MessageType.DashboardRedemption]: StreamElementsEventType.Redemption,
+    [MessageType.DashboardKicks]: StreamElementsEventType.Kicks
 };
 
 /**

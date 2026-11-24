@@ -16,7 +16,8 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 export default function useMultiChat() {
     const { settings, updateFromServer } = useOverlaySettingsOf("multi-chat");
-    const { messages, remove, removeByUserId, clear } = useChatPersistent();
+    // El Multi Chat también muestra los avisos del chat (suscripciones, bits, KICKs, canjes...).
+    const { messages, remove, removeByUserId, clear } = useChatPersistent({ includeSystem: true });
 
     const getEmotes = useSevenTVEmotes();
 

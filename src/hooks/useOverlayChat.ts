@@ -11,6 +11,7 @@ import useSevenTVEmotes from "@/hooks/useSevenTVEmotes";
 
 import { decorateMessage, getMessageText, getPlatformSettingKey, type ChatPlatformKey } from "@/lib/chat/fragments";
 
+import { applyChatEventSettings, type ChatEventSettings } from "@/shared/models/ChatEventSettings";
 import { OVERLAYS } from "@/shared/overlays/OverlayRegistry";
 
 type PlatformRecord<T> = Record<ChatPlatformKey, T>;
@@ -24,6 +25,8 @@ export interface FilterableChatSettings {
     ignoreUsers: PlatformRecord<string[]>;
     enableEmote: { "7TV": boolean };
     messageTimeout: number;
+    /** Avisos del chat que se muestran, con y sin mensaje (ChatEventsSection). */
+    events: ChatEventSettings;
 }
 
 type ChatOverlayId = "chat" | "wa-chat" | "lineal-chat" | "vertical-chat";
@@ -41,14 +44,20 @@ interface OverlayChatOptions {
 export default function useOverlayChat<K extends ChatOverlayId>(overlay: K, { parseLinks = false }: OverlayChatOptions = {}) {
     const { settings, updateFromServer } = useOverlaySettingsOf(overlay);
 
-    const { messages, remove, removeByUserId, clear } = useChatPersistent();
+    const { messages: allMessages, remove, removeByUserId, clear } = useChatPersistent({ includeSystem: true });
     const [now, setNow] = useState(() => Date.now());
 
     const getEmotes = useSevenTVEmotes(settings.enableEmote["7TV"]);
 
     useEvent<typeof settings>(OVERLAYS[overlay].updatedMessage, updateFromServer);
 
-    const { enableChats, ignoreCommands, ignoreUsers, messageTimeout } = settings;
+    const { enableChats, ignoreCommands, ignoreUsers, messageTimeout, events } = settings;
+
+    // Avisos del chat según la configuración: los desactivados sin mensaje no salen; con mensaje, sale el mensaje normal.
+    const messages = useMemo(
+        () => allMessages.map(message => applyChatEventSettings(message, events)).filter(message => message !== null),
+        [allMessages, events]
+    );
 
     const visibleMessages = useMemo(() => {
         return messages.filter(message => {

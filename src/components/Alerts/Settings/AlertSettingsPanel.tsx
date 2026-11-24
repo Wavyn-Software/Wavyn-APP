@@ -2,12 +2,12 @@
 
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
-import { LoaderCircle, Play, Square } from "lucide-react";
+import { AlertTriangle, LoaderCircle, Play, Square } from "lucide-react";
 
 import TtsVoiceSelector from "@/components/Alerts/Settings/TtsVoiceSelector";
-import { PanelField, SwitchField } from "@/components/Panel/Fields";
+import { OpacityField, PanelField, PercentRange, SwitchField } from "@/components/Panel/Fields";
 import { PanelGroup } from "@/components/Panel/PanelSection";
 
 import TtsPreviewService, { type TtsPreviewState } from "@/services/TtsPreviewService";
@@ -16,8 +16,10 @@ import AlertSection from "@/components/Alerts/Settings/AlertSection";
 import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 
 import { useToast } from "@/core/toast/ToastContext";
+import useChannelRewards from "@/hooks/useChannelRewards";
 import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
+import type { AlertVariantRule } from "@/shared/alerts/AlertVariantRule";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
@@ -158,6 +160,45 @@ export default function AlertSettingsPanel({
 
     const minimumThreshold = ALERT_THRESHOLD_MINIMUMS[alert.id] ?? 0;
 
+    // Variantes por recompensa (puntos): las opciones del selector son las recompensas del canal.
+    const loadsRewards = alert.variantsRule?.selector?.source === "rewards";
+    const {
+        rewards,
+        loading: rewardsLoading,
+        error: rewardsError,
+        unavailable: rewardsUnavailable
+    } = useChannelRewards(platform, loadsRewards);
+
+    const variantsRule = useMemo<AlertVariantRule | undefined>(() => {
+        const rule = alert.variantsRule;
+
+        if (!rule?.selector || rule.selector.source !== "rewards") {
+            return rule;
+        }
+
+        const options = [
+            ...rule.selector.options,
+            ...rewards.map(reward => ({ value: reward.id, label: `${reward.title} (${reward.cost.toLocaleString("es-ES")} puntos)` }))
+        ];
+
+        // Variantes de recompensas que ya no están en el canal (borradas, o sin poder cargar la lista).
+        for (const current of variants) {
+            const value = current.conditions?.[rule.selector.field];
+
+            if (value && !options.some(option => option.value === value)) {
+                options.push({ value, label: rewardsLoading ? "Cargando recompensa..." : "Recompensa que ya no existe" });
+            }
+        }
+
+        let description = rule.selector.description ?? "";
+
+        if (rewardsLoading) description += " Cargando las recompensas del canal...";
+        // Canal sin puntos (no es afiliado ni partner): se avisa debajo de la tarjeta de variantes, no aquí.
+        if (rewardsError && !rewardsUnavailable) description += ` No se pudieron cargar las recompensas: ${rewardsError}`;
+
+        return { ...rule, selector: { ...rule.selector, options, description: description.trim() } };
+    }, [alert.variantsRule, rewards, rewardsLoading, rewardsError, rewardsUnavailable, variants]);
+
     return (
         <div className="alert-settings">
             <AlertSection
@@ -165,6 +206,38 @@ export default function AlertSettingsPanel({
                 variables={alert.variables ?? []}
                 settings={mergedSettings}
                 settingsPrefix={`streamelements.${platform}`}
+                fieldNotices={{
+                    // El canal no tiene puntos (Twitch: ni afiliado ni partner).
+                    variants: rewardsUnavailable ? (
+                        <p
+                            className="alert-settings-notice alert-settings-notice--error"
+                            role="status"
+                        >
+                            <AlertTriangle size={14} />
+                            <span>{rewardsUnavailable}</span>
+                        </p>
+                    ) : undefined
+                }}
+                fieldExtras={{
+                    // Volumen del sonido de esta variante, dentro del campo "Sonido" (el del TTS, dentro del TTS).
+                    sound: (
+                        <PanelField
+                            label="Volumen"
+                            className="setting-field-volume"
+                            reset={{
+                                value: variant.soundVolume ?? 1,
+                                defaultValue: 1,
+                                onReset: () => onVariantChange?.({ soundVolume: 1 })
+                            }}
+                        >
+                            <PercentRange
+                                label="Volumen del sonido"
+                                value={variant.soundVolume ?? 1}
+                                onChange={soundVolume => onVariantChange?.({ soundVolume })}
+                            />
+                        </PanelField>
+                    )
+                }}
                 onChange={(key, value) => {
                     const field = key.split(".").pop()!;
 
@@ -179,16 +252,24 @@ export default function AlertSettingsPanel({
                     onSettingChange(key, value);
                 }}
                 variantField={
-                    alert.variantsRule
+                    variantsRule
                         ? {
-                              rule: alert.variantsRule,
+                              rule: variantsRule,
                               variants,
                               selectedVariantId,
                               threshold: variant.threshold,
                               minimumThreshold,
-                              condition: alert.variantsRule.selector
-                                  ? (variant.conditions?.[alert.variantsRule.selector.field] ?? "all")
+                              condition: variantsRule.selector
+                                  ? (variant.conditions?.[variantsRule.selector.field] ?? "all")
                                   : "all",
+                              enabled: variant.enabled !== false,
+                              onEnabledChange: enabled => {
+                                  if (variant.id === "default") {
+                                      return;
+                                  }
+
+                                  onVariantChange?.({ enabled });
+                              },
                               onVariantChange: onSelectedVariantChange,
                               onThresholdChange: value => {
                                   if (variant.id === "default") {
@@ -236,17 +317,22 @@ export default function AlertSettingsPanel({
                                       return;
                                   }
 
+                                  // Sin umbral (puntos), solo puede haber una variante por recompensa.
+                                  const withoutThreshold = Boolean(alert.variantsRule?.withoutThreshold);
+
                                   const thresholdExists = variants.some(
                                       currentVariant =>
                                           currentVariant.id !== variant.id &&
-                                          currentVariant.threshold === variant.threshold &&
+                                          (withoutThreshold || currentVariant.threshold === variant.threshold) &&
                                           (currentVariant.conditions?.[selector.field] ?? "all") === value
                                   );
 
                                   if (thresholdExists) {
                                       warning({
                                           title: "Variante duplicada",
-                                          message: "Ya existe una variante para ese tier y ese número de meses."
+                                          message: withoutThreshold
+                                              ? `Ya existe una variante para esa ${selector.label.toLowerCase()}.`
+                                              : `Ya existe una variante para ese valor de ${selector.label.toLowerCase()} y ese mínimo de ${alert.variantsRule?.label.toLowerCase()}.`
                                       });
                                       return;
                                   }
@@ -276,7 +362,7 @@ export default function AlertSettingsPanel({
                         label="Activar TTS"
                         value={variant.tts?.enabled ?? false}
                         defaultValue={false}
-                        onChange={enabled => onVariantChange?.({ tts: { enabled, voice: variant.tts?.voice ?? undefined } })}
+                        onChange={enabled => onVariantChange?.({ tts: { ...variant.tts, enabled, voice: variant.tts?.voice ?? undefined } })}
                     />
 
                     <PanelField
@@ -285,7 +371,7 @@ export default function AlertSettingsPanel({
                             value: variant.tts?.voice ?? "",
                             defaultValue: "",
                             onReset: () =>
-                                onVariantChange?.({ tts: { enabled: variant.tts?.enabled ?? false, voice: undefined } })
+                                onVariantChange?.({ tts: { ...variant.tts, enabled: variant.tts?.enabled ?? false, voice: undefined } })
                         }}
                     >
                         <TtsVoiceSelector
@@ -298,6 +384,8 @@ export default function AlertSettingsPanel({
                             onChange={voice => {
                                 onVariantChange?.({
                                     tts: {
+                                        ...variant.tts,
+
                                         enabled: variant.tts?.enabled ?? false,
 
                                         voice
@@ -308,6 +396,15 @@ export default function AlertSettingsPanel({
                             onStopPreview={() => TtsPreviewService.stop()}
                         />
                     </PanelField>
+
+                    <OpacityField
+                        label="Volumen"
+                        value={variant.tts?.volume ?? 1}
+                        defaultValue={1}
+                        onChange={volume =>
+                            onVariantChange?.({ tts: { ...variant.tts, enabled: variant.tts?.enabled ?? false, volume } })
+                        }
+                    />
 
                     <PanelField label="Texto de prueba">
                         <div className="alert-settings-tts-test">

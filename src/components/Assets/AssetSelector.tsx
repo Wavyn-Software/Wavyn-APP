@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Upload, X } from "lucide-react";
 
 import AssetGrid from "@/components/Assets/AssetGrid";
 import AssetPreview from "@/components/Assets/AssetPreview";
@@ -158,7 +158,8 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                     className="asset-selector-upload"
                     onClick={() => upload.current?.open()}
                 >
-                    + Subir archivo
+                    <Upload size={14} />
+                    <span>Subir archivo</span>
                 </button>
             </div>
 

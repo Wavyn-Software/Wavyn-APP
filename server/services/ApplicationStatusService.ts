@@ -12,7 +12,10 @@ import StreamElementsService from "@/server/modules/streamelements/services/Stre
 import StreamElementsUserService from "@/server/modules/streamelements/services/StreamElementsUserService";
 
 import ApplicationEventBus from "@/server/events/ApplicationEventBus";
+import KickEventsService from "@/server/modules/kick/services/KickEventsService";
+import TwitchModerationService from "@/server/modules/twitch/services/TwitchModerationService";
 import ApplicationService from "./ApplicationService";
+import BackendHealthService from "./BackendHealthService";
 
 class ApplicationStatusService {
     constructor() {
@@ -40,8 +43,12 @@ class ApplicationStatusService {
             realtime: {
                 connected: StreamElementsRealtimeService.isConnected(platform),
 
-                authenticated: StreamElementsRealtimeService.isAuthenticated(platform)
+                authenticated: StreamElementsRealtimeService.isAuthenticated(platform),
+
+                ...StreamElementsRealtimeService.getHealth(platform)
             },
+
+            events: this.getEventsHealth(platform),
 
             user,
 
@@ -57,11 +64,25 @@ class ApplicationStatusService {
         };
     }
 
+    /** Eventos de la cuenta conectada en Wavyn (además de StreamElements): EventSub de Twitch, webhooks de Kick. */
+    private getEventsHealth(platform: Platform) {
+        switch (platform) {
+            case Platform.Twitch:
+                return TwitchModerationService.getEventsHealth();
+            case Platform.Kick:
+                return KickEventsService.getEventsHealth();
+            default:
+                return null;
+        }
+    }
+
     getStatus(socketConnected = false): ApplicationStatus {
         return {
             application: {
                 state: ApplicationService.getState()
             },
+
+            backend: BackendHealthService.getStatus(),
 
             socket: {
                 connected: socketConnected

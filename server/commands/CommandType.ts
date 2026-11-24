@@ -17,5 +17,16 @@ export enum CommandType {
     StorageImport = "storage.import",
 
     AlertReplay = "alert.replay",
-    AlertCancel = "alert.cancel"
+    AlertCancel = "alert.cancel",
+
+    RedemptionResolve = "redemption.resolve",
+
+    /** Se ha conectado o desconectado la cuenta de Twitch o Kick: se vuelven a escuchar sus eventos. */
+    PlatformAccountChanged = "platform.account.changed",
+
+    /** Dashboard: vuelve a conectar StreamElements y los eventos de una plataforma (o de todas). */
+    PlatformReconnect = "platform.reconnect",
+
+    /** Dashboard: comprueba el estado sin cortar nada; solo arranca lo que esté parado. */
+    PlatformCheck = "platform.check"
 }

@@ -47,9 +47,14 @@ export function resolveAlertSettings(
     let variant = alertSettings.default;
 
     if (definition.variantsRule) {
-        const value = Number(payload[definition.variantsRule.field] ?? 0);
+        // Sin umbral (puntos): cualquier variante de la recompensa vale, sea cual sea el valor.
+        const value = definition.variantsRule.withoutThreshold
+            ? Number.MAX_SAFE_INTEGER
+            : Number(payload[definition.variantsRule.field] ?? 0);
 
-        const selector = platform === Platform.Twitch ? definition.variantsRule.selector : undefined;
+        // El tier solo existe en Twitch; el resto de selectores (la recompensa de los puntos) en todas.
+        const rawSelector = definition.variantsRule.selector;
+        const selector = rawSelector && (rawSelector.field !== "tier" || platform === Platform.Twitch) ? rawSelector : undefined;
 
         variant = resolveAlertVariant(
             alertSettings,
@@ -57,7 +62,7 @@ export function resolveAlertSettings(
             selector
                 ? {
                       field: selector.field,
-                      value: String(payload[selector.field] ?? "1")
+                      value: String(payload[selector.field] ?? (selector.field === "tier" ? "1" : ""))
                   }
                 : undefined
         );
@@ -68,6 +73,9 @@ export function resolveAlertSettings(
          * Configuración general
          */
         enabled: store.get(`${settingsKey}.enabled`) ?? "true",
+
+        /** La variante que le toca al evento puede estar desactivada (p. ej. una recompensa concreta de los puntos). */
+        variantEnabled: variant.enabled !== false,
 
         duration: store.get(`${settingsKey}.duration`) ?? "5000",
 
@@ -83,6 +91,8 @@ export function resolveAlertSettings(
         image: variant.image ?? "",
 
         sound: variant.sound ?? "",
+
+        soundVolume: variant.soundVolume ?? 1,
 
         tts: variant.tts,
 

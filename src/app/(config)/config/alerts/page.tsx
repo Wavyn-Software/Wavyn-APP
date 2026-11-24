@@ -3,6 +3,7 @@
 "use client";
 
 import { Code2, Radio } from "lucide-react";
+import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -176,6 +177,28 @@ export default function AlertsConfigPage() {
         });
     }
 
+    // Puntos: recompensa de prueba ("test"), para las variantes generales; las de una recompensa concreta no aplican.
+    function redemption(user: UserData, options: { reward: string; cost: number; message?: string }) {
+        socket.send({
+            type: MessageType.DashboardRedemption,
+            data: {
+                platform: selectedActionPlatform,
+                user,
+                reward: options.reward,
+                rewardId: "test",
+                cost: options.cost,
+                message: options.message ?? ""
+            }
+        });
+    }
+
+    function kicks(user: UserData, options: { kicks: number; gift: string; message?: string }) {
+        socket.send({
+            type: MessageType.DashboardKicks,
+            data: { platform: selectedActionPlatform, user, kicks: options.kicks, gift: options.gift, message: options.message ?? "" }
+        });
+    }
+
     // ---------------------------------------------------------------- editar alerta
 
     const changeSetting = useCallback(
@@ -247,6 +270,8 @@ export default function AlertsConfigPage() {
                 cheer={cheer}
                 subscribeGifted={subscribeGifted}
                 subscribePrime={subscribePrime}
+                redemption={redemption}
+                kicks={kicks}
             />
 
             <div className="dashboard-workspace">
@@ -270,7 +295,10 @@ export default function AlertsConfigPage() {
 
                                 return {
                                     value: alert.id,
-                                    label: `${alert.icon} ${alert.title}`,
+                                    // Mismo icono que en el feed, el Multi Chat y la cola (src/lib/eventIcons.ts).
+                                    label: alert.title,
+                                    icon: eventTypeIcon(alert.id),
+                                    iconColor: eventTypeColor(alert.id),
                                     tag: settings[enabledKey] !== "false" ? "Activada" : "Desactivada"
                                 };
                             })}

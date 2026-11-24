@@ -1,5 +1,7 @@
 // shared/models/WaChatOverlaySettings.ts
 
+import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
+
 export interface WaChatOverlaySettings {
     broadcasterBubbleOpacity: number;
     broadcasterBubbleColor: string;
@@ -51,6 +53,9 @@ export interface WaChatOverlaySettings {
     };
 
     messageTimeout: number;
+
+    /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
+    events: ChatEventSettings;
 }
 
 export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
@@ -103,5 +108,7 @@ export const DEFAULT_WACHAT_OVERLAY_SETTINGS: WaChatOverlaySettings = {
         YouTube: true
     },
 
-    messageTimeout: 0
+    messageTimeout: 0,
+
+    events: DEFAULT_CHAT_EVENT_SETTINGS
 };

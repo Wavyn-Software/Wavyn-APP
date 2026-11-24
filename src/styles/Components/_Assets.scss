@@ -1,6 +1,7 @@
 // src/styles/Components/_Assets.scss
 
 @use "../variables" as *;
+@use "../mixins" as *;
 
 .asset-selector {
   display: flex;
@@ -13,7 +14,15 @@
   }
   &-upload {
     flex-shrink: 0;
-    padding: 9px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    // Misma altura que el buscador de al lado.
+    height: $control-height;
+    padding: 0 14px;
+    line-height: 1;
+    white-space: nowrap;
     border: 1px solid $glass-border;
     border-radius: $radius-sm;
     background: $glass-bg-strong;

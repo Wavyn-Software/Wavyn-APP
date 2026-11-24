@@ -16,11 +16,16 @@ export interface SettingVariantFieldProps {
 
     condition: string;
 
+    /** La variante seleccionada muestra alerta (AlertSettingsVariant.enabled). */
+    enabled: boolean;
+
     onVariantChange(id: string): void;
 
     onThresholdChange(value: number): void;
 
     onConditionChange(value: string): void;
+
+    onEnabledChange(enabled: boolean): void;
 
     onCreate(): void;
 

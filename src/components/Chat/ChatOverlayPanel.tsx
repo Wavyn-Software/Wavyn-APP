@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSection";
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
+import ChatEventsSection from "@/components/Chat/ChatEventsSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import { NumberField, SwitchField } from "@/components/Panel/Fields";
@@ -116,6 +117,11 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
                     {badgeFields && <PanelGroup title="Badges">{badgeFields}</PanelGroup>}
                 </div>
             </PanelSection>
+
+            <ChatEventsSection
+                value={settings.events}
+                onChange={value => change("events", value as T["events"])}
+            />
 
             <ChatMessageFiltersSection
                 ignoreCommands={settings.ignoreCommands}

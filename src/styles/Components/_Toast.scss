@@ -110,3 +110,27 @@
   border-color: transparent;
   background: transparent;
 }
+
+// Toast con acción (p. ej. "Ir al dashboard" cuando una plataforma se desconecta).
+.toast--clickable {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--toast-color) 45%, transparent);
+    background: rgba($surface, 1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--toast-color);
+    outline-offset: 2px;
+  }
+}
+
+.toast-content .toast-action {
+  margin-top: 3px;
+  color: var(--toast-color);
+  font-weight: 650;
+}

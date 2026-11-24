@@ -3,9 +3,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
+import {
+    AlertTriangle,
+    Ban,
+    Clock,
+    CornerUpLeft,
+    type LucideIcon,
+    Pin,
+    Trash2,
+} from "lucide-react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import { CHAT_EVENT_ICONS } from "@/lib/eventIcons";
+import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
 import { canPin } from "@/services/ChatPinService";
@@ -22,7 +32,6 @@ const ACTIONS: { action: ModerationAction; icon: LucideIcon; label: string; user
     { action: "warn", icon: AlertTriangle, label: "Advertir a", userAction: true },
     { action: "deleteMessage", icon: Trash2, label: "Eliminar mensaje de", userAction: false }
 ];
-
 
 export const MESSAGE_ANIMATION = {
     layout: "position" as const,
@@ -61,136 +70,170 @@ export default function MultiChatMessage({
 }: Readonly<Props>) {
     const name = message.user.displayName;
 
-    const actions = ACTIONS.filter(
-        ({ action, userAction }) => (!userAction || !message.isBroadcaster) && canModerate(message.platform, action)
-    );
+    const { event } = message;
+    // Mismos iconos que en el feed y las alertas (src/lib/eventIcons.ts).
+    const EventIcon = event ? CHAT_EVENT_ICONS[event.kind] : null;
+
+    // Un aviso sin mensaje del usuario (una suscripción sin texto) es solo la línea del aviso.
+    const showMessage = !message.system || Boolean(message.fragments?.length);
+
+    // Los avisos con mensaje del usuario (un canje con texto, una renovación, KICKs...) se pueden moderar como un mensaje:
+    // banear, timeout, advertir y eliminar (lo quita también de los overlays). No se pueden responder ni fijar.
+    const actions = ACTIONS.filter(({ action, userAction }) => {
+        if (message.system && (!showMessage || (userAction && !message.user.id))) return false;
+
+        return (!userAction || !message.isBroadcaster) && canModerate(message.platform, action);
+    });
 
     return (
         <motion.div
             {...MESSAGE_ANIMATION}
-            className="multi-chat-panel__message"
+            className={`multi-chat-panel__message ${event ? `multi-chat-panel__message--event multi-chat-panel__message--${event.kind}` : ""}`}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
         >
             <div className="multi-chat-panel__message-content">
-                <div className="multi-chat-panel__author">
-                    <div className="multi-chat-panel__message-moderation">
-                        {actions.map(({ action, icon: Icon, label }) => (
-                            <button
-                                key={action}
-                                className="multi-chat-panel__message-moderation-button"
-                                type="button"
-                                {...tooltip(`${label} ${name}`)}
-                                onClick={() => onModerate(action, message)}
-                            >
-                                <Icon size={15} />
-                            </button>
-                        ))}
+                {event && EventIcon && (
+                    <div className="multi-chat-panel__event">
+                        <EventIcon size={14} />
 
-                        {onReply && (
-                            <button
-                                className="multi-chat-panel__message-moderation-button"
-                                type="button"
-                                {...tooltip(`Responder a ${name}`)}
-                                onClick={() => onReply(message)}
-                            >
-                                <CornerUpLeft size={15} />
-                            </button>
-                        )}
+                        {message.system && <PlatformBadge platform={message.platform} />}
 
-                        {onPin && canPin(message.platform) && (
-                            <button
-                                className="multi-chat-panel__message-moderation-button"
-                                type="button"
-                                {...tooltip(`Fijar mensaje de ${name}`)}
-                                onClick={() => onPin(message)}
-                            >
-                                <Pin size={15} />
-                            </button>
-                        )}
+                        <span className="multi-chat-panel__event-text">{event.text}</span>
                     </div>
+                )}
 
-                    <PlatformBadge platform={message.platform} />
-
-                    {message.source && (
-                        <span
-                            className="multi-chat-panel__source"
-                            {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}
-                        >
-                            {message.source.profileImageUrl ? (
-                                <img
-                                    src={message.source.profileImageUrl}
-                                    alt={message.source.displayName}
-                                />
-                            ) : (
-                                message.source.displayName.charAt(0).toUpperCase()
-                            )}
-                        </span>
-                    )}
-
-                    <div className="multi-chat-panel__separator" />
-
-                    {message.badges?.map(badge =>
-                        badge.imageUrl ? (
-                            <img
-                                key={badge.id}
-                                src={badge.imageUrl}
-                                alt=""
-                                className="multi-chat-panel__badge"
-                            />
-                        ) : null
-                    )}
-
-                    <strong
-                        className="multi-chat-panel__author-name"
-                        style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
-                    >
-                        {name}:
-                    </strong>
-                </div>
-
-                <div className="multi-chat-panel__message-text">
-                    {message.fragments?.map((fragment, index) => {
-                        const key = `${fragment.id}-${index}`;
-
-                        switch (fragment.type) {
-                            case "text":
-                                return (
-                                    <span
-                                        key={key}
-                                        className="multi-chat-panel__fragment"
-                                    >
-                                        {fragment.text}
-                                    </span>
-                                );
-
-                            case "emote":
-                                return (
-                                    <img
-                                        key={key}
-                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
-                                        src={fragment.imageUrl}
-                                        alt={fragment.id}
-                                    />
-                                );
-
-                            case "link":
-                                return (
+                {showMessage && (
+                    <>
+                        <div className="multi-chat-panel__author">
+                            <div className="multi-chat-panel__message-moderation">
+                                {actions.map(({ action, icon: Icon, label }) => (
                                     <button
-                                        key={key}
+                                        key={action}
+                                        className="multi-chat-panel__message-moderation-button"
                                         type="button"
-                                        className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
-                                        onClick={() => onOpenLink(fragment.text)}
+                                        {...tooltip(`${label} ${name}`)}
+                                        onClick={() => onModerate(action, message)}
                                     >
-                                        {fragment.text}
+                                        <Icon size={15} />
                                     </button>
-                                );
+                                ))}
 
-                            default:
-                                return null;
-                        }
-                    })}
-                </div>
+                                {onReply && !message.system && (
+                                    <button
+                                        className="multi-chat-panel__message-moderation-button"
+                                        type="button"
+                                        {...tooltip(`Responder a ${name}`)}
+                                        onClick={() => onReply(message)}
+                                    >
+                                        <CornerUpLeft size={15} />
+                                    </button>
+                                )}
+
+                                {onPin && !message.system && canPin(message.platform) && (
+                                    <button
+                                        className="multi-chat-panel__message-moderation-button"
+                                        type="button"
+                                        {...tooltip(`Fijar mensaje de ${name}`)}
+                                        onClick={() => onPin(message)}
+                                    >
+                                        <Pin size={15} />
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* En los avisos el icono de la plataforma ya está en la línea del aviso. */}
+                            {!message.system && <PlatformBadge platform={message.platform} />}
+
+                            {message.source && (
+                                <span
+                                    className="multi-chat-panel__source"
+                                    {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}
+                                >
+                                    {message.source.profileImageUrl ? (
+                                        <img
+                                            src={message.source.profileImageUrl}
+                                            alt={message.source.displayName}
+                                        />
+                                    ) : (
+                                        message.source.displayName.charAt(0).toUpperCase()
+                                    )}
+                                </span>
+                            )}
+
+                            <div className="multi-chat-panel__separator" />
+
+                            {message.badges?.map(badge =>
+                                badge.imageUrl ? (
+                                    <img
+                                        key={badge.id}
+                                        src={badge.imageUrl}
+                                        alt=""
+                                        className="multi-chat-panel__badge"
+                                    />
+                                ) : null
+                            )}
+
+                            <strong
+                                className="multi-chat-panel__author-name"
+                                style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
+                            >
+                                {name}:
+                            </strong>
+                        </div>
+
+                        <div className="multi-chat-panel__message-text">
+                            {message.fragments?.map((fragment, index) => {
+                                const key = `${fragment.id}-${index}`;
+
+                                switch (fragment.type) {
+                                    case "text":
+                                        return (
+                                            <span
+                                                key={key}
+                                                className="multi-chat-panel__fragment"
+                                            >
+                                                {fragment.text}
+                                            </span>
+                                        );
+
+                                    case "emote":
+                                        return (
+                                            <img
+                                                key={key}
+                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--emote"
+                                                src={fragment.imageUrl}
+                                                alt={fragment.id}
+                                            />
+                                        );
+
+                                    case "link":
+                                        return (
+                                            <button
+                                                key={key}
+                                                type="button"
+                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--link"
+                                                onClick={() => onOpenLink(fragment.text)}
+                                            >
+                                                {fragment.text}
+                                            </button>
+                                        );
+
+                                    default:
+                                        return null;
+                                }
+                            })}
+                        </div>
+                    </>
+                )}
+
+                {event?.redemption && (
+                    <RedemptionActions
+                        platform={message.platform}
+                        redemption={event.redemption}
+                        className="multi-chat-panel__redemption-actions"
+                    />
+                )}
             </div>
         </motion.div>
     );

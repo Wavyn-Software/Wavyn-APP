@@ -1,5 +1,6 @@
 // shared/models/ChatOverlaySettings.ts
 
+import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
 import type { HorizontalAlignment } from "@/shared/models/Alignment";
 
 export interface ChatOverlaySettings {
@@ -59,6 +60,9 @@ export interface ChatOverlaySettings {
     };
 
     messageTimeout: number;
+
+    /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
+    events: ChatEventSettings;
 }
 
 export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
@@ -117,5 +121,7 @@ export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
         YouTube: true
     },
 
-    messageTimeout: 0
+    messageTimeout: 0,
+
+    events: DEFAULT_CHAT_EVENT_SETTINGS
 };

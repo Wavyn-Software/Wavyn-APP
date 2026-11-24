@@ -3,22 +3,16 @@
 import {
     Ban,
     CheckCircle2,
-    CircleEuro,
     Clock3,
-    Crown,
-    Gift,
-    Heart,
     PlayCircle,
-    Rocket,
     RotateCcw,
-    Sparkles,
-    Star,
     Trash2,
-    User,
-    Users
+    User
 } from "lucide-react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
+import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
 
 import type { Alert } from "@/shared/models/Alert";
@@ -66,81 +60,54 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
 
     const alertKey = `${alert.platform}.${alert.type}`;
 
-    function getTypeData() {
+    /** Título del tipo de alerta (YouTube usa su propia terminología); el icono es el de todo el proyecto. */
+    function getTypeTitle() {
         switch (alertKey) {
-            case "twitch.follow":
-            case "kick.follow":
-                return {
-                    icon: <Heart size={18} />,
-                    title: "Nuevo follow"
-                };
-
-            case "twitch.subscribe":
-            case "kick.subscribe":
-                return {
-                    icon: <Star size={18} />,
-                    title: "Suscripción"
-                };
-
-            case "twitch.subscribe-gifted":
-            case "kick.subscribe-gifted":
-                return {
-                    icon: <Gift size={18} />,
-                    title: "Suscripción regalada"
-                };
-
-            case "twitch.subscribe-prime":
-                return {
-                    icon: <Crown size={18} />,
-                    title: "Suscripción Prime"
-                };
-
-            case "twitch.raid":
-                return {
-                    icon: <Users size={18} />,
-                    title: "Raid"
-                };
-
-            case "twitch.tip":
-            case "kick.tip":
-            case "youtube.tip":
-                return {
-                    icon: <CircleEuro size={18} />,
-                    title: "Donación"
-                };
-
-            case "twitch.cheer":
-                return {
-                    icon: <Sparkles size={18} />,
-                    title: "Cheer"
-                };
-
             case "youtube.follow":
-                return {
-                    icon: <Heart size={18} />,
-                    title: "Nuevo suscriptor"
-                };
-
+                return "Nuevo suscriptor";
             case "youtube.subscribe":
-                return {
-                    icon: <Star size={18} />,
-                    title: "Membresía"
-                };
-
+                return "Membresía";
             case "youtube.subscribe-gifted":
-                return {
-                    icon: <Gift size={18} />,
-                    title: "Membresía regalada"
-                };
+                return "Membresía regalada";
+        }
 
+        switch (alert.type) {
+            case StreamElementsEventType.Follow:
+                return "Nuevo follow";
+            case StreamElementsEventType.Subscribe:
+                return "Suscripción";
+            case StreamElementsEventType.SubscribeGifted:
+                return "Suscripción regalada";
+            case StreamElementsEventType.SubscribePrime:
+                return "Suscripción Prime";
+            case StreamElementsEventType.Raid:
+                return "Raid";
+            case StreamElementsEventType.Tip:
+                return "Donación";
+            case StreamElementsEventType.Cheer:
+                return "Cheer";
+            case StreamElementsEventType.Kicks:
+                return "KICKs";
+            case StreamElementsEventType.Redemption:
+                return "Puntos";
             default:
-                return {
-                    icon: <Rocket size={18} />,
-                    title: alert.type
-                };
+                return alert.type;
         }
     }
 
+    function getTypeData() {
+        const Icon = eventTypeIcon(alert.type);
+
+        return {
+            icon: (
+                <Icon
+                    size={18}
+                    style={{ color: eventTypeColor(alert.type) }}
+                />
+            ),
+            title: getTypeTitle()
+        };
+    }
     function getStatusData() {
         switch (alert.status) {
             case AlertStatus.Pending:

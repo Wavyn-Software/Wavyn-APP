@@ -1,6 +1,36 @@
 // shared/models/ChatMessage.ts
 
+import type { RedemptionInfo } from "@/shared/models/Redemption";
 import type { Platform } from "@/shared/platform/Platform";
+
+export type ChatEventKind =
+    | "subscription"
+    | "resubscription"
+    | "gift"
+    | "community-gift"
+    | "raid"
+    | "bits"
+    | "kicks"
+    | "redemption"
+    | "announcement"
+    | "other";
+
+/**
+ * Aviso del chat del directo (suscripciones, regalos, bits, KICKs, canjes...), como lo muestra la propia plataforma.
+ * Solo lo muestra el Multi Chat.
+ */
+export interface ChatEvent {
+    kind: ChatEventKind;
+
+    /** Texto del aviso ("Pepe se ha suscrito con nivel 1. ¡Lleva 5 meses!"). */
+    text: string;
+
+    /** Cifra destacada (bits, KICKs, puntos, suscripciones regaladas, espectadores...). */
+    amount?: number;
+
+    /** Solo en los canjes de recompensas. */
+    redemption?: RedemptionInfo;
+}
 
 export interface ChatMessage {
     id: string;
@@ -38,6 +68,15 @@ export interface ChatMessage {
         displayName: string;
         profileImageUrl?: string;
     };
+
+    /**
+     * Aviso de la plataforma, no un mensaje escrito por el usuario (suscripción, regalo, canje...). Los overlays de chat
+     * no lo muestran; el Multi Chat sí (event).
+     */
+    system?: boolean;
+
+    /** Aviso del chat: en los avisos (system) y en los mensajes con bits. */
+    event?: ChatEvent;
 
     /** Chat en directo de YouTube al que pertenece (necesario para responder). */
     liveChatId?: string;

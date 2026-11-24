@@ -59,6 +59,21 @@ class AlertRepository {
         );
     }
 
+    /** Cambia el payload (p. ej. el estado de un canje en el feed). */
+    updatePayload(id: string, payload: unknown) {
+        const result = Database.prepare(
+            `
+            UPDATE alerts
+
+            SET payload=?
+
+            WHERE id=?
+            `
+        ).run(JSON.stringify(payload), id);
+
+        return result.changes > 0;
+    }
+
     get(id: string): Alert | null {
         const row = Database.prepare(
             `
@@ -223,6 +238,7 @@ class AlertRepository {
         ).run(id);
     }
 
+    /** Historial de alertas reproducidas (sin los canjes de puntos ni los KICKs que no han mostrado alerta: solo están en el feed). */
     history(
         page = 1,
 
@@ -241,6 +257,7 @@ class AlertRepository {
             FROM alerts
 
             WHERE status=?
+              AND NOT (type IN ('redemption', 'kicks') AND started_at IS NULL)
 
             ORDER BY
                 finished_at DESC
@@ -261,6 +278,7 @@ class AlertRepository {
             FROM alerts
 
             WHERE status=?
+              AND NOT (type IN ('redemption', 'kicks') AND started_at IS NULL)
             `
         ).get(AlertStatus.Completed) as {
             total: number;

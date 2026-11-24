@@ -1,0 +1,107 @@
+// src/styles/Components/_ChatEventBlock.scss
+
+// Mensajes con aviso en los overlays de chat (components/Chat/ChatEventBlock.tsx): un bloque con el icono del evento y
+// relleno con su color. Los mensajes normales no llevan este bloque: su diseño no cambia.
+.chat-event-block {
+  --chat-event-color: #a5b0c2;
+
+  box-sizing: border-box;
+  // Contexto de apilamiento propio: las burbujas con z-index negativo (Chat) quedan encima del relleno del bloque.
+  position: relative;
+  isolation: isolate;
+  border: 2px solid var(--chat-event-color);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--chat-event-color) 34%, rgba(10, 14, 22, 0.88));
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #fff;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  // Icono sobre un círculo del color del evento.
+  &__icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--chat-event-color);
+    color: #0b0f17;
+  }
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // Aviso encima del mensaje (Chat, WA-Chat, Vertical Chat).
+  &--stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 10px 10px;
+  }
+
+  // En la misma línea (Lineal Chat).
+  &--inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+
+    .chat-event-block__header {
+      white-space: nowrap;
+    }
+
+    .chat-event-block__body {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+}
+
+// Dentro del bloque, las burbujas ocupan su ancho (el bloque ya limita el ancho del mensaje).
+.chat-message > .chat-event-block,
+.wa-chat-message > .chat-event-block {
+  max-width: 85%;
+}
+
+.chat-event-block .chat-bubbles,
+.chat-event-block .wa-chat-bubble {
+  max-width: 100%;
+}
+
+// Línea del aviso dentro de la burbuja del mensaje (Chat, WA-Chat): la burbuja ya va rellena con el color del evento.
+.chat-event-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

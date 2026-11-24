@@ -21,6 +21,12 @@ interface ToastOptions {
 
     /** Muestra un spinner en lugar del icono. */
     loading?: boolean;
+
+    /** Clic en el toast; lo cierra. */
+    onClick?: () => void;
+
+    /** Qué hace el clic ("Ir al dashboard"). */
+    actionLabel?: string;
 }
 
 interface ToastContextValue {
@@ -67,7 +73,9 @@ export function ToastProvider({ children }: Readonly<Props>) {
                 title: options.title,
                 message: options.message,
                 duration,
-                loading: options.loading
+                loading: options.loading,
+                onClick: options.onClick,
+                actionLabel: options.actionLabel
             };
 
             setToasts(current =>

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Link2, Link2Off } from "lucide-react";
+import { AlertTriangle, Link2, Link2Off, Settings } from "lucide-react";
 import { useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -10,6 +10,11 @@ import { platformColorStyle } from "@/lib/chat/platforms";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import Skeleton from "@/components/ui/Skeleton";
 import { ConnectionIndicator, getConnectionState } from "@/components/StreamElements/PlatformConnectionStatus";
+import ConnectionActions, {
+    backendIndicator,
+    EVENTS_LABELS,
+    useConnectionActions
+} from "@/components/StreamElements/ConnectionActions";
 import StreamElementsConnectionModal from "@/components/StreamElements/StreamElementsConnectionModal";
 
 import useSocket from "@/core/socket/useSocket";
@@ -39,9 +44,10 @@ const APPLICATION_STATES: Record<ApplicationState, string> = {
  */
 export default function ConnectionsOverview() {
     const { connected: socketConnected } = useSocket();
-    const { status } = useApplicationStatus();
+    const { status, refresh } = useApplicationStatus();
 
     const [editing, setEditing] = useState<Platform | null>(null);
+    const actions = useConnectionActions(refresh);
 
     const applicationState = status?.application.state;
     const online = socketConnected && status !== null;
@@ -50,7 +56,18 @@ export default function ConnectionsOverview() {
         <>
             <div className="panel-grid panel-grid--4 dashboard-connections">
                 <div className="panel-group connection-group">
-                    <h3>Aplicación</h3>
+                    <h3>
+                        Aplicación
+
+                        {status && (
+                            <ConnectionActions
+                                target="todas las plataformas"
+                                busy={actions.busyFor(null)}
+                                disabled={actions.disabled}
+                                onRun={action => actions.run(action, null)}
+                            />
+                        )}
+                    </h3>
 
                     {status ? (
                         <>
@@ -65,6 +82,22 @@ export default function ConnectionsOverview() {
                                 state={applicationState === "running" ? "online" : "pending"}
                                 text={applicationState ? APPLICATION_STATES[applicationState] : "—"}
                             />
+
+                            {/* Conexión con la API de Wavyn (server-backend). */}
+                            <ConnectionIndicator
+                                label="API"
+                                {...backendIndicator(status.backend)}
+                            />
+
+                            {status.backend?.state === "offline" && status.backend.error && (
+                                <p
+                                    className="dashboard-connection-error"
+                                    title={status.backend.error}
+                                >
+                                    <AlertTriangle size={12} />
+                                    <span>{status.backend.error}</span>
+                                </p>
+                            )}
                         </>
                     ) : (
                         <>
@@ -76,7 +109,12 @@ export default function ConnectionsOverview() {
 
                 {PLATFORMS.map(({ platform, icon }) => {
                     const platformStatus = status?.streamElements[platform];
-                    const { account, realtime } = getConnectionState(platformStatus);
+                    const { account, realtime, events } = getConnectionState(platformStatus);
+                    // El problema que se muestra debajo: la conexión que esté fallando.
+                    const problem =
+                        (realtime.state !== "online" && platformStatus?.realtime.error) ||
+                        (events && events.state !== "online" ? platformStatus?.events?.error : null);
+                    const canRefresh = Boolean(platformStatus?.configured || platformStatus?.widgetModeration?.connected);
                     const user = platformStatus?.user;
                     const label = PLATFORM_LABELS[platform];
 
@@ -93,6 +131,15 @@ export default function ConnectionsOverview() {
                                     color="currentColor"
                                 />
                                 {label}
+
+                                {status && canRefresh && (
+                                    <ConnectionActions
+                                        target={label}
+                                        busy={actions.busyFor(platform)}
+                                        disabled={actions.disabled}
+                                        onRun={action => actions.run(action, platform)}
+                                    />
+                                )}
                             </h3>
 
                             {status ? (
@@ -125,12 +172,30 @@ export default function ConnectionsOverview() {
                                         {...realtime}
                                     />
 
+                                    {events && (
+                                        <ConnectionIndicator
+                                            label={EVENTS_LABELS[platform] ?? "Eventos"}
+                                            {...events}
+                                        />
+                                    )}
+
+                                    {problem && (
+                                        <p
+                                            className="dashboard-connection-error"
+                                            title={problem}
+                                        >
+                                            <AlertTriangle size={12} />
+                                            <span>{problem}</span>
+                                        </p>
+                                    )}
+
                                     <button
                                         type="button"
                                         className={`panel-button ${platformStatus?.connected ? "" : "panel-button--primary"}`}
                                         onClick={() => setEditing(platform)}
                                     >
-                                        {platformStatus?.connected ? <Link2 size={14} /> : <Link2Off size={14} />}
+                                        {/* Configurar: engranaje; conectar: enlace. */}
+                                        {platformStatus?.connected ? <Settings size={14} /> : <Link2 size={14} />}
                                         {platformStatus?.connected ? "Configurar" : `Conectar ${label}`}
                                     </button>
                                 </>

@@ -3,6 +3,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import ChatEventBlock from "@/components/Chat/ChatEventBlock";
 import { useEffect, useRef, useState } from "react";
 
 import useModerationWidgets from "@/hooks/useModerationWidgets";
@@ -194,62 +195,68 @@ export default function LinealChatOverlay() {
                                         ease: [0.22, 1, 0.36, 1]
                                     }}
                                 >
-                                    <div className="lineal-chat-author">
-                                        {message.badges?.map(badge =>
-                                            badge.imageUrl ? (
-                                                <img
-                                                    key={badge.id}
-                                                    src={badge.imageUrl}
-                                                    alt=""
-                                                    className="lineal-chat-badge"
-                                                    style={{
-                                                        height: `${settings.authorStyle.fontSize}px`
-                                                    }}
-                                                />
-                                            ) : null
-                                        )}
+                                    {/* Mensaje con aviso (canje, renovación, KICKs...): en un bloque con el icono y el color del evento. */}
+                                    <ChatEventBlock
+                                        event={message.event}
+                                        layout="inline"
+                                    >
+                                        <div className="lineal-chat-author">
+                                            {message.badges?.map(badge =>
+                                                badge.imageUrl ? (
+                                                    <img
+                                                        key={badge.id}
+                                                        src={badge.imageUrl}
+                                                        alt=""
+                                                        className="lineal-chat-badge"
+                                                        style={{
+                                                            height: `${settings.authorStyle.fontSize}px`
+                                                        }}
+                                                    />
+                                                ) : null
+                                            )}
 
-                                        <strong
+                                            <strong
+                                                style={{
+                                                    color: authorColor,
+                                                    fontSize: `${settings.authorStyle.fontSize}px`,
+                                                    lineHeight: `${settings.authorStyle.fontSize + 4}px`,
+                                                    fontFamily: settings.authorStyle.fontFamily,
+                                                    fontWeight: settings.authorStyle.fontWeight
+                                                }}
+                                            >
+                                                {message.user.displayName}
+                                                {": "}
+                                            </strong>
+                                        </div>
+
+                                        <div
+                                            className="lineal-chat-message-content"
                                             style={{
-                                                color: authorColor,
-                                                fontSize: `${settings.authorStyle.fontSize}px`,
-                                                lineHeight: `${settings.authorStyle.fontSize + 4}px`,
-                                                fontFamily: settings.authorStyle.fontFamily,
-                                                fontWeight: settings.authorStyle.fontWeight
+                                                fontSize: `${settings.messageStyle.fontSize}px`,
+                                                lineHeight: `${settings.messageStyle.fontSize + 4}px`,
+                                                fontFamily: settings.messageStyle.fontFamily,
+                                                fontWeight: settings.messageStyle.fontWeight,
+                                                color: settings.messageStyle.fontColor
                                             }}
                                         >
-                                            {message.user.displayName}
-                                            {": "}
-                                        </strong>
-                                    </div>
-
-                                    <div
-                                        className="lineal-chat-message-content"
-                                        style={{
-                                            fontSize: `${settings.messageStyle.fontSize}px`,
-                                            lineHeight: `${settings.messageStyle.fontSize + 4}px`,
-                                            fontFamily: settings.messageStyle.fontFamily,
-                                            fontWeight: settings.messageStyle.fontWeight,
-                                            color: settings.messageStyle.fontColor
-                                        }}
-                                    >
-                                        {message.fragments?.map((fragment, index) =>
-                                            fragment.type === "emote" ? (
-                                                <img
-                                                    key={`${message.id}-fragment-${index}`}
-                                                    src={fragment.imageUrl}
-                                                    alt={fragment.text ?? ""}
-                                                    title={fragment.text ?? undefined}
-                                                    className="lineal-chat-emote"
-                                                    style={{
-                                                        height: `${settings.imageHeight}px`
-                                                    }}
-                                                />
-                                            ) : (
-                                                <span key={`${message.id}-fragment-${index}`}>{fragment.text}</span>
-                                            )
-                                        )}
-                                    </div>
+                                            {message.fragments?.map((fragment, index) =>
+                                                fragment.type === "emote" ? (
+                                                    <img
+                                                        key={`${message.id}-fragment-${index}`}
+                                                        src={fragment.imageUrl}
+                                                        alt={fragment.text ?? ""}
+                                                        title={fragment.text ?? undefined}
+                                                        className="lineal-chat-emote"
+                                                        style={{
+                                                            height: `${settings.imageHeight}px`
+                                                        }}
+                                                    />
+                                                ) : (
+                                                    <span key={`${message.id}-fragment-${index}`}>{fragment.text}</span>
+                                                )
+                                            )}
+                                        </div>
+                                    </ChatEventBlock>
                                 </motion.div>
                             );
                         })}

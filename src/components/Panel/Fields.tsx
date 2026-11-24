@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 
 import AlignmentButtons from "@/components/Panel/AlignmentButtons";
+import ColorPicker from "@/components/ui/ColorPicker";
 import NumberInput from "@/components/ui/NumberInput";
 import ResetButton from "@/components/Panel/ResetButton";
 
@@ -34,12 +35,14 @@ interface PanelFieldProps {
     };
     className?: string;
     children: ReactNode;
+    /** Debajo del control, con todo el ancho del campo (p. ej. el volumen dentro de "Sonido"). */
+    footer?: ReactNode;
 }
 
 /**
  * Etiqueta + control + botón de restablecer opcional.
  */
-export function PanelField({ label, description, reset, className, children }: Readonly<PanelFieldProps>) {
+export function PanelField({ label, description, reset, className, children, footer }: Readonly<PanelFieldProps>) {
     return (
         <div className={`panel-field ${className ?? ""}`}>
             {label && <span className="panel-field__label">{label}</span>}
@@ -58,6 +61,8 @@ export function PanelField({ label, description, reset, className, children }: R
                     />
                 )}
             </div>
+
+            {footer && <div className="panel-field__footer">{footer}</div>}
         </div>
     );
 }
@@ -121,7 +126,7 @@ export function SwitchField(props: Readonly<FieldProps<boolean>>) {
 }
 
 /**
- * Selector de color con campo hexadecimal editable.
+ * Selector de color (paleta propia, ColorPicker) con campo hexadecimal editable.
  */
 export function ColorInput({
     value,
@@ -132,11 +137,10 @@ export function ColorInput({
 
     return (
         <div className={`panel-input panel-color ${disabled ? "panel-input--disabled" : ""}`}>
-            <input
-                type="color"
+            <ColorPicker
                 value={color}
                 disabled={disabled}
-                onChange={event => onChange(event.target.value.toUpperCase())}
+                onChange={onChange}
             />
 
             <input
@@ -229,6 +233,38 @@ export function NumberField({
 }
 
 /**
+ * Slider de 0 a 1 con su porcentaje (opacidad, volumen...), sin etiqueta: para usarlo dentro de otro campo.
+ */
+export function PercentRange({
+    value,
+    onChange,
+    label
+}: Readonly<{ value: number; onChange: (value: number) => void; label?: string }>) {
+    return (
+        <div className="panel-range">
+            <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={value}
+                aria-label={label}
+                style={{ "--range-progress": `${value * 100}%` } as React.CSSProperties}
+                onChange={event => onChange(Number(event.target.value))}
+            />
+
+            <UnitNumberInput
+                value={Math.round(value * 100)}
+                min={0}
+                max={100}
+                unit="%"
+                onChange={percent => onChange(Math.min(100, Math.max(0, percent)) / 100)}
+            />
+        </div>
+    );
+}
+
+/**
  * Opacidad (0-1) editable con un slider y un porcentaje.
  */
 export function OpacityField(props: Readonly<FieldProps<number>>) {
@@ -240,25 +276,11 @@ export function OpacityField(props: Readonly<FieldProps<number>>) {
             label={props.label ?? "Opacidad"}
             reset={resetFor(props)}
         >
-            <div className="panel-range">
-                <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    value={value}
-                    style={{ "--range-progress": `${value * 100}%` } as React.CSSProperties}
-                    onChange={event => onChange(Number(event.target.value))}
-                />
-
-                <UnitNumberInput
-                    value={Math.round(value * 100)}
-                    min={0}
-                    max={100}
-                    unit="%"
-                    onChange={percent => onChange(Math.min(100, Math.max(0, percent)) / 100)}
-                />
-            </div>
+            <PercentRange
+                value={value}
+                onChange={onChange}
+                label={props.label ?? "Opacidad"}
+            />
         </PanelField>
     );
 }

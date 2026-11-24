@@ -303,3 +303,9 @@
     white-space: nowrap;
   }
 }
+
+// Icono delante de la etiqueta (opciones con `icon`, p. ej. el tipo de alerta).
+.form-select-option-icon {
+  flex-shrink: 0;
+  color: $text-secondary;
+}

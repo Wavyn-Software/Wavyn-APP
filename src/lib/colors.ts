@@ -71,3 +71,19 @@ export function getAuthorColor(authorColor: string, backgroundColor: string) {
 
     return contrast(inverted, background) > ownContrast ? toHex(inverted) : authorColor;
 }
+
+/**
+ * Como getAuthorColor, pero siempre legible: si ni su color ni el inverso llegan al contraste mínimo (fondos de brillo
+ * medio, como las burbujas rellenas con el color de un evento), blanco o negro, el que más contraste tenga.
+ */
+export function getReadableAuthorColor(authorColor: string, backgroundColor: string) {
+    const color = getAuthorColor(authorColor, backgroundColor);
+    const parsed = parseHex(color);
+    const background = parseHex(backgroundColor);
+
+    if (!parsed || !background || contrast(parsed, background) >= MIN_CONTRAST) {
+        return color;
+    }
+
+    return contrast([255, 255, 255], background) >= contrast([0, 0, 0], background) ? "#ffffff" : "#000000";
+}

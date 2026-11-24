@@ -57,7 +57,9 @@
   vertical-align: middle;
 }
 
+// Emotes y emojis en la misma línea que el texto (el reset de Tailwind pone las imágenes en display: block).
 .vertical-chat__content img {
+  display: inline-block;
   width: auto;
   object-fit: contain;
   vertical-align: middle;

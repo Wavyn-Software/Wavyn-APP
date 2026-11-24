@@ -3,6 +3,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { ChatEventHeader, eventBubbleColor } from "@/components/Chat/ChatEventBlock";
 import { CSSProperties } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/Bubble";
@@ -13,7 +14,7 @@ import useScrollingChatMessages from "@/hooks/useScrollingChatMessages";
 
 import useFont from "@/hooks/useFont";
 
-import { getAuthorColor } from "@/lib/colors";
+import { getAuthorColor, getReadableAuthorColor } from "@/lib/colors";
 
 export default function WaChatOverlay() {
     const { messages, settings } = useOverlayChat("wa-chat");
@@ -53,11 +54,16 @@ export default function WaChatOverlay() {
             >
                 <AnimatePresence initial={false}>
                     {displayMessages.map(message => {
-                        const bubbleBackgroundColor = message.isBroadcaster
-                            ? settings.broadcasterBubbleColor
-                            : settings.viewerBubbleColor;
+                        // Mensaje con aviso (canje, renovación, KICKs...): la burbuja con el color del evento.
+                        const bubbleBackgroundColor = eventBubbleColor(
+                            message.event,
+                            message.isBroadcaster ? settings.broadcasterBubbleColor : settings.viewerBubbleColor
+                        );
 
-                        const authorColor = getAuthorColor(message.user.color || "#000000", bubbleBackgroundColor);
+                        // En las burbujas con aviso el fondo es de brillo medio: el nombre, siempre legible.
+                        const authorColor = message.event
+                            ? getReadableAuthorColor(message.user.color || "#000000", bubbleBackgroundColor)
+                            : getAuthorColor(message.user.color || "#000000", bubbleBackgroundColor);
 
                         return (
                             <motion.div
@@ -126,6 +132,8 @@ export default function WaChatOverlay() {
                                             } as CSSProperties
                                         }
                                     >
+                                        <ChatEventHeader event={message.event} />
+
                                         <div className="wa-chat-author">
                                             {message.badges?.map(badge =>
                                                 badge.imageUrl ? (

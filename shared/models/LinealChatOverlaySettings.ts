@@ -1,5 +1,7 @@
 // shared/models/LinealChatOverlaySettings.ts
 
+import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
+
 export interface LinealChatOverlaySettings {
     backgroundColor: string;
     backgroundOpacity: number;
@@ -46,6 +48,9 @@ export interface LinealChatOverlaySettings {
     };
 
     messageTimeout: number;
+
+    /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
+    events: ChatEventSettings;
 }
 
 export const DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS: LinealChatOverlaySettings = {
@@ -93,5 +98,7 @@ export const DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS: LinealChatOverlaySettings = {
         YouTube: true
     },
 
-    messageTimeout: 0
+    messageTimeout: 0,
+
+    events: DEFAULT_CHAT_EVENT_SETTINGS
 };

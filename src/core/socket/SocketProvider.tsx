@@ -12,15 +12,30 @@ import type { AlertView } from "@/shared/models/AlertView";
 import { MessageType } from "@/shared/socket/MessageType";
 import type { SocketContextType } from "@/shared/socket/SocketContextType";
 import type { SocketMessage } from "@/shared/socket/SocketMessage";
+import { fetchRunningVersion, isUpdateReloadHandledByPage } from "@/utils/updateReload";
 
 import { SocketContext } from "./SocketContext";
 
 const RECONNECT_DELAY = 1000;
 
+/**
+ * Al volver a conectar tras perder la conexión (la app se ha cerrado): si ahora responde otra versión, se ha actualizado
+ * mientras esta página estaba abierta, y se recarga para no quedarse con la versión anterior. La página /update que
+ * instaló la actualización se recarga ella sola (isUpdateReloadHandledByPage).
+ */
+async function reloadIfUpdated(): Promise<void> {
+    const version = await fetchRunningVersion();
+
+    if (version && version !== process.env.NEXT_PUBLIC_APP_VERSION && !isUpdateReloadHandledByPage()) {
+        globalThis.location.reload();
+    }
+}
+
 export default function SocketProvider({ children }: Readonly<PropsWithChildren>) {
     const socket = useRef<WebSocket | null>(null);
     const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const mounted = useRef(false);
+    const wasDisconnected = useRef(false);
 
     const { setCurrent } = useContext(AlertContext);
 
@@ -48,6 +63,11 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
             }
 
             setConnected(true);
+
+            if (wasDisconnected.current) {
+                wasDisconnected.current = false;
+                void reloadIfUpdated();
+            }
         };
 
         websocket.onclose = () => {
@@ -60,6 +80,8 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
             if (!mounted.current) {
                 return;
             }
+
+            wasDisconnected.current = true;
 
             reconnectTimer.current = setTimeout(() => {
                 reconnectTimer.current = null;
