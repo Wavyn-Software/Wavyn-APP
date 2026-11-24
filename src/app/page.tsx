@@ -8,7 +8,8 @@ import Link from "next/link";
 
 import CopyButton from "@/components/ui/CopyButton";
 import { AppConfig } from "@/config/app";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { compareVersions } from "@/utils/compareVersions";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -197,8 +198,29 @@ function RouteColumn({ title, route }: Readonly<{ title: string; route?: string 
 export default function HomePage() {
     const [lastVersion, setLastVersion] = useState<string | null>(null);
 
+    /** Solo se guarda una versión más reciente que la instalada. */
+    const applyLatestVersion = useCallback((version: string | undefined) => {
+        if (version && compareVersions(AppConfig.version, version) < 0) {
+            setLastVersion(version.replace(/^v/, ""));
+        }
+    }, []);
+
+    // El evento del socket solo llega si la página ya está abierta: al cargar se consulta la última versión.
+    useEffect(() => {
+        const controller = new AbortController();
+
+        fetch("/api/update/version", { cache: "no-store", signal: controller.signal })
+            .then(response => (response.ok ? (response.json() as Promise<{ version?: string }>) : null))
+            .then(data => applyLatestVersion(data?.version))
+            .catch(() => {
+                // Sin conexión con el servidor de versiones: el aviso llegará por el socket si lo hay.
+            });
+
+        return () => controller.abort();
+    }, [applyLatestVersion]);
+
     useEvent(MessageType.AplicationUpdateAvailable, (data: { version: string }) => {
-        setLastVersion(data.version);
+        applyLatestVersion(data.version);
     });
 
     return (
@@ -224,7 +246,7 @@ export default function HomePage() {
                             className="home-header-version home-header-version--update"
                             href={`/update`}
                         >
-                            <RotateCwClock size={16} />
+                            <RotateCwClock size={13} />
                             Actualizar a la v{lastVersion}
                         </Link>
                     )}

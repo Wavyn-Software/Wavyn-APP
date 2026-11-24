@@ -14,6 +14,7 @@ import { MessageType } from "@/shared/socket/MessageType";
 import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
 import { useToast } from "@/core/toast/ToastContext";
 import { fetchRunningVersion, handleUpdateReloadInPage } from "@/utils/updateReload";
+import { compareVersions } from "@/utils/compareVersions";
 
 type VersionResponse = {
     version: string;
@@ -45,28 +46,6 @@ const INITIAL_UPDATE_STATUS: UpdateInfo = {
     downloaded: 0,
     total: 0
 };
-
-function compareVersions(current: string, latest: string): number {
-    const currentParts = current.split(".").map(Number);
-    const latestParts = latest.split(".").map(Number);
-
-    const length = Math.max(currentParts.length, latestParts.length);
-
-    for (let i = 0; i < length; i++) {
-        const currentPart = currentParts[i] ?? 0;
-        const latestPart = latestParts[i] ?? 0;
-
-        if (currentPart < latestPart) {
-            return -1;
-        }
-
-        if (currentPart > latestPart) {
-            return 1;
-        }
-    }
-
-    return 0;
-}
 
 /** La app no ha vuelto a abrirse en este tiempo: algo ha fallado en la instalación. */
 const UPDATE_RESTART_TIMEOUT_MS = 10 * 60_000;
