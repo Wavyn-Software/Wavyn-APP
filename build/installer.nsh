@@ -15,7 +15,17 @@
     SetDetailsPrint listonly
   !macroend
 
-  # Keep the app files in use check, then clean stale Next.js assets before extraction.
+  # Deletes a folder of the previous version's resources, listing only the action: RMDir /r would print every deleted file.
+  !macro WavynRemoveOldDirectory NAME DESCRIPTION
+    ${If} ${FileExists} "$INSTDIR\resources\${NAME}\*.*"
+      DetailPrint "Eliminando ${DESCRIPTION} de la versión anterior..."
+      SetDetailsPrint none
+      RMDir /r "$INSTDIR\resources\${NAME}"
+      SetDetailsPrint listonly
+    ${EndIf}
+  !macroend
+
+  # Keep the app files in use check, then clean the previous version's resources before extraction.
   !include "getProcessInfo.nsh"
   Var pid
 
@@ -36,13 +46,19 @@
     DetailPrint "Carpeta de instalación: $INSTDIR"
 
     !insertmacro WavynSetInstallStatus "Paso 3/5: Borrando archivos antiguos..."
-    ${If} ${FileExists} "$INSTDIR\resources\next\*.*"
-      DetailPrint "Eliminando los recursos web de la versión anterior..."
-      # RMDir /r would print every deleted file in the list.
-      SetDetailsPrint none
-      RMDir /r "$INSTDIR\resources\next"
-      SetDetailsPrint listonly
-      DetailPrint "Recursos web antiguos eliminados."
+    # The files are extracted over the previous installation, so files a new version no longer ships stay behind.
+    # In node_modules that breaks native modules: better-sqlite3 13 loads a leftover build\Release\better_sqlite3.node
+    # (from 12.x) before its prebuilds and fails with "addon.initialize is not a function".
+    # User data lives in %APPDATA%\Wavyn-APP, never in resources.
+    ${If} ${FileExists} "$INSTDIR\resources\*.*"
+      !insertmacro WavynRemoveOldDirectory "next" "los recursos web"
+      !insertmacro WavynRemoveOldDirectory "server" "el servidor"
+      !insertmacro WavynRemoveOldDirectory "node_modules" "las dependencias de Node.js"
+      !insertmacro WavynRemoveOldDirectory "shared" "los módulos compartidos"
+      !insertmacro WavynRemoveOldDirectory "config" "la configuración"
+      !insertmacro WavynRemoveOldDirectory "public" "los archivos públicos"
+      !insertmacro WavynRemoveOldDirectory "utils" "las utilidades"
+      DetailPrint "Archivos de la versión anterior eliminados."
     ${Else}
       DetailPrint "No hay una versión anterior que borrar."
     ${EndIf}
