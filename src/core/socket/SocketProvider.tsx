@@ -18,16 +18,23 @@ import { SocketContext } from "./SocketContext";
 
 const RECONNECT_DELAY = 1000;
 
-/**
- * Al volver a conectar tras perder la conexión (la app se ha cerrado): si ahora responde otra versión, se ha actualizado
- * mientras esta página estaba abierta, y se recarga para no quedarse con la versión anterior. La página /update que
- * instaló la actualización se recarga ella sola (isUpdateReloadHandledByPage).
- */
-async function reloadIfUpdated(): Promise<void> {
-    const version = await fetchRunningVersion();
+/** Una recarga por actualización como mucho cada 30 s: si algo falla, nunca entra en un bucle de recargas. */
+const RELOAD_GUARD_MS = 30_000;
+const RELOAD_GUARD_KEY = "wavyn-version-reload-at";
 
-    if (version && version !== process.env.NEXT_PUBLIC_APP_VERSION && !isUpdateReloadHandledByPage()) {
-        globalThis.location.reload();
+function reloadedRecently(): boolean {
+    try {
+        return Date.now() - Number(sessionStorage.getItem(RELOAD_GUARD_KEY) ?? 0) < RELOAD_GUARD_MS;
+    } catch {
+        return false;
+    }
+}
+
+function markReload() {
+    try {
+        sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+    } catch {
+        // Sin almacenamiento: solo se pierde la protección contra bucles.
     }
 }
 
@@ -35,7 +42,12 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
     const socket = useRef<WebSocket | null>(null);
     const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const mounted = useRef(false);
-    const wasDisconnected = useRef(false);
+    /**
+     * Versión que respondía la app la primera vez que conectó esta página. No se usa la versión compilada en la página
+     * (NEXT_PUBLIC_APP_VERSION): en desarrollo solo se lee al arrancar Next, y si cambia package.json no coincidiría nunca
+     * y la página se recargaría en bucle.
+     */
+    const knownVersion = useRef<string | null>(null);
 
     const { setCurrent } = useContext(AlertContext);
 
@@ -64,10 +76,22 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
 
             setConnected(true);
 
-            if (wasDisconnected.current) {
-                wasDisconnected.current = false;
-                void reloadIfUpdated();
-            }
+            // Al conectar (y al volver a conectar tras cerrarse la app): si ahora responde otra versión, la app se ha
+            // actualizado mientras esta página estaba abierta y se recarga. La página /update que instaló la
+            // actualización se recarga ella sola (isUpdateReloadHandledByPage).
+            void fetchRunningVersion().then(version => {
+                if (!version || !mounted.current) return;
+
+                if (knownVersion.current === null) {
+                    knownVersion.current = version;
+                    return;
+                }
+
+                if (version !== knownVersion.current && !isUpdateReloadHandledByPage() && !reloadedRecently()) {
+                    markReload();
+                    globalThis.location.reload();
+                }
+            });
         };
 
         websocket.onclose = () => {
@@ -80,8 +104,6 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
             if (!mounted.current) {
                 return;
             }
-
-            wasDisconnected.current = true;
 
             reconnectTimer.current = setTimeout(() => {
                 reconnectTimer.current = null;
