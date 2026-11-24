@@ -69,6 +69,17 @@ class TwitchChatProcessor {
 
             fragments,
 
+            // Mensaje con bits: el Multi Chat lo destaca como el chat de Twitch.
+            ...(Number(data.cheer?.bits) > 0
+                ? {
+                      event: {
+                          kind: "bits" as const,
+                          text: `${data.chatter_user_name ?? data.chatter_user_login} ha enviado ${Number(data.cheer.bits).toLocaleString("es-ES")} bits`,
+                          amount: Number(data.cheer.bits)
+                      }
+                  }
+                : {}),
+
             ...(source ? { source } : {})
         };
 

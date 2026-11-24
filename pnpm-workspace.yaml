@@ -6,6 +6,8 @@ allowBuilds:
   "@biomejs/biome": true
   "@parcel/watcher": true
   better-sqlite3: true
+  # Descarga el binario de Electron (electron:dev).
+  electron: true
   cpu-features: true
   electron-winstaller: true
   esbuild: true

@@ -55,6 +55,14 @@
     "streamelements.twitch.cheer.sound": "",
     "streamelements.twitch.cheer.image": "",
 
+    "streamelements.twitch.redemption.title": "¡Puntos canjeados!",
+    "streamelements.twitch.redemption.subtitle": "{user} ha canjeado {reward}",
+    "streamelements.twitch.redemption.duration": "5000",
+    "streamelements.twitch.redemption.priority": "0",
+    "streamelements.twitch.redemption.enabled": "true",
+    "streamelements.twitch.redemption.sound": "",
+    "streamelements.twitch.redemption.image": "",
+
     "streamelements.kick.follow.title": "¡Nuevo seguidor/a!",
     "streamelements.kick.follow.subtitle": "¡{user} acaba de seguir el canal!",
     "streamelements.kick.follow.duration": "5000",
@@ -86,6 +94,22 @@
     "streamelements.kick.tip.enabled": "true",
     "streamelements.kick.tip.sound": "",
     "streamelements.kick.tip.image": "",
+
+    "streamelements.kick.kicks.title": "¡KICKs recibidos!",
+    "streamelements.kick.kicks.subtitle": "¡{user} ha enviado {kicks} KICK[|s]!",
+    "streamelements.kick.kicks.duration": "5000",
+    "streamelements.kick.kicks.priority": "0",
+    "streamelements.kick.kicks.enabled": "true",
+    "streamelements.kick.kicks.sound": "",
+    "streamelements.kick.kicks.image": "",
+
+    "streamelements.kick.redemption.title": "¡Puntos canjeados!",
+    "streamelements.kick.redemption.subtitle": "{user} ha canjeado {reward}",
+    "streamelements.kick.redemption.duration": "5000",
+    "streamelements.kick.redemption.priority": "0",
+    "streamelements.kick.redemption.enabled": "true",
+    "streamelements.kick.redemption.sound": "",
+    "streamelements.kick.redemption.image": "",
 
     "streamelements.youtube.follow.title": "¡Nueva suscripción!",
     "streamelements.youtube.follow.subtitle": "¡{user} se ha suscrito al canal!",

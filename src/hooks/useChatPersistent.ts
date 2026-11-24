@@ -2,11 +2,12 @@
 
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { RedemptionUpdate } from "@/shared/models/Redemption";
 
 import type { Platform } from "@/shared/platform/Platform";
 
@@ -16,6 +17,12 @@ import useSocket from "@/core/socket/useSocket";
 
 interface UseChatPersistentOptions {
     onMessageDeleted?: (message: ChatMessage) => void;
+
+    /**
+     * Incluir los avisos de la plataforma (suscripciones, regalos, canjes...). Solo los muestra el Multi Chat: los overlays
+     * de chat enseñan únicamente lo que escriben los usuarios.
+     */
+    includeSystem?: boolean;
 }
 
 type StreamElementsModerationEvent =
@@ -85,6 +92,19 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
     });
 
     /*
+     * Un canje se ha completado o rechazado (desde aquí, otro panel o la propia plataforma).
+     */
+    useEvent<RedemptionUpdate>(MessageType.RedemptionUpdated, update => {
+        setMessages(current =>
+            current.map(message =>
+                message.platform === update.platform && message.event?.redemption?.id === update.id
+                    ? { ...message, event: { ...message.event, redemption: { ...message.event.redemption, status: update.status } } }
+                    : message
+            )
+        );
+    });
+
+    /*
      * Eliminaciones de StreamElements.
      */
     useEvent<StreamElementsModerationEvent>(MessageType.StreamElementsModeration, event => {
@@ -105,15 +125,17 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
         }
 
         setMessages(current => {
-            const deletedMessages = current.filter(
-                message => message.platform === event.platform && message.user.id === event.userId
-            );
+            // Los canjes de puntos se quedan (se pueden seguir completando o rechazando), como en la caché del servidor.
+            const isDeleted = (message: ChatMessage) =>
+                message.platform === event.platform && message.user.id === event.userId && !message.event?.redemption;
+
+            const deletedMessages = current.filter(isDeleted);
 
             for (const message of deletedMessages) {
                 onMessageDeletedRef.current?.(message);
             }
 
-            return current.filter(message => !(message.platform === event.platform && message.user.id === event.userId));
+            return current.filter(message => !isDeleted(message));
         });
     });
 
@@ -142,7 +164,8 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
      */
     const removeByUserId = useCallback(
         (userId: string) => {
-            setMessages(current => current.filter(message => message.user.id !== userId));
+            // Los canjes de puntos se quedan (como en la caché del servidor).
+            setMessages(current => current.filter(message => message.user.id !== userId || Boolean(message.event?.redemption)));
 
             socket.send({
                 type: MessageType.ChatCacheRemoveByUser,
@@ -166,8 +189,15 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
         });
     }, [socket.send]);
 
+    const includeSystem = options.includeSystem ?? false;
+
+    const visibleMessages = useMemo(
+        () => (includeSystem ? messages : messages.filter(message => !message.system)),
+        [messages, includeSystem]
+    );
+
     return {
-        messages,
+        messages: visibleMessages,
         remove,
         removeByUserId,
         clear

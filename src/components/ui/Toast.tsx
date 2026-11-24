@@ -19,6 +19,12 @@ export interface ToastData {
 
     /** Muestra un spinner en lugar del icono. */
     loading?: boolean;
+
+    /** Clic en el toast (p. ej. ir a la página donde se arregla). Lo cierra. */
+    onClick?: () => void;
+
+    /** Texto bajo el mensaje que indica qué hace el clic ("Ir al dashboard"). */
+    actionLabel?: string;
 }
 
 interface Props {
@@ -37,8 +43,30 @@ const icons = {
 export default function Toast({ toast, onClose }: Readonly<Props>) {
     const Icon = toast.loading ? LoaderCircle : icons[toast.type];
 
+    const clickable = Boolean(toast.onClick);
+
+    const activate = () => {
+        toast.onClick?.();
+        onClose(toast.id);
+    };
+
     return (
-        <div className={`toast toast--${toast.type}`}>
+        <div
+            className={`toast toast--${toast.type} ${clickable ? "toast--clickable" : ""}`}
+            {...(clickable
+                ? {
+                      role: "button",
+                      tabIndex: 0,
+                      onClick: activate,
+                      onKeyDown: (event: React.KeyboardEvent) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              activate();
+                          }
+                      }
+                  }
+                : {})}
+        >
             <div className="toast-icon">
                 <Icon
                     size={18}
@@ -50,13 +78,19 @@ export default function Toast({ toast, onClose }: Readonly<Props>) {
                 <strong>{toast.title}</strong>
 
                 {toast.message && <span>{toast.message}</span>}
+
+                {toast.actionLabel && <span className="toast-action">{toast.actionLabel} →</span>}
             </div>
 
             <button
                 type="button"
                 className="toast-close"
                 aria-label="Cerrar notificación"
-                onClick={() => onClose(toast.id)}
+                onClick={event => {
+                    // Cerrar no ejecuta el clic del toast.
+                    event.stopPropagation();
+                    onClose(toast.id);
+                }}
             >
                 <X size={15} />
             </button>

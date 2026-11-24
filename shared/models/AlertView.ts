@@ -24,6 +24,9 @@ export interface AlertView {
 
     sound: string | null;
 
+    /** Volumen del sonido (0-1) de la variante que le toca. El del TTS va en `tts.volume`. */
+    soundVolume?: number;
+
     image: string | null;
 
     tts?: AlertTtsSettings;

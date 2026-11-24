@@ -818,3 +818,154 @@ $line: var(--multi-chat-line, 20px);
     }
   }
 }
+
+// ============================================================
+// Avisos del chat (suscripciones, regalos, bits, KICKs, canjes...)
+// ============================================================
+
+.multi-chat-panel__message--event {
+  --event-color: #{$primary};
+
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--event-color);
+  background: color-mix(in srgb, var(--event-color) 8%, transparent);
+
+  &:hover {
+    background: color-mix(in srgb, var(--event-color) 12%, transparent);
+  }
+}
+
+.multi-chat-panel__message--subscription,
+.multi-chat-panel__message--resubscription {
+  --event-color: #a77bff;
+}
+
+.multi-chat-panel__message--gift,
+.multi-chat-panel__message--community-gift {
+  --event-color: #f472b6;
+}
+
+.multi-chat-panel__message--raid {
+  --event-color: #f59e0b;
+}
+
+.multi-chat-panel__message--bits {
+  --event-color: #2dd4bf;
+}
+
+.multi-chat-panel__message--kicks {
+  --event-color: #53fc18;
+}
+
+.multi-chat-panel__message--redemption {
+  --event-color: #38bdf8;
+}
+
+.multi-chat-panel__message--announcement {
+  --event-color: #548cff;
+}
+
+.multi-chat-panel__message--other {
+  --event-color: #a5b0c2;
+}
+
+.multi-chat-panel__event {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--event-color);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.35;
+
+  & + .multi-chat-panel__author {
+    margin-top: 3px;
+  }
+
+  > svg {
+    flex-shrink: 0;
+  }
+}
+
+.multi-chat-panel__event-text {
+  min-width: 0;
+  color: $text;
+}
+
+.multi-chat-panel__redemption-actions {
+  margin-top: 6px;
+}
+
+// ============================================================
+// Canjes de recompensas (también en el feed de actividad)
+// ============================================================
+
+.redemption-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  &__button {
+    @include button(26px);
+
+    gap: 5px;
+    font-size: 12px;
+
+    &--complete {
+      border-color: rgba($success, 0.4);
+      color: $success;
+
+      &:hover:not(:disabled) {
+        background: rgba($success, 0.12);
+        color: $success;
+      }
+    }
+
+    &--reject {
+      @include button-danger;
+    }
+
+    &:disabled {
+      cursor: wait;
+    }
+  }
+
+  &__spinner {
+    animation: redemption-spin 0.8s linear infinite;
+  }
+}
+
+.redemption-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 18px;
+
+  &--fulfilled {
+    background: rgba($success, 0.12);
+    color: $success;
+  }
+
+  &--canceled {
+    background: rgba($danger, 0.12);
+    color: $danger;
+  }
+
+  &--external {
+    background: rgba($text, 0.06);
+    color: $text-muted;
+    cursor: help;
+  }
+}
+
+@keyframes redemption-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

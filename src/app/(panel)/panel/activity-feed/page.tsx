@@ -5,19 +5,12 @@
 import {
     Activity,
     Ban,
-    CircleEuro,
     Clock3,
-    Crown,
     FilterX,
-    Gift,
-    Heart,
     type LucideIcon,
     PlayCircle,
     RotateCcw,
     Search,
-    Sparkles,
-    Star,
-    Users,
     X
 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -25,16 +18,19 @@ import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import PanelPage from "@/components/Panel/PanelPage";
+import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 import Pagination from "@/components/ui/Pagination";
 import { SkeletonList } from "@/components/ui/Skeleton";
 
 import { useToast } from "@/core/toast/ToastContext";
 import useActivityFeed from "@/hooks/useActivityFeed";
+import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
 import { apiRequest } from "@/lib/api";
 
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
+import type { RedemptionInfo } from "@/shared/models/Redemption";
 import type { UserData } from "@/shared/models/UserData";
 import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
 
@@ -57,14 +53,24 @@ interface TypeInfo {
     color: string;
 }
 
+// Iconos y colores: los mismos en todo el proyecto (src/lib/eventIcons.ts).
+const type = (eventType: StreamElementsEventType, filter: string): TypeInfo => ({
+    filter,
+    icon: EVENT_TYPE_ICONS[eventType],
+    color: EVENT_TYPE_COLORS[eventType]
+});
+
 const TYPES: Partial<Record<StreamElementsEventType, TypeInfo>> = {
-    [StreamElementsEventType.Follow]: { filter: "Follows", icon: Heart, color: "#548cff" },
-    [StreamElementsEventType.Subscribe]: { filter: "Suscripciones", icon: Star, color: "#a77bff" },
-    [StreamElementsEventType.SubscribePrime]: { filter: "Prime", icon: Crown, color: "#38bdf8" },
-    [StreamElementsEventType.SubscribeGifted]: { filter: "Suscripciones regaladas", icon: Gift, color: "#f472b6" },
-    [StreamElementsEventType.Raid]: { filter: "Raids", icon: Users, color: "#f59e0b" },
-    [StreamElementsEventType.Tip]: { filter: "Donaciones", icon: CircleEuro, color: "#35c98f" },
-    [StreamElementsEventType.Cheer]: { filter: "Bits", icon: Sparkles, color: "#2dd4bf" }
+    [StreamElementsEventType.Follow]: type(StreamElementsEventType.Follow, "Follows"),
+    [StreamElementsEventType.Subscribe]: type(StreamElementsEventType.Subscribe, "Suscripciones"),
+    [StreamElementsEventType.SubscribePrime]: type(StreamElementsEventType.SubscribePrime, "Prime"),
+    [StreamElementsEventType.SubscribeGifted]: type(StreamElementsEventType.SubscribeGifted, "Suscripciones regaladas"),
+    [StreamElementsEventType.Raid]: type(StreamElementsEventType.Raid, "Raids"),
+    [StreamElementsEventType.Tip]: type(StreamElementsEventType.Tip, "Donaciones"),
+    [StreamElementsEventType.Cheer]: type(StreamElementsEventType.Cheer, "Bits"),
+    // Distintos de los bits: mismo icono, color de Kick.
+    [StreamElementsEventType.Kicks]: type(StreamElementsEventType.Kicks, "KICKs"),
+    [StreamElementsEventType.Redemption]: type(StreamElementsEventType.Redemption, "Puntos")
 };
 
 /** Tipos que aparecen en los filtros (referencia estable para el hook). */
@@ -91,6 +97,10 @@ function typeLabel(alert: Alert) {
             return "Donación";
         case StreamElementsEventType.Cheer:
             return "Bits";
+        case StreamElementsEventType.Redemption:
+            return "Puntos";
+        case StreamElementsEventType.Kicks:
+            return "KICKs";
         default:
             return alert.type;
     }
@@ -106,6 +116,11 @@ interface Payload {
     bits?: number;
     count?: number;
     message?: string;
+    /** Canjes de recompensas. */
+    redemption?: RedemptionInfo;
+    /** KICKs de Kick y el regalo enviado. */
+    kicks?: number;
+    gift?: string;
 }
 
 function formatAmount(amount: number | string, currency = "") {
@@ -129,8 +144,10 @@ const plural = (count: number, one: string, many: string) => `${count.toLocaleSt
 
 /** Cifra destacada del evento (importe, bits, espectadores...). */
 function highlight(payload: Payload) {
+    if (payload.redemption) return plural(payload.redemption.cost, "punto", "puntos");
     if (payload.amount !== undefined && payload.amount !== "") return formatAmount(payload.amount, payload.currency);
     if (payload.bits !== undefined) return plural(payload.bits, "bit", "bits");
+    if (payload.kicks !== undefined) return plural(payload.kicks, "KICK", "KICKs");
     if (payload.viewers !== undefined) return plural(payload.viewers, "espectador", "espectadores");
     if (payload.count !== undefined) return `×${payload.count.toLocaleString("es-ES")}`;
 
@@ -140,6 +157,9 @@ function highlight(payload: Payload) {
 /** Información secundaria (meses, nivel). */
 function details(alert: Alert, payload: Payload) {
     const parts: string[] = [];
+
+    if (payload.redemption) parts.push(payload.redemption.rewardTitle);
+    if (payload.gift) parts.push(payload.gift);
 
     if (payload.tier && payload.tier !== "prime" && alert.type === StreamElementsEventType.Subscribe) {
         parts.push(`Nivel ${payload.tier}`);
@@ -298,6 +318,14 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
             </div>
 
             {message && <p className="activity-feed__message">{message}</p>}
+
+            {payload.redemption && (
+                <RedemptionActions
+                    platform={alert.platform}
+                    redemption={payload.redemption}
+                    className="activity-feed__redemption"
+                />
+            )}
         </li>
     );
 }

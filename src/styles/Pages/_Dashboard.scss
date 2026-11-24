@@ -92,6 +92,96 @@ $dashboard-max-width: 1480px;
   .panel-button {
     margin-top: auto;
   }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// Actualizar el estado y reconectar, en la cabecera de cada tarjeta (ConnectionActions).
+.dashboard-connection-actions {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.dashboard-connection-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid $border-soft;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: $border-hover;
+    background: rgba($text, 0.04);
+    color: $text;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
+  &__spinning {
+    animation: dashboard-connection-action-spin 0.8s linear infinite;
+  }
+
+  &__pulsing {
+    animation: dashboard-connection-action-pulse 0.7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes dashboard-connection-action-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dashboard-connection-action-pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+// Qué está fallando (error de la conexión que no está activa).
+.dashboard-connection-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba($danger, 0.3);
+  border-radius: $radius-sm;
+  background: rgba($danger, 0.06);
+  color: $danger;
+  font-size: 11px;
+  line-height: 1.4;
+
+  > svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+  }
 }
 
 .dashboard-editor-skeleton {
@@ -106,8 +196,14 @@ $dashboard-max-width: 1480px;
 
 .dashboard-actions-tests {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  // Columnas según los botones de la plataforma (AlertTestActions: Twitch 2 filas de 5, Kick 6 y YouTube 4 en una fila);
+  // en pantallas estrechas, los que quepan.
+  grid-template-columns: repeat(var(--test-columns, 5), minmax(0, 1fr));
   gap: 8px;
+
+  @media (max-width: 760px) {
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  }
 
   .panel-button {
     height: 38px;
@@ -164,6 +260,75 @@ $dashboard-max-width: 1480px;
 }
 
 // Grupo del TTS: mismo título y relleno que el resto de tarjetas de campo.
+// Campos de archivos (sonido, imagen, vídeo): la cuadrícula, la paginación y el seleccionado llegan hasta el borde
+// derecho. El botón de restablecer queda arriba a la derecha, junto al buscador, en la misma columna que el resto.
+.panel .panel-field.setting-field--audio,
+.panel .panel-field.setting-field--image,
+.panel .panel-field.setting-field--video {
+  > .panel-field__row {
+    position: relative;
+
+    > .panel-field__control {
+      max-width: none;
+    }
+
+    > .panel-reset-button {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+  }
+
+  .asset-selector-toolbar {
+    padding-right: calc(#{$control-height} + 6px);
+  }
+}
+
+// Aviso debajo de la tarjeta de un campo (p. ej. el canal no tiene puntos).
+.alert-settings-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -6px 0 0;
+  padding: 9px 12px;
+  border-radius: $radius-sm;
+  font-size: 12px;
+  line-height: 1.45;
+
+  > svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  &--error {
+    border: 1px solid rgba($danger, 0.35);
+    background: rgba($danger, 0.08);
+    color: $danger;
+  }
+}
+
+// Controles extra dentro de un campo (el volumen dentro de "Sonido"): separados, sin otra tarjeta alrededor.
+.setting-field-extra {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid $border-soft;
+
+  // Más específico que `.panel .panel-field:not(...)` (_Panel.scss), que pinta cada campo como una tarjeta.
+  .panel .panel-field &  .panel-field {
+    --panel-field-extra: 38px;
+
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  // Hasta el borde derecho del campo, con el reset en la misma columna que el resto.
+  .panel-field__control {
+    max-width: none;
+  }
+}
+
 .alert-settings-tts {
   gap: 10px;
   padding: 10px 12px;

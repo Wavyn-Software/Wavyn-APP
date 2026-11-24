@@ -4,6 +4,8 @@ import BackendConfig from "@/config/backend";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import { Platform } from "@/shared/platform/Platform";
 
+import OAuthDisconnectService from "./OAuthDisconnectService";
+
 /** Plataformas cuyo token OAuth se renueva a través del backend de Wavyn. */
 export const REFRESHABLE_PLATFORMS = [Platform.Twitch, Platform.Kick, Platform.YouTube] as const;
 
@@ -84,7 +86,11 @@ class OAuthTokenService {
         const refreshToken = StreamElementsService.getWidgetModerationRefreshToken(platform);
 
         if (!refreshToken) {
-            throw new OAuthRefreshError(`No hay refresh token de ${platform}: vuelve a conectar la cuenta.`);
+            const message = `No hay refresh token de ${platform}: vuelve a conectar la cuenta.`;
+
+            await OAuthDisconnectService.disconnect(platform, message);
+
+            throw new OAuthRefreshError(message);
         }
 
         const response = await fetch(BackendConfig.oauthRefresh(platform), {
@@ -95,8 +101,15 @@ class OAuthTokenService {
 
         if (!response.ok) {
             const details = await response.text().catch(() => "");
+            const message = `No se pudo renovar el token de ${platform} (HTTP ${response.status}). ${details}`.trim();
 
-            throw new OAuthRefreshError(`No se pudo renovar el token de ${platform} (HTTP ${response.status}). ${details}`.trim());
+            // La plataforma ha rechazado el refresh token (revocado, caducado o de otra app): no se va a poder renovar.
+            // Un 502/503 sin esa respuesta es del propio backend y se reintenta más tarde.
+            if (response.status === 400 || response.status === 401 || details.includes("token_refresh_failed")) {
+                await OAuthDisconnectService.disconnect(platform, message);
+            }
+
+            throw new OAuthRefreshError(message);
         }
 
         const data = (await response.json()) as RefreshResponse;

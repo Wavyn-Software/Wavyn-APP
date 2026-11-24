@@ -216,7 +216,8 @@ export default function HomePage() {
                 </div>
 
                 <div className="home-header-actions">
-                    <div className="home-header-version">v{process.env.NEXT_PUBLIC_APP_VERSION}</div>
+                    {/* De package.json (como /update): NEXT_PUBLIC_APP_VERSION solo se lee al arrancar Next. */}
+                    <div className="home-header-version">v{AppConfig.version}</div>
 
                     {lastVersion && (
                         <Link

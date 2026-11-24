@@ -2,6 +2,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 
+import OAuthDisconnectService from "@/server/modules/oauth/services/OAuthDisconnectService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
 import CommandClient from "@/server/commands/CommandClient";
 import { CommandType } from "@/server/commands/CommandType";
@@ -14,6 +15,11 @@ interface WidgetOAuthOptions {
     label: string;
     /** La plataforma devuelve y necesita un client_id. */
     usesClientId?: boolean;
+    /**
+     * Comprueba los tokens antes de guardarlos (p. ej. que tengan todos los permisos). Devuelve el motivo para rechazar la
+     * conexión, o null si son válidos.
+     */
+    validateTokens?: (accessToken: string) => Promise<string | null>;
     /** Se ejecuta después de guardar los tokens (p. ej. para validarlos). */
     onConnected?: () => Promise<unknown> | unknown;
     /** Se ejecuta después de borrar los tokens. */
@@ -61,6 +67,48 @@ function successPage(label: string) {
     );
 }
 
+function escapeHtml(text: string) {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+/** Ventana del login cuando la conexión se rechaza (p. ej. faltan permisos): se queda abierta para leer el motivo. */
+function rejectedPage(label: string, reason: string) {
+    return new NextResponse(
+        `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${label} no se ha conectado</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .container { max-width: 520px; padding: 32px; }
+        h1 { margin: 0 0 12px; color: #f05b6a; font-size: 22px; }
+        p { margin: 0; color: #bbb; font-size: 14px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>${label} no se ha conectado</h1>
+        <p>${escapeHtml(reason)}</p>
+    </div>
+</body>
+</html>`,
+        { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+}
+
 function errorResponse(error: string, status: number) {
     return NextResponse.json({ error }, { status });
 }
@@ -74,11 +122,18 @@ function errorResponse(error: string, status: number) {
  * paneles: esta ruta corre en el proceso de Next.js, que no conoce el estado
  * real (servicios iniciados, conexión en tiempo real...).
  */
-async function refreshApplicationStatus() {
+async function refreshApplicationStatus(platform: Platform) {
     try {
         await CommandClient.dispatch({ type: CommandType.ApplicationStatusRefresh });
     } catch (error) {
         console.error("[OAuth] No se pudo actualizar el estado de la aplicación:", error);
+    }
+
+    // Canjes, avisos del chat... de la cuenta nueva (o ninguna, al desconectar).
+    try {
+        await CommandClient.dispatch({ type: CommandType.PlatformAccountChanged, data: { platform } });
+    } catch (error) {
+        console.error("[OAuth] No se pudieron reiniciar los eventos de la cuenta:", error);
     }
 }
 
@@ -86,6 +141,7 @@ export default function createWidgetOAuthCallback({
     platform,
     label,
     usesClientId = false,
+    validateTokens,
     onConnected,
     onDisconnected
 }: WidgetOAuthOptions) {
@@ -109,6 +165,24 @@ export default function createWidgetOAuthCallback({
             return errorResponse("invalid_expiry_date", 400);
         }
 
+        // Sin todos los permisos no se conecta: se avisa en la ventana del login y con un toast en los paneles.
+        if (validateTokens) {
+            let rejection: string | null;
+
+            try {
+                rejection = await validateTokens(accessToken);
+            } catch (error) {
+                console.error(`${logPrefix} No se pudieron comprobar los permisos:`, error);
+                rejection = `No se ha podido comprobar la cuenta de ${label}. Inténtalo de nuevo en unos minutos.`;
+            }
+
+            if (rejection) {
+                await OAuthDisconnectService.rejectConnection(platform, rejection);
+
+                return rejectedPage(label, rejection);
+            }
+        }
+
         try {
             if (usesClientId && clientId) {
                 StreamElementsService.setWidgetModerationClientId(platform, clientId);
@@ -120,7 +194,7 @@ export default function createWidgetOAuthCallback({
 
             await onConnected?.();
 
-            await refreshApplicationStatus();
+            await refreshApplicationStatus(platform);
 
             console.log(`${logPrefix} Tokens guardados correctamente`);
 
@@ -134,17 +208,11 @@ export default function createWidgetOAuthCallback({
 
     async function DELETE() {
         try {
-            if (usesClientId) {
-                StreamElementsService.clearWidgetModerationClientId(platform);
-            }
-
-            StreamElementsService.clearWidgetModerationAccessToken(platform);
-            StreamElementsService.clearWidgetModerationRefreshToken(platform);
-            StreamElementsService.clearWidgetModerationExpiresAt(platform);
+            OAuthDisconnectService.clearTokens(platform);
 
             onDisconnected?.();
 
-            await refreshApplicationStatus();
+            await refreshApplicationStatus(platform);
 
             console.log(`${logPrefix} Tokens eliminados correctamente`);
 

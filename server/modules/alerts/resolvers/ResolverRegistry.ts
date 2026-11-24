@@ -25,7 +25,9 @@ class ResolverRegistry {
         new GenericResolver(StreamElementsEventType.Raid),
         new GenericResolver(StreamElementsEventType.Tip),
         new GenericResolver(StreamElementsEventType.Cheer),
-        new GenericResolver(StreamElementsEventType.SubscribePrime)
+        new GenericResolver(StreamElementsEventType.SubscribePrime),
+        new GenericResolver(StreamElementsEventType.Redemption),
+        new GenericResolver(StreamElementsEventType.Kicks)
     ];
 
     get(type: string) {

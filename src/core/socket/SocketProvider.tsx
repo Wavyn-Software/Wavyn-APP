@@ -12,15 +12,42 @@ import type { AlertView } from "@/shared/models/AlertView";
 import { MessageType } from "@/shared/socket/MessageType";
 import type { SocketContextType } from "@/shared/socket/SocketContextType";
 import type { SocketMessage } from "@/shared/socket/SocketMessage";
+import { fetchRunningVersion, isUpdateReloadHandledByPage } from "@/utils/updateReload";
 
 import { SocketContext } from "./SocketContext";
 
 const RECONNECT_DELAY = 1000;
 
+/** Una recarga por actualización como mucho cada 30 s: si algo falla, nunca entra en un bucle de recargas. */
+const RELOAD_GUARD_MS = 30_000;
+const RELOAD_GUARD_KEY = "wavyn-version-reload-at";
+
+function reloadedRecently(): boolean {
+    try {
+        return Date.now() - Number(sessionStorage.getItem(RELOAD_GUARD_KEY) ?? 0) < RELOAD_GUARD_MS;
+    } catch {
+        return false;
+    }
+}
+
+function markReload() {
+    try {
+        sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+    } catch {
+        // Sin almacenamiento: solo se pierde la protección contra bucles.
+    }
+}
+
 export default function SocketProvider({ children }: Readonly<PropsWithChildren>) {
     const socket = useRef<WebSocket | null>(null);
     const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const mounted = useRef(false);
+    /**
+     * Versión que respondía la app la primera vez que conectó esta página. No se usa la versión compilada en la página
+     * (NEXT_PUBLIC_APP_VERSION): en desarrollo solo se lee al arrancar Next, y si cambia package.json no coincidiría nunca
+     * y la página se recargaría en bucle.
+     */
+    const knownVersion = useRef<string | null>(null);
 
     const { setCurrent } = useContext(AlertContext);
 
@@ -48,6 +75,23 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
             }
 
             setConnected(true);
+
+            // Al conectar (y al volver a conectar tras cerrarse la app): si ahora responde otra versión, la app se ha
+            // actualizado mientras esta página estaba abierta y se recarga. La página /update que instaló la
+            // actualización se recarga ella sola (isUpdateReloadHandledByPage).
+            void fetchRunningVersion().then(version => {
+                if (!version || !mounted.current) return;
+
+                if (knownVersion.current === null) {
+                    knownVersion.current = version;
+                    return;
+                }
+
+                if (version !== knownVersion.current && !isUpdateReloadHandledByPage() && !reloadedRecently()) {
+                    markReload();
+                    globalThis.location.reload();
+                }
+            });
         };
 
         websocket.onclose = () => {

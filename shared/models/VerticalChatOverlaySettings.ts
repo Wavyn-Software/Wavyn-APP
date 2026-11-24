@@ -1,3 +1,5 @@
+import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
+
 export interface VerticalChatOverlaySettings {
     authorContrastColor: string;
     badgeHeight: number;
@@ -40,6 +42,9 @@ export interface VerticalChatOverlaySettings {
 
     /** Segundos que se muestra cada mensaje (0 = sin límite). */
     messageTimeout: number;
+
+    /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
+    events: ChatEventSettings;
 }
 
 export const DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS: VerticalChatOverlaySettings = {
@@ -51,5 +56,7 @@ export const DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS: VerticalChatOverlaySettings
     ignoreCommands: { Twitch: false, Kick: false, YouTube: false },
     ignoreUsers: { Twitch: [], Kick: [], YouTube: [] },
     enableEmote: { "7TV": true },
-    messageTimeout: 0
+    messageTimeout: 0,
+
+    events: DEFAULT_CHAT_EVENT_SETTINGS
 };

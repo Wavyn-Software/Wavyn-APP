@@ -61,6 +61,36 @@ class StreamElementsRecoveryService {
         }
     }
 
+    readonly #recovering = new Set<Platform>();
+
+    /**
+     * Recupera las actividades de una plataforma desde la última sincronización: tras volver a conectar el realtime, las
+     * que llegaron mientras estaba caído (las ya procesadas se descartan por su id).
+     */
+    async recoverPlatform(platform: Platform) {
+        if (this.#running || this.#recovering.has(platform) || !StreamElementsService.getChannel(platform)) {
+            return;
+        }
+
+        this.#recovering.add(platform);
+
+        try {
+            const result = await this.recover(platform);
+
+            RecoveryHistoryRepository.create(result);
+
+            if (result.success) {
+                StreamElementsService.setLastRecovery(platform, Date.now());
+            }
+
+            console.info(`[StreamElements:${platform}] Recuperación tras reconectar (${result.imported}/${result.total})`);
+        } catch (error) {
+            console.error(`[StreamElements:${platform}] Error recuperando actividades:`, error);
+        } finally {
+            this.#recovering.delete(platform);
+        }
+    }
+
     private async recover(platform: Platform): Promise<RecoveryResult> {
         const startedAt = Date.now();
 

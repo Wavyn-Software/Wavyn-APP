@@ -82,6 +82,53 @@ const Cheer: AlertSpec = {
 };
 
 /*
+ * Puntos del canal: variantes por recompensa (y por coste), y una recompensa concreta se puede dejar sin alerta.
+ */
+const Redemption: AlertSpec = {
+    id: StreamElementsEventType.Redemption,
+    title: "Puntos",
+    icon: "🎯",
+    variables: [
+        { name: "user", description: "Nombre del usuario que canjea la recompensa." },
+        { name: "reward", description: "Nombre de la recompensa." },
+        { name: "cost", description: "Puntos que cuesta la recompensa." },
+        { name: "message", description: "Texto que escribe el usuario al canjearla (si la recompensa lo pide)." }
+    ],
+    variantsRule: {
+        field: "cost",
+        label: "Puntos",
+        min: 0,
+        step: 1,
+        // Cada recompensa tiene un coste fijo: las variantes se eligen solo por la recompensa.
+        withoutThreshold: true,
+        selector: {
+            field: "rewardId",
+            label: "Recompensa",
+            description:
+                "Limita esta variante a una recompensa o aplícala a todas. Desactívala para que esa recompensa no muestre alerta.",
+            options: [{ value: "all", label: "Todas las recompensas" }],
+            source: "rewards"
+        }
+    }
+};
+
+/*
+ * KICKs de Kick: como los bits de Twitch, con variantes por cantidad.
+ */
+const Kicks: AlertSpec = {
+    id: StreamElementsEventType.Kicks,
+    title: "KICKs",
+    icon: "💚",
+    variables: [
+        { name: "user", description: "Nombre del usuario que envía los KICKs." },
+        { name: "kicks", description: "Número de KICKs enviados." },
+        { name: "gift", description: "Nombre del regalo (Rage Quit, Hype...)." },
+        { name: "message", description: "Mensaje que acompaña a los KICKs." }
+    ],
+    variantsRule: { field: "kicks", label: "KICKs", min: 0, step: 1 }
+};
+
+/*
  * Twitch permite limitar las variantes de suscripción por tier.
  */
 const TwitchSubscribe: AlertSpec = {
@@ -94,6 +141,7 @@ const TwitchSubscribe: AlertSpec = {
         selector: {
             field: "tier",
             label: "Tier",
+            description: "Limita esta variante a un tier concreto o aplícala a todos.",
             options: [
                 { value: "all", label: "Todos los tiers" },
                 { value: "1", label: "Tier 1" },
@@ -130,9 +178,9 @@ const YouTubeSubscribeGifted: AlertSpec = {
 };
 
 const ALERT_SPECS: Record<Platform, AlertSpec[]> = {
-    [Platform.Twitch]: [Follow, TwitchSubscribe, SubscribeGifted, SubscribePrime, Raid, Tip, Cheer],
+    [Platform.Twitch]: [Follow, TwitchSubscribe, SubscribeGifted, SubscribePrime, Raid, Tip, Cheer, Redemption],
 
-    [Platform.Kick]: [Follow, Subscribe, SubscribeGifted, Tip],
+    [Platform.Kick]: [Follow, Subscribe, SubscribeGifted, Tip, Kicks, Redemption],
 
     [Platform.YouTube]: [YouTubeFollow, YouTubeSubscribe, YouTubeSubscribeGifted, Tip]
 };

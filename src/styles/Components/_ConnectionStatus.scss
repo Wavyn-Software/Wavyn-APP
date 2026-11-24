@@ -82,7 +82,8 @@
   // Las filas comparten columnas (subgrid): los tres estados en columnas del
   // mismo ancho y alineadas entre filas.
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) repeat(3, minmax(0, 170px));
+  // icono, usuario, cuenta, realtime, eventos, moderación y botones (actualizar estado y reconectar).
+  grid-template-columns: auto minmax(0, 1fr) repeat(4, minmax(0, max-content)) auto;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -115,6 +116,16 @@
     white-space: nowrap;
   }
 
+  &__icon--app {
+    color: $primary;
+  }
+
+  // Lo que está fallando: debajo de la fila, con todo el ancho.
+  &__problem {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+
   &__status {
     display: inline-flex;
     align-items: center;
@@ -138,7 +149,16 @@
     }
 
     .connection-list__user {
-      flex: 1 1 calc(100% - 40px);
+      flex: 1 1 calc(100% - 110px);
+    }
+
+    .connection-list__problem {
+      flex: 1 1 100%;
+    }
+
+    // Los huecos que alinean las columnas (p. ej. sin eventos en YouTube) sobran sin columnas.
+    > li > span:empty {
+      display: none;
     }
   }
 }

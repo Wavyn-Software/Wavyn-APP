@@ -457,27 +457,6 @@ $panel-transition: $transition;
   gap: 8px;
   padding: 0 6px;
 
-  input[type="color"] {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    overflow: hidden;
-    background: transparent;
-    cursor: pointer;
-
-    &::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    &::-webkit-color-swatch {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-    }
-  }
-
   input[type="text"] {
     min-width: 0;
     flex: 1 1 auto;
@@ -1345,4 +1324,71 @@ $panel-transition: $transition;
 
 .panel-pill {
   @include pill;
+}
+
+// ================================================================
+// Eventos en el chat (components/Chat/ChatEventsSection.tsx)
+// ================================================================
+
+.chat-events-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.02);
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+
+    h3 {
+      margin: 0;
+      color: $text;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    p {
+      margin: 3px 0 0;
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+  }
+
+  &__bulk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+
+    .panel-button {
+      justify-content: center;
+    }
+  }
+
+  // Botones de los eventos: dos por fila, el texto puede ser largo ("Suscripciones regaladas").
+  &__toggles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .panel-platform {
+      justify-content: flex-start;
+      padding: 0 10px;
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
 }

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";
 
@@ -26,6 +26,12 @@ interface Props {
     variantField?: SettingVariantFieldProps;
 
     settingsPrefix?: string;
+
+    /** Controles extra dentro de un campo, por su clave (p. ej. `sound`: el volumen). */
+    fieldExtras?: Partial<Record<string, ReactNode>>;
+
+    /** Avisos debajo de la tarjeta de un campo, por su clave (p. ej. `variants`: el canal no tiene puntos). */
+    fieldNotices?: Partial<Record<string, ReactNode>>;
 }
 
 const ASSET_FIELD_TYPES = new Set(["image", "audio", "video"]);
@@ -42,7 +48,16 @@ function getDefaultValue(field: SettingsSection["fields"][number]): string | und
     return field.placeholder;
 }
 
-export default function AlertSection({ section, variables, settings, onChange, variantField, settingsPrefix }: Readonly<Props>) {
+export default function AlertSection({
+    section,
+    variables,
+    settings,
+    onChange,
+    variantField,
+    settingsPrefix,
+    fieldExtras,
+    fieldNotices
+}: Readonly<Props>) {
     const fields = [
         ...section.fields.filter(field => field.key === "enabled"),
 
@@ -70,8 +85,11 @@ export default function AlertSection({ section, variables, settings, onChange, v
                                 value={settings[settingKey] ?? ""}
                                 defaultValue={defaultValue}
                                 variantField={field.type === "variants" && variantField ? variantField : undefined}
+                                extra={fieldExtras?.[field.key]}
                                 onChange={value => onChange(settingKey, value)}
                             />
+
+                            {fieldNotices?.[field.key]}
 
                             {field.key === "message" && variables.length > 0 && <VariablesList variables={variables} />}
                         </Fragment>

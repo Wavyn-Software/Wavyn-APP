@@ -9,6 +9,8 @@ export enum MessageType {
     DashboardCheer = "dashboard.cheer",
     DashboardSubscribeGifted = "dashboard.subscribe-gifted",
     DashboardSubscribePrime = "dashboard.subscribe-prime",
+    DashboardRedemption = "dashboard.redemption",
+    DashboardKicks = "dashboard.kicks",
 
     // Alertas
     AlertShow = "alert.show",
@@ -41,6 +43,7 @@ export enum MessageType {
     ChatMessage = "chat.message",
     ChatSettingsUpdated = "chat.settings.updated",
     AutoModMessageHeld = "chat.automod.held",
+    RedemptionUpdated = "chat.redemption.updated",
     LinealChatSettingsUpdated = "lineal-chat.settings.updated",
     WaChatSettingsUpdated = "wa-chat.settings.updated",
     MultiChatSettingsUpdated = "multi-chat.settings.updated",
@@ -51,6 +54,8 @@ export enum MessageType {
     ApplicationStatus = "application.status",
     ApplicationStatusUpdated = "application.status.updated",
     AplicationUpdateAvailable = "application.update-available",
+    /** Se ha desconectado sola la cuenta de una plataforma (token no renovable, faltan permisos): hay que reconectarla. */
+    PlatformDisconnected = "application.platform-disconnected",
 
     // StreamElements
     StreamElementsModeration = "streamelements.moderation",

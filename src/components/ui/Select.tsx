@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { createPortal } from "react-dom";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 
 import useDropdownPosition from "@/hooks/useDropdownPosition";
 
@@ -15,6 +15,10 @@ interface SelectProps {
         label: string;
         tag?: string;
         description?: string;
+        /** Icono delante de la etiqueta (p. ej. el tipo de alerta). */
+        icon?: LucideIcon;
+        /** Color del icono (p. ej. el del tipo de evento). */
+        iconColor?: string;
     }[];
     disabled?: boolean;
     onChange(value: string): void;
@@ -98,6 +102,14 @@ export default function Select({ value, options, disabled = false, onChange }: R
                                   >
                                       <span className="form-select-option-content">
                                           <span className="form-select-option-header">
+                                              {option.icon && (
+                                                  <option.icon
+                                                      size={14}
+                                                      className="form-select-option-icon"
+                                                      style={option.iconColor ? { color: option.iconColor } : undefined}
+                                                  />
+                                              )}
+
                                               <span className="form-select-option-label">{option.label}</span>
 
                                               {option.tag && <small className="form-select-option-tag">{option.tag}</small>}
@@ -134,6 +146,14 @@ export default function Select({ value, options, disabled = false, onChange }: R
                     onClick={() => setOpen(current => !current)}
                 >
                     <span className="form-select-value">
+                        {selectedOption?.icon && (
+                            <selectedOption.icon
+                                size={14}
+                                className="form-select-option-icon"
+                                style={selectedOption.iconColor ? { color: selectedOption.iconColor } : undefined}
+                            />
+                        )}
+
                         <span>{selectedOption?.label ?? "Selecciona una opción..."}</span>
 
                         {selectedOption?.tag && <small>{selectedOption.tag}</small>}

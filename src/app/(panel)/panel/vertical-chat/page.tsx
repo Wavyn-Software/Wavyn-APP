@@ -6,6 +6,7 @@ import { MessageSquareMore } from "lucide-react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSection";
+import ChatEventsSection from "@/components/Chat/ChatEventsSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import { ColorField, NumberField, SwitchField } from "@/components/Panel/Fields";
@@ -100,6 +101,11 @@ export default function VerticalChatPanel() {
                     </PanelGroup>
                 </div>
             </PanelSection>
+
+            <ChatEventsSection
+                value={settings.events}
+                onChange={value => change("events", value)}
+            />
 
             <ChatMessageFiltersSection
                 ignoreCommands={settings.ignoreCommands}

@@ -7,6 +7,8 @@ import manager from "@/server/infrastructure/websocket/manager";
 import AlertRepository from "@/server/modules/alerts/repositories/AlertRepository";
 import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 
+import { resolveAlertSettings } from "@/server/modules/alerts/resolvers/resolveAlertSettings";
+
 import { getAlertDefinition } from "@/shared/alerts/AlertRegistry";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
@@ -23,12 +25,32 @@ const TEST_PAYLOAD_DEFAULTS: Partial<Record<StreamElementsEventType, Record<stri
     [StreamElementsEventType.Subscribe]: { months: 1, tier: "", message: "" },
     [StreamElementsEventType.SubscribePrime]: { months: 1, tier: "1", message: "" },
     [StreamElementsEventType.Tip]: { message: "" },
-    [StreamElementsEventType.Cheer]: { message: "" }
+    [StreamElementsEventType.Cheer]: { message: "" },
+    [StreamElementsEventType.Redemption]: { reward: "Recompensa de prueba", rewardId: "test", cost: 1000, message: "" },
+    [StreamElementsEventType.Kicks]: { kicks: 100, gift: "", message: "" }
 };
 
 class AlertService {
     private getSetting(platform: Platform, type: StreamElementsEventType, field: string) {
         return SettingsRepository.get(`streamelements.${platform}.${type}.${field}` as SettingsKey);
+    }
+
+    /**
+     * Si un evento real debe mostrar alerta: el tipo está activado ("Activada") y la variante que le toca también (las
+     * variantes se pueden desactivar, p. ej. una recompensa concreta de los puntos).
+     */
+    shouldAlert(platform: Platform, type: StreamElementsEventType, payload: unknown): boolean {
+        if (this.getSetting(platform, type, "enabled") === "false") {
+            return false;
+        }
+
+        const definition = getAlertDefinition(platform, type);
+
+        if (!definition?.variantsRule) {
+            return true;
+        }
+
+        return resolveAlertSettings(platform, definition, (payload ?? {}) as Record<string, unknown>, SettingsRepository).variantEnabled;
     }
 
     private notifyChanged() {
@@ -48,7 +70,7 @@ class AlertService {
      * Si no se indica la prioridad, se usa la configurada para ese tipo de alerta.
      */
     create(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority?: number) {
-        if (!isTestAlertProvider(provider) && this.getSetting(platform, type, "enabled") === "false") {
+        if (!isTestAlertProvider(provider) && !this.shouldAlert(platform, type, payload)) {
             return null;
         }
 
@@ -108,6 +130,30 @@ class AlertService {
         }
 
         return this.create(platform, type, "DashboardTest", payload);
+    }
+
+    /**
+     * Evento que siempre queda en el feed de actividad con un id propio (canjes de puntos, KICKs): si su alerta está
+     * activada (y la variante que le toca también), entra en la cola del overlay como el resto de alertas.
+     */
+    createFeedEvent(platform: Platform, type: StreamElementsEventType, id: string, provider: string, payload: unknown, createdAt: number) {
+        const alert = this.shouldAlert(platform, type, payload);
+
+        AlertRepository.create({
+            id,
+            platform,
+            type,
+            provider,
+            payload,
+            // Sin alerta: solo en el feed, ya terminada y sin reproducir (started_at null: fuera del historial de alertas).
+            status: alert ? AlertStatus.Pending : AlertStatus.Completed,
+            priority: Number(this.getSetting(platform, type, "priority")) || 0,
+            created_at: createdAt,
+            started_at: null,
+            finished_at: alert ? null : createdAt
+        });
+
+        this.notifyChanged();
     }
 
     replay(id: string) {

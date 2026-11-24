@@ -3,6 +3,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { ChatEventHeader, eventBubbleColor } from "@/components/Chat/ChatEventBlock";
 
 import { Bubble, BubbleContent } from "@/components/ui/Bubble";
 
@@ -190,9 +191,12 @@ export default function ChatOverlay() {
                                         <BubbleContent
                                             className="chat-bubble-content"
                                             style={{
-                                                backgroundColor: settings.messageBubbleColor
+                                                // Mensaje con aviso (canje, renovación, KICKs...): con el color del evento.
+                                                backgroundColor: eventBubbleColor(message.event, settings.messageBubbleColor)
                                             }}
                                         >
+                                            <ChatEventHeader event={message.event} />
+
                                             <div
                                                 className="chat-message-content"
                                                 style={{

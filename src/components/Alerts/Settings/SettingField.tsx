@@ -18,6 +18,9 @@ export interface SettingFieldProps extends SettingFieldDefinition {
     onChange(value: string): void;
 
     variantField?: React.ComponentProps<typeof SettingVariantField>;
+
+    /** Más controles del mismo campo, debajo del principal (p. ej. el volumen dentro de "Sonido"). */
+    extra?: React.ReactNode;
 }
 
 export default function SettingField({
@@ -33,6 +36,7 @@ export default function SettingField({
     max,
     step,
     variantField,
+    extra,
     onChange
 }: Readonly<SettingFieldProps>) {
     function renderField() {
@@ -132,6 +136,7 @@ export default function SettingField({
             description={description}
             className={`setting-field setting-field--${type}`}
             reset={defaultValue === undefined ? undefined : { value, defaultValue, onReset: () => onChange(defaultValue) }}
+            footer={extra && <div className="setting-field-extra">{extra}</div>}
         >
             {renderField()}
         </PanelField>

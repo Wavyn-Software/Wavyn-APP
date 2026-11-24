@@ -17,6 +17,11 @@ const BackendConfig = {
     /** Inicio de sesión OAuth de una plataforma (`twitch`, `kick`, `youtube`). */
     oauthAuthorize: (platform: string) => `${BACKEND_URL}/${platform}-oauth/authorize?origin=wavyn-app`,
 
+    /**
+     * Pub/sub de Redis (solo lectura). El backend publica en wavyn-app:kick:<user_id> los webhooks de Kick de esa cuenta.
+     */
+    redisSubscribe: (channel: string) => `wss://redis.xtomanuel.dev/?mode=sub&channel=${encodeURIComponent(channel)}`,
+
     /** Renovación del token OAuth de una plataforma. */
     oauthRefresh: (platform: string) => `${BACKEND_URL}/${platform}-oauth/refresh`
 };

@@ -8,6 +8,11 @@ import { resolveAssetUrl } from "@/lib/assetUrl";
 import { sleep } from "@/lib/sleep";
 import type { AlertView } from "@/shared/models/AlertView";
 
+/** Volumen de 0 a 1 (sin definir o no válido: 1). */
+function toVolume(value: number | undefined) {
+    return typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+}
+
 class AlertAudioService {
     private queue: Promise<void> = Promise.resolve();
 
@@ -49,7 +54,7 @@ class AlertAudioService {
 
         // Mientras TikTok genera el audio, reproducimos el sonido
         if (soundUrl) {
-            await this.playAudio(soundUrl);
+            await this.playAudio(soundUrl, toVolume(alert.soundVolume));
         }
 
         // Cuando termina el sonido, esperamos al TTS si todavía
@@ -60,15 +65,17 @@ class AlertAudioService {
             const audioBlob = await ttsPromise;
 
             if (audioBlob) {
-                await this.playTtsAudio(audioBlob);
+                await this.playTtsAudio(audioBlob, toVolume(alert.tts?.volume));
                 await sleep(1000);
             }
         }
     }
 
-    private async playAudio(url: string): Promise<void> {
+    private async playAudio(url: string, volume: number): Promise<void> {
         await new Promise<void>(resolve => {
             const audio = new Audio(url);
+
+            audio.volume = volume;
 
             const finish = () => {
                 audio.removeEventListener("ended", finish);
@@ -119,10 +126,12 @@ class AlertAudioService {
         }
     }
 
-    private async playTtsAudio(audioBlob: Blob): Promise<void> {
+    private async playTtsAudio(audioBlob: Blob, volume: number): Promise<void> {
         const url = URL.createObjectURL(audioBlob);
 
         const audio = new Audio(url);
+
+        audio.volume = volume;
 
         await new Promise<void>((resolve, reject) => {
             const cleanup = () => {

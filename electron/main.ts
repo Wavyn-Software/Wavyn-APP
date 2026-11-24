@@ -118,6 +118,32 @@ let portNotificationActionSelected = false;
 let portNotificationClickTimer: ReturnType<typeof setTimeout> | null = null;
 
 let updateNotificationActionSelected = false;
+
+// Se escribe antes de ejecutar el instalador: la página que lo inició se recarga sola cuando la app vuelve a abrirse,
+// así que ese arranque no abre otra pestaña del navegador (consumeUpdateMarker).
+const UPDATE_MARKER_MAX_AGE_MS = 15 * 60_000;
+
+function getUpdateMarkerPath(): string {
+    return path.join(app.getPath("userData"), "update-in-progress");
+}
+
+/**
+ * Si este arranque viene justo después de una actualización instalada desde la página (installDownloadedUpdate), borrando
+ * la marca. Una marca antigua (una instalación que falló y la app se abrió a mano después) no cuenta.
+ */
+function consumeUpdateMarker(): boolean {
+    try {
+        const markerPath = getUpdateMarkerPath();
+        const startedAt = Number(fs.readFileSync(markerPath, "utf8"));
+
+        fs.rmSync(markerPath, { force: true });
+
+        return Date.now() - startedAt < UPDATE_MARKER_MAX_AGE_MS;
+    } catch {
+        return false;
+    }
+}
+
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
 if (!hasSingleInstanceLock) {
@@ -389,7 +415,7 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
 
     applyAutoStartSetting(configuration.autoStart);
 
-    if (configuration.autoOpenBrowser) {
+    if (!consumeUpdateMarker() && configuration.autoOpenBrowser) {
         await shell.openExternal(APP_URL);
     }
 
@@ -674,17 +700,29 @@ function applyAutoStartSetting(enabled: boolean) {
     console.log(`⚙️ Inicio con Windows ${enabled ? "activado" : "desactivado"}.`);
 }
 
+/**
+ * Ejecuta el instalador descargado sin ventanas (/S) y vuelve a abrir la aplicación al terminar (--force-run). La página
+ * /update que lo inició muestra el progreso y se recarga sola, así que ese arranque no abre otra pestaña
+ * (consumeUpdateMarker).
+ */
 async function installDownloadedUpdate(installerPath: string): Promise<void> {
     if (!fs.existsSync(installerPath)) {
         throw new Error(`No existe el instalador: ${installerPath}`);
     }
 
-    console.log(`🚀 Ejecutando instalador: ${installerPath}`);
+    console.log(`🚀 Ejecutando instalador (silencioso): ${installerPath}`);
 
-    spawn(installerPath, ["--updated", String(process.pid)], {
+    try {
+        fs.writeFileSync(getUpdateMarkerPath(), String(Date.now()));
+    } catch (error) {
+        console.error("⚠️ No se pudo guardar la marca de actualización:", error);
+    }
+
+    // --updated: mantiene la carpeta de instalación actual (build/installer.nsh).
+    spawn(installerPath, ["/S", "--updated", "--force-run"], {
         detached: true,
         stdio: "ignore",
-        windowsHide: false
+        windowsHide: true
     }).unref();
 
     console.log("✅ Instalador iniciado.");
@@ -1535,7 +1573,9 @@ async function start() {
 
     console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
 
-    if (configuration.autoOpenBrowser) {
+    if (consumeUpdateMarker()) {
+        console.log("ℹ️ Arranque tras una actualización: la página abierta se recarga sola. No se abre otra pestaña.");
+    } else if (configuration.autoOpenBrowser) {
         await shell.openExternal(APP_URL);
         console.log("🌐 Navegador abierto.");
     }

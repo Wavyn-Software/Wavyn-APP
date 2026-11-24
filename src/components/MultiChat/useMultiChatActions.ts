@@ -192,6 +192,9 @@ interface ModerationOptions {
  * Moderación de mensajes: borrar directamente o, para timeout/ban/aviso,
  * pedir los datos en un modal.
  */
+/** Id de los avisos de Twitch (TwitchEventProcessor): tras el prefijo, el id real del mensaje del chat. */
+const TWITCH_NOTIFICATION_PREFIX = "notification:twitch:";
+
 export function useChatModeration({ remove, removeByUserId, onAction }: ModerationOptions) {
     const toast = useToast();
 
@@ -199,6 +202,23 @@ export function useChatModeration({ remove, removeByUserId, onAction }: Moderati
     const [modalLoading, setModalLoading] = useState(false);
 
     async function deleteMessage(message: ChatMessage) {
+        // Avisos (canje, renovación, KICKs...): se quitan del chat de Wavyn y de los overlays. Los avisos de Twitch con
+        // mensaje (renovación, anuncio) son mensajes reales del chat: también se borran en Twitch.
+        if (message.system) {
+            const twitchMessageId = message.id.startsWith(TWITCH_NOTIFICATION_PREFIX)
+                ? message.id.slice(TWITCH_NOTIFICATION_PREFIX.length)
+                : null;
+
+            if (twitchMessageId) {
+                await moderate(message.platform, { action: "deleteMessage", messageId: twitchMessageId }).catch(error =>
+                    console.warn("[MultiChatPanel] No se pudo borrar el aviso en Twitch:", error)
+                );
+            }
+
+            remove(message.id);
+            return;
+        }
+
         try {
             await moderate(message.platform, { action: "deleteMessage", messageId: message.id });
 
@@ -242,8 +262,9 @@ export function useChatModeration({ remove, removeByUserId, onAction }: Moderati
                 await moderate(message.platform, { action, userId, reason: String(value) || undefined });
             }
 
+            // Un aviso (canje, KICKs...) no se quita al advertir: no es un mensaje del chat.
             if (action === "warn") {
-                remove(message.id);
+                if (!message.system) remove(message.id);
             } else {
                 removeByUserId(userId);
             }

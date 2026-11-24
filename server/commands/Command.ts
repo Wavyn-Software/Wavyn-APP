@@ -1,5 +1,6 @@
 // server/commands/Command.ts
 
+import type { RedemptionAction } from "@/shared/models/Redemption";
 import type { Platform } from "@/shared/platform/Platform";
 
 import { CommandType } from "./CommandType";
@@ -43,6 +44,27 @@ export interface CommandDataMap {
 
     [CommandType.AlertCancel]: {
         id: string;
+    };
+
+    [CommandType.RedemptionResolve]: {
+        platform: Platform;
+        id: string;
+        action: RedemptionAction;
+    };
+
+    [CommandType.PlatformAccountChanged]: {
+        platform: Platform;
+        /** Solo en las desconexiones automáticas (OAuthDisconnectService): se avisa a los paneles para que la reconecten. */
+        disconnectReason?: string;
+    };
+
+    /** Sin plataforma: todas (tarjeta de la aplicación). */
+    [CommandType.PlatformReconnect]: {
+        platform?: Platform;
+    };
+
+    [CommandType.PlatformCheck]: {
+        platform?: Platform;
     };
 }
 

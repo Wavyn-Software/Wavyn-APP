@@ -34,6 +34,21 @@ class ChatCache {
         }
     }
 
+    /** Sustituye un mensaje de la caché (p. ej. el estado de un canje). */
+    update(messageId: string, update: (message: ChatMessage) => ChatMessage): ChatMessage | null {
+        const message = this.messages.get(messageId);
+
+        if (!message) {
+            return null;
+        }
+
+        const updated = update(message);
+
+        this.messages.set(messageId, updated);
+
+        return updated;
+    }
+
     get(messageId: string): ChatMessage | null {
         return this.messages.get(messageId) ?? null;
     }
@@ -62,12 +77,14 @@ class ChatCache {
         return message;
     }
 
+    // Los canjes de puntos se quedan aunque se borren los mensajes del usuario (ban, timeout): siguen pudiéndose completar
+    // o rechazar (devolviendo los puntos).
     removeByUser(platform: Platform, userId: string): ChatMessage[] {
-        return this.removeWhere(message => message.platform === platform && message.user.id === userId);
+        return this.removeWhere(message => message.platform === platform && message.user.id === userId && !message.event?.redemption);
     }
 
     removeByUserId(userId: string): ChatMessage[] {
-        return this.removeWhere(message => message.user.id === userId);
+        return this.removeWhere(message => message.user.id === userId && !message.event?.redemption);
     }
 
     clear() {
