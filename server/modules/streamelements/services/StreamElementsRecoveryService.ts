@@ -193,7 +193,7 @@ class StreamElementsRecoveryService {
             after,
             before,
             limit: 100,
-            types: ["follow", "subscriber", "cheer", "raid", "tip"]
+            types: ["follow", "subscriber", "communityGiftPurchase", "cheer", "raid", "tip", "sponsor", "superchat"]
         });
 
         const result = this.processActivities(platform, activities);
@@ -210,7 +210,7 @@ class StreamElementsRecoveryService {
 
         for (const activity of activities) {
             try {
-                if (StreamElementsEventProcessor.process(platform, activity)) {
+                if (StreamElementsEventProcessor.process(platform, activity, { recovered: true })) {
                     imported++;
                 } else {
                     skipped++;

@@ -48,20 +48,22 @@ class StreamElementsApi {
             params.set("limit", String(options.limit));
         }
 
+        // La API solo acepta fechas ISO (con milisegundos responde 400).
         if (options?.after !== undefined) {
-            params.set("after", String(options.after));
+            params.set("after", new Date(options.after).toISOString());
         }
 
         if (options?.before !== undefined) {
-            params.set("before", String(options.before));
+            params.set("before", new Date(options.before).toISOString());
         }
 
         if (options?.origin) {
             params.set("origin", options.origin);
         }
 
-        if (options?.types?.length) {
-            params.set("types", options.types.join(","));
+        // Un parámetro por tipo: separados por comas la API no devuelve nada.
+        for (const type of options?.types ?? []) {
+            params.append("types", type);
         }
 
         if (options?.mincheer !== undefined) {

@@ -68,16 +68,39 @@ class AlertService {
      * no se crean; las de prueba sí, para poder probarlas desde el panel.
      *
      * Si no se indica la prioridad, se usa la configurada para ese tipo de alerta.
+     *
+     * @param createdAt hora del evento en la plataforma; por defecto, ahora.
      */
-    create(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority?: number) {
+    create(
+        platform: Platform,
+        type: StreamElementsEventType,
+        provider: string,
+        payload: unknown,
+        priority?: number,
+        createdAt = Date.now()
+    ) {
         if (!isTestAlertProvider(provider) && !this.shouldAlert(platform, type, payload)) {
             return null;
         }
 
-        return this.enqueue(platform, type, provider, payload, priority ?? (Number(this.getSetting(platform, type, "priority")) || 0));
+        return this.enqueue(
+            platform,
+            type,
+            provider,
+            payload,
+            priority ?? (Number(this.getSetting(platform, type, "priority")) || 0),
+            createdAt
+        );
     }
 
-    private enqueue(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, priority: number) {
+    private enqueue(
+        platform: Platform,
+        type: StreamElementsEventType,
+        provider: string,
+        payload: unknown,
+        priority: number,
+        createdAt = Date.now()
+    ) {
         const id = randomUUID();
 
         AlertRepository.create({
@@ -95,7 +118,7 @@ class AlertService {
 
             priority,
 
-            created_at: Date.now(),
+            created_at: createdAt,
 
             started_at: null,
 
@@ -156,6 +179,27 @@ class AlertService {
         this.notifyChanged();
     }
 
+    /**
+     * Evento pasado (recuperado de StreamElements cuando la app no estaba abierta): entra en el feed y el historial
+     * con su fecha real, ya terminado, sin pasar por la cola del overlay.
+     */
+    createPast(platform: Platform, type: StreamElementsEventType, provider: string, payload: unknown, createdAt: number) {
+        AlertRepository.create({
+            id: randomUUID(),
+            platform,
+            type,
+            provider,
+            payload,
+            status: AlertStatus.Completed,
+            priority: Number(this.getSetting(platform, type, "priority")) || 0,
+            created_at: createdAt,
+            started_at: null,
+            finished_at: createdAt
+        });
+
+        this.notifyChanged();
+    }
+
     replay(id: string) {
         const alert = AlertRepository.get(id);
 
@@ -173,7 +217,10 @@ class AlertService {
 
             alert.payload,
 
-            alert.priority
+            alert.priority,
+
+            // Sigue siendo el mismo evento: conserva su hora.
+            alert.created_at
         );
     }
 
