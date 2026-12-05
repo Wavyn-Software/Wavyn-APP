@@ -104,6 +104,8 @@ let serverProcess: ChildProcess | null = null;
 let tray: Tray | null = null;
 
 let shuttingDown = false;
+/** Next.js responde: ya se puede comprobar si hay una página abierta (hasOpenPage). */
+let nextReady = false;
 let shutdownPromise: Promise<void> | null = null;
 
 let updateSubscription: WebSocket | null = null;
@@ -125,7 +127,10 @@ if (!hasSingleInstanceLock) {
 } else {
     app.on("second-instance", (_event, argv) => {
         console.log("📨 Argumentos recibidos de una segunda instancia.");
-        handleProtocolArguments(argv);
+
+        if (!handleProtocolArguments(argv) && nextReady && !shuttingDown) {
+            void openBrowserUnlessOpen();
+        }
     });
 }
 
@@ -233,7 +238,7 @@ function handleNotificationProtocol(uri: string): void {
 /**
  * Busca una URI del protocolo personalizado en los argumentos.
  */
-function handleProtocolArguments(argv: string[]): void {
+function handleProtocolArguments(argv: string[]): boolean {
     const protocolPrefix = `${NOTIFICATION_PROTOCOL}://notification/`;
 
     const notificationUri = argv.find(argument => argument.toLowerCase().startsWith(protocolPrefix));
@@ -241,6 +246,36 @@ function handleProtocolArguments(argv: string[]): void {
     if (notificationUri) {
         handleNotificationProtocol(notificationUri);
     }
+
+    return Boolean(notificationUri);
+}
+
+/**
+ * Igual que electron/main.ts: si ya hay una página de la aplicación abierta en el navegador, no se abre otra ventana.
+ */
+async function hasOpenPage(): Promise<boolean> {
+    try {
+        const response = await fetch(`${APP_URL}/api/app-presence`, { cache: "no-store" });
+        const data = (await response.json()) as { openPages?: number };
+
+        return (data.openPages ?? 0) > 0;
+    } catch (error) {
+        console.warn("⚠️ No se pudo comprobar si Wavyn - APP ya está abierta:", error);
+
+        return false;
+    }
+}
+
+async function openBrowserUnlessOpen(): Promise<void> {
+    if (await hasOpenPage()) {
+        console.log("ℹ️ Wavyn - APP ya está abierta en el navegador. No se abre otra ventana.");
+
+        return;
+    }
+
+    await shell.openExternal(APP_URL);
+
+    console.log("🌐 Navegador abierto.");
 }
 
 /**
@@ -380,6 +415,8 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
 
     console.log(`🌐 Next.js disponible en ${APP_URL}`);
 
+    nextReady = true;
+
     createTray();
     connectCommandServer();
 
@@ -388,7 +425,7 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
     applyAutoStartSetting(configuration.autoStart);
 
     if (configuration.autoOpenBrowser) {
-        await shell.openExternal(APP_URL);
+        await openBrowserUnlessOpen();
     }
 
     await checkForUpdates();
@@ -1494,6 +1531,8 @@ async function start() {
 
     console.log(`🌐 Next.js disponible en ${APP_URL}`);
 
+    nextReady = true;
+
     createTray();
 
     connectCommandServer();
@@ -1507,8 +1546,7 @@ async function start() {
     console.log(`⚙️ Configuración: autoOpenBrowser=${configuration.autoOpenBrowser}`);
 
     if (configuration.autoOpenBrowser) {
-        await shell.openExternal(APP_URL);
-        console.log("🌐 Navegador abierto.");
+        await openBrowserUnlessOpen();
     }
 
     console.log("🔎 Comprobando actualizaciones...");

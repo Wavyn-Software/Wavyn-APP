@@ -291,6 +291,12 @@
     &-action {
       @include button;
     }
+
+    // "Configurar" y "Ver" con el mismo ancho en todas las filas.
+    &-config {
+      min-width: 112px;
+      justify-content: center;
+    }
   }
 
   // ================================================================
@@ -329,6 +335,7 @@
       .copy-button,
       &-action {
         width: 36px;
+        min-width: 0;
         height: 36px;
         padding: 0;
         justify-content: center;

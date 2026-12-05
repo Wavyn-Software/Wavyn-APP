@@ -2,7 +2,7 @@
 
 "use client";
 
-import { ExternalLink, ListClock, Monitor, RotateCwClock, Settings, SlidersHorizontal } from "lucide-react";
+import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, SlidersHorizontal } from "lucide-react";
 
 import Link from "next/link";
 
@@ -23,6 +23,8 @@ interface Page {
         /** Página de configuración dentro de la aplicación. */
         config?: string;
     };
+    /** Sin nada que configurar: el botón abre su página dentro de la aplicación con otro texto. */
+    viewOnly?: boolean;
 }
 
 const pages = [
@@ -41,16 +43,20 @@ const pages = [
         isInDevelopment: false,
         description: "Historial de todos los eventos de alertas, con filtros y búsqueda.",
         routes: {
-            panel: "/panel/activity-feed"
-        }
+            panel: "/panel/activity-feed",
+            config: "/config/activity-feed"
+        },
+        viewOnly: true
     },
     {
         name: "Multi Chat",
         isInDevelopment: false,
         description: "Gestor de múltiples chats para el stream.",
         routes: {
-            panel: "/panel/multi-chat"
-        }
+            panel: "/panel/multi-chat",
+            config: "/config/multi-chat"
+        },
+        viewOnly: true
     },
     {
         name: "Chat",
@@ -321,11 +327,11 @@ export default function HomePage() {
                                 <Link
                                     href={page.routes.config}
                                     className="home-page-action home-page-config"
-                                    aria-label={`Configurar ${page.name}`}
-                                    title={`Configurar ${page.name}`}
+                                    aria-label={`${page.viewOnly ? "Ver" : "Configurar"} ${page.name}`}
+                                    title={`${page.viewOnly ? "Ver" : "Configurar"} ${page.name}`}
                                 >
-                                    <SlidersHorizontal size={15} />
-                                    <span>Configurar</span>
+                                    {page.viewOnly ? <Eye size={15} /> : <SlidersHorizontal size={15} />}
+                                    <span>{page.viewOnly ? "Ver" : "Configurar"}</span>
                                 </Link>
                             ) : (
                                 <span />

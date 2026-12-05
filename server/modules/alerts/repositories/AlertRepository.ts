@@ -260,7 +260,7 @@ class AlertRepository {
               AND NOT (type IN ('redemption', 'kicks') AND started_at IS NULL)
 
             ORDER BY
-                finished_at DESC
+                created_at DESC
 
             LIMIT ?
             OFFSET ?

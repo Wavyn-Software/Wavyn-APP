@@ -13,6 +13,7 @@ import AppReloadListener from "@/components/Layout/AppReloadListener";
 import { ToastProvider } from "@/core/toast/ToastContext";
 import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectListener";
 import AppTooltip from "@/components/Layout/AppTooltip";
+import PagePresence from "@/components/Layout/PagePresence";
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
 
@@ -60,6 +61,8 @@ export default function RootLayout({
         >
             <body className="min-h-full flex flex-col">
                 <AppReloadListener />
+                {/* Para que el launcher no abra otra ventana si ya hay una abierta. */}
+                <PagePresence />
                 {/* Sustituye los title nativos de toda la aplicación. */}
                 <AppTooltip />
 

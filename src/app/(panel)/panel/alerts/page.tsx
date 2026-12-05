@@ -21,8 +21,9 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 const ALERTS_PER_PAGE = 30;
 
+/** Hora del evento en la plataforma (no la de cuando se mostró la alerta). */
 function getAlertTimestamp(alert: Alert) {
-    return alert.finished_at ?? alert.started_at ?? alert.created_at;
+    return alert.created_at;
 }
 
 export default function AlertsPanel() {

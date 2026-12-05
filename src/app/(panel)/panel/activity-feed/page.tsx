@@ -182,7 +182,7 @@ const STATUS: Partial<Record<AlertStatus, { label: string; icon: LucideIcon }>> 
 // Fechas
 // ================================================================
 
-const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto", style: "short" });
+const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto", style: "long" });
 
 const fullFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "full", timeStyle: "medium" });
 const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
@@ -192,7 +192,8 @@ function relativeTime(timestamp: number, now: number) {
     const seconds = Math.round((timestamp - now) / 1000);
     const abs = Math.abs(seconds);
 
-    if (abs < 45) return "ahora";
+    if (abs < 5) return "ahora";
+    if (abs < 60) return relativeFormat.format(seconds, "second");
     if (abs < 3600) return relativeFormat.format(Math.round(seconds / 60), "minute");
     if (abs < 86400) return relativeFormat.format(Math.round(seconds / 3600), "hour");
     if (abs < 86400 * 30) return relativeFormat.format(Math.round(seconds / 86400), "day");
@@ -216,12 +217,12 @@ function dayLabel(timestamp: number, now: number) {
     return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-/** Hora actual, actualizada cada 30 s para refrescar los tiempos relativos. */
+/** Hora actual, actualizada cada segundo para refrescar los tiempos relativos (incluidos los segundos). */
 function useNow() {
     const [now, setNow] = useState(() => Date.now());
 
     useEffect(() => {
-        const interval = setInterval(() => setNow(Date.now()), 30_000);
+        const interval = setInterval(() => setNow(Date.now()), 1000);
 
         return () => clearInterval(interval);
     }, []);
@@ -310,9 +311,8 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
                         dateTime={new Date(alert.created_at).toISOString()}
                         title={fullFormat.format(new Date(alert.created_at))}
                     >
-                        {now - alert.created_at < NEW_WINDOW
-                            ? relativeTime(alert.created_at, now)
-                            : timeFormat.format(new Date(alert.created_at))}
+                        {timeFormat.format(new Date(alert.created_at))}
+                        {isNew && ` (${relativeTime(alert.created_at, now)})`}
                     </time>
                 </div>
             </div>

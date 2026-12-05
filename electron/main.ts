@@ -105,6 +105,8 @@ let serverProcess: ChildProcess | null = null;
 let tray: Tray | null = null;
 
 let shuttingDown = false;
+/** Next.js responde: ya se puede comprobar si hay una página abierta (hasOpenPage). */
+let nextReady = false;
 let shutdownPromise: Promise<void> | null = null;
 
 let updateSubscription: WebSocket | null = null;
@@ -152,7 +154,12 @@ if (!hasSingleInstanceLock) {
 } else {
     app.on("second-instance", (_event, argv) => {
         console.log("📨 Argumentos recibidos de una segunda instancia.");
-        handleProtocolArguments(argv);
+
+        // Sin una acción de notificación es el acceso directo abierto otra vez: se abre la aplicación si no lo está ya.
+        // Solo con Next.js en marcha (no mientras arranca ni con los puertos ocupados).
+        if (!handleProtocolArguments(argv) && nextReady && !shuttingDown) {
+            void openUnlessAlreadyOpen();
+        }
     });
 }
 
@@ -194,6 +201,12 @@ function handleNotificationProtocol(uri: string): void {
             updateNotificationActionSelected = true;
 
             console.log("⏰ Actualización pospuesta.");
+            break;
+
+        case "open":
+            void shell.openExternal(APP_URL).catch(error => {
+                console.error("❌ No se pudo abrir Wavyn - APP:", error);
+            });
             break;
 
         case "port-retry": {
@@ -260,7 +273,7 @@ function handleNotificationProtocol(uri: string): void {
 /**
  * Busca una URI del protocolo personalizado en los argumentos.
  */
-function handleProtocolArguments(argv: string[]): void {
+function handleProtocolArguments(argv: string[]): boolean {
     const protocolPrefix = `${NOTIFICATION_PROTOCOL}://notification/`;
 
     const notificationUri = argv.find(argument => argument.toLowerCase().startsWith(protocolPrefix));
@@ -268,6 +281,96 @@ function handleProtocolArguments(argv: string[]): void {
     if (notificationUri) {
         handleNotificationProtocol(notificationUri);
     }
+
+    return Boolean(notificationUri);
+}
+
+/**
+ * Si ya hay una página de la aplicación abierta en el navegador (server/services/OpenPagesService.ts): por ejemplo la que
+ * se quedó abierta al reiniciar o actualizar la aplicación, que se recarga sola. Entonces no se abre otra ventana.
+ */
+async function hasOpenPage(): Promise<boolean> {
+    try {
+        const response = await fetch(`${APP_URL}/api/app-presence`, { cache: "no-store" });
+        const data = (await response.json()) as { openPages?: number };
+
+        return (data.openPages ?? 0) > 0;
+    } catch (error) {
+        console.warn("⚠️ No se pudo comprobar si Wavyn - APP ya está abierta:", error);
+
+        return false;
+    }
+}
+
+/**
+ * Al arrancar: abre la aplicación en el navegador, salvo que ya haya una página abierta.
+ */
+async function openBrowserOnStart(): Promise<void> {
+    if (await hasOpenPage()) {
+        console.log("ℹ️ Wavyn - APP ya está abierta en el navegador. No se abre otra ventana.");
+
+        return;
+    }
+
+    await shell.openExternal(APP_URL);
+
+    console.log("🌐 Navegador abierto.");
+}
+
+/**
+ * Al volver a abrir la aplicación mientras se ejecuta (su acceso directo): la abre en el navegador, salvo que ya haya una
+ * página abierta. Entonces lo avisa, con un botón para abrir otra ventana igualmente.
+ */
+async function openUnlessAlreadyOpen(): Promise<void> {
+    if (!(await hasOpenPage())) {
+        await shell.openExternal(APP_URL);
+
+        return;
+    }
+
+    console.log("ℹ️ Wavyn - APP ya está abierta en el navegador. No se abre otra ventana.");
+
+    showAlreadyOpenNotification();
+}
+
+function showAlreadyOpenNotification(): void {
+    if (!Notification.isSupported()) {
+        return;
+    }
+
+    const escapeXml = (value: string): string =>
+        value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+
+    const iconUri = escapeXml(new URL(`file:///${getUpdateNotificationIcon().replace(/\\/g, "/")}`).href);
+    const openUri = `${NOTIFICATION_PROTOCOL}://notification/open`;
+
+    const notification = new Notification({
+        toastXml: `
+            <toast duration="short" launch="${openUri}" activationType="protocol">
+                <visual>
+                    <binding template="ToastGeneric">
+                        <image
+                            placement="appLogoOverride"
+                            src="${iconUri}" />
+                        <text>Wavyn - APP ya está abierta</text>
+                        <text>Ya hay una ventana de Wavyn - APP abierta en el navegador.</text>
+                    </binding>
+                </visual>
+                <actions>
+                    <action
+                        content="Abrir otra ventana"
+                        arguments="${openUri}"
+                        activationType="protocol" />
+                </actions>
+            </toast>
+        `
+    });
+
+    notification.on("failed", (_event, error) => {
+        console.error("❌ Error mostrando la notificación de Wavyn - APP abierta:", error);
+    });
+
+    notification.show();
 }
 
 /**
@@ -408,6 +511,8 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
 
     console.log(`🌐 Next.js disponible en ${APP_URL}`);
 
+    nextReady = true;
+
     createTray();
     connectCommandServer();
 
@@ -416,7 +521,7 @@ async function restartServicesAfterPortRecovery(): Promise<void> {
     applyAutoStartSetting(configuration.autoStart);
 
     if (!consumeUpdateMarker() && configuration.autoOpenBrowser) {
-        await shell.openExternal(APP_URL);
+        await openBrowserOnStart();
     }
 
     await checkForUpdates();
@@ -1561,6 +1666,8 @@ async function start() {
 
     console.log(`🌐 Next.js disponible en ${APP_URL}`);
 
+    nextReady = true;
+
     createTray();
 
     connectCommandServer();
@@ -1576,8 +1683,7 @@ async function start() {
     if (consumeUpdateMarker()) {
         console.log("ℹ️ Arranque tras una actualización: la página abierta se recarga sola. No se abre otra pestaña.");
     } else if (configuration.autoOpenBrowser) {
-        await shell.openExternal(APP_URL);
-        console.log("🌐 Navegador abierto.");
+        await openBrowserOnStart();
     }
 
     console.log("🔎 Comprobando actualizaciones...");

@@ -7,11 +7,11 @@
     "dependencies": {
         "adm-zip": "^0.6.1",
         "better-sqlite3": "^13.2.0",
-        "ws": "^8.23.0"
+        "ws": "^8.23.1"
     },
     "devDependencies": {
         "@types/better-sqlite3": "^9.6.0",
-        "@types/node": "^26.6.6",
+        "@types/node": "^26.6.11",
         "@types/ws": "^8.18.2",
         "tsx": "^4.23.15",
         "typescript": "^7.0.2"
