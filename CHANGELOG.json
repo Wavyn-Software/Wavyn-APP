@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(launcher): no new browser window when Wavyn - APP is already open\n",
+    "date": "2026-12-05"
+  },
+  {
     "version": "1.7.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 1.7.0\n4 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add a View button for the activity feed and multi chat on the home page\n-  show the event time in the activity feed, with relative time for the last 24 hours\n\n🐛 Bug Fixes:\n-  recover StreamElements activities and keep each event's real time\n\n📝 Other Changes:\n- chore(deps): update all packages to their latest versions\n",
