@@ -314,6 +314,67 @@ for (const packageName of requiredPackages) {
 
 /**
  * ------------------------------------------------------------
+ * Materializar el resto de paquetes que Next.js incluyó
+ * ------------------------------------------------------------
+ *
+ * Next.js deja en .next/standalone/node_modules/.pnpm solo los archivos que el
+ * servidor necesita al ejecutarse, también de paquetes que no están en
+ * requiredPackages: por ejemplo @sentry/nextjs/orchestrion-runtime/register, que
+ * piden todas las rutas de la API, y sus dependencias. Como .pnpm se borra a
+ * continuación, se sacan todos a node_modules; sin esto, las rutas de la API de
+ * la app instalada respondían 500 (Cannot find module).
+ */
+
+function tracedPackages() {
+    const packages = new Map();
+
+    if (!fs.existsSync(standalonePnpm)) {
+        return packages;
+    }
+
+    for (const entry of fs.readdirSync(standalonePnpm)) {
+        const entryNodeModules = path.join(standalonePnpm, entry, "node_modules");
+
+        if (entry === "node_modules" || !fs.existsSync(entryNodeModules)) {
+            continue;
+        }
+
+        for (const name of fs.readdirSync(entryNodeModules)) {
+            const names = name.startsWith("@")
+                ? fs.readdirSync(path.join(entryNodeModules, name)).map(scoped => `${name}/${scoped}`)
+                : [name];
+
+            for (const packageName of names) {
+                const packagePath = path.join(entryNodeModules, ...packageName.split("/"));
+
+                // Los enlaces apuntan a las dependencias de cada paquete: el paquete real es la carpeta
+                if (!packages.has(packageName) && !fs.lstatSync(packagePath).isSymbolicLink()) {
+                    packages.set(packageName, packagePath);
+                }
+            }
+        }
+    }
+
+    return packages;
+}
+
+console.log("");
+console.log("📦 Materializando el resto de paquetes incluidos por Next.js...");
+
+for (const [packageName, sourcePackage] of tracedPackages()) {
+    const destinationPackage = path.join(standaloneNodeModules, ...packageName.split("/"));
+
+    if (fs.existsSync(destinationPackage)) {
+        continue;
+    }
+
+    console.log(`   📦 ${packageName}`);
+
+    copyRecursive(sourcePackage, destinationPackage);
+}
+
+/**
+ * ------------------------------------------------------------
  * Eliminar node_modules/.pnpm
  * ------------------------------------------------------------
  *
@@ -382,6 +443,7 @@ const importantPaths = [
     ["styled-jsx", path.join(standaloneNodeModules, "styled-jsx")],
     ["sharp", path.join(standaloneNodeModules, "sharp")],
     ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3")],
+    ["@sentry/nextjs", path.join(standaloneNodeModules, "@sentry", "nextjs", "build", "orchestrion-runtime", "register.js")],
     ["better-sqlite3 native", betterSqliteNative()]
 ];
 
