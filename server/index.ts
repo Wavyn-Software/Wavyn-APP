@@ -1,5 +1,8 @@
 // server/index.ts
 
+// Primero: Sentry, antes que el resto del backend
+import { reportFatalError } from "@/server/sentry";
+
 import ApplicationHost from "@/server/application/ApplicationHost";
 
 import { bootstrap } from "@/server/application/bootstrap";
@@ -19,6 +22,7 @@ async function shutdown() {
         process.exit(0);
     } catch (error) {
         console.error("❌ Error durante el cierre de la aplicación:", error);
+        await reportFatalError(error);
         process.exit(1);
     }
 }
@@ -33,7 +37,8 @@ process.on("SIGTERM", () => {
 
 void bootstrap()
     .then(() => ApplicationHost.start())
-    .catch(error => {
+    .catch(async error => {
         console.error("❌ Error durante el inicio de la aplicación:", error);
+        await reportFatalError(error);
         process.exit(1);
     });

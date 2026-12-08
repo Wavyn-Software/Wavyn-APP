@@ -23,5 +23,14 @@ export const AppConfig = {
     overlay: {
         width: 1920,
         height: 1080
+    },
+
+    /**
+     * Sentry: where the errors of the app go (Electron, the backend, Next.js and the pages). The DSN isn't a secret: it
+     * only lets send events. Empty, Sentry stays off.
+     */
+    sentry: {
+        dsn: "https://e6177d39802d9f85c2829aded1acb32e@o4512566487482368.ingest.de.sentry.io/4512568419090512",
+        release: `wavyn-app@${packajeJson.version}`
     }
 };
