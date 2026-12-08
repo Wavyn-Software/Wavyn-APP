@@ -19,6 +19,9 @@ files:
   # package.json que utiliza electron/main.js
   - dist/electron/package.json
 
+  # Configuración que utiliza electron/main.js (Sentry)
+  - dist/electron/config/**
+
   # electron-builder añade por defecto todas las `dependencies` del package.json
   # (Next, React, SWC, sharp...) dentro de app.asar. El proceso principal solo
   # usa módulos de Node y de Electron: el servidor y Next.js llevan sus propias

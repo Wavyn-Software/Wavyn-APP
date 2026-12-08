@@ -8,6 +8,10 @@ import path from "node:path";
 
 import packageJson from "../package.json";
 
+import { AppConfig } from "../config/app";
+
+import * as Sentry from "@sentry/node";
+
 import { Menu, Notification, Tray, app, nativeImage, shell, type MenuItemConstructorOptions } from "electron";
 
 interface OccupiedPort {
@@ -24,6 +28,16 @@ const APP_URL = `http://localhost:${PORT}`;
 
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
 const UPDATE_PAGE_URL = `${APP_URL}/update`;
+
+// Sentry del proceso de Electron: sus errores, también los no capturados (la app instalada, "production")
+if (AppConfig.sentry.dsn) {
+    Sentry.init({
+        dsn: AppConfig.sentry.dsn,
+        release: AppConfig.sentry.release,
+        environment: app.isPackaged ? "production" : "development",
+        initialScope: { tags: { process: "electron" } }
+    });
+}
 
 app.setName("Wavyn - APP");
 app.setAppUserModelId("com.xtomanuel.wavyn-app");

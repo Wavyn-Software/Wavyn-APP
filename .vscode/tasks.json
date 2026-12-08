@@ -22,6 +22,18 @@
             "problemMatcher": []
         },
         {
+            "label": "Actualiza PNPM",
+            "type": "shell",
+            "command": "pnpm self-update --yes || true",
+            "windows": {
+                "command": "powershell -NoProfile -Command \"pnpm self-update --yes; exit 0\""
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "Instala Dependencias",
             "type": "shell",
             "command": "pnpm i",
@@ -50,7 +62,7 @@
         },
         {
             "label": "Inicializa Proyecto",
-            "dependsOn": ["Actualizar Repositorio", "Instala Dependencias", "Monitor de Versiones"],
+            "dependsOn": ["Actualizar Repositorio", "Actualiza PNPM", "Instala Dependencias", "Monitor de Versiones"],
             "dependsOrder": "sequence",
             "runOptions": {
                 "runOn": "folderOpen"
