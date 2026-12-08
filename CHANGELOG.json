@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.5",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.5\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(sentry): no commits set on the release (Sentry has no GitHub repository connected)\n",
+    "date": "2026-12-08"
+  },
+  {
     "version": "1.7.4",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.4\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(instrumentation): the notifier of the application status starts with Next.js again, from src/instrumentation.ts\n",
