@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.3\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(sentry): the errors of Electron, the backend, Next.js and the pages (panel and overlays) to Sentry\n",
+    "date": "2026-12-08"
+  },
+  {
     "version": "1.7.2",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(vscode): update pnpm before installing dependencies when the project opens\n",
