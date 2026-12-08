@@ -314,6 +314,67 @@ for (const packageName of requiredPackages) {
 
 /**
  * ------------------------------------------------------------
+ * Materializar el resto de paquetes que Next.js incluyó
+ * ------------------------------------------------------------
+ *
+ * Next.js deja en .next/standalone/node_modules/.pnpm solo los archivos que el
+ * servidor necesita al ejecutarse, también de paquetes que no están en
+ * requiredPackages: por ejemplo @sentry/nextjs/orchestrion-runtime/register, que
+ * piden todas las rutas de la API, y sus dependencias. Como .pnpm se borra a
+ * continuación, se sacan todos a node_modules; sin esto, las rutas de la API de
+ * la app instalada respondían 500 (Cannot find module).
+ */
+
+function tracedPackages() {
+    const packages = new Map();
+
+    if (!fs.existsSync(standalonePnpm)) {
+        return packages;
+    }
+
+    for (const entry of fs.readdirSync(standalonePnpm)) {
+        const entryNodeModules = path.join(standalonePnpm, entry, "node_modules");
+
+        if (entry === "node_modules" || !fs.existsSync(entryNodeModules)) {
+            continue;
+        }
+
+        for (const name of fs.readdirSync(entryNodeModules)) {
+            const names = name.startsWith("@")
+                ? fs.readdirSync(path.join(entryNodeModules, name)).map(scoped => `${name}/${scoped}`)
+                : [name];
+
+            for (const packageName of names) {
+                const packagePath = path.join(entryNodeModules, ...packageName.split("/"));
+
+                // Los enlaces apuntan a las dependencias de cada paquete: el paquete real es la carpeta
+                if (!packages.has(packageName) && !fs.lstatSync(packagePath).isSymbolicLink()) {
+                    packages.set(packageName, packagePath);
+                }
+            }
+        }
+    }
+
+    return packages;
+}
+
+console.log("");
+console.log("📦 Materializando el resto de paquetes incluidos por Next.js...");
+
+for (const [packageName, sourcePackage] of tracedPackages()) {
+    const destinationPackage = path.join(standaloneNodeModules, ...packageName.split("/"));
+
+    if (fs.existsSync(destinationPackage)) {
+        continue;
+    }
+
+    console.log(`   📦 ${packageName}`);
+
+    copyRecursive(sourcePackage, destinationPackage);
+}
+
+/**
+ * ------------------------------------------------------------
  * Eliminar node_modules/.pnpm
  * ------------------------------------------------------------
  *
@@ -357,6 +418,20 @@ for (const packageName of requiredPackages) {
  * ------------------------------------------------------------
  */
 
+/**
+ * El binario nativo de better-sqlite3: el compilado en este equipo (build/Release) o, desde better-sqlite3 13, el
+ * precompilado que trae para la plataforma (prebuilds/<plataforma>-<arquitectura>.node), el que carga si no hay otro.
+ */
+function betterSqliteNative() {
+    const packagePath = path.join(standaloneNodeModules, "better-sqlite3");
+    const candidates = [
+        path.join(packagePath, "build", "Release", "better_sqlite3.node"),
+        path.join(packagePath, "prebuilds", `${process.platform}-${process.arch}.node`)
+    ];
+
+    return candidates.find(candidate => fs.existsSync(candidate)) ?? candidates[0];
+}
+
 const importantPaths = [
     ["server.js", path.join(destination, "server.js")],
     [".next/static", destinationStatic],
@@ -368,7 +443,8 @@ const importantPaths = [
     ["styled-jsx", path.join(standaloneNodeModules, "styled-jsx")],
     ["sharp", path.join(standaloneNodeModules, "sharp")],
     ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3")],
-    ["better-sqlite3 native", path.join(standaloneNodeModules, "better-sqlite3", "build", "Release", "better_sqlite3.node")]
+    ["@sentry/nextjs", path.join(standaloneNodeModules, "@sentry", "nextjs", "build", "orchestrion-runtime", "register.js")],
+    ["better-sqlite3 native", betterSqliteNative()]
 ];
 
 console.log("");
@@ -422,7 +498,7 @@ const resolutionChecks = [
     ["react", path.join(standaloneNodeModules, "react", "index.js")],
     ["react-dom", path.join(standaloneNodeModules, "react-dom", "index.js")],
     ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3", "lib", "index.js")],
-    ["better-sqlite3 native", path.join(standaloneNodeModules, "better-sqlite3", "build", "Release", "better_sqlite3.node")],
+    ["better-sqlite3 native", betterSqliteNative()],
     [".next/static", destinationStatic]
 ];
 
