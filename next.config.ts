@@ -40,7 +40,8 @@ export default withSentryConfig(nextConfig, {
     org: "xtomanuel",
     project: "wavyn-app",
     authToken: process.env.SENTRY_AUTH_TOKEN,
-    release: { name: AppConfig.sentry.release },
+    // Sin asociar commits a la release: Sentry no tiene el repositorio conectado (GitHub)
+    release: { name: AppConfig.sentry.release, setCommits: false },
     widenClientFileUpload: true,
     telemetry: false,
     silent: !process.env.CI
