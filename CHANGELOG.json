@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.7",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(scripts): the installed app has every package Next.js traced, so its API routes find @sentry/nextjs again\n",
+    "date": "2026-12-08"
+  },
+  {
     "version": "1.7.6",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.6\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(scripts): the check of the native binary of better-sqlite3 also finds its prebuilds\n",
