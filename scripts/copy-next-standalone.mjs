@@ -357,6 +357,20 @@ for (const packageName of requiredPackages) {
  * ------------------------------------------------------------
  */
 
+/**
+ * El binario nativo de better-sqlite3: el compilado en este equipo (build/Release) o, desde better-sqlite3 13, el
+ * precompilado que trae para la plataforma (prebuilds/<plataforma>-<arquitectura>.node), el que carga si no hay otro.
+ */
+function betterSqliteNative() {
+    const packagePath = path.join(standaloneNodeModules, "better-sqlite3");
+    const candidates = [
+        path.join(packagePath, "build", "Release", "better_sqlite3.node"),
+        path.join(packagePath, "prebuilds", `${process.platform}-${process.arch}.node`)
+    ];
+
+    return candidates.find(candidate => fs.existsSync(candidate)) ?? candidates[0];
+}
+
 const importantPaths = [
     ["server.js", path.join(destination, "server.js")],
     [".next/static", destinationStatic],
@@ -368,7 +382,7 @@ const importantPaths = [
     ["styled-jsx", path.join(standaloneNodeModules, "styled-jsx")],
     ["sharp", path.join(standaloneNodeModules, "sharp")],
     ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3")],
-    ["better-sqlite3 native", path.join(standaloneNodeModules, "better-sqlite3", "build", "Release", "better_sqlite3.node")]
+    ["better-sqlite3 native", betterSqliteNative()]
 ];
 
 console.log("");
@@ -422,7 +436,7 @@ const resolutionChecks = [
     ["react", path.join(standaloneNodeModules, "react", "index.js")],
     ["react-dom", path.join(standaloneNodeModules, "react-dom", "index.js")],
     ["better-sqlite3", path.join(standaloneNodeModules, "better-sqlite3", "lib", "index.js")],
-    ["better-sqlite3 native", path.join(standaloneNodeModules, "better-sqlite3", "build", "Release", "better_sqlite3.node")],
+    ["better-sqlite3 native", betterSqliteNative()],
     [".next/static", destinationStatic]
 ];
 
