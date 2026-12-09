@@ -934,9 +934,10 @@ function isRemoteVersionHigher(localVersion: string, remoteVersion: string): boo
 }
 
 /**
- * Comprueba si existe una nueva versión.
+ * Comprueba si existe una nueva versión. Pedida a mano (`manual`, "Buscar actualizaciones" del menú), avisa también
+ * si ya está al día, si esa versión ya se había notificado o si no se pudo comprobar.
  */
-async function checkForUpdates() {
+async function checkForUpdates(manual = false) {
     try {
         console.log("🔎 Comprobando actualizaciones...");
 
@@ -968,11 +969,19 @@ async function checkForUpdates() {
         if (!isRemoteVersionHigher(localVersion, remoteVersion)) {
             console.log("✅ Wavyn APP está actualizado.");
 
+            if (manual) {
+                showUpdateCheckNotification("Wavyn - APP está actualizado", `Ya está instalada la última versión (v${localVersion}).`);
+            }
+
             return;
         }
 
         if (lastNotifiedVersion === remoteVersion) {
             console.log(`ℹ️ La versión v${remoteVersion} ya ha sido notificada.`);
+
+            if (manual) {
+                showUpdateNotification(remoteVersion);
+            }
 
             return;
         }
@@ -989,7 +998,37 @@ async function checkForUpdates() {
         showUpdateNotification(remoteVersion);
     } catch (error) {
         console.warn("⚠️ No se pudo comprobar si existe una actualización:", error);
+
+        if (manual) {
+            showUpdateCheckNotification(
+                "No se pudo comprobar la versión",
+                error instanceof Error ? error.message : String(error)
+            );
+        }
     }
+}
+
+/**
+ * Notificación sencilla con el resultado de "Buscar actualizaciones" cuando no hay una versión nueva.
+ */
+function showUpdateCheckNotification(title: string, body: string): void {
+    if (!Notification.isSupported()) {
+        console.warn("⚠️ Las notificaciones de escritorio no están disponibles.");
+        return;
+    }
+
+    const notification = new Notification({
+        title,
+        body,
+        icon: getUpdateNotificationIcon(),
+        silent: true
+    });
+
+    notification.on("failed", (_event, error) => {
+        console.error("❌ Error mostrando la notificación:", error);
+    });
+
+    notification.show();
 }
 
 /**
@@ -1287,6 +1326,14 @@ function updateTrayMenu() {
             icon: menuIcon("rotate-ccw.png"),
             click: () => {
                 void requestRestart();
+            }
+        },
+
+        {
+            label: "Buscar actualizaciones",
+            icon: menuIcon("refresh-cw.png"),
+            click: () => {
+                void checkForUpdates(true);
             }
         },
 

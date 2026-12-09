@@ -4,7 +4,7 @@
 
 import { CalendarDays, CheckCircle2, CircleCheck, Download, LoaderCircle, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import packageJson from "../../../package.json";
 import useEvent from "@/core/events/useEvent";
@@ -290,43 +290,44 @@ export default function UpdatePage() {
         );
     }, [changelog, latestVersion]);
 
-    useEffect(() => {
-        async function checkLatestVersion() {
-            try {
-                setStatus("checking");
-                setError(null);
+    /** Comprueba la última versión publicada: al abrir la página y con "Buscar actualizaciones". */
+    const checkLatestVersion = useCallback(async () => {
+        try {
+            setStatus("checking");
+            setError(null);
 
-                const response = await fetch("/api/update/version", {
-                    method: "GET",
-                    cache: "no-store"
-                });
+            const response = await fetch("/api/update/version", {
+                method: "GET",
+                cache: "no-store"
+            });
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const data = (await response.json()) as VersionResponse;
-
-                if (!data.version) {
-                    throw new Error("La respuesta no contiene una versión.");
-                }
-
-                setLatestVersion(data.version);
-
-                const comparison = compareVersions(currentVersion, data.version);
-
-                setStatus(comparison < 0 ? "available" : "up-to-date");
-            } catch (error) {
-                console.error("❌ Error comprobando versión:", error);
-
-                setStatus("error");
-
-                setError(error instanceof Error ? error.message : String(error));
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
             }
-        }
 
-        void checkLatestVersion();
+            const data = (await response.json()) as VersionResponse;
+
+            if (!data.version) {
+                throw new Error("La respuesta no contiene una versión.");
+            }
+
+            setLatestVersion(data.version);
+
+            const comparison = compareVersions(currentVersion, data.version);
+
+            setStatus(comparison < 0 ? "available" : "up-to-date");
+        } catch (error) {
+            console.error("❌ Error comprobando versión:", error);
+
+            setStatus("error");
+
+            setError(error instanceof Error ? error.message : String(error));
+        }
     }, [currentVersion]);
+
+    useEffect(() => {
+        void checkLatestVersion();
+    }, [checkLatestVersion]);
 
     useEffect(() => {
         if (update.status !== "downloading") {
@@ -552,6 +553,25 @@ export default function UpdatePage() {
 
                             {error && <div className="update-error">{error}</div>}
                         </div>
+
+                        {!updateAvailable && (
+                            <div className="update-actions">
+                                <button
+                                    type="button"
+                                    className="update-action"
+                                    onClick={() => {
+                                        void checkLatestVersion();
+                                    }}
+                                    disabled={isChecking}
+                                >
+                                    <RefreshCw
+                                        size={14}
+                                        className={isChecking ? "update-status-spinner" : undefined}
+                                    />
+                                    {isChecking ? "Buscando actualizaciones..." : "Buscar actualizaciones"}
+                                </button>
+                            </div>
+                        )}
 
                         {updateAvailable && (
                             <div className="update-actions">
