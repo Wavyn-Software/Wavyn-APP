@@ -970,7 +970,7 @@ async function checkForUpdates(manual = false) {
             console.log("✅ Wavyn APP está actualizado.");
 
             if (manual) {
-                showUpdateCheckNotification("Wavyn - APP está actualizado", `Ya tienes la última versión (v${localVersion}).`);
+                showUpdateCheckNotification("Wavyn - APP está actualizado", `Ya está instalada la última versión (v${localVersion}).`);
             }
 
             return;
