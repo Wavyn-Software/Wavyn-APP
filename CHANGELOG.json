@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.10",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.10\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(sentry): only in the installed app (production); in development Electron, the backend and the pages leave it off, so what is being edited doesn't report its errors\n",
+    "date": "2026-12-09"
+  },
+  {
     "version": "1.7.9",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.9\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the notification of an up to date app says the latest version is installed\n",
