@@ -5,10 +5,10 @@ import * as Sentry from "@sentry/node";
 import { AppConfig } from "@/config/app";
 
 /**
- * Sentry del backend: sus errores, también los no capturados. Ejecutado desde TypeScript (tsx, desarrollo) es
- * "development"; el compilado de la app instalada, "production".
+ * Sentry del backend: sus errores, también los no capturados. Solo el compilado de la app instalada ("production");
+ * ejecutado desde TypeScript (tsx, desarrollo) queda apagado, para que no lleguen los errores de lo que se está editando.
  */
-if (AppConfig.sentry.dsn) {
+if (AppConfig.sentry.dsn && !__filename.endsWith(".ts")) {
     Sentry.init({
         dsn: AppConfig.sentry.dsn,
         release: AppConfig.sentry.release,

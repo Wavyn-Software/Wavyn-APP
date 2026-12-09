@@ -29,8 +29,9 @@ const APP_URL = `http://localhost:${PORT}`;
 const UPDATE_VERSION_URL = "https://bcknd.xtomanuel.dev/wavyn-app/version";
 const UPDATE_PAGE_URL = `${APP_URL}/update`;
 
-// Sentry del proceso de Electron: sus errores, también los no capturados (la app instalada, "production")
-if (AppConfig.sentry.dsn) {
+// Sentry del proceso de Electron: sus errores, también los no capturados. Solo en la app instalada ("production"): en
+// desarrollo queda apagado, para que no lleguen los errores de lo que se está editando
+if (AppConfig.sentry.dsn && app.isPackaged) {
     Sentry.init({
         dsn: AppConfig.sentry.dsn,
         release: AppConfig.sentry.release,
