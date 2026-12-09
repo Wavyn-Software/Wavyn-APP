@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.8",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.8\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the icons of the actions white again, gray only the disabled version\n",
+    "date": "2026-12-09"
+  },
+  {
     "version": "1.7.7",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(scripts): the installed app has every package Next.js traced, so its API routes find @sentry/nextjs again\n",
