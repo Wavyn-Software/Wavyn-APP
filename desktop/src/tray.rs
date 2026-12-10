@@ -10,6 +10,8 @@ use crate::app::{App, UPDATE_PAGE_URL};
 use crate::winsys::{self, APP_NAME};
 
 const OPEN: &str = "open";
+/// The name of the app at the top: enabled, because Windows draws the icon of a disabled item in grey. It opens the app.
+const TITLE: &str = "title";
 const RESTART: &str = "restart";
 const CHECK: &str = "check";
 const UPDATE: &str = "update";
@@ -125,7 +127,7 @@ fn menu_item(app: &App, id: &str, label: &str, icon_name: &str, enabled: bool) -
 
 fn build_menu(app: &App) -> Menu {
     let menu = Menu::new();
-    let _ = menu.append(&menu_item(app, "title", APP_NAME, "Wavyn-APP.png", false));
+    let _ = menu.append(&menu_item(app, TITLE, APP_NAME, "Wavyn-APP.png", true));
     let _ = menu.append(&PredefinedMenuItem::separator());
     if let Some(version) = app.available_version() {
         let _ = menu.append(&menu_item(
@@ -200,7 +202,7 @@ pub fn refresh(tray: &TrayIcon, app: &App) {
 
 pub fn on_menu(app: &Arc<App>, id: &MenuId) {
     match id.as_ref() {
-        OPEN => app.open_browser(),
+        OPEN | TITLE => app.open_browser(),
         UPDATE => winsys::open_in_browser(UPDATE_PAGE_URL),
         RESTART => app.menu_restart(),
         CHECK => app.menu_check_updates(),

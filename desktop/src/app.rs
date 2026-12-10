@@ -561,35 +561,32 @@ impl App {
         }
     }
 
-    /// Runs the installer the server downloaded (only that one: %TEMP%\Wavyn-APP-update.exe) silently and closes the
-    /// app: the installer opens it again when it ends (--force-run), and the /update page that started it reloads.
-    pub fn run_installer(self: &Arc<Self>, path: &Path) -> anyhow::Result<()> {
+    /// Installs the update the server downloaded (only that one: %TEMP%\Wavyn-APP-update\Wavyn-APP-update.exe) and
+    /// closes the app: the updater (updater.rs) runs the installer silently, serves the page of its progress (/install)
+    /// meanwhile and opens the installed app.
+    pub fn run_installer(
+        self: &Arc<Self>,
+        path: &Path,
+        version: Option<&str>,
+    ) -> anyhow::Result<()> {
         let expected_name = path
             .file_name()
             .is_some_and(|name| name.eq_ignore_ascii_case(INSTALLER_NAME));
-        let in_temp = path
+        let in_folder = path
             .parent()
             .and_then(|p| p.canonicalize().ok())
-            .is_some_and(|parent| {
-                [
-                    Some(std::env::temp_dir()),
-                    std::env::var_os("TEMP").map(PathBuf::from),
-                ]
-                .into_iter()
-                .flatten()
-                .filter_map(|temp| temp.canonicalize().ok())
-                .any(|temp| temp == parent)
-            });
-        if !expected_name || !in_temp || !path.is_file() {
+            .zip(crate::updater::directory().canonicalize().ok())
+            .is_some_and(|(parent, folder)| parent == folder);
+        if !expected_name || !in_folder || !path.is_file() {
             anyhow::bail!("Instalador no válido: {}", path.display());
         }
         tracing::info!("Ejecutando el instalador (silencioso): {}", path.display());
         if let Err(e) = std::fs::write(&self.paths.update_marker, now_ms().to_string()) {
             tracing::warn!("No se pudo guardar la marca de actualización: {e}");
         }
-        // --updated: keeps the current installation folder (installer/wavyn.nsi)
-        winsys::spawn_detached(path, &["/S", "--updated", "--force-run"])?;
-        *self.available_version.lock().unwrap() = None;
+        // The updater runs it, shows its progress to the pages meanwhile and opens the installed app
+        let available = self.available_version.lock().unwrap().take();
+        crate::updater::start(path, self.version, version.or(available.as_deref()))?;
         self.send_ui(UiEvent::UpdateTray);
         let app = self.clone();
         self.runtime.spawn(async move {
@@ -653,10 +650,8 @@ impl server::Host for DesktopHost {
         self.0.apply_auto_start(enabled);
     }
 
-    fn install_update(&self, installer: &Path) {
-        if let Err(e) = self.0.run_installer(installer) {
-            tracing::error!("Error ejecutando la actualización: {e}");
-        }
+    fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()> {
+        self.0.run_installer(installer, version)
     }
 
     fn logs(&self) -> PathBuf {

@@ -8,6 +8,7 @@ mod instance;
 mod server;
 mod tray;
 mod update;
+mod updater;
 mod web;
 mod winsys;
 
@@ -19,13 +20,15 @@ use crate::app::{App, Paths, UiEvent};
 fn main() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let dev = argv.iter().any(|arg| arg == "--dev");
+    // The copy of the exe that installs an update (updater.rs)
+    let updating = argv.iter().any(|arg| arg == "--update");
     let vite = dev && argv.iter().any(|arg| arg == "--vite");
     let paths = Paths::new(dev);
 
     let _ = std::fs::create_dir_all(&paths.logs);
     let file = tracing_appender::rolling::Builder::new()
         .rotation(tracing_appender::rolling::Rotation::DAILY)
-        .filename_prefix("wavyn")
+        .filename_prefix(if updating { "updater" } else { "wavyn" })
         .filename_suffix("log")
         .max_log_files(14)
         .build(&paths.logs)
@@ -49,6 +52,13 @@ fn main() {
             .with(file_layer)
             .with(stdout_layer)
             .init();
+    }
+
+    if updating {
+        if let Err(e) = updater::run(&argv) {
+            tracing::error!("Error instalando la actualización: {e}");
+        }
+        return;
     }
 
     if !instance::acquire(dev) {

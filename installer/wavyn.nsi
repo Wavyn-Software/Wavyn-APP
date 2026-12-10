@@ -6,8 +6,10 @@
 ; (APP_GUID), the same exe name and the same choice of the desktop shortcut, and removes the files of Electron. The
 ; data in %APPDATA%\Wavyn-APP are kept, also when uninstalling.
 ;
-; The app updates itself with /S --updated --force-run (keep the folder, open the app at the end): the server
-; (desktop/src/server/update.rs) downloads the installer from the /update page and the app runs it.
+; The app updates itself through its updater (desktop/src/updater.rs): /S --updated --log, which writes the steps to
+; %TEMP%\Wavyn-APP-update\install.log for the page of the installation (UTF-16 LE). No path in the option: GetOptions
+; would cut it at its first "-". Until 1.7.12 the app ran it with /S --updated --force-run (keep the folder, open the
+; app at the end).
 ;
 ; Keep this file in UTF-8 with BOM: without it NSIS reads it as ANSI and the accents come out wrong.
 
@@ -59,6 +61,7 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 Var DesktopShortcut
 Var Updated
 Var ForceRun
+Var LogFile
 Var InstallDirectoryControl
 Var InstallDirectoryBrowseButton
 Var InstallDirectoryWasFocused
@@ -84,15 +87,28 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !insertmacro MUI_LANGUAGE "Spanish"
 
 ; A line of the details list.
+; A line of the details list, also in the log of --log.
 !macro Log TEXT
   DetailPrint "${TEXT}"
+  ${If} $LogFile != ""
+    FileOpen $R6 "$LogFile" a
+    FileSeek $R6 0 END
+    FileWriteUTF16LE $R6 "${TEXT}$\r$\n"
+    FileClose $R6
+  ${EndIf}
 !macroend
 
-; Step above the progress bar; the details list below it gets the actions done within the step.
+; Step above the progress bar (and in the log); the details list below it gets the actions done within the step.
 !macro SetStatus TEXT
   SetDetailsPrint textonly
   DetailPrint "${TEXT}"
   SetDetailsPrint listonly
+  ${If} $LogFile != ""
+    FileOpen $R6 "$LogFile" a
+    FileSeek $R6 0 END
+    FileWriteUTF16LE $R6 "${TEXT}$\r$\n"
+    FileClose $R6
+  ${EndIf}
 !macroend
 
 ; Closes the app (also the Electron one, and until 1.8 its server, node.exe, ends with it): it closes by itself after starting an update, so
@@ -160,6 +176,18 @@ Function .onInit
   ${GetOptions} $R0 "--force-run" $R1
   ${IfNot} ${Errors}
     StrCpy $ForceRun "1"
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "--log" $R1
+  ${If} ${Errors}
+    StrCpy $LogFile ""
+  ${Else}
+    ; A new log, with its BOM
+    StrCpy $LogFile "$TEMP\Wavyn-APP-update\install.log"
+    CreateDirectory "$TEMP\Wavyn-APP-update"
+    FileOpen $R6 "$LogFile" w
+    FileWriteUTF16LE /BOM $R6 ""
+    FileClose $R6
   ${EndIf}
   ReadRegStr $DesktopShortcut HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut"
 FunctionEnd
@@ -238,7 +266,7 @@ Section "Install"
 
   !insertmacro Log "Instalación de la v${VERSION} completada."
 
-  ; Updated from the app: it opens again by itself (the page that started it reloads when it answers)
+  ; Updated from an app until 1.7.12: it opens again by itself (the updater opens it since then)
   ${If} ${Silent}
   ${AndIf} $ForceRun == "1"
     Exec '"$INSTDIR\${APP_EXE}"'

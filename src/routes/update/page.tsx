@@ -45,32 +45,7 @@ const INITIAL_UPDATE_STATUS: UpdateInfo = {
     total: 0
 };
 
-/** La app no ha vuelto a abrirse en este tiempo: algo ha fallado en la instalación. */
-const UPDATE_RESTART_TIMEOUT_MS = 10 * 60_000;
-const UPDATE_POLL_INTERVAL_MS = 1500;
-
-/**
- * Pasos de la instalación silenciosa vistos desde la página: la app aún responde (cerrando), no responde (el instalador
- * se está ejecutando) y vuelve a responder con la nueva versión (abriendo, justo antes de recargar).
- */
-type InstallPhase = "closing" | "installing" | "starting";
-
-const INSTALL_PHASES: { phase: InstallPhase; label: string }[] = [
-    { phase: "closing", label: "Cerrando la aplicación" },
-    { phase: "installing", label: "Instalando la nueva versión" },
-    { phase: "starting", label: "Abriendo la nueva versión" }
-];
-
-interface InstallProgress {
-    phase: InstallPhase;
-    startedAt: number;
-    expectedMs: number;
-}
-
-/** Lo que tardó la última instalación (medido por este navegador), para estimar el progreso de la siguiente. */
-const INSTALL_DURATION_STORAGE_KEY = "wavyn-update-install-duration";
-const DEFAULT_INSTALL_DURATION_MS = 60_000;
-/** Se guarda antes de recargar, para que la página recargada diga que la actualización ha ido bien. */
+/** Lo guarda la página de la instalación (desktop/src/install.html) al volver aquí: la actualización ha ido bien. */
 const UPDATED_VERSION_STORAGE_KEY = "wavyn-updated-version";
 
 function readStorage(storage: "localStorage" | "sessionStorage", key: string): string | null {
@@ -86,119 +61,8 @@ function writeStorage(storage: "localStorage" | "sessionStorage", key: string, v
         if (value === null) globalThis[storage].removeItem(key);
         else globalThis[storage].setItem(key, value);
     } catch {
-        // Almacenamiento bloqueado: solo se pierden la estimación o el mensaje tras recargar.
+        // Almacenamiento bloqueado: solo se pierde el mensaje tras la actualización.
     }
-}
-
-function getExpectedInstallDuration(): number {
-    const stored = Number(readStorage("localStorage", INSTALL_DURATION_STORAGE_KEY));
-
-    return stored > 0 ? stored : DEFAULT_INSTALL_DURATION_MS;
-}
-
-/**
- * Tras ejecutar el instalador: sigue sus pasos (onPhase) hasta que la app vuelve a responder con la versión instalada.
- * Mientras tanto la app está cerrada, así que las peticiones fallidas son lo esperado.
- */
-async function waitForUpdatedApp(version: string | null, onPhase: (phase: InstallPhase) => void): Promise<boolean> {
-    const deadline = Date.now() + UPDATE_RESTART_TIMEOUT_MS;
-    let serverWentDown = false;
-
-    while (Date.now() < deadline) {
-        const currentVersion = await fetchRunningVersion();
-
-        if (!currentVersion) {
-            serverWentDown = true;
-            onPhase("installing");
-        } else if (version ? currentVersion === version : serverWentDown) {
-            // Sin la versión que se espera, cualquier respuesta después de cerrarse es la nueva app.
-            onPhase("starting");
-            return true;
-        } else if (!serverWentDown) {
-            onPhase("closing");
-        }
-
-        await new Promise(resolve => globalThis.setTimeout(resolve, UPDATE_POLL_INTERVAL_MS));
-    }
-
-    return false;
-}
-
-/**
- * Progreso de la instalación silenciosa. La app está cerrada mientras se ejecuta el instalador, así que no hay un
- * porcentaje real: la barra se estima con lo que tardó la última instalación y se para en el 95% hasta que la app responde.
- */
-function UpdateInstallProgress({ phase, startedAt, expectedMs }: Readonly<InstallProgress>) {
-    const [now, setNow] = useState(() => Date.now());
-
-    useEffect(() => {
-        const interval = globalThis.setInterval(() => setNow(Date.now()), 500);
-
-        return () => globalThis.clearInterval(interval);
-    }, []);
-
-    const elapsed = Math.max(0, now - startedAt);
-    const progress = phase === "starting" ? 100 : Math.min(95, (elapsed / expectedMs) * 100);
-    const currentIndex = INSTALL_PHASES.findIndex(step => step.phase === phase);
-
-    const stepClassName = (index: number) => {
-        if (index < currentIndex) return "is-done";
-
-        return index === currentIndex ? "is-current" : undefined;
-    };
-
-    return (
-        <div
-            className="update-download-progress"
-            aria-live="polite"
-        >
-            <div className="update-download-progress-header">
-                <div className="update-download-progress-label">
-                    <LoaderCircle
-                        size={14}
-                        className="update-status-spinner"
-                    />
-
-                    <span>
-                        Paso {currentIndex + 1}/{INSTALL_PHASES.length}: {INSTALL_PHASES[currentIndex].label}...
-                    </span>
-                </div>
-
-                <span>{Math.round(progress)}%</span>
-            </div>
-
-            <div
-                className="update-download-progress-bar"
-                role="progressbar"
-                aria-label="Instalación de la actualización"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(progress)}
-            >
-                <div
-                    className="update-download-progress-bar-fill"
-                    style={{
-                        width: `${progress}%`
-                    }}
-                />
-            </div>
-
-            <ol className="update-install-steps">
-                {INSTALL_PHASES.map((step, index) => (
-                    <li
-                        key={step.phase}
-                        className={stepClassName(index)}
-                    >
-                        {step.label}
-                    </li>
-                ))}
-            </ol>
-
-            <div className="update-download-progress-size">
-                {Math.round(elapsed / 1000)} s · La página se recargará sola cuando la aplicación vuelva a abrirse.
-            </div>
-        </div>
-    );
 }
 
 function InfoRow({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
@@ -225,7 +89,6 @@ export default function UpdatePage() {
 
     const [update, setUpdate] = useState<UpdateInfo>(INITIAL_UPDATE_STATUS);
     const [updating, setUpdating] = useState(false);
-    const [install, setInstall] = useState<InstallProgress | null>(null);
 
     const toast = useToast();
 
@@ -373,53 +236,35 @@ export default function UpdatePage() {
     }
 
     async function installUpdate() {
-        const version = latestVersion;
-        const startedAt = Date.now();
-
         try {
             setUpdate(current => ({
                 ...current,
                 status: "installing"
             }));
 
-            // Esta página se recarga sola cuando la app vuelve a abrirse, con el mensaje de la nueva versión.
+            // La app se cierra para instalarse: SocketProvider no recarga esta página, que pasa a la de la instalación.
             handleUpdateReloadInPage();
 
-            let response: Response | null = null;
+            const response = await fetch("/api/update/install", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ version: latestVersion })
+            });
 
-            try {
-                response = await fetch("/api/update/install", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                });
-            } catch {
-                // La app puede cerrarse antes de responder: el instalador ya se está ejecutando.
+            if (!response.ok) {
+                const data = (await response.json().catch(() => null)) as { error?: unknown } | null;
+
+                throw new Error(typeof data?.error === "string" ? data.error : `HTTP ${response.status}`);
             }
 
-            if (response && !response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            setInstall({ phase: "closing", startedAt, expectedMs: getExpectedInstallDuration() });
-
-            const updated = await waitForUpdatedApp(version, phase =>
-                setInstall(current => (current && current.phase !== phase ? { ...current, phase } : current))
-            );
-
-            if (updated) {
-                writeStorage("localStorage", INSTALL_DURATION_STORAGE_KEY, String(Date.now() - startedAt));
-                writeStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY, version ?? "");
-                globalThis.location.reload();
-                return;
-            }
-
-            throw new Error("La aplicación no ha vuelto a abrirse a tiempo. Ábrela desde el menú Inicio.");
+            // La página estática de la instalación (desktop/src/install.html): la sirve la app y, mientras el
+            // instalador la sustituye, su actualizador. Vuelve aquí cuando la nueva versión responde.
+            globalThis.location.assign("/install");
         } catch (error) {
             console.error("❌ Error instalando actualización:", error);
 
-            setInstall(null);
             setUpdating(false);
 
             setUpdate(current => ({
@@ -622,8 +467,6 @@ export default function UpdatePage() {
                                         Instalar actualización
                                     </button>
                                 )}
-
-                                {install && <UpdateInstallProgress {...install} />}
 
                                 {update.status === "installing" && (
                                     <button

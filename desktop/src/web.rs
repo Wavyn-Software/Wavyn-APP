@@ -18,6 +18,7 @@ const VITE: &str = "http://127.0.0.1:5184";
 
 pub fn router(app: Arc<App>) -> Router {
     Router::new()
+        .merge(crate::updater::routes())
         .merge(crate::server::api::router())
         .fallback(page)
         .with_state(app)

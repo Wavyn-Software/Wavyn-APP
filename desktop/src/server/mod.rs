@@ -140,7 +140,7 @@ pub fn http() -> &'static reqwest::Client {
 /// What the server asks of the desktop app: applying the auto-start setting and running the downloaded installer.
 pub trait Host: Send + Sync {
     fn apply_auto_start(&self, enabled: bool);
-    fn install_update(&self, installer: &Path);
+    fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()>;
     /// The folder of the logs (logs\ of the app).
     fn logs(&self) -> PathBuf;
 }
@@ -313,13 +313,17 @@ pub fn start_update() -> serde_json::Value {
     update::start()
 }
 
-/// Runs the downloaded installer: the desktop app closes everything and runs it.
-pub fn install_update() -> anyhow::Result<PathBuf> {
+/// Installs the downloaded update (`version`, the one the page shows): the desktop app closes everything and its
+/// updater runs the installer.
+pub fn install_update(version: Option<&str>) -> anyhow::Result<PathBuf> {
     let installer = update::installer_path()
         .ok_or_else(|| anyhow::anyhow!("No hay ningún instalador preparado."))?;
     update::mark_installing()?;
-    if let Some(host) = host() {
-        host.install_update(&installer);
+    if let Some(host) = host()
+        && let Err(e) = host.install_update(&installer, version)
+    {
+        update::installing_failed();
+        return Err(e);
     }
     Ok(installer)
 }
