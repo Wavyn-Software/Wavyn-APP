@@ -26,7 +26,7 @@
             "type": "shell",
             "command": "pnpm self-update --yes || true",
             "windows": {
-                "command": "powershell -NoProfile -Command \"pnpm self-update --yes; exit 0\""
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"pnpm self-update --yes; exit 0\""
             },
             "options": {
                 "cwd": "${workspaceFolder}"
