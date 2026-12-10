@@ -226,51 +226,6 @@
     }
   }
 
-  // Pasos de la instalación silenciosa (UpdateInstallProgress).
-  .update-install-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: $text-muted;
-    font-size: 12px;
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      &::before {
-        content: "";
-        flex-shrink: 0;
-        width: 8px;
-        height: 8px;
-        border: 1.5px solid currentColor;
-        border-radius: 50%;
-      }
-
-      &.is-done {
-        color: $success;
-
-        &::before {
-          background: currentColor;
-        }
-      }
-
-      &.is-current {
-        color: $primary;
-        font-weight: 600;
-
-        &::before {
-          background: currentColor;
-          animation: update-install-step-pulse 1s ease-in-out infinite alternate;
-        }
-      }
-    }
-  }
-
   // Último cambio
   .update-changelog-version {
     display: flex;
@@ -337,8 +292,3 @@
   }
 }
 
-@keyframes update-install-step-pulse {
-  to {
-    opacity: 0.3;
-  }
-}

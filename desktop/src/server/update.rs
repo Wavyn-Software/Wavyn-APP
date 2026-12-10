@@ -1,5 +1,5 @@
-//! The download of an update (server/services/UpdateService.ts): the installer of the backend to
-//! %TEMP%\Wavyn-APP-update.exe, with its progress for the page; the desktop app runs it (only that file).
+//! The download of an update: the installer of the backend to %TEMP%\Wavyn-APP-update\Wavyn-APP-update.exe, with
+//! its progress for the page; the desktop app installs it (only that file, updater.rs).
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -92,7 +92,9 @@ async fn download() -> anyhow::Result<PathBuf> {
         );
     }
     let total = response.content_length().unwrap_or(0);
-    let installer = std::env::temp_dir().join("Wavyn-APP-update.exe");
+    let directory = crate::updater::directory();
+    tokio::fs::create_dir_all(&directory).await?;
+    let installer = directory.join("Wavyn-APP-update.exe");
     tracing::info!("Instalador temporal: {}", installer.display());
     let _ = tokio::fs::remove_file(&installer).await;
     let mut file = tokio::fs::File::create(&installer).await?;
@@ -138,4 +140,12 @@ pub fn mark_installing() -> anyhow::Result<()> {
     }
     state.status = "installing";
     Ok(())
+}
+
+/// The updater could not start: the downloaded installer can be installed again.
+pub fn installing_failed() {
+    let mut state = STATE.lock().unwrap();
+    if state.status == "installing" {
+        state.status = "ready";
+    }
 }

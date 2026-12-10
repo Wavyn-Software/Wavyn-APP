@@ -662,8 +662,10 @@ async fn update_status() -> Response {
     json_ok(update::get())
 }
 
-async fn update_install() -> Response {
-    match super::install_update() {
+async fn update_install(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let version = body.get("version").and_then(Value::as_str);
+    match super::install_update(version) {
         Ok(installer) => json_ok(json!({ "installerPath": installer.to_string_lossy() })),
         Err(e) => {
             tracing::error!("Error instalando actualización: {e}");
