@@ -2,20 +2,19 @@
 //! restarting, updates and closing.
 
 use std::path::{Path, PathBuf};
-use std::process::Child;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use crate::backend;
+use crate::server;
 use crate::update;
 use crate::winsys::{self, APP_NAME, NOTIFICATION_PROTOCOL, escape_xml, icon_uri};
 
 /// The page and the API (web.rs).
 pub const PORT: u16 = 5180;
-/// The ports of the server: the WebSocket of the overlays, the command channel and the API.
-const SERVER_PORTS: [u16; 3] = [5181, 5182, 5183];
-const ALL_PORTS: [u16; 4] = [PORT, 5181, 5182, 5183];
+/// The port of the WebSocket of the overlays (server/ws.rs).
+const SERVER_PORTS: [u16; 1] = [server::ws::PORT];
+const ALL_PORTS: [u16; 2] = [PORT, server::ws::PORT];
 const LOCAL_URL: &str = "http://localhost:5180";
 pub const UPDATE_PAGE_URL: &str = "http://localhost:5180/update";
 /// The installer the server downloads (server/services/UpdateService.ts), in the temporary folder.
@@ -28,7 +27,7 @@ const SENTRY_DSN: &str = "https://e6177d39802d9f85c2829aded1acb32e@o451256648748
 /// What the thread of the tray (the main one) is asked to do.
 #[derive(Debug)]
 pub enum UiEvent {
-    /// Create the tray icon (the server is answering).
+    /// Create the tray icon (the server is running).
     ShowTray,
     /// The available version changed.
     UpdateTray,
@@ -39,7 +38,7 @@ pub enum UiEvent {
 
 pub struct Paths {
     /// The folder of the Electron app, kept: the logs, the mark of an update and launcher.json. The data of the server
-    /// (the database, the files) are in %APPDATA%\Wavyn-APP.
+    /// (the database, the files) are in %APPDATA%\Wavyn-APP (server::paths).
     pub user_data: PathBuf,
     pub update_marker: PathBuf,
     pub launcher: PathBuf,
@@ -47,8 +46,6 @@ pub struct Paths {
     /// The page (pnpm build, build/client), web\ next to the exe.
     pub web: PathBuf,
     pub icons: PathBuf,
-    /// node.exe and the server (scripts/build-server.mjs), runtime\ next to the exe.
-    pub runtime: PathBuf,
 }
 
 impl Paths {
@@ -57,23 +54,15 @@ impl Paths {
             .map(PathBuf::from)
             .unwrap_or_else(std::env::temp_dir);
         let user_data = app_data.join(APP_NAME);
-        let (web, icons, runtime) = if dev {
+        let (web, icons) = if dev {
             let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-            (
-                repo.join("build").join("client"),
-                repo.join("icons"),
-                repo.join("dist").join("runtime"),
-            )
+            (repo.join("build").join("client"), repo.join("icons"))
         } else {
             let exe_dir = std::env::current_exe()
                 .ok()
                 .and_then(|p| p.parent().map(Path::to_path_buf))
                 .unwrap_or_default();
-            (
-                exe_dir.join("web"),
-                exe_dir.join("icons"),
-                exe_dir.join("runtime"),
-            )
+            (exe_dir.join("web"), exe_dir.join("icons"))
         };
         Self {
             update_marker: user_data.join("update-in-progress"),
@@ -82,7 +71,6 @@ impl Paths {
             user_data,
             web,
             icons,
-            runtime,
         }
     }
 
@@ -100,9 +88,8 @@ pub struct App {
     pub paths: Paths,
     /// For bcknd.
     pub http: reqwest::Client,
-    /// For the server and Vite: without redirects (the page follows them) nor time limit (the downloads).
+    /// For Vite: without redirects (the page follows them) nor time limit.
     pub local_http: reqwest::Client,
-    pub server: StdMutex<Option<Child>>,
     available_version: StdMutex<Option<String>>,
     ui: StdMutex<tao::event_loop::EventLoopProxy<UiEvent>>,
     tasks: StdMutex<Vec<tokio::task::JoinHandle<()>>>,
@@ -166,7 +153,6 @@ impl App {
             paths,
             http,
             local_http,
-            server: StdMutex::new(None),
             available_version: StdMutex::new(None),
             ui: StdMutex::new(ui),
             tasks: StdMutex::new(Vec::new()),
@@ -182,10 +168,6 @@ impl App {
 
     fn send_ui(&self, event: UiEvent) {
         let _ = self.ui.lock().unwrap().send_event(event);
-    }
-
-    pub fn is_shutting_down(&self) -> bool {
-        self.shutting_down.load(Ordering::SeqCst)
     }
 
     pub fn available_version(&self) -> Option<String> {
@@ -262,20 +244,10 @@ impl App {
 
     /// The server, the page, the tray and the updates, with the ports free.
     async fn launch(self: Arc<Self>, listeners: Vec<tokio::net::TcpListener>, argv: Vec<String>) {
-        match backend::start(&self) {
-            Ok(child) => *self.server.lock().unwrap() = Some(child),
-            Err(e) => {
-                tracing::error!("No se pudo iniciar el servidor: {e}");
-                winsys::notify_text(
-                    &self.icon_path(),
-                    &format!("{APP_NAME} no puede iniciarse"),
-                    &e.to_string(),
-                );
-                self.shutdown();
-                return;
-            }
+        if let Err(e) = server::bootstrap(Box::new(DesktopHost(self.clone()))) {
+            self.fail_to_start(&format!("No se pudo abrir la base de datos: {e}"));
+            return;
         }
-        self.spawn_task(backend::watch(self.clone()));
 
         let router = crate::web::router(self.clone());
         for listener in listeners {
@@ -289,35 +261,17 @@ impl App {
         tracing::info!("Página en {LOCAL_URL}");
         self.launched.store(true, Ordering::SeqCst);
 
-        // tsx compiles the server on the first start in development
-        let timeout = Duration::from_secs(if self.dev { 120 } else { 60 });
-        if !backend::wait_ready(&self, timeout).await {
-            if !self.is_shutting_down() {
-                tracing::error!("El servidor no responde. Cerrando Wavyn.");
-                winsys::notify_text(
-                    &self.icon_path(),
-                    &format!("{APP_NAME} no puede iniciarse"),
-                    "El servidor de la aplicación no responde. Revisa logs\\server.log.",
-                );
-                self.shutdown();
-            }
+        if let Err(e) = server::initialize().await {
+            self.fail_to_start(&format!(
+                "No se pudo iniciar el servidor de la aplicación: {e}"
+            ));
             return;
         }
         tracing::info!("Servidor listo.");
         self.send_ui(UiEvent::ShowTray);
-        self.spawn_task(backend::listen(self.clone()));
 
-        let configuration = match backend::configuration().await {
-            Ok(configuration) => configuration,
-            Err(e) => {
-                tracing::warn!("No se pudo obtener la configuración: {e}");
-                backend::Configuration {
-                    auto_start: false,
-                    auto_open_browser: true,
-                }
-            }
-        };
-        self.apply_auto_start(configuration.auto_start);
+        let enabled = |key: &str| server::settings::get(key).as_deref() == Some("true");
+        self.apply_auto_start(enabled(server::settings::AUTO_START));
 
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
         if !self.handle_protocol_args(&argv) {
@@ -325,7 +279,7 @@ impl App {
                 tracing::info!(
                     "Arranque tras una actualización: la página abierta se recarga sola. No se abre otra pestaña."
                 );
-            } else if configuration.auto_open_browser && !self.dev {
+            } else if enabled(server::settings::AUTO_OPEN_BROWSER) && !self.dev {
                 self.open_unless_open().await;
             }
         }
@@ -353,35 +307,20 @@ impl App {
         *self.sentry.lock().unwrap() = Some(guard);
     }
 
-    /// How many pages of the app are open in the browser (they tell the server, src/components/PagePresence).
-    async fn open_pages(&self) -> usize {
-        let url = format!(
-            "http://{}:{}/api/app-presence",
-            backend::API_ADDRESS.0,
-            backend::API_ADDRESS.1
+    /// Starting failed: a notification and the app closes.
+    fn fail_to_start(&self, error: &str) {
+        tracing::error!("{error}");
+        winsys::notify_text(
+            &self.icon_path(),
+            &format!("{APP_NAME} no puede iniciarse"),
+            error,
         );
-        let response = self
-            .local_http
-            .get(url)
-            .timeout(Duration::from_secs(5))
-            .send()
-            .await;
-        match response {
-            Ok(response) => response
-                .json::<serde_json::Value>()
-                .await
-                .ok()
-                .and_then(|v| v.get("openPages").and_then(serde_json::Value::as_u64))
-                .unwrap_or(0) as usize,
-            Err(e) => {
-                tracing::warn!("No se pudo comprobar si hay páginas abiertas: {e}");
-                0
-            }
-        }
+        self.shutdown();
     }
 
     async fn open_unless_open(&self) {
-        if self.open_pages().await > 0 {
+        // The pages of the app open in the browser tell the server (src/components/Layout/PagePresence.tsx)
+        if server::pages::count() > 0 {
             tracing::info!("Wavyn ya está abierto en el navegador. No se abre otra ventana.");
         } else {
             self.open_browser();
@@ -418,7 +357,7 @@ impl App {
         }
         let app = self.clone();
         self.runtime.spawn(async move {
-            if app.open_pages().await == 0 {
+            if server::pages::count() == 0 {
                 app.open_browser();
                 return;
             }
@@ -666,7 +605,7 @@ impl App {
     pub fn menu_restart(self: &Arc<Self>) {
         self.runtime.spawn(async move {
             tracing::info!("Reiniciando la aplicación...");
-            if let Err(e) = backend::restart().await {
+            if let Err(e) = server::restart().await {
                 tracing::error!("Error reiniciando la aplicación: {e}");
             }
         });
@@ -687,11 +626,40 @@ impl App {
         for task in self.tasks.lock().unwrap().drain(..) {
             task.abort();
         }
-        backend::stop(self);
+        // The server closes its connections and the database (its WAL folded in), in a thread of its own: this can be
+        // called from a task of the runtime, and a task spawned from it would wait in the queue of this blocked worker
+        let (done, closed) = std::sync::mpsc::channel();
+        let runtime = self.runtime.clone();
+        std::thread::spawn(move || {
+            runtime.block_on(async {
+                let _ = tokio::time::timeout(Duration::from_secs(5), server::shutdown()).await;
+            });
+            let _ = done.send(());
+        });
+        let _ = closed.recv_timeout(Duration::from_secs(6));
         let _ = std::fs::remove_file(&self.paths.launcher);
         if let Some(guard) = self.sentry.lock().unwrap().take() {
             guard.flush(Some(Duration::from_secs(2)));
         }
         self.send_ui(UiEvent::Quit);
+    }
+}
+
+/// What the server asks of the app: the auto-start setting, running the downloaded installer, the folder of the logs.
+struct DesktopHost(Arc<App>);
+
+impl server::Host for DesktopHost {
+    fn apply_auto_start(&self, enabled: bool) {
+        self.0.apply_auto_start(enabled);
+    }
+
+    fn install_update(&self, installer: &Path) {
+        if let Err(e) = self.0.run_installer(installer) {
+            tracing::error!("Error ejecutando la actualización: {e}");
+        }
+    }
+
+    fn logs(&self) -> PathBuf {
+        self.0.paths.logs.clone()
     }
 }

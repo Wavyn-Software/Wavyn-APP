@@ -1,0 +1,390 @@
+//! The server of the app, in this process (it was server/, in Node): the database, the WebSocket of the overlays (5181),
+//! the API (/api, in the router of web.rs) and the connections to StreamElements, Twitch, Kick and YouTube.
+
+pub mod alerts;
+pub mod api;
+pub mod cache;
+pub mod chat;
+pub mod chat_cache;
+pub mod db;
+pub mod health;
+pub mod js;
+pub mod kick;
+pub mod moderation;
+pub mod oauth;
+pub mod pages;
+pub mod redemptions;
+pub mod settings;
+pub mod status;
+pub mod storage;
+pub mod streamelements;
+pub mod twitch;
+pub mod update;
+pub mod ws;
+pub mod youtube;
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{LazyLock, Mutex, OnceLock};
+use std::time::Duration;
+
+pub const TWITCH: &str = "twitch";
+pub const KICK: &str = "kick";
+pub const YOUTUBE: &str = "youtube";
+pub const PLATFORMS: [&str; 3] = [TWITCH, KICK, YOUTUBE];
+
+/// The API of Wavyn (server-backend): updates, changelog, OAuth and the Kick webhooks.
+pub const BACKEND: &str = "https://bcknd.xtomanuel.dev";
+
+/// The address of the page, for the links the server makes (the local badges of Kick...).
+pub const WEB: &str = "http://localhost:5180";
+
+pub fn is_platform(platform: &str) -> bool {
+    PLATFORMS.contains(&platform)
+}
+
+/// The folders of the data (%APPDATA%\Wavyn-APP), as the Electron and Node app had them.
+pub mod paths {
+    use std::path::PathBuf;
+
+    pub fn main() -> PathBuf {
+        let appdata = std::env::var_os("APPDATA").unwrap_or_else(|| ".".into());
+        PathBuf::from(appdata).join("Wavyn-APP")
+    }
+
+    pub fn storage() -> PathBuf {
+        main().join("Storage")
+    }
+
+    pub fn database() -> PathBuf {
+        main().join("Database")
+    }
+
+    pub fn assets() -> PathBuf {
+        storage().join("Assets")
+    }
+
+    pub fn create() {
+        let _ = std::fs::create_dir_all(database());
+        let _ = std::fs::create_dir_all(assets());
+    }
+}
+
+/// The types of the messages of the WebSocket (shared/socket/MessageType.ts).
+pub mod msg {
+    pub const ALERT_SHOW: &str = "alert.show";
+    pub const ALERT_END: &str = "alert.end";
+    pub const ALERT_AUDIO_ENDED: &str = "alert.audio-ended";
+    pub const ALERTS_UPDATED: &str = "alerts.updated";
+    pub const ALERT_OVERLAY_CONNECT: &str = "alert.overlay.connect";
+    pub const ALERT_OVERLAY_DISCONNECT: &str = "alert.overlay.disconnect";
+    pub const ALERT_OVERLAY_GET_STATUS: &str = "alert.overlay.get-status";
+    pub const ALERT_OVERLAY_STATUS: &str = "alert.overlay.status";
+    pub const ALERT_SCHEDULER_PAUSE: &str = "alert.scheduler.pause";
+    pub const ALERT_SCHEDULER_RESUME: &str = "alert.scheduler.resume";
+    pub const ALERT_SCHEDULER_STATUS: &str = "alert.scheduler.status";
+    pub const ALERT_SCHEDULER_GET_STATUS: &str = "alert.scheduler.get-status";
+
+    pub const CHAT_CACHE_GET: &str = "chat.cache.get";
+    pub const CHAT_CACHE_STATE: &str = "chat.cache.state";
+    pub const CHAT_CACHE_REMOVE: &str = "chat.cache.remove";
+    pub const CHAT_CACHE_REMOVE_BY_USER: &str = "chat.cache.remove-by-user";
+    pub const CHAT_CACHE_CLEAR: &str = "chat.cache.clear";
+    pub const CHAT_MESSAGE: &str = "chat.message";
+    pub const AUTOMOD_HELD: &str = "chat.automod.held";
+    pub const REDEMPTION_UPDATED: &str = "chat.redemption.updated";
+
+    pub const APPLICATION_GET_STATUS: &str = "application.get-status";
+    pub const APPLICATION_STATUS: &str = "application.status";
+    pub const APPLICATION_STATUS_UPDATED: &str = "application.status.updated";
+    pub const UPDATE_AVAILABLE: &str = "application.update-available";
+    pub const PLATFORM_DISCONNECTED: &str = "application.platform-disconnected";
+
+    pub const STREAMELEMENTS_MODERATION: &str = "streamelements.moderation";
+}
+
+/// An error with a message for the user (shown as it is in the toast) and the HTTP status the API answers with it.
+#[derive(Debug)]
+pub struct UserError {
+    pub status: u16,
+    pub message: String,
+}
+
+impl std::fmt::Display for UserError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for UserError {}
+
+pub fn user_error(status: u16, message: impl Into<String>) -> anyhow::Error {
+    anyhow::Error::new(UserError {
+        status,
+        message: message.into(),
+    })
+}
+
+/// The HTTP client of the server (StreamElements, Twitch, Kick, YouTube, the backend...).
+pub fn http() -> &'static reqwest::Client {
+    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+        reqwest::Client::builder()
+            .user_agent(concat!("Wavyn-APP/", env!("WAVYN_VERSION")))
+            .connect_timeout(Duration::from_secs(15))
+            .build()
+            .expect("http client")
+    });
+    &CLIENT
+}
+
+/// What the server asks of the desktop app: applying the auto-start setting and running the downloaded installer.
+pub trait Host: Send + Sync {
+    fn apply_auto_start(&self, enabled: bool);
+    fn install_update(&self, installer: &Path);
+    /// The folder of the logs (logs\ of the app).
+    fn logs(&self) -> PathBuf;
+}
+
+static HOST: OnceLock<Box<dyn Host>> = OnceLock::new();
+
+pub fn host() -> Option<&'static dyn Host> {
+    HOST.get().map(|host| host.as_ref())
+}
+
+/// An error of a provider written to logs\crash-<time>.txt, with the payload that caused it.
+pub fn crash_log(
+    provider: &str,
+    platform: &str,
+    kind: &str,
+    error: &str,
+    payload: &serde_json::Value,
+) {
+    let Some(directory) = host().map(Host::logs) else {
+        return;
+    };
+    let now = chrono::Utc::now();
+    let iso = now.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let name = iso.replace('T', "_").replace(':', "-").replace('Z', "");
+    let file = directory.join(format!("crash-{name}.txt"));
+    let content = format!(
+        "[{iso}]\n\nProvider: {provider}\nPlatform: {platform}\nEvent type: {kind}\n\nError:\n{error}\n\nStreamElements payload:\n{}\n",
+        serde_json::to_string_pretty(payload).unwrap_or_default()
+    );
+    let _ = std::fs::create_dir_all(&directory);
+    match std::fs::write(&file, content) {
+        Ok(()) => tracing::error!("[CrashLog] {}", file.display()),
+        Err(e) => tracing::error!("[CrashLog] No se pudo crear el crash log: {e}"),
+    }
+}
+
+// ── The application (server/services/ApplicationService.ts) ─────────────────────────────────────────────────────────
+
+static STATE: Mutex<&'static str> = Mutex::new("stopped");
+static RESTARTING: AtomicBool = AtomicBool::new(false);
+/// One start, stop or restart at a time.
+static LIFECYCLE: LazyLock<tokio::sync::Mutex<bool>> =
+    LazyLock::new(|| tokio::sync::Mutex::new(false));
+
+pub fn state() -> &'static str {
+    *STATE.lock().unwrap()
+}
+
+fn set_state(state: &'static str) {
+    {
+        let mut current = STATE.lock().unwrap();
+        if *current == state {
+            return;
+        }
+        *current = state;
+    }
+    status::notify_changed();
+}
+
+/// The database and the defaults, before anything else (server/application/bootstrap.ts).
+pub fn bootstrap(host: Box<dyn Host>) -> anyhow::Result<()> {
+    let _ = HOST.set(host);
+    paths::create();
+    db::init()?;
+    // The chat cache was kept in SQLite before
+    for suffix in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(paths::database().join(format!("chat-cache.db{suffix}")));
+    }
+    settings::initialize_defaults()?;
+    Ok(())
+}
+
+/// Starts the modules in order (server/modules/register.ts); if one fails, the started ones are closed.
+async fn initialize_modules() -> anyhow::Result<()> {
+    if let Err(e) = ws::initialize().await {
+        shutdown_modules().await;
+        return Err(e);
+    }
+    health::initialize();
+    streamelements::initialize().await;
+    moderation::initialize();
+    oauth::initialize();
+    alerts::SCHEDULER.initialize();
+    twitch::initialize().await;
+    kick::initialize().await;
+    youtube::initialize().await;
+    Ok(())
+}
+
+/// Closes the modules in the reverse order.
+async fn shutdown_modules() {
+    youtube::shutdown().await;
+    kick::shutdown().await;
+    twitch::shutdown().await;
+    alerts::SCHEDULER.shutdown();
+    oauth::shutdown();
+    moderation::shutdown();
+    streamelements::shutdown();
+    health::shutdown();
+    ws::shutdown();
+}
+
+pub async fn initialize() -> anyhow::Result<()> {
+    let mut started = LIFECYCLE.lock().await;
+    if *started {
+        return Ok(());
+    }
+    set_state("starting");
+    match initialize_modules().await {
+        Ok(()) => {
+            *started = true;
+            set_state("running");
+            tracing::info!("Aplicación iniciada.");
+            Ok(())
+        }
+        Err(e) => {
+            set_state("stopped");
+            Err(e)
+        }
+    }
+}
+
+pub async fn shutdown() {
+    let mut started = LIFECYCLE.lock().await;
+    if !*started {
+        return;
+    }
+    set_state("stopping");
+    shutdown_modules().await;
+    *started = false;
+    set_state("stopped");
+    db::close();
+    tracing::info!("Aplicación detenida.");
+}
+
+/// Closes and starts again the connections (the menu of the tray, the settings page).
+pub async fn restart() -> anyhow::Result<()> {
+    if RESTARTING.swap(true, Ordering::SeqCst) {
+        return Ok(());
+    }
+    let result = async {
+        let mut started = LIFECYCLE.lock().await;
+        set_state("restarting");
+        tracing::info!("Reiniciando aplicación...");
+        if *started {
+            shutdown_modules().await;
+            *started = false;
+        }
+        match initialize_modules().await {
+            Ok(()) => {
+                *started = true;
+                set_state("running");
+                tracing::info!("Aplicación reiniciada.");
+                Ok(())
+            }
+            Err(e) => {
+                set_state("stopped");
+                Err(e)
+            }
+        }
+    }
+    .await;
+    RESTARTING.store(false, Ordering::SeqCst);
+    result
+}
+
+/// Downloads the update (the state goes to "updating").
+pub fn start_update() -> serde_json::Value {
+    set_state("updating");
+    update::start()
+}
+
+/// Runs the downloaded installer: the desktop app closes everything and runs it.
+pub fn install_update() -> anyhow::Result<PathBuf> {
+    let installer = update::installer_path()
+        .ok_or_else(|| anyhow::anyhow!("No hay ningún instalador preparado."))?;
+    update::mark_installing()?;
+    if let Some(host) = host() {
+        host.install_update(&installer);
+    }
+    Ok(installer)
+}
+
+// ── The platforms (server/commands/handlers/PlatformCommands.ts) ────────────────────────────────────────────────────
+
+/// Connects again the events of the account connected in Wavyn (EventSub of Twitch, webhooks of Kick).
+async fn restart_events(platform: &str) {
+    match platform {
+        TWITCH => twitch::restart().await,
+        KICK => kick::restart().await,
+        _ => {}
+    }
+}
+
+fn platforms_of(platform: Option<&str>) -> Vec<&'static str> {
+    PLATFORMS
+        .into_iter()
+        .filter(|p| platform.is_none_or(|only| only == *p))
+        .collect()
+}
+
+/// The account of a platform was connected or disconnected (OAuth, or automatically: the panels show a toast).
+pub async fn platform_account_changed(platform: &str, disconnect_reason: Option<String>) {
+    if let Some(reason) = disconnect_reason {
+        ws::publish(
+            msg::PLATFORM_DISCONNECTED,
+            serde_json::json!({ "platform": platform, "reason": reason }),
+        );
+    }
+    Box::pin(restart_events(platform)).await;
+}
+
+/// Reconnecting from the dashboard: StreamElements (recovering the missed activities) and the events of a platform, or of
+/// every one and the API of Wavyn.
+pub async fn platform_reconnect(platform: Option<&str>) {
+    if platform.is_none() {
+        tokio::spawn(health::check());
+    }
+    let tasks = platforms_of(platform)
+        .into_iter()
+        .map(|current| async move {
+            streamelements::reconnect(Some(current), true);
+            restart_events(current).await;
+        });
+    futures_util::future::join_all(tasks).await;
+    status::notify_changed();
+}
+
+/// Refreshing the status: checks the connections without cutting the ones that work; only the stopped ones start.
+pub async fn platform_check(platform: Option<&str>) {
+    let platforms = futures_util::future::join_all(platforms_of(platform).into_iter().map(
+        |current| async move {
+            streamelements::ensure_connected(current);
+            match current {
+                TWITCH => twitch::check_status().await,
+                KICK => kick::check_status().await,
+                _ => {}
+            }
+        },
+    ));
+    if platform.is_none() {
+        tokio::join!(health::check(), platforms);
+    } else {
+        platforms.await;
+    }
+    status::notify_changed();
+}

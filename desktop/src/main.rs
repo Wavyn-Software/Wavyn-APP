@@ -1,11 +1,11 @@
-//! Wavyn - APP: the page of the app (http://localhost:5180), the server it runs (server/, in Node), the updates and its
-//! icon in the tray.
+//! Wavyn - APP: the page of the app (http://localhost:5180), its server (the WebSocket of the overlays, the API and the
+//! connections to StreamElements, Twitch, Kick and YouTube), the updates and its icon in the tray.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
-mod backend;
 mod instance;
+mod server;
 mod tray;
 mod update;
 mod web;

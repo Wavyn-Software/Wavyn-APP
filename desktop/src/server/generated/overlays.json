@@ -1,0 +1,436 @@
+{
+    "chat": {
+        "settingsKey": "chat.overlay",
+        "defaults": {
+            "broadcasterBubbleColor": "#1475E1",
+            "broadcasterBadgeHeight": 18,
+            "broadcasterBubbleOpacity": 1,
+            "broadcasterBubblePosition": "left",
+            "viewerBubbleColor": "#f1f1f1",
+            "viewerBadgeHeight": 18,
+            "viewerBubbleOpacity": 1,
+            "viewerBubblePosition": "left",
+            "messageBubbleColor": "#202020",
+            "messageBubbleOpacity": 1,
+            "messageBubblePosition": "left",
+            "authorStyle": {
+                "fontSize": 16,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 700
+            },
+            "messageStyle": {
+                "fontSize": 15,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 400,
+                "fontColor": "#FFFFFF"
+            },
+            "imageHeight": 28,
+            "emoteTypeImageHeight": 80,
+            "enableEmote": {
+                "7TV": true
+            },
+            "ignoreCommands": {
+                "Twitch": false,
+                "Kick": false,
+                "YouTube": false
+            },
+            "ignoreUsers": {
+                "Twitch": [],
+                "Kick": [],
+                "YouTube": []
+            },
+            "enableChats": {
+                "Twitch": true,
+                "Kick": true,
+                "YouTube": true
+            },
+            "messageTimeout": 0,
+            "events": {
+                "withoutMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                },
+                "withMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                }
+            }
+        }
+    },
+    "wa-chat": {
+        "settingsKey": "wa-chat.overlay",
+        "defaults": {
+            "broadcasterBubbleOpacity": 1,
+            "broadcasterBubbleColor": "#1475E1",
+            "broadcasterBadgeHeight": 18,
+            "viewerBubbleOpacity": 1,
+            "viewerBubbleColor": "#202020",
+            "viewerBadgeHeight": 18,
+            "authorStyle": {
+                "fontSize": 16,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 700
+            },
+            "messageStyle": {
+                "fontSize": 15,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 400,
+                "fontColor": "#FFFFFF"
+            },
+            "imageHeight": 28,
+            "emoteTypeImageHeight": 80,
+            "enableEmote": {
+                "7TV": true
+            },
+            "ignoreCommands": {
+                "Twitch": false,
+                "Kick": false,
+                "YouTube": false
+            },
+            "ignoreUsers": {
+                "Twitch": [],
+                "Kick": [],
+                "YouTube": []
+            },
+            "enableChats": {
+                "Twitch": true,
+                "Kick": true,
+                "YouTube": true
+            },
+            "messageTimeout": 0,
+            "events": {
+                "withoutMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                },
+                "withMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                }
+            }
+        }
+    },
+    "lineal-chat": {
+        "settingsKey": "lineal-chat.overlay",
+        "defaults": {
+            "backgroundColor": "#000000",
+            "backgroundOpacity": 0.5,
+            "backgroundHeight": 50,
+            "backgroundPosition": "top",
+            "authorStyle": {
+                "fontSize": 16,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 700
+            },
+            "messageStyle": {
+                "fontSize": 15,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 400,
+                "fontColor": "#FFFFFF"
+            },
+            "imageHeight": 28,
+            "enableEmote": {
+                "7TV": true
+            },
+            "ignoreCommands": {
+                "Twitch": false,
+                "Kick": false,
+                "YouTube": false
+            },
+            "ignoreUsers": {
+                "Twitch": [],
+                "Kick": [],
+                "YouTube": []
+            },
+            "enableChats": {
+                "Twitch": true,
+                "Kick": true,
+                "YouTube": true
+            },
+            "messageTimeout": 0,
+            "events": {
+                "withoutMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                },
+                "withMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                }
+            }
+        }
+    },
+    "multi-chat": {
+        "settingsKey": "multi-chat.overlay",
+        "defaults": {
+            "enableChats": {
+                "Twitch": true,
+                "Kick": true,
+                "YouTube": true
+            },
+            "textStyle": {
+                "fontId": "inter",
+                "fontFamily": "Inter",
+                "fontSize": 15
+            }
+        }
+    },
+    "vertical-chat": {
+        "settingsKey": "vertical-chat.overlay",
+        "defaults": {
+            "authorContrastColor": "#000000",
+            "badgeHeight": 20,
+            "authorStyle": {
+                "fontSize": 16,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 700
+            },
+            "messageStyle": {
+                "fontSize": 15,
+                "fontFamily": "Inter",
+                "fontId": "inter",
+                "fontWeight": 400,
+                "fontColor": "#FFFFFF"
+            },
+            "enableChats": {
+                "Twitch": true,
+                "Kick": true,
+                "YouTube": true
+            },
+            "ignoreCommands": {
+                "Twitch": false,
+                "Kick": false,
+                "YouTube": false
+            },
+            "ignoreUsers": {
+                "Twitch": [],
+                "Kick": [],
+                "YouTube": []
+            },
+            "enableEmote": {
+                "7TV": true
+            },
+            "messageTimeout": 0,
+            "events": {
+                "withoutMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                },
+                "withMessage": {
+                    "subscription": true,
+                    "resubscription": true,
+                    "gift": true,
+                    "community-gift": true,
+                    "raid": true,
+                    "bits": true,
+                    "kicks": true,
+                    "redemption": true,
+                    "announcement": true,
+                    "other": true
+                }
+            }
+        }
+    },
+    "event": {
+        "settingsKey": "event.overlay",
+        "defaults": {
+            "visible": true,
+            "image": "",
+            "imageUrl": "",
+            "imageVisible": true,
+            "imageAlign": "center",
+            "title": "Próximo evento",
+            "subtitle": "El evento comenzará próximamente",
+            "date": "",
+            "time": "",
+            "dateFormat": "{dd}/{mm}/{aaaa}",
+            "titleStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 48,
+                "fontWeight": 700,
+                "color": "#ffffff",
+                "align": "center"
+            },
+            "subtitleStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 24,
+                "fontWeight": 400,
+                "color": "#ffffff",
+                "align": "center"
+            },
+            "dateStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 20,
+                "fontWeight": 400,
+                "color": "#ffffff",
+                "align": "center"
+            },
+            "timeStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 28,
+                "fontWeight": 600,
+                "color": "#ffffff",
+                "align": "center"
+            },
+            "countdownStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 48,
+                "fontWeight": 700,
+                "color": "#ffffff",
+                "align": "center"
+            },
+            "countdownFinishedText": "",
+            "hashtag": "",
+            "hashtagStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 20,
+                "fontWeight": 400,
+                "color": "#ffffff",
+                "align": "center"
+            }
+        }
+    },
+    "social-media": {
+        "settingsKey": "social-media.overlay",
+        "defaults": {
+            "visible": true,
+            "waitTime": 5,
+            "viewTime": 10,
+            "list": [],
+            "iconStyle": {
+                "visible": true,
+                "size": 64,
+                "color": "#FFFFFF",
+                "useDefaultColor": true
+            },
+            "titleStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 30,
+                "fontWeight": 700,
+                "color": "#FFFFFF",
+                "align": "center"
+            },
+            "subtitleStyle": {
+                "visible": true,
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 28,
+                "fontWeight": 400,
+                "color": "#FFFFFF",
+                "align": "center"
+            },
+            "width": 500,
+            "backgroundColor": "#000000",
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
+            }
+        }
+    },
+    "starting-soon": {
+        "settingsKey": "starting-soon.overlay",
+        "defaults": {
+            "customOverlay": false,
+            "html": "",
+            "css": "",
+            "js": ""
+        }
+    },
+    "ending": {
+        "settingsKey": "ending.overlay",
+        "defaults": {
+            "customOverlay": false,
+            "html": "",
+            "css": "",
+            "js": ""
+        }
+    },
+    "be-right-back": {
+        "settingsKey": "be-right-back.overlay",
+        "defaults": {
+            "customOverlay": false,
+            "html": "",
+            "css": "",
+            "js": ""
+        }
+    }
+}

@@ -78,6 +78,13 @@ pub fn set_auto_start(enabled: bool) -> anyhow::Result<()> {
 }
 
 pub fn open_in_browser(url: &str) {
+    if let Err(e) = open_url(url) {
+        tracing::error!("{e}");
+    }
+}
+
+/// Opens a URL with the browser of the system.
+pub fn open_url(url: &str) -> anyhow::Result<()> {
     let result = unsafe {
         ShellExecuteW(
             None,
@@ -90,8 +97,9 @@ pub fn open_in_browser(url: &str) {
     };
     // Values up to 32 are errors
     if result.0 as usize <= 32 {
-        tracing::error!("No se pudo abrir {url} (código {})", result.0 as usize);
+        anyhow::bail!("No se pudo abrir {url} (código {})", result.0 as usize);
     }
+    Ok(())
 }
 
 pub fn escape_xml(value: &str) -> String {

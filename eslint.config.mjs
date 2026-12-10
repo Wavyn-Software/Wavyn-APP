@@ -8,7 +8,7 @@ export default defineConfig([
     ...tsPlugin.configs["flat/recommended"],
     reactHooks.configs.flat["recommended-latest"],
 
-    globalIgnores([".react-router/**", "build/**", "desktop/**", "dist/**", "release/**", "node_modules/**", "server/node_modules/**"]),
+    globalIgnores([".react-router/**", "build/**", "desktop/**", "dist/**", "release/**", "node_modules/**"]),
 
     {
         languageOptions: {

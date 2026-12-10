@@ -43,7 +43,7 @@ yarn-error.log*
 # git
 .git-credentials
 
-# el servidor compilado y lo que se empaqueta (scripts/build-server.mjs, scripts/package-desktop.mjs)
+# lo que se empaqueta (scripts/package-desktop.mjs)
 /dist
 
 # la aplicación de escritorio (cargo)
@@ -54,9 +54,6 @@ yarn-error.log*
 
 # temporary files
 /tmp
-
-# cache
-/server/data/chat-cache.*
 
 #release
 /release

@@ -1,0 +1,1411 @@
+//! The Twitch account connected in Wavyn: its EventSub (AutoMod, redemptions, chat notices), which reconnects by itself
+//! if it falls or Twitch stops sending keepalives, and the moderation through Helix (bans, pins, messages...).
+
+use std::collections::HashSet;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
+
+use futures_util::{SinkExt, StreamExt};
+use reqwest::Method;
+use serde_json::{Map, Value, json};
+use tokio_tungstenite::tungstenite::Message;
+
+use super::{
+    TWITCH, UserError, chat, db, http, js, msg, oauth, redemptions, status, user_error, ws,
+};
+
+const API: &str = "https://api.twitch.tv/helix";
+const EVENTSUB_URL: &str = "wss://eventsub.wss.twitch.tv/ws";
+const EMOTES_CDN: &str = "https://static-cdn.jtvnw.net/emoticons/v2";
+/// The waits between retries of EventSub or the API of Twitch (the last one repeats).
+const RETRY_DELAYS_MS: [u64; 4] = [5000, 10_000, 30_000, 60_000];
+const EXPIRED_MESSAGE: &str =
+    "El token de Twitch ha caducado o no es válido. Vuelve a conectar la cuenta.";
+pub const NOT_AFFILIATE_MESSAGE: &str = "Este canal no tiene recompensas de puntos: Twitch solo las activa en los canales afiliados o partner.";
+
+/// The account isn't connected, its token expired or it lacks a permission: it has to be connected again (401).
+fn auth_error(message: impl Into<String>) -> anyhow::Error {
+    user_error(401, message)
+}
+
+pub fn is_auth_error(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<UserError>()
+        .is_some_and(|e| e.status == 401)
+}
+
+/// Twitch only has channel points in affiliate or partner channels: to the rest it answers 403 "The broadcaster must
+/// have partner or affiliate status". It isn't an error of the account.
+pub fn is_not_affiliate_error(error: &anyhow::Error) -> bool {
+    error
+        .to_string()
+        .to_lowercase()
+        .contains("partner or affiliate")
+}
+
+#[derive(Clone)]
+pub struct User {
+    pub id: String,
+    pub display_name: String,
+}
+
+struct State {
+    user: Option<User>,
+    /// The EventSub socket of now (its number) and its task.
+    socket: Option<u64>,
+    task: Option<tokio::task::JoinHandle<()>>,
+    retry: Option<tokio::task::JoinHandle<()>>,
+    shutting_down: bool,
+    health: Map<String, Value>,
+    attempts: usize,
+    session_id: Option<String>,
+    manageable: Option<(HashSet<String>, i64)>,
+}
+
+static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| {
+    Mutex::new(State {
+        user: None,
+        socket: None,
+        task: None,
+        retry: None,
+        shutting_down: false,
+        health: disabled_health(),
+        attempts: 0,
+        session_id: None,
+        manageable: None,
+    })
+});
+static SOCKETS: AtomicU64 = AtomicU64::new(0);
+
+fn disabled_health() -> Map<String, Value> {
+    let mut health = Map::new();
+    health.insert("state".into(), json!("disabled"));
+    health.insert("text".into(), json!("Sin cuenta conectada"));
+    health
+}
+
+fn connected() -> bool {
+    oauth::access_token_stored(TWITCH).is_some()
+}
+
+/// Merges the fields into the health of EventSub and tells the panels.
+fn set_health(fields: Value) {
+    {
+        let mut state = STATE.lock().unwrap();
+        if let Value::Object(fields) = fields {
+            state.health.extend(fields);
+        }
+    }
+    status::notify_changed();
+}
+
+/// The same, without telling the panels (the close of the socket will).
+fn mark_health(fields: Value) {
+    let mut state = STATE.lock().unwrap();
+    if let Value::Object(fields) = fields {
+        state.health.extend(fields);
+    }
+}
+
+pub fn events_health() -> Value {
+    if !connected() {
+        return Value::Object(disabled_health());
+    }
+    Value::Object(STATE.lock().unwrap().health.clone())
+}
+
+// ── Helix ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+async fn access_token() -> anyhow::Result<String> {
+    match oauth::access_token(TWITCH).await {
+        Ok(Some(token)) => Ok(token),
+        Ok(None) => Err(auth_error(
+            "Twitch no está conectado. Inicia sesión con Twitch desde Wavyn.",
+        )),
+        Err(_) => Err(auth_error(EXPIRED_MESSAGE)),
+    }
+}
+
+fn client_id() -> anyhow::Result<String> {
+    // The Client ID of the OAuth app registered in Twitch
+    oauth::client_id(TWITCH).ok_or_else(|| {
+        anyhow::anyhow!(
+            "No se ha podido obtener el Client ID de Twitch. Vuelve a conectar la cuenta."
+        )
+    })
+}
+
+async fn send(
+    method: &Method,
+    endpoint: &str,
+    body: Option<&Value>,
+    token: &str,
+    client: &str,
+) -> anyhow::Result<reqwest::Response> {
+    let mut request = http()
+        .request(method.clone(), format!("{API}{endpoint}"))
+        .bearer_auth(token)
+        .header("Client-Id", client)
+        .timeout(Duration::from_secs(30));
+    if let Some(body) = body {
+        request = request.json(body);
+    }
+    Ok(request.send().await?)
+}
+
+async fn error_message(response: reqwest::Response) -> String {
+    response
+        .json::<Value>()
+        .await
+        .ok()
+        .and_then(|v| v.get("message").and_then(Value::as_str).map(String::from))
+        .unwrap_or_default()
+}
+
+fn forget_user() {
+    STATE.lock().unwrap().user = None;
+}
+
+async fn request(method: Method, endpoint: &str, body: Option<Value>) -> anyhow::Result<Value> {
+    let client = client_id()?;
+    let token = access_token().await?;
+    let mut response = send(&method, endpoint, body.as_ref(), &token, &client).await?;
+    if response.status().as_u16() == 401 {
+        let details = error_message(response).await;
+        // Revoked or expired early (not a missing scope): renewed and tried once more
+        let refreshed = if details.to_lowercase().contains("scope") {
+            None
+        } else {
+            oauth::refresh(TWITCH, Some(&token)).await.ok()
+        };
+        match refreshed {
+            Some(refreshed) => {
+                response = send(&method, endpoint, body.as_ref(), &refreshed, &client).await?
+            }
+            None => return Err(failure(401, details).await),
+        }
+    }
+    let code = response.status().as_u16();
+    if !response.status().is_success() {
+        let details = error_message(response).await;
+        return Err(failure(code, details).await);
+    }
+    // Some requests of Twitch answer 204 without a body
+    if code == 204 {
+        return Ok(Value::Null);
+    }
+    let text = response.text().await?;
+    Ok(serde_json::from_str(&text).unwrap_or(Value::Null))
+}
+
+/// The error of an answer of Helix that failed.
+async fn failure(code: u16, details: String) -> anyhow::Error {
+    let lower = details.to_lowercase();
+    // Twitch also answers 401 when a scope is missing: the account is disconnected to connect it again with it
+    if code == 401 && lower.contains("scope") {
+        let message = format!(
+            "La cuenta de Twitch conectada no tiene el permiso necesario ({details}). Vuelve a conectarla aceptando ese permiso."
+        );
+        forget_user();
+        oauth::disconnect(TWITCH, &message, None).await;
+        return auth_error(message);
+    }
+    if code == 401 {
+        forget_user();
+        oauth::disconnect(TWITCH, EXPIRED_MESSAGE, None).await;
+        return auth_error(EXPIRED_MESSAGE);
+    }
+    // EventSub answers 403 "subscription missing proper authorization" when the token lacks the scope
+    if code == 403 && (lower.contains("missing proper authorization") || lower.contains("scope")) {
+        let message = format!("A la cuenta de Twitch conectada le faltan permisos ({details}).");
+        forget_user();
+        oauth::disconnect(TWITCH, &message, None).await;
+        return auth_error(message);
+    }
+    if code == 403 {
+        return anyhow::anyhow!(
+            "Twitch ha denegado la acción. Comprueba los permisos OAuth y los permisos de moderación.{}",
+            if details.is_empty() {
+                String::new()
+            } else {
+                format!(" {details}")
+            }
+        );
+    }
+    let reason = if details.is_empty() {
+        reqwest::StatusCode::from_u16(code)
+            .ok()
+            .and_then(|s| s.canonical_reason())
+            .unwrap_or("")
+            .to_string()
+    } else {
+        details
+    };
+    anyhow::anyhow!("Error de Twitch ({code}): {reason}")
+}
+
+fn query(params: &[(&str, &str)]) -> String {
+    params
+        .iter()
+        .map(|(k, v)| {
+            format!(
+                "{k}={}",
+                percent_encoding::utf8_percent_encode(v, percent_encoding::NON_ALPHANUMERIC)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
+fn first(response: &Value) -> Option<&Value> {
+    response.get("data").and_then(|d| d.get(0))
+}
+
+async fn authenticated_user() -> anyhow::Result<User> {
+    if let Some(user) = STATE.lock().unwrap().user.clone() {
+        return Ok(user);
+    }
+    let response = request(Method::GET, "/users", None).await?;
+    let user = first(&response).ok_or_else(|| {
+        anyhow::anyhow!("No se ha podido obtener el usuario autenticado de Twitch.")
+    })?;
+    let user = User {
+        id: js::string_or(user.get("id"), ""),
+        display_name: js::string_or(user.get("display_name"), ""),
+    };
+    STATE.lock().unwrap().user = Some(user.clone());
+    Ok(user)
+}
+
+// ── EventSub ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+fn clear_timers(state: &mut State) {
+    if let Some(retry) = state.retry.take() {
+        retry.abort();
+    }
+}
+
+fn initialize_boxed() -> Pin<Box<dyn Future<Output = ()> + Send>> {
+    Box::pin(initialize())
+}
+
+/// Prepares the account and EventSub again later, with growing waits.
+fn schedule_retry(reason: String) {
+    let delay = {
+        let mut state = STATE.lock().unwrap();
+        if state.shutting_down {
+            return;
+        }
+        clear_timers(&mut state);
+        let delay = RETRY_DELAYS_MS[state.attempts.min(RETRY_DELAYS_MS.len() - 1)];
+        state.attempts += 1;
+        state.retry = Some(tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(delay)).await;
+            STATE.lock().unwrap().retry = None;
+            initialize_boxed().await;
+        }));
+        delay
+    };
+    set_health(json!({
+        "state": "connecting",
+        "text": "Reconectando...",
+        "error": reason,
+        "retryAt": db::now_ms() + delay as i64,
+    }));
+}
+
+pub async fn initialize() {
+    let attempts = {
+        let mut state = STATE.lock().unwrap();
+        state.shutting_down = false;
+        state.user = None;
+        clear_timers(&mut state);
+        state.attempts
+    };
+    // The start of Wavyn isn't blocked if Twitch isn't connected
+    if !connected() {
+        set_health(
+            json!({ "state": "disabled", "text": "Sin cuenta conectada", "error": null, "retryAt": null }),
+        );
+        return;
+    }
+    set_health(json!({
+        "state": "connecting",
+        "text": if attempts > 0 { "Reconectando..." } else { "Conectando..." },
+        "retryAt": null,
+    }));
+    match authenticated_user().await {
+        Ok(user) => {
+            redemptions::register_resolver(TWITCH);
+            connect_eventsub(user);
+            tracing::info!("[TwitchModeration] Cuenta de Twitch preparada.");
+        }
+        Err(error) => {
+            forget_user();
+            if is_auth_error(&error) {
+                // The account is disconnected: it has to be connected again
+                tracing::warn!("[TwitchModeration] {error}");
+                set_health(json!({
+                    "state": "error",
+                    "text": "Vuelve a conectar Twitch",
+                    "error": "Vuelve a conectar la cuenta de Twitch.",
+                    "retryAt": null,
+                }));
+            } else {
+                // The API of Twitch down, without connection...: tried again
+                tracing::error!("[TwitchModeration] No se pudo preparar la cuenta: {error:#}");
+                schedule_retry(
+                    "No se puede conectar con Twitch. Se volverá a intentar automáticamente."
+                        .into(),
+                );
+            }
+        }
+    }
+}
+
+/// Refreshing the status (dashboard), without cutting a connection that works: validates the token and that the session
+/// of EventSub still has active subscriptions. If it is stopped, it connects again.
+pub async fn check_status() {
+    if !connected() {
+        set_health(
+            json!({ "state": "disabled", "text": "Sin cuenta conectada", "error": null, "retryAt": null }),
+        );
+        return;
+    }
+    let (retrying, socket) = {
+        let state = STATE.lock().unwrap();
+        (state.retry.is_some(), state.socket)
+    };
+    // Already reconnecting: the pending retry takes care
+    if retrying {
+        return;
+    }
+    let Some(socket) = socket else {
+        initialize().await;
+        return;
+    };
+    let checked = async {
+        forget_user();
+        authenticated_user().await?;
+        let Some(session) = STATE.lock().unwrap().session_id.clone() else {
+            return Ok(true);
+        };
+        let response = request(Method::GET, "/eventsub/subscriptions?status=enabled", None).await?;
+        let active = response
+            .get("data")
+            .and_then(Value::as_array)
+            .map(|subscriptions| {
+                subscriptions
+                    .iter()
+                    .filter(|s| {
+                        s.pointer("/transport/session_id").and_then(Value::as_str) == Some(&session)
+                    })
+                    .count()
+            })
+            .unwrap_or(0);
+        anyhow::Ok(active > 0)
+    }
+    .await;
+    match checked {
+        Ok(true) => set_health(json!({})),
+        Ok(false) => {
+            // Twitch left the session without subscriptions: no event would arrive
+            terminate(
+                socket,
+                json!({ "state": "connecting", "error": "Twitch ha dejado de enviar eventos. Se volverá a intentar automáticamente." }),
+            );
+        }
+        Err(error) if is_auth_error(&error) => set_health(json!({
+            "state": "error",
+            "text": "Vuelve a conectar Twitch",
+            "error": "Vuelve a conectar la cuenta de Twitch.",
+            "retryAt": null,
+        })),
+        Err(_) => set_health(json!({
+            "state": "error",
+            "text": "No se puede conectar con Twitch",
+            "error": "No se puede conectar con Twitch. Inténtalo de nuevo en unos minutos.",
+        })),
+    }
+}
+
+/// The account connected or disconnected from Wavyn, or the reconnect button of the dashboard.
+pub async fn restart() {
+    shutdown().await;
+    {
+        let mut state = STATE.lock().unwrap();
+        state.manageable = None;
+        state.attempts = 0;
+    }
+    initialize().await;
+}
+
+pub async fn shutdown() {
+    let mut state = STATE.lock().unwrap();
+    state.shutting_down = true;
+    state.user = None;
+    clear_timers(&mut state);
+    close_socket(&mut state);
+}
+
+fn close_socket(state: &mut State) {
+    state.socket = None;
+    if let Some(task) = state.task.take() {
+        task.abort();
+    }
+}
+
+fn connect_eventsub(user: User) {
+    let mut state = STATE.lock().unwrap();
+    if state.shutting_down || state.socket.is_some() {
+        return;
+    }
+    let socket = SOCKETS.fetch_add(1, Ordering::SeqCst) + 1;
+    state.socket = Some(socket);
+    state.task = Some(tokio::spawn(run(socket, user)));
+}
+
+fn is_current(socket: u64) -> bool {
+    STATE.lock().unwrap().socket == Some(socket)
+}
+
+/// Ends the session from outside (a dead session): the close schedules the retry.
+fn terminate(socket: u64, health: Value) {
+    {
+        let mut state = STATE.lock().unwrap();
+        if state.socket != Some(socket) {
+            return;
+        }
+        if let Some(task) = state.task.take() {
+            task.abort();
+        }
+    }
+    mark_health(health);
+    closed(socket, 1006);
+}
+
+fn closed(socket: u64, code: u16) {
+    let reason = {
+        let mut state = STATE.lock().unwrap();
+        if state.socket != Some(socket) {
+            return;
+        }
+        state.socket = None;
+        state.task = None;
+        let online = state.health.get("state") == Some(&json!("online"));
+        let error = state
+            .health
+            .get("error")
+            .and_then(Value::as_str)
+            .map(String::from);
+        match error {
+            Some(error) if !online => error,
+            _ => "Se ha perdido la conexión con Twitch. Se volverá a intentar automáticamente."
+                .into(),
+        }
+    };
+    tracing::warn!("[TwitchEventSub] Conexión cerrada ({code})");
+    schedule_retry(reason);
+}
+
+type Stream =
+    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+async fn run(socket: u64, user: User) {
+    let code = session(socket, &user).await;
+    closed(socket, code);
+}
+
+/// The EventSub connection, following the session_reconnect of Twitch, until it closes or stops sending keepalives.
+async fn session(socket: u64, user: &User) -> u16 {
+    let mut stream: Stream = match tokio_tungstenite::connect_async(EVENTSUB_URL).await {
+        Ok((stream, _)) => stream,
+        Err(e) => {
+            tracing::error!("[TwitchEventSub] EventSub WebSocket error: {e}");
+            return 1006;
+        }
+    };
+    let mut keepalive = Duration::from_secs(30);
+    // The new connection of a session_reconnect inherits the subscriptions
+    let mut reconnected = false;
+    loop {
+        let next = tokio::time::timeout(keepalive, stream.next()).await;
+        let message = match next {
+            Err(_) => {
+                tracing::warn!(
+                    "[TwitchEventSub] Twitch ha dejado de enviar keepalives: se reconecta."
+                );
+                mark_health(json!({
+                    "state": "connecting",
+                    "error": "Twitch ha dejado de enviar eventos. Se volverá a intentar automáticamente.",
+                }));
+                return 1006;
+            }
+            Ok(None) => return 1006,
+            Ok(Some(Err(e))) => {
+                tracing::error!("[TwitchEventSub] EventSub WebSocket error: {e}");
+                return 1006;
+            }
+            Ok(Some(Ok(Message::Close(frame)))) => {
+                return frame.map(|f| u16::from(f.code)).unwrap_or(1005);
+            }
+            Ok(Some(Ok(Message::Ping(data)))) => {
+                let _ = stream.send(Message::Pong(data)).await;
+                continue;
+            }
+            Ok(Some(Ok(Message::Text(text)))) => text.to_string(),
+            Ok(Some(Ok(_))) => continue,
+        };
+        if !is_current(socket) {
+            return 1000;
+        }
+        STATE
+            .lock()
+            .unwrap()
+            .health
+            .insert("lastMessageAt".into(), json!(db::now_ms()));
+        let Ok(frame) = serde_json::from_str::<Value>(&message) else {
+            continue;
+        };
+        match frame
+            .pointer("/metadata/message_type")
+            .and_then(Value::as_str)
+        {
+            Some("session_reconnect") => {
+                if let Some(url) = frame
+                    .pointer("/payload/session/reconnect_url")
+                    .and_then(Value::as_str)
+                {
+                    match tokio_tungstenite::connect_async(url).await {
+                        Ok((replacement, _)) => {
+                            let _ = stream.close(None).await;
+                            stream = replacement;
+                            reconnected = true;
+                        }
+                        Err(e) => {
+                            tracing::error!("[TwitchEventSub] EventSub WebSocket error: {e}");
+                            return 1006;
+                        }
+                    }
+                }
+            }
+            Some("session_welcome") => {
+                let seconds = frame
+                    .pointer("/payload/session/keepalive_timeout_seconds")
+                    .and_then(js::number)
+                    .unwrap_or(0.0);
+                if seconds > 0.0 {
+                    keepalive = Duration::from_secs_f64(seconds + 10.0);
+                }
+                let session_id = frame
+                    .pointer("/payload/session/id")
+                    .and_then(Value::as_str)
+                    .map(String::from);
+                STATE.lock().unwrap().session_id = session_id.clone();
+                if reconnected {
+                    continue;
+                }
+                let Some(session_id) = session_id else {
+                    continue;
+                };
+                // The subscriptions are made in parallel while the keepalives keep arriving
+                let user = user.clone();
+                tokio::spawn(async move {
+                    subscribe(socket, &user, &session_id).await;
+                });
+            }
+            Some("notification") => {
+                let kind = frame
+                    .pointer("/payload/subscription/type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let event = frame
+                    .pointer("/payload/event")
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                if kind == "automod.message.hold" {
+                    automod_held(&event);
+                } else {
+                    let kind = kind.to_string();
+                    let broadcaster = user.id.clone();
+                    tokio::spawn(async move { process_event(&kind, event, &broadcaster).await });
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+async fn subscribe(socket: u64, user: &User, session_id: &str) {
+    // Each subscription on its own: if the permission of one is missing, the rest keep working
+    let subscriptions = [
+        (
+            "automod.message.hold",
+            json!({ "broadcaster_user_id": user.id, "moderator_user_id": user.id }),
+            "mensajes retenidos por AutoMod",
+            "moderator:manage:automod",
+        ),
+        (
+            "channel.channel_points_custom_reward_redemption.add",
+            json!({ "broadcaster_user_id": user.id }),
+            "canjes de recompensas",
+            "channel:manage:redemptions",
+        ),
+        (
+            "channel.channel_points_custom_reward_redemption.update",
+            json!({ "broadcaster_user_id": user.id }),
+            "cambios de estado de los canjes",
+            "channel:manage:redemptions",
+        ),
+        (
+            "channel.chat.notification",
+            json!({ "broadcaster_user_id": user.id, "user_id": user.id }),
+            "avisos del chat",
+            "user:read:chat",
+        ),
+    ];
+    let total = subscriptions.len();
+    let results = futures_util::future::join_all(subscriptions.into_iter().map(|(kind, condition, label, scope)| async move {
+        let body = json!({
+            "type": kind,
+            "version": "1",
+            "condition": condition,
+            "transport": { "method": "websocket", "session_id": session_id },
+        });
+        match request(Method::POST, "/eventsub/subscriptions", Some(body)).await {
+            Ok(_) => {
+                tracing::info!("[TwitchEventSub] Suscripción a {label} activa.");
+                0
+            }
+            // A channel without points: there are no redemptions to listen to
+            Err(error) if is_not_affiliate_error(&error) => {
+                tracing::info!("[TwitchEventSub] Sin {label}: el canal no es afiliado ni partner.");
+                1
+            }
+            Err(error) => {
+                tracing::error!(
+                    "[TwitchEventSub] No se pudo suscribir a {label}. Reconecta Twitch y acepta el scope {scope}: {error:#}"
+                );
+                2
+            }
+        }
+    }))
+    .await;
+    if !is_current(socket) {
+        return;
+    }
+    let failed = results.iter().filter(|r| **r == 2).count();
+    let not_applicable = results.iter().filter(|r| **r == 1).count();
+    if failed > 0 && failed + not_applicable == total {
+        // Without any subscription Twitch closes the session: tried again
+        terminate(
+            socket,
+            json!({ "error": "Twitch no ha aceptado la suscripción a los eventos. Se volverá a intentar automáticamente." }),
+        );
+        return;
+    }
+    STATE.lock().unwrap().attempts = 0;
+    set_health(json!({
+        "state": if failed > 0 { "error" } else { "online" },
+        "text": if failed > 0 {
+            format!("Faltan {failed} de {} suscripciones", total - not_applicable)
+        } else {
+            "Recibiendo eventos".into()
+        },
+        "error": if failed > 0 { Some("Vuelve a conectar la cuenta de Twitch y acepta todos los permisos.") } else { None },
+        "retryAt": null,
+    }));
+}
+
+fn automod_held(event: &Value) {
+    let text = |key: &str| match event.get(key) {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(js::string(v)),
+    };
+    let (Some(id), Some(user_id)) = (
+        text("message_id").filter(|v| !v.is_empty()),
+        text("user_id").filter(|v| !v.is_empty()),
+    ) else {
+        return;
+    };
+    let message = match event.get("message") {
+        Some(Value::String(text)) => text.clone(),
+        Some(message) => js::string_or(message.get("text"), ""),
+        None => String::new(),
+    };
+    let held_at = event
+        .get("held_at")
+        .and_then(Value::as_str)
+        .filter(|at| !at.is_empty())
+        .and_then(js::parse_date)
+        .unwrap_or_else(db::now_ms);
+    let held = js::compact(json!({
+        "id": id,
+        "platform": "Twitch",
+        "user": {
+            "id": user_id,
+            "username": text("user_login").or_else(|| text("user_name")).unwrap_or_else(|| "unknown".into()),
+            "displayName": text("user_name").or_else(|| text("user_login")).unwrap_or_else(|| "Unknown".into()),
+        },
+        "message": message,
+        "heldAt": held_at,
+        "level": js::number_or(event.get("level"), 0.0),
+        "category": event.get("category"),
+    }));
+    ws::publish(msg::AUTOMOD_HELD, held);
+}
+
+// ── The events (server/modules/twitch/services/TwitchEventProcessor.ts) ─────────────────────────────────────────────
+
+fn redemption_status(status: Option<&Value>) -> &'static str {
+    match status.and_then(Value::as_str) {
+        Some("fulfilled") => "fulfilled",
+        Some("canceled") => "canceled",
+        _ => "pending",
+    }
+}
+
+async fn process_event(kind: &str, event: Value, broadcaster: &str) {
+    if event.is_null() {
+        return;
+    }
+    match kind {
+        "channel.channel_points_custom_reward_redemption.add" => redemption(&event).await,
+        "channel.channel_points_custom_reward_redemption.update" => {
+            redemptions::update_status(
+                TWITCH,
+                &js::string_or(event.get("id"), "undefined"),
+                redemption_status(event.get("status")),
+            );
+        }
+        "channel.chat.notification" => notification(&event, broadcaster).await,
+        _ => {}
+    }
+}
+
+async fn redemption(event: &Value) {
+    let reward = event.get("reward").cloned().unwrap_or(Value::Null);
+    let reward_id = js::string_or(reward.get("id"), "");
+    let status = redemption_status(event.get("status"));
+    // The ones that skip the queue arrive completed: nothing to manage
+    let manageable = status == "pending" && is_manageable_reward(&reward_id).await;
+    let login = event.get("user_login").filter(|v| !v.is_null());
+    redemptions::record(
+        TWITCH,
+        redemptions::Event {
+            redemption: json!({
+                "id": js::string_or(event.get("id"), "undefined"),
+                "rewardId": reward_id,
+                "rewardTitle": js::string_or(reward.get("title"), "Recompensa"),
+                "cost": js::number_or(reward.get("cost"), 0.0),
+                "status": status,
+                "manageable": manageable,
+            }),
+            user: json!({
+                "id": js::string_or(event.get("user_id"), "undefined"),
+                "username": js::string_or(login, ""),
+                "displayName": js::string_or(event.get("user_name").filter(|v| !v.is_null()).or(login), ""),
+            }),
+            message: js::string_or(event.get("user_input"), ""),
+            redeemed_at: event
+                .get("redeemed_at")
+                .and_then(Value::as_str)
+                .filter(|at| !at.is_empty())
+                .and_then(js::parse_date)
+                .unwrap_or_else(db::now_ms),
+            color: None,
+        },
+    );
+}
+
+/// The fragments of a Twitch message (EventSub) as the ones of the chat: emotes with their image.
+pub fn map_fragments(fragments: Option<&Value>) -> Vec<Value> {
+    fragments
+        .and_then(Value::as_array)
+        .map(|fragments| {
+            fragments
+                .iter()
+                .map(|fragment| {
+                    let emote = fragment
+                        .pointer("/emote/id")
+                        .filter(|id| !id.is_null() && id.as_str() != Some(""));
+                    match emote {
+                        Some(id) if fragment.get("type").and_then(Value::as_str) == Some("emote") => json!({
+                            "type": "emote",
+                            "text": fragment.get("text"),
+                            "imageUrl": format!("{EMOTES_CDN}/{}/default/dark/3.0", js::string(id)),
+                        }),
+                        // Cheermotes and mentions are shown as text
+                        _ => js::compact(json!({ "type": "text", "text": fragment.get("text") })),
+                    }
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn plural(count: f64, one: &str, many: &str) -> String {
+    format!(
+        "{} {}",
+        js::es_number(count),
+        if count == 1.0 { one } else { many }
+    )
+}
+
+/// "1000" → "nivel 1"; Prime.
+fn tier_label(tier: Option<&Value>, prime: bool) -> String {
+    if prime {
+        return "Prime".into();
+    }
+    let tier = js::string_or(tier, "1000");
+    let level = tier
+        .chars()
+        .next()
+        .map(|c| c.to_string())
+        .and_then(|c| js::number_from_str(&c))
+        .filter(|n| *n != 0.0 && !n.is_nan())
+        .unwrap_or(1.0);
+    format!("nivel {}", js::format_number(level))
+}
+
+/// The notice of channel.chat.notification in Spanish, as the chat of Twitch shows it. None for the ones not shown.
+fn describe_notification(event: &Value) -> Option<Value> {
+    let get = |value: &Value, key: &str| value.get(key).filter(|v| !v.is_null()).cloned();
+    let text = |value: &Value, key: &str| get(value, key).map(|v| js::string(&v));
+    let number = |value: &Value, key: &str, fallback: f64| {
+        get(value, key)
+            .and_then(|v| js::number(&v))
+            .unwrap_or(if get(value, key).is_some() {
+                f64::NAN
+            } else {
+                fallback
+            })
+    };
+    let truthy = |value: &Value, key: &str| match value.get(key) {
+        None | Some(Value::Null) | Some(Value::Bool(false)) => false,
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
+        _ => true,
+    };
+    let name = if truthy(event, "chatter_is_anonymous") {
+        "Un anónimo".to_string()
+    } else {
+        text(event, "chatter_user_name")
+            .or_else(|| text(event, "chatter_user_login"))
+            .unwrap_or_else(|| "Alguien".into())
+    };
+    // In a shared chat the notices of the other channel arrive as shared_chat_<type>
+    let notice = js::string_or(event.get("notice_type"), "");
+    let kind = notice
+        .strip_prefix("shared_chat_")
+        .unwrap_or(&notice)
+        .to_string();
+    let empty = json!({});
+    let data = get(event, &notice)
+        .or_else(|| get(event, &kind))
+        .unwrap_or(empty);
+    let gifter = |data: &Value| {
+        if truthy(data, "gifter_is_anonymous") {
+            "un anónimo".to_string()
+        } else {
+            text(data, "gifter_user_name").unwrap_or_else(|| "alguien".into())
+        }
+    };
+    let amount_or_none = |n: f64| {
+        if n == 0.0 || n.is_nan() {
+            Value::Null
+        } else {
+            js::json_number(n)
+        }
+    };
+    let event = match kind.as_str() {
+        "sub" => {
+            let months = number(&data, "duration_months", 1.0);
+            json!({
+                "kind": "subscription",
+                "text": format!(
+                    "{name} se ha suscrito con {}{}.",
+                    tier_label(data.get("sub_tier"), truthy(&data, "is_prime")),
+                    if months > 1.0 { format!(" por {}", plural(months, "mes", "meses")) } else { String::new() }
+                ),
+            })
+        }
+        "resub" => {
+            let cumulative = number(&data, "cumulative_months", 0.0);
+            let streak = number(&data, "streak_months", 0.0);
+            js::compact(json!({
+                "kind": "resubscription",
+                "text": format!(
+                    "{name} ha renovado su suscripción con {}.{}{}",
+                    tier_label(data.get("sub_tier"), truthy(&data, "is_prime")),
+                    if cumulative > 1.0 { format!(" ¡Lleva {}!", plural(cumulative, "mes", "meses")) } else { String::new() },
+                    if streak > 1.0 { format!(" Racha de {}.", plural(streak, "mes", "meses")) } else { String::new() }
+                ),
+                "amount": amount_or_none(cumulative),
+            }))
+        }
+        "sub_gift" => {
+            // The gifts of a community gift arrive one by one after community_sub_gift: not repeated
+            if truthy(&data, "community_gift_id") {
+                return None;
+            }
+            let months = number(&data, "duration_months", 1.0);
+            json!({
+                "kind": "gift",
+                "text": format!(
+                    "{name} ha regalado una suscripción de {}{} a {}.",
+                    tier_label(data.get("sub_tier"), false),
+                    if months > 1.0 { format!(" de {}", plural(months, "mes", "meses")) } else { String::new() },
+                    text(&data, "recipient_user_name")
+                        .or_else(|| text(&data, "recipient_user_login"))
+                        .unwrap_or_else(|| "alguien".into())
+                ),
+            })
+        }
+        "community_sub_gift" => {
+            let total = number(&data, "total", 1.0);
+            let cumulative = number(&data, "cumulative_total", 0.0);
+            json!({
+                "kind": "community-gift",
+                "text": format!(
+                    "{name} ha regalado {} de {} a la comunidad.{}",
+                    plural(total, "suscripción", "suscripciones"),
+                    tier_label(data.get("sub_tier"), false),
+                    if cumulative > total {
+                        format!(" ¡Lleva {} en el canal!", plural(cumulative, "regalada", "regaladas"))
+                    } else {
+                        String::new()
+                    }
+                ),
+                "amount": js::json_number(total),
+            })
+        }
+        "gift_paid_upgrade" => json!({
+            "kind": "subscription",
+            "text": format!("{name} continúa la suscripción que le regaló {}.", gifter(&data)),
+        }),
+        "prime_paid_upgrade" => json!({
+            "kind": "subscription",
+            "text": format!("{name} ha pasado de Prime a una suscripción de {}.", tier_label(data.get("sub_tier"), false)),
+        }),
+        "pay_it_forward" => json!({
+            "kind": "gift",
+            "text": format!("{name} devuelve el favor del regalo de {}.", gifter(&data)),
+        }),
+        "raid" => {
+            let viewers = number(&data, "viewer_count", 0.0);
+            json!({
+                "kind": "raid",
+                "text": format!(
+                    "{} está haciendo raid con {}.",
+                    text(&data, "user_name").unwrap_or_else(|| name.clone()),
+                    plural(viewers, "espectador", "espectadores")
+                ),
+                "amount": js::json_number(viewers),
+            })
+        }
+        "announcement" => json!({ "kind": "announcement", "text": format!("Anuncio de {name}") }),
+        "bits_badge_tier" => {
+            let tier = number(&data, "tier", 0.0);
+            js::compact(json!({
+                "kind": "bits",
+                "text": format!("{name} ha desbloqueado la insignia de {} bits.", js::es_number(tier)),
+                "amount": amount_or_none(tier),
+            }))
+        }
+        "charity_donation" => {
+            let amount = match get(&data, "amount") {
+                Some(amount) if truthy(&data, "amount") => {
+                    let value = amount.get("value").and_then(js::number).unwrap_or(f64::NAN);
+                    let places = number(&amount, "decimal_place", 0.0);
+                    value / 10f64.powf(places)
+                }
+                _ => 0.0,
+            };
+            json!({
+                "kind": "other",
+                "text": format!(
+                    "{name} ha donado {} {} a {}.",
+                    js::es_number(amount),
+                    data.pointer("/amount/currency").filter(|c| !c.is_null()).map(js::string).unwrap_or_default(),
+                    text(&data, "charity_name").unwrap_or_else(|| "una ONG".into())
+                ),
+            })
+        }
+        "unraid" => return None,
+        _ => {
+            if !truthy(event, "system_message") {
+                return None;
+            }
+            json!({ "kind": "other", "text": js::string_or(event.get("system_message"), "") })
+        }
+    };
+    Some(event)
+}
+
+async fn notification(event: &Value, broadcaster: &str) {
+    let Some(description) = describe_notification(event) else {
+        return;
+    };
+    let id = match event.get("message_id") {
+        None | Some(Value::Null) => return,
+        Some(Value::String(s)) if s.is_empty() => return,
+        Some(id) => js::string(id),
+    };
+    let empty = Vec::new();
+    let badges = chat::twitch_badges(
+        broadcaster,
+        event
+            .get("badges")
+            .and_then(Value::as_array)
+            .unwrap_or(&empty),
+    )
+    .await;
+    let login = event.get("chatter_user_login").filter(|v| !v.is_null());
+    let anonymous = event
+        .get("chatter_is_anonymous")
+        .is_some_and(|v| !v.is_null() && v != &json!(false));
+    let fragments: Vec<Value> = map_fragments(event.pointer("/message/fragments"))
+        .into_iter()
+        .filter(|f| {
+            f.get("text")
+                .and_then(Value::as_str)
+                .is_some_and(|t| !t.trim().is_empty())
+                || f.get("type").and_then(Value::as_str) == Some("emote")
+        })
+        .collect();
+    let message = json!({
+        "id": format!("notification:twitch:{id}"),
+        "platform": TWITCH,
+        "system": true,
+        "user": js::compact(json!({
+            "id": js::string_or(event.get("chatter_user_id"), ""),
+            "username": js::string_or(login, ""),
+            "displayName": if anonymous {
+                "Anónimo".to_string()
+            } else {
+                js::string_or(event.get("chatter_user_name").filter(|v| !v.is_null()).or(login), "")
+            },
+            "color": event.get("color").filter(|c| c.as_str().is_some_and(|c| !c.is_empty())),
+        })),
+        "timestamp": db::now_ms(),
+        "badges": badges,
+        "event": description,
+        "fragments": fragments,
+    });
+    ws::publish(msg::CHAT_MESSAGE, message);
+}
+
+// ── Rewards and moderation ───────────────────────────────────────────────────────────────────────────────────────────
+
+/// If Wavyn can complete or reject the redemptions of the reward: Twitch only lets with the rewards created by the same
+/// Client ID. Asked again if the reward isn't in the list (it can be new).
+pub async fn is_manageable_reward(reward_id: &str) -> bool {
+    let cached = STATE.lock().unwrap().manageable.clone();
+    let fresh = cached
+        .as_ref()
+        .is_some_and(|(ids, at)| db::now_ms() - at <= 60_000 && ids.contains(reward_id));
+    if fresh {
+        return true;
+    }
+    let ids = async {
+        let user = authenticated_user().await?;
+        let endpoint = format!(
+            "/channel_points/custom_rewards?{}",
+            query(&[
+                ("broadcaster_id", &user.id),
+                ("only_manageable_rewards", "true")
+            ])
+        );
+        let response = request(Method::GET, &endpoint, None).await?;
+        anyhow::Ok(
+            response
+                .get("data")
+                .and_then(Value::as_array)
+                .map(|rewards| {
+                    rewards
+                        .iter()
+                        .map(|r| js::string_or(r.get("id"), ""))
+                        .collect()
+                })
+                .unwrap_or_default(),
+        )
+    }
+    .await
+    .unwrap_or_else(|error| {
+        // Without channel:manage:redemptions (or a channel without points): none can be managed
+        if !is_not_affiliate_error(&error) {
+            tracing::warn!(
+                "[TwitchRedemptions] No se pudieron obtener las recompensas gestionables: {error:#}"
+            );
+        }
+        HashSet::new()
+    });
+    let manageable = ids.contains(reward_id);
+    STATE.lock().unwrap().manageable = Some((ids, db::now_ms()));
+    manageable
+}
+
+/// The rewards of the channel (all of them) for the variants of the points alert.
+pub async fn list_rewards() -> anyhow::Result<Vec<Value>> {
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/channel_points/custom_rewards?{}",
+        query(&[("broadcaster_id", &user.id)])
+    );
+    let response = request(Method::GET, &endpoint, None).await?;
+    Ok(response
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|rewards| {
+            rewards
+                .iter()
+                .map(|r| json!({ "id": r.get("id"), "title": r.get("title"), "cost": r.get("cost") }))
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+/// CANCELED gives the points back to the user. Requires channel:manage:redemptions.
+pub async fn update_redemption_status(
+    reward_id: &str,
+    redemption_id: &str,
+    status: &str,
+) -> anyhow::Result<()> {
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/channel_points/custom_rewards/redemptions?{}",
+        query(&[
+            ("broadcaster_id", &user.id),
+            ("reward_id", reward_id),
+            ("id", redemption_id)
+        ])
+    );
+    request(Method::PATCH, &endpoint, Some(json!({ "status": status }))).await?;
+    Ok(())
+}
+
+pub async fn resolve_held_automod(message_id: &str, action: &str) -> anyhow::Result<()> {
+    let moderator = authenticated_user().await?;
+    request(
+        Method::POST,
+        "/moderation/automod/message",
+        Some(json!({ "user_id": moderator.id, "msg_id": message_id, "action": action })),
+    )
+    .await?;
+    Ok(())
+}
+
+fn required(value: &str, message: &str) -> anyhow::Result<()> {
+    if value.trim().is_empty() {
+        anyhow::bail!("{message}");
+    }
+    Ok(())
+}
+
+const ID_REQUIRED: &str = "El identificador del mensaje es obligatorio.";
+const USER_REQUIRED: &str = "El identificador del usuario es obligatorio.";
+
+pub async fn delete_message(message_id: &str) -> anyhow::Result<()> {
+    required(message_id, ID_REQUIRED)?;
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/chat?{}",
+        query(&[
+            ("broadcaster_id", &user.id),
+            ("moderator_id", &user.id),
+            ("message_id", message_id)
+        ])
+    );
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+pub async fn timeout_user(
+    user_id: &str,
+    duration: f64,
+    reason: Option<&str>,
+) -> anyhow::Result<Value> {
+    required(user_id, USER_REQUIRED)?;
+    if duration.fract() != 0.0 || !(1.0..=1_209_600.0).contains(&duration) {
+        anyhow::bail!("La duración del timeout debe estar entre 1 segundo y 14 días.");
+    }
+    suspend_user(user_id, Some(duration as i64), reason).await
+}
+
+pub async fn ban_user(user_id: &str, reason: Option<&str>) -> anyhow::Result<Value> {
+    required(user_id, USER_REQUIRED)?;
+    suspend_user(user_id, None, reason).await
+}
+
+async fn suspend_user(
+    user_id: &str,
+    duration: Option<i64>,
+    reason: Option<&str>,
+) -> anyhow::Result<Value> {
+    let moderator = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/bans?{}",
+        query(&[
+            ("broadcaster_id", &moderator.id),
+            ("moderator_id", &moderator.id)
+        ])
+    );
+    let mut data = json!({ "user_id": user_id });
+    if let Some(duration) = duration {
+        data["duration"] = json!(duration);
+    }
+    if let Some(reason) = reason.map(str::trim).filter(|r| !r.is_empty()) {
+        data["reason"] = json!(reason);
+    }
+    let response = request(Method::POST, &endpoint, Some(json!({ "data": data }))).await?;
+    first(&response)
+        .cloned()
+        .ok_or_else(|| anyhow::anyhow!("Twitch no ha devuelto información sobre la suspensión."))
+}
+
+pub async fn warn_user(user_id: &str, reason: &str) -> anyhow::Result<()> {
+    required(user_id, USER_REQUIRED)?;
+    required(reason, "Debes indicar el motivo de la advertencia.")?;
+    let moderator = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/warnings?{}",
+        query(&[
+            ("broadcaster_id", &moderator.id),
+            ("moderator_id", &moderator.id)
+        ])
+    );
+    request(
+        Method::POST,
+        &endpoint,
+        Some(json!({ "data": { "user_id": user_id, "reason": reason.trim() } })),
+    )
+    .await?;
+    Ok(())
+}
+
+/// The message pinned now in the chat of the channel (or null).
+pub async fn pinned_message() -> anyhow::Result<Value> {
+    let moderator = authenticated_user().await?;
+    let endpoint = format!(
+        "/chat/pins?{}",
+        query(&[
+            ("broadcaster_id", &moderator.id),
+            ("moderator_id", &moderator.id)
+        ])
+    );
+    let response = request(Method::GET, &endpoint, None).await?;
+    Ok(match first(&response) {
+        None => Value::Null,
+        Some(pinned) => json!({
+            "messageId": pinned.get("message_id"),
+            "text": js::string_or(pinned.pointer("/message/text"), ""),
+            "senderName": pinned.get("sender_user_name"),
+            "endsAt": pinned.get("ends_at").cloned().unwrap_or(Value::Null),
+        }),
+    })
+}
+
+/// Pins a message: without a duration, until the stream ends; with one, between 30 seconds and 30 minutes.
+pub async fn pin_message(message_id: &str, duration: Option<f64>) -> anyhow::Result<()> {
+    required(message_id, ID_REQUIRED)?;
+    if let Some(duration) = duration
+        && (duration.fract() != 0.0 || !(30.0..=1800.0).contains(&duration))
+    {
+        anyhow::bail!("La duración debe estar entre 30 segundos y 30 minutos.");
+    }
+    let moderator = authenticated_user().await?;
+    let seconds = duration.map(|d| (d as i64).to_string());
+    let mut params = vec![
+        ("broadcaster_id", moderator.id.as_str()),
+        ("moderator_id", moderator.id.as_str()),
+        ("message_id", message_id),
+    ];
+    if let Some(seconds) = &seconds {
+        params.push(("duration_seconds", seconds));
+    }
+    request(Method::PUT, &format!("/chat/pins?{}", query(&params)), None).await?;
+    Ok(())
+}
+
+pub async fn unpin_message(message_id: &str) -> anyhow::Result<()> {
+    required(message_id, ID_REQUIRED)?;
+    let moderator = authenticated_user().await?;
+    let endpoint = format!(
+        "/chat/pins?{}",
+        query(&[
+            ("broadcaster_id", &moderator.id),
+            ("moderator_id", &moderator.id),
+            ("message_id", message_id)
+        ])
+    );
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Sends a new message to the chat with the connected account and pins it.
+pub async fn send_pinned_message(text: &str, duration: Option<f64>) -> anyhow::Result<()> {
+    let id = send_message(text, None).await?;
+    pin_message(&id, duration).await
+}
+
+/// Sends a message to the chat with the connected account (as a reply to `reply_to`). Requires user:write:chat.
+pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<String> {
+    let message = text.trim();
+    if message.is_empty() {
+        anyhow::bail!("El mensaje no puede estar vacío.");
+    }
+    if message.encode_utf16().count() > 500 {
+        anyhow::bail!("El mensaje no puede superar los 500 caracteres.");
+    }
+    let user = authenticated_user().await?;
+    let mut body = json!({ "broadcaster_id": user.id, "sender_id": user.id, "message": message });
+    if let Some(reply) = reply_to.filter(|r| !r.is_empty()) {
+        body["reply_parent_message_id"] = json!(reply);
+    }
+    let response = request(Method::POST, "/chat/messages", Some(body)).await?;
+    let sent = first(&response);
+    let id = sent
+        .filter(|s| s.get("is_sent").and_then(Value::as_bool) == Some(true))
+        .and_then(|s| s.get("message_id"))
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty());
+    match id {
+        Some(id) => Ok(id.to_string()),
+        None => {
+            let reason = sent
+                .and_then(|s| s.pointer("/drop_reason/message"))
+                .and_then(Value::as_str)
+                .filter(|m| !m.is_empty())
+                .map(|m| format!(" {m}"))
+                .unwrap_or_default();
+            anyhow::bail!("Twitch no ha enviado el mensaje.{reason}")
+        }
+    }
+}
+
+pub fn invalidate_user() {
+    forget_user();
+}
+
+/// After connecting the account: validates it and connects EventSub again.
+pub async fn validate_connection() -> anyhow::Result<User> {
+    forget_user();
+    let user = authenticated_user().await?;
+    {
+        let mut state = STATE.lock().unwrap();
+        close_socket(&mut state);
+        clear_timers(&mut state);
+        state.shutting_down = false;
+    }
+    connect_eventsub(user.clone());
+    tracing::info!(
+        "[TwitchModeration] Cuenta validada: {} ({})",
+        user.display_name,
+        user.id
+    );
+    Ok(user)
+}

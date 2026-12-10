@@ -1,9 +1,9 @@
 /**
- * Packages the desktop app: the page (pnpm build, build/client), the server (scripts/build-server.mjs, dist/runtime), the
- * exe (desktop/, cargo build --release) and the icons, into release/"Wavyn - APP Setup X.Y.Z.exe" with NSIS
+ * Packages the desktop app: the page (pnpm build, build/client), the exe (desktop/, cargo build --release, with the
+ * server inside) and the icons, into release/"Wavyn - APP Setup X.Y.Z.exe" with NSIS
  * (installer/wavyn.nsi).
  *
- * --installer-only: only the installer, from the page, the server and the exe already built.
+ * --installer-only: only the installer, from the page and the exe already built.
  *
  * makensis is looked up in MAKENSIS, the PATH, the NSIS installation (winget install NSIS.NSIS) and the cache of
  * electron-builder, which installed it until 1.7.
@@ -65,9 +65,6 @@ if (!installerOnly) {
     console.log("🌐 Compilando la página...");
     run(process.execPath, [path.join(root, "node_modules", "@react-router", "dev", "bin.cjs"), "build"]);
 
-    console.log("🟢 Empaquetando el servidor...");
-    run(process.execPath, [path.join(root, "scripts", "build-server.mjs")]);
-
     console.log("🦀 Compilando la aplicación...");
     run(findCargo(), ["build", "--release", "--locked"], { cwd: path.join(root, "desktop") });
 }
@@ -78,7 +75,6 @@ fs.mkdirSync(stage, { recursive: true });
 fs.copyFileSync(path.join(root, "desktop", "target", "release", "wavyn.exe"), path.join(stage, APP_EXE));
 fs.cpSync(path.join(root, "build", "client"), path.join(stage, "web"), { recursive: true });
 fs.cpSync(path.join(root, "icons"), path.join(stage, "icons"), { recursive: true });
-fs.cpSync(path.join(root, "dist", "runtime"), path.join(stage, "runtime"), { recursive: true });
 
 console.log("🛠️ Creando el instalador...");
 fs.mkdirSync(releaseDirectory, { recursive: true });

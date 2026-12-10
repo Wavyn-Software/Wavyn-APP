@@ -1,13 +1,8 @@
-packages:
-  - "."
-  - "server"
-
 allowBuilds:
   "@biomejs/biome": true
   "@parcel/watcher": true
   # El CLI de Sentry, para subir los source maps (vite.config.ts).
   "@sentry/cli": true
-  better-sqlite3: true
   cpu-features: true
   esbuild: true
   protobufjs: true

@@ -10,11 +10,10 @@
     "type": "module",
     "scripts": {
         "turbo": "node node_modules/turbo/bin/turbo run dev",
-        "dev": "concurrently -k -n server,web -c blue,magenta \"pnpm --dir server dev\" \"react-router dev\"",
+        "dev": "react-router dev",
         "dev:web": "react-router dev",
-        "dev:server": "pnpm --dir server dev",
         "build": "react-router build",
-        "build:server": "node scripts/build-server.mjs",
+        "server-data": "tsx --tsconfig tsconfig.json scripts/export-server-data.ts",
         "typecheck": "react-router typegen && tsc --noEmit",
         "lint": "eslint",
         "desktop:package": "node scripts/package-desktop.mjs",

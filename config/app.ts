@@ -9,22 +9,10 @@ export const AppConfig = {
 
     description: packajeJson.description,
 
-    /** La aplicación de escritorio (desktop/, en Rust): sirve la interfaz y los archivos de /public, y pasa /api al servidor. */
+    /** La aplicación de escritorio (desktop/, en Rust): sirve la interfaz, los archivos de /public y la API (/api). */
     web: "http://localhost:5180",
 
-    /** La API del servidor (server/http/ApiServer.ts): solo local, la aplicación de escritorio le pasa /api. */
-    api: {
-        host: "127.0.0.1",
-        port: 5183
-    },
-
     websocket: "ws://localhost:5181",
-
-    /** Servidor TCP de comandos del backend (la aplicación de escritorio y la API → servidor). */
-    commandServer: {
-        host: "127.0.0.1",
-        port: 5182
-    },
 
     overlay: {
         width: 1920,
@@ -32,7 +20,7 @@ export const AppConfig = {
     },
 
     /**
-     * Sentry: where the errors of the app go (the server and the pages; desktop/src/app.rs has its own copy). The DSN
+     * Sentry: where the errors of the app go (the pages; desktop/src/app.rs has its own copy). The DSN
      * isn't a secret: it only lets send events. Empty, Sentry stays off.
      */
     sentry: {

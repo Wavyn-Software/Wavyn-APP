@@ -1,4 +1,4 @@
-﻿; Installer of Wavyn - APP (the desktop app in Rust, desktop/, with the server in runtime\). Built by
+﻿; Installer of Wavyn - APP (the desktop app in Rust, desktop/, with the server inside). Built by
 ; scripts/package-desktop.mjs:
 ;   makensis /DVERSION=x.y.z /DSOURCE=<staging folder> /DOUTFILE=<installer> installer/wavyn.nsi
 ;
@@ -7,7 +7,7 @@
 ; data in %APPDATA%\Wavyn-APP are kept, also when uninstalling.
 ;
 ; The app updates itself with /S --updated --force-run (keep the folder, open the app at the end): the server
-; downloads the installer from the /update page and the app runs it (desktop/src/app.rs, run_installer).
+; (desktop/src/server/update.rs) downloads the installer from the /update page and the app runs it.
 ;
 ; Keep this file in UTF-8 with BOM: without it NSIS reads it as ANSI and the accents come out wrong.
 
@@ -95,7 +95,7 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
   SetDetailsPrint listonly
 !macroend
 
-; Closes the app (also the Electron one) with its server (node.exe): it closes by itself after starting an update, so
+; Closes the app (also the Electron one, and until 1.8 its server, node.exe, ends with it): it closes by itself after starting an update, so
 ; it is given a moment before being killed.
 !macro CloseApp
   StrCpy $R9 0
@@ -180,8 +180,8 @@ Section "Install"
   !insertmacro RemoveDirectory "$INSTDIR\locales" "los idiomas de Electron"
   !insertmacro RemoveDirectory "$INSTDIR\web" "la página de la versión anterior"
   !insertmacro RemoveDirectory "$INSTDIR\icons" "los iconos de la versión anterior"
-  ; Also its node_modules: better-sqlite3 would load a leftover native module of another version
-  !insertmacro RemoveDirectory "$INSTDIR\runtime" "el servidor de la versión anterior"
+  ; The Node.js server until 1.8: the server is now in the exe
+  !insertmacro RemoveDirectory "$INSTDIR\runtime" "el servidor de Node.js de la versión anterior"
   ; The loose files of Electron (DLLs, .pak, the exe...), only in the folder of the app: never in another one
   Call IsAppFolder
   Pop $0
@@ -195,7 +195,7 @@ Section "Install"
   ${EndIf}
 
   !insertmacro SetStatus "Paso 4/5: Copiando archivos de Wavyn..."
-  !insertmacro Log "Copiando la aplicación, el servidor, la página y los iconos..."
+  !insertmacro Log "Copiando la aplicación, la página y los iconos..."
   SetOverwrite on
   SetOutPath "$INSTDIR"
   File "${SOURCE}\${APP_EXE}"
@@ -203,8 +203,6 @@ Section "Install"
   File /r "${SOURCE}\web\*.*"
   SetOutPath "$INSTDIR\icons"
   File /r "${SOURCE}\icons\*.*"
-  SetOutPath "$INSTDIR\runtime"
-  File /r "${SOURCE}\runtime\*.*"
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\${UNINSTALLER}"
   !insertmacro Log "Archivos copiados."

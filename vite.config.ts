@@ -34,7 +34,6 @@ export default defineConfig({
     envPrefix: [],
     resolve: {
         alias: [
-            { find: /^@\/server\//, replacement: `${path("./server")}/` },
             { find: /^@\/shared\//, replacement: `${path("./shared")}/` },
             { find: /^@\/config\//, replacement: `${path("./config")}/` },
             { find: /^@\/types\//, replacement: `${path("./src/types")}/` },
@@ -42,15 +41,15 @@ export default defineConfig({
         ]
     },
     server: {
-        // `pnpm dev`: las páginas aquí y /api pasada al servidor (pnpm dev:server). La aplicación de escritorio en
-        // desarrollo (`cargo run -- --dev --vite`) pasa las páginas desde aquí
+        // `pnpm dev`: las páginas aquí y /api pasada a la aplicación de escritorio (5180). Ella, en desarrollo
+        // (`cargo run -- --dev --vite`), pasa las páginas desde aquí
         host: "127.0.0.1",
         port: 5184,
         strictPort: true,
         // Desde la aplicación de escritorio (5180) el WebSocket de la recarga en caliente conecta aquí: ella solo pasa HTTP
         hmr: { clientPort: 5184 },
         proxy: {
-            "/api": `http://${AppConfig.api.host}:${AppConfig.api.port}`
+            "/api": AppConfig.web
         }
     }
 });

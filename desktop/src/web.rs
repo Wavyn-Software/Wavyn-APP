@@ -1,5 +1,5 @@
-//! The HTTP server of the app (localhost:5180): the page (the SPA of pnpm build, build/client) and the files of public/,
-//! and /api, passed to the API of the server (127.0.0.1:5183) as it comes, also the long downloads and uploads.
+//! The HTTP server of the app (localhost:5180): the page (the SPA of pnpm build, build/client), the files of public/ and
+//! the API of the server (/api, server/api.rs).
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
@@ -9,19 +9,16 @@ use axum::body::Body;
 use axum::extract::{Request, State};
 use axum::http::{HeaderName, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::any;
 use futures_util::TryStreamExt;
 
 use crate::app::App;
-use crate::backend::API_ADDRESS;
 
 /// Vite in development (`pnpm dev:web`, vite.config.ts).
 const VITE: &str = "http://127.0.0.1:5184";
 
 pub fn router(app: Arc<App>) -> Router {
     Router::new()
-        .route("/api", any(api))
-        .route("/api/{*rest}", any(api))
+        .merge(crate::server::api::router())
         .fallback(page)
         .with_state(app)
 }
@@ -64,12 +61,7 @@ async fn forward(app: &App, base: &str, request: Request) -> Response {
         Ok(response) => response,
         Err(error) => {
             tracing::warn!("{base} no responde: {error}");
-            return (
-                StatusCode::BAD_GATEWAY,
-                [(header::CONTENT_TYPE, "application/json")],
-                r#"{"success":false,"error":"El servidor de la aplicación no responde."}"#,
-            )
-                .into_response();
+            return (StatusCode::BAD_GATEWAY, "Vite no responde (pnpm dev:web).").into_response();
         }
     };
     let status =
@@ -89,11 +81,6 @@ async fn forward(app: &App, base: &str, request: Request) -> Response {
     *response.status_mut() = status;
     *response.headers_mut() = headers;
     response
-}
-
-async fn api(State(app): State<Arc<App>>, request: Request) -> Response {
-    let base = format!("http://{}:{}", API_ADDRESS.0, API_ADDRESS.1);
-    forward(&app, &base, request).await
 }
 
 /// A file of the page or of public/, or else index.html (the SPA routes its paths itself).
