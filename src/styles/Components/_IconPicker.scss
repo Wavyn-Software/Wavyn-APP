@@ -87,9 +87,10 @@
     box-sizing: border-box;
     padding: 10px;
 
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    // La búsqueda queda fija arriba: solo se desplaza la cuadrícula de iconos (&__grid).
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 
     border: 1px solid $glass-border;
     border-radius: 12px;
@@ -102,22 +103,6 @@
 
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-
-    scrollbar-width: thin;
-    scrollbar-color: $glass-border #171b24;
-
-    &::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: #171b24;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border-radius: 99px;
-      background: $glass-border;
-    }
   }
 
   // Búsqueda
@@ -126,6 +111,7 @@
     align-items: center;
     gap: 8px;
 
+    flex-shrink: 0;
     height: 38px;
     padding: 0 10px;
     margin-bottom: 10px;
@@ -193,9 +179,17 @@
 
   // Cuadrícula de iconos
   &__grid {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
     gap: 6px;
+    // Hueco para el borde de la opción seleccionada y la barra de desplazamiento
+    padding: 2px 4px 2px 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   &__option {
@@ -289,7 +283,7 @@
   }
 
   // Scrollbar
-  &__popover {
+  &__grid {
     scrollbar-width: thin;
     scrollbar-color: $glass-border transparent;
 
