@@ -1,7 +1,5 @@
 // src/components/Alerts/VisualEditor/AlertVisualEditor.tsx
 
-"use client";
-
 import { useCallback } from "react";
 
 import AlertPreviewPanel from "@/components/Alerts/VisualEditor/AlertPreviewPanel";

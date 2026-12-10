@@ -1,7 +1,5 @@
 // src/components/Panel/HeaderToggle.tsx
 
-"use client";
-
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
 
 interface Props {

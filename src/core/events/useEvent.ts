@@ -1,7 +1,5 @@
 // src/core/events/useEvent.ts
 
-"use client";
-
 import { useEffect, useRef } from "react";
 
 import EventRouter from "@/shared/core/events/EventRouter";

@@ -1,6 +1,4 @@
 // src/hooks/useFont.ts
-"use client";
-
 import { useEffect } from "react";
 import ServicesConfig from "@/config/services";
 

@@ -1,7 +1,5 @@
 // src/hooks/useEventCountdown.ts
 
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 
 interface Countdown {

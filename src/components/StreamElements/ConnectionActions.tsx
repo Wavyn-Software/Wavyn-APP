@@ -1,7 +1,5 @@
 // src/components/StreamElements/ConnectionActions.tsx
 
-"use client";
-
 import { PlugZap, RefreshCw } from "lucide-react";
 import { useState } from "react";
 

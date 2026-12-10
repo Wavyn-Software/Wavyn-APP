@@ -1,7 +1,5 @@
 // src/hooks/useTooltip.tsx
 
-"use client";
-
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 

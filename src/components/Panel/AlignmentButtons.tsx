@@ -1,7 +1,5 @@
 // src/components/Panel/AlignmentButtons.tsx
 
-"use client";
-
 import {
     AlignCenter,
     AlignHorizontalJustifyCenter,

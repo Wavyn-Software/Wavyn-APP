@@ -1,7 +1,5 @@
 // src/components/Chat/ChatPlatformsSection.tsx
 
-"use client";
-
 import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import PanelSection from "@/components/Panel/PanelSection";

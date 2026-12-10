@@ -1,7 +1,5 @@
 // src/components/Assets/RenameAssetModal.tsx
 
-"use client";
-
 import { useEffect, useState } from "react";
 
 interface Props {

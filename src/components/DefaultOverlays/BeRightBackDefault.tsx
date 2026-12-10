@@ -1,5 +1,3 @@
-"use client";
-
 import { Radio, Pause } from "lucide-react";
 
 export default function BeRightBackDefault() {

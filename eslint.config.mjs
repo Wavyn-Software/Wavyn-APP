@@ -1,18 +1,21 @@
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import tsPlugin from "@typescript-eslint/eslint-plugin";
+import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+// El formato es el de Biome y Prettier: ESLint solo revisa el código.
+export default defineConfig([
+    ...tsPlugin.configs["flat/recommended"],
+    reactHooks.configs.flat["recommended-latest"],
+
+    globalIgnores([".react-router/**", "build/**", "desktop/**", "dist/**", "release/**", "node_modules/**"]),
+
+    {
+        languageOptions: {
+            globals: {
+                ...globals.browser,
+                ...globals.node
+            }
+        }
+    }
 ]);
-
-export default eslintConfig;

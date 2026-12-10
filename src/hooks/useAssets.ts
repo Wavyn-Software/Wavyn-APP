@@ -1,7 +1,5 @@
 // src/hooks/useAssets.ts
 
-"use client";
-
 import { useEffect, useState } from "react";
 
 import type { Asset } from "@/shared/models/Asset";

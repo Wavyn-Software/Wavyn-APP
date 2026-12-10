@@ -1,7 +1,5 @@
 // src/components/Panel/ResetButton.tsx
 
-"use client";
-
 import { RotateCcw } from "lucide-react";
 
 interface ResetButtonProps<T> {

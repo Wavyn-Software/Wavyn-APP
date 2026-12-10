@@ -1,6 +1,4 @@
 // src/components/ui/CopyButton.tsx
-"use client";
-
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 

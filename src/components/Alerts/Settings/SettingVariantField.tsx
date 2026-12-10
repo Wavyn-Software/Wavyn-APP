@@ -1,7 +1,5 @@
 // src/components/Alerts/Settings/SettingVariantField.tsx
 
-"use client";
-
 import { Copy, Plus, Trash2 } from "lucide-react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";

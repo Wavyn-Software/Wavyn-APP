@@ -1,9 +1,7 @@
 // src/components/Layout/PageHeader.tsx
 
-"use client";
-
 import { House } from "lucide-react";
-import Link from "next/link";
+import { Link } from "react-router";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -21,7 +19,7 @@ export default function PageHeader({ title, subtitle, actions, actionsClassName 
         <header className="page-header">
             <div className="page-header__main">
                 <Link
-                    href="/"
+                    to="/"
                     className="page-header__home"
                 >
                     <House size={16} />

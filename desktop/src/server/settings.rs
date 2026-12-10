@@ -1,0 +1,107 @@
+//! The settings table: key → text value (the overlays keep their JSON there).
+
+use rusqlite::{OptionalExtension, params};
+use serde::Serialize;
+
+use super::db;
+
+/// The default values (shared/settings/defaults.json), inserted when missing.
+const DEFAULTS: &str = include_str!("../../../shared/settings/defaults.json");
+
+pub const AUTO_START: &str = "application.auto_start";
+pub const AUTO_OPEN_BROWSER: &str = "application.auto_open_browser";
+pub const RECOVERY_MONTHS: &str = "streamelements.recovery_months";
+
+#[derive(Serialize)]
+pub struct Setting {
+    pub key: String,
+    pub value: String,
+}
+
+/// `streamelements.<platform>.<field>`.
+pub fn se_key(platform: &str, field: &str) -> String {
+    format!("streamelements.{platform}.{field}")
+}
+
+pub fn initialize_defaults() -> rusqlite::Result<()> {
+    let defaults: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(DEFAULTS).unwrap_or_default();
+    let now = db::now_ms();
+    db::with_mut(|db| {
+        let transaction = db.transaction()?;
+        {
+            let mut insert = transaction.prepare_cached(
+                "INSERT OR IGNORE INTO settings (key, value, type, category, updated_at) VALUES (?, ?, 'string', 'general', ?)",
+            )?;
+            for (key, value) in &defaults {
+                let value = match value {
+                    serde_json::Value::String(text) => text.clone(),
+                    other => other.to_string(),
+                };
+                insert.execute(params![key, value, now])?;
+            }
+        }
+        transaction.commit()
+    })
+}
+
+pub fn all() -> Vec<Setting> {
+    db::with(|db| {
+        let mut statement = db.prepare_cached("SELECT key, value FROM settings ORDER BY key")?;
+        let rows = statement.query_map([], |row| {
+            Ok(Setting {
+                key: row.get(0)?,
+                value: row.get(1)?,
+            })
+        })?;
+        rows.collect()
+    })
+    .unwrap_or_else(|e| {
+        tracing::error!("[Settings] {e}");
+        Vec::new()
+    })
+}
+
+pub fn get(key: &str) -> Option<String> {
+    db::with(|db| {
+        db.prepare_cached("SELECT value FROM settings WHERE key = ?")?
+            .query_row([key], |row| row.get(0))
+            .optional()
+    })
+    .unwrap_or_else(|e| {
+        tracing::error!("[Settings] {e}");
+        None
+    })
+}
+
+/// The value, or None when missing or empty.
+pub fn get_non_empty(key: &str) -> Option<String> {
+    get(key).filter(|value| !value.is_empty())
+}
+
+pub fn set(key: &str, value: &str) -> rusqlite::Result<()> {
+    db::with(|db| {
+        db.prepare_cached(
+            "INSERT INTO settings (key, value, type, category, updated_at) VALUES (?, ?, 'string', 'general', ?)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value, type = excluded.type, category = excluded.category,
+             updated_at = excluded.updated_at",
+        )?
+        .execute(params![key, value, db::now_ms()])?;
+        Ok(())
+    })
+}
+
+pub fn set_logged(key: &str, value: &str) {
+    if let Err(e) = set(key, value) {
+        tracing::error!("[Settings] No se pudo guardar {key}: {e}");
+    }
+}
+
+pub fn remove(key: &str) {
+    if let Err(e) = db::with(|db| {
+        db.prepare_cached("DELETE FROM settings WHERE key = ?")?
+            .execute([key])
+    }) {
+        tracing::error!("[Settings] No se pudo borrar {key}: {e}");
+    }
+}

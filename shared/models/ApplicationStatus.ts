@@ -51,8 +51,6 @@ export interface PlatformStatus {
         connected: boolean;
         url?: string | null;
         clientId?: string | null;
-        accessToken?: string | null;
-        refreshToken?: string | null;
         expiresAt?: number | null;
     } | null;
 }

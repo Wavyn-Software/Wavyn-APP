@@ -1,7 +1,5 @@
 // src/components/Assets/AssetPreview.tsx
 
-"use client";
-
 import { Play, Square } from "lucide-react";
 
 import type { Asset } from "@/shared/models/Asset";

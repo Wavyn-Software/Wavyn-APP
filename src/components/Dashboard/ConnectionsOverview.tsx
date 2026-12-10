@@ -1,7 +1,5 @@
 // src/components/Dashboard/ConnectionsOverview.tsx
 
-"use client";
-
 import { AlertTriangle, Link2, Link2Off, Settings } from "lucide-react";
 import { useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";

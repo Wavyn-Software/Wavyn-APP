@@ -1,7 +1,5 @@
 // src/components/Layout/ExternalLinkHandler.tsx
 
-"use client";
-
 import { useEffect } from "react";
 
 import openExternal from "@/lib/openExternal";

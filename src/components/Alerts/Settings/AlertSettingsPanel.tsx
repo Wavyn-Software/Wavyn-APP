@@ -1,7 +1,5 @@
 // src/components/Alerts/Settings/AlertSettingsPanel.tsx
 
-"use client";
-
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { AlertTriangle, LoaderCircle, Play, Square } from "lucide-react";

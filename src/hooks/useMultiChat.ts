@@ -1,7 +1,5 @@
 // src/hooks/useMultiChat.ts
 
-"use client";
-
 import { useMemo } from "react";
 
 import useEvent from "@/core/events/useEvent";

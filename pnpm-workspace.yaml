@@ -1,15 +1,9 @@
-packages:
-  - "."
-  - "server"
-
 allowBuilds:
   "@biomejs/biome": true
   "@parcel/watcher": true
-  better-sqlite3: true
-  # Descarga el binario de Electron (electron:dev).
-  electron: true
+  # El CLI de Sentry, para subir los source maps (vite.config.ts).
+  "@sentry/cli": true
   cpu-features: true
-  electron-winstaller: true
   esbuild: true
   protobufjs: true
   sharp: true
@@ -17,18 +11,6 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAgeExclude:
-  - "@next/env@16.2.12"
-  - "@next/eslint-plugin-next@16.2.12"
-  - "@next/swc-darwin-arm64@16.2.12"
-  - "@next/swc-darwin-x64@16.2.12"
-  - "@next/swc-linux-arm64-gnu@16.2.12"
-  - "@next/swc-linux-arm64-musl@16.2.12"
-  - "@next/swc-linux-x64-gnu@16.2.12"
-  - "@next/swc-linux-x64-musl@16.2.12"
-  - "@next/swc-win32-arm64-msvc@16.2.12"
-  - "@next/swc-win32-x64-msvc@16.2.12"
-  - eslint-config-next@16.2.12
-  - next@16.2.12
   - lucide-react@1.27.0 || 1.52.0
   - "@turbo/darwin-64@2.11.4 || 2.11.5 || 2.11.6"
   - "@turbo/darwin-arm64@2.11.4 || 2.11.5 || 2.11.6"

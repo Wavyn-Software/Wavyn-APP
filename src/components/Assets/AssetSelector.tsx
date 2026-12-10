@@ -1,7 +1,5 @@
 // src/components/Assets/AssetSelector.tsx
 
-"use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Upload, X } from "lucide-react";

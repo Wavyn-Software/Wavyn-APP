@@ -1,7 +1,5 @@
 // src/components/Layout/AppReloadListener.tsx
 
-"use client";
-
 import { useEffect } from "react";
 
 const CHANNEL_NAME = "wavyn-app";

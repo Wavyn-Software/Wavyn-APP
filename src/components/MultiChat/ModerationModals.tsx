@@ -1,7 +1,5 @@
 // src/components/MultiChat/ModerationModals.tsx
 
-"use client";
-
 import { X } from "lucide-react";
 import { useState } from "react";
 

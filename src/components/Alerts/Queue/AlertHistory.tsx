@@ -1,7 +1,5 @@
 // src/components/Alerts/Queue/AlertHistory.tsx
 
-"use client";
-
 import { History } from "lucide-react";
 
 import type { Alert } from "@/shared/models/Alert";

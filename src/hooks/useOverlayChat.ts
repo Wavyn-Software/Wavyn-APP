@@ -1,7 +1,5 @@
 // src/hooks/useOverlayChat.ts
 
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";

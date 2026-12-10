@@ -1,7 +1,5 @@
 // src/components/Alerts/AlertTestActions.tsx
 
-"use client";
-
 import type { LucideIcon } from "lucide-react";
 
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";

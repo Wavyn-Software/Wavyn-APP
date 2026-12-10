@@ -1,7 +1,5 @@
 // src/components/ui/ColorPicker.tsx
 
-"use client";
-
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HexColorInput, HexColorPicker } from "react-colorful";

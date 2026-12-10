@@ -1,7 +1,5 @@
 // src/components/CustomOverlay/CodeTabsEditor.tsx
 
-"use client";
-
 import { Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

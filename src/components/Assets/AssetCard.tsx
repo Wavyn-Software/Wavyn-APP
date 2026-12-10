@@ -1,7 +1,5 @@
 // src/components/Assets/AssetCard.tsx
 
-"use client";
-
 import { FileImage, FileVideo, Pencil, Play, Square, Trash2 } from "lucide-react";
 
 import { resolveAssetUrl } from "@/lib/assetUrl";

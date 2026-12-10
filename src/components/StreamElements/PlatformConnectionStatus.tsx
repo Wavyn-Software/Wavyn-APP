@@ -1,7 +1,5 @@
 // src/components/StreamElements/PlatformConnectionStatus.tsx
 
-"use client";
-
 import { AlertTriangle, Server } from "lucide-react";
 
 import ConnectionActions, { backendIndicator, EVENTS_LABELS, useConnectionActions } from "@/components/StreamElements/ConnectionActions";

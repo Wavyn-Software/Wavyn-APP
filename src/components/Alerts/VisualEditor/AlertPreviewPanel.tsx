@@ -1,7 +1,5 @@
 // src/components/Alerts/VisualEditor/AlertPreviewPanel.tsx
 
-"use client";
-
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import Alert from "@/components/Alerts/Alert";
 

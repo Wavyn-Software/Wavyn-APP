@@ -1,7 +1,5 @@
 // src/components/Alerts/Settings/AlertSection.tsx
 
-"use client";
-
 import { Fragment, type ReactNode } from "react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";

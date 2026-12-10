@@ -1,7 +1,5 @@
 // src/hooks/useScrollingChatMessages.ts
 
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";

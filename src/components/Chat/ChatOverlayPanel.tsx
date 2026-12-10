@@ -1,7 +1,5 @@
 // src/components/Chat/ChatOverlayPanel.tsx
 
-"use client";
-
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

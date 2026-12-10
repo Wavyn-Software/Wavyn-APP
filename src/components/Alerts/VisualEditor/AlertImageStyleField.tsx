@@ -1,7 +1,5 @@
 // src/components/Alerts/VisualEditor/AlertImageStyleField.tsx
 
-"use client";
-
 import { AlignmentField, NumberField, VisibilitySwitch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
 

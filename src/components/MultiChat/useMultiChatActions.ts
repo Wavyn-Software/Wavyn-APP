@@ -1,7 +1,5 @@
 // src/components/MultiChat/useMultiChatActions.ts
 
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";

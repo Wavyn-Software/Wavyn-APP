@@ -55,14 +55,14 @@ function verifyInstaller() {
         return;
     }
 
-    // electron-builder writes the version it packaged in latest.yml: if package.json changed while packaging
+    // scripts/package-desktop.mjs writes the version it packaged in latest.yml: if package.json changed while packaging
     // (e.g. a pull of the Auto Version Bump commit), the installer has the old version.
     const latestPath = path.resolve("release", "latest.yml");
     const builtVersion = fs.existsSync(latestPath) ? /^version:\s*(\S+)/m.exec(fs.readFileSync(latestPath, "utf8"))?.[1] : null;
 
     if (builtVersion && builtVersion !== version) {
         throw new Error(
-            `Se ha empaquetado la v${builtVersion} pero package.json ahora es v${version}: la versión cambió durante el empaquetado. Vuelve a ejecutar pnpm electron:dist.`
+            `Se ha empaquetado la v${builtVersion} pero package.json ahora es v${version}: la versión cambió durante el empaquetado. Vuelve a ejecutar pnpm desktop:dist.`
         );
     }
 
@@ -286,7 +286,7 @@ async function main() {
 try {
     await main();
 } catch (error) {
-    // Sin traza: el mensaje ya dice qué hacer. El código de salida detiene electron:dist.
+    // Sin traza: el mensaje ya dice qué hacer. El código de salida detiene desktop:dist.
     console.log("");
     console.log(`⏹️ Proceso detenido: ${error instanceof Error ? error.message : error}`);
     process.exit(1);

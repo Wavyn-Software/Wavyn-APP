@@ -1,7 +1,5 @@
 // src/components/Layout/PagePresence.tsx
 
-"use client";
-
 import { useEffect } from "react";
 
 const PRESENCE_URL = "/api/app-presence";

@@ -1,12 +1,14 @@
 /**
- * Lo que comparten el servidor de Next.js y las páginas de su configuración de Sentry (src/sentry.server.config.ts y
- * src/instrumentation-client.ts). El DSN lo escribe next.config.ts en el código (config/app.ts), y la release
- * (wavyn-app@<versión>) la pone el build. Sin DSN, Sentry queda apagado.
+ * Sentry de las páginas (src/entry.client.tsx). El DSN y la release (wavyn-app@<versión>) los escribe Vite en el código
+ * (vite.config.ts, desde config/app.ts). Solo en el build de producción: en desarrollo queda apagado, para que no lleguen
+ * los errores de lo que se está editando.
  */
 
-export const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
+export const SENTRY_ENVIRONMENT = import.meta.env.PROD ? "production" : "development";
 
-export const SENTRY_ENVIRONMENT = process.env.NODE_ENV === "production" ? "production" : "development";
+export const SENTRY_DSN = import.meta.env.PROD ? __SENTRY_DSN__ : "";
 
-/** Todas las trazas en desarrollo; una de cada diez en la app. */
-export const TRACES_SAMPLE_RATE = SENTRY_ENVIRONMENT === "production" ? 0.1 : 1;
+export const SENTRY_RELEASE = __SENTRY_RELEASE__;
+
+/** Una de cada diez trazas en la app. */
+export const TRACES_SAMPLE_RATE = 0.1;

@@ -1,7 +1,5 @@
 // src/hooks/useOverlaySettings.ts
 
-"use client";
-
 import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
 import useSocket from "@/core/socket/useSocket";

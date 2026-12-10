@@ -1,7 +1,5 @@
 // src/components/Alerts/VisualEditor/AlertTextStyleField.tsx
 
-"use client";
-
 import FontStyleField from "@/components/Panel/FontStyleField";
 
 import type { AlertTextStyle } from "@/shared/models/AlertVisualSettings";

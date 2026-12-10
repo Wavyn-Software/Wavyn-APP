@@ -1,0 +1,1190 @@
+//! The Kick account connected in Wavyn: its public API (moderation, chat, rewards) and its events (redemptions,
+//! subscriptions, KICKs), which arrive by webhook to the backend and it publishes in Redis (wavyn-app:kick:<user_id>).
+
+use std::collections::{HashMap, VecDeque};
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
+
+use futures_util::{SinkExt, StreamExt};
+use reqwest::Method;
+use serde_json::{Map, Value, json};
+use tokio_tungstenite::tungstenite::Message;
+
+use super::{
+    BACKEND, KICK, UserError, alerts, db, http, js, msg, oauth, redemptions, status, user_error, ws,
+};
+
+const API: &str = "https://api.kick.com/public/v1";
+const INTROSPECT_URL: &str = "https://id.kick.com/oauth/token/introspect";
+const RECONNECT_MESSAGE: &str = "La sesión de Kick ha caducado o no es válida. Vuelve a conectar la cuenta de Kick desde Wavyn.";
+const NOT_CONNECTED: &str = "Kick no está conectado. Inicia sesión con Kick desde Wavyn.";
+
+/// Every permission Wavyn needs (the same the backend asks for).
+pub const REQUIRED_SCOPES: [&str; 9] = [
+    "user:read",
+    "channel:read",
+    "moderation:ban",
+    "moderation:chat_message:manage",
+    "chat:write",
+    "events:subscribe",
+    "channel:rewards:read",
+    "channel:rewards:write",
+    "kicks:read",
+];
+
+/// The message for the user, without technical details (the missing scopes go to the log).
+pub const MISSING_SCOPES_MESSAGE: &str = "No has concedido todos los permisos que necesita Wavyn. Vuelve a conectar Kick y marca todas las opciones de datos a compartir.";
+
+pub fn missing_scopes_log(missing: &[&str]) -> String {
+    format!("Faltan los permisos de Kick: {}.", missing.join(", "))
+}
+
+/// The token is valid but lacks permissions: the account is disconnected and has to be connected again (403).
+fn permission_error() -> anyhow::Error {
+    user_error(403, MISSING_SCOPES_MESSAGE)
+}
+
+pub fn is_permission_error(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<UserError>()
+        .is_some_and(|e| e.status == 403)
+}
+
+/// If the token is active and the permissions Kick gave it.
+pub async fn introspect_token(token: &str) -> anyhow::Result<(bool, Vec<String>)> {
+    let response = http()
+        .post(INTROSPECT_URL)
+        .bearer_auth(token)
+        .timeout(Duration::from_secs(15))
+        .send()
+        .await?;
+    let ok = response.status().is_success();
+    let data: Value = response.json().await.unwrap_or(Value::Null);
+    let active = ok && data.pointer("/data/active").and_then(Value::as_bool) == Some(true);
+    let scopes = data
+        .pointer("/data/scope")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .split(' ')
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect();
+    Ok((active, scopes))
+}
+
+fn missing_of(scopes: &[String]) -> Vec<&'static str> {
+    REQUIRED_SCOPES
+        .into_iter()
+        .filter(|scope| !scopes.iter().any(|s| s == scope))
+        .collect()
+}
+
+/// The required permissions a token lacks (empty: it has them all).
+pub async fn missing_scopes(token: &str) -> anyhow::Result<Vec<&'static str>> {
+    let (active, scopes) = introspect_token(token).await?;
+    if !active {
+        anyhow::bail!("Kick no reconoce el token de la cuenta.");
+    }
+    Ok(missing_of(&scopes))
+}
+
+// ── The API ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+#[derive(Clone)]
+struct KickUser {
+    user_id: Value,
+}
+
+struct Api {
+    user: Option<KickUser>,
+    /// The introspection of a token: asked to Kick only once.
+    scopes: Option<(String, bool, Vec<String>)>,
+}
+
+static API_STATE: Mutex<Api> = Mutex::new(Api {
+    user: None,
+    scopes: None,
+});
+
+async fn introspect(token: &str) -> anyhow::Result<(bool, Vec<String>)> {
+    if let Some((cached, active, scopes)) = API_STATE.lock().unwrap().scopes.clone()
+        && cached == token
+    {
+        return Ok((active, scopes));
+    }
+    let (active, scopes) = introspect_token(token).await?;
+    API_STATE.lock().unwrap().scopes = Some((token.to_string(), active, scopes.clone()));
+    Ok((active, scopes))
+}
+
+async fn access_token() -> anyhow::Result<String> {
+    match oauth::access_token(KICK).await {
+        Ok(Some(token)) => Ok(token),
+        Ok(None) => anyhow::bail!(NOT_CONNECTED),
+        Err(_) => anyhow::bail!(RECONNECT_MESSAGE),
+    }
+}
+
+/// The permissions Kick gave the current token.
+pub async fn granted_scopes() -> anyhow::Result<Vec<String>> {
+    Ok(introspect(&access_token().await?).await?.1)
+}
+
+fn forget_user() {
+    API_STATE.lock().unwrap().user = None;
+}
+
+pub fn invalidate_user() {
+    let mut api = API_STATE.lock().unwrap();
+    api.user = None;
+    api.scopes = None;
+}
+
+/// A request to the public API of Kick with the connected account.
+pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow::Result<Value> {
+    let client = oauth::client_id(KICK).ok_or_else(|| anyhow::anyhow!(NOT_CONNECTED))?;
+    let send = |token: String| {
+        let mut request = http()
+            .request(method.clone(), format!("{API}{path}"))
+            .bearer_auth(token)
+            .header("Client-Id", client.clone())
+            .timeout(Duration::from_secs(30));
+        if let Some(body) = &body {
+            request = request.json(body);
+        }
+        request.send()
+    };
+    let token = access_token().await?;
+    let mut response = send(token.clone()).await?;
+    // Kick answers 401 both with an expired token and when a permission is missing. With the token active it is a
+    // missing permission; else it is renewed and tried once more
+    if response.status().as_u16() == 401 {
+        let (active, scopes) = introspect(&token).await.unwrap_or((false, Vec::new()));
+        if active {
+            let missing = missing_of(&scopes);
+            forget_user();
+            let reason = if missing.is_empty() {
+                format!("Kick ha denegado {path} por falta de permisos.")
+            } else {
+                missing_scopes_log(&missing)
+            };
+            oauth::disconnect(KICK, &reason, Some(MISSING_SCOPES_MESSAGE)).await;
+            return Err(permission_error());
+        }
+        let refreshed = oauth::refresh(KICK, Some(&token))
+            .await
+            .map_err(|_| anyhow::anyhow!(RECONNECT_MESSAGE))?;
+        response = send(refreshed).await?;
+        if response.status().as_u16() == 401 {
+            forget_user();
+            // It won't fix itself: Kick is disconnected to connect it again
+            oauth::disconnect(KICK, RECONNECT_MESSAGE, None).await;
+            anyhow::bail!(RECONNECT_MESSAGE);
+        }
+    }
+    let code = response.status().as_u16();
+    if !response.status().is_success() {
+        let details = response.text().await.unwrap_or_default();
+        // Without the permission of the events or the rewards. Other 403 (banning a moderator) aren't of permissions
+        if code == 403
+            && (details.to_lowercase().contains("scope")
+                || path.starts_with("/events")
+                || path.starts_with("/channels/rewards"))
+        {
+            forget_user();
+            oauth::disconnect(
+                KICK,
+                &format!("Kick ha denegado {path} (403): {details}"),
+                Some(MISSING_SCOPES_MESSAGE),
+            )
+            .await;
+            return Err(permission_error());
+        }
+        anyhow::bail!("Error de Kick ({code}): {details}");
+    }
+    if code == 204 {
+        return Ok(Value::Null);
+    }
+    let text = response.text().await?;
+    Ok(serde_json::from_str(&text).unwrap_or(Value::Null))
+}
+
+async fn user() -> anyhow::Result<KickUser> {
+    if let Some(user) = API_STATE.lock().unwrap().user.clone() {
+        return Ok(user);
+    }
+    let result = request(Method::GET, "/users", None).await?;
+    let user = result
+        .pointer("/data/0")
+        .filter(|u| !u.is_null())
+        .ok_or_else(|| anyhow::anyhow!("No se pudo obtener la cuenta conectada de Kick."))?;
+    let user = KickUser {
+        user_id: user.get("user_id").cloned().unwrap_or(Value::Null),
+    };
+    API_STATE.lock().unwrap().user = Some(user.clone());
+    Ok(user)
+}
+
+fn encode(text: &str) -> String {
+    percent_encoding::utf8_percent_encode(text, percent_encoding::NON_ALPHANUMERIC).to_string()
+}
+
+pub async fn delete_message(id: &str) -> anyhow::Result<()> {
+    request(Method::DELETE, &format!("/chat/{}", encode(id)), None).await?;
+    Ok(())
+}
+
+/// Bans a user; with `duration` (minutes), for a time.
+pub async fn suspend_user(
+    user_id: &str,
+    duration: Option<f64>,
+    reason: Option<&str>,
+) -> anyhow::Result<()> {
+    let moderator = user().await?;
+    let mut body = json!({
+        "broadcaster_user_id": moderator.user_id,
+        "user_id": js::number_from_str(user_id).map(js::json_number).unwrap_or(Value::Null),
+    });
+    if let Some(duration) = duration.filter(|d| *d != 0.0 && !d.is_nan()) {
+        body["duration"] = js::json_number(duration);
+    }
+    if let Some(reason) = reason.map(str::trim).filter(|r| !r.is_empty()) {
+        body["reason"] = json!(reason);
+    }
+    request(Method::POST, "/moderation/bans", Some(body)).await?;
+    Ok(())
+}
+
+/// Sends a message to the chat of the channel (as a reply). Requires chat:write.
+pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<()> {
+    let content = text.trim();
+    if content.is_empty() {
+        anyhow::bail!("El mensaje no puede estar vacío.");
+    }
+    if content.encode_utf16().count() > 500 {
+        anyhow::bail!("El mensaje no puede superar los 500 caracteres.");
+    }
+    let user = user().await?;
+    let mut body =
+        json!({ "content": content, "type": "user", "broadcaster_user_id": user.user_id });
+    if let Some(reply) = reply_to.filter(|r| !r.is_empty()) {
+        body["reply_to_message_id"] = json!(reply);
+    }
+    let result = request(Method::POST, "/chat", Some(body)).await?;
+    if result.pointer("/data/is_sent") == Some(&Value::Bool(false)) {
+        anyhow::bail!("Kick no ha enviado el mensaje.");
+    }
+    Ok(())
+}
+
+/// The rewards of the channel for the variants of the points alert. Requires channel:rewards:read.
+pub async fn list_rewards() -> anyhow::Result<Vec<Value>> {
+    let result = request(Method::GET, "/channels/rewards", None).await?;
+    Ok(result
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|rewards| {
+            rewards
+                .iter()
+                .map(|r| json!({ "id": r.get("id"), "title": r.get("title"), "cost": r.get("cost") }))
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+// ── The events ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const EVENTS: [&str; 5] = [
+    "channel.reward.redemption.updated",
+    "channel.subscription.new",
+    "channel.subscription.renewal",
+    "channel.subscription.gifts",
+    "kicks.gifted",
+];
+const RETRY_DELAYS_MS: [u64; 4] = [5000, 10_000, 30_000, 60_000];
+const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(30);
+const CHECK_INTERVAL: Duration = Duration::from_secs(5 * 60);
+const CHECK_RETRY: Duration = Duration::from_secs(60);
+const MAX_SEEN: usize = 500;
+
+struct Events {
+    socket: Option<u64>,
+    task: Option<tokio::task::JoinHandle<()>>,
+    reconnect: Option<tokio::task::JoinHandle<()>>,
+    check: Option<tokio::task::JoinHandle<()>>,
+    retry: Option<tokio::task::JoinHandle<()>>,
+    stopped: bool,
+    user_id: Option<Value>,
+    seen: VecDeque<String>,
+    /// The rewards Wavyn can manage (can_manage of Kick).
+    manageable: HashMap<String, bool>,
+    health: Map<String, Value>,
+    redis_connected: bool,
+    redis_attempts: usize,
+    attempts: usize,
+    /// The last problem of the periodic check (backend or subscriptions): its text and error.
+    problem: Option<(String, String)>,
+}
+
+static EVENTS_STATE: LazyLock<Mutex<Events>> = LazyLock::new(|| {
+    Mutex::new(Events {
+        socket: None,
+        task: None,
+        reconnect: None,
+        check: None,
+        retry: None,
+        stopped: true,
+        user_id: None,
+        seen: VecDeque::new(),
+        manageable: HashMap::new(),
+        health: disabled_health(),
+        redis_connected: false,
+        redis_attempts: 0,
+        attempts: 0,
+        problem: None,
+    })
+});
+static SOCKETS: AtomicU64 = AtomicU64::new(0);
+
+fn disabled_health() -> Map<String, Value> {
+    let mut health = Map::new();
+    health.insert("state".into(), json!("disabled"));
+    health.insert("text".into(), json!("Sin cuenta conectada"));
+    health
+}
+
+fn connected() -> bool {
+    oauth::access_token_stored(KICK).is_some()
+}
+
+fn set_health(fields: Value) {
+    {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        if let Value::Object(fields) = fields {
+            state.health.extend(fields);
+        }
+    }
+    status::notify_changed();
+}
+
+fn disabled() {
+    set_health(
+        json!({ "state": "disabled", "text": "Sin cuenta conectada", "error": null, "retryAt": null }),
+    );
+}
+
+pub fn events_health() -> Value {
+    if !connected() {
+        return Value::Object(disabled_health());
+    }
+    Value::Object(EVENTS_STATE.lock().unwrap().health.clone())
+}
+
+/// The state from the connection to Redis and the last check.
+fn refresh_health() {
+    let (stopped, redis, attempts, problem) = {
+        let state = EVENTS_STATE.lock().unwrap();
+        (
+            state.stopped,
+            state.redis_connected,
+            state.redis_attempts,
+            state.problem.clone(),
+        )
+    };
+    if stopped {
+        return;
+    }
+    if !redis {
+        set_health(json!({
+            "state": "connecting",
+            "text": if attempts > 0 { "Reconectando..." } else { "Conectando..." },
+            "retryAt": null,
+        }));
+    } else if let Some((text, error)) = problem {
+        set_health(json!({ "state": "error", "text": text, "error": error, "retryAt": null }));
+    } else {
+        set_health(
+            json!({ "state": "online", "text": "Recibiendo eventos", "error": null, "retryAt": null }),
+        );
+    }
+}
+
+fn abort(task: &mut Option<tokio::task::JoinHandle<()>>) {
+    if let Some(task) = task.take() {
+        task.abort();
+    }
+}
+
+fn clear_timers(state: &mut Events) {
+    abort(&mut state.reconnect);
+    abort(&mut state.check);
+    abort(&mut state.retry);
+}
+
+fn initialize_boxed() -> Pin<Box<dyn Future<Output = ()> + Send>> {
+    Box::pin(initialize())
+}
+
+pub async fn initialize() {
+    let attempts = {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        state.stopped = false;
+        clear_timers(&mut state);
+        state.attempts
+    };
+    if !connected() {
+        disabled();
+        return;
+    }
+    set_health(json!({
+        "state": "connecting",
+        "text": if attempts > 0 { "Reconectando..." } else { "Conectando..." },
+        "retryAt": null,
+    }));
+    let prepared = async {
+        let user = user().await?;
+        {
+            let mut state = EVENTS_STATE.lock().unwrap();
+            state.user_id = Some(user.user_id.clone());
+            state.attempts = 0;
+        }
+        // Connected without every permission: disconnected, with a toast to connect it again with all of them
+        let granted = granted_scopes().await?;
+        let missing = missing_of(&granted);
+        if !missing.is_empty() {
+            tracing::warn!("[KickEvents] {}", missing_scopes_log(&missing));
+            set_health(json!({
+                "state": "error",
+                "text": "Faltan permisos de Kick",
+                "error": MISSING_SCOPES_MESSAGE,
+                "retryAt": null,
+            }));
+            oauth::disconnect(
+                KICK,
+                &missing_scopes_log(&missing),
+                Some(MISSING_SCOPES_MESSAGE),
+            )
+            .await;
+            return anyhow::Ok(());
+        }
+        redemptions::register_resolver(KICK);
+        connect();
+        check().await;
+        tracing::info!("[KickEvents] Eventos de Kick preparados.");
+        Ok(())
+    }
+    .await;
+    let Err(error) = prepared else {
+        return;
+    };
+    tracing::error!("[KickEvents] No se pudieron preparar los eventos de Kick: {error:#}");
+    // Missing permissions: retrying doesn't fix it
+    if is_permission_error(&error) {
+        set_health(
+            json!({ "state": "error", "text": "Faltan permisos de Kick", "error": error.to_string(), "retryAt": null }),
+        );
+        return;
+    }
+    // Without a token it isn't retried: the account was disconnected
+    if !connected() {
+        disabled();
+        return;
+    }
+    // The API of Kick down or blocked, without connection...: tried again
+    let delay = {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        let delay = RETRY_DELAYS_MS[state.attempts.min(RETRY_DELAYS_MS.len() - 1)];
+        state.attempts += 1;
+        state.retry = Some(tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(delay)).await;
+            EVENTS_STATE.lock().unwrap().retry = None;
+            initialize_boxed().await;
+        }));
+        delay
+    };
+    set_health(json!({
+        "state": "error",
+        "text": "No se puede conectar con Kick",
+        "error": "No se puede conectar con Kick. Se volverá a intentar automáticamente.",
+        "retryAt": db::now_ms() + delay as i64,
+    }));
+}
+
+pub async fn shutdown() {
+    let mut state = EVENTS_STATE.lock().unwrap();
+    state.stopped = true;
+    clear_timers(&mut state);
+    state.socket = None;
+    abort(&mut state.task);
+    state.redis_connected = false;
+}
+
+/// Refreshing the status (dashboard), without cutting a connection that works.
+pub async fn check_status() {
+    if !connected() {
+        disabled();
+        return;
+    }
+    let (retrying, stopped, without_user, idle) = {
+        let state = EVENTS_STATE.lock().unwrap();
+        (
+            state.retry.is_some(),
+            state.stopped,
+            state.user_id.is_none(),
+            state.socket.is_none() && state.reconnect.is_none(),
+        )
+    };
+    if retrying {
+        return;
+    }
+    if stopped || without_user {
+        initialize().await;
+        return;
+    }
+    if idle {
+        connect();
+    }
+    check().await;
+}
+
+/// The account connected or disconnected from Wavyn, or the reconnect button of the dashboard.
+pub async fn restart() {
+    shutdown().await;
+    invalidate_user();
+    {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        state.manageable.clear();
+        state.attempts = 0;
+        state.redis_attempts = 0;
+        state.problem = None;
+    }
+    initialize().await;
+}
+
+fn check_boxed() -> Pin<Box<dyn Future<Output = ()> + Send>> {
+    Box::pin(check())
+}
+
+/// The periodic check: the backend answers and the account is still subscribed to every event (the missing ones are
+/// created again). Every 5 minutes, or every minute while there is a problem.
+async fn check() {
+    {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        abort(&mut state.check);
+        if state.stopped {
+            return;
+        }
+    }
+    let unavailable = |error: &str| {
+        Some((
+            "Eventos de Kick no disponibles".to_string(),
+            error.to_string(),
+        ))
+    };
+    let backend = http()
+        .get(format!("{BACKEND}/health"))
+        .header("Cache-Control", "no-store")
+        .timeout(Duration::from_secs(10))
+        .send()
+        .await;
+    let problem = match backend {
+        Ok(response) if response.status().is_success() => match subscribe_events().await {
+            Ok(missing) if missing.is_empty() => None,
+            Ok(missing) => {
+                tracing::warn!("[KickEvents] Kick no ha aceptado: {}.", missing.join(", "));
+                unavailable(
+                    "Kick no ha aceptado la suscripción a algunos eventos. Se volverá a intentar automáticamente.",
+                )
+            }
+            Err(error) => {
+                let message = error.to_string();
+                tracing::warn!("[KickEvents] Error en la comprobación de Kick: {message}");
+                if is_permission_error(&error) {
+                    Some(("Faltan permisos de Kick".into(), message))
+                } else if message.to_lowercase().contains("webhook not enabled") {
+                    // The app of Kick doesn't have the webhooks on: it isn't of the account of the user
+                    unavailable(
+                        "Kick no está enviando los eventos de tu canal en este momento. No es un problema de tu cuenta. Se volverá a intentar automáticamente.",
+                    )
+                } else {
+                    Some((
+                        "No se puede conectar con Kick".into(),
+                        "No se puede conectar con Kick. Se volverá a intentar automáticamente."
+                            .into(),
+                    ))
+                }
+            }
+        },
+        other => {
+            let code = other
+                .ok()
+                .map(|r| format!(" (HTTP {})", r.status().as_u16()))
+                .unwrap_or_default();
+            tracing::warn!("[KickEvents] El backend no responde{code}.");
+            unavailable(
+                "El servicio que recibe los eventos de Kick no está disponible en este momento. Se volverá a intentar automáticamente.",
+            )
+        }
+    };
+    let delay = if problem.is_some() {
+        CHECK_RETRY
+    } else {
+        CHECK_INTERVAL
+    };
+    {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        if state.stopped {
+            return;
+        }
+        state.problem = problem;
+    }
+    refresh_health();
+    let task = tokio::spawn(async move {
+        tokio::time::sleep(delay).await;
+        check_boxed().await;
+    });
+    let mut state = EVENTS_STATE.lock().unwrap();
+    if let Some(previous) = state.check.replace(task) {
+        previous.abort();
+    }
+}
+
+/// Subscribes the account to the events it hasn't. Answers the ones still not subscribed.
+async fn subscribe_events() -> anyhow::Result<Vec<String>> {
+    let current = request(Method::GET, "/events/subscriptions", None).await?;
+    let existing: Vec<String> = current
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|subscriptions| {
+            subscriptions
+                .iter()
+                .filter_map(|s| {
+                    s.get("event")
+                        .filter(|e| !e.is_null())
+                        .or_else(|| s.get("name"))
+                        .and_then(Value::as_str)
+                        .map(String::from)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let missing: Vec<&str> = EVENTS
+        .into_iter()
+        .filter(|e| !existing.iter().any(|x| x == e))
+        .collect();
+    if missing.is_empty() {
+        return Ok(Vec::new());
+    }
+    tracing::info!("[KickEvents] Suscribiendo a: {}", missing.join(", "));
+    let events: Vec<Value> = missing
+        .iter()
+        .map(|name| json!({ "name": name, "version": 1 }))
+        .collect();
+    let result = request(
+        Method::POST,
+        "/events/subscriptions",
+        Some(json!({ "method": "webhook", "events": events })),
+    )
+    .await?;
+    let mut failed = Vec::new();
+    for item in result
+        .get("data")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        if let Some(error) = item
+            .get("error")
+            .filter(|e| !e.is_null() && e.as_str() != Some(""))
+        {
+            let name = js::string_or(item.get("name"), "undefined");
+            let error = js::string(error);
+            tracing::warn!("[KickEvents] No se pudo suscribir a {name}: {error}");
+            failed.push(format!("{name} ({error})"));
+        }
+    }
+    Ok(failed)
+}
+
+/// The channel of Redis where the backend publishes the webhooks of this account. A ping every 30 s to detect cuts.
+fn connect() {
+    let mut state = EVENTS_STATE.lock().unwrap();
+    if state.stopped || state.socket.is_some() {
+        return;
+    }
+    let Some(user_id) = state.user_id.clone() else {
+        return;
+    };
+    let socket = SOCKETS.fetch_add(1, Ordering::SeqCst) + 1;
+    state.socket = Some(socket);
+    let channel = format!("wavyn-app:kick:{}", js::string(&user_id));
+    state.task = Some(tokio::spawn(run(socket, channel)));
+}
+
+fn is_current(socket: u64) -> bool {
+    EVENTS_STATE.lock().unwrap().socket == Some(socket)
+}
+
+async fn run(socket: u64, channel: String) {
+    session(socket, &channel).await;
+    let delay = {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        if state.socket != Some(socket) {
+            return;
+        }
+        state.socket = None;
+        state.task = None;
+        state.redis_connected = false;
+        if state.stopped {
+            return;
+        }
+        let delay = RETRY_DELAYS_MS[state.redis_attempts.min(RETRY_DELAYS_MS.len() - 1)];
+        state.redis_attempts += 1;
+        state.reconnect = Some(tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(delay)).await;
+            EVENTS_STATE.lock().unwrap().reconnect = None;
+            connect();
+        }));
+        delay
+    };
+    set_health(json!({
+        "state": "connecting",
+        "text": "Reconectando...",
+        "error": "Se ha perdido la conexión con el servicio de eventos. Se volverá a intentar automáticamente.",
+        "retryAt": db::now_ms() + delay as i64,
+    }));
+}
+
+async fn session(socket: u64, channel: &str) {
+    let url = format!(
+        "wss://redis.xtomanuel.dev/?mode=sub&channel={}",
+        encode(channel)
+    );
+    let stream = match tokio_tungstenite::connect_async(url).await {
+        Ok((stream, _)) => stream,
+        Err(e) => {
+            tracing::error!("[KickEvents] Error en la conexión con Redis: {e}");
+            return;
+        }
+    };
+    {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        if state.socket != Some(socket) {
+            return;
+        }
+        state.redis_connected = true;
+        state.redis_attempts = 0;
+    }
+    refresh_health();
+    let (mut sink, mut source) = stream.split();
+    let mut heartbeat = tokio::time::interval_at(
+        tokio::time::Instant::now() + HEARTBEAT_INTERVAL,
+        HEARTBEAT_INTERVAL,
+    );
+    let mut awaiting_pong = false;
+    loop {
+        tokio::select! {
+            message = source.next() => match message {
+                Some(Ok(Message::Text(text))) => {
+                    if !is_current(socket) {
+                        return;
+                    }
+                    let text = text.to_string();
+                    tokio::spawn(async move { handle_message(&text).await });
+                }
+                Some(Ok(Message::Pong(_))) => awaiting_pong = false,
+                Some(Ok(Message::Close(_))) | None => return,
+                Some(Ok(_)) => {}
+                Some(Err(e)) => {
+                    tracing::error!("[KickEvents] Error en la conexión con Redis: {e}");
+                    return;
+                }
+            },
+            _ = heartbeat.tick() => {
+                if awaiting_pong {
+                    tracing::warn!("[KickEvents] Redis no responde al ping: se reconecta.");
+                    return;
+                }
+                awaiting_pong = true;
+                if sink.send(Message::Ping(Default::default())).await.is_err() {
+                    return;
+                }
+            }
+        }
+    }
+}
+
+fn display_name(user: Option<&Value>) -> String {
+    let anonymous = user
+        .and_then(|u| u.get("is_anonymous"))
+        .is_some_and(|a| a.as_bool() == Some(true));
+    match user.and_then(|u| u.get("username")).and_then(Value::as_str) {
+        Some(name) if !anonymous && !name.is_empty() => name.to_string(),
+        _ => "Un anónimo".into(),
+    }
+}
+
+fn plural(count: f64, one: &str, many: &str) -> String {
+    format!(
+        "{} {}",
+        js::es_number(count),
+        if count == 1.0 { one } else { many }
+    )
+}
+
+fn date_or_now(value: Option<&Value>) -> i64 {
+    value
+        .and_then(Value::as_str)
+        .filter(|at| !at.is_empty())
+        .and_then(js::parse_date)
+        .unwrap_or_else(db::now_ms)
+}
+
+async fn handle_message(raw: &str) {
+    if raw.trim().is_empty() {
+        return;
+    }
+    let Ok(payload) = serde_json::from_str::<Value>(raw) else {
+        tracing::error!("[KickEvents] Error procesando un evento: JSON no válido");
+        return;
+    };
+    let packet = match payload.get("message") {
+        Some(Value::String(text)) => match serde_json::from_str::<Value>(text) {
+            Ok(packet) => packet,
+            Err(e) => {
+                tracing::error!("[KickEvents] Error procesando un evento: {e}");
+                return;
+            }
+        },
+        Some(packet) => packet.clone(),
+        None => return,
+    };
+    let kind = packet
+        .get("type")
+        .and_then(Value::as_str)
+        .filter(|t| !t.is_empty());
+    let data = packet
+        .get("data")
+        .filter(|d| !d.is_null() && d != &&json!(false));
+    let (Some(kind), Some(data)) = (kind, data) else {
+        return;
+    };
+    {
+        let mut state = EVENTS_STATE.lock().unwrap();
+        state
+            .health
+            .insert("lastMessageAt".into(), json!(db::now_ms()));
+        // The retries of the webhook
+        if let Some(id) = packet
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|id| !id.is_empty())
+        {
+            if state.seen.iter().any(|seen| seen == id) {
+                return;
+            }
+            state.seen.push_back(id.to_string());
+            if state.seen.len() > MAX_SEEN {
+                state.seen.pop_front();
+            }
+        }
+    }
+    let months = || {
+        js::number_or(data.get("duration"), 1.0)
+            .as_f64()
+            .unwrap_or(f64::NAN)
+    };
+    match kind {
+        "channel.reward.redemption.updated" => redemption(data).await,
+        "channel.subscription.new" => {
+            let months = months();
+            let subscriber = data.get("subscriber");
+            notice(
+                &packet,
+                subscriber,
+                json!({
+                    "kind": "subscription",
+                    "text": format!(
+                        "{} se ha suscrito{}.",
+                        display_name(subscriber),
+                        if months > 1.0 { format!(" por {}", plural(months, "mes", "meses")) } else { String::new() }
+                    ),
+                }),
+                "",
+            );
+        }
+        "channel.subscription.renewal" => {
+            let months = months();
+            let subscriber = data.get("subscriber");
+            notice(
+                &packet,
+                subscriber,
+                json!({
+                    "kind": "resubscription",
+                    "text": format!(
+                        "{} ha renovado su suscripción.{}",
+                        display_name(subscriber),
+                        if months > 1.0 { format!(" ¡Lleva {}!", plural(months, "mes", "meses")) } else { String::new() }
+                    ),
+                    "amount": js::json_number(months),
+                }),
+                "",
+            );
+        }
+        "channel.subscription.gifts" => {
+            let empty = Vec::new();
+            let giftees = data
+                .get("giftees")
+                .and_then(Value::as_array)
+                .unwrap_or(&empty);
+            let count = giftees.len().max(1) as f64;
+            let recipients = if giftees.len() == 1 {
+                format!(
+                    " a {}",
+                    js::string_or(giftees[0].get("username"), "undefined")
+                )
+            } else {
+                String::new()
+            };
+            let gifter = data.get("gifter");
+            notice(
+                &packet,
+                gifter,
+                json!({
+                    "kind": if count > 1.0 { "community-gift" } else { "gift" },
+                    "text": format!(
+                        "{} ha regalado {}{recipients}.",
+                        display_name(gifter),
+                        plural(count, "suscripción", "suscripciones")
+                    ),
+                    "amount": count,
+                }),
+                "",
+            );
+        }
+        "kicks.gifted" => {
+            let gift = data.get("gift");
+            let amount = gift
+                .and_then(|g| g.get("amount"))
+                .map(|a| {
+                    if a.is_null() {
+                        0.0
+                    } else {
+                        js::number(a).unwrap_or(f64::NAN)
+                    }
+                })
+                .unwrap_or(0.0);
+            record_kicks(&packet, data, amount);
+            let name = gift
+                .and_then(|g| g.get("name"))
+                .filter(|n| n.as_str().is_some_and(|n| !n.is_empty()) || n.is_number())
+                .map(|n| format!(" ({})", js::string(n)))
+                .unwrap_or_default();
+            let sender = data.get("sender");
+            notice(
+                &packet,
+                sender,
+                json!({
+                    "kind": "kicks",
+                    "text": format!("{} ha enviado {}{name}", display_name(sender), plural(amount, "KICK", "KICKs")),
+                    "amount": js::json_number(amount),
+                }),
+                &js::string_or(gift.and_then(|g| g.get("message")), ""),
+            );
+        }
+        _ => {}
+    }
+}
+
+/// KICKs: the activity feed and, if its alert is on, the queue of the overlay.
+fn record_kicks(packet: &Value, data: &Value, amount: f64) {
+    let sender = data.get("sender");
+    let created_at = date_or_now(data.get("created_at"));
+    let sender_id = sender
+        .and_then(|s| s.get("user_id"))
+        .filter(|id| !id.is_null())
+        .map(js::string)
+        .unwrap_or_else(|| "anonymous".into());
+    let when = data
+        .get("created_at")
+        .filter(|at| !at.is_null())
+        .or_else(|| packet.get("id"))
+        .map(js::string)
+        .unwrap_or_else(|| "undefined".into());
+    // By content, as the notices of the chat: a repeated webhook doesn't duplicate it
+    let id = format!("kicks:kick:{sender_id}:{when}");
+    if alerts::repository::get(&id).is_some() {
+        return;
+    }
+    let gift = data.get("gift");
+    alerts::create_feed_event(
+        KICK,
+        "kicks",
+        &id,
+        "KickWebhook",
+        json!({
+            "user": {
+                "username": js::string_or(sender.and_then(|s| s.get("username")), ""),
+                "displayName": display_name(sender),
+                "avatar": js::string_or(sender.and_then(|s| s.get("profile_picture")), ""),
+            },
+            "kicks": js::json_number(amount),
+            "gift": js::string_or(gift.and_then(|g| g.get("name")), ""),
+            "message": js::string_or(gift.and_then(|g| g.get("message")), ""),
+        }),
+        created_at,
+    );
+}
+
+fn notice(packet: &Value, user: Option<&Value>, event: Value, text: &str) {
+    let user = user.filter(|u| !u.is_null());
+    let data = packet.get("data");
+    let user_id = user
+        .and_then(|u| u.get("user_id"))
+        .filter(|id| !id.is_null());
+    let when = data
+        .and_then(|d| d.get("created_at"))
+        .filter(|at| !at.is_null())
+        .or_else(|| packet.get("id").filter(|id| !id.is_null()))
+        .map(js::string)
+        .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+    let message = json!({
+        // By content and not by the id of the webhook: a repeated subscription doesn't duplicate the notice
+        "id": format!(
+            "notification:kick:{}:{}:{when}",
+            js::string_or(packet.get("type"), "undefined"),
+            user_id.map(js::string).unwrap_or_else(|| "anonymous".into())
+        ),
+        "platform": KICK,
+        "system": true,
+        "user": js::compact(json!({
+            "id": user_id.map(js::string).unwrap_or_default(),
+            "username": user.and_then(|u| u.get("username")).filter(|v| !v.is_null()).cloned().unwrap_or(json!("")),
+            "displayName": display_name(user),
+            "color": user.and_then(|u| u.pointer("/identity/username_color")),
+            "profileImageUrl": user
+                .and_then(|u| u.get("profile_picture"))
+                .filter(|p| p.as_str().is_some_and(|p| !p.is_empty())),
+        })),
+        "timestamp": date_or_now(data.and_then(|d| d.get("created_at"))),
+        "event": event,
+        "fragments": if text.trim().is_empty() { json!([]) } else { json!([{ "type": "text", "text": text }]) },
+    });
+    ws::publish(msg::CHAT_MESSAGE, message);
+}
+
+async fn redemption(data: &Value) {
+    let id = js::string_or(data.get("id"), "");
+    if id.is_empty() {
+        return;
+    }
+    let reward = data.get("reward").cloned().unwrap_or(Value::Null);
+    let reward_id = js::string_or(reward.get("id"), "");
+    let status = match data.get("status").and_then(Value::as_str) {
+        Some("accepted") => "fulfilled",
+        Some("rejected") => "canceled",
+        _ => "pending",
+    };
+    let manageable = status == "pending" && is_manageable(&id, &reward_id).await;
+    let redeemer = data.get("redeemer").cloned().unwrap_or(Value::Null);
+    redemptions::record(
+        KICK,
+        redemptions::Event {
+            redemption: json!({
+                "id": id,
+                "rewardId": reward_id,
+                "rewardTitle": js::string_or(reward.get("title"), "Recompensa"),
+                "cost": js::number_or(reward.get("cost"), 0.0),
+                "status": status,
+                "manageable": manageable,
+            }),
+            user: js::compact(json!({
+                "id": js::string_or(redeemer.get("user_id"), ""),
+                "username": js::string_or(redeemer.get("username"), ""),
+                "displayName": js::string_or(redeemer.get("username"), "Alguien"),
+                "avatar": redeemer.get("profile_picture").filter(|p| p.as_str().is_some_and(|p| !p.is_empty())),
+            })),
+            message: js::string_or(data.get("user_input"), ""),
+            redeemed_at: date_or_now(data.get("redeemed_at")),
+            color: None,
+        },
+    );
+}
+
+/// Kick only lets accept or reject the redemptions of the rewards created by the app (reward.can_manage).
+async fn is_manageable(redemption_id: &str, reward_id: &str) -> bool {
+    if let Some(cached) = EVENTS_STATE.lock().unwrap().manageable.get(reward_id) {
+        return *cached;
+    }
+    match request(
+        Method::GET,
+        &format!("/channels/rewards/redemptions?id={}", encode(redemption_id)),
+        None,
+    )
+    .await
+    {
+        Ok(result) => {
+            let manageable = result
+                .get("data")
+                .and_then(Value::as_array)
+                .is_some_and(|groups| {
+                    groups
+                        .iter()
+                        .any(|g| g.pointer("/reward/can_manage") == Some(&Value::Bool(true)))
+                });
+            EVENTS_STATE
+                .lock()
+                .unwrap()
+                .manageable
+                .insert(reward_id.to_string(), manageable);
+            manageable
+        }
+        Err(error) => {
+            tracing::warn!(
+                "[KickEvents] No se pudo comprobar si la recompensa se puede gestionar (¿falta channel:rewards:read?): {error:#}"
+            );
+            false
+        }
+    }
+}
+
+/// Accepting or rejecting (gives the points back). Requires channel:rewards:write.
+pub async fn resolve_redemption(id: &str, complete: bool) -> anyhow::Result<()> {
+    let result = request(
+        Method::POST,
+        &format!(
+            "/channels/rewards/redemptions/{}",
+            if complete { "accept" } else { "reject" }
+        ),
+        Some(json!({ "ids": [id] })),
+    )
+    .await?;
+    // Kick answers 200 with the list of the failed ones
+    let failure = result
+        .get("data")
+        .and_then(Value::as_array)
+        .and_then(|items| {
+            items
+                .iter()
+                .find(|item| item.get("id").and_then(Value::as_str) == Some(id))
+        });
+    if let Some(failure) = failure {
+        let reason = match failure.get("reason").and_then(Value::as_str) {
+            Some("NOT_PENDING") => "El canje ya no está pendiente.".to_string(),
+            Some("NOT_FOUND") => "Kick no encuentra el canje.".to_string(),
+            Some("NOT_OWNED") => {
+                "Esta recompensa no la ha creado Wavyn: Kick solo deja gestionarla desde su panel."
+                    .to_string()
+            }
+            _ => format!(
+                "Kick no ha podido {} el canje.",
+                if complete { "aceptar" } else { "rechazar" }
+            ),
+        };
+        return Err(user_error(400, reason));
+    }
+    Ok(())
+}

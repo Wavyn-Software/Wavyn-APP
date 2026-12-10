@@ -1,6 +1,6 @@
 // src/utils/updateReload.ts
 
-/** Versión instalada que responde la app (src/app/api/update/current), o null si no responde (está cerrada). */
+/** Versión instalada que responde la app (server/http/api/update/current), o null si no responde (está cerrada). */
 export async function fetchRunningVersion(): Promise<string | null> {
     try {
         const response = await fetch("/api/update/current", { cache: "no-store" });

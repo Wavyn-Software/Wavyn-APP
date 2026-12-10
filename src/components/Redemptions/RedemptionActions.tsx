@@ -1,7 +1,5 @@
 // src/components/Redemptions/RedemptionActions.tsx
 
-"use client";
-
 import { Check, CheckCircle2, Info, LoaderCircle, Undo2, XCircle } from "lucide-react";
 import { useState } from "react";
 

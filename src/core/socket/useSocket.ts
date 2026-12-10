@@ -1,6 +1,4 @@
 // src/core/socket/useSocket.ts
-"use client";
-
 import { useContext } from "react";
 
 import { SocketContext } from "./SocketContext";

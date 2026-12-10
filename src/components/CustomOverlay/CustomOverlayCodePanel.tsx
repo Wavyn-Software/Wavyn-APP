@@ -1,7 +1,5 @@
 // src/components/CustomOverlay/CustomOverlayCodePanel.tsx
 
-"use client";
-
 import type { LucideIcon } from "lucide-react";
 
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";

@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.7.12",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(desktop): the server in Rust, inside the exe (desktop/src/server): SQLite (rusqlite), the WebSocket of the overlays (5181), the API at /api of 5180, StreamElements, Twitch EventSub, Kick, YouTube, OAuth, alerts, chat and storage; without Node, its command channel (5182) nor its API (5183)\n",
+    "date": "2026-12-10"
+  },
+  {
+    "version": "1.7.11",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.11\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(desktop): the app in Rust instead of Electron and Next.js, as pedidos-windows: one exe (desktop/) serves the React Router SPA on localhost:5180, passes /api to the server, starts and closes it, and keeps the tray, the notifications, the ports check, the single instance, starting with Windows and the updates\n",
+    "date": "2026-12-10"
+  },
+  {
+    "version": "1.7.10",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.10\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(sentry): only in the installed app (production); in development Electron, the backend and the pages leave it off, so what is being edited doesn't report its errors\n",
+    "date": "2026-12-09"
+  },
+  {
     "version": "1.7.9",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.9\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the notification of an up to date app says the latest version is installed\n",

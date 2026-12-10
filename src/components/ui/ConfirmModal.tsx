@@ -1,7 +1,5 @@
 // src/components/ui/ConfirmModal.tsx
 
-"use client";
-
 interface Props {
     open: boolean;
 
