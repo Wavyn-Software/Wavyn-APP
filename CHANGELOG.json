@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.15",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.15\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the icon of the version is white as the rest: disabled, Windows dims it\n",
+    "date": "2026-12-10"
+  },
+  {
     "version": "1.7.14",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.14\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the name of the app at the top of the menu is enabled and opens the app: Windows drew its icon in grey, as a disabled item\n",
