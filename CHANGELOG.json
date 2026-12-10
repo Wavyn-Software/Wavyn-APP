@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.19",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.19\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(tray): the dot of an available update is drawn on the icon of the tray (with_update_dot), as the one of Wavyn-APP-update.ico: without that icon nor scripts/create-update-icon.mjs, icojs and sharp\n",
+    "date": "2026-12-10"
+  },
+  {
     "version": "1.7.18",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.18\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- test(tray): every icon of the tray and its menu loads, also the one of an available update\n",

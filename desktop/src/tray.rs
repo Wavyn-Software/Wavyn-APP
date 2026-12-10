@@ -109,13 +109,46 @@ fn icon(path: &Path, size: u32) -> Option<(Vec<u8>, u32)> {
     Some((shrink(&rgba, width, height, size), size))
 }
 
+/// The colour of the dot of an available update: the blue of Windows.
+const UPDATE_DOT: [u8; 3] = [0x00, 0x78, 0xd4];
+
+/// Draws the dot of an available update on an icon (RGBA, `size` x `size`): a circle of half the icon in its bottom right
+/// corner, with a transparent ring that separates it from the drawing. Without a second icon: the tray of Windows has no
+/// badges.
+fn with_update_dot(mut rgba: Vec<u8>, size: u32) -> Vec<u8> {
+    let size = size as f32;
+    let radius = size / 4.0;
+    let cutout = radius + (size * 0.075).max(1.0);
+    let center = size - radius;
+    // How much of a pixel a circle covers: a soft edge of one pixel
+    let cover = |distance: f32, radius: f32| (radius - distance + 0.5).clamp(0.0, 1.0);
+    for (index, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let x = (index % size as usize) as f32 + 0.5;
+        let y = (index / size as usize) as f32 + 0.5;
+        let distance = ((x - center).powi(2) + (y - center).powi(2)).sqrt();
+        let dot = cover(distance, radius);
+        let below = f32::from(pixel[3]) / 255.0 * (1.0 - cover(distance, cutout));
+        let alpha = dot + below * (1.0 - dot);
+        for (channel, colour) in pixel[..3].iter_mut().zip(UPDATE_DOT) {
+            let value = f32::from(colour) * dot + f32::from(*channel) * below * (1.0 - dot);
+            *channel = if alpha > 0.0 {
+                (value / alpha).round() as u8
+            } else {
+                0
+            };
+        }
+        pixel[3] = (alpha * 255.0).round() as u8;
+    }
+    rgba
+}
+
 fn tray_icon(app: &App) -> Option<Icon> {
-    let name = if app.available_version().is_some() {
-        "Wavyn-APP-update.ico"
+    let (rgba, size) = icon(&app.paths.icon("Wavyn-APP.ico"), 32)?;
+    let rgba = if app.available_version().is_some() {
+        with_update_dot(rgba, size)
     } else {
-        "Wavyn-APP.ico"
+        rgba
     };
-    let (rgba, size) = icon(&app.paths.icon(name), 32)?;
     Icon::from_rgba(rgba, size, size).ok()
 }
 
@@ -221,17 +254,40 @@ pub fn on_tray(app: &Arc<App>, event: &TrayIconEvent) {
 mod tests {
     use super::*;
 
+    fn icons() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../icons")
+    }
+
     #[test]
     fn the_tray_icons_load() {
-        let icons = Path::new(env!("CARGO_MANIFEST_DIR")).join("../icons");
-        for name in [
-            "Wavyn-APP.ico",
-            "Wavyn-APP-update.ico",
-            "Wavyn-APP.png",
-            "info.png",
-        ] {
-            let (rgba, size) = icon(&icons.join(name), 32).unwrap_or_else(|| panic!("{name}"));
+        for name in ["Wavyn-APP.ico", "Wavyn-APP.png", "info.png"] {
+            let (rgba, size) = icon(&icons().join(name), 32).unwrap_or_else(|| panic!("{name}"));
             assert_eq!(rgba.len(), (size * size * 4) as usize, "{name}");
+        }
+    }
+
+    #[test]
+    fn the_update_dot_is_drawn_in_the_corner() {
+        let (rgba, size) = icon(&icons().join("Wavyn-APP.ico"), 32).unwrap();
+        let dotted = with_update_dot(rgba.clone(), size);
+        let pixel = |x: u32, y: u32| &dotted[((y * size + x) * 4) as usize..][..4];
+        // The centre of the dot, its colour
+        assert_eq!(pixel(24, 24), [0x00, 0x78, 0xd4, 255]);
+        // The ring around it, transparent
+        assert_eq!(pixel(14, 24)[3], 0);
+        // The rest of the icon, untouched
+        assert_eq!(&dotted[..4 * 8], &rgba[..4 * 8]);
+        // TRAY_DOT_PREVIEW=<file.png>: the icon with its dot, to look at it
+        if let Ok(path) = std::env::var("TRAY_DOT_PREVIEW") {
+            let file = std::fs::File::create(path).unwrap();
+            let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), size, size);
+            encoder.set_color(png::ColorType::Rgba);
+            encoder.set_depth(png::BitDepth::Eight);
+            encoder
+                .write_header()
+                .unwrap()
+                .write_image_data(&dotted)
+                .unwrap();
         }
     }
 }
