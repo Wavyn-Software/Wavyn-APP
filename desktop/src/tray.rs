@@ -216,3 +216,22 @@ pub fn on_tray(app: &Arc<App>, event: &TrayIconEvent) {
         app.open_browser();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tray_icons_load() {
+        let icons = Path::new(env!("CARGO_MANIFEST_DIR")).join("../icons");
+        for name in [
+            "Wavyn-APP.ico",
+            "Wavyn-APP-update.ico",
+            "Wavyn-APP.png",
+            "info.png",
+        ] {
+            let (rgba, size) = icon(&icons.join(name), 32).unwrap_or_else(|| panic!("{name}"));
+            assert_eq!(rgba.len(), (size * size * 4) as usize, "{name}");
+        }
+    }
+}

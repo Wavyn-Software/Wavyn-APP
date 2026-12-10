@@ -6,13 +6,13 @@
 
 $control-height: 38px;
 
-// Rápida, para que los botones respondan al momento. Sin box-shadow: repintar las sombras grandes (el brillo de los
-// botones activos) en cada fotograma es lo más caro, y cambian de golpe.
+// Sin box-shadow: repintar las sombras grandes (el brillo de los botones activos) en cada fotograma es lo más caro, y
+// cambian de golpe.
 $transition:
-  color 0.1s ease,
-  background 0.1s ease,
-  border-color 0.1s ease,
-  opacity 0.1s ease;
+  color 0.15s ease,
+  background 0.15s ease,
+  border-color 0.15s ease,
+  opacity 0.15s ease;
 
 @mixin focus-ring($color: $primary) {
   outline: none;

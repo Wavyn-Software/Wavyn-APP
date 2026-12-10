@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.7.18",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.18\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- test(tray): every icon of the tray and its menu loads, also the one of an available update\n",
+    "date": "2026-12-10"
+  },
+  {
+    "version": "1.7.17",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.17\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(panel): the transitions of the controls back to 0.15 s (the knob of the switches 0.18 s), still without box-shadow\n- fix(update): the card of the installation page keeps its size in every step: the log takes the rest of the height and the message keeps its place\n",
+    "date": "2026-12-10"
+  },
+  {
     "version": "1.7.16",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.16\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(panel): faster transitions of the controls (0.1 s, the knob of the switches 0.12 s) and without box-shadow: the glow of the active buttons changes at once instead of being repainted on every frame\n",
