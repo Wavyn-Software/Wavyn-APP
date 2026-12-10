@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.13",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.13\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(vscode): the pnpm self-update task runs pnpm.ps1 with the execution policy bypassed, as the other PowerShell tasks\n",
+    "date": "2026-12-10"
+  },
+  {
     "version": "1.7.12",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(desktop): the server in Rust, inside the exe (desktop/src/server): SQLite (rusqlite), the WebSocket of the overlays (5181), the API at /api of 5180, StreamElements, Twitch EventSub, Kick, YouTube, OAuth, alerts, chat and storage; without Node, its command channel (5182) nor its API (5183)\n",
