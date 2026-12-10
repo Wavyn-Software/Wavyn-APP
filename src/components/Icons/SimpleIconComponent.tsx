@@ -1,7 +1,5 @@
 // src/components/Icons/SimpleIconComponent.tsx
 
-"use client";
-
 import type { SimpleIcon as SimpleIconData } from "simple-icons";
 
 interface Props {

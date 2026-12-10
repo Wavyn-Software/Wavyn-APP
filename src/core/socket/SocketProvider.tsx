@@ -1,7 +1,5 @@
 // src/core/socket/SocketProvider.tsx
 
-"use client";
-
 import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { AppConfig } from "@/config/app";
@@ -43,9 +41,9 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
     const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const mounted = useRef(false);
     /**
-     * Versión que respondía la app la primera vez que conectó esta página. No se usa la versión compilada en la página
-     * (NEXT_PUBLIC_APP_VERSION): en desarrollo solo se lee al arrancar Next, y si cambia package.json no coincidiría nunca
-     * y la página se recargaría en bucle.
+     * Versión que respondía la app la primera vez que conectó esta página. No se usa la versión compilada en la página:
+     * en desarrollo, si cambia package.json sin recompilar la página, no coincidiría nunca y la página se recargaría en
+     * bucle.
      */
     const knownVersion = useRef<string | null>(null);
 

@@ -1,7 +1,5 @@
 // src/components/ui/Loading.tsx
 
-"use client";
-
 import { LoaderCircle } from "lucide-react";
 
 interface LoadingProps {

@@ -1,7 +1,5 @@
 // src/components/CustomOverlay/CustomModeSwitch.tsx
 
-"use client";
-
 import { Switch } from "@/components/Panel/Fields";
 
 export default function CustomModeSwitch({

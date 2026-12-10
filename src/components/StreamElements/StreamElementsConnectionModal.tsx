@@ -1,7 +1,5 @@
 // src/components/StreamElements/StreamElementsConnectionModal.tsx
 
-"use client";
-
 import { Check, ExternalLink, Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -16,7 +14,7 @@ import StreamElementsConnectionService from "@/services/StreamElementsConnection
 import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
 import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
 
-import Link from "next/link";
+import { Link } from "react-router";
 import StreamElementsConfig from "@/config/streamElements";
 
 interface Props {
@@ -311,7 +309,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
 
                                 <Link
                                     className="streamelements-modal-link"
-                                    href={StreamElementsConfig.channelsDashboard}
+                                    to={StreamElementsConfig.channelsDashboard}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

@@ -1,6 +1,6 @@
 // server/http/createWidgetOAuthCallback.ts
 
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "@/server/http/next";
 
 import OAuthDisconnectService from "@/server/modules/oauth/services/OAuthDisconnectService";
 import StreamElementsService from "@/server/modules/streamelements/services/StreamElementsService";
@@ -119,8 +119,8 @@ function errorResponse(error: string, status: number) {
  */
 /**
  * Pide al servidor de la aplicación que envíe el estado actualizado a los
- * paneles: esta ruta corre en el proceso de Next.js, que no conoce el estado
- * real (servicios iniciados, conexión en tiempo real...).
+ * paneles (el estado real: servicios iniciados, conexión en tiempo real...)
+ * por el CommandServer, como hacen todas las rutas de la API.
  */
 async function refreshApplicationStatus(platform: Platform) {
     try {

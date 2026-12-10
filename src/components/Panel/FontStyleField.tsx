@@ -1,7 +1,5 @@
 // src/components/Panel/FontStyleField.tsx
 
-"use client";
-
 import type { ReactNode } from "react";
 
 import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Panel/FontSelector";

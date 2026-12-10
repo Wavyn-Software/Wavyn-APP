@@ -1,7 +1,5 @@
 // src/components/MultiChat/ChatComposer.tsx
 
-"use client";
-
 import { SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";

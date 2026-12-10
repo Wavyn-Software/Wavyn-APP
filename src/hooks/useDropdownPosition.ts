@@ -1,5 +1,3 @@
-"use client";
-
 import { type CSSProperties, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Placement = "below" | "above";

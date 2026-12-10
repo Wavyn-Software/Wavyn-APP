@@ -1,5 +1,3 @@
-"use client";
-
 import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { useFontStyles } from "@/hooks/useFont";

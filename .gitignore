@@ -13,15 +13,12 @@ node_modules
 # testing
 /coverage
 
-# next.js
-/.next
-/out/
+# react-router (typegen) y el build de la página
+/.react-router
+/build
 
 # turbo
 /.turbo
-
-# production
-# build
 
 # misc
 .DS_Store
@@ -42,13 +39,15 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # git
 .git-credentials
 
-#electron
+# el servidor compilado y lo que se empaqueta (scripts/build-server.mjs, scripts/package-desktop.mjs)
 /dist
+
+# la aplicación de escritorio (cargo)
+/desktop/target
 
 #logs
 /logs

@@ -1,6 +1,4 @@
 // src/components/Assets/UploadAsset.tsx
-"use client";
-
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
 import { useToast } from "@/core/toast/ToastContext";

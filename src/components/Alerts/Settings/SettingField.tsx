@@ -1,6 +1,4 @@
 // src/components/Alerts/Settings/SettingField.tsx
-"use client";
-
 import AssetSelector from "@/components/Assets/AssetSelector";
 
 import { PanelField, Switch } from "@/components/Panel/Fields";

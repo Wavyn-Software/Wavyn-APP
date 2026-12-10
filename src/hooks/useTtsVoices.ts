@@ -1,7 +1,5 @@
 // src/hooks/useTtsVoices.ts
 
-"use client";
-
 import { useEffect, useState } from "react";
 
 import { useToast } from "@/core/toast/ToastContext";

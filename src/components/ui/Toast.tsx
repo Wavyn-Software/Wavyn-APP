@@ -1,7 +1,5 @@
 // src/components/ui/Toast.tsx
 
-"use client";
-
 import { AlertCircle, CheckCircle2, Info, LoaderCircle, TriangleAlert, X } from "lucide-react";
 
 export type ToastType = "success" | "error" | "warning" | "info";

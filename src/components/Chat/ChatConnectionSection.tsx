@@ -1,9 +1,7 @@
 // src/components/Chat/ChatConnectionSection.tsx
 
-"use client";
-
 import { Link2, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { useState } from "react";
 
 import PanelSection from "@/components/Panel/PanelSection";
@@ -48,7 +46,7 @@ export default function ChatConnectionSection() {
                          * se abre en otra pestaña para no sustituir el panel.
                          */}
                         <Link
-                            href="/dashboard"
+                            to="/dashboard"
                             target={variant === "page" ? undefined : "_blank"}
                             className={`panel-button ${disconnected ? "panel-button--primary" : ""}`}
                             title={

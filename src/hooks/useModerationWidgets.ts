@@ -1,7 +1,5 @@
 // src/hooks/useModerationWidgets.ts
 
-"use client";
-
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
 export interface ModerationWidget {

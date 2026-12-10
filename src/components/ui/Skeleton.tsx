@@ -1,7 +1,5 @@
 // src/components/ui/Skeleton.tsx
 
-"use client";
-
 import type { CSSProperties } from "react";
 
 interface SkeletonProps {

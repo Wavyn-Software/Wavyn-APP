@@ -1,7 +1,5 @@
 // src/components/ui/Pagination.tsx
 
-"use client";
-
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 

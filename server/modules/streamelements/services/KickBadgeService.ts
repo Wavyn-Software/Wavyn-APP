@@ -50,7 +50,7 @@ interface BadgeData {
     sort_order?: number;
 }
 
-// Los SVG locales están en /public/badges/kick y los sirve Next.js. Se comprueba
+// Los SVG locales están en /public/badges/kick y los sirve la aplicación de escritorio. Se comprueba
 // por URL (la misma que usará el navegador) para no depender de la carpeta desde
 // la que se ejecuta el backend, que es distinta en desarrollo y en la app instalada.
 const LOCAL_BADGE_PATH = "/badges/kick";
@@ -105,8 +105,8 @@ class KickBadgeService {
     );
 
     /**
-     * id del badge → URL del SVG local si Next.js lo sirve, null si no existe
-     * (404) o undefined si Next.js no responde; esto último no se guarda en
+     * id del badge → URL del SVG local si la aplicación lo sirve, null si no existe
+     * (404) o undefined si no responde; esto último no se guarda en
      * caché para volver a comprobarlo en el siguiente mensaje.
      */
     private readonly localBadges = new AsyncCache<string | null | undefined>(

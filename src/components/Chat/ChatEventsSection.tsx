@@ -1,7 +1,5 @@
 // src/components/Chat/ChatEventsSection.tsx
 
-"use client";
-
 import { ToggleLeft, ToggleRight } from "lucide-react";
 import PanelSection from "@/components/Panel/PanelSection";
 import ResetButton from "@/components/Panel/ResetButton";

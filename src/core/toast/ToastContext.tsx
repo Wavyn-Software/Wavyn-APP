@@ -1,7 +1,5 @@
 // src/core/toast/ToastContext.tsx
 
-"use client";
-
 import { type ReactNode, createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 import ToastContainer from "@/components/ui/ToastContainer";

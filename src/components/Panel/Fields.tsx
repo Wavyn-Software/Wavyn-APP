@@ -1,7 +1,5 @@
 // src/components/Panel/Fields.tsx
 
-"use client";
-
 import type { ReactNode } from "react";
 
 import AlignmentButtons from "@/components/Panel/AlignmentButtons";

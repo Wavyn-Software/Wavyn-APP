@@ -1,0 +1,122 @@
+//! Wavyn - APP: the page of the app (http://localhost:5180), the server it runs (server/, in Node), the updates and its
+//! icon in the tray.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod app;
+mod backend;
+mod instance;
+mod tray;
+mod update;
+mod web;
+mod winsys;
+
+use tao::event::Event;
+use tao::event_loop::{ControlFlow, EventLoopBuilder};
+
+use crate::app::{App, Paths, UiEvent};
+
+fn main() {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let dev = argv.iter().any(|arg| arg == "--dev");
+    let vite = dev && argv.iter().any(|arg| arg == "--vite");
+    let paths = Paths::new(dev);
+
+    let _ = std::fs::create_dir_all(&paths.logs);
+    let file = tracing_appender::rolling::Builder::new()
+        .rotation(tracing_appender::rolling::Rotation::DAILY)
+        .filename_prefix("wavyn")
+        .filename_suffix("log")
+        .max_log_files(14)
+        .build(&paths.logs)
+        .ok();
+    let (writer, _log_guard) = match file {
+        Some(file) => tracing_appender::non_blocking(file),
+        None => tracing_appender::non_blocking(std::io::stdout()),
+    };
+    {
+        use tracing_subscriber::prelude::*;
+        let file_layer = tracing_subscriber::fmt::layer()
+            .with_writer(writer)
+            .with_ansi(false);
+        let stdout_layer =
+            dev.then(|| tracing_subscriber::fmt::layer().with_writer(std::io::stdout));
+        tracing_subscriber::registry()
+            .with(
+                tracing_subscriber::EnvFilter::try_from_default_env()
+                    .unwrap_or_else(|_| "info,hyper=warn,reqwest=warn".into()),
+            )
+            .with(file_layer)
+            .with(stdout_layer)
+            .init();
+    }
+
+    if !instance::acquire(dev) {
+        tracing::info!(
+            "Wavyn ya está ejecutándose: se pasan los argumentos a la instancia abierta."
+        );
+        if let Err(e) = instance::forward(&paths.launcher, argv) {
+            tracing::warn!("No se pudo avisar a la instancia abierta: {e}");
+        }
+        return;
+    }
+
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio runtime");
+    let event_loop = EventLoopBuilder::<UiEvent>::with_user_event().build();
+
+    let proxy = std::sync::Mutex::new(event_loop.create_proxy());
+    tray_icon::menu::MenuEvent::set_event_handler(Some(std::sync::Arc::new(
+        move |event: tray_icon::menu::MenuEvent| {
+            let _ = proxy.lock().unwrap().send_event(UiEvent::Menu(event.id));
+        },
+    )));
+    let proxy = std::sync::Mutex::new(event_loop.create_proxy());
+    tray_icon::TrayIconEvent::set_event_handler(Some(move |event| {
+        let _ = proxy.lock().unwrap().send_event(UiEvent::Tray(event));
+    }));
+
+    let app = App::new(
+        dev,
+        vite,
+        paths,
+        event_loop.create_proxy(),
+        runtime.handle().clone(),
+    );
+    runtime.spawn(app.clone().start(argv));
+
+    let mut tray = None;
+    event_loop.run(move |event, _, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        // The runtime lives as long as the loop
+        let _ = &runtime;
+        if let Event::UserEvent(event) = event {
+            match event {
+                UiEvent::ShowTray => {
+                    if tray.is_none() {
+                        match tray::create(&app) {
+                            Ok(icon) => tray = Some(icon),
+                            Err(e) => {
+                                tracing::error!("No se pudo crear el icono de la bandeja: {e}")
+                            }
+                        }
+                    }
+                }
+                UiEvent::UpdateTray => {
+                    if let Some(tray) = &tray {
+                        tray::refresh(tray, &app);
+                    }
+                }
+                UiEvent::Menu(id) => tray::on_menu(&app, &id),
+                UiEvent::Tray(event) => tray::on_tray(&app, &event),
+                UiEvent::Quit => {
+                    tray.take();
+                    // The server is closed by App::shutdown
+                    std::process::exit(0);
+                }
+            }
+        }
+    });
+}

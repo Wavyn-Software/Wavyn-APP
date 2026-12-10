@@ -1,7 +1,5 @@
 // src/services/AlertAudioService.ts
 
-"use client";
-
 import { isPlural, resolvePluralText } from "@/lib/alertText";
 import { resolveAssetUrl } from "@/lib/assetUrl";
 

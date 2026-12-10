@@ -1,7 +1,5 @@
 // src/hooks/useAutosaveToast.ts
 
-"use client";
-
 import { useEffect } from "react";
 
 import { useToast } from "@/core/toast/ToastContext";

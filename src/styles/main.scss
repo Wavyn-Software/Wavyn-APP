@@ -8,6 +8,12 @@
 
 @use "./scrollbar";
 
+/* Las fuentes Geist (@fontsource-variable, importadas en src/root.tsx), con los nombres de variable de antes */
+:root {
+  --font-geist-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
 html,
 body {
   width: 100%;

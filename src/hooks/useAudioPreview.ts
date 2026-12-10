@@ -1,7 +1,5 @@
 // src/hooks/useAudioPreview.ts
 
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { resolveAssetUrl } from "@/lib/assetUrl";

@@ -1,7 +1,5 @@
 // src/hooks/useAutosaveStatus.ts
 
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 
 export type AutosaveStatusType = "idle" | "saving" | "saved";

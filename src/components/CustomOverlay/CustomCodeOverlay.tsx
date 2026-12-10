@@ -1,7 +1,5 @@
 // src/components/CustomOverlay/CustomCodeOverlay.tsx
 
-"use client";
-
 import { type ReactNode, useEffect, useRef } from "react";
 
 import useEvent from "@/core/events/useEvent";

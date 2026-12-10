@@ -1,7 +1,5 @@
 // src/components/MultiChat/MultiChatTextSection.tsx
 
-"use client";
-
 import FontSelector from "@/components/Panel/FontSelector";
 import { PanelField, UnitNumberInput } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";

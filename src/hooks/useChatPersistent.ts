@@ -1,7 +1,5 @@
 // src/hooks/useChatPersistent.ts
 
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";

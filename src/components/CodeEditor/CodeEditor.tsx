@@ -1,7 +1,5 @@
 // src/components/CodeEditor/CodeEditor.tsx
 
-"use client";
-
 import { useEffect, useRef } from "react";
 
 import { EditorState } from "@codemirror/state";

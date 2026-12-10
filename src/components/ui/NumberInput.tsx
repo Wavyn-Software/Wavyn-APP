@@ -1,7 +1,5 @@
 // src/components/ui/NumberInput.tsx
 
-"use client";
-
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface NumberInputProps extends Omit<

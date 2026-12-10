@@ -1,7 +1,5 @@
 // src/components/Chat/ChatMessageFiltersSection.tsx
 
-"use client";
-
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 

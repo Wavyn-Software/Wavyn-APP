@@ -20,8 +20,8 @@ const RETRY_AFTER_FAILURE_MS = 5 * 60_000;
  * para que las peticiones nunca se encuentren un token caducado.
  *
  * Se comprueba cada minuto en lugar de programar un único temporizador por token
- * porque la cuenta se puede conectar o renovar desde el proceso de Next.js
- * (callback OAuth), que escribe en la misma base de datos.
+ * porque la cuenta se puede conectar o renovar desde la API (callback OAuth),
+ * que escribe directamente en la base de datos.
  */
 class OAuthTokenRefreshModule implements Lifecycle {
     private timer: ReturnType<typeof setInterval> | null = null;

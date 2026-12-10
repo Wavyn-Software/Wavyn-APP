@@ -1,7 +1,5 @@
 // src/hooks/useChatScrollPause.ts
 
-"use client";
-
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type PausedReason = "scroll" | "temporary_cursor" | "cursor" | null;

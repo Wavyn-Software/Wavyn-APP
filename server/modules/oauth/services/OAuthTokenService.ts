@@ -24,8 +24,8 @@ type RefreshResponse = {
 
 /**
  * Tokens OAuth del widget de moderación. Los tokens se guardan en la base de
- * datos, compartida por el proceso del servidor y el de Next.js, así que
- * siempre se leen de ahí y nunca se guardan en memoria.
+ * datos, que también escriben las rutas de la API, así que siempre se leen
+ * de ahí y nunca se guardan en memoria.
  */
 class OAuthTokenService {
     private readonly refreshing = new Map<Platform, Promise<string>>();

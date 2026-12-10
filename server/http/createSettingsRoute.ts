@@ -1,6 +1,6 @@
 // server/http/createSettingsRoute.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse } from "@/server/http/next";
 
 import SettingsRepository from "@/server/modules/settings/SettingsRepository";
 import { OVERLAYS, type OverlayId, type OverlaySettingsOf } from "@/shared/overlays/OverlayRegistry";

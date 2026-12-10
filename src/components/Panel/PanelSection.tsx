@@ -1,7 +1,5 @@
 // src/components/Panel/PanelSection.tsx
 
-"use client";
-
 import type { ReactNode } from "react";
 
 interface Props {

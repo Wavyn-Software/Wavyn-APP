@@ -1,7 +1,5 @@
 // src/hooks/useActivityFeed.ts
 
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";

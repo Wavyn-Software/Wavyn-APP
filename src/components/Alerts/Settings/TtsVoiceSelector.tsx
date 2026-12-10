@@ -1,7 +1,5 @@
 // src/components/Alerts/Settings/TtsVoiceSelector.tsx
 
-"use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Check, ChevronDown, LoaderCircle, Play, Search, Square, Volume2 } from "lucide-react";

@@ -1,5 +1,6 @@
 // server/application/ApplicationHost.ts
 
+import ApiServer from "@/server/http/ApiServer";
 import CommandServer from "@/server/infrastructure/tcp/CommandServer";
 import ApplicationService from "@/server/services/ApplicationService";
 
@@ -12,6 +13,8 @@ class ApplicationHost {
 
     async start() {
         await CommandServer.initialize();
+        // Fuera de los módulos: reiniciar la aplicación desde la página no corta la petición que lo pide
+        await ApiServer.initialize();
         await ApplicationService.initialize();
     }
 
@@ -21,6 +24,7 @@ class ApplicationHost {
 
     async stop() {
         await this.stopApplication();
+        await ApiServer.shutdown();
         await CommandServer.shutdown();
     }
 

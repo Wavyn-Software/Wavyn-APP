@@ -1,7 +1,5 @@
 // src/components/Panel/PlatformTabs.tsx
 
-"use client";
-
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";

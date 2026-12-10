@@ -1,7 +1,5 @@
 // src/hooks/useChannelRewards.ts
 
-"use client";
-
 import { useEffect, useState } from "react";
 
 import { apiRequest } from "@/lib/api";

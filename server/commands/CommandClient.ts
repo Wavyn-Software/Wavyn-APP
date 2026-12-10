@@ -14,9 +14,10 @@ interface CommandResponse<T> {
 }
 
 /**
- * Envía comandos al servidor de la aplicación (CommandServer) desde otro
- * proceso, como las rutas de Next.js. Devuelve el resultado del comando o
- * lanza un error con el mensaje del servidor.
+ * Envía comandos al servidor de la aplicación (CommandServer) por TCP, como
+ * hacen las rutas de la API (server/http/api), que vienen de Next.js y
+ * todavía no llaman a los servicios directamente. Devuelve el resultado del
+ * comando o lanza un error con el mensaje del servidor.
  */
 class CommandClient {
     dispatch<T = unknown>(command: Command) {

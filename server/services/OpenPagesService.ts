@@ -7,7 +7,7 @@ import { MAIN_PATH } from "@/server/infrastructure/path/applicationPath";
 
 /**
  * Páginas de la aplicación abiertas en el navegador (src/components/Layout/PagePresence.tsx), para que el launcher no abra
- * otra ventana al arrancar (electron/main.ts) si ya hay una: por ejemplo la que se quedó abierta al reiniciar o actualizar
+ * otra ventana al arrancar (desktop/src/app.rs) si ya hay una: por ejemplo la que se quedó abierta al reiniciar o actualizar
  * la aplicación, que se recarga sola cuando vuelve a responder (SocketProvider).
  *
  * Se guardan en open-pages.json: la aplicación entera se cierra al actualizarse o reiniciarse, y las páginas abiertas antes

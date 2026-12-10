@@ -1,6 +1,6 @@
 // server/http/twitchErrorResponse.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse } from "@/server/http/next";
 
 import { TwitchAuthError } from "@/server/modules/twitch/services/TwitchModerationService";
 

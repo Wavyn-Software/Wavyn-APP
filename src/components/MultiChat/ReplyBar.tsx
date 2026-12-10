@@ -1,7 +1,5 @@
 // src/components/MultiChat/ReplyBar.tsx
 
-"use client";
-
 import { CornerUpLeft, SendHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

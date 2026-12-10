@@ -1,8 +1,6 @@
 // src/components/Layout/PlatformDisconnectListener.tsx
 
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 
 import useEvent from "@/core/events/useEvent";
 import { useToast } from "@/core/toast/ToastContext";
@@ -22,7 +20,7 @@ const DASHBOARD_URL = "/dashboard";
  */
 export default function PlatformDisconnectListener() {
     const toast = useToast();
-    const router = useRouter();
+    const navigate = useNavigate();
 
     // Al volver a conectar la cuenta, el aviso ya no hace falta.
     useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, status => {
@@ -55,7 +53,7 @@ export default function PlatformDisconnectListener() {
                 if (inPanel) {
                     void openExternal(DASHBOARD_URL);
                 } else {
-                    router.push(DASHBOARD_URL);
+                    navigate(DASHBOARD_URL);
                 }
             }
         });

@@ -1,9 +1,7 @@
 // src/components/StreamElements/WidgetModerationModal.tsx
 
-"use client";
-
 import { Check, ChevronDown, Copy, Link2, LogIn, Save, ShieldCheck, Trash2, X } from "lucide-react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
@@ -434,7 +432,7 @@ export default function WidgetModerationModal({
                             </button>
                         ) : (
                             <Link
-                                href={BackendConfig.oauthAuthorize(config.key)}
+                                to={BackendConfig.oauthAuthorize(config.key)}
                                 target="_blank"
                                 className="widget-moderation-modal__login"
                                 onClick={() => pendingLogins.current.add(platform)}

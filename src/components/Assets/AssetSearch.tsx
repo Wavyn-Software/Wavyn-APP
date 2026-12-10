@@ -1,6 +1,4 @@
 // src/components/Assets/AssetSearch.tsx
-"use client";
-
 interface Props {
     value: string;
 

@@ -1,7 +1,5 @@
 // src/components/Chat/ClearChatButton.tsx
 
-"use client";
-
 import { Broom } from "lucide-react";
 
 import { useToast } from "@/core/toast/ToastContext";

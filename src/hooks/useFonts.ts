@@ -1,6 +1,4 @@
 // src/hooks/useFonts.ts
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 
 import type { Font } from "@/shared/fonts/Font";

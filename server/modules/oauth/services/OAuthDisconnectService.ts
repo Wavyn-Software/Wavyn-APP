@@ -10,8 +10,8 @@ import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
  * Desconecta la cuenta de una plataforma (borra sus tokens OAuth), igual que el botón de desconectar: cuando ya no se
  * puede renovar el token o le faltan permisos, en lugar de seguir fallando se pide volver a conectarla.
  *
- * Los tokens están en la base de datos compartida, así que funciona desde el proceso del servidor y desde el de Next.js;
- * el aviso a los paneles y el cierre de los eventos de la plataforma se piden al servidor por el CommandServer.
+ * Los tokens están en la base de datos, así que funciona desde los servicios y desde las rutas de la API; el aviso a los
+ * paneles y el cierre de los eventos de la plataforma se piden por el CommandServer.
  */
 class OAuthDisconnectService {
     private readonly disconnecting = new Set<Platform>();

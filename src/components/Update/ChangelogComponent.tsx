@@ -1,7 +1,5 @@
 // src/components/Update/ChangelogComponent.tsx
 
-"use client";
-
 import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon, PackageOpen } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Skeleton, { SkeletonList } from "@/components/ui/Skeleton";

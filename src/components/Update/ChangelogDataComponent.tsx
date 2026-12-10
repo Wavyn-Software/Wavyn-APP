@@ -1,7 +1,5 @@
 // src/components/Update/ChangelogDataComponent.tsx
 
-"use client";
-
 export default function ChangelogDataComponent({ message }: Readonly<{ message: string }>) {
     const lines = message.split("\n");
 

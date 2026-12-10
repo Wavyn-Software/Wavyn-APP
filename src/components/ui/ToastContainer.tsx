@@ -1,7 +1,5 @@
 // src/components/ui/ToastContainer.tsx
 
-"use client";
-
 import { AnimatePresence, motion } from "framer-motion";
 
 import Toast, { type ToastData } from "@/components/ui/Toast";

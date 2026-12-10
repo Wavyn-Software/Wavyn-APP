@@ -1,6 +1,6 @@
 // server/http/platformCommandRoute.ts
 
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "@/server/http/next";
 
 import CommandClient from "@/server/commands/CommandClient";
 import { CommandType } from "@/server/commands/CommandType";

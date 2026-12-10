@@ -1,7 +1,5 @@
 // src/hooks/useAlertAudio.ts
 
-"use client";
-
 import { useEffect } from "react";
 
 import useSocket from "@/core/socket/useSocket";

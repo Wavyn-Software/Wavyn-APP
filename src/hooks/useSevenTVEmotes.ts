@@ -1,7 +1,5 @@
 // src/hooks/useSevenTVEmotes.ts
 
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";

@@ -4,39 +4,39 @@
 
 </div>
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wavyn - APP
 
-## Getting Started
+Gestión de overlays para streamings con OBS Studio: alertas, chats y paneles de Twitch, Kick y YouTube.
 
-First, run the development server:
+## Arquitectura
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Aplicación de escritorio** (`desktop/`, en Rust): un exe que sirve la interfaz en `http://localhost:5180` (la SPA de
+  React Router 8 de `src/`, compilada con `pnpm build` en `build/client`) y los archivos de `public/`, pasa `/api` al
+  servidor, lo arranca y lo cierra, vive en la bandeja, muestra las notificaciones y comprueba las actualizaciones.
+  Sus logs están en `%APPDATA%\Wavyn - APP\logs` (el del servidor en `server.log`).
+- **Servidor** (`server/`, en Node): las conexiones con Twitch, Kick, YouTube y StreamElements, la base de datos
+  (`%APPDATA%\Wavyn-APP`), el WebSocket de los overlays (`5181`), el canal de comandos con la aplicación de escritorio
+  (`5182`) y la API (`127.0.0.1:5183`, las rutas de `server/http/api`). En la app instalada corre con su propio
+  `node.exe` (`runtime\`).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Desarrollo
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm dev` | El servidor y la interfaz con Vite en `127.0.0.1:5184` (recarga en caliente), sin la aplicación de escritorio. |
+| `cargo run -- --dev` (en `desktop/`) | La aplicación de escritorio con su servidor (`tsx watch`) y la interfaz de `build/client` (`pnpm build` antes). |
+| `pnpm dev:web` + `cargo run -- --dev --vite` | La aplicación de escritorio con la interfaz desde Vite (recarga en caliente). |
+| `cargo test` (en `desktop/`) | Los tests de la aplicación de escritorio. |
+| `pnpm typecheck` | Comprueba los tipos. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+La aplicación de escritorio necesita Rust (`winget install Rustlang.Rustup`) y las Visual Studio Build Tools.
 
-## Learn More
+## Versiones
 
-To learn more about Next.js, take a look at the following resources:
+- `pnpm desktop:package`: el instalador, `release/Wavyn - APP Setup X.Y.Z.exe` (`installer/wavyn.nsi`, necesita NSIS:
+  `winget install NSIS.NSIS`; también sirve el que dejó electron-builder en su caché).
+- `pnpm desktop:dist`: lo empaqueta y lo publica (bcknd y el aviso en Redis).
 
--   [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
--   [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+La aplicación se actualiza sola: la página `/update` descarga el instalador (el servidor) y la aplicación de escritorio
+lo ejecuta en silencio, se cierra y vuelve a abrirse al terminar. El instalador se instala sobre la versión de Electron
+(misma carpeta, mismas claves del registro) y conserva los datos.
