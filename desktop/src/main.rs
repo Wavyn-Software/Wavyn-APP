@@ -99,7 +99,21 @@ fn main() {
     runtime.spawn(app.clone().start(argv));
 
     let mut tray = None;
-    let mut window = window::AppWindow::new(winsys::APP_NAME, app::LOCAL_URL, &app.paths.user_data);
+    let mut window = window::AppWindow::new(
+        winsys::APP_NAME,
+        app::LOCAL_URL,
+        &app.paths.user_data,
+        window::Toolbar {
+            own_origins: vec![
+                app::LOCAL_URL.to_string(),
+                "http://127.0.0.1:5180".to_string(),
+            ],
+            hidden_params: Vec::new(),
+            // The tooltips of the app (src/styles/Components/_AppTooltip.scss), with the arrow up to the bar
+            tooltip_class: "app-tooltip app-tooltip--below app-tooltip--visible".to_string(),
+            tooltip_style: String::new(),
+        },
+    );
     event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         // The runtime lives as long as the loop
