@@ -3,19 +3,22 @@
 //! that ask for another window (target="_blank", window.open) and the other protocols (mailto:...) open in the browser
 //! of the system, as /api/open-url; the rest (also the sign-in redirects) stay in the window. There is only one window
 //! of the app at a time: in an update it hands over to the one of the updater, in the same place, and this one to the
-//! window of the installed app (updater.rs).
+//! window of the installed app (updater.rs). On top, a bar as the one of a browser (toolbar.html, a webview of its own):
+//! home, back, forward and the path of the page, without the origin.
 
-use std::cell::Cell;
+use std::cell::{Cell, OnceCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
-use tao::dpi::{PhysicalPosition, PhysicalSize};
+use tao::dpi::{LogicalPosition, LogicalSize, PhysicalPosition, PhysicalSize};
 use tao::event::WindowEvent;
 use tao::event_loop::EventLoopWindowTarget;
 use tao::platform::windows::IconExtWindows;
 use tao::window::{Icon, Window, WindowBuilder, WindowId};
-use wry::{NewWindowResponse, PageLoadEvent, WebContext, WebView, WebViewBuilder};
+use wry::{
+    NewWindowResponse, PageLoadEvent, Rect, WebContext, WebView, WebViewBuilder, WebViewExtWindows,
+};
 
 use crate::winsys;
 
@@ -23,6 +26,55 @@ use crate::winsys;
 const ICON_RESOURCE: u16 = 1;
 const DEFAULT_SIZE: PhysicalSize<u32> = PhysicalSize::new(1440, 900);
 const MIN_SIZE: PhysicalSize<u32> = PhysicalSize::new(800, 560);
+/// The bar on top of the window (logical pixels).
+const TOOLBAR_HEIGHT: f64 = 40.0;
+const TOOLBAR_PAGE: &str = include_str!("toolbar.html");
+/// In every page of the window: tells the bar where it is (also the changes of route of the app, without a load).
+const NAVIGATION_SCRIPT: &str = r#"(() => {
+    if (window.top !== window || window.__windowBar) return;
+    window.__windowBar = true;
+    const send = () => window.ipc && window.ipc.postMessage("nav:" + location.href);
+    for (const name of ["pushState", "replaceState"]) {
+        const original = history[name];
+        history[name] = function (...args) {
+            const result = original.apply(this, args);
+            send();
+            return result;
+        };
+    }
+    addEventListener("popstate", send);
+    addEventListener("hashchange", send);
+    addEventListener("DOMContentLoaded", send);
+})();"#;
+
+/// The tooltip of a button of the bar, drawn on the page just below the bar (the bar is only as high as itself).
+/// Arguments: the center of the button, the text, and the class and style of the tooltips of the app.
+const TOOLTIP_SCRIPT: &str = r#"((x, text, className, style) => {
+    const id = "__window-bar-tooltip";
+    document.getElementById(id)?.remove();
+    const tip = document.createElement("div");
+    tip.id = id;
+    tip.className = className;
+    tip.setAttribute("style", style);
+    tip.textContent = text;
+    Object.assign(tip.style, { position: "fixed", top: "8px", left: "0px", zIndex: "2147483647", pointerEvents: "none" });
+    if (!style.includes("font-family")) tip.style.fontFamily = getComputedStyle(document.body || document.documentElement).fontFamily;
+    document.documentElement.appendChild(tip);
+    const width = tip.offsetWidth;
+    const left = Math.max(8, Math.min(x - width / 2, innerWidth - width - 8));
+    tip.style.left = left + "px";
+    tip.style.setProperty("--app-tooltip-arrow", x - left - width / 2 + "px");
+})"#;
+const HIDE_TOOLTIP_SCRIPT: &str = r#"document.getElementById("__window-bar-tooltip")?.remove()"#;
+
+/// What the bar shows of the address (only the path in the origins of the app, without these parameters), and how its
+/// tooltips look (the class and the style of the ones of the app).
+pub struct Toolbar {
+    pub own_origins: Vec<String>,
+    pub hidden_params: Vec<String>,
+    pub tooltip_class: String,
+    pub tooltip_style: String,
+}
 
 /// Where and how big the window was when it was closed, to open it the same way (also the window of the updater).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
@@ -80,12 +132,119 @@ pub fn build_window<T>(
 
 struct Open {
     window: Rc<Window>,
-    webview: WebView,
+    /// The page and the bar: each one reaches the other through these (Weak in their handlers, so they are freed).
+    page: Rc<OnceCell<WebView>>,
+    toolbar: Rc<OnceCell<WebView>>,
+}
+
+impl Open {
+    fn page(&self) -> Option<&WebView> {
+        self.page.get()
+    }
+
+    /// The bar on top, the page below it, in the size of the window.
+    fn layout(&self) {
+        layout(&self.window, self.page.get(), self.toolbar.get());
+    }
+}
+
+fn bounds(x: f64, y: f64, width: f64, height: f64) -> Rect {
+    Rect {
+        position: LogicalPosition::new(x, y).into(),
+        size: LogicalSize::new(width, height.max(0.0)).into(),
+    }
+}
+
+fn layout(window: &Window, page: Option<&WebView>, toolbar: Option<&WebView>) {
+    let size = window.inner_size().to_logical::<f64>(window.scale_factor());
+    if let Some(toolbar) = toolbar {
+        let _ = toolbar.set_bounds(bounds(0.0, 0.0, size.width, TOOLBAR_HEIGHT));
+    }
+    if let Some(page) = page {
+        let _ = page.set_bounds(bounds(
+            0.0,
+            TOOLBAR_HEIGHT,
+            size.width,
+            size.height - TOOLBAR_HEIGHT,
+        ));
+    }
+}
+
+/// Tells the bar the address of the page and whether it can go back and forward.
+fn update_toolbar(page: &WebView, toolbar: &WebView, href: &str) {
+    let core = page.webview();
+    let (mut back, mut forward) = (Default::default(), Default::default());
+    // SAFETY: plain getters of the ICoreWebView2 of this webview, on its thread
+    let (back, forward) = unsafe {
+        let _ = core.CanGoBack(&mut back);
+        let _ = core.CanGoForward(&mut forward);
+        (back.as_bool(), forward.as_bool())
+    };
+    let href = serde_json::to_string(href).unwrap_or_else(|_| "\"\"".into());
+    let _ = toolbar.evaluate_script(&format!(
+        "window.setLocation && window.setLocation({href}, {back}, {forward})"
+    ));
+}
+
+/// The tooltip of a button of the bar (tooltip:<center>:<text>, tooltip:hide).
+fn on_tooltip_message(page: &WebView, message: &str, toolbar: &Toolbar) {
+    if message == "hide" {
+        let _ = page.evaluate_script(HIDE_TOOLTIP_SCRIPT);
+        return;
+    }
+    let Some((x, text)) = message.split_once(':') else {
+        return;
+    };
+    let Ok(x) = x.parse::<f64>() else {
+        return;
+    };
+    let json = |value: &str| serde_json::to_string(value).unwrap_or_else(|_| "\"\"".into());
+    let _ = page.evaluate_script(&format!(
+        "{TOOLTIP_SCRIPT}({x}, {}, {}, {})",
+        json(text),
+        json(&toolbar.tooltip_class),
+        json(&toolbar.tooltip_style)
+    ));
+}
+
+/// What the bar asks: home, back, forward, a path of the app (go:/path), and the focus back to the page.
+fn on_toolbar_message(page: &WebView, message: &str, home: &str, own_origins: &[String]) {
+    let _ = page.evaluate_script(HIDE_TOOLTIP_SCRIPT);
+    match message {
+        "home" => {
+            let _ = page.load_url(home);
+        }
+        "back" => {
+            let _ = page.evaluate_script("history.back()");
+        }
+        "forward" => {
+            let _ = page.evaluate_script("history.forward()");
+        }
+        "focus" => {}
+        _ => {
+            let Some(path) = message.strip_prefix("go:") else {
+                return;
+            };
+            // Only paths of the app, from the origin of the page (or the main one if it is out of the app)
+            let current = page.url().ok().and_then(|u| reqwest::Url::parse(&u).ok());
+            let base = current
+                .filter(|u| own_origins.contains(&u.origin().ascii_serialization()))
+                .or_else(|| reqwest::Url::parse(home).ok());
+            let target = base
+                .and_then(|base| base.join(path).ok())
+                .filter(|target| own_origins.contains(&target.origin().ascii_serialization()));
+            if let Some(target) = target {
+                let _ = page.load_url(target.as_str());
+            }
+        }
+    }
+    let _ = page.focus();
 }
 
 pub struct AppWindow {
     title: String,
     home: String,
+    toolbar: Rc<Toolbar>,
     placement_file: PathBuf,
     context: WebContext,
     open: Option<Open>,
@@ -162,10 +321,11 @@ fn bring_to_front(window: &Window) {
 }
 
 impl AppWindow {
-    pub fn new(title: &str, home: &str, user_data: &Path) -> Self {
+    pub fn new(title: &str, home: &str, user_data: &Path, toolbar: Toolbar) -> Self {
         Self {
             title: title.to_string(),
             home: home.to_string(),
+            toolbar: Rc::new(toolbar),
             placement_file: placement_file(user_data),
             context: web_context(user_data),
             open: None,
@@ -182,13 +342,15 @@ impl AppWindow {
         mark: Option<PathBuf>,
     ) {
         if let Some(open) = &self.open {
-            if let Some(url) = url
-                && let Err(e) = open.webview.load_url(url)
+            if let (Some(url), Some(page)) = (url, open.page())
+                && let Err(e) = page.load_url(url)
             {
                 tracing::warn!("No se pudo abrir {url} en la ventana: {e}");
             }
             bring_to_front(&open.window);
-            let _ = open.webview.focus();
+            if let Some(page) = open.page() {
+                let _ = page.focus();
+            }
             if let Some(mark) = &mark {
                 mark_shown(mark);
             }
@@ -216,7 +378,23 @@ impl AppWindow {
     ) -> anyhow::Result<Open> {
         let placement = saved_placement(&self.placement_file, target);
         let window = Rc::new(build_window(target, &self.title, placement, DEFAULT_SIZE)?);
-        let mut builder = webview_builder(&mut self.context, url);
+        let page_cell: Rc<OnceCell<WebView>> = Rc::new(OnceCell::new());
+        let toolbar_cell: Rc<OnceCell<WebView>> = Rc::new(OnceCell::new());
+        let (page_ref, toolbar_ref) = (Rc::downgrade(&page_cell), Rc::downgrade(&toolbar_cell));
+
+        // The page tells the bar where it is
+        let to_toolbar = toolbar_ref.clone();
+        let from_page = page_ref.clone();
+        let mut builder = webview_builder(&mut self.context, url)
+            .with_initialization_script(NAVIGATION_SCRIPT)
+            .with_ipc_handler(move |request| {
+                if let Some(href) = request.body().strip_prefix("nav:")
+                    && let (Some(page), Some(toolbar)) = (from_page.upgrade(), to_toolbar.upgrade())
+                    && let (Some(page), Some(toolbar)) = (page.get(), toolbar.get())
+                {
+                    update_toolbar(page, toolbar, href);
+                }
+            });
         let handing_over = mark.is_some();
         if let Some(mark) = mark {
             let shown = window.clone();
@@ -225,21 +403,64 @@ impl AppWindow {
                 mark_shown(&mark);
             }));
         }
-        let webview = builder.build(window.as_ref())?;
+        let page = builder.build_as_child(window.as_ref())?;
+        let _ = page_cell.set(page);
+
+        // The bar asks the page
+        let config = serde_json::json!({
+            "ownOrigins": self.toolbar.own_origins,
+            "hiddenParams": self.toolbar.hidden_params,
+        });
+        let (home, settings) = (self.home.clone(), self.toolbar.clone());
+        let toolbar = WebViewBuilder::new_with_web_context(&mut self.context)
+            .with_html(TOOLBAR_PAGE.replace("__CONFIG__", &config.to_string()))
+            .with_ipc_handler(move |request| {
+                let (Some(page), Some(toolbar)) = (page_ref.upgrade(), toolbar_ref.upgrade())
+                else {
+                    return;
+                };
+                let (Some(page), Some(toolbar)) = (page.get(), toolbar.get()) else {
+                    return;
+                };
+                if request.body() == "ready" {
+                    if let Ok(href) = page.url() {
+                        update_toolbar(page, toolbar, &href);
+                    }
+                } else if let Some(tooltip) = request.body().strip_prefix("tooltip:") {
+                    on_tooltip_message(page, tooltip, &settings);
+                } else {
+                    on_toolbar_message(page, request.body(), &home, &settings.own_origins);
+                }
+            })
+            .build_as_child(window.as_ref())?;
+        let _ = toolbar_cell.set(toolbar);
+
+        let open = Open {
+            window,
+            page: page_cell,
+            toolbar: toolbar_cell,
+        };
+        open.layout();
         if !handing_over {
-            bring_to_front(&window);
-            let _ = webview.focus();
+            bring_to_front(&open.window);
+            if let Some(page) = open.page() {
+                let _ = page.focus();
+            }
         }
         tracing::info!("Ventana abierta.");
-        Ok(Open { window, webview })
+        Ok(open)
     }
 
-    /// Closing the window: its place is kept and the webview is freed (the app goes on in the tray).
+    /// Closing the window: its place is kept and the webviews are freed (the app goes on in the tray). Resizing it: the
+    /// bar and the page take its new size.
     pub fn on_event(&mut self, id: WindowId, event: &WindowEvent) {
-        if matches!(event, WindowEvent::CloseRequested)
-            && self.open.as_ref().is_some_and(|o| o.window.id() == id)
-        {
-            self.close();
+        let Some(open) = self.open.as_ref().filter(|o| o.window.id() == id) else {
+            return;
+        };
+        match event {
+            WindowEvent::CloseRequested => self.close(),
+            WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => open.layout(),
+            _ => {}
         }
     }
 
