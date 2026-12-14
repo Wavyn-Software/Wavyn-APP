@@ -1,4 +1,4 @@
-//! The state of the app and what it does: starting (the ports, the server, the page in the browser), the notifications,
+//! The state of the app and what it does: starting (the ports, the server, the window), the notifications,
 //! restarting, updates and closing.
 
 use std::path::{Path, PathBuf};
@@ -15,8 +15,10 @@ pub const PORT: u16 = 5180;
 /// The port of the WebSocket of the overlays (server/ws.rs).
 const SERVER_PORTS: [u16; 1] = [server::ws::PORT];
 const ALL_PORTS: [u16; 2] = [PORT, server::ws::PORT];
-const LOCAL_URL: &str = "http://localhost:5180";
+pub const LOCAL_URL: &str = "http://localhost:5180";
 pub const UPDATE_PAGE_URL: &str = "http://localhost:5180/update";
+/// The page of the last installation (updater.rs), which goes on to /update once the installed app answers.
+const INSTALL_PAGE_URL: &str = "http://localhost:5180/install";
 /// The installer the server downloads (server/services/UpdateService.ts), in the temporary folder.
 const INSTALLER_NAME: &str = "Wavyn-APP-update.exe";
 /// The mark of an update older than this (an installation that failed, the app opened by hand later) doesn't count.
@@ -31,6 +33,8 @@ pub enum UiEvent {
     ShowTray,
     /// The available version changed.
     UpdateTray,
+    /// Show the window (on that page, if there is one).
+    ShowWindow(Option<String>),
     Quit,
     Menu(tray_icon::menu::MenuId),
     Tray(tray_icon::TrayIconEvent),
@@ -81,7 +85,7 @@ impl Paths {
 
 pub struct App {
     pub version: &'static str,
-    /// `--dev`: development, from the repository (never starts with Windows nor opens the browser by itself).
+    /// `--dev`: development, from the repository (never starts with Windows nor opens the window by itself).
     pub dev: bool,
     /// `--dev --vite`: the pages come from Vite (pnpm dev:web) instead of build/client.
     pub vite: bool,
@@ -187,8 +191,9 @@ impl App {
         }
     }
 
-    pub fn open_browser(&self) {
-        winsys::open_in_browser(LOCAL_URL);
+    /// The window of the app (window.rs), on that page if there is one: it lives on the thread of the tray.
+    pub fn open_window(&self, url: Option<&str>) {
+        self.send_ui(UiEvent::ShowWindow(url.map(String::from)));
     }
 
     fn icon_path(&self) -> PathBuf {
@@ -276,11 +281,11 @@ impl App {
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
         if !self.handle_protocol_args(&argv) {
             if self.consume_update_marker() {
-                tracing::info!(
-                    "Arranque tras una actualización: la página abierta se recarga sola. No se abre otra pestaña."
-                );
+                // The window closed with the app to install the update: it opens again on how it went
+                tracing::info!("Arranque tras una actualización: se abre la ventana.");
+                self.open_window(Some(INSTALL_PAGE_URL));
             } else if enabled(server::settings::AUTO_OPEN_BROWSER) && !self.dev {
-                self.open_unless_open().await;
+                self.open_window(None);
             }
         }
 
@@ -318,15 +323,6 @@ impl App {
         self.shutdown();
     }
 
-    async fn open_unless_open(&self) {
-        // The pages of the app open in the browser tell the server (src/components/Layout/PagePresence.tsx)
-        if server::pages::count() > 0 {
-            tracing::info!("Wavyn ya está abierto en el navegador. No se abre otra ventana.");
-        } else {
-            self.open_browser();
-        }
-    }
-
     /// Whether this start comes right after an update installed from the page (run_installer), deleting the mark.
     fn consume_update_marker(&self) -> bool {
         let Ok(text) = std::fs::read_to_string(&self.paths.update_marker) else {
@@ -338,8 +334,8 @@ impl App {
             .is_ok_and(|at| now_ms().saturating_sub(at) < UPDATE_MARKER_MAX_AGE_MS)
     }
 
-    /// Opening the app again while it runs (its shortcut, a notification): the action of the notification, or the app in
-    /// the browser unless a page is already open there.
+    /// Opening the app again while it runs (its shortcut, a notification): the action of the notification, or its window
+    /// (brought to the front if it is open).
     pub fn second_instance(self: &Arc<Self>, argv: Vec<String>) {
         if self.handle_protocol_args(&argv) {
             return;
@@ -355,20 +351,7 @@ impl App {
             }
             return;
         }
-        let app = self.clone();
-        self.runtime.spawn(async move {
-            if server::pages::count() == 0 {
-                app.open_browser();
-                return;
-            }
-            tracing::info!("Wavyn ya está abierto en el navegador. No se abre otra ventana.");
-            let open_uri = format!("{NOTIFICATION_PROTOCOL}://notification/open");
-            winsys::notify(&format!(
-                r#"<toast duration="short" launch="{open_uri}" activationType="protocol"><visual><binding template="ToastGeneric"><image placement="appLogoOverride" src="{}" /><text>{} ya está abierto</text><text>Ya hay una ventana de Wavyn abierta en el navegador.</text></binding></visual><actions><action content="Abrir otra ventana" arguments="{open_uri}" activationType="protocol" /></actions></toast>"#,
-                icon_uri(&app.icon_path()),
-                escape_xml(APP_NAME)
-            ));
-        });
+        self.open_window(None);
     }
 
     /// Runs the notification action of the arguments, if there is one. Returns whether there was one.
@@ -393,8 +376,8 @@ impl App {
                 tracing::info!("El usuario ha cerrado Wavyn desde la notificación de los puertos.");
                 self.shutdown();
             }
-            "update" => winsys::open_in_browser(UPDATE_PAGE_URL),
-            "open" => self.open_browser(),
+            "update" => self.open_window(Some(UPDATE_PAGE_URL)),
+            "open" => self.open_window(None),
             "postpone" => tracing::info!("Actualización pospuesta."),
             other => tracing::warn!("Acción de notificación desconocida: {other}"),
         }

@@ -1,8 +1,8 @@
-//! The installation of an update, as in pedidos-windows. The app closes so the installer can replace it, but the open
-//! pages keep seeing how it goes: a copy of the exe (`--update`, in the download folder) takes the port of the page
-//! while the installer runs and serves a static page (install.html) with the log the installer writes. Reloading it
-//! shows the log again, from the files. When it finishes it opens the installed app, which serves the same page and
-//! log (/install) until the next installation.
+//! The installation of an update, as in pedidos-windows. The app closes so the installer can replace it, but how it goes
+//! is still seen: a copy of the exe (`--update`, in the download folder) takes the port of the page while the installer
+//! runs, serves a static page (install.html) with the log the installer writes and shows it in a window of its own (the
+//! one of the app closed with it). Reloading it shows the log again, from the files. When it finishes it opens the
+//! installed app, which opens its window on the same page and log (/install) and serves them until the next one.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -14,7 +14,12 @@ use axum::routing::{any, get};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::winsys;
+use tao::dpi::PhysicalSize;
+use tao::event::{Event, WindowEvent};
+use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
+use tao::window::{Window, WindowBuilder};
+
+use crate::{window, winsys};
 
 /// The page of the installation: plain HTML, it needs nothing of the app (which is being replaced).
 const INSTALL_PAGE: &str = include_str!("install.html");
@@ -181,8 +186,18 @@ async fn bind() -> Vec<tokio::net::TcpListener> {
     Vec::new()
 }
 
-/// `--update <installer> --app <exe>`: the copy of the exe that installs the update (see start).
-pub fn run(argv: &[String]) -> anyhow::Result<()> {
+/// What the installation tells the window of the updater.
+#[derive(Debug)]
+enum Progress {
+    /// The page of the installation is served: the window shows it.
+    Serving,
+    /// The installed app is open (or it failed): the updater closes.
+    Finished,
+}
+
+/// `--update <installer> --app <exe>`: the copy of the exe that installs the update (see start). The window of the app
+/// closed with it, so this one shows the page of the installation meanwhile.
+pub fn run(argv: &[String], user_data: &Path) -> anyhow::Result<()> {
     let value = |name: &str| {
         argv.iter()
             .position(|a| a == name)
@@ -192,8 +207,67 @@ pub fn run(argv: &[String]) -> anyhow::Result<()> {
     let installer =
         PathBuf::from(value("--update").ok_or_else(|| anyhow::anyhow!("Falta el instalador."))?);
     let app_exe = value("--app").map(PathBuf::from);
-    let directory = directory();
 
+    let event_loop = EventLoopBuilder::<Progress>::with_user_event().build();
+    let proxy = event_loop.create_proxy();
+    std::thread::spawn(move || {
+        if let Err(e) = install(&installer, app_exe, &proxy) {
+            tracing::error!("Error instalando la actualización: {e}");
+        }
+        let _ = proxy.send_event(Progress::Finished);
+    });
+
+    let mut context = window::web_context(user_data);
+    let mut open: Option<(Window, wry::WebView)> = None;
+    event_loop.run(move |event, target, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        match event {
+            Event::UserEvent(Progress::Serving) if open.is_none() => {
+                match progress_window(target, &mut context) {
+                    Ok(window) => open = Some(window),
+                    Err(e) => tracing::warn!("No se pudo abrir la ventana de la instalación: {e}"),
+                }
+            }
+            Event::UserEvent(Progress::Finished) => {
+                open.take();
+                *control_flow = ControlFlow::Exit;
+            }
+            Event::WindowEvent {
+                event: WindowEvent::CloseRequested,
+                ..
+            } => {
+                open.take();
+            }
+            _ => {}
+        }
+    })
+}
+
+fn progress_window(
+    target: &EventLoopWindowTarget<Progress>,
+    context: &mut wry::WebContext,
+) -> anyhow::Result<(Window, wry::WebView)> {
+    let window = WindowBuilder::new()
+        .with_title(format!("Actualizando {}", winsys::APP_NAME))
+        .with_window_icon(window::icon())
+        .with_inner_size(PhysicalSize::new(820, 680))
+        .with_visible(false)
+        .build(target)?;
+    window::center(&window);
+    let url = format!("http://localhost:{}/install", crate::app::PORT);
+    let webview = window::webview_builder(context, &url).build(&window)?;
+    window.set_visible(true);
+    window.set_focus();
+    Ok((window, webview))
+}
+
+/// Serves the page of the installation, runs the installer and opens the installed app.
+fn install(
+    installer: &Path,
+    app_exe: Option<PathBuf>,
+    proxy: &EventLoopProxy<Progress>,
+) -> anyhow::Result<()> {
+    let directory = directory();
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -220,10 +294,12 @@ pub fn run(argv: &[String]) -> anyhow::Result<()> {
                 })
             })
             .collect();
-
+        if !servers.is_empty() {
+            let _ = proxy.send_event(Progress::Serving);
+        }
         tracing::info!("Ejecutando el instalador: {}", installer.display());
         // The installer writes its log in %TEMP%\Wavyn-APP-update\install.log: this same folder
-        let result = tokio::process::Command::new(&installer)
+        let result = tokio::process::Command::new(installer)
             .args(["/S", "--updated", "--log"])
             .status()
             .await;
