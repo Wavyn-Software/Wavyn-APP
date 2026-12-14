@@ -17,7 +17,7 @@ const SERVER_PORTS: [u16; 1] = [server::ws::PORT];
 const ALL_PORTS: [u16; 2] = [PORT, server::ws::PORT];
 pub const LOCAL_URL: &str = "http://localhost:5180";
 pub const UPDATE_PAGE_URL: &str = "http://localhost:5180/update";
-/// The page of the last installation (updater.rs), which goes on to /update once the installed app answers.
+/// The page of the last installation (updater.rs): after an update that failed, with what went wrong.
 const INSTALL_PAGE_URL: &str = "http://localhost:5180/install";
 /// The installer the server downloads (server/services/UpdateService.ts), in the temporary folder.
 const INSTALLER_NAME: &str = "Wavyn-APP-update.exe";
@@ -291,11 +291,16 @@ impl App {
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
         if !self.handle_protocol_args(&argv) {
             if self.consume_update_marker() {
-                // The window closed with the app to install the update: it opens again on how it went, and the one of the
-                // updater closes once this one is on screen
+                // The window of the updater stays until this one is on screen: on the page of the updates, which says
+                // the version installed, or on the one of the installation if it failed
                 tracing::info!("Arranque tras una actualización: se abre la ventana.");
+                let url = if crate::updater::last_install_failed() {
+                    INSTALL_PAGE_URL.to_string()
+                } else {
+                    format!("{UPDATE_PAGE_URL}?updated={}", self.version)
+                };
                 self.send_ui(UiEvent::ShowWindow {
-                    url: Some(INSTALL_PAGE_URL.to_string()),
+                    url: Some(url),
                     mark: Some(crate::updater::shown_mark()),
                 });
             } else if enabled(server::settings::AUTO_OPEN_BROWSER) && !self.dev {
