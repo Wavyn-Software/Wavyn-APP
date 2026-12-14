@@ -1,9 +1,13 @@
 //! The window of the app: the page (http://localhost:5180) in a WebView2 of its own instead of the browser. It lives on
 //! the thread of the tray (the event loop). Closing it only closes the window: the app goes on in the tray. The links
 //! that ask for another window (target="_blank", window.open) and the other protocols (mailto:...) open in the browser
-//! of the system, as /api/open-url; the rest (also the sign-in redirects) stay in the window.
+//! of the system, as /api/open-url; the rest (also the sign-in redirects) stay in the window. There is only one window
+//! of the app at a time: in an update it hands over to the one of the updater, in the same place, and this one to the
+//! window of the installed app (updater.rs).
 
+use std::cell::Cell;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
 use tao::dpi::{PhysicalPosition, PhysicalSize};
@@ -11,7 +15,7 @@ use tao::event::WindowEvent;
 use tao::event_loop::EventLoopWindowTarget;
 use tao::platform::windows::IconExtWindows;
 use tao::window::{Icon, Window, WindowBuilder, WindowId};
-use wry::{NewWindowResponse, WebContext, WebView, WebViewBuilder};
+use wry::{NewWindowResponse, PageLoadEvent, WebContext, WebView, WebViewBuilder};
 
 use crate::winsys;
 
@@ -20,9 +24,9 @@ const ICON_RESOURCE: u16 = 1;
 const DEFAULT_SIZE: PhysicalSize<u32> = PhysicalSize::new(1440, 900);
 const MIN_SIZE: PhysicalSize<u32> = PhysicalSize::new(800, 560);
 
-/// Where and how big the window was when it was closed, to open it the same way.
+/// Where and how big the window was when it was closed, to open it the same way (also the window of the updater).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
-struct Placement {
+pub struct Placement {
     x: i32,
     y: i32,
     width: u32,
@@ -30,8 +34,52 @@ struct Placement {
     maximized: bool,
 }
 
+pub fn placement_file(user_data: &Path) -> PathBuf {
+    user_data.join("window.json")
+}
+
+/// The place saved, if a screen still shows its top left corner (not one disconnected since).
+pub fn saved_placement<T>(file: &Path, target: &EventLoopWindowTarget<T>) -> Option<Placement> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let placement: Placement = serde_json::from_str(&text).ok()?;
+    let (x, y) = (placement.x + 40, placement.y + 40);
+    target
+        .available_monitors()
+        .any(|m| {
+            let (p, s) = (m.position(), m.size());
+            x >= p.x && y >= p.y && x < p.x + s.width as i32 && y < p.y + s.height as i32
+        })
+        .then_some(placement)
+}
+
+/// A window in that place (or of that size in the middle of the screen), hidden until it is shown.
+pub fn build_window<T>(
+    target: &EventLoopWindowTarget<T>,
+    title: &str,
+    placement: Option<Placement>,
+    default_size: PhysicalSize<u32>,
+) -> anyhow::Result<Window> {
+    let mut builder = WindowBuilder::new()
+        .with_title(title)
+        .with_window_icon(icon())
+        .with_min_inner_size(MIN_SIZE)
+        .with_inner_size(placement.map_or(default_size, |p| {
+            PhysicalSize::new(p.width.max(MIN_SIZE.width), p.height.max(MIN_SIZE.height))
+        }))
+        .with_maximized(placement.is_some_and(|p| p.maximized))
+        .with_visible(false);
+    if let Some(p) = placement {
+        builder = builder.with_position(PhysicalPosition::new(p.x, p.y));
+    }
+    let window = builder.build(target)?;
+    if placement.is_none() {
+        center(&window);
+    }
+    Ok(window)
+}
+
 struct Open {
-    window: Window,
+    window: Rc<Window>,
     webview: WebView,
 }
 
@@ -83,9 +131,34 @@ pub fn webview_builder<'a>(context: &'a mut WebContext, url: &str) -> WebViewBui
         })
 }
 
+/// Leaves a mark (an empty file) saying that a window is on screen (updater.rs).
+pub fn mark_shown(mark: &Path) {
+    if let Err(e) = std::fs::write(mark, "") {
+        tracing::warn!("No se pudo marcar la ventana como abierta: {e}");
+    }
+}
+
+/// For with_on_page_load_handler: runs once, when the first page has loaded.
+pub fn on_first_load(callback: impl Fn() + 'static) -> impl Fn(PageLoadEvent, String) + 'static {
+    let done = Cell::new(false);
+    move |event, _| {
+        if matches!(event, PageLoadEvent::Finished) && !done.replace(true) {
+            callback();
+        }
+    }
+}
+
 /// The data of the webview (cookies, localStorage), kept between windows and versions.
 pub fn web_context(user_data: &Path) -> WebContext {
     WebContext::new(Some(user_data.join("WebView2")))
+}
+
+fn bring_to_front(window: &Window) {
+    if window.is_minimized() {
+        window.set_minimized(false);
+    }
+    window.set_visible(true);
+    window.set_focus();
 }
 
 impl AppWindow {
@@ -93,61 +166,70 @@ impl AppWindow {
         Self {
             title: title.to_string(),
             home: home.to_string(),
-            placement_file: user_data.join("window.json"),
+            placement_file: placement_file(user_data),
             context: web_context(user_data),
             open: None,
         }
     }
 
-    /// Shows the window (creating it, on the main page, if it is closed). With a URL it also goes there.
-    pub fn show<T>(&mut self, target: &EventLoopWindowTarget<T>, url: Option<&str>) {
+    /// Shows the window (creating it, on the main page, if it is closed). With a URL it also goes there. With a mark
+    /// (after an update), a new window stays hidden until its page has loaded, and then the mark is left: the window
+    /// of the updater, in its place until then, closes.
+    pub fn show<T>(
+        &mut self,
+        target: &EventLoopWindowTarget<T>,
+        url: Option<&str>,
+        mark: Option<PathBuf>,
+    ) {
         if let Some(open) = &self.open {
             if let Some(url) = url
                 && let Err(e) = open.webview.load_url(url)
             {
                 tracing::warn!("No se pudo abrir {url} en la ventana: {e}");
             }
-            if open.window.is_minimized() {
-                open.window.set_minimized(false);
-            }
-            open.window.set_visible(true);
-            open.window.set_focus();
+            bring_to_front(&open.window);
             let _ = open.webview.focus();
+            if let Some(mark) = &mark {
+                mark_shown(mark);
+            }
             return;
         }
         let url = url.unwrap_or(&self.home).to_string();
-        match self.create(target, &url) {
+        match self.create(target, &url, mark.clone()) {
             Ok(open) => self.open = Some(open),
             Err(e) => {
                 tracing::error!("No se pudo abrir la ventana: {e}");
+                if let Some(mark) = mark {
+                    mark_shown(&mark);
+                }
                 // Without WebView2 (or if it fails) the page is still there, in the browser
                 winsys::open_in_browser(&url);
             }
         }
     }
 
-    fn create<T>(&mut self, target: &EventLoopWindowTarget<T>, url: &str) -> anyhow::Result<Open> {
-        let placement = self.read_placement(target);
-        let mut builder = WindowBuilder::new()
-            .with_title(&self.title)
-            .with_window_icon(icon())
-            .with_min_inner_size(MIN_SIZE)
-            .with_inner_size(placement.map_or(DEFAULT_SIZE, |p| {
-                PhysicalSize::new(p.width.max(MIN_SIZE.width), p.height.max(MIN_SIZE.height))
-            }))
-            .with_maximized(placement.is_some_and(|p| p.maximized))
-            .with_visible(false);
-        if let Some(p) = placement {
-            builder = builder.with_position(PhysicalPosition::new(p.x, p.y));
+    fn create<T>(
+        &mut self,
+        target: &EventLoopWindowTarget<T>,
+        url: &str,
+        mark: Option<PathBuf>,
+    ) -> anyhow::Result<Open> {
+        let placement = saved_placement(&self.placement_file, target);
+        let window = Rc::new(build_window(target, &self.title, placement, DEFAULT_SIZE)?);
+        let mut builder = webview_builder(&mut self.context, url);
+        let handing_over = mark.is_some();
+        if let Some(mark) = mark {
+            let shown = window.clone();
+            builder = builder.with_on_page_load_handler(on_first_load(move || {
+                bring_to_front(&shown);
+                mark_shown(&mark);
+            }));
         }
-        let window = builder.build(target)?;
-        if placement.is_none() {
-            center(&window);
+        let webview = builder.build(window.as_ref())?;
+        if !handing_over {
+            bring_to_front(&window);
+            let _ = webview.focus();
         }
-        let webview = webview_builder(&mut self.context, url).build(&window)?;
-        window.set_visible(true);
-        window.set_focus();
-        let _ = webview.focus();
         tracing::info!("Ventana abierta.");
         Ok(Open { window, webview })
     }
@@ -165,22 +247,15 @@ impl AppWindow {
         if let Some(open) = self.open.take() {
             self.save_placement(&open.window);
             drop(open);
-            tracing::info!("Ventana cerrada. La aplicación sigue en la bandeja.");
+            tracing::info!("Ventana cerrada.");
         }
     }
 
-    fn read_placement<T>(&self, target: &EventLoopWindowTarget<T>) -> Option<Placement> {
-        let text = std::fs::read_to_string(&self.placement_file).ok()?;
-        let placement: Placement = serde_json::from_str(&text).ok()?;
-        // Only if a screen still shows its top left corner (a screen disconnected since)
-        let (x, y) = (placement.x + 40, placement.y + 40);
-        target
-            .available_monitors()
-            .any(|m| {
-                let (p, s) = (m.position(), m.size());
-                x >= p.x && y >= p.y && x < p.x + s.width as i32 && y < p.y + s.height as i32
-            })
-            .then_some(placement)
+    /// Keeps where the window is now (for the window of the updater, which takes its place).
+    pub fn save_now(&self) {
+        if let Some(open) = &self.open {
+            self.save_placement(&open.window);
+        }
     }
 
     fn save_placement(&self, window: &Window) {

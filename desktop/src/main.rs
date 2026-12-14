@@ -127,7 +127,12 @@ fn main() {
                         tray::refresh(tray, &app);
                     }
                 }
-                UiEvent::ShowWindow(url) => window.show(target, url.as_deref()),
+                UiEvent::ShowWindow { url, mark } => window.show(target, url.as_deref(), mark),
+                UiEvent::SaveWindowPlacement(saved) => {
+                    window.save_now();
+                    let _ = saved.send(());
+                }
+                UiEvent::CloseWindow => window.close(),
                 UiEvent::Menu(id) => tray::on_menu(&app, &id),
                 UiEvent::Tray(event) => tray::on_tray(&app, &event),
                 UiEvent::Quit => {

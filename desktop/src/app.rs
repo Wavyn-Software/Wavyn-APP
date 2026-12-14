@@ -33,8 +33,15 @@ pub enum UiEvent {
     ShowTray,
     /// The available version changed.
     UpdateTray,
-    /// Show the window (on that page, if there is one).
-    ShowWindow(Option<String>),
+    /// Show the window (on that page, if there is one), leaving that mark once it has loaded (window::mark_shown).
+    ShowWindow {
+        url: Option<String>,
+        mark: Option<PathBuf>,
+    },
+    /// Keep where the window is (the window of the updater takes its place), and say so.
+    SaveWindowPlacement(std::sync::mpsc::Sender<()>),
+    /// Close the window at once (the one of the updater is on screen in its place).
+    CloseWindow,
     Quit,
     Menu(tray_icon::menu::MenuId),
     Tray(tray_icon::TrayIconEvent),
@@ -193,7 +200,10 @@ impl App {
 
     /// The window of the app (window.rs), on that page if there is one: it lives on the thread of the tray.
     pub fn open_window(&self, url: Option<&str>) {
-        self.send_ui(UiEvent::ShowWindow(url.map(String::from)));
+        self.send_ui(UiEvent::ShowWindow {
+            url: url.map(String::from),
+            mark: None,
+        });
     }
 
     fn icon_path(&self) -> PathBuf {
@@ -281,9 +291,13 @@ impl App {
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
         if !self.handle_protocol_args(&argv) {
             if self.consume_update_marker() {
-                // The window closed with the app to install the update: it opens again on how it went
+                // The window closed with the app to install the update: it opens again on how it went, and the one of the
+                // updater closes once this one is on screen
                 tracing::info!("Arranque tras una actualización: se abre la ventana.");
-                self.open_window(Some(INSTALL_PAGE_URL));
+                self.send_ui(UiEvent::ShowWindow {
+                    url: Some(INSTALL_PAGE_URL.to_string()),
+                    mark: Some(crate::updater::shown_mark()),
+                });
             } else if enabled(server::settings::AUTO_OPEN_BROWSER) && !self.dev {
                 self.open_window(None);
             }
@@ -545,8 +559,8 @@ impl App {
     }
 
     /// Installs the update the server downloaded (only that one: %TEMP%\Wavyn-APP-update\Wavyn-APP-update.exe) and
-    /// closes the app: the updater (updater.rs) runs the installer silently, serves the page of its progress (/install)
-    /// meanwhile and opens the installed app.
+    /// closes the app once the updater (updater.rs) shows the page of its progress (/install) in a window: it then runs
+    /// the installer silently and opens the installed app.
     pub fn run_installer(
         self: &Arc<Self>,
         path: &Path,
@@ -567,13 +581,29 @@ impl App {
         if let Err(e) = std::fs::write(&self.paths.update_marker, now_ms().to_string()) {
             tracing::warn!("No se pudo guardar la marca de actualización: {e}");
         }
-        // The updater runs it, shows its progress to the pages meanwhile and opens the installed app
+        // The updater shows its progress in a window of its own, in the place of this one, runs it and opens the
+        // installed app
+        let (saved, wait) = std::sync::mpsc::channel();
+        self.send_ui(UiEvent::SaveWindowPlacement(saved));
+        let _ = wait.recv_timeout(Duration::from_secs(2));
         let available = self.available_version.lock().unwrap().take();
         crate::updater::start(path, self.version, version.or(available.as_deref()))?;
         self.send_ui(UiEvent::UpdateTray);
         let app = self.clone();
         self.runtime.spawn(async move {
-            tokio::time::sleep(Duration::from_millis(500)).await;
+            // The app closes once the page of the installation is on screen
+            let shown = tokio::task::spawn_blocking(|| {
+                crate::updater::wait_until_shown(Duration::from_secs(15))
+            })
+            .await
+            .unwrap_or(false);
+            if !shown {
+                tracing::warn!(
+                    "La ventana de la instalación no se ha abierto a tiempo: se cierra igualmente."
+                );
+            }
+            // Only one window: this one goes at once, before the server closes
+            app.send_ui(UiEvent::CloseWindow);
             app.shutdown();
         });
         Ok(())

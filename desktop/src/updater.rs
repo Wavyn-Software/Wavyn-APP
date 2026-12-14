@@ -1,8 +1,9 @@
 //! The installation of an update, as in pedidos-windows. The app closes so the installer can replace it, but how it goes
-//! is still seen: a copy of the exe (`--update`, in the download folder) takes the port of the page while the installer
-//! runs, serves a static page (install.html) with the log the installer writes and shows it in a window of its own (the
-//! one of the app closed with it). Reloading it shows the log again, from the files. When it finishes it opens the
-//! installed app, which opens its window on the same page and log (/install) and serves them until the next one.
+//! is still seen: a copy of the exe (`--update`, in the download folder) first shows a static page (install.html, with
+//! the log the installer writes) in a window of its own, and only then the app closes. It also takes the port of the
+//! page for the other pages while the installer runs. Reloading it shows the log again, from the files. When it
+//! finishes it opens the installed app, which opens its window on the same page and log (/install) and serves them
+//! until the next one; the window of the updater closes once that one is on screen.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -17,7 +18,7 @@ use serde_json::json;
 use tao::dpi::PhysicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
-use tao::window::{Window, WindowBuilder};
+use tao::window::Window;
 
 use crate::{window, winsys};
 
@@ -132,13 +133,34 @@ pub fn routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/update/install-log", get(install_log))
 }
 
-/// Starts the installation from the app: the copy of the exe that waits for the port, runs the installer and opens the
-/// installed app. The caller closes the app right after.
+/// Written when a window shows the page of the installation (window::webview_builder): the one of the updater, which
+/// the app waits for before closing, and then the one of the installed app, which the updater waits for before closing
+/// its own. So there is always a window on screen.
+pub fn shown_mark() -> PathBuf {
+    directory().join("window-shown")
+}
+
+/// Waits (up to the time given) until a window shows the page of the installation. Returns whether it did.
+pub fn wait_until_shown(timeout: Duration) -> bool {
+    let mark = shown_mark();
+    let until = std::time::Instant::now() + timeout;
+    while std::time::Instant::now() < until {
+        if mark.exists() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    false
+}
+
+/// Starts the installation from the app: the copy of the exe that shows the page of the installation, waits for the
+/// port, runs the installer and opens the installed app. The caller closes the app once that page is shown.
 pub fn start(installer: &Path, from_version: &str, version: Option<&str>) -> anyhow::Result<()> {
     let directory = directory();
     let updater = directory.join(UPDATER_NAME);
     std::fs::copy(std::env::current_exe()?, &updater)?;
     let _ = std::fs::remove_file(log_path(&directory));
+    let _ = std::fs::remove_file(shown_mark());
     write_state(
         &directory,
         &InstallState {
@@ -173,7 +195,7 @@ fn router() -> Router {
 
 /// The port of the page, on IPv4 and IPv6 (localhost can be either), once the app has freed it.
 async fn bind() -> Vec<tokio::net::TcpListener> {
-    for _ in 0..60 {
+    for _ in 0..120 {
         if let Ok(ipv4) = tokio::net::TcpListener::bind(("127.0.0.1", crate::app::PORT)).await {
             let mut listeners = vec![ipv4];
             if let Ok(ipv6) = tokio::net::TcpListener::bind(("::1", crate::app::PORT)).await {
@@ -189,14 +211,17 @@ async fn bind() -> Vec<tokio::net::TcpListener> {
 /// What the installation tells the window of the updater.
 #[derive(Debug)]
 enum Progress {
-    /// The page of the installation is served: the window shows it.
-    Serving,
-    /// The installed app is open (or it failed): the updater closes.
+    /// The page of the installation is served on this URL (a port of the updater): the window loads it, hidden.
+    Show(String),
+    /// Its page has loaded: the window is shown in the place of the one of the app, which closes.
+    Loaded,
+    /// The installed app shows its window (or it failed): the updater closes.
     Finished,
 }
 
-/// `--update <installer> --app <exe>`: the copy of the exe that installs the update (see start). The window of the app
-/// closed with it, so this one shows the page of the installation meanwhile.
+/// `--update <installer> --app <exe>`: the copy of the exe that installs the update (see start). First it shows the
+/// page of the installation in a window of its own, on a port of its own and in the place of the one of the app, which
+/// closes then: there is only one window of the app at a time.
 pub fn run(argv: &[String], user_data: &Path) -> anyhow::Result<()> {
     let value = |name: &str| {
         argv.iter()
@@ -218,15 +243,37 @@ pub fn run(argv: &[String], user_data: &Path) -> anyhow::Result<()> {
     });
 
     let mut context = window::web_context(user_data);
+    let placement_file = window::placement_file(user_data);
+    let loaded = event_loop.create_proxy();
     let mut open: Option<(Window, wry::WebView)> = None;
+    let mut shown = false;
     event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
-            Event::UserEvent(Progress::Serving) if open.is_none() => {
-                match progress_window(target, &mut context) {
+            Event::UserEvent(Progress::Show(url)) if open.is_none() => {
+                let placement = window::saved_placement(&placement_file, target);
+                let loaded = loaded.clone();
+                let on_loaded = move || {
+                    let _ = loaded.send_event(Progress::Loaded);
+                };
+                match progress_window(target, &mut context, &url, placement, on_loaded) {
                     Ok(window) => open = Some(window),
-                    Err(e) => tracing::warn!("No se pudo abrir la ventana de la instalación: {e}"),
+                    Err(e) => {
+                        tracing::warn!("No se pudo abrir la ventana de la instalación: {e}");
+                        // The app doesn't wait for it any longer
+                        window::mark_shown(&shown_mark());
+                    }
                 }
+            }
+            // Only the first time (the page loaded, or 10 s without it): later the mark is the one of the installed app
+            Event::UserEvent(Progress::Loaded) if !shown => {
+                shown = true;
+                if let Some((window, webview)) = &open {
+                    window.set_visible(true);
+                    window.set_focus();
+                    let _ = webview.focus();
+                }
+                window::mark_shown(&shown_mark());
             }
             Event::UserEvent(Progress::Finished) => {
                 open.take();
@@ -246,22 +293,20 @@ pub fn run(argv: &[String], user_data: &Path) -> anyhow::Result<()> {
 fn progress_window(
     target: &EventLoopWindowTarget<Progress>,
     context: &mut wry::WebContext,
+    url: &str,
+    placement: Option<window::Placement>,
+    on_loaded: impl Fn() + 'static,
 ) -> anyhow::Result<(Window, wry::WebView)> {
-    let window = WindowBuilder::new()
-        .with_title(format!("Actualizando {}", winsys::APP_NAME))
-        .with_window_icon(window::icon())
-        .with_inner_size(PhysicalSize::new(820, 680))
-        .with_visible(false)
-        .build(target)?;
-    window::center(&window);
-    let url = format!("http://localhost:{}/install", crate::app::PORT);
-    let webview = window::webview_builder(context, &url).build(&window)?;
-    window.set_visible(true);
-    window.set_focus();
+    let title = format!("Actualizando {}", winsys::APP_NAME);
+    let window = window::build_window(target, &title, placement, PhysicalSize::new(820, 680))?;
+    let webview = window::webview_builder(context, url)
+        .with_on_page_load_handler(window::on_first_load(on_loaded))
+        .build(&window)?;
     Ok((window, webview))
 }
 
-/// Serves the page of the installation, runs the installer and opens the installed app.
+/// Serves the page of the installation (first on a port of its own, for its window, then also on the one of the app
+/// once it closes, for the other pages), runs the installer and opens the installed app.
 fn install(
     installer: &Path,
     app_exe: Option<PathBuf>,
@@ -273,11 +318,33 @@ fn install(
         .enable_all()
         .build()?;
     runtime.block_on(async {
-        // The app frees the port when it closes, a moment after starting this
+        let mut servers = Vec::new();
+        match tokio::net::TcpListener::bind(("127.0.0.1", 0)).await {
+            Ok(listener) => {
+                let port = listener.local_addr().map(|a| a.port()).unwrap_or_default();
+                servers.push(tokio::spawn(async move {
+                    let _ = axum::serve(listener, router()).await;
+                }));
+                let _ =
+                    proxy.send_event(Progress::Show(format!("http://127.0.0.1:{port}/install")));
+                // If its page doesn't load, the window is shown anyway
+                let shown = proxy.clone();
+                tokio::spawn(async move {
+                    tokio::time::sleep(Duration::from_secs(10)).await;
+                    let _ = shown.send_event(Progress::Loaded);
+                });
+            }
+            Err(e) => {
+                tracing::warn!("No se pudo servir la página de la instalación: {e}");
+                window::mark_shown(&shown_mark());
+            }
+        }
+
+        // The app closes once the window is on screen, and frees its port
         let listeners = bind().await;
         if listeners.is_empty() {
             tracing::warn!(
-                "El puerto {} sigue ocupado: se instala sin la página.",
+                "El puerto {} sigue ocupado: se instala igualmente.",
                 crate::app::PORT
             );
         } else {
@@ -286,17 +353,11 @@ fn install(
                 crate::app::PORT
             );
         }
-        let servers: Vec<_> = listeners
-            .into_iter()
-            .map(|listener| {
-                tokio::spawn(async move {
-                    let _ = axum::serve(listener, router()).await;
-                })
+        servers.extend(listeners.into_iter().map(|listener| {
+            tokio::spawn(async move {
+                let _ = axum::serve(listener, router()).await;
             })
-            .collect();
-        if !servers.is_empty() {
-            let _ = proxy.send_event(Progress::Serving);
-        }
+        }));
         tracing::info!("Ejecutando el instalador: {}", installer.display());
         // The installer writes its log in %TEMP%\Wavyn-APP-update\install.log: this same folder
         let result = tokio::process::Command::new(installer)
@@ -342,7 +403,12 @@ fn install(
         .or(app_exe)
         .ok_or_else(|| anyhow::anyhow!("No se encuentra la aplicación instalada."))?;
     tracing::info!("Abriendo {}", exe.display());
+    let _ = std::fs::remove_file(shown_mark());
     winsys::spawn_detached(&exe, &[])?;
+    // This window stays until the one of the installed app is on screen
+    if !wait_until_shown(Duration::from_secs(30)) {
+        tracing::warn!("La aplicación instalada no ha abierto su ventana a tiempo.");
+    }
     Ok(())
 }
 
