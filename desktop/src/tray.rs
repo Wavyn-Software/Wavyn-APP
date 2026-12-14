@@ -7,7 +7,7 @@ use tray_icon::menu::{IconMenuItem, Menu, MenuId, PredefinedMenuItem};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use crate::app::{App, UPDATE_PAGE_URL};
-use crate::winsys::{self, APP_NAME};
+use crate::winsys::APP_NAME;
 
 const OPEN: &str = "open";
 /// The name of the app at the top: enabled, because Windows draws the icon of a disabled item in grey. It opens the app.
@@ -235,8 +235,8 @@ pub fn refresh(tray: &TrayIcon, app: &App) {
 
 pub fn on_menu(app: &Arc<App>, id: &MenuId) {
     match id.as_ref() {
-        OPEN | TITLE => app.open_browser(),
-        UPDATE => winsys::open_in_browser(UPDATE_PAGE_URL),
+        OPEN | TITLE => app.open_window(None),
+        UPDATE => app.open_window(Some(UPDATE_PAGE_URL)),
         RESTART => app.menu_restart(),
         CHECK => app.menu_check_updates(),
         QUIT => app.shutdown(),
@@ -246,7 +246,7 @@ pub fn on_menu(app: &Arc<App>, id: &MenuId) {
 
 pub fn on_tray(app: &Arc<App>, event: &TrayIconEvent) {
     if let TrayIconEvent::DoubleClick { .. } = event {
-        app.open_browser();
+        app.open_window(None);
     }
 }
 

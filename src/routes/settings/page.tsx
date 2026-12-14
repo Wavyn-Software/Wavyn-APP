@@ -21,8 +21,8 @@ const TOGGLES = [
     },
     {
         key: SettingsKey.AUTO_OPEN_BROWSER,
-        title: "Abrir navegador al iniciar",
-        description: "Abre automáticamente el panel de la aplicación en el navegador al iniciar."
+        title: "Abrir la ventana al iniciar",
+        description: "Abre automáticamente la ventana de la aplicación al iniciar."
     }
 ];
 

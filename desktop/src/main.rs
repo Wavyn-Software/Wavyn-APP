@@ -1,4 +1,4 @@
-//! Wavyn - APP: the page of the app (http://localhost:5180), its server (the WebSocket of the overlays, the API and the
+//! Wavyn - APP: the page of the app (http://localhost:5180, in its window), its server (the WebSocket of the overlays, the API and the
 //! connections to StreamElements, Twitch, Kick and YouTube), the updates and its icon in the tray.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -10,6 +10,7 @@ mod tray;
 mod update;
 mod updater;
 mod web;
+mod window;
 mod winsys;
 
 use tao::event::Event;
@@ -55,7 +56,7 @@ fn main() {
     }
 
     if updating {
-        if let Err(e) = updater::run(&argv) {
+        if let Err(e) = updater::run(&argv, &paths.user_data) {
             tracing::error!("Error instalando la actualización: {e}");
         }
         return;
@@ -98,10 +99,17 @@ fn main() {
     runtime.spawn(app.clone().start(argv));
 
     let mut tray = None;
-    event_loop.run(move |event, _, control_flow| {
+    let mut window = window::AppWindow::new(winsys::APP_NAME, app::LOCAL_URL, &app.paths.user_data);
+    event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         // The runtime lives as long as the loop
         let _ = &runtime;
+        if let Event::WindowEvent {
+            window_id, event, ..
+        } = &event
+        {
+            window.on_event(*window_id, event);
+        }
         if let Event::UserEvent(event) = event {
             match event {
                 UiEvent::ShowTray => {
@@ -119,9 +127,11 @@ fn main() {
                         tray::refresh(tray, &app);
                     }
                 }
+                UiEvent::ShowWindow(url) => window.show(target, url.as_deref()),
                 UiEvent::Menu(id) => tray::on_menu(&app, &id),
                 UiEvent::Tray(event) => tray::on_tray(&app, &event),
                 UiEvent::Quit => {
+                    window.close();
                     tray.take();
                     // The server is closed by App::shutdown
                     std::process::exit(0);
