@@ -74,6 +74,11 @@ fn read_state(directory: &Path) -> Option<InstallState> {
         .and_then(|text| serde_json::from_str(&text).ok())
 }
 
+/// Whether the last installation failed (the app that opens then is still the previous version).
+pub fn last_install_failed() -> bool {
+    read_state(&directory()).is_some_and(|state| state.status == InstallStatus::Error)
+}
+
 fn write_state(directory: &Path, state: &InstallState) {
     if let Ok(text) = serde_json::to_string(state) {
         let _ = std::fs::write(state_path(directory), text);

@@ -93,7 +93,13 @@ export default function UpdatePage() {
     const toast = useToast();
 
     useEffect(() => {
-        const updatedVersion = readStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY);
+        // ?updated=<versión>: la ventana que abre la aplicación al arrancar tras instalar una actualización. Se quita de
+        // la dirección para que recargar no lo vuelva a avisar.
+        const fromUrl = new URLSearchParams(window.location.search).get("updated");
+
+        if (fromUrl !== null) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+
+        const updatedVersion = fromUrl ?? readStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY);
 
         if (updatedVersion === null) return;
 
