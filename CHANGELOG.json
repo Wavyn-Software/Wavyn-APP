@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.21",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.21\n2 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  pnpm 12.29.0\n\n📝 Other Changes:\n- feat(window): la aplicación se abre en su propia ventana (WebView2, wry) en vez de en el navegador\n",
+    "date": "2026-12-14"
+  },
+  {
     "version": "1.7.20",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.20\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(icon-picker): la búsqueda queda fija arriba del selector de iconos y solo se desplaza la cuadrícula\n",
