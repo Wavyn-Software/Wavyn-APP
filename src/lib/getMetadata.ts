@@ -12,6 +12,8 @@ const DEFAULT_METADATA: AppMetadata = {
     description: "Centro de control de la aplicación."
 };
 
+const NOT_FOUND: [title: string, description: string] = ["Página no encontrada", ""];
+
 /**
  * Nombre de cada sección configurable: se usa en sus rutas /panel y /config.
  */
@@ -68,13 +70,14 @@ const PAGES: Record<string, [title: string, description: string]> = {
 };
 
 const getMetadata = (path: string): AppMetadata => {
-    const page = PAGES[path];
+    // "/settings/" es la misma página que "/settings".
+    const route = path.replace(/\/+$/, "");
 
-    if (!page) {
+    if (!route) {
         return DEFAULT_METADATA;
     }
 
-    const [title, description] = page;
+    const [title, description] = PAGES[route] ?? NOT_FOUND;
 
     return { title: `${title} | ${APP_NAME}`, description };
 };

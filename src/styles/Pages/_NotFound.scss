@@ -1,0 +1,83 @@
+// src/styles/Pages/_NotFound.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+.not-found {
+  @include app-page;
+
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // safe: si no cabe, se desplaza desde arriba en vez de cortarse.
+  justify-content: safe center;
+  text-align: center;
+
+  > * {
+    flex-shrink: 0;
+  }
+
+  &__logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 18px rgba($primary, 0.25));
+  }
+
+  &__code {
+    margin: 12px 0 0;
+    color: $primary-hover;
+    font-size: clamp(80px, 18vw, 128px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  h1 {
+    margin: 12px 0 0;
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+
+  &__description {
+    margin: 8px 0 0;
+    color: $text-secondary;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &__path {
+    max-width: 100%;
+    margin-top: 16px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    border: 1px solid $border-soft;
+    border-radius: $radius-sm;
+    background: rgba($text, 0.03);
+    color: $text-secondary;
+    font-family: var(--font-geist-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  &__button {
+    @include button(38px);
+
+    padding: 0 16px;
+    font-size: 12px;
+
+    &--primary {
+      @include button-primary;
+    }
+  }
+}

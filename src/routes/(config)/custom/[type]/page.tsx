@@ -6,6 +6,7 @@ import { type ReactNode, useState } from "react";
 
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
+import NotFoundPage from "@/components/Layout/NotFoundPage";
 import { PanelField } from "@/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
 import Select from "@/components/ui/Select";
@@ -187,9 +188,5 @@ export default function CustomOverlayPage() {
     if (type === "alerts") return <AlertsCustomEditor />;
     if (type === "social-media") return <SocialMediaCustomEditor />;
 
-    return (
-        <main className="panel">
-            <p className="panel__empty">Tipo de overlay personalizado no compatible.</p>
-        </main>
-    );
+    return <NotFoundPage />;
 }
