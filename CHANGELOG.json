@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.25",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.25\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(chat): logo del canal en los mensajes de un chat compartido, con la opción de ocultar los de otros canales en los overlays; los canjes pasan a llamarse recompensas reclamadas\n- feat(404): página de error 404 con el diseño de la aplicación\n",
+    "date": "2026-12-16"
+  },
+  {
     "version": "1.7.24",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.24\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(window): barra arriba de la ventana como la de un navegador: inicio, atrás, adelante y la ruta de la página sin el origen\n",
