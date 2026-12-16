@@ -282,6 +282,16 @@ static KICK_IDENTITIES: AsyncCache<Option<Value>> = AsyncCache::new(Option::is_s
 /// Id of the badge → the local SVG if the app serves it, Some(None) if it doesn't exist; None (no answer) isn't kept.
 static KICK_LOCAL_BADGES: AsyncCache<Option<Option<String>>> = AsyncCache::new(Option::is_some);
 
+/// What the web of Kick says of a user in a channel.
+pub async fn kick_member(channel: &str, username: &str) -> anyhow::Result<Value> {
+    get_json(&format!(
+        "{KICK_WEB_API}/channels/{}/users/{}",
+        encode(channel),
+        encode(username)
+    ))
+    .await
+}
+
 async fn kick_identity(slug: &str, user: &str) -> Option<Value> {
     let channel = KICK_CHANNELS
         .get(slug, |slug| async move {

@@ -1,15 +1,7 @@
 // src/components/MultiChat/MultiChatMessage.tsx
 
 import { motion } from "framer-motion";
-import {
-    AlertTriangle,
-    Ban,
-    Clock,
-    CornerUpLeft,
-    type LucideIcon,
-    Pin,
-    Trash2,
-} from "lucide-react";
+import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import SourceLogo from "@/components/MultiChat/SourceLogo";
@@ -52,6 +44,8 @@ interface Props {
     onPin?: (message: ChatMessage) => void;
     /** Responder al mensaje. */
     onReply?: (message: ChatMessage) => void;
+    /** Ver la ficha de su autor. */
+    onOpenUser: (message: ChatMessage) => void;
     onOpenLink: (url: string) => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
@@ -63,6 +57,7 @@ export default function MultiChatMessage({
     onModerate,
     onPin,
     onReply,
+    onOpenUser,
     onOpenLink,
     onMouseEnter,
     onMouseLeave
@@ -166,12 +161,24 @@ export default function MultiChatMessage({
                                 ) : null
                             )}
 
-                            <strong
-                                className="multi-chat-panel__author-name"
-                                style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
-                            >
-                                {name}:
-                            </strong>
+                            {message.user.id ? (
+                                <button
+                                    type="button"
+                                    className="multi-chat-panel__author-name"
+                                    style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
+                                    {...tooltip(`Ver la ficha de ${name}`)}
+                                    onClick={() => onOpenUser(message)}
+                                >
+                                    {name}:
+                                </button>
+                            ) : (
+                                <strong
+                                    className="multi-chat-panel__author-name"
+                                    style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
+                                >
+                                    {name}:
+                                </strong>
+                            )}
                         </div>
 
                         <div className="multi-chat-panel__message-text">

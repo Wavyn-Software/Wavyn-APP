@@ -20,6 +20,7 @@ pub mod storage;
 pub mod streamelements;
 pub mod twitch;
 pub mod update;
+pub mod viewer;
 pub mod ws;
 pub mod youtube;
 
