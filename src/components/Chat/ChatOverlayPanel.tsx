@@ -125,6 +125,9 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
                 ignoreCommands={settings.ignoreCommands}
                 ignoreUsers={settings.ignoreUsers}
                 defaultIgnoreCommands={defaults.ignoreCommands}
+                showSharedChat={settings.showSharedChat}
+                defaultShowSharedChat={defaults.showSharedChat}
+                onShowSharedChatChange={value => change("showSharedChat", value as T["showSharedChat"])}
                 onIgnoreCommandsChange={value => change("ignoreCommands", value as T["ignoreCommands"])}
                 onIgnoreUsersChange={value => change("ignoreUsers", value as T["ignoreUsers"])}
             />

@@ -1,17 +1,10 @@
 // src/components/MultiChat/MultiChatMessage.tsx
 
 import { motion } from "framer-motion";
-import {
-    AlertTriangle,
-    Ban,
-    Clock,
-    CornerUpLeft,
-    type LucideIcon,
-    Pin,
-    Trash2,
-} from "lucide-react";
+import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import SourceLogo from "@/components/MultiChat/SourceLogo";
 import { CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 
@@ -51,6 +44,8 @@ interface Props {
     onPin?: (message: ChatMessage) => void;
     /** Responder al mensaje. */
     onReply?: (message: ChatMessage) => void;
+    /** Ver la ficha de su autor. */
+    onOpenUser: (message: ChatMessage) => void;
     onOpenLink: (url: string) => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
@@ -62,6 +57,7 @@ export default function MultiChatMessage({
     onModerate,
     onPin,
     onReply,
+    onOpenUser,
     onOpenLink,
     onMouseEnter,
     onMouseLeave
@@ -144,18 +140,11 @@ export default function MultiChatMessage({
                             {!message.system && <PlatformBadge platform={message.platform} />}
 
                             {message.source && (
-                                <span
-                                    className="multi-chat-panel__source"
-                                    {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}
-                                >
-                                    {message.source.profileImageUrl ? (
-                                        <img
-                                            src={message.source.profileImageUrl}
-                                            alt={message.source.displayName}
-                                        />
-                                    ) : (
-                                        message.source.displayName.charAt(0).toUpperCase()
-                                    )}
+                                <span {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}>
+                                    <SourceLogo
+                                        platform={message.platform}
+                                        source={message.source}
+                                    />
                                 </span>
                             )}
 
@@ -172,12 +161,24 @@ export default function MultiChatMessage({
                                 ) : null
                             )}
 
-                            <strong
-                                className="multi-chat-panel__author-name"
-                                style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
-                            >
-                                {name}:
-                            </strong>
+                            {message.user.id ? (
+                                <button
+                                    type="button"
+                                    className="multi-chat-panel__author-name"
+                                    style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
+                                    {...tooltip(`Ver la ficha de ${name}`)}
+                                    onClick={() => onOpenUser(message)}
+                                >
+                                    {name}:
+                                </button>
+                            ) : (
+                                <strong
+                                    className="multi-chat-panel__author-name"
+                                    style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
+                                >
+                                    {name}:
+                                </strong>
+                            )}
                         </div>
 
                         <div className="multi-chat-panel__message-text">

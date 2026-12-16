@@ -13,9 +13,9 @@ use axum::routing::{any, delete, get, patch, post};
 use serde_json::{Value, json};
 
 use super::{
-    BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, db, host, http, is_platform, js,
-    kick, msg, oauth, pages, redemptions, settings, status, storage, streamelements, twitch,
-    update, ws, youtube,
+    BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, db, host, http,
+    is_platform, js, kick, oauth, pages, redemptions, settings, status, storage, streamelements,
+    twitch, update, viewer, youtube,
 };
 
 type Params = Query<std::collections::HashMap<String, String>>;
@@ -37,6 +37,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/changelog/{version}", get(changelog_version))
         .route("/api/chat/reply", post(chat_reply))
         .route("/api/chat/send", post(chat_send))
+        .route("/api/chat/user", get(chat_user))
         .route("/api/kick/moderation", post(kick_moderation))
         .route(
             "/api/kick/oauth/callback",
@@ -828,6 +829,45 @@ fn integer(value: Option<&Value>) -> Option<f64> {
     value.and_then(Value::as_f64).filter(|n| n.fract() == 0.0)
 }
 
+/// The card of a user of the chat.
+async fn chat_user(Query(params): Params) -> Response {
+    let param = |key: &str| params.get(key).map(String::as_str).unwrap_or_default();
+    let (platform, user_id) = (param("platform"), param("userId"));
+    if !PLATFORMS.contains(&platform) || user_id.trim().is_empty() {
+        return bad_request("El usuario no es válido.");
+    }
+    no_store(json_ok(
+        viewer::card(platform, user_id, param("username")).await,
+    ))
+}
+
+/// Saves a moderation action that has just been done, for the card of the user.
+fn record_moderation(platform: &str, body: &Value) {
+    let reason = text(body, "reason");
+    let seconds =
+        integer(body.get("duration")).map(|d| d as i64 * if platform == KICK { 60 } else { 1 });
+    match (text(body, "action"), text(body, "userId")) {
+        (Some("deleteMessage"), _) => {
+            viewer::record_deleted(platform, text(body, "messageId").unwrap_or_default());
+        }
+        (Some("automod"), _) => {
+            let held = body.get("heldMessage").unwrap_or(&Value::Null);
+            let action = if text(body, "decision") == Some("ALLOW") {
+                "automod_allow"
+            } else {
+                "automod_deny"
+            };
+            if let Some(user) = held.pointer("/user/id").and_then(Value::as_str) {
+                viewer::record_automod(action, user, text(held, "message"));
+            }
+        }
+        (Some(action), Some(user)) => {
+            viewer::record_own(platform, action, user, seconds, reason);
+        }
+        _ => {}
+    }
+}
+
 async fn twitch_moderation(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
         return bad_request("El cuerpo de la petición no es JSON válido.");
@@ -883,23 +923,23 @@ async fn twitch_moderation(body: Bytes) -> Response {
                     .get("heldMessage")
                     .filter(|h| text(h, "id") == Some(id))
             {
-                ws::publish(
-                    msg::CHAT_MESSAGE,
-                    json!({
-                        "id": held.get("id"),
-                        "platform": TWITCH,
-                        "user": held.get("user"),
-                        "timestamp": held.get("heldAt"),
-                        "fragments": [{ "type": "text", "text": held.get("message") }],
-                    }),
-                );
+                chat::publish(json!({
+                    "id": held.get("id"),
+                    "platform": TWITCH,
+                    "user": held.get("user"),
+                    "timestamp": held.get("heldAt"),
+                    "fragments": [{ "type": "text", "text": held.get("message") }],
+                }));
             }
             result
         }
         _ => return bad_request("La acción de moderación no es válida."),
     };
     match result {
-        Ok(()) => json_ok(json!({ "success": true, "action": action })),
+        Ok(()) => {
+            record_moderation(TWITCH, &body);
+            json_ok(json!({ "success": true, "action": action }))
+        }
         Err(e) => twitch_error("[Twitch Moderation API]", e),
     }
 }
@@ -975,7 +1015,10 @@ async fn kick_moderation(body: Bytes) -> Response {
         }
     };
     match result {
-        Ok(()) => json_ok(json!({ "success": true, "action": action })),
+        Ok(()) => {
+            record_moderation(KICK, &body);
+            json_ok(json!({ "success": true, "action": action }))
+        }
         Err(e) => reply(
             StatusCode::INTERNAL_SERVER_ERROR,
             json!({ "success": false, "error": e.to_string() }),
@@ -1038,7 +1081,7 @@ async fn redemption(body: Bytes) -> Response {
     let (Some(platform), Some(id)) = (platform, id) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Canje no válido." }),
+            json!({ "error": "Recompensa no válida." }),
         );
     };
     let Some(action) = text(&body, "action").filter(|a| matches!(*a, "complete" | "reject")) else {

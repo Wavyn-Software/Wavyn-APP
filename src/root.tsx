@@ -10,6 +10,7 @@ import { isRouteErrorResponse, Links, type LinksFunction, Meta, Outlet, Scripts,
 
 import AppReloadListener from "@/components/Layout/AppReloadListener";
 import AppTooltip from "@/components/Layout/AppTooltip";
+import NotFoundPage from "@/components/Layout/NotFoundPage";
 import PagePresence from "@/components/Layout/PagePresence";
 import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectListener";
 import AlertProvider from "@/core/alerts/AlertProvider";
@@ -96,20 +97,14 @@ export function ErrorBoundary({ error }: Readonly<{ error: unknown }>) {
         if (!isRouteErrorResponse(error)) Sentry.captureException(error);
     }, [error]);
 
-    const notFound = isRouteErrorResponse(error) && error.status === 404;
+    if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
 
     return (
         <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-            <h1 className="text-xl font-semibold">{notFound ? "Página no encontrada" : "Ha ocurrido un error inesperado"}</h1>
-            {notFound ? (
-                <a className="underline" href="/">
-                    Volver al inicio
-                </a>
-            ) : (
-                <button type="button" className="underline" onClick={() => window.location.reload()}>
-                    Recargar la página
-                </button>
-            )}
+            <h1 className="text-xl font-semibold">Ha ocurrido un error inesperado</h1>
+            <button type="button" className="underline" onClick={() => window.location.reload()}>
+                Recargar la página
+            </button>
         </main>
     );
 }

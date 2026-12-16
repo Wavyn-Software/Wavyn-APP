@@ -16,8 +16,11 @@ interface Props {
     ignoreCommands: PlatformRecord<boolean>;
     ignoreUsers: PlatformRecord<string[]>;
     defaultIgnoreCommands: PlatformRecord<boolean>;
+    showSharedChat: boolean;
+    defaultShowSharedChat: boolean;
     onIgnoreCommandsChange: (value: PlatformRecord<boolean>) => void;
     onIgnoreUsersChange: (value: PlatformRecord<string[]>) => void;
+    onShowSharedChatChange: (value: boolean) => void;
 }
 
 function IgnoredUsersEditor({ users, onChange }: Readonly<{ users: string[]; onChange: (users: string[]) => void }>) {
@@ -96,14 +99,24 @@ export default function ChatMessageFiltersSection({
     ignoreCommands,
     ignoreUsers,
     defaultIgnoreCommands,
+    showSharedChat,
+    defaultShowSharedChat,
     onIgnoreCommandsChange,
-    onIgnoreUsersChange
+    onIgnoreUsersChange,
+    onShowSharedChatChange
 }: Readonly<Props>) {
     return (
         <PanelSection
             title="Mensajes"
-            description="Configura qué mensajes se muestran en cada plataforma."
+            description="Configura qué mensajes se muestran en cada plataforma. En un chat compartido, los mensajes llevan el logo de su canal."
         >
+            <SwitchField
+                label="Mostrar mensajes de otros canales en el chat compartido de Twitch"
+                value={showSharedChat}
+                defaultValue={defaultShowSharedChat}
+                onChange={onShowSharedChatChange}
+            />
+
             <div className="panel-grid panel-grid--3">
                 {CHAT_PLATFORMS.map(({ key, icon, color }) => (
                     <div

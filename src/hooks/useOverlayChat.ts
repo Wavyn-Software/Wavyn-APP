@@ -23,6 +23,8 @@ export interface FilterableChatSettings {
     ignoreUsers: PlatformRecord<string[]>;
     enableEmote: { "7TV": boolean };
     messageTimeout: number;
+    /** Los mensajes de los demás canales en un chat compartido. */
+    showSharedChat: boolean;
     /** Avisos del chat que se muestran, con y sin mensaje (ChatEventsSection). */
     events: ChatEventSettings;
 }
@@ -49,7 +51,7 @@ export default function useOverlayChat<K extends ChatOverlayId>(overlay: K, { pa
 
     useEvent<typeof settings>(OVERLAYS[overlay].updatedMessage, updateFromServer);
 
-    const { enableChats, ignoreCommands, ignoreUsers, messageTimeout, events } = settings;
+    const { enableChats, ignoreCommands, ignoreUsers, messageTimeout, showSharedChat, events } = settings;
 
     // Avisos del chat según la configuración: los desactivados sin mensaje no salen; con mensaje, sale el mensaje normal.
     const messages = useMemo(
@@ -58,7 +60,14 @@ export default function useOverlayChat<K extends ChatOverlayId>(overlay: K, { pa
     );
 
     const visibleMessages = useMemo(() => {
-        return messages.filter(message => {
+        // Sin los mensajes de los demás canales, los del propio no necesitan su logo.
+        const ownMessages = showSharedChat
+            ? messages
+            : messages
+                  .filter(({ source }) => !source || source.own)
+                  .map(message => (message.source ? { ...message, source: undefined } : message));
+
+        return ownMessages.filter(message => {
             const platformKey = message.platform ? getPlatformSettingKey(message.platform) : null;
 
             if (!platformKey) {
@@ -77,7 +86,7 @@ export default function useOverlayChat<K extends ChatOverlayId>(overlay: K, { pa
 
             return !username || !ignoreUsers[platformKey].some(user => user.toLowerCase() === username);
         });
-    }, [messages, enableChats, ignoreCommands, ignoreUsers]);
+    }, [messages, showSharedChat, enableChats, ignoreCommands, ignoreUsers]);
 
     const decoratedMessages = useMemo(
         () => visibleMessages.map(message => decorateMessage(message, { emotes: getEmotes(message), parseLinks })),

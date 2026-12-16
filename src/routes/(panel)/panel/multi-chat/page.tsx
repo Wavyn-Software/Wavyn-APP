@@ -13,7 +13,9 @@ import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import UserCard from "@/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
+import useUserCard from "@/components/MultiChat/useUserCard";
 import useTooltip from "@/hooks/useTooltip";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -24,7 +26,9 @@ import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import openExternal from "@/lib/openExternal";
+import { canModerate } from "@/services/ChatModerationService";
 
+import type { ChatMessage } from "@/shared/models/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { Platform } from "@/shared/platform/Platform";
 
@@ -94,6 +98,10 @@ function PausedStatus({
     return null;
 }
 
+/** Lo que se puede hacer con el autor de un mensaje. */
+const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
+    isBroadcaster ? [] : (["warn", "timeout", "ban"] as const).filter(action => canModerate(platform, action));
+
 export default function MultiChatPanel() {
     const tooltip = useTooltip();
 
@@ -116,6 +124,8 @@ export default function MultiChatPanel() {
     const { pinned, pinModal, setPinModal, pinLoading, confirmPin, unpin } = usePinnedMessage(canPinTwitch);
 
     const { replyTo, setReplyTo, replySending, sendReply } = useChatReply();
+
+    const userCard = useUserCard();
 
     const { heldAutoModMessages, resolvingAutoModId, resolveAutoModMessage } = useAutoModQueue();
 
@@ -239,6 +249,10 @@ export default function MultiChatPanel() {
                                 message={message}
                                 tooltip={tooltip.anchor}
                                 onModerate={handleModerate}
+                                onOpenUser={selected => {
+                                    tooltip.hide();
+                                    userCard.open(selected);
+                                }}
                                 onReply={
                                     canReply(message.platform)
                                         ? replyMessage => {
@@ -328,6 +342,21 @@ export default function MultiChatPanel() {
                         <span>Desplazarse al final del chat</span>
                     </span>
                 </button>
+            )}
+
+            {userCard.message && (
+                <UserCard
+                    message={userCard.message}
+                    card={userCard.card}
+                    actions={getUserActions(userCard.message)}
+                    onAction={action => {
+                        if (!userCard.message) return;
+
+                        handleModerate(action, userCard.message);
+                        userCard.close();
+                    }}
+                    onClose={userCard.close}
+                />
             )}
 
             {modal && (modal.action === "ban" || modal.action === "warn") && (

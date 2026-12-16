@@ -32,16 +32,16 @@ export default function RedemptionActions({ platform, redemption, className = ""
             await apiRequest("/api/redemptions", {
                 method: "POST",
                 body: { platform, id: redemption.id, action },
-                fallbackError: "No se pudo actualizar el canje."
+                fallbackError: "No se pudo actualizar la recompensa."
             });
 
             toast.success({
-                title: action === "complete" ? "Canje completado" : "Canje rechazado",
+                title: action === "complete" ? "Recompensa completada" : "Recompensa rechazada",
                 message: action === "reject" ? `Se han devuelto ${redemption.cost.toLocaleString("es-ES")} puntos.` : undefined
             });
         } catch (error) {
             toast.error({
-                title: action === "complete" ? "No se pudo completar el canje" : "No se pudo rechazar el canje",
+                title: action === "complete" ? "No se pudo completar la recompensa" : "No se pudo rechazar la recompensa",
                 message: error instanceof Error ? error.message : undefined
             });
         } finally {
@@ -71,7 +71,7 @@ export default function RedemptionActions({ platform, redemption, className = ""
         return (
             <span
                 className={`redemption-status redemption-status--external ${className}`}
-                title={`${label} solo deja completar o rechazar los canjes de las recompensas creadas por Wavyn. Esta se gestiona desde el panel de ${label}.`}
+                title={`${label} solo deja completar o rechazar las recompensas creadas por Wavyn. Esta se gestiona desde el panel de ${label}.`}
             >
                 <Info size={12} />
                 Pendiente · se gestiona desde {label}
@@ -101,7 +101,7 @@ export default function RedemptionActions({ platform, redemption, className = ""
             <button
                 type="button"
                 className="redemption-actions__button redemption-actions__button--reject"
-                title="Rechazar el canje y devolver los puntos"
+                title="Rechazar la recompensa y devolver los puntos"
                 disabled={loading !== null}
                 onClick={() => void resolve("reject")}
             >

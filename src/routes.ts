@@ -29,5 +29,8 @@ export default [
     layout("./routes/(config)/layout.tsx", [
         ...SECTIONS.map(name => page(`/config/${name}`, `(config)/config/${name}/page.tsx`)),
         page("/custom/:type", "(config)/custom/[type]/page.tsx")
-    ])
+    ]),
+
+    // Cualquier otra ruta: error 404
+    route("*", "./routes/not-found.tsx")
 ] satisfies RouteConfig;

@@ -72,6 +72,18 @@ const SCHEMA: &[&str] = &[
     "CREATE INDEX IF NOT EXISTS idx_alerts_history ON alerts (status, finished_at DESC);",
     // 0003-alert-feed-index: the activity feed, newest first
     "CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts (created_at DESC);",
+    // 0004-moderation-log: the moderation actions on each user of the chat
+    "CREATE TABLE IF NOT EXISTS moderation_log (
+        id TEXT PRIMARY KEY,
+        platform TEXT NOT NULL,
+        action TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        moderator TEXT,
+        seconds INTEGER,
+        detail TEXT,
+        created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_moderation_log_user ON moderation_log (platform, user_id, created_at DESC);",
 ];
 
 fn open() -> rusqlite::Result<Connection> {

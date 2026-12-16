@@ -109,6 +109,9 @@ export default function VerticalChatPanel() {
                 ignoreCommands={settings.ignoreCommands}
                 ignoreUsers={settings.ignoreUsers}
                 defaultIgnoreCommands={defaults.ignoreCommands}
+                showSharedChat={settings.showSharedChat}
+                defaultShowSharedChat={defaults.showSharedChat}
+                onShowSharedChatChange={value => change("showSharedChat", value)}
                 onIgnoreCommandsChange={value => change("ignoreCommands", value)}
                 onIgnoreUsersChange={value => change("ignoreUsers", value)}
             />

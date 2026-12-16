@@ -47,6 +47,7 @@
                 "YouTube": true
             },
             "messageTimeout": 0,
+            "showSharedChat": true,
             "events": {
                 "withoutMessage": {
                     "subscription": true,
@@ -118,6 +119,7 @@
                 "YouTube": true
             },
             "messageTimeout": 0,
+            "showSharedChat": true,
             "events": {
                 "withoutMessage": {
                     "subscription": true,
@@ -186,6 +188,7 @@
                 "YouTube": true
             },
             "messageTimeout": 0,
+            "showSharedChat": true,
             "events": {
                 "withoutMessage": {
                     "subscription": true,
@@ -266,6 +269,7 @@
                 "7TV": true
             },
             "messageTimeout": 0,
+            "showSharedChat": true,
             "events": {
                 "withoutMessage": {
                     "subscription": true,

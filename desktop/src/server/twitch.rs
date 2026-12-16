@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
 use super::{
-    TWITCH, UserError, chat, db, http, js, msg, oauth, redemptions, status, user_error, ws,
+    TWITCH, UserError, chat, db, http, js, msg, oauth, redemptions, status, user_error, viewer, ws,
 };
 
 const API: &str = "https://api.twitch.tv/helix";
@@ -280,6 +280,174 @@ async fn authenticated_user() -> anyhow::Result<User> {
     Ok(user)
 }
 
+/// The permissions the connected account has. Asked before using the optional ones: the accounts connected before Wavyn
+/// asked for them don't have them, and a rejected request disconnects the account.
+async fn granted_scopes() -> anyhow::Result<Vec<String>> {
+    let response = http()
+        .get("https://id.twitch.tv/oauth2/validate")
+        .header("Authorization", format!("OAuth {}", access_token().await?))
+        .timeout(Duration::from_secs(15))
+        .send()
+        .await?;
+    if !response.status().is_success() {
+        anyhow::bail!(
+            "Twitch no ha validado el token (HTTP {})",
+            response.status().as_u16()
+        );
+    }
+    let data: Value = response.json().await?;
+    Ok(data
+        .get("scopes")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|s| s.as_str().map(String::from))
+        .collect())
+}
+
+/// Who a user of the chat is and since when they follow the channel.
+pub async fn viewer(user_id: &str) -> anyhow::Result<Map<String, Value>> {
+    let mut info = Map::new();
+    if !connected() {
+        info.insert("needsReconnect".into(), json!(true));
+        return Ok(info);
+    }
+    let channel = authenticated_user().await?;
+    let date = |value: Option<&Value>| value.and_then(Value::as_str).and_then(js::parse_date);
+    let response = request(
+        Method::GET,
+        &format!("/users?{}", query(&[("id", user_id)])),
+        None,
+    )
+    .await?;
+    if let Some(user) = first(&response) {
+        if let Some(avatar) = user
+            .get("profile_image_url")
+            .and_then(Value::as_str)
+            .filter(|a| !a.is_empty())
+        {
+            info.insert("avatarUrl".into(), json!(avatar));
+        }
+        if let Some(at) = date(user.get("created_at")) {
+            info.insert("createdAt".into(), json!(at));
+        }
+    }
+    // Without the permission Twitch doesn't fail: it answers as if they didn't follow the channel
+    match granted_scopes().await {
+        Ok(scopes) if scopes.iter().any(|s| s == "moderator:read:followers") => {
+            let endpoint = format!(
+                "/channels/followers?{}",
+                query(&[("broadcaster_id", &channel.id), ("user_id", user_id)])
+            );
+            match request(Method::GET, &endpoint, None).await {
+                Ok(followers) => {
+                    let since = date(first(&followers).and_then(|f| f.get("followed_at")));
+                    info.insert("followedAt".into(), json!(since));
+                }
+                Err(e) => tracing::warn!("[Twitch] No se pudo saber si sigue el canal: {e:#}"),
+            }
+        }
+        Ok(_) => {
+            info.insert("needsReconnect".into(), json!(true));
+        }
+        Err(e) => tracing::warn!("[Twitch] No se pudieron comprobar los permisos: {e:#}"),
+    }
+    Ok(info)
+}
+
+// ── The moderation of the channel ────────────────────────────────────────────────────────────────────────────────────
+
+/// What channel.moderate needs besides the permissions Wavyn always asks for.
+const MODERATE_SCOPES: [&str; 5] = [
+    "moderator:read:blocked_terms",
+    "moderator:read:chat_settings",
+    "moderator:read:unban_requests",
+    "moderator:read:moderators",
+    "moderator:read:vips",
+];
+
+static MODERATE: AtomicBool = AtomicBool::new(false);
+
+/// If Twitch notifies the moderation actions of the channel, with who does them.
+pub fn receives_moderation() -> bool {
+    MODERATE.load(Ordering::SeqCst)
+}
+
+/// Optional: without the permissions, only the actions done from Wavyn are known.
+async fn subscribe_moderation(socket: u64, user: &User, session_id: &str) {
+    let scopes = granted_scopes().await.unwrap_or_default();
+    if !MODERATE_SCOPES
+        .iter()
+        .all(|s| scopes.iter().any(|g| g == s))
+    {
+        tracing::info!(
+            "[TwitchEventSub] Sin el historial de moderación: se activa al volver a conectar Twitch."
+        );
+        return;
+    }
+    let body = json!({
+        "type": "channel.moderate",
+        "version": "2",
+        "condition": { "broadcaster_user_id": user.id, "moderator_user_id": user.id },
+        "transport": { "method": "websocket", "session_id": session_id },
+    });
+    match request(Method::POST, "/eventsub/subscriptions", Some(body)).await {
+        Ok(_) if is_current(socket) => {
+            MODERATE.store(true, Ordering::SeqCst);
+            tracing::info!("[TwitchEventSub] Suscripción a acciones de moderación activa.");
+        }
+        Ok(_) => {}
+        Err(e) => {
+            tracing::warn!("[TwitchEventSub] Sin las acciones de moderación: {e:#}");
+        }
+    }
+}
+
+/// The action of a channel.moderate on a user: the data of each one come in a field with its name.
+fn parse_moderate(id: &str, event: &Value, now: i64) -> Option<viewer::Sanction<'static>> {
+    let action = match event.get("action").and_then(Value::as_str)? {
+        "ban" => "ban",
+        "timeout" => "timeout",
+        "unban" => "unban",
+        "untimeout" => "untimeout",
+        "warn" => "warn",
+        "delete" => "delete",
+        "mod" => "mod",
+        "unmod" => "unmod",
+        "vip" => "vip",
+        "unvip" => "unvip",
+        "approve_unban_request" => "approve_unban_request",
+        "deny_unban_request" => "deny_unban_request",
+        // The settings of the chat and what is done in the other channels of a shared chat
+        _ => return None,
+    };
+    let data = [action, "unban_request"]
+        .iter()
+        .find_map(|key| event.get(*key).filter(|v| v.is_object()))?;
+    let text = |key: &str| {
+        data.get(key)
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
+    };
+    Some(viewer::Sanction {
+        id: id.into(),
+        platform: TWITCH,
+        action,
+        user_id: text("user_id")?.to_string(),
+        moderator: event
+            .get("moderator_user_name")
+            .and_then(Value::as_str)
+            .map(String::from),
+        seconds: text("expires_at")
+            .and_then(js::parse_date)
+            .map(|at| ((at - now) as f64 / 1000.0).round().max(1.0) as i64),
+        detail: ["message_body", "reason", "moderator_message"]
+            .iter()
+            .find_map(|key| text(key))
+            .map(String::from),
+    })
+}
+
 // ── EventSub ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 fn clear_timers(state: &mut State) {
@@ -452,6 +620,7 @@ pub async fn shutdown() {
 }
 
 fn close_socket(state: &mut State) {
+    MODERATE.store(false, Ordering::SeqCst);
     state.socket = None;
     if let Some(task) = state.task.take() {
         task.abort();
@@ -521,6 +690,7 @@ async fn run(socket: u64, user: User) {
 
 /// The EventSub connection, following the session_reconnect of Twitch, until it closes or stops sending keepalives.
 async fn session(socket: u64, user: &User) -> u16 {
+    MODERATE.store(false, Ordering::SeqCst);
     let mut stream: Stream = match tokio_tungstenite::connect_async(EVENTSUB_URL).await {
         Ok((stream, _)) => stream,
         Err(e) => {
@@ -628,6 +798,14 @@ async fn session(socket: u64, user: &User) -> u16 {
                     .unwrap_or(Value::Null);
                 if kind == "automod.message.hold" {
                     automod_held(&event);
+                } else if kind == "channel.moderate" {
+                    let id = frame
+                        .pointer("/metadata/message_id")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default();
+                    if let Some(sanction) = parse_moderate(id, &event, db::now_ms()) {
+                        viewer::record(sanction);
+                    }
                 } else {
                     let kind = kind.to_string();
                     let broadcaster = user.id.clone();
@@ -651,13 +829,13 @@ async fn subscribe(socket: u64, user: &User, session_id: &str) {
         (
             "channel.channel_points_custom_reward_redemption.add",
             json!({ "broadcaster_user_id": user.id }),
-            "canjes de recompensas",
+            "recompensas reclamadas",
             "channel:manage:redemptions",
         ),
         (
             "channel.channel_points_custom_reward_redemption.update",
             json!({ "broadcaster_user_id": user.id }),
-            "cambios de estado de los canjes",
+            "cambios de estado de las recompensas reclamadas",
             "channel:manage:redemptions",
         ),
         (
@@ -707,6 +885,9 @@ async fn subscribe(socket: u64, user: &User, session_id: &str) {
         );
         return;
     }
+    let account = user.clone();
+    let session = session_id.to_string();
+    tokio::spawn(async move { subscribe_moderation(socket, &account, &session).await });
     STATE.lock().unwrap().attempts = 0;
     set_health(json!({
         "state": if failed > 0 { "error" } else { "online" },
@@ -1077,7 +1258,8 @@ async fn notification(event: &Value, broadcaster: &str) {
                 || f.get("type").and_then(Value::as_str) == Some("emote")
         })
         .collect();
-    let message = json!({
+    let source = chat::twitch_source(event).await;
+    let message = js::compact(json!({
         "id": format!("notification:twitch:{id}"),
         "platform": TWITCH,
         "system": true,
@@ -1095,8 +1277,9 @@ async fn notification(event: &Value, broadcaster: &str) {
         "badges": badges,
         "event": description,
         "fragments": fragments,
-    });
-    ws::publish(msg::CHAT_MESSAGE, message);
+        "source": source,
+    }));
+    chat::publish(message);
 }
 
 // ── Rewards and moderation ───────────────────────────────────────────────────────────────────────────────────────────
@@ -1408,4 +1591,51 @@ pub async fn validate_connection() -> anyhow::Result<User> {
         user.id
     );
     Ok(user)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn moderation_actions() {
+        let timeout = json!({
+            "action": "timeout",
+            "moderator_user_name": "ModUno",
+            "timeout": {
+                "user_id": "100",
+                "user_name": "Usuario",
+                "reason": "spam",
+                "expires_at": "2026-01-01T00:10:00Z",
+            },
+        });
+        let now = js::parse_date("2026-01-01T00:00:00Z").unwrap();
+        let sanction = parse_moderate("e1", &timeout, now).unwrap();
+        assert_eq!(
+            (sanction.action, sanction.user_id.as_str(), sanction.seconds),
+            ("timeout", "100", Some(600))
+        );
+        assert_eq!(sanction.detail.as_deref(), Some("spam"));
+
+        let request = json!({
+            "action": "deny_unban_request",
+            "moderator_user_name": "ModUno",
+            "unban_request": { "user_id": "7", "moderator_message": "no" },
+        });
+        assert_eq!(
+            parse_moderate("e2", &request, now)
+                .unwrap()
+                .detail
+                .as_deref(),
+            Some("no")
+        );
+
+        // Not on a user of this channel
+        for event in [
+            json!({ "action": "slow", "slow": { "wait_time_seconds": 30 } }),
+            json!({ "action": "shared_chat_ban", "shared_chat_ban": { "user_id": "9" } }),
+        ] {
+            assert!(parse_moderate("e3", &event, now).is_none());
+        }
+    }
 }
