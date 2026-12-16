@@ -2,7 +2,8 @@
 
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import type { ChatPlatformKey } from "@/lib/chat/fragments";
+import { type ChatPlatformKey, getPlatformSettingKey } from "@/lib/chat/fragments";
+import type { Platform } from "@/shared/platform/Platform";
 
 export interface ChatPlatformInfo {
     key: ChatPlatformKey;
@@ -15,6 +16,9 @@ export const CHAT_PLATFORMS: readonly ChatPlatformInfo[] = [
     { key: "Kick", icon: siKick, color: `#${siKick.hex}` },
     { key: "YouTube", icon: siYoutube, color: `#${siYoutube.hex}` }
 ];
+
+export const getPlatformColor = (platform: Platform): string =>
+    CHAT_PLATFORMS.find(({ key }) => key === getPlatformSettingKey(platform))?.color ?? "#ffffff";
 
 export function platformColorStyle(color: string) {
     return { "--platform-color": color } as React.CSSProperties;

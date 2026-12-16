@@ -55,7 +55,7 @@ const PLATFORMS: Record<ModalPlatform, PlatformConfig> = {
         key: "twitch",
         icon: siTwitch,
         description:
-            "Permite moderar el chat de Twitch desde el Multi-Chat de Wavyn - APP y recibir los canjes de puntos y los avisos del chat (suscripciones, regalos, raids...).",
+            "Permite moderar el chat de Twitch desde el Multi-Chat de Wavyn - APP y recibir las recompensas reclamadas y los avisos del chat (suscripciones, regalos, raids...).",
         notice: "Inicia sesión con la cuenta de Twitch que administra el canal que quieres moderar.",
         // Además de moderar: los permisos nuevos (channel:manage:redemptions, user:read:chat).
         extraActions: ["AutoMod", "Responder", "Fijar mensajes", "Puntos del canal", "Avisos del chat"],
@@ -65,7 +65,7 @@ const PLATFORMS: Record<ModalPlatform, PlatformConfig> = {
         key: "kick",
         icon: siKick,
         description:
-            "Permite moderar el chat de Kick desde el Multi-Chat de Wavyn - APP y recibir los canjes de puntos, las suscripciones y los KICKs.",
+            "Permite moderar el chat de Kick desde el Multi-Chat de Wavyn - APP y recibir las recompensas reclamadas, las suscripciones y los KICKs.",
         warning: deletedMessageWarning("Kick"),
         notice: "Inicia sesión con la cuenta propietaria o moderadora del canal.",
         // Además de moderar: los permisos nuevos (channel:rewards:*, events:subscribe, kicks:read).

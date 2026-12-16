@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ChatEventHeader, eventBubbleColor } from "@/components/Chat/ChatEventBlock";
+import SourceBadge from "@/components/Chat/SourceBadge";
 import { CSSProperties } from "react";
 
 import { Bubble, BubbleContent } from "@/components/ui/Bubble";
@@ -133,6 +134,16 @@ export default function WaChatOverlay() {
                                         <ChatEventHeader event={message.event} />
 
                                         <div className="wa-chat-author">
+                                            <SourceBadge
+                                                message={message}
+                                                className="wa-chat-badge"
+                                                height={
+                                                    message.isBroadcaster
+                                                        ? settings.broadcasterBadgeHeight
+                                                        : settings.viewerBadgeHeight
+                                                }
+                                            />
+
                                             {message.badges?.map(badge =>
                                                 badge.imageUrl ? (
                                                     <img

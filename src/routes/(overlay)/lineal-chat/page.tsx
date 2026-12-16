@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import ChatEventBlock from "@/components/Chat/ChatEventBlock";
+import SourceBadge from "@/components/Chat/SourceBadge";
 import { useEffect, useRef, useState } from "react";
 
 import useModerationWidgets from "@/hooks/useModerationWidgets";
@@ -199,6 +200,12 @@ export default function LinealChatOverlay() {
                                         layout="inline"
                                     >
                                         <div className="lineal-chat-author">
+                                            <SourceBadge
+                                                message={message}
+                                                className="lineal-chat-badge"
+                                                height={settings.authorStyle.fontSize}
+                                            />
+
                                             {message.badges?.map(badge =>
                                                 badge.imageUrl ? (
                                                     <img

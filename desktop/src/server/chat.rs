@@ -4,13 +4,13 @@
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use super::cache::AsyncCache;
-use super::{KICK, TWITCH, WEB, YOUTUBE, db, http, js, msg, ws};
+use super::{KICK, TWITCH, WEB, YOUTUBE, db, http, js, msg, streamelements, ws};
 
 type Pending = tokio::task::JoinHandle<Option<Value>>;
 
@@ -20,7 +20,7 @@ static QUEUE: LazyLock<mpsc::UnboundedSender<Pending>> = LazyLock::new(|| {
     tokio::spawn(async move {
         while let Some(next) = receiver.recv().await {
             if let Ok(Some(message)) = next.await {
-                ws::publish(msg::CHAT_MESSAGE, message);
+                publish(message);
             }
         }
     });
@@ -150,9 +150,25 @@ async fn load_profile_image(id: String) -> Option<String> {
     }
 }
 
-/// The source channel in a shared chat (Twitch only fills `source_broadcaster_*` during one).
-async fn twitch_source(data: &Value) -> Option<Value> {
-    let id = text(data, "source_broadcaster_user_id").filter(|id| !id.is_empty())?;
+/// How long the chat of Twitch counts as shared since the last message of another channel.
+const SHARED_CHAT: Duration = Duration::from_secs(5 * 60);
+
+/// When the last message of another channel arrived.
+static LAST_SHARED: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// If the message comes from another channel in a shared chat: Twitch only fills `source_broadcaster_*` in those.
+fn is_from_other(data: &Value) -> bool {
+    let source = text(data, "source_broadcaster_user_id").filter(|id| !id.is_empty());
+    source.is_some() && source != text(data, "broadcaster_user_id")
+}
+
+/// The source channel of a message of another channel in a shared chat.
+pub async fn twitch_source(data: &Value) -> Option<Value> {
+    if !is_from_other(data) {
+        return None;
+    }
+    *LAST_SHARED.lock().unwrap() = Some(Instant::now());
+    let id = text(data, "source_broadcaster_user_id")?;
     let login = text(data, "source_broadcaster_user_login");
     let image = TWITCH_PROFILE_IMAGES.get(&id, load_profile_image).await;
     Some(js::compact(json!({
@@ -160,7 +176,28 @@ async fn twitch_source(data: &Value) -> Option<Value> {
         "login": login.clone().unwrap_or_default(),
         "displayName": text(data, "source_broadcaster_user_name").or(login).unwrap_or_default(),
         "profileImageUrl": image,
+        "own": false,
     })))
+}
+
+/// Publishes a message of the chat. During a shared chat the ones of the streamer carry their channel too, the one of
+/// each platform.
+pub fn publish(mut message: Value) {
+    let shared = LAST_SHARED
+        .lock()
+        .unwrap()
+        .is_some_and(|at| at.elapsed() < SHARED_CHAT);
+    if shared && message.get("source").is_none_or(Value::is_null) {
+        let mut channel = match message.get("platform").and_then(Value::as_str) {
+            Some(platform) => streamelements::user(platform),
+            None => Value::Null,
+        };
+        if channel.is_object() {
+            channel["own"] = json!(true);
+            message["source"] = channel;
+        }
+    }
+    ws::publish(msg::CHAT_MESSAGE, message);
 }
 
 async fn twitch(data: &Value) -> Option<Value> {
@@ -637,6 +674,15 @@ async fn youtube(data: &Value) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn other_channel_in_shared_chat() {
+        let data = |source: Value| json!({ "broadcaster_user_id": "1", "source_broadcaster_user_id": source });
+        assert!(is_from_other(&data(json!("2"))));
+        assert!(!is_from_other(&data(json!("1"))));
+        assert!(!is_from_other(&data(json!(""))));
+        assert!(!is_from_other(&data(Value::Null)));
+    }
 
     #[test]
     fn kick_emotes() {

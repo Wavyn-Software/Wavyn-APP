@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
 use super::{
-    BACKEND, KICK, UserError, alerts, db, http, js, msg, oauth, redemptions, status, user_error, ws,
+    BACKEND, KICK, UserError, alerts, chat, db, http, js, oauth, redemptions, status, user_error,
 };
 
 const API: &str = "https://api.kick.com/public/v1";
@@ -1073,7 +1073,7 @@ fn notice(packet: &Value, user: Option<&Value>, event: Value, text: &str) {
         "event": event,
         "fragments": if text.trim().is_empty() { json!([]) } else { json!([{ "type": "text", "text": text }]) },
     });
-    ws::publish(msg::CHAT_MESSAGE, message);
+    chat::publish(message);
 }
 
 async fn redemption(data: &Value) {
@@ -1173,14 +1173,14 @@ pub async fn resolve_redemption(id: &str, complete: bool) -> anyhow::Result<()> 
         });
     if let Some(failure) = failure {
         let reason = match failure.get("reason").and_then(Value::as_str) {
-            Some("NOT_PENDING") => "El canje ya no está pendiente.".to_string(),
-            Some("NOT_FOUND") => "Kick no encuentra el canje.".to_string(),
+            Some("NOT_PENDING") => "La recompensa reclamada ya no está pendiente.".to_string(),
+            Some("NOT_FOUND") => "Kick no encuentra la recompensa reclamada.".to_string(),
             Some("NOT_OWNED") => {
                 "Esta recompensa no la ha creado Wavyn: Kick solo deja gestionarla desde su panel."
                     .to_string()
             }
             _ => format!(
-                "Kick no ha podido {} el canje.",
+                "Kick no ha podido {} la recompensa reclamada.",
                 if complete { "aceptar" } else { "rechazar" }
             ),
         };

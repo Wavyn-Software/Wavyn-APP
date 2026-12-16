@@ -651,13 +651,13 @@ async fn subscribe(socket: u64, user: &User, session_id: &str) {
         (
             "channel.channel_points_custom_reward_redemption.add",
             json!({ "broadcaster_user_id": user.id }),
-            "canjes de recompensas",
+            "recompensas reclamadas",
             "channel:manage:redemptions",
         ),
         (
             "channel.channel_points_custom_reward_redemption.update",
             json!({ "broadcaster_user_id": user.id }),
-            "cambios de estado de los canjes",
+            "cambios de estado de las recompensas reclamadas",
             "channel:manage:redemptions",
         ),
         (
@@ -1077,7 +1077,8 @@ async fn notification(event: &Value, broadcaster: &str) {
                 || f.get("type").and_then(Value::as_str) == Some("emote")
         })
         .collect();
-    let message = json!({
+    let source = chat::twitch_source(event).await;
+    let message = js::compact(json!({
         "id": format!("notification:twitch:{id}"),
         "platform": TWITCH,
         "system": true,
@@ -1095,8 +1096,9 @@ async fn notification(event: &Value, broadcaster: &str) {
         "badges": badges,
         "event": description,
         "fragments": fragments,
-    });
-    ws::publish(msg::CHAT_MESSAGE, message);
+        "source": source,
+    }));
+    chat::publish(message);
 }
 
 // ── Rewards and moderation ───────────────────────────────────────────────────────────────────────────────────────────

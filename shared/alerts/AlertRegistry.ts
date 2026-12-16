@@ -89,10 +89,10 @@ const Redemption: AlertSpec = {
     title: "Puntos",
     icon: "🎯",
     variables: [
-        { name: "user", description: "Nombre del usuario que canjea la recompensa." },
+        { name: "user", description: "Nombre del usuario que reclama la recompensa." },
         { name: "reward", description: "Nombre de la recompensa." },
         { name: "cost", description: "Puntos que cuesta la recompensa." },
-        { name: "message", description: "Texto que escribe el usuario al canjearla (si la recompensa lo pide)." }
+        { name: "message", description: "Texto que escribe el usuario al reclamarla (si la recompensa lo pide)." }
     ],
     variantsRule: {
         field: "cost",

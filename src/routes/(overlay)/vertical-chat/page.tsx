@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import ChatEventBlock from "@/components/Chat/ChatEventBlock";
+import SourceBadge from "@/components/Chat/SourceBadge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useFont from "@/hooks/useFont";
 import useOverlayChat from "@/hooks/useOverlayChat";
@@ -70,6 +71,11 @@ export default function VerticalChatOverlay() {
                                 <ChatEventBlock event={message.event}>
                                     <div className="vertical-chat__message-content" style={{ fontSize: settings.messageStyle.fontSize, lineHeight: `${settings.messageStyle.fontSize + 5}px` }}>
                                         <span className="vertical-chat__author">
+                                            <SourceBadge
+                                                message={message}
+                                                height={settings.badgeHeight}
+                                            />
+
                                             {message.badges?.map(badge => {
                                                 const src = message.platform === Platform.Kick && LOCAL_KICK_BADGES.has(badge.id)
                                                     ? `/badges/kick/${encodeURIComponent(badge.id)}.svg`

@@ -105,3 +105,11 @@
     overflow-wrap: anywhere;
   }
 }
+
+// El logo del canal en los chats compartidos: una insignia más, redonda y con el borde de su color.
+.chat-source-badge {
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}

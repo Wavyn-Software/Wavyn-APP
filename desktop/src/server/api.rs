@@ -13,9 +13,9 @@ use axum::routing::{any, delete, get, patch, post};
 use serde_json::{Value, json};
 
 use super::{
-    BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, db, host, http, is_platform, js,
-    kick, msg, oauth, pages, redemptions, settings, status, storage, streamelements, twitch,
-    update, ws, youtube,
+    BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, db, host, http,
+    is_platform, js, kick, oauth, pages, redemptions, settings, status, storage, streamelements,
+    twitch, update, youtube,
 };
 
 type Params = Query<std::collections::HashMap<String, String>>;
@@ -883,16 +883,13 @@ async fn twitch_moderation(body: Bytes) -> Response {
                     .get("heldMessage")
                     .filter(|h| text(h, "id") == Some(id))
             {
-                ws::publish(
-                    msg::CHAT_MESSAGE,
-                    json!({
-                        "id": held.get("id"),
-                        "platform": TWITCH,
-                        "user": held.get("user"),
-                        "timestamp": held.get("heldAt"),
-                        "fragments": [{ "type": "text", "text": held.get("message") }],
-                    }),
-                );
+                chat::publish(json!({
+                    "id": held.get("id"),
+                    "platform": TWITCH,
+                    "user": held.get("user"),
+                    "timestamp": held.get("heldAt"),
+                    "fragments": [{ "type": "text", "text": held.get("message") }],
+                }));
             }
             result
         }
@@ -1038,7 +1035,7 @@ async fn redemption(body: Bytes) -> Response {
     let (Some(platform), Some(id)) = (platform, id) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Canje no válido." }),
+            json!({ "error": "Recompensa no válida." }),
         );
     };
     let Some(action) = text(&body, "action").filter(|a| matches!(*a, "complete" | "reject")) else {

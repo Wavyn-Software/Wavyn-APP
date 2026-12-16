@@ -55,8 +55,8 @@
     "streamelements.twitch.cheer.sound": "",
     "streamelements.twitch.cheer.image": "",
 
-    "streamelements.twitch.redemption.title": "¡Puntos canjeados!",
-    "streamelements.twitch.redemption.subtitle": "{user} ha canjeado {reward}",
+    "streamelements.twitch.redemption.title": "¡Recompensa reclamada!",
+    "streamelements.twitch.redemption.subtitle": "{user} ha reclamado {reward}",
     "streamelements.twitch.redemption.duration": "5000",
     "streamelements.twitch.redemption.priority": "0",
     "streamelements.twitch.redemption.enabled": "true",
@@ -103,8 +103,8 @@
     "streamelements.kick.kicks.sound": "",
     "streamelements.kick.kicks.image": "",
 
-    "streamelements.kick.redemption.title": "¡Puntos canjeados!",
-    "streamelements.kick.redemption.subtitle": "{user} ha canjeado {reward}",
+    "streamelements.kick.redemption.title": "¡Recompensa reclamada!",
+    "streamelements.kick.redemption.subtitle": "{user} ha reclamado {reward}",
     "streamelements.kick.redemption.duration": "5000",
     "streamelements.kick.redemption.priority": "0",
     "streamelements.kick.redemption.enabled": "true",

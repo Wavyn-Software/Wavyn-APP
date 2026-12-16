@@ -7,7 +7,7 @@ use std::sync::{LazyLock, Mutex};
 
 use serde_json::{Value, json};
 
-use super::{KICK, TWITCH, alerts, chat_cache, js, msg, oauth, twitch, user_error, ws};
+use super::{KICK, TWITCH, alerts, chat, chat_cache, js, msg, oauth, twitch, user_error, ws};
 
 /// The platforms whose account is ready to complete or reject redemptions.
 static RESOLVERS: LazyLock<Mutex<HashSet<&'static str>>> = LazyLock::new(Default::default);
@@ -95,7 +95,7 @@ pub fn record(platform: &str, event: Event) {
         "event": {
             "kind": "redemption",
             "text": format!(
-                "{display_name} ha canjeado {title} ({} {})",
+                "{display_name} ha reclamado {title} ({} {})",
                 js::es_number(cost),
                 points_label(platform)
             ),
@@ -104,7 +104,7 @@ pub fn record(platform: &str, event: Event) {
         },
         "fragments": if text.is_empty() { json!([]) } else { json!([{ "type": "text", "text": text }]) },
     });
-    ws::publish(msg::CHAT_MESSAGE, message);
+    chat::publish(message);
 }
 
 pub fn update_status(platform: &str, redemption_id: &str, status: &str) {
@@ -143,7 +143,7 @@ pub fn update_status(platform: &str, redemption_id: &str, status: &str) {
 pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyhow::Result<()> {
     let alert = alerts::repository::get(&alert_id(platform, redemption_id))
         .filter(|alert| alert.kind == "redemption")
-        .ok_or_else(|| user_error(400, "No se ha encontrado el canje."))?;
+        .ok_or_else(|| user_error(400, "No se ha encontrado la recompensa reclamada."))?;
     let redemption = alert.payload.get("redemption").cloned().unwrap_or_default();
     let status = redemption
         .get("status")
@@ -153,9 +153,9 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
         return Err(user_error(
             400,
             if status == "fulfilled" {
-                "El canje ya está completado."
+                "La recompensa reclamada ya está completada."
             } else {
-                "El canje ya está rechazado."
+                "La recompensa reclamada ya está rechazada."
             },
         ));
     }
@@ -164,7 +164,7 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
         return Err(user_error(
             400,
             format!(
-                "Esta recompensa no la ha creado Wavyn: {label} solo deja gestionar sus canjes desde su propio panel."
+                "Esta recompensa no la ha creado Wavyn: {label} solo deja gestionarla desde su propio panel."
             ),
         ));
     }
@@ -188,7 +188,9 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
     };
     if let Err(error) = result {
         let verb = if complete { "completar" } else { "rechazar" };
-        tracing::error!("[Redemptions] No se pudo {verb} el canje {redemption_id}: {error:#}");
+        tracing::error!(
+            "[Redemptions] No se pudo {verb} la recompensa reclamada {redemption_id}: {error:#}"
+        );
         if error
             .downcast_ref::<super::UserError>()
             .is_some_and(|e| e.status == 400)
@@ -198,7 +200,7 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
         return Err(user_error(
             400,
             format!(
-                "No se ha podido {verb} el canje en {label}. Inténtalo de nuevo en unos segundos."
+                "No se ha podido {verb} la recompensa reclamada en {label}. Inténtalo de nuevo en unos segundos."
             ),
         ));
     }
