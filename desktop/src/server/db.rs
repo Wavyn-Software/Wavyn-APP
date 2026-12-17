@@ -84,7 +84,26 @@ const SCHEMA: &[&str] = &[
         created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_moderation_log_user ON moderation_log (platform, user_id, created_at DESC);",
+    // 0005-moderation-log-history: the history of the channel, newest first (and the name of the user, added_columns)
+    "CREATE INDEX IF NOT EXISTS idx_moderation_log_created ON moderation_log (created_at DESC);",
 ];
+
+/// The columns added to existing tables: SQLite has no ADD COLUMN IF NOT EXISTS.
+const ADDED_COLUMNS: &[(&str, &str, &str)] = &[
+    // 0005-moderation-log-history
+    ("moderation_log", "user_name", "TEXT"),
+];
+
+fn has_column(db: &Connection, table: &str, column: &str) -> rusqlite::Result<bool> {
+    let mut statement = db.prepare(&format!("PRAGMA table_info({table})"))?;
+    let names = statement.query_map([], |row| row.get::<_, String>(1))?;
+    for name in names {
+        if name? == column {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
 
 fn open() -> rusqlite::Result<Connection> {
     let connection = Connection::open(paths::database().join("application.db"))?;
@@ -119,6 +138,11 @@ pub fn init() -> rusqlite::Result<()> {
     with(|db| {
         for sql in SCHEMA {
             db.execute_batch(sql)?;
+        }
+        for (table, column, kind) in ADDED_COLUMNS {
+            if !has_column(db, table, column)? {
+                db.execute_batch(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind};"))?;
+            }
         }
         Ok(())
     })?;

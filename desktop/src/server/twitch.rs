@@ -403,9 +403,136 @@ async fn subscribe_moderation(socket: u64, user: &User, session_id: &str) {
     }
 }
 
+static SHIELD: AtomicBool = AtomicBool::new(false);
+
+/// If Twitch notifies when the shield mode begins and ends (with who does it).
+pub fn receives_shield_mode() -> bool {
+    SHIELD.load(Ordering::SeqCst)
+}
+
+/// Optional, as channel.moderate: the accounts connected before Wavyn asked for the permission don't have it.
+async fn subscribe_shield_mode(socket: u64, user: &User, session_id: &str) {
+    let scopes = granted_scopes().await.unwrap_or_default();
+    if !scopes.iter().any(|s| s == "moderator:manage:shield_mode") {
+        return;
+    }
+    let mut subscribed = true;
+    for kind in ["channel.shield_mode.begin", "channel.shield_mode.end"] {
+        let body = json!({
+            "type": kind,
+            "version": "1",
+            "condition": { "broadcaster_user_id": user.id, "moderator_user_id": user.id },
+            "transport": { "method": "websocket", "session_id": session_id },
+        });
+        if let Err(e) = request(Method::POST, "/eventsub/subscriptions", Some(body)).await {
+            tracing::warn!("[TwitchEventSub] Sin los avisos del modo escudo: {e:#}");
+            subscribed = false;
+        }
+    }
+    if subscribed && is_current(socket) {
+        SHIELD.store(true, Ordering::SeqCst);
+        tracing::info!("[TwitchEventSub] Suscripción al modo escudo activa.");
+    }
+}
+
+/// The shield mode turned on or off (channel.shield_mode.begin and .end).
+fn parse_shield_mode(id: &str, kind: &str, event: &Value) -> viewer::Sanction<'static> {
+    viewer::Sanction {
+        id: id.into(),
+        platform: TWITCH,
+        action: if kind.ends_with(".begin") {
+            "shield"
+        } else {
+            "shieldoff"
+        },
+        user_id: String::new(),
+        user_name: None,
+        moderator: event
+            .get("moderator_user_name")
+            .and_then(Value::as_str)
+            .map(String::from),
+        seconds: None,
+        detail: None,
+    }
+}
+
+/// The actions of the history for the modes changed by a PATCH of the settings of the chat, with their time.
+pub fn mode_actions(patch: &Value) -> Vec<(&'static str, Option<i64>)> {
+    let on = |key: &str| patch.get(key).and_then(Value::as_bool);
+    let number = |key: &str| patch.get(key).and_then(Value::as_i64);
+    let mut actions = Vec::new();
+    for (key, active, inactive) in [
+        ("slow_mode", "slow", "slowoff"),
+        ("follower_mode", "followers", "followersoff"),
+        ("subscriber_mode", "subscribers", "subscribersoff"),
+        ("emote_mode", "emoteonly", "emoteonlyoff"),
+        ("unique_chat_mode", "uniquechat", "uniquechatoff"),
+    ] {
+        match on(key) {
+            Some(true) => actions.push((
+                active,
+                match key {
+                    "slow_mode" => number("slow_mode_wait_time"),
+                    "follower_mode" => number("follower_mode_duration").map(|m| m * 60),
+                    _ => None,
+                },
+            )),
+            Some(false) => actions.push((inactive, None)),
+            None => {}
+        }
+    }
+    actions
+}
+
+/// The changes of the whole chat of a channel.moderate: its modes and clearing it. The data of the slow and the
+/// followers-only modes come in a field with their name.
+fn parse_chat_moderate(id: &str, event: &Value, action: &str) -> Option<viewer::Sanction<'static>> {
+    let action = match action {
+        "slow" => "slow",
+        "slowoff" => "slowoff",
+        "followers" => "followers",
+        "followersoff" => "followersoff",
+        "subscribers" => "subscribers",
+        "subscribersoff" => "subscribersoff",
+        "emoteonly" => "emoteonly",
+        "emoteonlyoff" => "emoteonlyoff",
+        "uniquechat" => "uniquechat",
+        "uniquechatoff" => "uniquechatoff",
+        "clear" => "clear",
+        _ => return None,
+    };
+    let seconds = match action {
+        "slow" => event
+            .pointer("/slow/wait_time_seconds")
+            .and_then(Value::as_i64),
+        "followers" => event
+            .pointer("/followers/follow_duration_minutes")
+            .and_then(Value::as_i64)
+            .map(|minutes| minutes * 60),
+        _ => None,
+    };
+    Some(viewer::Sanction {
+        id: id.into(),
+        platform: TWITCH,
+        action,
+        user_id: String::new(),
+        user_name: None,
+        moderator: event
+            .get("moderator_user_name")
+            .and_then(Value::as_str)
+            .map(String::from),
+        seconds,
+        detail: None,
+    })
+}
+
 /// The action of a channel.moderate on a user: the data of each one come in a field with its name.
 fn parse_moderate(id: &str, event: &Value, now: i64) -> Option<viewer::Sanction<'static>> {
-    let action = match event.get("action").and_then(Value::as_str)? {
+    let name = event.get("action").and_then(Value::as_str)?;
+    if let Some(chat) = parse_chat_moderate(id, event, name) {
+        return Some(chat);
+    }
+    let action = match name {
         "ban" => "ban",
         "timeout" => "timeout",
         "unban" => "unban",
@@ -434,6 +561,9 @@ fn parse_moderate(id: &str, event: &Value, now: i64) -> Option<viewer::Sanction<
         platform: TWITCH,
         action,
         user_id: text("user_id")?.to_string(),
+        user_name: text("user_name")
+            .or_else(|| text("user_login"))
+            .map(String::from),
         moderator: event
             .get("moderator_user_name")
             .and_then(Value::as_str)
@@ -621,6 +751,7 @@ pub async fn shutdown() {
 
 fn close_socket(state: &mut State) {
     MODERATE.store(false, Ordering::SeqCst);
+    SHIELD.store(false, Ordering::SeqCst);
     state.socket = None;
     if let Some(task) = state.task.take() {
         task.abort();
@@ -691,6 +822,7 @@ async fn run(socket: u64, user: User) {
 /// The EventSub connection, following the session_reconnect of Twitch, until it closes or stops sending keepalives.
 async fn session(socket: u64, user: &User) -> u16 {
     MODERATE.store(false, Ordering::SeqCst);
+    SHIELD.store(false, Ordering::SeqCst);
     let mut stream: Stream = match tokio_tungstenite::connect_async(EVENTSUB_URL).await {
         Ok((stream, _)) => stream,
         Err(e) => {
@@ -806,6 +938,12 @@ async fn session(socket: u64, user: &User) -> u16 {
                     if let Some(sanction) = parse_moderate(id, &event, db::now_ms()) {
                         viewer::record(sanction);
                     }
+                } else if kind.starts_with("channel.shield_mode.") {
+                    let id = frame
+                        .pointer("/metadata/message_id")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default();
+                    viewer::record(parse_shield_mode(id, kind, &event));
                 } else {
                     let kind = kind.to_string();
                     let broadcaster = user.id.clone();
@@ -887,7 +1025,10 @@ async fn subscribe(socket: u64, user: &User, session_id: &str) {
     }
     let account = user.clone();
     let session = session_id.to_string();
-    tokio::spawn(async move { subscribe_moderation(socket, &account, &session).await });
+    tokio::spawn(async move {
+        subscribe_moderation(socket, &account, &session).await;
+        subscribe_shield_mode(socket, &account, &session).await;
+    });
     STATE.lock().unwrap().attempts = 0;
     set_health(json!({
         "state": if failed > 0 { "error" } else { "online" },
@@ -1836,12 +1977,44 @@ mod tests {
             Some("no")
         );
 
-        // Not on a user of this channel
-        for event in [
-            json!({ "action": "slow", "slow": { "wait_time_seconds": 30 } }),
-            json!({ "action": "shared_chat_ban", "shared_chat_ban": { "user_id": "9" } }),
-        ] {
-            assert!(parse_moderate("e3", &event, now).is_none());
-        }
+        assert_eq!(sanction.user_name.as_deref(), Some("Usuario"));
+
+        // The modes of the whole chat, with their time
+        let slow = json!({ "action": "slow", "moderator_user_name": "ModUno", "slow": { "wait_time_seconds": 30 } });
+        let slow = parse_moderate("e3", &slow, now).unwrap();
+        assert_eq!(
+            (slow.action, slow.user_id.as_str(), slow.seconds),
+            ("slow", "", Some(30))
+        );
+        let followers =
+            json!({ "action": "followers", "followers": { "follow_duration_minutes": 10 } });
+        assert_eq!(
+            parse_moderate("e4", &followers, now).unwrap().seconds,
+            Some(600)
+        );
+        assert_eq!(
+            parse_moderate("e5", &json!({ "action": "emoteonlyoff" }), now)
+                .unwrap()
+                .action,
+            "emoteonlyoff"
+        );
+
+        // What is done in the other channels of a shared chat
+        let shared = json!({ "action": "shared_chat_ban", "shared_chat_ban": { "user_id": "9" } });
+        assert!(parse_moderate("e6", &shared, now).is_none());
+    }
+
+    #[test]
+    fn the_modes_changed_from_wavyn_are_named_as_twitch_does() {
+        assert_eq!(
+            mode_actions(
+                &json!({ "slow_mode": true, "slow_mode_wait_time": 30, "emote_mode": false })
+            ),
+            vec![("slow", Some(30)), ("emoteonlyoff", None)]
+        );
+        assert_eq!(
+            mode_actions(&json!({ "follower_mode": true, "follower_mode_duration": 10 })),
+            vec![("followers", Some(600))]
+        );
     }
 }

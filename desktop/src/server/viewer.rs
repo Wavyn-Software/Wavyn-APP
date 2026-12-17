@@ -1,9 +1,10 @@
 //! The card of a user of the chat (Multi Chat): since when they follow the channel, what they have written since Wavyn
-//! started and the moderation actions on them, which are kept in the database.
+//! started and the moderation actions on them, which are kept in the database. Also the history of the moderation of
+//! the channel (the panel of moderation): the actions on users, the modes of the chat and the shield mode.
 
 use serde_json::{Map, Value, json};
 
-use super::{KICK, TWITCH, chat, chat_cache, db, js, streamelements, twitch};
+use super::{KICK, TWITCH, chat, chat_cache, db, js, msg, streamelements, twitch, ws};
 
 /// How long the moderation actions are kept.
 const KEEP_MS: i64 = 365 * 86_400_000;
@@ -15,7 +16,9 @@ pub struct Sanction<'a> {
     pub id: String,
     pub platform: &'a str,
     pub action: &'a str,
+    /// Empty in the actions on the whole chat (its modes, the shield mode).
     pub user_id: String,
+    pub user_name: Option<String>,
     pub moderator: Option<String>,
     pub seconds: Option<i64>,
     /// The reason or the deleted message.
@@ -31,22 +34,25 @@ pub fn record(sanction: Sanction) {
         )?;
         db.prepare_cached(
             "INSERT OR IGNORE INTO moderation_log
-                (id, platform, action, user_id, moderator, seconds, detail, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                (id, platform, action, user_id, user_name, moderator, seconds, detail, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         )?
         .execute(rusqlite::params![
             sanction.id,
             sanction.platform,
             sanction.action,
             sanction.user_id,
+            sanction.user_name,
             sanction.moderator,
             sanction.seconds,
             sanction.detail.filter(|d| !d.trim().is_empty()),
             now,
         ])
     });
-    if let Err(e) = saved {
-        tracing::error!("[Viewer] No se pudo guardar la acción de moderación: {e}");
+    match saved {
+        Ok(0) => {}
+        Ok(_) => ws::broadcast(msg::MODERATION_LOG_UPDATED, json!({})),
+        Err(e) => tracing::error!("[Viewer] No se pudo guardar la acción de moderación: {e}"),
     }
 }
 
@@ -66,8 +72,18 @@ pub fn record_own(
 }
 
 /// A message held by AutoMod, approved or rejected: Twitch doesn't notify it with the rest of the actions.
-pub fn record_automod(action: &str, user_id: &str, message: Option<&str>) {
-    save_own(TWITCH, action, user_id, None, message);
+pub fn record_automod(action: &str, user_id: &str, user_name: Option<&str>, message: Option<&str>) {
+    record(Sanction {
+        user_name: user_name.map(String::from),
+        ..own(TWITCH, action, user_id, None, message)
+    });
+}
+
+/// A mode of the chat of Twitch changed from Wavyn, when Twitch doesn't notify it (without channel.moderate).
+pub fn record_own_mode(action: &str, seconds: Option<i64>) {
+    if !twitch::receives_moderation() {
+        record(own(TWITCH, action, "", seconds, None));
+    }
 }
 
 fn save_own(
@@ -77,18 +93,30 @@ fn save_own(
     seconds: Option<i64>,
     detail: Option<&str>,
 ) {
-    record(Sanction {
+    record(own(platform, action, user_id, seconds, detail));
+}
+
+/// An action done from Wavyn: by the account connected, on a user whose name is the one of their messages.
+fn own<'a>(
+    platform: &'a str,
+    action: &'a str,
+    user_id: &str,
+    seconds: Option<i64>,
+    detail: Option<&str>,
+) -> Sanction<'a> {
+    Sanction {
         id: format!("{platform}-{action}-{user_id}-{}", db::now_ms()),
         platform,
         action,
         user_id: user_id.to_string(),
+        user_name: chat_cache::name_of(platform, user_id),
         moderator: streamelements::user(platform)
             .get("displayName")
             .and_then(Value::as_str)
             .map(String::from),
         seconds,
         detail: detail.map(String::from),
-    });
+    }
 }
 
 /// A message deleted from Wavyn: its author and its text are the ones of the chat.
@@ -96,6 +124,109 @@ pub fn record_deleted(platform: &str, message_id: &str) {
     if let Some((user_id, text)) = chat_cache::author_of(platform, message_id) {
         record_own(platform, "delete", &user_id, None, Some(&text));
     }
+}
+
+/// The kinds of action of the filters of the history.
+const SANCTIONS: &[&str] = &[
+    "ban",
+    "timeout",
+    "unban",
+    "untimeout",
+    "warn",
+    "mod",
+    "unmod",
+    "vip",
+    "unvip",
+    "approve_unban_request",
+    "deny_unban_request",
+];
+const MESSAGES: &[&str] = &["delete", "automod_allow", "automod_deny", "clear"];
+const MODES: &[&str] = &[
+    "slow",
+    "slowoff",
+    "followers",
+    "followersoff",
+    "subscribers",
+    "subscribersoff",
+    "emoteonly",
+    "emoteonlyoff",
+    "uniquechat",
+    "uniquechatoff",
+    "shield",
+    "shieldoff",
+];
+
+/// The actions of a filter of the history (sanctions, messages, modes): any other one, all of them.
+fn actions_of(kind: &str) -> Option<&'static [&'static str]> {
+    match kind {
+        "sanctions" => Some(SANCTIONS),
+        "messages" => Some(MESSAGES),
+        "modes" => Some(MODES),
+        _ => None,
+    }
+}
+
+/// A page of the history of moderation of the channel, the newest first: of a platform and a kind of action, if given.
+pub fn log(platform: Option<&str>, kind: &str, page: i64, page_size: i64) -> Value {
+    let page = page.max(1);
+    let page_size = page_size.clamp(1, 100);
+    let mut conditions = Vec::new();
+    let mut params: Vec<String> = Vec::new();
+    if let Some(platform) = platform {
+        conditions.push("platform = ?".to_string());
+        params.push(platform.to_string());
+    }
+    if let Some(actions) = actions_of(kind) {
+        conditions.push(format!(
+            "action IN ({})",
+            vec!["?"; actions.len()].join(", ")
+        ));
+        params.extend(actions.iter().map(|a| a.to_string()));
+    }
+    let filter = if conditions.is_empty() {
+        String::new()
+    } else {
+        format!("WHERE {}", conditions.join(" AND "))
+    };
+    let result = db::with(|db| {
+        let total: i64 = db.query_row(
+            &format!("SELECT COUNT(*) FROM moderation_log {filter}"),
+            rusqlite::params_from_iter(params.iter()),
+            |row| row.get(0),
+        )?;
+        let mut statement = db.prepare(&format!(
+            "SELECT id, platform, action, user_id, user_name, moderator, seconds, detail, created_at
+             FROM moderation_log {filter} ORDER BY created_at DESC LIMIT {page_size} OFFSET {}",
+            (page - 1) * page_size
+        ))?;
+        let items = statement
+            .query_map(rusqlite::params_from_iter(params.iter()), |row| {
+                Ok(js::compact(json!({
+                    "id": row.get::<_, String>(0)?,
+                    "platform": row.get::<_, String>(1)?,
+                    "action": row.get::<_, String>(2)?,
+                    "userId": row.get::<_, String>(3)?,
+                    "userName": row.get::<_, Option<String>>(4)?,
+                    "moderator": row.get::<_, Option<String>>(5)?,
+                    "seconds": row.get::<_, Option<i64>>(6)?,
+                    "detail": row.get::<_, Option<String>>(7)?,
+                    "at": row.get::<_, i64>(8)?,
+                })))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok((total, items))
+    });
+    let (total, items) = result.unwrap_or_else(|e| {
+        tracing::error!("[Viewer] No se pudo leer el historial de moderación: {e}");
+        (0, Vec::new())
+    });
+    json!({
+        "items": items,
+        "page": page,
+        "pageSize": page_size,
+        "total": total,
+        "totalPages": ((total + page_size - 1) / page_size).max(1),
+    })
 }
 
 fn sanctions(platform: &str, user_id: &str) -> rusqlite::Result<Vec<Value>> {

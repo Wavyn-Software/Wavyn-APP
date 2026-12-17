@@ -47,6 +47,16 @@ const pages = [
         viewOnly: true
     },
     {
+        name: "Moderación",
+        isInDevelopment: false,
+        description: "Quién ha hecho qué en el canal: sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo.",
+        routes: {
+            panel: "/panel/moderation",
+            config: "/config/moderation"
+        },
+        viewOnly: true
+    },
+    {
         name: "Multi Chat",
         isInDevelopment: false,
         description: "Gestor de múltiples chats para el stream.",

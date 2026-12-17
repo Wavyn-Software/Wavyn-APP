@@ -102,6 +102,9 @@ pub mod msg {
     pub const PLATFORM_DISCONNECTED: &str = "application.platform-disconnected";
 
     pub const STREAMELEMENTS_MODERATION: &str = "streamelements.moderation";
+
+    /// A new action in the history of moderation (viewer::log): the panels read it again.
+    pub const MODERATION_LOG_UPDATED: &str = "moderation.log.updated";
 }
 
 /// An error with a message for the user (shown as it is in the toast) and the HTTP status the API answers with it.

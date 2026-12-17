@@ -38,6 +38,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/chat/reply", post(chat_reply))
         .route("/api/chat/send", post(chat_send))
         .route("/api/chat/user", get(chat_user))
+        .route("/api/moderation-log", get(moderation_log))
         .route("/api/kick/moderation", post(kick_moderation))
         .route(
             "/api/kick/oauth/callback",
@@ -845,6 +846,19 @@ async fn chat_user(Query(params): Params) -> Response {
     ))
 }
 
+/// A page of the history of moderation: ?platform=twitch&kind=sanctions|messages|modes&page=1&pageSize=25.
+async fn moderation_log(Query(params): Params) -> Response {
+    let param = |key: &str| params.get(key).map(String::as_str).unwrap_or_default();
+    let number = |key: &str, default: i64| param(key).parse().unwrap_or(default);
+    let platform = Some(param("platform")).filter(|p| PLATFORMS.contains(p));
+    no_store(json_ok(viewer::log(
+        platform,
+        param("kind"),
+        number("page", 1),
+        number("pageSize", 25),
+    )))
+}
+
 /// Saves a moderation action that has just been done, for the card of the user.
 fn record_moderation(platform: &str, body: &Value) {
     let reason = text(body, "reason");
@@ -862,7 +876,10 @@ fn record_moderation(platform: &str, body: &Value) {
                 "automod_deny"
             };
             if let Some(user) = held.pointer("/user/id").and_then(Value::as_str) {
-                viewer::record_automod(action, user, text(held, "message"));
+                let name = ["/user/displayName", "/user/username"]
+                    .iter()
+                    .find_map(|key| held.pointer(key).and_then(Value::as_str));
+                viewer::record_automod(action, user, name, text(held, "message"));
             }
         }
         (Some(action), Some(user)) => {
@@ -1008,7 +1025,12 @@ async fn chat_modes_put(body: Bytes) -> Response {
     };
     if let Some(active) = body.get("shield").and_then(Value::as_bool) {
         return match twitch::set_shield_mode(active).await {
-            Ok(()) => json_ok(json!({ "shield": active })),
+            Ok(()) => {
+                if !twitch::receives_shield_mode() {
+                    viewer::record_own_mode(if active { "shield" } else { "shieldoff" }, None);
+                }
+                json_ok(json!({ "shield": active }))
+            }
             Err(e) => twitch_error("[Twitch Chat Modes API]", e),
         };
     }
@@ -1016,8 +1038,13 @@ async fn chat_modes_put(body: Bytes) -> Response {
         Ok(patch) => patch,
         Err(e) => return bad_request(&e.to_string()),
     };
-    match twitch::update_chat_modes(patch).await {
-        Ok(modes) => json_ok(json!({ "modes": modes })),
+    match twitch::update_chat_modes(patch.clone()).await {
+        Ok(modes) => {
+            for (action, seconds) in twitch::mode_actions(&patch) {
+                viewer::record_own_mode(action, seconds);
+            }
+            json_ok(json!({ "modes": modes }))
+        }
         Err(e) => twitch_error("[Twitch Chat Modes API]", e),
     }
 }

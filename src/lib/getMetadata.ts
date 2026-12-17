@@ -21,6 +21,7 @@ const SECTION_NAMES: Record<string, string> = {
     alerts: "Alertas",
     "activity-feed": "Feed de actividad",
     "multi-chat": "Multi Chat",
+    moderation: "Moderación",
     chat: "Chat",
     "wa-chat": "WA - Chat",
     "lineal-chat": "Lineal Chat",

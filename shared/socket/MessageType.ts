@@ -60,6 +60,10 @@ export enum MessageType {
     // StreamElements
     StreamElementsModeration = "streamelements.moderation",
 
+    // Moderación
+    /** Hay una acción nueva en el historial de moderación: los paneles lo vuelven a leer. */
+    ModerationLogUpdated = "moderation.log.updated",
+
     // Overlays
     StartingSoonSettingsUpdated = "starting-soon.settings.updated",
     BeRightBackSettingsUpdated = "be-right-back.settings.updated",
