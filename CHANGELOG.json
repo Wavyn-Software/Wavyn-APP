@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.28",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.28\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): botón del directo junto a los de modos y configuración: el título a la vez en Twitch, Kick y YouTube, y la categoría de Twitch y Kick; lo que una plataforma no deja cambiar se abre en su página\n- feat(moderation): panel de moderación con el historial del canal (sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo), filtros por plataforma y tipo, y en directo\n- feat(multi-chat): botón de los modos del chat de Twitch (lento, seguidores, suscriptores, emotes, únicos y escudo) junto al de configuración, abiertos de uno en uno; los de Kick se cambian en su chat\n",
+    "date": "2026-12-17"
+  },
+  {
     "version": "1.7.27",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.27\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(desktop): la ventana ya no se abre al iniciar Windows si está desactivado, y se quitan los restos de Electron\n",
