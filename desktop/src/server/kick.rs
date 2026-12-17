@@ -258,6 +258,17 @@ pub async fn suspend_user(
     Ok(())
 }
 
+/// Removes the ban or the timeout of a user.
+pub async fn unsuspend_user(user_id: &str) -> anyhow::Result<()> {
+    let moderator = user().await?;
+    let body = json!({
+        "broadcaster_user_id": moderator.user_id,
+        "user_id": js::number_from_str(user_id).map(js::json_number).unwrap_or(Value::Null),
+    });
+    request(Method::DELETE, "/moderation/bans", Some(body)).await?;
+    Ok(())
+}
+
 /// Sends a message to the chat of the channel (as a reply). Requires chat:write.
 pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<()> {
     let content = text.trim();

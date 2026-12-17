@@ -1591,6 +1591,50 @@ async fn suspend_user(
         .ok_or_else(|| anyhow::anyhow!("Twitch no ha devuelto información sobre la suspensión."))
 }
 
+/// Removes the ban or the timeout of a user.
+pub async fn unban_user(user_id: &str) -> anyhow::Result<()> {
+    required(user_id, USER_REQUIRED)?;
+    let moderator = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/bans?{}",
+        query(&[
+            ("broadcaster_id", &moderator.id),
+            ("moderator_id", &moderator.id),
+            ("user_id", user_id)
+        ])
+    );
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Deletes every message of the chat.
+pub async fn clear_chat() -> anyhow::Result<()> {
+    let moderator = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/chat?{}",
+        query(&[
+            ("broadcaster_id", &moderator.id),
+            ("moderator_id", &moderator.id)
+        ])
+    );
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+/// The id of a user of Twitch by their name (login).
+pub async fn user_id_of(login: &str) -> anyhow::Result<Option<String>> {
+    let response = request(
+        Method::GET,
+        &format!("/users?{}", query(&[("login", &login.to_lowercase())])),
+        None,
+    )
+    .await?;
+    Ok(first(&response)
+        .and_then(|u| u.get("id"))
+        .and_then(Value::as_str)
+        .map(String::from))
+}
+
 pub async fn warn_user(user_id: &str, reason: &str) -> anyhow::Result<()> {
     required(user_id, USER_REQUIRED)?;
     required(reason, "Debes indicar el motivo de la advertencia.")?;

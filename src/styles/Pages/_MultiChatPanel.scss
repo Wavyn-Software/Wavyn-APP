@@ -778,6 +778,7 @@ button.multi-chat-panel__author-name {
 
 // Campo para escribir en los chats, fijo bajo el chat
 .multi-chat-panel__composer {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: flex-end;
@@ -833,6 +834,64 @@ button.multi-chat-panel__author-name {
       opacity: 0.45;
       cursor: not-allowed;
     }
+  }
+}
+
+// Comandos sugeridos al escribir "/", sobre el campo
+.multi-chat-panel__commands {
+  @include thin-scrollbar;
+
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 4px);
+  left: 12px;
+  z-index: 5;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid $border-soft;
+  border-radius: 8px;
+  background: $surface;
+  box-shadow: 0 8px 24px rgba(#000, 0.35);
+}
+
+.multi-chat-panel__command {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &--active {
+    background: rgba(#fff, 0.06);
+  }
+
+  &-name {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &-usage {
+    color: $text-muted;
+    font-weight: 400;
+  }
+
+  &-description {
+    overflow: hidden;
+    color: $text-muted;
+    font-size: 0.85em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

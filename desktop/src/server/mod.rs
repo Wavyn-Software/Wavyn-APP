@@ -6,6 +6,7 @@ pub mod api;
 pub mod cache;
 pub mod chat;
 pub mod chat_cache;
+pub mod commands;
 pub mod db;
 pub mod health;
 pub mod js;

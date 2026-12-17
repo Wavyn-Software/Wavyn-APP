@@ -7,6 +7,9 @@ import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { useToast } from "@/core/toast/ToastContext";
 
+import { type ChatCommand, isCommand, runChatCommand, suggestCommands } from "@/lib/chat/chatCommands";
+import openExternal from "@/lib/openExternal";
+
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
 
 import { Platform } from "@/shared/platform/Platform";
@@ -31,7 +34,7 @@ function singleLine(value: string) {
 
 /**
  * Campo fijo bajo el chat para enviar un mensaje a los chats seleccionados.
- * Enter envía; no se permiten saltos de línea.
+ * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...).
  */
 export default function ChatComposer({ isAvailable }: Readonly<Props>) {
     const toast = useToast();
@@ -43,7 +46,12 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
         [Platform.Kick]: true
     });
 
+    const [highlighted, setHighlighted] = useState(0);
+    const [suggestionsClosed, setSuggestionsClosed] = useState(false);
+
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    const suggestions = suggestionsClosed ? [] : suggestCommands(text);
 
     const targets = SEND_PLATFORMS.filter(platform => selected[platform] && isAvailable(platform));
     const canSend = !sending && text.trim().length > 0 && targets.length > 0;
@@ -69,8 +77,14 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
 
         setSending(true);
 
+        if (isCommand(message)) {
+            await runCommand(message);
+            return;
+        }
+
         try {
-            const results = await sendChatMessage(targets, message);
+            // "//texto" envía "/texto" como mensaje
+            const results = await sendChatMessage(targets, message.replace(/^\/\//, "/"));
             const failed = results.filter(result => !result.success);
 
             if (failed.length < results.length) {
@@ -94,7 +108,73 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
         }
     }
 
+    async function runCommand(command: string) {
+        try {
+            const results = await runChatCommand(targets, command);
+
+            if (results.some(result => result.success)) {
+                setText("");
+            }
+
+            for (const result of results) {
+                const label = PLATFORM_INFO[result.platform as SendPlatform]?.label ?? result.platform;
+                const link = result.link;
+
+                if (result.success) {
+                    toast.success({ title: label, message: result.message ?? "Hecho." });
+                } else if (link) {
+                    // Lo que la plataforma no deja hacer desde aquí se hace en su chat
+                    void openExternal(link);
+                    toast.info({
+                        title: label,
+                        message: result.error ?? "Hazlo desde su chat.",
+                        actionLabel: "Abrir su chat",
+                        onClick: () => void openExternal(link)
+                    });
+                } else {
+                    toast.error({ title: `${label}: no se pudo`, message: result.error ?? "Error al ejecutar el comando." });
+                }
+            }
+        } catch (error) {
+            toast.error({
+                title: "Comando no válido",
+                message: error instanceof Error ? error.message : "No se pudo ejecutar el comando."
+            });
+        } finally {
+            setSending(false);
+        }
+    }
+
+    function complete(command: ChatCommand) {
+        setText(`/${command.name} `);
+        setSuggestionsClosed(true);
+        textareaRef.current?.focus();
+    }
+
     function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+        if (suggestions.length > 0) {
+            const current = suggestions[Math.min(highlighted, suggestions.length - 1)];
+
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                setHighlighted(index => (index + step + suggestions.length) % suggestions.length);
+                return;
+            }
+
+            if (event.key === "Tab" || (event.key === "Enter" && `/${current.name}` !== text.trim().toLowerCase())) {
+                event.preventDefault();
+                complete(current);
+                return;
+            }
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                setSuggestionsClosed(true);
+                return;
+            }
+        }
+
         // Enter (con o sin Shift) nunca inserta un salto de línea.
         if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
@@ -117,6 +197,36 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
                 void send();
             }}
         >
+            {suggestions.length > 0 && (
+                <ul
+                    className="multi-chat-panel__commands"
+                    role="listbox"
+                    aria-label="Comandos"
+                >
+                    {suggestions.map((command, index) => (
+                        <li
+                            key={command.name}
+                            role="option"
+                            aria-selected={index === highlighted}
+                        >
+                            <button
+                                type="button"
+                                className={`multi-chat-panel__command${index === highlighted ? " multi-chat-panel__command--active" : ""}`}
+                                onMouseDown={event => event.preventDefault()}
+                                onMouseEnter={() => setHighlighted(index)}
+                                onClick={() => complete(command)}
+                            >
+                                <span className="multi-chat-panel__command-name">
+                                    /{command.name}
+                                    {command.usage && <span className="multi-chat-panel__command-usage"> {command.usage}</span>}
+                                </span>
+                                <span className="multi-chat-panel__command-description">{command.description}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
             <div className="multi-chat-panel__composer-platforms">
                 {SEND_PLATFORMS.map(platform => {
                     const info = PLATFORM_INFO[platform];
@@ -157,7 +267,11 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
                 maxLength={SEND_MAX_LENGTH}
                 placeholder={placeholder}
                 disabled={sending}
-                onChange={event => setText(singleLine(event.target.value))}
+                onChange={event => {
+                    setText(singleLine(event.target.value));
+                    setHighlighted(0);
+                    setSuggestionsClosed(false);
+                }}
                 onKeyDown={handleKeyDown}
             />
 

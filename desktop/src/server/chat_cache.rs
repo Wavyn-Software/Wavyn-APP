@@ -103,6 +103,16 @@ pub fn messages_of(platform: &str, user_id: &str) -> Vec<Value> {
         .collect()
 }
 
+/// The id of a user by their name (or login), from their messages since Wavyn started.
+pub fn id_of_name(platform: &str, name: &str) -> Option<String> {
+    let name = name.trim_start_matches('@');
+    history()
+        .iter()
+        .rev()
+        .find(|item| item.platform == platform && item.user_name.eq_ignore_ascii_case(name))
+        .map(|item| item.user_id.clone())
+}
+
 /// The name of a user, from their last message since Wavyn started.
 pub fn name_of(platform: &str, user_id: &str) -> Option<String> {
     history()

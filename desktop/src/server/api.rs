@@ -13,7 +13,7 @@ use axum::routing::{any, delete, get, patch, post};
 use serde_json::{Value, json};
 
 use super::{
-    BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, db, host, http,
+    BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, commands, db, host, http,
     is_platform, js, kick, oauth, pages, redemptions, settings, status, storage, streamelements,
     twitch, update, viewer, youtube,
 };
@@ -37,6 +37,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/changelog/{version}", get(changelog_version))
         .route("/api/chat/reply", post(chat_reply))
         .route("/api/chat/send", post(chat_send))
+        .route("/api/chat/command", post(chat_command))
         .route("/api/chat/user", get(chat_user))
         .route("/api/moderation-log", get(moderation_log))
         .route("/api/kick/moderation", post(kick_moderation))
@@ -730,6 +731,24 @@ async fn chat_reply(body: Bytes) -> Response {
                 json!({ "success": false, "error": error_text(&e) }),
             )
         }
+    }
+}
+
+/// A command of the box of the Multi Chat (/title, /slow 30, /ban...) in the chats given: { results: [{ platform,
+/// success, message?, error?, link? }] }.
+async fn chat_command(body: Bytes) -> Response {
+    let Some(body) = body_json(&body) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    let command = text(&body, "text").unwrap_or_default();
+    let platforms: Vec<&str> = body
+        .get("platforms")
+        .and_then(Value::as_array)
+        .map(|list| list.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    match commands::run(command, &platforms).await {
+        Ok(results) => json_ok(json!({ "results": results })),
+        Err(error) => bad_request(&error),
     }
 }
 
