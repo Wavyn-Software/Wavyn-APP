@@ -2,8 +2,8 @@
 ; scripts/package-desktop.mjs:
 ;   makensis /DVERSION=x.y.z /DSOURCE=<staging folder> /DOUTFILE=<installer> installer/wavyn.nsi
 ;
-; It installs over the Electron app (until 1.7): the same per user folder and registry keys as electron-builder
-; (APP_GUID), the same exe name and the same choice of the desktop shortcut, and removes the files of Electron. The
+; It installs over any previous version: the same per user folder, registry keys (APP_GUID), exe name and choice of the
+; desktop shortcut, and removes the files and the registry data they left (RemoveOldRegistryData). The
 ; data in %APPDATA%\Wavyn-APP are kept, also when uninstalling.
 ;
 ; The app updates itself through its updater (desktop/src/updater.rs): /S --updated --log, which writes the steps to
@@ -27,14 +27,16 @@ SetCompressor /SOLID lzma
 !define APP_FILENAME "Wavyn - APP"
 !define APP_EXE "Wavyn - APP.exe"
 !define PUBLISHER "XtoManuel"
-; electron-builder's GUID of the app (from its appId): the keys of the existing installations.
+; The GUID of the keys of the app: the existing installations (and their updater) are found by it.
 !define APP_GUID "04057cfd-891f-536d-ac00-0a0ebd4127f7"
 !define INSTALL_REGISTRY_KEY "Software\${APP_GUID}"
 !define UNINSTALL_REGISTRY_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_GUID}"
 !define UNINSTALLER "Uninstall ${APP_NAME}.exe"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
-; The value of the Electron app to start with Windows. The app writes its own when it starts.
-!define LEGACY_RUN_VALUE "electron.app.${APP_NAME}"
+!define STARTUP_APPROVED_KEY "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
+!define CLSID_KEY "Software\Classes\CLSID"
+; The AppUserModelID of the app (desktop/src/winsys.rs).
+!define APP_ID "com.xtomanuel.wavyn-app"
 
 Name "${APP_NAME}"
 OutFile "${OUTFILE}"
@@ -111,8 +113,8 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
   ${EndIf}
 !macroend
 
-; Closes the app (also the Electron one, and until 1.8 its server, node.exe, ends with it): it closes by itself after starting an update, so
-; it is given a moment before being killed.
+; Closes the app (and the processes it opened): it closes by itself after starting an update, so it is given a moment
+; before being killed.
 !macro CloseApp
   StrCpy $R9 0
   ${Do}
@@ -165,6 +167,117 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !insertmacro IsAppFolderFunction ""
 !insertmacro IsAppFolderFunction "un."
 
+; The registry data of previous versions, found by the exe they open (in any folder): the values to start with Windows,
+; except the one of the app (the app keeps it as its setting says), and the COM classes of their notifications.
+!macro RemoveOldRegistryDataFunction PREFIX
+  ; Pushes "1" when the command on the stack opens the exe of the app, "0" when not.
+  Function ${PREFIX}OpensApp
+    Exch $0
+    Push $1
+    Push $2
+    Push $3
+    StrCpy $1 $0 1
+    ${If} $1 == '"'
+      StrCpy $0 $0 "" 1
+    ${EndIf}
+    ; The program: up to its .exe, without the arguments
+    StrLen $2 $0
+    StrCpy $3 0
+    ${Do}
+      ${If} $3 >= $2
+        StrCpy $0 ""
+        ${ExitDo}
+      ${EndIf}
+      StrCpy $1 $0 4 $3
+      ${If} $1 == ".exe"
+        IntOp $3 $3 + 4
+        StrCpy $0 $0 $3
+        ${ExitDo}
+      ${EndIf}
+      IntOp $3 $3 + 1
+    ${Loop}
+    StrLen $2 "\${APP_EXE}"
+    StrCpy $1 $0 "" -$2
+    ${If} $1 == "\${APP_EXE}"
+      StrCpy $0 "1"
+    ${Else}
+      StrCpy $0 "0"
+    ${EndIf}
+    Pop $3
+    Pop $2
+    Pop $1
+    Exch $0
+  FunctionEnd
+
+  Function ${PREFIX}RemoveOldRegistryData
+    Push $0
+    Push $1
+    Push $2
+    DeleteRegValue HKCU "${RUN_KEY}" "${APP_ID}"
+    DeleteRegValue HKCU "${STARTUP_APPROVED_KEY}" "${APP_ID}"
+    StrCpy $0 0
+    ${Do}
+      ClearErrors
+      EnumRegValue $1 HKCU "${RUN_KEY}" $0
+      ${If} ${Errors}
+        ${ExitDo}
+      ${EndIf}
+      ReadRegStr $2 HKCU "${RUN_KEY}" "$1"
+      Push $2
+      Call ${PREFIX}OpensApp
+      Pop $2
+      ${If} $2 == "1"
+      ${AndIf} $1 != "${APP_NAME}"
+        ClearErrors
+        DeleteRegValue HKCU "${RUN_KEY}" "$1"
+        ${If} ${Errors}
+          StrCpy $2 "0"
+        ${EndIf}
+        DeleteRegValue HKCU "${STARTUP_APPROVED_KEY}" "$1"
+      ${Else}
+        StrCpy $2 "0"
+      ${EndIf}
+      ; Once deleted, the next one takes its index
+      ${If} $2 == "0"
+        IntOp $0 $0 + 1
+      ${EndIf}
+    ${Loop}
+
+    ; This installer is a 32-bit process: without this it would see the classes of the 32-bit apps
+    SetRegView 64
+    StrCpy $0 0
+    ${Do}
+      ClearErrors
+      EnumRegKey $1 HKCU "${CLSID_KEY}" $0
+      ${If} ${Errors}
+      ${OrIf} $1 == ""
+        ${ExitDo}
+      ${EndIf}
+      ReadRegStr $2 HKCU "${CLSID_KEY}\$1\LocalServer32" ""
+      Push $2
+      Call ${PREFIX}OpensApp
+      Pop $2
+      ${If} $2 == "1"
+        ClearErrors
+        DeleteRegKey HKCU "${CLSID_KEY}\$1"
+        ${If} ${Errors}
+          StrCpy $2 "0"
+        ${EndIf}
+      ${EndIf}
+      ${If} $2 == "0"
+        IntOp $0 $0 + 1
+      ${EndIf}
+    ${Loop}
+    SetRegView default
+    ClearErrors
+    Pop $2
+    Pop $1
+    Pop $0
+  FunctionEnd
+!macroend
+!insertmacro RemoveOldRegistryDataFunction ""
+!insertmacro RemoveOldRegistryDataFunction "un."
+
 Function .onInit
   ${GetParameters} $R0
   ClearErrors
@@ -203,14 +316,14 @@ Section "Install"
   SetOutPath $TEMP
 
   !insertmacro SetStatus "Paso 3/5: Borrando archivos antiguos..."
-  ; The Electron app (resources with Node.js and Next.js, locales, its DLLs) and the previous version
-  !insertmacro RemoveDirectory "$INSTDIR\resources" "Electron, Node.js y Next.js"
-  !insertmacro RemoveDirectory "$INSTDIR\locales" "los idiomas de Electron"
+  ; What the previous versions installed
+  !insertmacro RemoveDirectory "$INSTDIR\resources" "los recursos de versiones anteriores"
+  !insertmacro RemoveDirectory "$INSTDIR\locales" "los idiomas de versiones anteriores"
   !insertmacro RemoveDirectory "$INSTDIR\web" "la página de la versión anterior"
   !insertmacro RemoveDirectory "$INSTDIR\icons" "los iconos de la versión anterior"
   ; The Node.js server until 1.8: the server is now in the exe
   !insertmacro RemoveDirectory "$INSTDIR\runtime" "el servidor de Node.js de la versión anterior"
-  ; The loose files of Electron (DLLs, .pak, the exe...), only in the folder of the app: never in another one
+  ; The loose files (DLLs, the exe...), only in the folder of the app: never in another one
   Call IsAppFolder
   Pop $0
   ${If} $0 == "1"
@@ -236,6 +349,11 @@ Section "Install"
   !insertmacro Log "Archivos copiados."
 
   !insertmacro SetStatus "Paso 5/5: Actualizando configuración y accesos directos..."
+  ; The keys are written again from scratch, without the values of previous versions ($DesktopShortcut is already read)
+  DeleteRegKey HKCU "${INSTALL_REGISTRY_KEY}"
+  DeleteRegKey HKCU "${UNINSTALL_REGISTRY_KEY}"
+  DeleteRegValue HKCU "Software\Classes\AppUserModelId\${APP_ID}" "CustomActivator"
+  Call RemoveOldRegistryData
   WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayName" "${APP_NAME} ${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion" "${VERSION}"
@@ -249,7 +367,6 @@ Section "Install"
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${UNINSTALL_REGISTRY_KEY}" "EstimatedSize" "$0"
-  DeleteRegValue HKCU "${RUN_KEY}" "${LEGACY_RUN_VALUE}"
 
   CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
   ; The finish page can change it; the silent installations keep the previous choice
@@ -456,7 +573,8 @@ Section "Uninstall"
   DeleteRegKey HKCU "${UNINSTALL_REGISTRY_KEY}"
   DeleteRegKey HKCU "${INSTALL_REGISTRY_KEY}"
   DeleteRegValue HKCU "${RUN_KEY}" "${APP_NAME}"
-  DeleteRegValue HKCU "${RUN_KEY}" "${LEGACY_RUN_VALUE}"
+  DeleteRegValue HKCU "${STARTUP_APPROVED_KEY}" "${APP_NAME}"
+  Call un.RemoveOldRegistryData
   DeleteRegKey HKCU "Software\Classes\wavyn-app"
-  DeleteRegKey HKCU "Software\Classes\AppUserModelId\com.xtomanuel.wavyn-app"
+  DeleteRegKey HKCU "Software\Classes\AppUserModelId\${APP_ID}"
 SectionEnd

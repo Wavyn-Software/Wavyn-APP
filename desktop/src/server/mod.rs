@@ -44,7 +44,7 @@ pub fn is_platform(platform: &str) -> bool {
     PLATFORMS.contains(&platform)
 }
 
-/// The folders of the data (%APPDATA%\Wavyn-APP), as the Electron and Node app had them.
+/// The folders of the data (%APPDATA%\Wavyn-APP).
 pub mod paths {
     use std::path::PathBuf;
 

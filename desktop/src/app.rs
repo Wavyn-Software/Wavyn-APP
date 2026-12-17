@@ -48,7 +48,7 @@ pub enum UiEvent {
 }
 
 pub struct Paths {
-    /// The folder of the Electron app, kept: the logs, the mark of an update and launcher.json. The data of the server
+    /// The logs, the window, the mark of an update and launcher.json. The data of the server
     /// (the database, the files) are in %APPDATA%\Wavyn-APP (server::paths).
     pub user_data: PathBuf,
     pub update_marker: PathBuf,
@@ -264,6 +264,10 @@ impl App {
             return;
         }
 
+        // The registry as the setting says, before anything that can fail or take long
+        let enabled = |key: &str| server::settings::get(key).as_deref() == Some("true");
+        self.apply_auto_start(enabled(server::settings::AUTO_START));
+
         let router = crate::web::router(self.clone());
         for listener in listeners {
             let router = router.clone();
@@ -284,9 +288,6 @@ impl App {
         }
         tracing::info!("Servidor listo.");
         self.send_ui(UiEvent::ShowTray);
-
-        let enabled = |key: &str| server::settings::get(key).as_deref() == Some("true");
-        self.apply_auto_start(enabled(server::settings::AUTO_START));
 
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
         if !self.handle_protocol_args(&argv) {
@@ -368,6 +369,11 @@ impl App {
                     app.show_port_error(owners);
                 });
             }
+            return;
+        }
+        // Windows has started it twice: the user hasn't asked for the window
+        if argv.iter().any(|arg| arg == winsys::STARTUP_ARG) {
+            tracing::info!("Segundo arranque con Windows: no se abre la ventana.");
             return;
         }
         self.open_window(None);
