@@ -1676,6 +1676,96 @@ pub async fn send_pinned_message(text: &str, duration: Option<f64>) -> anyhow::R
     pin_message(&id, duration).await
 }
 
+// ── The information of the stream ────────────────────────────────────────────────────────────────────────────────────
+
+/// The permission to change the title and the category, asked since 1.7.28 (checked first: a request without it would
+/// disconnect the account).
+const BROADCAST_SCOPE: &str = "channel:manage:broadcast";
+/// Where the streamer changes them in Twitch.
+pub const STREAM_MANAGER_URL: &str = "https://dashboard.twitch.tv/stream-manager";
+pub const MAX_TITLE: usize = 140;
+
+async fn can_edit_stream() -> anyhow::Result<bool> {
+    Ok(granted_scopes().await?.iter().any(|s| s == BROADCAST_SCOPE))
+}
+
+/// The title and the category of the channel, or `needsReconnect` without the permission.
+pub async fn stream_info() -> anyhow::Result<Value> {
+    if !can_edit_stream().await? {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let user = authenticated_user().await?;
+    let channels = request(
+        Method::GET,
+        &format!("/channels?{}", query(&[("broadcaster_id", &user.id)])),
+        None,
+    )
+    .await?;
+    let channel = first(&channels);
+    let text = |key: &str| {
+        channel
+            .and_then(|c| c.get(key))
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
+    };
+    Ok(json!({
+        "title": text("title"),
+        "category": text("game_id").map(|id| json!({ "id": id, "name": text("game_name") })),
+    }))
+}
+
+/// Changes the title and/or the category (the id of a category of search_categories).
+pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> anyhow::Result<()> {
+    if !can_edit_stream().await? {
+        return Err(auth_error(
+            "Para cambiar el título o la categoría, vuelve a conectar Twitch en el inicio de Wavyn.",
+        ));
+    }
+    let user = authenticated_user().await?;
+    let mut body = Map::new();
+    if let Some(title) = title {
+        body.insert("title".into(), json!(title));
+    }
+    if let Some(category) = category {
+        body.insert("game_id".into(), json!(category));
+    }
+    request(
+        Method::PATCH,
+        &format!("/channels?{}", query(&[("broadcaster_id", &user.id)])),
+        Some(Value::Object(body)),
+    )
+    .await?;
+    Ok(())
+}
+
+/// The categories of Twitch whose name has that text: id, name and image.
+pub async fn search_categories(text: &str) -> anyhow::Result<Vec<Value>> {
+    let response = request(
+        Method::GET,
+        &format!(
+            "/search/categories?{}",
+            query(&[("query", text), ("first", "20")])
+        ),
+        None,
+    )
+    .await?;
+    Ok(response
+        .get("data")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|c| {
+            json!({
+                "id": c.get("id"),
+                "name": c.get("name"),
+                "image": c.get("box_art_url")
+                    .and_then(Value::as_str)
+                    .map(|url| url.replace("{width}", "52").replace("{height}", "72")),
+            })
+        })
+        .collect())
+}
+
 // ── The modes of the chat ───────────────────────────────────────────────────────────────────────────────────────────
 
 /// The permissions to see and change the modes of the chat, asked since 1.7.28: without them, the account is asked to

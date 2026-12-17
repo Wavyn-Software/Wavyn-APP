@@ -51,6 +51,11 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/rewards", get(rewards))
         .route("/api/settings", get(settings_list).put(settings_put))
         .route("/api/storage", get(storage_export).post(storage_import))
+        .route(
+            "/api/stream-info",
+            get(stream_info_get).put(stream_info_put),
+        )
+        .route("/api/stream-info/categories", get(stream_categories))
         .route("/api/streamelements/connect", post(se_connect))
         .route("/api/streamelements/disconnect", delete(se_disconnect))
         .route("/api/streamelements/test", post(se_test))
@@ -1049,6 +1054,202 @@ async fn chat_modes_put(body: Bytes) -> Response {
     }
 }
 
+// ── The information of the stream ────────────────────────────────────────────────────────────────────────────────────
+
+/// Whether the account of the platform is connected in Wavyn.
+async fn has_account(platform: &str) -> bool {
+    oauth::access_token(platform)
+        .await
+        .is_ok_and(|token| token.is_some())
+}
+
+/// The information of a platform: with `link`, its page to change what Wavyn can't; with `error`, why it isn't known.
+fn stream_platform(link: &str, connected: bool, info: anyhow::Result<Value>) -> Value {
+    let mut result = json!({ "connected": connected, "link": link });
+    if connected {
+        match info {
+            Ok(Value::Object(fields)) => {
+                for (key, value) in fields {
+                    result[key] = value;
+                }
+            }
+            Ok(_) => {}
+            Err(e) => {
+                tracing::warn!("[Stream Info] {e:#}");
+                result["error"] = json!(e.to_string());
+            }
+        }
+    }
+    result
+}
+
+async fn stream_info_get() -> Response {
+    let (twitch_on, kick_on, youtube_on) =
+        tokio::join!(has_account(TWITCH), has_account(KICK), has_account(YOUTUBE));
+    let skip = || async { Ok(Value::Null) };
+    let (twitch_info, kick_info, youtube_info) = tokio::join!(
+        async {
+            if twitch_on {
+                twitch::stream_info().await
+            } else {
+                skip().await
+            }
+        },
+        async {
+            if kick_on {
+                kick::stream_info().await
+            } else {
+                skip().await
+            }
+        },
+        async {
+            if youtube_on {
+                youtube::stream_info().await
+            } else {
+                skip().await
+            }
+        },
+    );
+    no_store(json_ok(json!({
+        "twitch": stream_platform(twitch::STREAM_MANAGER_URL, twitch_on, twitch_info),
+        "kick": stream_platform(kick::DASHBOARD_URL, kick_on, kick_info),
+        "youtube": stream_platform(youtube::STUDIO_URL, youtube_on, youtube_info),
+    })))
+}
+
+/// What a PUT of the information of the stream asks.
+#[derive(Debug, PartialEq)]
+struct StreamChange<'a> {
+    title: Option<&'a str>,
+    /// Where the title changes.
+    platforms: Vec<&'a str>,
+    twitch_category: Option<&'a str>,
+    kick_category: Option<&'a str>,
+}
+
+/// The title (checked against the limit of each platform) and the categories of Twitch and Kick.
+fn stream_change(body: &Value) -> Result<StreamChange<'_>, String> {
+    let title = text(body, "title").map(str::trim).filter(|t| !t.is_empty());
+    let platforms: Vec<&str> = body
+        .get("platforms")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|p| PLATFORMS.contains(p))
+        .collect();
+    let category = |platform: &str| {
+        body.pointer(&format!("/categories/{platform}"))
+            .and_then(Value::as_str)
+            .filter(|c| !c.is_empty())
+    };
+    let (twitch_category, kick_category) = (category(TWITCH), category(KICK));
+    if title.is_some() && platforms.is_empty() {
+        return Err("Elige en qué plataformas cambiar el título.".into());
+    }
+    if title.is_none() && twitch_category.is_none() && kick_category.is_none() {
+        return Err("No hay nada que cambiar.".into());
+    }
+    if let Some(title) = title {
+        let length = title.chars().count();
+        for (platform, max) in [(TWITCH, twitch::MAX_TITLE), (YOUTUBE, youtube::MAX_TITLE)] {
+            if platforms.contains(&platform) && length > max {
+                return Err(format!(
+                    "El título de {} no puede pasar de {max} caracteres.",
+                    if platform == TWITCH {
+                        "Twitch"
+                    } else {
+                        "YouTube"
+                    }
+                ));
+            }
+        }
+    }
+    Ok(StreamChange {
+        title,
+        platforms,
+        twitch_category,
+        kick_category,
+    })
+}
+
+/// Changes the title in the platforms given and the categories: what each one answered (`true`, or its error).
+async fn stream_info_put(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let StreamChange {
+        title,
+        platforms,
+        twitch_category,
+        kick_category,
+    } = match stream_change(&body) {
+        Ok(change) => change,
+        Err(message) => return bad_request(&message),
+    };
+    let title_for = |platform: &str| title.filter(|_| platforms.contains(&platform));
+    let (twitch_title, kick_title, youtube_title) =
+        (title_for(TWITCH), title_for(KICK), title_for(YOUTUBE));
+    let (twitch_result, kick_result, youtube_result) = tokio::join!(
+        async {
+            if twitch_title.is_some() || twitch_category.is_some() {
+                Some(twitch::update_stream_info(twitch_title, twitch_category).await)
+            } else {
+                None
+            }
+        },
+        async {
+            if kick_title.is_some() || kick_category.is_some() {
+                Some(kick::update_stream_info(kick_title, kick_category).await)
+            } else {
+                None
+            }
+        },
+        async {
+            match youtube_title {
+                Some(title) => Some(youtube::update_title(title).await),
+                None => None,
+            }
+        },
+    );
+    let mut results = serde_json::Map::new();
+    for (platform, result) in [
+        (TWITCH, twitch_result),
+        (KICK, kick_result),
+        (YOUTUBE, youtube_result),
+    ] {
+        if let Some(result) = result {
+            results.insert(
+                platform.into(),
+                match result {
+                    Ok(()) => json!(true),
+                    Err(e) => {
+                        tracing::warn!("[Stream Info] {platform}: {e:#}");
+                        json!({ "error": e.to_string() })
+                    }
+                },
+            );
+        }
+    }
+    json_ok(json!({ "results": results }))
+}
+
+/// The categories of Twitch or Kick with that text in their name: ?platform=twitch&q=just
+async fn stream_categories(Query(params): Params) -> Response {
+    let param = |key: &str| params.get(key).map(String::as_str).unwrap_or_default();
+    let text = param("q").trim();
+    if text.is_empty() {
+        return json_ok(json!([]));
+    }
+    let result = match param("platform") {
+        TWITCH => twitch::search_categories(text).await,
+        KICK => kick::search_categories(text).await,
+        _ => return bad_request("Solo se buscan categorías de Twitch y Kick."),
+    };
+    match result {
+        Ok(categories) => no_store(json_ok(json!(categories))),
+        Err(e) => twitch_error("[Stream Info]", e),
+    }
+}
+
 async fn kick_moderation(body: Bytes) -> Response {
     let Some(body) = body_json(&body).filter(|b| !b.is_null()) else {
         return reply(
@@ -1748,6 +1949,25 @@ async fn open_url(body: Bytes) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_change_of_the_stream_is_checked() {
+        let body = json!({ "title": "  Hola  ", "platforms": ["twitch", "otra"], "categories": { "kick": "15" } });
+        assert_eq!(
+            stream_change(&body).unwrap(),
+            StreamChange {
+                title: Some("Hola"),
+                platforms: vec!["twitch"],
+                twitch_category: None,
+                kick_category: Some("15")
+            }
+        );
+        let long = "a".repeat(101);
+        assert!(stream_change(&json!({ "title": long, "platforms": ["twitch"] })).is_ok());
+        assert!(stream_change(&json!({ "title": long, "platforms": ["youtube"] })).is_err());
+        assert!(stream_change(&json!({ "title": "Hola", "platforms": [] })).is_err());
+        assert!(stream_change(&json!({ "platforms": ["kick"] })).is_err());
+    }
 
     #[test]
     fn credentials_are_secret() {

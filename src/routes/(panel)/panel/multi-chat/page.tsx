@@ -1,7 +1,19 @@
 // src/routes/(panel)/panel/multi-chat/page.tsx
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, Check, MessageSquareLock, MessageSquareText, Pause, Pin, PinOff, Wrench, WrenchOff, X } from "lucide-react";
+import {
+    ArrowDown,
+    Check,
+    MessageSquareLock,
+    MessageSquareText,
+    Pause,
+    Pin,
+    PinOff,
+    Radio,
+    Wrench,
+    WrenchOff,
+    X
+} from "lucide-react";
 import { type CSSProperties, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
@@ -14,6 +26,7 @@ import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useUserCard from "@/components/MultiChat/useUserCard";
@@ -104,7 +117,7 @@ const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
     isBroadcaster ? [] : (["warn", "timeout", "ban"] as const).filter(action => canModerate(platform, action));
 
 /** Lo que se ve sobre el chat: solo uno a la vez. */
-type OpenSection = "configuration" | "modes" | null;
+type OpenSection = "configuration" | "modes" | "stream" | null;
 
 export default function MultiChatPanel() {
     const tooltip = useTooltip();
@@ -116,6 +129,7 @@ export default function MultiChatPanel() {
     const [openSection, setOpenSection] = useState<OpenSection>(null);
     const showConfiguration = openSection === "configuration";
     const showModes = openSection === "modes";
+    const showStream = openSection === "stream";
 
     // Autor en negrita y mensaje en peso normal: se cargan los dos pesos.
     const { textStyle } = settings;
@@ -175,6 +189,16 @@ export default function MultiChatPanel() {
                     )}
 
                     <HeaderToggle
+                        active={showStream}
+                        activeLabel="Directo"
+                        inactiveLabel="Directo"
+                        activeIcon={Radio}
+                        inactiveIcon={Radio}
+                        title={showStream ? "Ocultar la información del directo" : "Cambiar el título y la categoría del directo"}
+                        onToggle={() => toggleSection("stream")}
+                    />
+
+                    <HeaderToggle
                         active={showModes}
                         activeLabel="Modos del chat"
                         inactiveLabel="Modos del chat"
@@ -211,6 +235,12 @@ export default function MultiChatPanel() {
                     />
 
                     <ClearChatButton onClear={clear} />
+                </div>
+            )}
+
+            {showStream && (
+                <div className="panel__body panel__body--collapsible">
+                    <StreamInfoSection />
                 </div>
             )}
 
