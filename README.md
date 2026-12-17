@@ -32,9 +32,9 @@ La aplicación de escritorio necesita Rust (`winget install Rustlang.Rustup`) y 
 ## Versiones
 
 - `pnpm desktop:package`: el instalador, `release/Wavyn - APP Setup X.Y.Z.exe` (`installer/wavyn.nsi`, necesita NSIS:
-  `winget install NSIS.NSIS`; también sirve el que dejó electron-builder en su caché).
+  `winget install NSIS.NSIS`).
 - `pnpm desktop:dist`: lo empaqueta y lo publica (bcknd y el aviso en Redis).
 
 La aplicación se actualiza sola: la página `/update` descarga el instalador y la aplicación de escritorio
-lo ejecuta en silencio, se cierra y vuelve a abrirse al terminar. El instalador se instala sobre la versión de Electron
-(misma carpeta, mismas claves del registro) y conserva los datos.
+lo ejecuta en silencio, se cierra y vuelve a abrirse al terminar. El instalador se instala sobre cualquier versión
+anterior (misma carpeta, mismas claves del registro), quita lo que dejara en el registro y conserva los datos.

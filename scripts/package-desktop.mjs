@@ -5,8 +5,7 @@
  *
  * --installer-only: only the installer, from the page and the exe already built.
  *
- * makensis is looked up in MAKENSIS, the PATH, the NSIS installation (winget install NSIS.NSIS) and the cache of
- * electron-builder, which installed it until 1.7.
+ * makensis is looked up in MAKENSIS, the PATH and the NSIS installation (winget install NSIS.NSIS).
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -43,16 +42,6 @@ function findMakensis() {
     }
     for (const programFiles of [process.env["ProgramFiles(x86)"], process.env.ProgramFiles]) {
         if (programFiles) candidates.push(path.join(programFiles, "NSIS", "makensis.exe"));
-    }
-    // electron-builder/Cache/nsis/nsis-<version>/makensis.exe (and older layouts)
-    const cache = path.join(process.env.LOCALAPPDATA ?? "", "electron-builder", "Cache");
-    for (const folder of [cache, path.join(cache, "nsis")]) {
-        if (!fs.existsSync(folder)) continue;
-        for (const name of fs.readdirSync(folder).filter(n => /^nsis-\d/.test(n)).sort().reverse()) {
-            const nsis = path.join(folder, name);
-            candidates.push(path.join(nsis, "makensis.exe"), path.join(nsis, "Bin", "makensis.exe"));
-            for (const entry of fs.readdirSync(nsis)) candidates.push(path.join(nsis, entry, "makensis.exe"));
-        }
     }
     const found = candidates.map(candidate => candidate?.trim()).find(candidate => candidate && fs.existsSync(candidate));
     if (!found) throw new Error("No se ha encontrado makensis. Instala NSIS (winget install NSIS.NSIS) o indica su ruta en MAKENSIS.");

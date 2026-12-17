@@ -21,8 +21,8 @@ pub const NOTIFICATION_PROTOCOL: &str = "wavyn-app";
 
 pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-/// The value the Electron app wrote to start with Windows (app.setLoginItemSettings).
-const LEGACY_RUN_VALUE: &str = "electron.app.Wavyn - APP";
+/// The argument Windows starts the app with: a second instance with it doesn't open the window.
+pub const STARTUP_ARG: &str = "--startup";
 
 fn system32(name: &str) -> PathBuf {
     let root = std::env::var_os("SystemRoot")
@@ -64,15 +64,51 @@ pub fn register_identity(icons: &Path, dev: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Starting with Windows (HKCU Run). The value of the Electron app is always removed: it pointed to the same exe.
+/// Whether a command of the Run key opens an exe with that name, in any folder (with or without quotes and arguments).
+fn command_opens(command: &str, exe_name: &str) -> bool {
+    let command = command.trim().to_lowercase();
+    let program = match command.strip_prefix('"') {
+        Some(quoted) => quoted.split('"').next().unwrap_or_default(),
+        None => command
+            .find(".exe")
+            .map_or("", |end| &command[..end + ".exe".len()]),
+    };
+    program
+        .rsplit_once('\\')
+        .is_some_and(|(_, name)| name == exe_name.to_lowercase())
+}
+
+/// Whether a value of the Run key starts this app: by its name (the previous versions used the AppUserModelID) or its
+/// exe.
+fn starts_this_app(name: &str, command: &str, exe_name: &str) -> bool {
+    name.eq_ignore_ascii_case(APP_NAME)
+        || name.eq_ignore_ascii_case(APP_USER_MODEL_ID)
+        || command_opens(command, exe_name)
+}
+
+/// Starting with Windows (HKCU Run), leaving the registry as the setting says: enabled, only the value of the app (with
+/// another one Windows would open it twice, and the second time shows the window); disabled, none.
 pub fn set_auto_start(enabled: bool) -> anyhow::Result<()> {
+    let exe = exe_path();
+    let exe_name = exe.rsplit('\\').next().unwrap_or_default();
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let (run, _) = hkcu.create_subkey(RUN_KEY)?;
-    let _ = run.delete_value(LEGACY_RUN_VALUE);
+    let names: Vec<String> = run
+        .enum_values()
+        .filter_map(|value| value.ok().map(|(name, _)| name))
+        .collect();
+    for name in names {
+        if enabled && name.eq_ignore_ascii_case(APP_NAME) {
+            continue;
+        }
+        let command: String = run.get_value(&name).unwrap_or_default();
+        if starts_this_app(&name, &command, exe_name) {
+            run.delete_value(&name)?;
+            tracing::info!("Quitado del inicio de Windows: {name}");
+        }
+    }
     if enabled {
-        run.set_value(APP_NAME, &format!("\"{}\"", exe_path()))?;
-    } else {
-        let _ = run.delete_value(APP_NAME);
+        run.set_value(APP_NAME, &format!("\"{exe}\" {STARTUP_ARG}"))?;
     }
     Ok(())
 }
@@ -225,4 +261,39 @@ pub fn spawn_detached(program: &Path, args: &[&str]) -> anyhow::Result<()> {
         .creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP)
         .spawn()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXE: &str = "My App.exe";
+
+    #[test]
+    fn the_values_that_start_the_app_are_recognized() {
+        for command in [
+            r#""C:\Apps\My App\My App.exe""#,
+            r#""c:\apps\my app\my app.exe" --startup"#,
+            r"C:\Apps\My App\My App.exe",
+            r"D:\Old\My App.exe --startup",
+        ] {
+            assert!(starts_this_app("other", command, EXE), "{command}");
+        }
+        for name in [APP_NAME, APP_USER_MODEL_ID] {
+            assert!(starts_this_app(name, "", EXE), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_values_of_other_apps_are_kept() {
+        for command in [
+            "",
+            r#""C:\Apps\My App\Other.exe""#,
+            r"C:\Apps\Not My App.exe",
+            r#""C:\Apps\Other.exe" "C:\Apps\My App\My App.exe""#,
+            r"C:\Apps\Other.exe C:\Apps\My App.exe",
+        ] {
+            assert!(!starts_this_app("other", command, EXE), "{command}");
+        }
+    }
 }
