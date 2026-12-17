@@ -65,6 +65,10 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             get(twitch_oauth).delete(twitch_oauth_delete),
         )
         .route(
+            "/api/twitch/chat-modes",
+            get(chat_modes_get).put(chat_modes_put),
+        )
+        .route(
             "/api/twitch/pin",
             get(pin_get).put(pin_put).post(pin_post).delete(pin_delete),
         )
@@ -987,6 +991,34 @@ async fn pin_delete(body: Bytes) -> Response {
     match twitch::unpin_message(id).await {
         Ok(()) => json_ok(json!({ "success": true })),
         Err(e) => twitch_error("[Twitch Pin API]", e),
+    }
+}
+
+async fn chat_modes_get() -> Response {
+    match twitch::chat_modes().await {
+        Ok(modes) => no_store(json_ok(modes)),
+        Err(e) => twitch_error("[Twitch Chat Modes API]", e),
+    }
+}
+
+/// `{ shield: true }` turns the shield mode on or off; the rest, the modes of the chat that change.
+async fn chat_modes_put(body: Bytes) -> Response {
+    let Some(body) = body_json(&body).filter(Value::is_object) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    if let Some(active) = body.get("shield").and_then(Value::as_bool) {
+        return match twitch::set_shield_mode(active).await {
+            Ok(()) => json_ok(json!({ "shield": active })),
+            Err(e) => twitch_error("[Twitch Chat Modes API]", e),
+        };
+    }
+    let patch = match twitch::chat_modes_patch(&body) {
+        Ok(patch) => patch,
+        Err(e) => return bad_request(&e.to_string()),
+    };
+    match twitch::update_chat_modes(patch).await {
+        Ok(modes) => json_ok(json!({ "modes": modes })),
+        Err(e) => twitch_error("[Twitch Chat Modes API]", e),
     }
 }
 

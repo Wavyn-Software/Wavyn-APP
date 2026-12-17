@@ -1535,6 +1535,174 @@ pub async fn send_pinned_message(text: &str, duration: Option<f64>) -> anyhow::R
     pin_message(&id, duration).await
 }
 
+// ── The modes of the chat ───────────────────────────────────────────────────────────────────────────────────────────
+
+/// The permissions to see and change the modes of the chat, asked since 1.7.28: without them, the account is asked to
+/// be connected again (a request without them would disconnect it).
+const CHAT_MODES_SCOPES: [&str; 2] = [
+    "moderator:manage:chat_settings",
+    "moderator:manage:shield_mode",
+];
+/// The limits of Twitch: seconds of the slow mode and minutes of the followers-only mode.
+const SLOW_SECONDS: std::ops::RangeInclusive<i64> = 3..=120;
+const MAX_FOLLOWER_MINUTES: i64 = 129_600;
+const CHAT_MODE_SWITCHES: [(&str, &str); 3] = [
+    ("subscribers", "subscriber_mode"),
+    ("emotes", "emote_mode"),
+    ("unique", "unique_chat_mode"),
+];
+
+/// The modes of the chat (shared/models/ChatModes.ts) from the settings of Helix: null, a mode that is off.
+fn parse_chat_modes(settings: Option<&Value>) -> Value {
+    let flag = |key: &str| {
+        settings
+            .and_then(|s| s.get(key))
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    };
+    let limit = |mode: &str, value: &str| {
+        if flag(mode) {
+            json!(
+                settings
+                    .and_then(|s| s.get(value))
+                    .and_then(Value::as_i64)
+                    .unwrap_or(0)
+            )
+        } else {
+            Value::Null
+        }
+    };
+    json!({
+        "slow": limit("slow_mode", "slow_mode_wait_time"),
+        "followers": limit("follower_mode", "follower_mode_duration"),
+        "subscribers": flag("subscriber_mode"),
+        "emotes": flag("emote_mode"),
+        "unique": flag("unique_chat_mode"),
+    })
+}
+
+/// The body of the PATCH of Helix with the modes that change: a number in its limits or null to turn it off.
+pub fn chat_modes_patch(changes: &Value) -> anyhow::Result<Value> {
+    let mut patch = Map::new();
+    let mut limit = |key: &str,
+                     mode: &str,
+                     value: &str,
+                     valid: &dyn Fn(i64) -> bool,
+                     error: &str| {
+        match changes.get(key) {
+            None => Ok(()),
+            Some(Value::Null) => {
+                patch.insert(mode.into(), json!(false));
+                Ok(())
+            }
+            Some(number) => match number.as_i64().filter(|n| valid(*n)) {
+                Some(n) => {
+                    patch.insert(mode.into(), json!(true));
+                    patch.insert(value.into(), json!(n));
+                    Ok(())
+                }
+                None => Err(anyhow::anyhow!(error.to_string())),
+            },
+        }
+    };
+    limit(
+        "slow",
+        "slow_mode",
+        "slow_mode_wait_time",
+        &|n| SLOW_SECONDS.contains(&n),
+        "El modo lento debe estar entre 3 y 120 segundos.",
+    )?;
+    limit(
+        "followers",
+        "follower_mode",
+        "follower_mode_duration",
+        &|n| (0..=MAX_FOLLOWER_MINUTES).contains(&n),
+        "El tiempo de seguidor no puede pasar de 3 meses.",
+    )?;
+    for (key, mode) in CHAT_MODE_SWITCHES {
+        match changes.get(key) {
+            None => {}
+            Some(Value::Bool(on)) => {
+                patch.insert(mode.into(), json!(on));
+            }
+            Some(_) => anyhow::bail!("El modo del chat no es válido."),
+        }
+    }
+    if patch.is_empty() {
+        anyhow::bail!("No hay nada que cambiar.");
+    }
+    Ok(Value::Object(patch))
+}
+
+/// The query of the requests of the moderator (the connected account) in their own channel.
+async fn own_channel() -> anyhow::Result<Option<String>> {
+    let scopes = granted_scopes().await?;
+    if !CHAT_MODES_SCOPES
+        .iter()
+        .all(|s| scopes.iter().any(|g| g == s))
+    {
+        return Ok(None);
+    }
+    let user = authenticated_user().await?;
+    Ok(Some(query(&[
+        ("broadcaster_id", &user.id),
+        ("moderator_id", &user.id),
+    ])))
+}
+
+/// The modes of the chat and the shield mode, or `needsReconnect` without the permissions.
+pub async fn chat_modes() -> anyhow::Result<Value> {
+    let Some(params) = own_channel().await? else {
+        return Ok(json!({ "needsReconnect": true }));
+    };
+    let settings = request(Method::GET, &format!("/chat/settings?{params}"), None).await?;
+    let shield = request(
+        Method::GET,
+        &format!("/moderation/shield_mode?{params}"),
+        None,
+    )
+    .await?;
+    Ok(json!({
+        "needsReconnect": false,
+        "modes": parse_chat_modes(first(&settings)),
+        "shield": first(&shield)
+            .and_then(|s| s.get("is_active"))
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+    }))
+}
+
+/// Changes the modes of the patch (chat_modes_patch) and returns them all as they are now.
+pub async fn update_chat_modes(patch: Value) -> anyhow::Result<Value> {
+    let Some(params) = own_channel().await? else {
+        return Err(auth_error(RECONNECT_FOR_MODES));
+    };
+    let settings = request(
+        Method::PATCH,
+        &format!("/chat/settings?{params}"),
+        Some(patch),
+    )
+    .await?;
+    Ok(parse_chat_modes(first(&settings)))
+}
+
+/// Turns the shield mode on or off: the restrictions the channel has prepared in Twitch.
+pub async fn set_shield_mode(active: bool) -> anyhow::Result<()> {
+    let Some(params) = own_channel().await? else {
+        return Err(auth_error(RECONNECT_FOR_MODES));
+    };
+    request(
+        Method::PUT,
+        &format!("/moderation/shield_mode?{params}"),
+        Some(json!({ "is_active": active })),
+    )
+    .await?;
+    Ok(())
+}
+
+const RECONNECT_FOR_MODES: &str =
+    "Para cambiar los modos del chat, vuelve a conectar Twitch en el inicio de Wavyn.";
+
 /// Sends a message to the chat with the connected account (as a reply to `reply_to`). Requires user:write:chat.
 pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<String> {
     let message = text.trim();
@@ -1596,6 +1764,44 @@ pub async fn validate_connection() -> anyhow::Result<User> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_modes_of_the_chat_are_read_from_its_settings() {
+        let settings = json!({
+            "slow_mode": true, "slow_mode_wait_time": 30,
+            "follower_mode": true, "follower_mode_duration": 0,
+            "subscriber_mode": false, "emote_mode": true, "unique_chat_mode": false,
+        });
+        assert_eq!(
+            parse_chat_modes(Some(&settings)),
+            json!({ "slow": 30, "followers": 0, "subscribers": false, "emotes": true, "unique": false })
+        );
+        let off = json!({ "slow_mode": false, "slow_mode_wait_time": 30, "follower_mode": false });
+        assert_eq!(parse_chat_modes(Some(&off))["slow"], Value::Null);
+        assert_eq!(parse_chat_modes(None)["followers"], Value::Null);
+    }
+
+    #[test]
+    fn only_the_modes_given_change_within_the_limits() {
+        assert_eq!(
+            chat_modes_patch(&json!({ "slow": 30 })).unwrap(),
+            json!({ "slow_mode": true, "slow_mode_wait_time": 30 })
+        );
+        assert_eq!(
+            chat_modes_patch(&json!({ "followers": null, "emotes": true })).unwrap(),
+            json!({ "follower_mode": false, "emote_mode": true })
+        );
+        for wrong in [
+            json!({}),
+            json!({ "slow": 2 }),
+            json!({ "slow": 121 }),
+            json!({ "followers": 129_601 }),
+            json!({ "followers": 1.5 }),
+            json!({ "unique": "yes" }),
+        ] {
+            assert!(chat_modes_patch(&wrong).is_err(), "{wrong}");
+        }
+    }
 
     #[test]
     fn moderation_actions() {
