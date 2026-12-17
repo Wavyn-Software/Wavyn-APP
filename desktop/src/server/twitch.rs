@@ -1979,6 +1979,45 @@ const RECONNECT_FOR_MODES: &str =
     "Para cambiar los modos del chat, vuelve a conectar Twitch en el inicio de Wavyn.";
 
 /// Sends a message to the chat with the connected account (as a reply to `reply_to`). Requires user:write:chat.
+/// The permission to send announcements, asked since 1.7.28 (checked first: a request without it would disconnect the
+/// account).
+const ANNOUNCEMENT_SCOPE: &str = "moderator:manage:announcements";
+/// The colors of an announcement; primary is the one of the channel.
+pub const ANNOUNCEMENT_COLORS: [&str; 5] = ["primary", "blue", "green", "orange", "purple"];
+
+/// Sends an announcement to the chat of the channel, highlighted with a color.
+pub async fn send_announcement(text: &str, color: &str) -> anyhow::Result<()> {
+    let message = text.trim();
+    if message.is_empty() {
+        anyhow::bail!("El anuncio no puede estar vacío.");
+    }
+    if message.encode_utf16().count() > 500 {
+        anyhow::bail!("El anuncio no puede superar los 500 caracteres.");
+    }
+    if !ANNOUNCEMENT_COLORS.contains(&color) {
+        anyhow::bail!("El color del anuncio no es válido.");
+    }
+    if !granted_scopes()
+        .await?
+        .iter()
+        .any(|s| s == ANNOUNCEMENT_SCOPE)
+    {
+        anyhow::bail!("Vuelve a conectar la cuenta de Twitch para enviar anuncios.");
+    }
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/chat/announcements?{}",
+        query(&[("broadcaster_id", &user.id), ("moderator_id", &user.id)])
+    );
+    request(
+        Method::POST,
+        &endpoint,
+        Some(json!({ "message": message, "color": color })),
+    )
+    .await?;
+    Ok(())
+}
+
 pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<String> {
     let message = text.trim();
     if message.is_empty() {

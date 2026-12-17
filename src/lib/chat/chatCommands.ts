@@ -35,9 +35,26 @@ export const CHAT_COMMANDS: readonly ChatCommand[] = [
     { name: "uniquechat", usage: "on | off", description: "Mensajes únicos (Twitch)" },
     { name: "shield", usage: "on | off", description: "Modo escudo (Twitch)" },
     { name: "clear", description: "Vacía el chat (Twitch)" },
+    {
+        name: "announcement",
+        usage: "[blue | green | orange | purple] <mensaje>",
+        description: "Anuncio destacado (Twitch; en Kick, como mensaje)",
+        aliases: ["announce", "anuncio"]
+    },
     { name: "timeout", usage: "<usuario> [duración] [motivo]", description: "Expulsa temporalmente, 10 min si no se indica" },
     { name: "ban", usage: "<usuario> [motivo]", description: "Banea a un usuario" },
     { name: "unban", usage: "<usuario>", description: "Quita el baneo o el timeout", aliases: ["untimeout"] }
+];
+
+export type AnnouncementColor = "primary" | "blue" | "green" | "orange" | "purple";
+
+/** Colores de los anuncios de Twitch; el principal es el del canal. */
+export const ANNOUNCEMENT_COLORS: readonly { color: AnnouncementColor; label: string; value: string }[] = [
+    { color: "primary", label: "Color del canal", value: "#9146ff" },
+    { color: "blue", label: "Azul", value: "#00b5d6" },
+    { color: "green", label: "Verde", value: "#00db84" },
+    { color: "orange", label: "Naranja", value: "#ffb31a" },
+    { color: "purple", label: "Morado", value: "#c86bff" }
 ];
 
 /** El texto es un comando ("//texto" se envía como mensaje "/texto"). */

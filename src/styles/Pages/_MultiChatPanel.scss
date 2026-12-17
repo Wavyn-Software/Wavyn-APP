@@ -837,6 +837,43 @@ button.multi-chat-panel__author-name {
   }
 }
 
+// Colores del anuncio, sobre el campo mientras el modo anuncio está activo
+.multi-chat-panel__announcement-colors {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 4px);
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid $border-soft;
+  border-radius: 8px;
+  background: $surface;
+  box-shadow: 0 8px 24px rgba(#000, 0.35);
+  font-size: 0.85em;
+
+  small {
+    margin-left: auto;
+    color: $text-muted;
+  }
+}
+
+.multi-chat-panel__announcement-color {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--announcement-color);
+  cursor: pointer;
+
+  &--active {
+    border-color: #fff;
+  }
+}
+
 // Comandos sugeridos al escribir "/", sobre el campo
 .multi-chat-panel__commands {
   @include thin-scrollbar;

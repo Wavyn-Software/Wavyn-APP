@@ -27,6 +27,22 @@ pub enum Command {
         user: String,
     },
     Clear,
+    Announcement {
+        color: String,
+        text: String,
+    },
+}
+
+/// The color of an announcement by its name (also in Spanish).
+fn announcement_color(word: &str) -> Option<&'static str> {
+    Some(match word.to_lowercase().as_str() {
+        "primary" | "principal" | "default" => "primary",
+        "blue" | "azul" => "blue",
+        "green" | "verde" => "green",
+        "orange" | "naranja" => "orange",
+        "purple" | "morado" | "púrpura" | "purpura" => "purple",
+        _ => return None,
+    })
 }
 
 const DEFAULT_SLOW: i64 = 30;
@@ -154,6 +170,35 @@ pub fn parse(text: &str) -> Result<Command, String> {
             Command::Unban { user }
         }
         "clear" => Command::Clear,
+        "announcement" | "announce" | "anuncio" => {
+            // The color is optional: if the first word isn't one, it is part of the message
+            let (color, text) = match rest.split_once(char::is_whitespace) {
+                Some((first, more)) if announcement_color(first).is_some() => {
+                    (announcement_color(first).unwrap_or("primary"), more.trim())
+                }
+                _ if announcement_color(rest).is_some() => {
+                    (announcement_color(rest).unwrap_or("primary"), "")
+                }
+                _ => ("primary", rest),
+            };
+            if text.is_empty() {
+                return Err("Uso: /announcement [blue|green|orange|purple] <mensaje>".into());
+            }
+            Command::Announcement {
+                color: color.into(),
+                text: text.into(),
+            }
+        }
+        // As in Twitch: /announceblue, /announcegreen...
+        name if name.starts_with("announce") && announcement_color(&name[8..]).is_some() => {
+            if rest.is_empty() {
+                return Err(format!("Uso: /{name} <mensaje>"));
+            }
+            Command::Announcement {
+                color: announcement_color(&name[8..]).unwrap_or("primary").into(),
+                text: rest.into(),
+            }
+        }
         _ => {
             return Err(format!(
                 "El comando /{name} no existe. Escribe / para ver los comandos."
@@ -291,6 +336,18 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                 viewer::record_own_mode("clear", None);
                 "Chat vaciado.".to_string()
             })
+        }
+        Command::Announcement { color, text } => {
+            if kick {
+                // Kick has no announcements: it goes as a message
+                kick::send_message(text, None)
+                    .await
+                    .map(|_| "Kick no tiene anuncios: se ha enviado como mensaje.".to_string())
+            } else {
+                twitch::send_announcement(text, color)
+                    .await
+                    .map(|_| "Anuncio enviado.".to_string())
+            }
         }
         Command::Ban { user, reason } => match user_id(platform, user).await {
             Ok(id) => {
@@ -444,6 +501,28 @@ mod tests {
                 reason: None
             }
         );
+        assert_eq!(
+            parse("/announcement blue Hola a todos").unwrap(),
+            Command::Announcement {
+                color: "blue".into(),
+                text: "Hola a todos".into()
+            }
+        );
+        assert_eq!(
+            parse("/announcement Azulejos").unwrap(),
+            Command::Announcement {
+                color: "primary".into(),
+                text: "Azulejos".into()
+            }
+        );
+        assert_eq!(
+            parse("/announcegreen hola").unwrap(),
+            Command::Announcement {
+                color: "green".into(),
+                text: "hola".into()
+            }
+        );
+        assert!(parse("/announcement purple").is_err());
         assert!(parse("/title").is_err());
         assert!(parse("/ban").is_err());
         assert!(parse("/emotemode quizá").is_err());
