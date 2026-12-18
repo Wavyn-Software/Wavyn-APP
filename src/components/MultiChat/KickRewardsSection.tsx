@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import { Switch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
+import ConfirmButton from "@/components/ui/ConfirmButton";
 import ColorPicker from "@/components/ui/ColorPicker";
 import NumberInput from "@/components/ui/NumberInput";
 import { useToast } from "@/core/toast/ToastContext";
@@ -165,19 +166,15 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                 >
                                     <Pencil size={13} />
                                 </button>
-                                <button
-                                    type="button"
+                                <ConfirmButton
                                     className="kick-rewards__button kick-rewards__button--danger"
                                     title="Borrar"
                                     disabled={busy}
-                                    onClick={() => {
-                                        if (window.confirm(`¿Borrar la recompensa «${reward.title}»?`)) {
-                                            void send("DELETE", { id: reward.id }, "Recompensa borrada");
-                                        }
-                                    }}
+                                    message={`¿Borrar la recompensa «${reward.title}»?`}
+                                    onConfirm={() => void send("DELETE", { id: reward.id }, "Recompensa borrada")}
                                 >
                                     <Trash2 size={13} />
-                                </button>
+                                </ConfirmButton>
                             </li>
                         ))}
                     </ul>
