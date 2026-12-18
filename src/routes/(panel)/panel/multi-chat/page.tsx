@@ -12,7 +12,6 @@ import {
     PinOff,
     Radio,
     Wrench,
-    WrenchOff,
     X
 } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
@@ -253,7 +252,7 @@ export default function MultiChatPanel() {
                         activeLabel="Configuración"
                         inactiveLabel="Configuración"
                         activeIcon={Wrench}
-                        inactiveIcon={WrenchOff}
+                        inactiveIcon={Wrench}
                         title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
                         onToggle={() => toggleSection("configuration")}
                     />

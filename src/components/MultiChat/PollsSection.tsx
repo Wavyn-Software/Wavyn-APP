@@ -4,6 +4,9 @@ import { ExternalLink, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
+import { Switch } from "@/components/Panel/Fields";
+import NumberInput from "@/components/ui/NumberInput";
+import Select from "@/components/ui/Select";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
@@ -32,6 +35,36 @@ const PREDICTION_WINDOWS = [
     { label: "10 min", seconds: 600 },
     { label: "30 min", seconds: 1800 }
 ];
+
+/** Una duración, con el desplegable de Wavyn. */
+function DurationChoice({
+    label,
+    options,
+    value,
+    disabled,
+    onChange
+}: Readonly<{
+    label: string;
+    options: readonly { label: string; seconds: number }[];
+    value: number;
+    disabled: boolean;
+    onChange: (seconds: number) => void;
+}>) {
+    return (
+        <div className="polls__field">
+            <span className="polls__label">{label}</span>
+            <Select
+                value={String(value)}
+                options={options.map(option => ({ value: String(option.seconds), label: option.label }))}
+                disabled={disabled}
+                onChange={seconds => onChange(Number(seconds))}
+            />
+        </div>
+    );
+}
+
+/** Puntos del canal que cuesta cada voto extra, al activarlos. */
+const DEFAULT_EXTRA_POINTS = 100;
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : "No se pudo completar la acción.");
 
@@ -434,43 +467,40 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
                                     onChange={setChoices}
                                 />
 
-                                <div className="polls__row">
-                                    <label>
-                                        Duración
-                                        <select
-                                            className="panel-input"
-                                            value={duration}
-                                            disabled={busy}
-                                            onChange={event => setDuration(Number(event.target.value))}
-                                        >
-                                            {POLL_DURATIONS.map(option => (
-                                                <option
-                                                    key={option.seconds}
-                                                    value={option.seconds}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
+                                <DurationChoice
+                                    label="Duración"
+                                    options={POLL_DURATIONS}
+                                    value={duration}
+                                    disabled={busy}
+                                    onChange={setDuration}
+                                />
 
-                                    <label title="Votos extra con puntos del canal; 0, sin votos extra">
-                                        Puntos por voto extra
-                                        <input
-                                            className="panel-input"
-                                            type="number"
-                                            min={0}
-                                            step={10}
-                                            value={points}
-                                            disabled={busy}
-                                            onChange={event => setPoints(Math.max(0, Number(event.target.value) || 0))}
-                                        />
-                                    </label>
+                                <div className="polls__extra">
+                                    <Switch
+                                        checked={points > 0}
+                                        disabled={busy}
+                                        label="Votos extra con puntos del canal"
+                                        onChange={on => setPoints(on ? DEFAULT_EXTRA_POINTS : 0)}
+                                    />
+
+                                    {points > 0 && (
+                                        <label className="polls__points">
+                                            <NumberInput
+                                                min={1}
+                                                step={10}
+                                                value={points}
+                                                disabled={busy}
+                                                aria-label="Puntos por voto extra"
+                                                onChange={event => setPoints(Math.max(1, Number(event.target.value) || 1))}
+                                            />
+                                            <span>puntos por voto</span>
+                                        </label>
+                                    )}
                                 </div>
 
                                 <button
                                     type="submit"
-                                    className="panel-button"
+                                    className="panel-button polls__submit"
                                     disabled={busy || !pollTitle.trim() || choices.filter(choice => choice.trim()).length < 2}
                                 >
                                     Empezar encuesta
@@ -519,30 +549,17 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
                                     onChange={setOutcomes}
                                 />
 
-                                <div className="polls__row">
-                                    <label>
-                                        Apuestas abiertas
-                                        <select
-                                            className="panel-input"
-                                            value={predictionWindow}
-                                            disabled={busy}
-                                            onChange={event => setPredictionWindow(Number(event.target.value))}
-                                        >
-                                            {PREDICTION_WINDOWS.map(option => (
-                                                <option
-                                                    key={option.seconds}
-                                                    value={option.seconds}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                </div>
+                                <DurationChoice
+                                    label="Apuestas abiertas"
+                                    options={PREDICTION_WINDOWS}
+                                    value={predictionWindow}
+                                    disabled={busy}
+                                    onChange={setPredictionWindow}
+                                />
 
                                 <button
                                     type="submit"
-                                    className="panel-button"
+                                    className="panel-button polls__submit"
                                     disabled={
                                         busy || !predictionTitle.trim() || outcomes.filter(outcome => outcome.trim()).length < 2
                                     }
