@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.47",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.47\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(multi-chat): los puntos de las recompensas y encuestas con el marco del campo numérico, y el color con su campo hexadecimal",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.46",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.46\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(recompensas): sin la palabra canje en las recompensas de Kick: «Pide un texto al reclamarla» y «Se completa sola al reclamarla»",
