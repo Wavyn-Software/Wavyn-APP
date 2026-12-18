@@ -101,3 +101,113 @@ pub async fn send_message(text: &str, live_chat_id: Option<&str>) -> anyhow::Res
             .unwrap_or_else(|| format!("YouTube no pudo enviar el mensaje (HTTP {code})."))
     )
 }
+
+// ── The information of the stream ────────────────────────────────────────────────────────────────────────────────────
+
+/// Where the streamer changes the title and the category (the API of YouTube has no category of games).
+pub const STUDIO_URL: &str = "https://studio.youtube.com/";
+pub const MAX_TITLE: usize = 100;
+
+/// The broadcast of the stream: the one on air, or else the next one scheduled.
+async fn current_broadcast(token: &str) -> anyhow::Result<Option<Value>> {
+    for status in ["active", "upcoming"] {
+        let response = http()
+            .get(format!(
+                "{API}/liveBroadcasts?part=snippet&broadcastStatus={status}&broadcastType=all&maxResults=1"
+            ))
+            .bearer_auth(token)
+            .timeout(Duration::from_secs(30))
+            .send()
+            .await?;
+        let code = response.status().as_u16();
+        let payload: Value = response.json().await.unwrap_or(Value::Null);
+        if !(200..300).contains(&code) {
+            anyhow::bail!(
+                "{}",
+                error_message(&payload)
+                    .unwrap_or_else(|| format!("YouTube no ha dado el directo (HTTP {code})."))
+            );
+        }
+        if let Some(broadcast) = payload.pointer("/items/0").filter(|b| b.is_object()) {
+            return Ok(Some(broadcast.clone()));
+        }
+    }
+    Ok(None)
+}
+
+/// The title of the stream on air (or the next one): null without any.
+pub async fn stream_info() -> anyhow::Result<Value> {
+    let token = token("YouTube no está conectado.").await?;
+    let broadcast = current_broadcast(&token).await?;
+    let snippet = broadcast.as_ref().and_then(|b| b.get("snippet"));
+    Ok(json!({
+        "title": snippet.and_then(|s| s.get("title")),
+        "live": broadcast.is_some(),
+    }))
+}
+
+/// The snippet of an update: YouTube empties the fields that don't go in it, so the rest go as they were.
+fn title_update(broadcast: &Value, title: &str) -> Value {
+    let snippet = broadcast.get("snippet");
+    let mut updated = serde_json::Map::new();
+    updated.insert("title".into(), json!(title));
+    for key in ["description", "scheduledStartTime", "scheduledEndTime"] {
+        if let Some(value) = snippet.and_then(|s| s.get(key)).filter(|v| !v.is_null()) {
+            updated.insert(key.into(), value.clone());
+        }
+    }
+    json!({ "id": broadcast.get("id"), "snippet": updated })
+}
+
+pub async fn update_title(title: &str) -> anyhow::Result<()> {
+    let token = token("YouTube no está conectado.").await?;
+    let Some(broadcast) = current_broadcast(&token).await? else {
+        anyhow::bail!("No hay ningún directo de YouTube en emisión ni programado.");
+    };
+    let response = http()
+        .put(format!("{API}/liveBroadcasts?part=snippet"))
+        .bearer_auth(token)
+        .json(&title_update(&broadcast, title))
+        .timeout(Duration::from_secs(30))
+        .send()
+        .await?;
+    let code = response.status().as_u16();
+    if response.status().is_success() {
+        return Ok(());
+    }
+    let payload: Value = response.json().await.unwrap_or(Value::Null);
+    anyhow::bail!(
+        "{}",
+        error_message(&payload)
+            .unwrap_or_else(|| format!("YouTube no ha cambiado el título (HTTP {code})."))
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_update_keeps_the_rest_of_the_snippet() {
+        let broadcast = json!({
+            "id": "b1",
+            "snippet": {
+                "title": "Antes",
+                "description": "Descripción",
+                "scheduledStartTime": "2026-01-01T20:00:00Z",
+                "channelId": "UC1",
+            },
+        });
+        assert_eq!(
+            title_update(&broadcast, "Después"),
+            json!({
+                "id": "b1",
+                "snippet": {
+                    "title": "Después",
+                    "description": "Descripción",
+                    "scheduledStartTime": "2026-01-01T20:00:00Z",
+                },
+            })
+        );
+    }
+}

@@ -1,18 +1,32 @@
 // src/routes/(panel)/panel/multi-chat/page.tsx
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, Wrench, WrenchOff, X } from "lucide-react";
+import {
+    ArrowDown,
+    Check,
+    MessageSquareLock,
+    MessageSquareText,
+    Pause,
+    Pin,
+    PinOff,
+    Radio,
+    Wrench,
+    WrenchOff,
+    X
+} from "lucide-react";
 import { type CSSProperties, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import ChatComposer from "@/components/MultiChat/ChatComposer";
+import ChatModesSection from "@/components/MultiChat/ChatModesSection";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useUserCard from "@/components/MultiChat/useUserCard";
@@ -102,6 +116,9 @@ function PausedStatus({
 const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
     isBroadcaster ? [] : (["warn", "timeout", "ban"] as const).filter(action => canModerate(platform, action));
 
+/** Lo que se ve sobre el chat: solo uno a la vez. */
+type OpenSection = "configuration" | "modes" | "stream" | null;
+
 export default function MultiChatPanel() {
     const tooltip = useTooltip();
 
@@ -109,7 +126,10 @@ export default function MultiChatPanel() {
 
     const { messages, remove, removeByUserId, clear } = useMultiChat();
 
-    const [showConfiguration, setShowConfiguration] = useState(false);
+    const [openSection, setOpenSection] = useState<OpenSection>(null);
+    const showConfiguration = openSection === "configuration";
+    const showModes = openSection === "modes";
+    const showStream = openSection === "stream";
 
     // Autor en negrita y mensaje en peso normal: se cargan los dos pesos.
     const { textStyle } = settings;
@@ -135,7 +155,13 @@ export default function MultiChatPanel() {
         onAction: () => tooltip.hide()
     });
 
-    const scroll = useChatScrollPause(messages, heldAutoModMessages, showConfiguration);
+    const scroll = useChatScrollPause(messages, heldAutoModMessages, openSection !== null);
+
+    /** Abre esa parte (y cierra la otra) o la cierra si ya estaba abierta. */
+    function toggleSection(section: Exclude<OpenSection, null>) {
+        scroll.rememberBottom();
+        setOpenSection(current => (current === section ? null : section));
+    }
 
     return (
         <PanelPage
@@ -147,20 +173,25 @@ export default function MultiChatPanel() {
             fluid
             actions={
                 <>
-                    {canPinTwitch && (
-                        <button
-                            type="button"
-                            className="panel-button"
-                            title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
-                            onClick={() => {
-                                tooltip.hide();
-                                setPinModal({});
-                            }}
-                        >
-                            <Pin size={14} />
-                            Fijar mensaje
-                        </button>
-                    )}
+                    <HeaderToggle
+                        active={showStream}
+                        activeLabel="Directo"
+                        inactiveLabel="Directo"
+                        activeIcon={Radio}
+                        inactiveIcon={Radio}
+                        title={showStream ? "Ocultar la información del directo" : "Cambiar el título y la categoría del directo"}
+                        onToggle={() => toggleSection("stream")}
+                    />
+
+                    <HeaderToggle
+                        active={showModes}
+                        activeLabel="Modos del chat"
+                        inactiveLabel="Modos del chat"
+                        activeIcon={MessageSquareLock}
+                        inactiveIcon={MessageSquareLock}
+                        title={showModes ? "Ocultar los modos del chat" : "Mostrar los modos del chat"}
+                        onToggle={() => toggleSection("modes")}
+                    />
 
                     <HeaderToggle
                         active={showConfiguration}
@@ -169,10 +200,7 @@ export default function MultiChatPanel() {
                         activeIcon={Wrench}
                         inactiveIcon={WrenchOff}
                         title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
-                        onToggle={() => {
-                            scroll.rememberBottom();
-                            setShowConfiguration(current => !current);
-                        }}
+                        onToggle={() => toggleSection("configuration")}
                     />
                 </>
             }
@@ -192,6 +220,21 @@ export default function MultiChatPanel() {
                     />
 
                     <ClearChatButton onClear={clear} />
+                </div>
+            )}
+
+            {showStream && (
+                <div className="panel__body panel__body--collapsible">
+                    <StreamInfoSection />
+                </div>
+            )}
+
+            {showModes && (
+                <div className="panel__body panel__body--collapsible">
+                    <ChatModesSection
+                        twitch={canPinTwitch}
+                        kickChannel={status?.streamElements.kick.connected ? status.streamElements.kick.channel : null}
+                    />
                 </div>
             )}
 
@@ -386,12 +429,23 @@ export default function MultiChatPanel() {
                     onCancel={() => setReplyTo(null)}
                 />
             ) : (
-                <ChatComposer isAvailable={canReply} />
+                <ChatComposer
+                    isAvailable={canReply}
+                    onPin={
+                        canPinTwitch
+                            ? text => {
+                                  tooltip.hide();
+                                  setPinModal({ text });
+                              }
+                            : undefined
+                    }
+                />
             )}
 
             {pinModal && (
                 <PinModal
                     message={pinModal.message}
+                    initialText={pinModal.text}
                     loading={pinLoading}
                     onClose={() => setPinModal(null)}
                     onConfirm={(durationSeconds, text) => void confirmPin(durationSeconds, text)}

@@ -258,6 +258,17 @@ pub async fn suspend_user(
     Ok(())
 }
 
+/// Removes the ban or the timeout of a user.
+pub async fn unsuspend_user(user_id: &str) -> anyhow::Result<()> {
+    let moderator = user().await?;
+    let body = json!({
+        "broadcaster_user_id": moderator.user_id,
+        "user_id": js::number_from_str(user_id).map(js::json_number).unwrap_or(Value::Null),
+    });
+    request(Method::DELETE, "/moderation/bans", Some(body)).await?;
+    Ok(())
+}
+
 /// Sends a message to the chat of the channel (as a reply). Requires chat:write.
 pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<()> {
     let content = text.trim();
@@ -278,6 +289,77 @@ pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<
         anyhow::bail!("Kick no ha enviado el mensaje.");
     }
     Ok(())
+}
+
+// ── The information of the stream ────────────────────────────────────────────────────────────────────────────────────
+
+/// The permission to change the title and the category: optional, asked since 1.7.28 (checked first: a request without
+/// it would disconnect the account).
+const CHANNEL_WRITE: &str = "channel:write";
+/// Where the streamer changes them in Kick.
+pub const DASHBOARD_URL: &str = "https://dashboard.kick.com/stream";
+
+/// The title and the category of the channel, or `needsReconnect` without the permission.
+pub async fn stream_info() -> anyhow::Result<Value> {
+    if !granted_scopes().await?.iter().any(|s| s == CHANNEL_WRITE) {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let channels = request(Method::GET, "/channels", None).await?;
+    let channel = channels.pointer("/data/0");
+    let title = channel
+        .and_then(|c| c.get("stream_title"))
+        .and_then(Value::as_str)
+        .filter(|t| !t.is_empty());
+    let category = channel
+        .and_then(|c| c.get("category"))
+        .filter(|c| c.get("id").is_some_and(|id| !id.is_null() && id != 0))
+        .map(|c| json!({ "id": js::string_or(c.get("id"), ""), "name": c.get("name") }));
+    Ok(json!({ "title": title, "category": category }))
+}
+
+/// Changes the title and/or the category (the id of a category of search_categories).
+pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> anyhow::Result<()> {
+    if !granted_scopes().await?.iter().any(|s| s == CHANNEL_WRITE) {
+        anyhow::bail!(
+            "Para cambiar el título o la categoría, vuelve a conectar Kick en el inicio de Wavyn."
+        );
+    }
+    let mut body = Map::new();
+    if let Some(title) = title {
+        body.insert("stream_title".into(), json!(title));
+    }
+    if let Some(category) = category {
+        let id: i64 = category
+            .parse()
+            .map_err(|_| anyhow::anyhow!("La categoría de Kick no es válida."))?;
+        body.insert("category_id".into(), json!(id));
+    }
+    request(Method::PATCH, "/channels", Some(Value::Object(body))).await?;
+    Ok(())
+}
+
+/// The categories of Kick whose name has that text: id, name and image.
+pub async fn search_categories(text: &str) -> anyhow::Result<Vec<Value>> {
+    let response = request(
+        Method::GET,
+        &format!("/categories?q={}", encode(text)),
+        None,
+    )
+    .await?;
+    Ok(response
+        .get("data")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .take(20)
+        .map(|c| {
+            json!({
+                "id": js::string_or(c.get("id"), ""),
+                "name": c.get("name"),
+                "image": c.get("thumbnail"),
+            })
+        })
+        .collect())
 }
 
 /// The rewards of the channel for the variants of the points alert. Requires channel:rewards:read.

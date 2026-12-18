@@ -32,6 +32,7 @@ fn is_redemption(message: &Value) -> bool {
 struct Written {
     platform: String,
     user_id: String,
+    user_name: String,
     id: String,
     at: i64,
     text: String,
@@ -67,6 +68,11 @@ fn remember(message: &Value) {
     history.push_back(Written {
         platform: platform.into(),
         user_id: user_id.into(),
+        user_name: ["/user/displayName", "/user/username"]
+            .iter()
+            .find_map(|key| message.pointer(key).and_then(Value::as_str))
+            .unwrap_or_default()
+            .into(),
         id: id.into(),
         at: message
             .get("timestamp")
@@ -95,6 +101,27 @@ pub fn messages_of(platform: &str, user_id: &str) -> Vec<Value> {
         .filter(|item| item.platform == platform && item.user_id == user_id)
         .map(|item| json!({ "id": item.id, "at": item.at, "text": item.text, "deleted": item.deleted }))
         .collect()
+}
+
+/// The id of a user by their name (or login), from their messages since Wavyn started.
+pub fn id_of_name(platform: &str, name: &str) -> Option<String> {
+    let name = name.trim_start_matches('@');
+    history()
+        .iter()
+        .rev()
+        .find(|item| item.platform == platform && item.user_name.eq_ignore_ascii_case(name))
+        .map(|item| item.user_id.clone())
+}
+
+/// The name of a user, from their last message since Wavyn started.
+pub fn name_of(platform: &str, user_id: &str) -> Option<String> {
+    history()
+        .iter()
+        .rev()
+        .find(|item| {
+            item.platform == platform && item.user_id == user_id && !item.user_name.is_empty()
+        })
+        .map(|item| item.user_name.clone())
 }
 
 /// The id of who wrote a message and its text.

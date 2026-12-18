@@ -1,11 +1,21 @@
 // src/components/MultiChat/ChatComposer.tsx
 
-import { SendHorizontal } from "lucide-react";
+import { Megaphone, Pin, SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { useToast } from "@/core/toast/ToastContext";
+
+import {
+    ANNOUNCEMENT_COLORS,
+    type AnnouncementColor,
+    type ChatCommand,
+    isCommand,
+    runChatCommand,
+    suggestCommands
+} from "@/lib/chat/chatCommands";
+import openExternal from "@/lib/openExternal";
 
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
 
@@ -22,6 +32,8 @@ const MAX_HEIGHT = 96;
 interface Props {
     /** Si la cuenta de cada plataforma está conectada y puede escribir. */
     isAvailable: (platform: SendPlatform) => boolean;
+    /** Abre el modal para fijar un mensaje nuevo con lo escrito (solo con Twitch conectado). */
+    onPin?: (text: string) => void;
 }
 
 /** Quita los saltos de línea: el mensaje se envía en una sola línea. */
@@ -31,9 +43,9 @@ function singleLine(value: string) {
 
 /**
  * Campo fijo bajo el chat para enviar un mensaje a los chats seleccionados.
- * Enter envía; no se permiten saltos de línea.
+ * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...).
  */
-export default function ChatComposer({ isAvailable }: Readonly<Props>) {
+export default function ChatComposer({ isAvailable, onPin }: Readonly<Props>) {
     const toast = useToast();
 
     const [text, setText] = useState("");
@@ -43,7 +55,15 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
         [Platform.Kick]: true
     });
 
+    const [highlighted, setHighlighted] = useState(0);
+    const [suggestionsClosed, setSuggestionsClosed] = useState(false);
+    // Modo anuncio (botón del megáfono): el texto se envía como /announcement con el color elegido
+    const [announcing, setAnnouncing] = useState(false);
+    const [announcementColor, setAnnouncementColor] = useState<AnnouncementColor>("primary");
+
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    const suggestions = suggestionsClosed || announcing ? [] : suggestCommands(text);
 
     const targets = SEND_PLATFORMS.filter(platform => selected[platform] && isAvailable(platform));
     const canSend = !sending && text.trim().length > 0 && targets.length > 0;
@@ -69,8 +89,19 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
 
         setSending(true);
 
+        if (announcing) {
+            await runCommand(`/announcement ${announcementColor} ${message}`);
+            return;
+        }
+
+        if (isCommand(message)) {
+            await runCommand(message);
+            return;
+        }
+
         try {
-            const results = await sendChatMessage(targets, message);
+            // "//texto" envía "/texto" como mensaje
+            const results = await sendChatMessage(targets, message.replace(/^\/\//, "/"));
             const failed = results.filter(result => !result.success);
 
             if (failed.length < results.length) {
@@ -94,7 +125,73 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
         }
     }
 
+    async function runCommand(command: string) {
+        try {
+            const results = await runChatCommand(targets, command);
+
+            if (results.some(result => result.success)) {
+                setText("");
+            }
+
+            for (const result of results) {
+                const label = PLATFORM_INFO[result.platform as SendPlatform]?.label ?? result.platform;
+                const link = result.link;
+
+                if (result.success) {
+                    toast.success({ title: label, message: result.message ?? "Hecho." });
+                } else if (link) {
+                    // Lo que la plataforma no deja hacer desde aquí se hace en su chat
+                    void openExternal(link);
+                    toast.info({
+                        title: label,
+                        message: result.error ?? "Hazlo desde su chat.",
+                        actionLabel: "Abrir su chat",
+                        onClick: () => void openExternal(link)
+                    });
+                } else {
+                    toast.error({ title: `${label}: no se pudo`, message: result.error ?? "Error al ejecutar el comando." });
+                }
+            }
+        } catch (error) {
+            toast.error({
+                title: "Comando no válido",
+                message: error instanceof Error ? error.message : "No se pudo ejecutar el comando."
+            });
+        } finally {
+            setSending(false);
+        }
+    }
+
+    function complete(command: ChatCommand) {
+        setText(`/${command.name} `);
+        setSuggestionsClosed(true);
+        textareaRef.current?.focus();
+    }
+
     function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+        if (suggestions.length > 0) {
+            const current = suggestions[Math.min(highlighted, suggestions.length - 1)];
+
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                setHighlighted(index => (index + step + suggestions.length) % suggestions.length);
+                return;
+            }
+
+            if (event.key === "Tab" || (event.key === "Enter" && `/${current.name}` !== text.trim().toLowerCase())) {
+                event.preventDefault();
+                complete(current);
+                return;
+            }
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                setSuggestionsClosed(true);
+                return;
+            }
+        }
+
         // Enter (con o sin Shift) nunca inserta un salto de línea.
         if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
@@ -104,7 +201,9 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
 
     const placeholder =
         targets.length > 0
-            ? `Enviar mensaje a ${targets.map(platform => PLATFORM_INFO[platform].label).join(" y ")}...`
+            ? announcing
+                ? `Anuncio en ${targets.map(platform => PLATFORM_INFO[platform].label).join(" y ")}...`
+                : `Enviar mensaje a ${targets.map(platform => PLATFORM_INFO[platform].label).join(" y ")}...`
             : SEND_PLATFORMS.some(isAvailable)
               ? "Selecciona al menos un chat"
               : "Conecta la cuenta de Twitch o Kick para escribir";
@@ -117,6 +216,36 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
                 void send();
             }}
         >
+            {suggestions.length > 0 && (
+                <ul
+                    className="multi-chat-panel__commands"
+                    role="listbox"
+                    aria-label="Comandos"
+                >
+                    {suggestions.map((command, index) => (
+                        <li
+                            key={command.name}
+                            role="option"
+                            aria-selected={index === highlighted}
+                        >
+                            <button
+                                type="button"
+                                className={`multi-chat-panel__command${index === highlighted ? " multi-chat-panel__command--active" : ""}`}
+                                onMouseDown={event => event.preventDefault()}
+                                onMouseEnter={() => setHighlighted(index)}
+                                onClick={() => complete(command)}
+                            >
+                                <span className="multi-chat-panel__command-name">
+                                    /{command.name}
+                                    {command.usage && <span className="multi-chat-panel__command-usage"> {command.usage}</span>}
+                                </span>
+                                <span className="multi-chat-panel__command-description">{command.description}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
             <div className="multi-chat-panel__composer-platforms">
                 {SEND_PLATFORMS.map(platform => {
                     const info = PLATFORM_INFO[platform];
@@ -149,6 +278,70 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
                 })}
             </div>
 
+            {announcing && (
+                <div
+                    className="multi-chat-panel__announcement-colors"
+                    role="radiogroup"
+                    aria-label="Color del anuncio"
+                >
+                    <Megaphone size={13} />
+                    <span>Anuncio</span>
+                    {ANNOUNCEMENT_COLORS.map(({ color, label, value }) => (
+                        <button
+                            key={color}
+                            type="button"
+                            role="radio"
+                            aria-checked={announcementColor === color}
+                            aria-label={label}
+                            title={label}
+                            className={`multi-chat-panel__announcement-color${announcementColor === color ? " multi-chat-panel__announcement-color--active" : ""}`}
+                            style={{ "--announcement-color": value } as CSSProperties}
+                            onClick={() => {
+                                setAnnouncementColor(color);
+                                textareaRef.current?.focus();
+                            }}
+                        />
+                    ))}
+                    <small>En Kick se envía como mensaje</small>
+                </div>
+            )}
+
+            <button
+                type="button"
+                className={`multi-chat-panel__composer-toggle multi-chat-panel__composer-announce${announcing ? " multi-chat-panel__composer-toggle--active" : ""}`}
+                style={
+                    {
+                        "--platform-color": ANNOUNCEMENT_COLORS.find(c => c.color === announcementColor)?.value
+                    } as CSSProperties
+                }
+                aria-pressed={announcing}
+                aria-label="Modo anuncio"
+                title={announcing ? "Enviar como mensaje normal" : "Enviar como anuncio"}
+                disabled={sending}
+                onClick={() => {
+                    setAnnouncing(current => !current);
+                    textareaRef.current?.focus();
+                }}
+            >
+                <Megaphone size={14} />
+            </button>
+
+            {onPin && (
+                <button
+                    type="button"
+                    className="multi-chat-panel__composer-toggle multi-chat-panel__composer-pin"
+                    aria-label="Fijar mensaje"
+                    title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
+                    disabled={sending}
+                    onClick={() => {
+                        onPin(isCommand(text) ? "" : text.trim());
+                        setText("");
+                    }}
+                >
+                    <Pin size={14} />
+                </button>
+            )}
+
             <textarea
                 ref={textareaRef}
                 className="panel-input multi-chat-panel__composer-input"
@@ -157,15 +350,19 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
                 maxLength={SEND_MAX_LENGTH}
                 placeholder={placeholder}
                 disabled={sending}
-                onChange={event => setText(singleLine(event.target.value))}
+                onChange={event => {
+                    setText(singleLine(event.target.value));
+                    setHighlighted(0);
+                    setSuggestionsClosed(false);
+                }}
                 onKeyDown={handleKeyDown}
             />
 
             <button
                 type="submit"
                 className="multi-chat-panel__composer-send"
-                aria-label="Enviar mensaje"
-                title="Enviar mensaje (Enter)"
+                aria-label={announcing ? "Enviar anuncio" : "Enviar mensaje"}
+                title={announcing ? "Enviar anuncio (Enter)" : "Enviar mensaje (Enter)"}
                 disabled={!canSend}
             >
                 <SendHorizontal size={14} />
