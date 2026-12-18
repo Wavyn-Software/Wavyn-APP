@@ -284,17 +284,22 @@ fn failed(platform: &str, error: impl Into<String>) -> Value {
 }
 
 /// The popout chat of Kick, where its moderators do what its API doesn't let do.
+/// The slug of the Kick channel (the one of its URLs): the name of the account in lowercase, with `-` instead of `_`.
+/// The `channel` of the settings is the id of the channel in StreamElements, not its slug.
+fn kick_slug(login: &str) -> String {
+    login.to_lowercase().replace('_', "-")
+}
+
 fn kick_chat(what: &str) -> Value {
-    let channel = settings::get(&settings::se_key(KICK, "channel")).filter(|c| !c.is_empty());
+    let channel = settings::get(&settings::se_key(KICK, "login"))
+        .filter(|c| !c.is_empty())
+        .map(|login| kick_slug(&login));
     let mut result = failed(
         KICK,
         format!("Kick no deja {what} desde otras aplicaciones: se abre su chat."),
     );
     if let Some(channel) = channel {
-        result["link"] = json!(format!(
-            "https://kick.com/popout/{}/chat",
-            channel.to_lowercase()
-        ));
+        result["link"] = json!(format!("https://kick.com/popout/{channel}/chat"));
     }
     result
 }
@@ -715,5 +720,11 @@ mod tests {
         assert!(parse("/ban").is_err());
         assert!(parse("/emotemode quizá").is_err());
         assert!(parse("/nada").is_err());
+    }
+
+    #[test]
+    fn the_kick_slug_comes_from_the_name() {
+        assert_eq!(kick_slug("Xto_Manuel"), "xto-manuel");
+        assert_eq!(kick_slug("streamer"), "streamer");
     }
 }

@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.7.37",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.37\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): los comandos responden en el Multi Chat (solo aquí) con lo hecho en cada plataforma; autocompletado de usuarios de los dos chats (con su foto y el color de su plataforma, y el comando va solo a la suya), de la categoría (con su portada en Twitch y Kick) y del color del anuncio (o sin color)\n\n🐛 Correcciones:\n- fix(multi-chat): un comando sobre un usuario va solo a una plataforma: la de la sugerencia elegida o donde ha escrito por última vez",
+    "date": "2026-12-18"
+  },
+  {
+    "version": "1.7.36",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.36\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(kick): los enlaces al chat emergente de Kick usan el slug del canal (no el id de StreamElements)",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.35",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.35\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): botón de moderación con las solicitudes de desbaneo y los términos bloqueados de Twitch; en Kick, el enlace a su chat",

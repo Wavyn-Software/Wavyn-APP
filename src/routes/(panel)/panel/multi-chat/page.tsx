@@ -24,6 +24,7 @@ import ChatComposer from "@/components/MultiChat/ChatComposer";
 import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
 import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
+import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
@@ -44,6 +45,8 @@ import useChatScrollPause from "@/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
+import type { Chatter } from "@/lib/chat/chatSuggestions";
+import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { canModerate } from "@/services/ChatModerationService";
 
@@ -122,6 +125,9 @@ const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
     isBroadcaster ? [] : (["warn", "timeout", "ban"] as const).filter(action => canModerate(platform, action));
 
 /** Lo que se ve sobre el chat: solo uno a la vez. */
+/** Las respuestas a comandos que se guardan en el chat. */
+const MAX_COMMAND_REPLIES = 20;
+
 type OpenSection = "configuration" | "modes" | "stream" | "moderation" | null;
 
 export default function MultiChatPanel() {
@@ -145,9 +151,8 @@ export default function MultiChatPanel() {
     // Fijar y responder: solo con la cuenta de moderación de la plataforma conectada.
     const { status } = useApplicationStatus();
     const canPinTwitch = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
-    const kickChannel = status?.streamElements.kick.connected ? status.streamElements.kick.channel : null;
-    // Lo que Kick no deja hacer desde otra app se hace en su chat.
-    const kickLink = kickChannel ? `https://kick.com/popout/${encodeURIComponent(kickChannel)}/chat` : null;
+    const kickChannel = kickSlug(status);
+    const kickLink = kickPopoutChat(kickChannel);
     const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
 
     const { pinned, pinModal, setPinModal, pinLoading, confirmPin, unpin } = usePinnedMessage(canPinTwitch);
@@ -164,16 +169,31 @@ export default function MultiChatPanel() {
         onAction: () => tooltip.hide()
     });
 
-    const scroll = useChatScrollPause(messages, heldAutoModMessages, openSection !== null);
+    // Las respuestas a los comandos del campo: solo se ven aquí, no en el chat del directo
+    const [commandReplies, setCommandReplies] = useState<CommandReplyEntry[]>([]);
 
-    // Quienes han escrito, el más reciente primero: se sugieren al escribir @ en el campo.
+    // Los mensajes y las respuestas a los comandos, en orden
+    const timeline = useMemo(
+        () =>
+            [
+                ...messages.map(message => ({ kind: "message" as const, message, timestamp: message.timestamp })),
+                ...commandReplies.map(entry => ({ kind: "command" as const, entry, timestamp: entry.timestamp }))
+            ].sort((a, b) => a.timestamp - b.timestamp),
+        [messages, commandReplies]
+    );
+
+    const scroll = useChatScrollPause(timeline, heldAutoModMessages, openSection !== null);
+
+    // Quienes han escrito en cada chat, el más reciente primero: se sugieren al escribir @ y en los comandos.
     const chatters = useMemo(() => {
-        const names = new Set<string>();
+        const found = new Map<string, Chatter>();
         for (let index = messages.length - 1; index >= 0; index--) {
-            const name = messages[index].user?.username;
-            if (name) names.add(name);
+            const { platform, user, system } = messages[index];
+            const key = `${platform}-${user?.username?.toLowerCase()}`;
+            if (system || !user?.username || found.has(key)) continue;
+            found.set(key, { name: user.username, platform, avatar: user.profileImageUrl || undefined });
         }
-        return [...names];
+        return [...found.values()];
     }, [messages]);
 
     /** Abre esa parte (y cierra la otra) o la cierra si ya estaba abierta. */
@@ -254,7 +274,12 @@ export default function MultiChatPanel() {
                         onChange={value => change("textStyle", value)}
                     />
 
-                    <ClearChatButton onClear={clear} />
+                    <ClearChatButton
+                        onClear={() => {
+                            setCommandReplies([]);
+                            return clear();
+                        }}
+                    />
                 </div>
             )}
 
@@ -338,7 +363,7 @@ export default function MultiChatPanel() {
                     className="multi-chat-panel__chat"
                     onScroll={scroll.handleChatScroll}
                 >
-                    {messages.length === 0 && heldAutoModMessages.length === 0 && (
+                    {timeline.length === 0 && heldAutoModMessages.length === 0 && (
                         <div className="multi-chat-panel__empty">
                             <MessageSquareText size={28} />
                             <strong>Esperando mensajes</strong>
@@ -347,37 +372,51 @@ export default function MultiChatPanel() {
                     )}
 
                     <AnimatePresence initial={false}>
-                        {messages.map(message => (
-                            <MultiChatMessage
-                                key={message.id}
-                                message={message}
-                                tooltip={tooltip.anchor}
-                                onModerate={handleModerate}
-                                onOpenUser={selected => {
-                                    tooltip.hide();
-                                    userCard.open(selected);
-                                }}
-                                onReply={
-                                    canReply(message.platform)
-                                        ? replyMessage => {
-                                              tooltip.hide();
-                                              setReplyTo(replyMessage);
-                                          }
-                                        : undefined
-                                }
-                                onPin={
-                                    canPinTwitch
-                                        ? pinnableMessage => {
-                                              tooltip.hide();
-                                              setPinModal({ message: pinnableMessage });
-                                          }
-                                        : undefined
-                                }
-                                onOpenLink={url => void openExternal(url)}
-                                onMouseEnter={() => scroll.handleMessageMouseEnter(message.id)}
-                                onMouseLeave={() => scroll.handleMessageMouseLeave(message.id)}
-                            />
-                        ))}
+                        {timeline.map(item => {
+                            if (item.kind === "command") {
+                                return (
+                                    <CommandReply
+                                        key={item.entry.id}
+                                        entry={item.entry}
+                                        onOpenLink={url => void openExternal(url)}
+                                    />
+                                );
+                            }
+
+                            const { message } = item;
+
+                            return (
+                                <MultiChatMessage
+                                    key={message.id}
+                                    message={message}
+                                    tooltip={tooltip.anchor}
+                                    onModerate={handleModerate}
+                                    onOpenUser={selected => {
+                                        tooltip.hide();
+                                        userCard.open(selected);
+                                    }}
+                                    onReply={
+                                        canReply(message.platform)
+                                            ? replyMessage => {
+                                                  tooltip.hide();
+                                                  setReplyTo(replyMessage);
+                                              }
+                                            : undefined
+                                    }
+                                    onPin={
+                                        canPinTwitch
+                                            ? pinnableMessage => {
+                                                  tooltip.hide();
+                                                  setPinModal({ message: pinnableMessage });
+                                              }
+                                            : undefined
+                                    }
+                                    onOpenLink={url => void openExternal(url)}
+                                    onMouseEnter={() => scroll.handleMessageMouseEnter(message.id)}
+                                    onMouseLeave={() => scroll.handleMessageMouseLeave(message.id)}
+                                />
+                            );
+                        })}
 
                         {heldAutoModMessages.map(message => (
                             <motion.div
@@ -493,6 +532,12 @@ export default function MultiChatPanel() {
                 <ChatComposer
                     isAvailable={canReply}
                     chatters={chatters}
+                    onCommandResult={(command, results) =>
+                        setCommandReplies(current => [
+                            ...current.slice(-(MAX_COMMAND_REPLIES - 1)),
+                            { id: `command-${Date.now()}`, timestamp: Date.now(), command, results }
+                        ])
+                    }
                     onPin={
                         canPinTwitch
                             ? text => {
