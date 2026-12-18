@@ -1501,3 +1501,380 @@ button.multi-chat-panel__author-name {
     justify-content: flex-end;
   }
 }
+
+// ============================================================
+// Encuestas y predicciones
+// ============================================================
+
+.polls {
+  > h3 {
+    color: $text;
+  }
+
+  &__form,
+  &__options,
+  &__current {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__current {
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__option {
+    display: flex;
+    gap: 6px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__icon-button {
+    @include icon-button($control-height);
+  }
+
+  &__add {
+    align-self: flex-start;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    label {
+      flex: 1 1 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__result {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px;
+    overflow: hidden;
+    border: 1px solid $border-soft;
+    border-radius: 6px;
+    font-size: 12px;
+
+    &--winner {
+      border-color: #22c55e;
+    }
+  }
+
+  &__bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: rgba(#9146ff, 0.18);
+    transition: width 0.3s ease;
+  }
+
+  &__result-title,
+  &__result-value {
+    position: relative;
+  }
+
+  &__result-value {
+    color: $text-muted;
+    white-space: nowrap;
+  }
+
+  &__actions,
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__links {
+    margin-top: 10px;
+  }
+}
+
+// ============================================================
+// Solicitudes de desbaneo y términos bloqueados
+// ============================================================
+
+.moderation-tools {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $border-soft;
+
+  &__notice {
+    margin: 0;
+    color: $text-muted;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: 10px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__actions,
+  &__links,
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__links {
+    margin-top: 10px;
+  }
+
+  &__row input {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: $text-muted;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px 3px 10px;
+      border: 1px solid $border-soft;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    button {
+      display: inline-flex;
+      padding: 3px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: $text-muted;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        color: #f87171;
+      }
+    }
+  }
+}
+
+.stream-info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 3px 2px 8px;
+    border: 1px solid $border-soft;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  button {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: #f87171;
+    }
+  }
+}
+
+// ============================================================
+// Recompensas de Kick
+// ============================================================
+
+.kick-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid $border-soft;
+    border-radius: 8px;
+
+    &--off {
+      opacity: 0.55;
+    }
+  }
+
+  &__color {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      overflow: hidden;
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__button {
+    @include icon-button(28px);
+
+    &--danger:hover:not(:disabled) {
+      color: #f87171;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: 10px;
+
+    textarea {
+      resize: vertical;
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    > .panel-text {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+  }
+
+  &__cost {
+    width: 110px;
+  }
+
+  &__picker {
+    width: 36px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid $border-soft;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  &__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+  }
+}

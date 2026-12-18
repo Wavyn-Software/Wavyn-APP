@@ -42,6 +42,13 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/moderation-log", get(moderation_log))
         .route("/api/kick/moderation", post(kick_moderation))
         .route(
+            "/api/kick/rewards",
+            get(kick_rewards_get)
+                .post(kick_rewards_post)
+                .patch(kick_rewards_patch)
+                .delete(kick_rewards_delete),
+        )
+        .route(
             "/api/kick/oauth/callback",
             get(kick_oauth).delete(kick_oauth_delete),
         )
@@ -70,6 +77,20 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route(
             "/api/twitch/oauth/callback",
             get(twitch_oauth).delete(twitch_oauth_delete),
+        )
+        .route(
+            "/api/twitch/unban-requests",
+            get(unban_requests_get).put(unban_requests_put),
+        )
+        .route(
+            "/api/twitch/blocked-terms",
+            get(blocked_terms_get)
+                .post(blocked_terms_post)
+                .delete(blocked_terms_delete),
+        )
+        .route(
+            "/api/twitch/polls",
+            get(polls_get).post(polls_post).patch(polls_patch),
         )
         .route(
             "/api/twitch/chat-modes",
@@ -1035,6 +1056,112 @@ async fn pin_delete(body: Bytes) -> Response {
     }
 }
 
+async fn unban_requests_get() -> Response {
+    match twitch::unban_requests().await {
+        Ok(requests) => no_store(json_ok(requests)),
+        Err(e) => twitch_error("[Twitch Unban Requests API]", e),
+    }
+}
+
+/// `{ id, approve, resolution? }`: accepts or rejects an unban request.
+async fn unban_requests_put(body: Bytes) -> Response {
+    let Some(body) = body_json(&body) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    let Some(approve) = body.get("approve").and_then(Value::as_bool) else {
+        return bad_request("Indica si se acepta o se rechaza.");
+    };
+    let id = text(&body, "id").unwrap_or_default();
+    match twitch::resolve_unban_request(id, approve, text(&body, "resolution")).await {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Unban Requests API]", e),
+    }
+}
+
+async fn blocked_terms_get() -> Response {
+    match twitch::blocked_terms().await {
+        Ok(terms) => no_store(json_ok(terms)),
+        Err(e) => twitch_error("[Twitch Blocked Terms API]", e),
+    }
+}
+
+async fn blocked_terms_post(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    match twitch::add_blocked_term(text(&body, "text").unwrap_or_default()).await {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Blocked Terms API]", e),
+    }
+}
+
+async fn blocked_terms_delete(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    match twitch::remove_blocked_term(text(&body, "id").unwrap_or_default()).await {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Blocked Terms API]", e),
+    }
+}
+
+async fn polls_get() -> Response {
+    match twitch::polls().await {
+        Ok(polls) => no_store(json_ok(polls)),
+        Err(e) => twitch_error("[Twitch Polls API]", e),
+    }
+}
+
+fn strings(body: &Value, key: &str) -> Vec<String> {
+    body.get(key)
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .filter_map(Value::as_str)
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Starts a poll (`kind: "poll"`) or a prediction (`kind: "prediction"`).
+async fn polls_post(body: Bytes) -> Response {
+    let Some(body) = body_json(&body) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    let title = text(&body, "title").unwrap_or_default();
+    let result = match text(&body, "kind") {
+        Some("poll") => {
+            let duration = body.get("duration").and_then(Value::as_i64).unwrap_or(0);
+            let points = body.get("points").and_then(Value::as_i64);
+            twitch::create_poll(title, &strings(&body, "choices"), duration, points).await
+        }
+        Some("prediction") => {
+            let window = body.get("window").and_then(Value::as_i64).unwrap_or(0);
+            twitch::create_prediction(title, &strings(&body, "outcomes"), window).await
+        }
+        _ => return bad_request("Indica si es una encuesta o una predicción."),
+    };
+    match result {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Polls API]", e),
+    }
+}
+
+/// Ends a poll or closes, resolves or cancels a prediction (`status`).
+async fn polls_patch(body: Bytes) -> Response {
+    let Some(body) = body_json(&body) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    let id = text(&body, "id").unwrap_or_default();
+    let status = text(&body, "status").unwrap_or_default();
+    let result = match text(&body, "kind") {
+        Some("poll") => twitch::end_poll(id, status).await,
+        Some("prediction") => twitch::update_prediction(id, status, text(&body, "winner")).await,
+        _ => return bad_request("Indica si es una encuesta o una predicción."),
+    };
+    match result {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Polls API]", e),
+    }
+}
+
 async fn chat_modes_get() -> Response {
     match twitch::chat_modes().await {
         Ok(modes) => no_store(json_ok(modes)),
@@ -1144,6 +1271,39 @@ struct StreamChange<'a> {
     platforms: Vec<&'a str>,
     twitch_category: Option<&'a str>,
     kick_category: Option<&'a str>,
+    twitch_tags: Option<Vec<String>>,
+    kick_tags: Option<Vec<String>>,
+}
+
+/// The tags of a platform, checked: at most 10, of at most 25 characters, without repeating; in Twitch, only letters and
+/// numbers. None if they don't change.
+fn stream_tags(body: &Value, platform: &str) -> Result<Option<Vec<String>>, String> {
+    let Some(list) = body
+        .pointer(&format!("/tags/{platform}"))
+        .and_then(Value::as_array)
+    else {
+        return Ok(None);
+    };
+    let mut tags: Vec<String> = Vec::new();
+    for tag in list.iter().filter_map(Value::as_str) {
+        let tag = tag.trim().trim_start_matches('#');
+        if tag.is_empty() || tags.iter().any(|t| t.eq_ignore_ascii_case(tag)) {
+            continue;
+        }
+        if tag.chars().count() > 25 {
+            return Err(format!("La etiqueta «{tag}» pasa de 25 caracteres."));
+        }
+        if platform == TWITCH && !tag.chars().all(char::is_alphanumeric) {
+            return Err(format!(
+                "Las etiquetas de Twitch solo pueden tener letras y números: «{tag}»."
+            ));
+        }
+        tags.push(tag.to_string());
+    }
+    if tags.len() > 10 {
+        return Err("Como mucho 10 etiquetas.".into());
+    }
+    Ok(Some(tags))
 }
 
 /// The title (checked against the limit of each platform) and the categories of Twitch and Kick.
@@ -1163,10 +1323,16 @@ fn stream_change(body: &Value) -> Result<StreamChange<'_>, String> {
             .filter(|c| !c.is_empty())
     };
     let (twitch_category, kick_category) = (category(TWITCH), category(KICK));
+    let (twitch_tags, kick_tags) = (stream_tags(body, TWITCH)?, stream_tags(body, KICK)?);
     if title.is_some() && platforms.is_empty() {
         return Err("Elige en qué plataformas cambiar el título.".into());
     }
-    if title.is_none() && twitch_category.is_none() && kick_category.is_none() {
+    if title.is_none()
+        && twitch_category.is_none()
+        && kick_category.is_none()
+        && twitch_tags.is_none()
+        && kick_tags.is_none()
+    {
         return Err("No hay nada que cambiar.".into());
     }
     if let Some(title) = title {
@@ -1189,6 +1355,8 @@ fn stream_change(body: &Value) -> Result<StreamChange<'_>, String> {
         platforms,
         twitch_category,
         kick_category,
+        twitch_tags,
+        kick_tags,
     })
 }
 
@@ -1200,6 +1368,8 @@ async fn stream_info_put(body: Bytes) -> Response {
         platforms,
         twitch_category,
         kick_category,
+        twitch_tags,
+        kick_tags,
     } = match stream_change(&body) {
         Ok(change) => change,
         Err(message) => return bad_request(&message),
@@ -1209,15 +1379,24 @@ async fn stream_info_put(body: Bytes) -> Response {
         (title_for(TWITCH), title_for(KICK), title_for(YOUTUBE));
     let (twitch_result, kick_result, youtube_result) = tokio::join!(
         async {
-            if twitch_title.is_some() || twitch_category.is_some() {
-                Some(twitch::update_stream_info(twitch_title, twitch_category).await)
+            if twitch_title.is_some() || twitch_category.is_some() || twitch_tags.is_some() {
+                Some(
+                    twitch::update_stream_info(
+                        twitch_title,
+                        twitch_category,
+                        twitch_tags.as_deref(),
+                    )
+                    .await,
+                )
             } else {
                 None
             }
         },
         async {
-            if kick_title.is_some() || kick_category.is_some() {
-                Some(kick::update_stream_info(kick_title, kick_category).await)
+            if kick_title.is_some() || kick_category.is_some() || kick_tags.is_some() {
+                Some(
+                    kick::update_stream_info(kick_title, kick_category, kick_tags.as_deref()).await,
+                )
             } else {
                 None
             }
@@ -1267,6 +1446,49 @@ async fn stream_categories(Query(params): Params) -> Response {
         Ok(categories) => no_store(json_ok(json!(categories))),
         Err(e) => twitch_error("[Stream Info]", e),
     }
+}
+
+fn kick_rewards_result(result: anyhow::Result<()>) -> Response {
+    match result {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => {
+            tracing::warn!("[Kick Rewards API] {e:#}");
+            reply(
+                StatusCode::BAD_GATEWAY,
+                json!({ "success": false, "error": e.to_string() }),
+            )
+        }
+    }
+}
+
+async fn kick_rewards_get() -> Response {
+    match kick::rewards().await {
+        Ok(rewards) => no_store(json_ok(rewards)),
+        Err(e) => kick_rewards_result(Err(e)),
+    }
+}
+
+async fn kick_rewards_post(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    match kick::reward_fields(&body, true) {
+        Ok(fields) => kick_rewards_result(kick::create_reward(fields).await),
+        Err(message) => bad_request(&message),
+    }
+}
+
+/// `{ id, ...fields }`: changes a reward (also pausing or turning it off).
+async fn kick_rewards_patch(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let id = text(&body, "id").unwrap_or_default().to_string();
+    match kick::reward_fields(&body, false) {
+        Ok(fields) => kick_rewards_result(kick::update_reward(&id, fields).await),
+        Err(message) => bad_request(&message),
+    }
+}
+
+async fn kick_rewards_delete(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    kick_rewards_result(kick::delete_reward(text(&body, "id").unwrap_or_default()).await)
 }
 
 async fn kick_moderation(body: Bytes) -> Response {
@@ -1978,8 +2200,24 @@ mod tests {
                 title: Some("Hola"),
                 platforms: vec!["twitch"],
                 twitch_category: None,
-                kick_category: Some("15")
+                kick_category: Some("15"),
+                twitch_tags: None,
+                kick_tags: None,
             }
+        );
+        let body = json!({ "tags": { "twitch": ["#Español", "español", " ", "Chill"] } });
+        let tags = stream_change(&body).unwrap();
+        assert_eq!(
+            tags.twitch_tags,
+            Some(vec!["Español".to_string(), "Chill".to_string()])
+        );
+        assert!(stream_change(&json!({ "tags": { "twitch": ["con espacio"] } })).is_err());
+        assert!(stream_change(&json!({ "tags": { "kick": ["con espacio"] } })).is_ok());
+        assert_eq!(
+            stream_change(&json!({ "tags": { "kick": [] } }))
+                .unwrap()
+                .kick_tags,
+            Some(vec![])
         );
         let long = "a".repeat(101);
         assert!(stream_change(&json!({ "title": long, "platforms": ["twitch"] })).is_ok());

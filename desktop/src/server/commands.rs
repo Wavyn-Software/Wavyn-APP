@@ -36,6 +36,25 @@ pub enum Command {
         seconds: Option<i64>,
         text: String,
     },
+    Warn {
+        user: String,
+        reason: String,
+    },
+    Shoutout(String),
+    Marker(Option<String>),
+    /// Seconds of the ad break.
+    Commercial(i64),
+    Raid(String),
+    Unraid,
+    Vip {
+        user: String,
+        on: bool,
+    },
+    Mod {
+        user: String,
+        on: bool,
+    },
+    Clip,
 }
 
 /// The color of an announcement by its name (also in Spanish).
@@ -175,6 +194,30 @@ pub fn parse(text: &str) -> Result<Command, String> {
             Command::Unban { user }
         }
         "clear" => Command::Clear,
+        "warn" => {
+            let (user, reason) = user_and_rest(rest, "/warn <usuario> <motivo>")?;
+            let reason = reason.ok_or("Uso: /warn <usuario> <motivo>")?;
+            Command::Warn { user, reason }
+        }
+        "shoutout" | "so" => Command::Shoutout(user_and_rest(rest, "/shoutout <canal>")?.0),
+        "marker" | "marcador" => Command::Marker(argument.map(String::from)),
+        "commercial" | "ad" | "ads" | "anuncios" => match argument {
+            None => Command::Commercial(30),
+            Some(time) => Command::Commercial(
+                duration(time, 1).ok_or("Uso: /commercial [30, 60, 90, 120, 150 o 180]")?,
+            ),
+        },
+        "raid" => Command::Raid(user_and_rest(rest, "/raid <canal>")?.0),
+        "unraid" => Command::Unraid,
+        "vip" | "unvip" => Command::Vip {
+            user: user_and_rest(rest, &format!("/{name} <usuario>"))?.0,
+            on: name == "vip",
+        },
+        "mod" | "unmod" => Command::Mod {
+            user: user_and_rest(rest, &format!("/{name} <usuario>"))?.0,
+            on: name == "mod",
+        },
+        "clip" => Command::Clip,
         "pin" | "fijar" => {
             // The duration needs its unit (30s, 5m): a number alone is the start of the message
             let (seconds, text) = match rest.split_once(char::is_whitespace) {
@@ -303,18 +346,18 @@ async fn run_on(platform: &str, command: &Command) -> Value {
     let result: anyhow::Result<String> = match command {
         Command::Title(title) => {
             let changed = if kick {
-                kick::update_stream_info(Some(title), None).await
+                kick::update_stream_info(Some(title), None, None).await
             } else {
-                twitch::update_stream_info(Some(title), None).await
+                twitch::update_stream_info(Some(title), None, None).await
             };
             changed.map(|_| "Título cambiado.".to_string())
         }
         Command::Category(name) => match find_category(platform, name).await {
             Ok((id, found)) => {
                 let changed = if kick {
-                    kick::update_stream_info(None, Some(&id)).await
+                    kick::update_stream_info(None, Some(&id), None).await
                 } else {
-                    twitch::update_stream_info(None, Some(&id)).await
+                    twitch::update_stream_info(None, Some(&id), None).await
                 };
                 changed.map(|_| format!("Categoría: {found}."))
             }
@@ -372,6 +415,74 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                     .await
                     .map(|_| "Anuncio enviado.".to_string())
             }
+        }
+        Command::Warn { .. }
+        | Command::Shoutout(_)
+        | Command::Marker(_)
+        | Command::Commercial(_)
+        | Command::Raid(_)
+        | Command::Unraid
+        | Command::Vip { .. }
+        | Command::Mod { .. }
+        | Command::Clip
+            if kick =>
+        {
+            return kick_chat("hacerlo");
+        }
+        Command::Warn { user, reason } => match user_id(platform, user).await {
+            Ok(id) => {
+                let result = twitch::warn_user(&id, reason).await;
+                if result.is_ok() {
+                    viewer::record_own(platform, "warn", &id, None, Some(reason));
+                }
+                result.map(|_| format!("Advertencia enviada a {user}."))
+            }
+            Err(e) => Err(e),
+        },
+        Command::Shoutout(channel) => twitch::shoutout(channel)
+            .await
+            .map(|_| format!("Recomendación de {channel} enviada.")),
+        Command::Marker(note) => twitch::create_marker(note.as_deref())
+            .await
+            .map(|_| "Marcador creado.".to_string()),
+        Command::Commercial(length) => twitch::start_commercial(*length)
+            .await
+            .map(|_| format!("Pausa publicitaria de {length} s.")),
+        Command::Raid(channel) => twitch::start_raid(channel).await.map(|_| {
+            format!("Raid a {channel} preparada: sale en 90 s o al confirmarla en Twitch.")
+        }),
+        Command::Unraid => twitch::cancel_raid()
+            .await
+            .map(|_| "Raid cancelada.".to_string()),
+        Command::Vip { user, on } => match user_id(platform, user).await {
+            Ok(id) => twitch::set_vip(&id, *on).await.map(|_| {
+                if *on {
+                    format!("{user} ahora es VIP.")
+                } else {
+                    format!("{user} ya no es VIP.")
+                }
+            }),
+            Err(e) => Err(e),
+        },
+        Command::Mod { user, on } => match user_id(platform, user).await {
+            Ok(id) => twitch::set_moderator(&id, *on).await.map(|_| {
+                if *on {
+                    format!("{user} ahora es moderador.")
+                } else {
+                    format!("{user} ya no es moderador.")
+                }
+            }),
+            Err(e) => Err(e),
+        },
+        Command::Clip => {
+            return match twitch::create_clip().await {
+                Ok(link) => {
+                    let mut result = done(platform, "Clip creado.");
+                    result["link"] = json!(link);
+                    result
+                }
+                Err(e) => failed(platform, e.to_string()),
+            };
         }
         Command::Pin { seconds, text } => {
             if kick {
@@ -570,6 +681,36 @@ mod tests {
             }
         );
         assert!(parse("/pin").is_err());
+        assert_eq!(
+            parse("/warn pepe para ya").unwrap(),
+            Command::Warn {
+                user: "pepe".into(),
+                reason: "para ya".into()
+            }
+        );
+        assert!(parse("/warn pepe").is_err());
+        assert_eq!(
+            parse("/so @Amigo").unwrap(),
+            Command::Shoutout("Amigo".into())
+        );
+        assert_eq!(parse("/marker").unwrap(), Command::Marker(None));
+        assert_eq!(parse("/commercial 1m").unwrap(), Command::Commercial(60));
+        assert_eq!(parse("/ad").unwrap(), Command::Commercial(30));
+        assert_eq!(
+            parse("/unvip pepe").unwrap(),
+            Command::Vip {
+                user: "pepe".into(),
+                on: false
+            }
+        );
+        assert_eq!(
+            parse("/mod pepe").unwrap(),
+            Command::Mod {
+                user: "pepe".into(),
+                on: true
+            }
+        );
+        assert_eq!(parse("/clip").unwrap(), Command::Clip);
         assert!(parse("/title").is_err());
         assert!(parse("/ban").is_err());
         assert!(parse("/emotemode quizá").is_err());

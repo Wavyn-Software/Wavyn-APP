@@ -1755,11 +1755,17 @@ pub async fn stream_info() -> anyhow::Result<Value> {
     Ok(json!({
         "title": text("title"),
         "category": text("game_id").map(|id| json!({ "id": id, "name": text("game_name") })),
+        "tags": channel.and_then(|c| c.get("tags")).cloned().unwrap_or_else(|| json!([])),
     }))
 }
 
-/// Changes the title and/or the category (the id of a category of search_categories).
-pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> anyhow::Result<()> {
+/// Changes the title, the category (the id of a category of search_categories) and/or the tags (an empty list removes
+/// them).
+pub async fn update_stream_info(
+    title: Option<&str>,
+    category: Option<&str>,
+    tags: Option<&[String]>,
+) -> anyhow::Result<()> {
     if !can_edit_stream().await? {
         return Err(auth_error(
             "Para cambiar el título o la categoría, vuelve a conectar Twitch en el inicio de Wavyn.",
@@ -1772,6 +1778,9 @@ pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> 
     }
     if let Some(category) = category {
         body.insert("game_id".into(), json!(category));
+    }
+    if let Some(tags) = tags {
+        body.insert("tags".into(), json!(tags));
     }
     request(
         Method::PATCH,
@@ -1979,6 +1988,439 @@ const RECONNECT_FOR_MODES: &str =
     "Para cambiar los modos del chat, vuelve a conectar Twitch en el inicio de Wavyn.";
 
 /// Sends a message to the chat with the connected account (as a reply to `reply_to`). Requires user:write:chat.
+/// Fails, without asking Twitch, if the account lacks the permission: a request without it would disconnect the account.
+/// The accounts connected before Wavyn asked for it have to connect again.
+async fn require_scope(scope: &str) -> anyhow::Result<()> {
+    if granted_scopes().await?.iter().any(|s| s == scope) {
+        return Ok(());
+    }
+    anyhow::bail!(
+        "Vuelve a conectar la cuenta de Twitch en Wavyn para poder hacerlo (falta el permiso {scope})."
+    )
+}
+
+/// The id of a channel by its name, or an error if it doesn't exist.
+async fn channel_id_of(login: &str) -> anyhow::Result<String> {
+    let login = login.trim_start_matches('@');
+    user_id_of(login)
+        .await?
+        .ok_or_else(|| anyhow::anyhow!("No existe ningún canal de Twitch llamado {login}."))
+}
+
+/// Recommends another channel in the chat (a shoutout). Twitch allows one every 2 minutes.
+pub async fn shoutout(login: &str) -> anyhow::Result<()> {
+    require_scope("moderator:manage:shoutouts").await?;
+    let user = authenticated_user().await?;
+    let to = channel_id_of(login).await?;
+    let endpoint = format!(
+        "/chat/shoutouts?{}",
+        query(&[
+            ("from_broadcaster_id", &user.id),
+            ("to_broadcaster_id", &to),
+            ("moderator_id", &user.id)
+        ])
+    );
+    request(Method::POST, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Marks the current moment of the stream (to find it when editing the video). Only while live.
+pub async fn create_marker(description: Option<&str>) -> anyhow::Result<()> {
+    require_scope(BROADCAST_SCOPE).await?;
+    let user = authenticated_user().await?;
+    let mut body = json!({ "user_id": user.id });
+    if let Some(description) = description.map(str::trim).filter(|d| !d.is_empty()) {
+        if description.chars().count() > 140 {
+            anyhow::bail!("La nota del marcador no puede superar los 140 caracteres.");
+        }
+        body["description"] = json!(description);
+    }
+    request(Method::POST, "/streams/markers", Some(body)).await?;
+    Ok(())
+}
+
+/// The lengths of an ad break that Twitch accepts.
+pub const COMMERCIAL_LENGTHS: [i64; 6] = [30, 60, 90, 120, 150, 180];
+
+/// Starts an ad break of that many seconds. Only while live.
+pub async fn start_commercial(length: i64) -> anyhow::Result<()> {
+    if !COMMERCIAL_LENGTHS.contains(&length) {
+        anyhow::bail!("La pausa publicitaria debe durar 30, 60, 90, 120, 150 o 180 segundos.");
+    }
+    require_scope("channel:edit:commercial").await?;
+    let user = authenticated_user().await?;
+    request(
+        Method::POST,
+        "/channels/commercial",
+        Some(json!({ "broadcaster_id": user.id, "length": length })),
+    )
+    .await?;
+    Ok(())
+}
+
+const RAIDS_SCOPE: &str = "channel:manage:raids";
+
+/// Starts a raid to another channel: Twitch sends the viewers after 90 seconds, or when it is done in Twitch.
+pub async fn start_raid(login: &str) -> anyhow::Result<()> {
+    require_scope(RAIDS_SCOPE).await?;
+    let user = authenticated_user().await?;
+    let to = channel_id_of(login).await?;
+    let endpoint = format!(
+        "/raids?{}",
+        query(&[
+            ("from_broadcaster_id", &user.id),
+            ("to_broadcaster_id", &to)
+        ])
+    );
+    request(Method::POST, &endpoint, None).await?;
+    Ok(())
+}
+
+pub async fn cancel_raid() -> anyhow::Result<()> {
+    require_scope(RAIDS_SCOPE).await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!("/raids?{}", query(&[("broadcaster_id", &user.id)]));
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Makes a user VIP of the channel, or takes it away.
+pub async fn set_vip(user_id: &str, vip: bool) -> anyhow::Result<()> {
+    required(user_id, USER_REQUIRED)?;
+    require_scope("channel:manage:vips").await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/channels/vips?{}",
+        query(&[("broadcaster_id", &user.id), ("user_id", user_id)])
+    );
+    let method = if vip { Method::POST } else { Method::DELETE };
+    request(method, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Makes a user moderator of the channel, or takes it away.
+pub async fn set_moderator(user_id: &str, moderator: bool) -> anyhow::Result<()> {
+    required(user_id, USER_REQUIRED)?;
+    require_scope("channel:manage:moderators").await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/moderators?{}",
+        query(&[("broadcaster_id", &user.id), ("user_id", user_id)])
+    );
+    let method = if moderator {
+        Method::POST
+    } else {
+        Method::DELETE
+    };
+    request(method, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Creates a clip of the last seconds of the stream: its address. Only while live.
+pub async fn create_clip() -> anyhow::Result<String> {
+    require_scope("clips:edit").await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!("/clips?{}", query(&[("broadcaster_id", &user.id)]));
+    let response = request(Method::POST, &endpoint, None).await?;
+    let id = first(&response)
+        .and_then(|c| c.get("id"))
+        .and_then(Value::as_str)
+        .ok_or_else(|| anyhow::anyhow!("Twitch no ha creado el clip."))?;
+    Ok(format!("https://clips.twitch.tv/{id}"))
+}
+
+const UNBAN_SCOPE: &str = "moderator:manage:unban_requests";
+const TERMS_SCOPE: &str = "moderator:manage:blocked_terms";
+
+/// The channel and the moderator (the connected account), for the requests of moderation of its own channel.
+async fn own_moderation() -> anyhow::Result<String> {
+    let user = authenticated_user().await?;
+    Ok(query(&[
+        ("broadcaster_id", &user.id),
+        ("moderator_id", &user.id),
+    ]))
+}
+
+async fn has_scope(scope: &str) -> anyhow::Result<bool> {
+    Ok(granted_scopes().await?.iter().any(|s| s == scope))
+}
+
+/// The pending unban requests of the channel (shared/models/UnbanRequest.ts), or `needsReconnect`.
+pub async fn unban_requests() -> anyhow::Result<Value> {
+    if !has_scope(UNBAN_SCOPE).await? {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let endpoint = format!(
+        "/moderation/unban_requests?{}&status=pending&first=100",
+        own_moderation().await?
+    );
+    let response = request(Method::GET, &endpoint, None).await?;
+    let requests: Vec<Value> = response
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .map(|r| {
+                    json!({
+                        "id": js::string_or(r.get("id"), ""),
+                        "userId": js::string_or(r.get("user_id"), ""),
+                        "userLogin": js::string_or(r.get("user_login"), ""),
+                        "userName": js::string_or(r.get("user_name"), ""),
+                        "text": js::string_or(r.get("text"), ""),
+                        "createdAt": r.get("created_at"),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(json!({ "requests": requests }))
+}
+
+/// Accepts (unbans the user) or rejects an unban request, with an optional answer for the user.
+pub async fn resolve_unban_request(
+    id: &str,
+    approve: bool,
+    resolution: Option<&str>,
+) -> anyhow::Result<()> {
+    required(id, "Falta la solicitud de desbaneo.")?;
+    require_scope(UNBAN_SCOPE).await?;
+    let mut params = vec![
+        ("unban_request_id", id),
+        ("status", if approve { "approved" } else { "denied" }),
+    ];
+    let resolution = resolution.map(str::trim).filter(|r| !r.is_empty());
+    if let Some(resolution) = resolution {
+        params.push(("resolution_text", resolution));
+    }
+    let endpoint = format!(
+        "/moderation/unban_requests?{}&{}",
+        own_moderation().await?,
+        query(&params)
+    );
+    request(Method::PATCH, &endpoint, None).await?;
+    Ok(())
+}
+
+/// The blocked terms of the channel (shared/models/BlockedTerm.ts), or `needsReconnect`.
+pub async fn blocked_terms() -> anyhow::Result<Value> {
+    if !has_scope(TERMS_SCOPE).await? {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let base = format!(
+        "/moderation/blocked_terms?{}&first=100",
+        own_moderation().await?
+    );
+    let mut terms = Vec::new();
+    let mut after: Option<String> = None;
+    // At most 1000: the channels don't have more
+    for _ in 0..10 {
+        let endpoint = match &after {
+            Some(cursor) => format!("{base}&{}", query(&[("after", cursor)])),
+            None => base.clone(),
+        };
+        let response = request(Method::GET, &endpoint, None).await?;
+        if let Some(list) = response.get("data").and_then(Value::as_array) {
+            terms.extend(list.iter().map(|t| {
+                json!({
+                    "id": js::string_or(t.get("id"), ""),
+                    "text": js::string_or(t.get("text"), ""),
+                    "createdAt": t.get("created_at"),
+                    "expiresAt": t.get("expires_at"),
+                })
+            }));
+        }
+        after = response
+            .pointer("/pagination/cursor")
+            .and_then(Value::as_str)
+            .filter(|c| !c.is_empty())
+            .map(String::from);
+        if after.is_none() {
+            break;
+        }
+    }
+    Ok(json!({ "terms": terms }))
+}
+
+/// Blocks a term in the chat (2 to 500 characters; * works as a wildcard).
+pub async fn add_blocked_term(text: &str) -> anyhow::Result<()> {
+    let text = text.trim();
+    if !(2..=500).contains(&text.chars().count()) {
+        anyhow::bail!("El término debe tener entre 2 y 500 caracteres.");
+    }
+    require_scope(TERMS_SCOPE).await?;
+    let endpoint = format!("/moderation/blocked_terms?{}", own_moderation().await?);
+    request(Method::POST, &endpoint, Some(json!({ "text": text }))).await?;
+    Ok(())
+}
+
+pub async fn remove_blocked_term(id: &str) -> anyhow::Result<()> {
+    required(id, "Falta el término.")?;
+    require_scope(TERMS_SCOPE).await?;
+    let endpoint = format!(
+        "/moderation/blocked_terms?{}&{}",
+        own_moderation().await?,
+        query(&[("id", id)])
+    );
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+const POLL_REQUIRED: &str = "Falta la encuesta o la predicción.";
+const POLLS_SCOPES: [&str; 2] = ["channel:manage:polls", "channel:manage:predictions"];
+
+/// The last poll and the last prediction of the channel (shared/models/Polls.ts), or `needsReconnect` without the
+/// permissions.
+pub async fn polls() -> anyhow::Result<Value> {
+    let scopes = granted_scopes().await?;
+    if !POLLS_SCOPES.iter().all(|s| scopes.iter().any(|g| g == s)) {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let user = authenticated_user().await?;
+    let params = query(&[("broadcaster_id", &user.id), ("first", "1")]);
+    let (polls, predictions) = futures_util::future::try_join(
+        request(Method::GET, &format!("/polls?{params}"), None),
+        request(Method::GET, &format!("/predictions?{params}"), None),
+    )
+    .await?;
+    let text = |v: &Value, key: &str| js::string_or(v.get(key), "");
+    let number = |v: &Value, key: &str| v.get(key).and_then(Value::as_i64).unwrap_or(0);
+    let poll = first(&polls).map(|p| {
+        json!({
+            "id": text(p, "id"),
+            "title": text(p, "title"),
+            "status": text(p, "status"),
+            "startedAt": p.get("started_at"),
+            "duration": number(p, "duration"),
+            "choices": p.get("choices").and_then(Value::as_array).map(|choices| choices.iter().map(|c| json!({
+                "id": text(c, "id"),
+                "title": text(c, "title"),
+                "votes": number(c, "votes"),
+            })).collect::<Vec<_>>()).unwrap_or_default(),
+        })
+    });
+    let prediction = first(&predictions).map(|p| {
+        json!({
+            "id": text(p, "id"),
+            "title": text(p, "title"),
+            "status": text(p, "status"),
+            "startedAt": p.get("created_at"),
+            "window": number(p, "prediction_window"),
+            "winnerId": p.get("winning_outcome_id"),
+            "outcomes": p.get("outcomes").and_then(Value::as_array).map(|outcomes| outcomes.iter().map(|o| json!({
+                "id": text(o, "id"),
+                "title": text(o, "title"),
+                "users": number(o, "users"),
+                "points": number(o, "channel_points"),
+                "color": text(o, "color"),
+            })).collect::<Vec<_>>()).unwrap_or_default(),
+        })
+    });
+    Ok(json!({ "poll": poll, "prediction": prediction }))
+}
+
+/// The options of a poll or a prediction, checked: from `min` to `max`, of at most 25 characters.
+fn options(list: &[String], min: usize, max: usize, what: &str) -> anyhow::Result<Vec<Value>> {
+    let list: Vec<&str> = list
+        .iter()
+        .map(|o| o.trim())
+        .filter(|o| !o.is_empty())
+        .collect();
+    if list.len() < min || list.len() > max {
+        anyhow::bail!("{what} debe tener entre {min} y {max} opciones.");
+    }
+    if list.iter().any(|o| o.chars().count() > 25) {
+        anyhow::bail!("Cada opción puede tener como mucho 25 caracteres.");
+    }
+    Ok(list.iter().map(|o| json!({ "title": o })).collect())
+}
+
+fn poll_title(title: &str, max: usize) -> anyhow::Result<&str> {
+    let title = title.trim();
+    if title.is_empty() {
+        anyhow::bail!("Escribe la pregunta.");
+    }
+    if title.chars().count() > max {
+        anyhow::bail!("La pregunta puede tener como mucho {max} caracteres.");
+    }
+    Ok(title)
+}
+
+/// Starts a poll of `duration` seconds (15 s to 30 min); `points`, the channel points of each extra vote.
+pub async fn create_poll(
+    title: &str,
+    choices: &[String],
+    duration: i64,
+    points: Option<i64>,
+) -> anyhow::Result<()> {
+    let title = poll_title(title, 60)?;
+    let choices = options(choices, 2, 5, "La encuesta")?;
+    if !(15..=1800).contains(&duration) {
+        anyhow::bail!("La encuesta debe durar entre 15 segundos y 30 minutos.");
+    }
+    let user = authenticated_user().await?;
+    let mut body = json!({ "broadcaster_id": user.id, "title": title, "choices": choices, "duration": duration });
+    if let Some(points) = points.filter(|p| *p > 0) {
+        body["channel_points_voting_enabled"] = json!(true);
+        body["channel_points_per_vote"] = json!(points.min(1_000_000));
+    }
+    request(Method::POST, "/polls", Some(body)).await?;
+    Ok(())
+}
+
+/// Ends the poll: TERMINATED shows the result in the chat; ARCHIVED, doesn't.
+pub async fn end_poll(id: &str, status: &str) -> anyhow::Result<()> {
+    required(id, POLL_REQUIRED)?;
+    if !matches!(status, "TERMINATED" | "ARCHIVED") {
+        anyhow::bail!("Esa acción de la encuesta no existe.");
+    }
+    let user = authenticated_user().await?;
+    request(
+        Method::PATCH,
+        "/polls",
+        Some(json!({ "broadcaster_id": user.id, "id": id, "status": status })),
+    )
+    .await?;
+    Ok(())
+}
+
+/// Starts a prediction open for `window` seconds (30 s to 30 min).
+pub async fn create_prediction(
+    title: &str,
+    outcomes: &[String],
+    window: i64,
+) -> anyhow::Result<()> {
+    let title = poll_title(title, 45)?;
+    let outcomes = options(outcomes, 2, 10, "La predicción")?;
+    if !(30..=1800).contains(&window) {
+        anyhow::bail!("Las apuestas deben estar abiertas entre 30 segundos y 30 minutos.");
+    }
+    let user = authenticated_user().await?;
+    request(
+        Method::POST,
+        "/predictions",
+        Some(json!({ "broadcaster_id": user.id, "title": title, "outcomes": outcomes, "prediction_window": window })),
+    )
+    .await?;
+    Ok(())
+}
+
+/// LOCKED closes the bets; RESOLVED gives the points to the `winner`; CANCELED gives them back.
+pub async fn update_prediction(id: &str, status: &str, winner: Option<&str>) -> anyhow::Result<()> {
+    required(id, POLL_REQUIRED)?;
+    let user = authenticated_user().await?;
+    let mut body = json!({ "broadcaster_id": user.id, "id": id, "status": status });
+    match status {
+        "LOCKED" | "CANCELED" => {}
+        "RESOLVED" => match winner.filter(|w| !w.is_empty()) {
+            Some(winner) => body["winning_outcome_id"] = json!(winner),
+            None => anyhow::bail!("Elige el resultado ganador."),
+        },
+        _ => anyhow::bail!("Esa acción de la predicción no existe."),
+    }
+    request(Method::PATCH, "/predictions", Some(body)).await?;
+    Ok(())
+}
+
 /// The permission to send announcements, asked since 1.7.28 (checked first: a request without it would disconnect the
 /// account).
 const ANNOUNCEMENT_SCOPE: &str = "moderator:manage:announcements";

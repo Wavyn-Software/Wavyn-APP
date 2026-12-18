@@ -14,7 +14,7 @@ import {
     WrenchOff,
     X
 } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
@@ -26,6 +26,8 @@ import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
+import PollsSection from "@/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -157,6 +159,16 @@ export default function MultiChatPanel() {
 
     const scroll = useChatScrollPause(messages, heldAutoModMessages, openSection !== null);
 
+    // Quienes han escrito, el más reciente primero: se sugieren al escribir @ en el campo.
+    const chatters = useMemo(() => {
+        const names = new Set<string>();
+        for (let index = messages.length - 1; index >= 0; index--) {
+            const name = messages[index].user?.username;
+            if (name) names.add(name);
+        }
+        return [...names];
+    }, [messages]);
+
     /** Abre esa parte (y cierra la otra) o la cierra si ya estaba abierta. */
     function toggleSection(section: Exclude<OpenSection, null>) {
         scroll.rememberBottom();
@@ -226,6 +238,22 @@ export default function MultiChatPanel() {
             {showStream && (
                 <div className="panel__body panel__body--collapsible">
                     <StreamInfoSection />
+
+                    <PollsSection
+                        kickLink={
+                            status?.streamElements.kick.connected && status.streamElements.kick.channel
+                                ? `https://kick.com/popout/${encodeURIComponent(status.streamElements.kick.channel)}/chat`
+                                : null
+                        }
+                        openLink={url => void openExternal(url)}
+                    />
+
+                    {status?.streamElements.kick.connected && (
+                        <KickRewardsSection
+                            twitchLink="https://dashboard.twitch.tv/viewer-rewards/channel-points/rewards"
+                            openLink={url => void openExternal(url)}
+                        />
+                    )}
                 </div>
             )}
 
@@ -431,6 +459,7 @@ export default function MultiChatPanel() {
             ) : (
                 <ChatComposer
                     isAvailable={canReply}
+                    chatters={chatters}
                     onPin={
                         canPinTwitch
                             ? text => {

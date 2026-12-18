@@ -47,6 +47,22 @@ export const CHAT_COMMANDS: readonly ChatCommand[] = [
         description: "Anuncio destacado (Twitch; en Kick, como mensaje)",
         aliases: ["announce", "anuncio"]
     },
+    { name: "clip", description: "Crea un clip de los últimos segundos (Twitch)" },
+    { name: "marker", usage: "[nota]", description: "Marca este momento del directo (Twitch)" },
+    { name: "shoutout", usage: "<canal>", description: "Recomienda otro canal (Twitch)", aliases: ["so"] },
+    { name: "raid", usage: "<canal>", description: "Prepara una raid a otro canal (Twitch)" },
+    { name: "unraid", description: "Cancela la raid (Twitch)" },
+    {
+        name: "commercial",
+        usage: "[30 | 60 | 90 | 120 | 150 | 180]",
+        description: "Pausa publicitaria (Twitch)",
+        aliases: ["ad"]
+    },
+    { name: "warn", usage: "<usuario> <motivo>", description: "Advierte a un usuario (Twitch)" },
+    { name: "vip", usage: "<usuario>", description: "Hace VIP a un usuario (Twitch)" },
+    { name: "unvip", usage: "<usuario>", description: "Quita el VIP (Twitch)" },
+    { name: "mod", usage: "<usuario>", description: "Hace moderador a un usuario (Twitch)" },
+    { name: "unmod", usage: "<usuario>", description: "Quita el moderador (Twitch)" },
     { name: "timeout", usage: "<usuario> [duración] [motivo]", description: "Expulsa temporalmente, 10 min si no se indica" },
     { name: "ban", usage: "<usuario> [motivo]", description: "Banea a un usuario" },
     { name: "unban", usage: "<usuario>", description: "Quita el baneo o el timeout", aliases: ["untimeout"] }
