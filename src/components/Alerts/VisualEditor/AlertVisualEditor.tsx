@@ -62,7 +62,7 @@ export default function AlertVisualEditor({
 
             <div className="alert-editor-controls">
                 <PanelSection title="Dimensiones">
-                    <div className="panel-row">
+                    <div className="panel-grid panel-grid--2">
                         <NumberField
                             label="Ancho máximo"
                             unit="px"

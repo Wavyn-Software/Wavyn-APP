@@ -31,7 +31,7 @@ export default function AlertImageStyleField({ value, defaultValue, onChange }: 
                 />
             }
         >
-            <div className="panel-row">
+            <div className="panel-grid panel-grid--3">
                 <NumberField
                     label="Ancho máximo"
                     unit="px"
