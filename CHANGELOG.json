@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.52",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.52\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): revisar las columnas de Twitch y Kick en las encuestas y el ancho del dashboard con la configuración",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.51",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.51\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): en las sugerencias de /timeout, la duración legible en negrita a la izquierda y los segundos a la derecha",
