@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.44",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.44\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): el apartado del directo con los controles de Wavyn: las duraciones con su desplegable, los números con NumberInput, el color con su selector, interruptores en lugar de casillas y las categorías en el desplegable de los selects",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.43",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.43\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): faltan los overlays y los paneles de encuestas y predicciones",
