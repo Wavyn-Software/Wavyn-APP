@@ -15,6 +15,7 @@ import { SkeletonList } from "@/components/ui/Skeleton";
 import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import { apiRequest } from "@/lib/api";
+import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { describeAction } from "@/lib/chat/moderationLog";
 
@@ -117,8 +118,7 @@ function LogItem({ entry }: Readonly<{ entry: ModerationLogEntry }>) {
 export default function ModerationPanel() {
     const { status } = useApplicationStatus();
     const twitchConnected = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
-    const kickChannel = status?.streamElements.kick.connected ? status.streamElements.kick.channel : null;
-    const kickLink = kickChannel ? `https://kick.com/popout/${encodeURIComponent(kickChannel)}/chat` : null;
+    const kickLink = kickPopoutChat(kickSlug(status));
     /** Lo que está abierto sobre el historial: las solicitudes de desbaneo o los términos bloqueados. */
     const [tool, setTool] = useState<"unban" | "terms" | null>(null);
     const toggleTool = (value: "unban" | "terms") => setTool(current => (current === value ? null : value));

@@ -44,6 +44,7 @@ import useChatScrollPause from "@/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
+import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { canModerate } from "@/services/ChatModerationService";
 
@@ -145,9 +146,8 @@ export default function MultiChatPanel() {
     // Fijar y responder: solo con la cuenta de moderación de la plataforma conectada.
     const { status } = useApplicationStatus();
     const canPinTwitch = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
-    const kickChannel = status?.streamElements.kick.connected ? status.streamElements.kick.channel : null;
-    // Lo que Kick no deja hacer desde otra app se hace en su chat.
-    const kickLink = kickChannel ? `https://kick.com/popout/${encodeURIComponent(kickChannel)}/chat` : null;
+    const kickChannel = kickSlug(status);
+    const kickLink = kickPopoutChat(kickChannel);
     const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
 
     const { pinned, pinModal, setPinModal, pinLoading, confirmPin, unpin } = usePinnedMessage(canPinTwitch);
