@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import { Switch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
@@ -36,7 +37,7 @@ const SEARCH_DELAY = 300;
 /** Por qué no se puede cambiar el título desde Wavyn (y se abre su página), o null si se puede. */
 function blockedReason(platform: Platform, info: PlatformStreamInfo): string | null {
     if (!info.connected) return "No está conectada en Wavyn.";
-    if (info.needsReconnect) return "Vuelve a conectarla en el inicio de Wavyn para cambiarlo desde aquí.";
+    if (info.needsReconnect) return "A la cuenta le faltan permisos para cambiarlo desde aquí.";
     if (info.error) return info.error;
     if (platform === Platform.YouTube && !info.live) return "No hay ningún directo en emisión ni programado.";
 
@@ -377,6 +378,12 @@ export default function StreamInfoSection() {
                             {reason ? (
                                 <>
                                     <p className="stream-info__notice">{reason}</p>
+                                    {platformInfo.needsReconnect && (
+                                        <ReconnectButton
+                                            platform={platform}
+                                            onConnected={() => void load()}
+                                        />
+                                    )}
                                     <OpenPage
                                         platform={platform}
                                         link={platformInfo.link}

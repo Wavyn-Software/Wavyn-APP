@@ -3,11 +3,13 @@
 import { ExternalLink, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { Poll, Polls, Prediction } from "@/shared/models/Polls";
+import { Platform } from "@/shared/platform/Platform";
 
 const ENDPOINT = "/api/twitch/polls";
 const REFRESH_MS = 5000;
@@ -380,8 +382,14 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
             {!polls && !loadError && <p className="stream-info__notice">Cargando...</p>}
             {polls?.needsReconnect && (
                 <p className="stream-info__notice">
-                    Vuelve a conectar la cuenta de Twitch para hacer encuestas y predicciones desde aquí.
+                    A la cuenta de Twitch le faltan los permisos de las encuestas y predicciones.
                 </p>
+            )}
+            {polls?.needsReconnect && (
+                <ReconnectButton
+                    platform={Platform.Twitch}
+                    onConnected={() => void load()}
+                />
             )}
 
             {polls && !polls.needsReconnect && (

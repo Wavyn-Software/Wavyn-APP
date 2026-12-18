@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import openExternal from "@/lib/openExternal";
+import { inAppWindow, isLoginUrl } from "@/lib/startLogin";
 
 /** Enlace navegable: con `href` real (no solo un ancla `#...`) y protocolo http(s). */
 function resolveLink(target: EventTarget | null): string | null {
@@ -40,6 +41,9 @@ export default function ExternalLinkHandler() {
             const url = resolveLink(event.target);
             if (!url) return;
 
+            // En la ventana de Wavyn, los inicios de sesión se abren en una ventana de la app.
+            if (inAppWindow() && isLoginUrl(url)) return;
+
             event.preventDefault();
             void openExternal(url);
         };
@@ -48,6 +52,7 @@ export default function ExternalLinkHandler() {
 
         window.open = (url?: string | URL, ...rest) => {
             if (url === undefined || url === "") return originalOpen.call(window, url, ...rest);
+            if (inAppWindow() && isLoginUrl(url.toString())) return originalOpen.call(window, url, ...rest);
 
             void openExternal(url.toString());
             return null;

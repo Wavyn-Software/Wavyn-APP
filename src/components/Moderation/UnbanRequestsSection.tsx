@@ -3,11 +3,13 @@
 import { Check, ExternalLink, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { UnbanRequest } from "@/shared/models/UnbanRequest";
+import { Platform } from "@/shared/platform/Platform";
 
 const ENDPOINT = "/api/twitch/unban-requests";
 const REFRESH_MS = 30_000;
@@ -86,8 +88,14 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
             {error && <p className="moderation-tools__notice">{error}</p>}
             {needsReconnect && (
                 <p className="moderation-tools__notice">
-                    Vuelve a conectar la cuenta de Twitch para ver las solicitudes de desbaneo.
+                    A la cuenta de Twitch le falta el permiso de ver las solicitudes de desbaneo.
                 </p>
+            )}
+            {needsReconnect && (
+                <ReconnectButton
+                    platform={Platform.Twitch}
+                    onConnected={() => void load()}
+                />
             )}
             {requests && !needsReconnect && requests.length === 0 && (
                 <p className="moderation-tools__notice">No hay solicitudes pendientes.</p>
