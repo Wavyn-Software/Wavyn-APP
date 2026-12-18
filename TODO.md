@@ -4,6 +4,8 @@
 
 -   [ ] Hacer los overlays de encuestas y predicciones.
 -   [ ] Hacer los paneles de encuestas y predicciones.
+-   [ ] Revisar las columnas de Twitch y Kick en las encuestas.
+-   [ ] Revisar el ancho del dashboard con la configuración abierta.
 
 ## Futuro / dependencias externas
 
