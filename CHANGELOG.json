@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.30",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 1.7.30\n4 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(docs): ajustar formato en la sección de arquitectura y versiones del README\n- feat(moderation): solicitudes de desbaneo (aceptar o rechazar con respuesta) y términos bloqueados de Twitch en la página de moderación, y etiquetas del directo de Twitch y Kick en el panel del directo\n- feat(multi-chat): encuestas y predicciones de Twitch en el panel del directo (crearlas, verlas en directo, terminarlas, cerrar apuestas y elegir el ganador); las de Kick, en su chat\n- feat(multi-chat): más comandos de Twitch (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; en Kick abren su chat), autocompletado de @usuario con quienes han escrito y ↑/↓ para repetir lo enviado\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.29",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 1.7.29\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): el botón de fijar mensaje pasa de la cabecera al campo del chat, junto al de anuncio, y abre el modal con lo escrito; y /pin [30s…30m] <mensaje> para enviarlo y fijarlo en Twitch (en Kick abre su chat)\n- feat(multi-chat): anuncios con /announcement [color] <mensaje> (y /announceblue...) y con el botón del megáfono del campo, que elige el color; en Kick, que no tiene anuncios, se envían como mensaje\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /timeout, /ban, /unban) en los chats seleccionados, con sugerencias al escribir /; lo que Kick no deja hacer desde otra app abre su chat\n",
