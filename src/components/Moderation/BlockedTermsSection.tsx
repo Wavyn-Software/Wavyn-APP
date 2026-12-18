@@ -3,11 +3,13 @@
 import { ExternalLink, Plus, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { BlockedTerm } from "@/shared/models/UnbanRequest";
+import { Platform } from "@/shared/platform/Platform";
 
 const ENDPOINT = "/api/twitch/blocked-terms";
 
@@ -79,8 +81,14 @@ export default function BlockedTermsSection({ extra, kickLink, openLink }: Reado
             {error && <p className="moderation-tools__notice">{error}</p>}
             {needsReconnect && (
                 <p className="moderation-tools__notice">
-                    Vuelve a conectar la cuenta de Twitch para ver los términos bloqueados.
+                    A la cuenta de Twitch le falta el permiso de ver los términos bloqueados.
                 </p>
+            )}
+            {needsReconnect && (
+                <ReconnectButton
+                    platform={Platform.Twitch}
+                    onConnected={() => void load()}
+                />
             )}
 
             {terms && !needsReconnect && (

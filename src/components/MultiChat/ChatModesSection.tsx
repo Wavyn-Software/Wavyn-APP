@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/core/toast/ToastContext";
 import { Switch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Select from "@/components/ui/Select";
 import { apiRequest } from "@/lib/api";
@@ -13,6 +14,7 @@ import { formatDuration } from "@/lib/chat/userCard";
 import openExternal from "@/lib/openExternal";
 
 import type { ChatModes, ChatModesState } from "@/shared/models/ChatModes";
+import { Platform } from "@/shared/platform/Platform";
 
 const SLOW_OPTIONS = [3, 5, 10, 20, 30, 60, 120];
 const DEFAULT_SLOW = 30;
@@ -149,7 +151,7 @@ export default function ChatModesSection({ twitch, kickChannel }: Readonly<Props
 
     let notice: string | null = null;
     if (!twitch) notice = "Conecta Twitch en el inicio de Wavyn para ver y cambiar los modos de su chat.";
-    else if (state?.needsReconnect) notice = "Para cambiar los modos del chat, vuelve a conectar Twitch en el inicio de Wavyn.";
+    else if (state?.needsReconnect) notice = "A la cuenta de Twitch le faltan los permisos de los modos del chat.";
     else if (problem) notice = problem;
 
     return (
@@ -159,6 +161,12 @@ export default function ChatModesSection({ twitch, kickChannel }: Readonly<Props
                 description="Los cambios se aplican al momento, también si los ha puesto otro moderador."
             >
                 {notice && <p className="chat-modes__notice">{notice}</p>}
+                {twitch && state?.needsReconnect && (
+                    <ReconnectButton
+                        platform={Platform.Twitch}
+                        onConnected={() => void load()}
+                    />
+                )}
 
                 <div className="chat-modes">
                     <Mode

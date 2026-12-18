@@ -3,11 +3,13 @@
 import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { KickReward, KickRewards } from "@/shared/models/KickReward";
+import { Platform } from "@/shared/platform/Platform";
 
 const ENDPOINT = "/api/kick/rewards";
 const MAX_REWARDS = 50;
@@ -105,7 +107,13 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
             {error && <p className="stream-info__notice">{error}</p>}
             {!data && !error && <p className="stream-info__notice">Cargando...</p>}
             {data?.needsReconnect && (
-                <p className="stream-info__notice">Vuelve a conectar la cuenta de Kick para gestionar sus recompensas.</p>
+                <>
+                    <p className="stream-info__notice">A la cuenta de Kick le faltan los permisos de las recompensas.</p>
+                    <ReconnectButton
+                        platform={Platform.Kick}
+                        onConnected={() => void load()}
+                    />
+                </>
             )}
 
             {data && !data.needsReconnect && (

@@ -1,26 +1,21 @@
 // src/components/Layout/PlatformDisconnectListener.tsx
 
-import { useNavigate } from "react-router";
-
 import useEvent from "@/core/events/useEvent";
 import { useToast } from "@/core/toast/ToastContext";
-import openExternal from "@/lib/openExternal";
+import startLogin from "@/lib/startLogin";
 
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
-const DASHBOARD_URL = "/dashboard";
-
 /**
  * Avisa con un toast cuando una plataforma se desconecta sola (token que ya no se puede renovar, faltan permisos...):
- * hay que volver a conectarla desde el dashboard, y al hacer clic se va allí.
+ * con su botón se vuelve a iniciar sesión (en la ventana de Wavyn, en una ventana de la app; en un dock, en el navegador).
  *
  * Está en el layout raíz, así que también se monta en los overlays: ahí no se muestra, para que no salga en el directo.
  */
 export default function PlatformDisconnectListener() {
     const toast = useToast();
-    const navigate = useNavigate();
 
     // Al volver a conectar la cuenta, el aviso ya no hace falta.
     useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, status => {
@@ -38,9 +33,6 @@ export default function PlatformDisconnectListener() {
 
         const label = PLATFORM_LABELS[platform] ?? platform;
 
-        // En los paneles (docks de OBS) el dashboard se abre en el navegador: cambiar de página rompería el dock.
-        const inPanel = Boolean(document.querySelector(".panel-root"));
-
         toast.error({
             // Id fijo: si se repite, se actualiza el mismo toast.
             id: `platform-disconnected-${platform}`,
@@ -48,14 +40,8 @@ export default function PlatformDisconnectListener() {
             message: reason ? `${reason} Vuelve a conectar la cuenta.` : "Vuelve a conectar la cuenta.",
             // No se cierra solo: hasta que se reconecte o se cierre.
             duration: 0,
-            actionLabel: inPanel ? "Abrir el dashboard" : "Ir al dashboard",
-            onClick: () => {
-                if (inPanel) {
-                    void openExternal(DASHBOARD_URL);
-                } else {
-                    navigate(DASHBOARD_URL);
-                }
-            }
+            actionLabel: "Volver a iniciar sesión",
+            onClick: () => startLogin(platform)
         });
     });
 

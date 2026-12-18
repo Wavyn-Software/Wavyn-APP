@@ -263,6 +263,17 @@ fn stays_in_window(url: &str) -> bool {
     )
 }
 
+/// Whether a new window is the login of an account (the OAuth of the backend): it opens in a window of the app, which
+/// closes itself when the account is connected, and not in the browser.
+fn is_login(url: &str) -> bool {
+    let Ok(url) = reqwest::Url::parse(url) else {
+        return false;
+    };
+    let backend = reqwest::Url::parse(crate::server::BACKEND).ok();
+    backend.is_some_and(|backend| backend.origin() == url.origin())
+        && url.path().ends_with("-oauth/authorize")
+}
+
 /// What the page opens out of the window goes to the browser (or the app of its protocol).
 fn open_outside(url: &str) {
     if url.is_empty() || url == "about:blank" {
@@ -273,11 +284,14 @@ fn open_outside(url: &str) {
     }
 }
 
-/// A webview with the links out of the window sent to the browser.
+/// A webview with the links out of the window sent to the browser (but the logins, in a window of the app).
 pub fn webview_builder<'a>(context: &'a mut WebContext, url: &str) -> WebViewBuilder<'a> {
     WebViewBuilder::new_with_web_context(context)
         .with_url(url)
         .with_new_window_req_handler(|url, _| {
+            if is_login(&url) {
+                return NewWindowResponse::Allow;
+            }
             open_outside(&url);
             NewWindowResponse::Deny
         })
@@ -547,5 +561,17 @@ mod tests {
         assert!(!stays_in_window("mailto:a@b.c"));
         assert!(!stays_in_window("discord://invite"));
         assert!(!stays_in_window("ms-settings:"));
+    }
+
+    #[test]
+    fn the_logins_open_in_the_app() {
+        let backend = crate::server::BACKEND;
+        assert!(is_login(&format!(
+            "{backend}/twitch-oauth/authorize?origin=wavyn-app"
+        )));
+        assert!(is_login(&format!("{backend}/kick-oauth/authorize")));
+        assert!(!is_login(&format!("{backend}/storage/wavyn-app")));
+        assert!(!is_login("https://kick.com/popout/x/chat"));
+        assert!(!is_login("https://evil.example/twitch-oauth/authorize"));
     }
 }
