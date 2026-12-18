@@ -4,10 +4,9 @@ import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import { Switch } from "@/components/Panel/Fields";
+import { ColorInput, Switch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
 import ConfirmButton from "@/components/ui/ConfirmButton";
-import ColorPicker from "@/components/ui/ColorPicker";
 import NumberInput from "@/components/ui/NumberInput";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
@@ -199,7 +198,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                     onChange={event => setDraft({ ...draft, title: event.target.value })}
                                 />
                                 <NumberInput
-                                    className="kick-rewards__cost"
+                                    className="panel-input kick-rewards__cost"
                                     min={1}
                                     step={10}
                                     value={draft.cost}
@@ -208,12 +207,13 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                     title="Coste en puntos"
                                     onChange={event => setDraft({ ...draft, cost: Math.max(1, Number(event.target.value) || 1) })}
                                 />
-                                <ColorPicker
-                                    value={draft.color || "#00E701"}
-                                    disabled={busy}
-                                    label="Color"
-                                    onChange={color => setDraft({ ...draft, color })}
-                                />
+                                <div className="kick-rewards__color-input">
+                                    <ColorInput
+                                        value={draft.color || "#00E701"}
+                                        disabled={busy}
+                                        onChange={color => setDraft({ ...draft, color })}
+                                    />
+                                </div>
                             </div>
 
                             <textarea

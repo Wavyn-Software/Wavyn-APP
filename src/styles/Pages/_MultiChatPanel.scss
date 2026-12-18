@@ -2113,7 +2113,16 @@ button.multi-chat-panel__author-name {
   }
 
   &__cost {
-    width: 110px;
+    flex: 0 0 120px;
+  }
+
+  // El color: su muestra y el campo hexadecimal
+  &__color-input {
+    flex: 0 0 130px;
+
+    .panel-color {
+      height: 38px;
+    }
   }
 
   &__checks {

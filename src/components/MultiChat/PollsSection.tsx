@@ -486,6 +486,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
                                     {points > 0 && (
                                         <label className="polls__points">
                                             <NumberInput
+                                                className="panel-input"
                                                 min={1}
                                                 step={10}
                                                 value={points}
