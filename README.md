@@ -1,6 +1,6 @@
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.7.49-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![version](https://img.shields.io/badge/version-1.7.50-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
 
 </div>
 
