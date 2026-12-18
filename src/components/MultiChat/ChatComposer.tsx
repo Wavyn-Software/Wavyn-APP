@@ -1,6 +1,6 @@
 // src/components/MultiChat/ChatComposer.tsx
 
-import { Megaphone, SendHorizontal } from "lucide-react";
+import { Megaphone, Pin, SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
@@ -32,6 +32,8 @@ const MAX_HEIGHT = 96;
 interface Props {
     /** Si la cuenta de cada plataforma está conectada y puede escribir. */
     isAvailable: (platform: SendPlatform) => boolean;
+    /** Abre el modal para fijar un mensaje nuevo con lo escrito (solo con Twitch conectado). */
+    onPin?: (text: string) => void;
 }
 
 /** Quita los saltos de línea: el mensaje se envía en una sola línea. */
@@ -43,7 +45,7 @@ function singleLine(value: string) {
  * Campo fijo bajo el chat para enviar un mensaje a los chats seleccionados.
  * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...).
  */
-export default function ChatComposer({ isAvailable }: Readonly<Props>) {
+export default function ChatComposer({ isAvailable, onPin }: Readonly<Props>) {
     const toast = useToast();
 
     const [text, setText] = useState("");
@@ -323,6 +325,22 @@ export default function ChatComposer({ isAvailable }: Readonly<Props>) {
             >
                 <Megaphone size={14} />
             </button>
+
+            {onPin && (
+                <button
+                    type="button"
+                    className="multi-chat-panel__composer-toggle multi-chat-panel__composer-pin"
+                    aria-label="Fijar mensaje"
+                    title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
+                    disabled={sending}
+                    onClick={() => {
+                        onPin(isCommand(text) ? "" : text.trim());
+                        setText("");
+                    }}
+                >
+                    <Pin size={14} />
+                </button>
+            )}
 
             <textarea
                 ref={textareaRef}

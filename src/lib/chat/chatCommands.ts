@@ -36,6 +36,12 @@ export const CHAT_COMMANDS: readonly ChatCommand[] = [
     { name: "shield", usage: "on | off", description: "Modo escudo (Twitch)" },
     { name: "clear", description: "Vacía el chat (Twitch)" },
     {
+        name: "pin",
+        usage: "[30s…30m] <mensaje>",
+        description: "Envía y fija un mensaje; sin duración, hasta el final del directo (Twitch)",
+        aliases: ["fijar"]
+    },
+    {
         name: "announcement",
         usage: "[blue | green | orange | purple] <mensaje>",
         description: "Anuncio destacado (Twitch; en Kick, como mensaje)",

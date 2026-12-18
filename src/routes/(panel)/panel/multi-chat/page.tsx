@@ -173,21 +173,6 @@ export default function MultiChatPanel() {
             fluid
             actions={
                 <>
-                    {canPinTwitch && (
-                        <button
-                            type="button"
-                            className="panel-button"
-                            title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
-                            onClick={() => {
-                                tooltip.hide();
-                                setPinModal({});
-                            }}
-                        >
-                            <Pin size={14} />
-                            Fijar mensaje
-                        </button>
-                    )}
-
                     <HeaderToggle
                         active={showStream}
                         activeLabel="Directo"
@@ -444,12 +429,23 @@ export default function MultiChatPanel() {
                     onCancel={() => setReplyTo(null)}
                 />
             ) : (
-                <ChatComposer isAvailable={canReply} />
+                <ChatComposer
+                    isAvailable={canReply}
+                    onPin={
+                        canPinTwitch
+                            ? text => {
+                                  tooltip.hide();
+                                  setPinModal({ text });
+                              }
+                            : undefined
+                    }
+                />
             )}
 
             {pinModal && (
                 <PinModal
                     message={pinModal.message}
+                    initialText={pinModal.text}
                     loading={pinLoading}
                     onClose={() => setPinModal(null)}
                     onConfirm={(durationSeconds, text) => void confirmPin(durationSeconds, text)}

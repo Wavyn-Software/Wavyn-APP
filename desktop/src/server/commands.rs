@@ -31,6 +31,11 @@ pub enum Command {
         color: String,
         text: String,
     },
+    /// Without seconds, until the stream ends.
+    Pin {
+        seconds: Option<i64>,
+        text: String,
+    },
 }
 
 /// The color of an announcement by its name (also in Spanish).
@@ -170,6 +175,25 @@ pub fn parse(text: &str) -> Result<Command, String> {
             Command::Unban { user }
         }
         "clear" => Command::Clear,
+        "pin" | "fijar" => {
+            // The duration needs its unit (30s, 5m): a number alone is the start of the message
+            let (seconds, text) = match rest.split_once(char::is_whitespace) {
+                Some((first, more))
+                    if first.ends_with(|c: char| c.is_ascii_alphabetic())
+                        && duration(first, 1).is_some() =>
+                {
+                    (duration(first, 1), more.trim())
+                }
+                _ => (None, rest),
+            };
+            if text.is_empty() {
+                return Err("Uso: /pin [30s…30m] <mensaje>".into());
+            }
+            Command::Pin {
+                seconds,
+                text: text.into(),
+            }
+        }
         "announcement" | "announce" | "anuncio" => {
             // The color is optional: if the first word isn't one, it is part of the message
             let (color, text) = match rest.split_once(char::is_whitespace) {
@@ -349,6 +373,14 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                     .map(|_| "Anuncio enviado.".to_string())
             }
         }
+        Command::Pin { seconds, text } => {
+            if kick {
+                return kick_chat("fijar mensajes");
+            }
+            twitch::send_pinned_message(text, seconds.map(|s| s as f64))
+                .await
+                .map(|_| "Mensaje enviado y fijado.".to_string())
+        }
         Command::Ban { user, reason } => match user_id(platform, user).await {
             Ok(id) => {
                 let result = if kick {
@@ -523,6 +555,21 @@ mod tests {
             }
         );
         assert!(parse("/announcement purple").is_err());
+        assert_eq!(
+            parse("/pin 5m Sorteo a las 22:00").unwrap(),
+            Command::Pin {
+                seconds: Some(300),
+                text: "Sorteo a las 22:00".into()
+            }
+        );
+        assert_eq!(
+            parse("/pin 2 cosas").unwrap(),
+            Command::Pin {
+                seconds: None,
+                text: "2 cosas".into()
+            }
+        );
+        assert!(parse("/pin").is_err());
         assert!(parse("/title").is_err());
         assert!(parse("/ban").is_err());
         assert!(parse("/emotemode quizá").is_err());

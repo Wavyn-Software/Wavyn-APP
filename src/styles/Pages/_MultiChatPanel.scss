@@ -826,6 +826,10 @@ button.multi-chat-panel__author-name {
     overflow-y: auto;
   }
 
+  &-pin {
+    opacity: 1;
+  }
+
   &-send {
     @include icon-button($control-height);
     @include button-primary;
