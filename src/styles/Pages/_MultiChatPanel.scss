@@ -2048,8 +2048,58 @@ button.multi-chat-panel__author-name {
     border: 1px solid $border-soft;
     border-radius: 8px;
 
+    // Desactivada: apagada del todo
     &--off {
-      opacity: 0.55;
+      border-style: dashed;
+
+      .kick-rewards__color,
+      .kick-rewards__text {
+        opacity: 0.5;
+      }
+    }
+
+    // En pausa: el borde y el fondo del color de aviso, y el color de la recompensa sin relleno
+    &--paused {
+      border-color: rgba($warning, 0.45);
+      background: rgba($warning, 0.07);
+      box-shadow: inset 3px 0 0 $warning;
+
+      .kick-rewards__color {
+        background: transparent !important;
+        outline: 2px solid $warning;
+        outline-offset: -2px;
+      }
+
+      .kick-rewards__text small {
+        text-decoration: line-through;
+      }
+    }
+  }
+
+  // La etiqueta del estado, junto al nombre
+  &__state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+
+    &--paused {
+      border: 1px solid rgba($warning, 0.5);
+      background: rgba($warning, 0.16);
+      color: $warning;
+    }
+
+    &--off {
+      border: 1px solid $border-soft;
+      background: rgba(#fff, 0.05);
+      color: $text-muted;
     }
   }
 
@@ -2085,6 +2135,11 @@ button.multi-chat-panel__author-name {
     &--danger:hover:not(:disabled) {
       color: #f87171;
     }
+
+    // Reanudar una pausada, destacado
+    &--resume {
+      color: $warning;
+    }
   }
 
   &__form {
@@ -2095,8 +2150,8 @@ button.multi-chat-panel__author-name {
     border: 1px solid $border-soft;
     border-radius: 10px;
 
-    textarea {
-      resize: vertical;
+    .kick-rewards__description {
+      min-height: 72px;
     }
   }
 
@@ -2113,7 +2168,16 @@ button.multi-chat-panel__author-name {
   }
 
   &__cost {
-    width: 110px;
+    flex: 0 0 120px;
+  }
+
+  // El color: su muestra y el campo hexadecimal
+  &__color-input {
+    flex: 0 0 130px;
+
+    .panel-color {
+      height: 38px;
+    }
   }
 
   &__checks {
