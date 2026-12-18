@@ -1,4 +1,4 @@
-name: Auto Version Bump
+name: Subida de versión automática
 
 on:
     push:
@@ -12,55 +12,55 @@ jobs:
             contents: write
 
         steps:
-            - name: Checkout repository
+            - name: Descargar el repositorio
               uses: actions/checkout@v7
               with:
                   token: ${{ secrets.GITHUB_TOKEN }}
                   fetch-depth: 0
 
-            - name: Check repository owner
+            - name: Comprobar el dueño del repositorio
               id: check_org
               run: |
                   owner_name="${{ github.repository_owner }}"
                   repo_name="${{ github.repository }}"
 
-                  echo "Repository: $repo_name"
-                  echo "Repository owner: $owner_name"
+                  echo "Repositorio: $repo_name"
+                  echo "Dueño del repositorio: $owner_name"
 
                   if [ "$owner_name" = "XtoManuel" ]; then
-                      echo "✅ Repository belongs to XtoManuel"
+                      echo "✅ El repositorio es de XtoManuel"
                       echo "proceed=true" >> "$GITHUB_OUTPUT"
                   else
-                      echo "⚠️ Repository does not belong to XtoManuel"
-                      echo "❌ Skipping version bump for security reasons"
+                      echo "⚠️ El repositorio no es de XtoManuel"
+                      echo "❌ No se sube la versión, por seguridad"
                       echo "proceed=false" >> "$GITHUB_OUTPUT"
                   fi
 
-            - name: Setup Node.js
+            - name: Preparar Node.js
               if: steps.check_org.outputs.proceed == 'true'
               uses: actions/setup-node@v7
               with:
                   node-version: "lts/*"
 
-            - name: Enable pnpm (Corepack)
+            - name: Activar pnpm (Corepack)
               if: steps.check_org.outputs.proceed == 'true'
               run: |
                   corepack enable
                   corepack prepare pnpm@latest --activate
 
-            - name: Install dependencies
+            - name: Instalar las dependencias
               if: steps.check_org.outputs.proceed == 'true'
               run: |
                   pnpm install --frozen-lockfile
 
-            - name: Get current version
+            - name: Leer la versión actual
               if: steps.check_org.outputs.proceed == 'true'
               id: current_version
               run: |
                   version=$(node -p "require('./package.json').version")
                   echo "version=$version" >> "$GITHUB_OUTPUT"
 
-            - name: Determine version bump type from commit messages
+            - name: Decidir el tipo de subida por los mensajes de los commits
               if: steps.check_org.outputs.proceed == 'true'
               id: version_type
               run: |
@@ -71,170 +71,97 @@ jobs:
 
                   if echo "$commits" | grep -qE "^Merge pull request"; then
                       echo "bump_type=skip" >> "$GITHUB_OUTPUT"
-                      echo "Skipping version bump for merge commit"
+                      echo "Commit de merge: no se sube la versión"
                       exit 0
                   fi
 
                   if echo "$commits" | grep -qE "(BREAKING:|breaking:|major:|feat!|fix!|BREAKING CHANGE)"; then
                       echo "bump_type=major" >> "$GITHUB_OUTPUT"
-                      echo "Detected MAJOR version bump (breaking changes)"
+                      echo "Subida MAJOR (cambios incompatibles)"
 
                   elif echo "$commits" | grep -qE "^(feat:|feature:|add:|new:)"; then
                       echo "bump_type=minor" >> "$GITHUB_OUTPUT"
-                      echo "Detected MINOR version bump (new features)"
+                      echo "Subida MINOR (novedades)"
 
                   else
                       echo "bump_type=patch" >> "$GITHUB_OUTPUT"
-                      echo "Detected PATCH version bump (bug fixes/chores/small changes)"
+                      echo "Subida PATCH (correcciones y cambios pequeños)"
                   fi
 
-            - name: Generate changelog summary
+            - name: Generar el resumen del changelog
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               id: changelog
               run: |
                   commits=$(git log --pretty=format:"- %s" ${{ github.event.before }}..${{ github.sha }})
 
-                  echo "## Changes in this version:" > changelog.md
-                  echo "" >> changelog.md
+                  # El tipo de un commit (feat, fix...), también con ámbito: feat(multi-chat): ...
+                  classify() {
+                      type=$(echo "$1" | sed -nE 's/^- ([A-Za-z]+)(\([^)]*\))?!?:.*/\1/p' | tr '[:upper:]' '[:lower:]')
+                      case "$type" in
+                          feat|feature|add|new) echo "features" ;;
+                          fix|bug|patch) echo "fixes" ;;
+                          docs|doc) echo "docs" ;;
+                          style|format) echo "style" ;;
+                          refactor|optimize|perf) echo "refactor" ;;
+                          test|tests) echo "tests" ;;
+                          chore|build|ci) echo "maintenance" ;;
+                          *) echo "other" ;;
+                      esac
+                  }
 
-                  echo "$commits" | while read line; do
+                  features=""; fixes=""; docs=""; style=""; refactor=""; tests=""; maintenance=""; other=""
 
-                      if echo "$line" | grep -qE "(feat:|feature:|add:|new:)"; then
-                          echo "### ✨ New Features" >> changelog.md
-                          echo "$line" | sed -e 's/feat://' -e 's/feature://' -e 's/add://' -e 's/new://' >> changelog.md
-
-                      elif echo "$line" | grep -qE "(fix:|bug:|patch:)"; then
-                          echo "### 🐛 Bug Fixes" >> changelog.md
-                          echo "$line" | sed -e 's/fix://' -e 's/bug://' -e 's/patch://' >> changelog.md
-
-                      elif echo "$line" | grep -qE "(docs:|doc:)"; then
-                          echo "### 📚 Documentation" >> changelog.md
-                          echo "$line" | sed -e 's/docs://' -e 's/doc://' >> changelog.md
-
-                      elif echo "$line" | grep -qE "(style:|format:)"; then
-                          echo "### 💄 Styling" >> changelog.md
-                          echo "$line" | sed -e 's/style://' -e 's/format://' >> changelog.md
-
-                      elif echo "$line" | grep -qE "(refactor:|optimize:)"; then
-                          echo "### ♻️ Refactoring" >> changelog.md
-                          echo "$line" | sed -e 's/refactor://' -e 's/optimize://' >> changelog.md
-
-                      elif echo "$line" | grep -qE "(test:|tests:)"; then
-                          echo "### 🧪 Testing" >> changelog.md
-                          echo "$line" | sed -e 's/test://' -e 's/tests://' >> changelog.md
-
-                      elif echo "$line" | grep -qE "(chore:|build:|ci:)"; then
-                          echo "### 🔧 Maintenance" >> changelog.md
-                          echo "$line" | sed -e 's/chore://' -e 's/build://' -e 's/ci://' >> changelog.md
-
-                      else
-                          echo "### 📝 Other Changes" >> changelog.md
-                          echo "$line" >> changelog.md
-                      fi
-
-                      echo "" >> changelog.md
-                  done
+                  while IFS= read -r line; do
+                      [ -z "$line" ] && continue
+                      case "$(classify "$line")" in
+                          features) features="${features}${line}"$'\n' ;;
+                          fixes) fixes="${fixes}${line}"$'\n' ;;
+                          docs) docs="${docs}${line}"$'\n' ;;
+                          style) style="${style}${line}"$'\n' ;;
+                          refactor) refactor="${refactor}${line}"$'\n' ;;
+                          tests) tests="${tests}${line}"$'\n' ;;
+                          maintenance) maintenance="${maintenance}${line}"$'\n' ;;
+                          *) other="${other}${line}"$'\n' ;;
+                      esac
+                  done <<< "$commits"
 
                   commit_count=$(echo "$commits" | grep -c . || true)
 
-                  short_summary="$commit_count changes: "
-
-                  if echo "$commits" | grep -qE "(feat:|feature:|add:|new:)"; then
-                      short_summary="${short_summary}new features, "
+                  if [ "$commit_count" = "1" ]; then
+                      short_summary="1 cambio"
+                  else
+                      short_summary="$commit_count cambios"
                   fi
 
-                  if echo "$commits" | grep -qE "(fix:|bug:|patch:)"; then
-                      short_summary="${short_summary}bug fixes, "
+                  kinds=""
+                  [ -n "$features" ] && kinds="${kinds}novedades, "
+                  [ -n "$fixes" ] && kinds="${kinds}correcciones, "
+                  [ -n "$docs" ] && kinds="${kinds}documentación, "
+                  [ -n "$refactor" ] && kinds="${kinds}mejoras del código, "
+
+                  if [ -n "$kinds" ]; then
+                      short_summary="${short_summary}: $(echo "$kinds" | sed 's/, $//')"
                   fi
 
-                  if echo "$commits" | grep -qE "(docs:|doc:)"; then
-                      short_summary="${short_summary}documentation updates, "
-                  fi
+                  detailed_changes="Cambios de esta versión:"
 
-                  if echo "$commits" | grep -qE "(refactor:|optimize:)"; then
-                      short_summary="${short_summary}code improvements, "
-                  fi
-
-                  short_summary=$(echo "$short_summary" | sed 's/, $//')
-
-                  detailed_changes="Changes included in this version:"
-
-                  new_features=""
-                  bug_fixes=""
-                  documentation=""
-                  refactoring=""
-                  styling=""
-                  testing=""
-                  maintenance=""
-                  other_changes=""
-
-                  while IFS= read -r line; do
-
-                      if echo "$line" | grep -qE "(feat:|feature:|add:|new:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/feat://' -e 's/feature://' -e 's/add://' -e 's/new://')
-                          new_features="${new_features}${clean_line}"$'\n'
-
-                      elif echo "$line" | grep -qE "(fix:|bug:|patch:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/fix://' -e 's/bug://' -e 's/patch://')
-                          bug_fixes="${bug_fixes}${clean_line}"$'\n'
-
-                      elif echo "$line" | grep -qE "(docs:|doc:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/docs://' -e 's/doc://')
-                          documentation="${documentation}${clean_line}"$'\n'
-
-                      elif echo "$line" | grep -qE "(refactor:|optimize:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/refactor://' -e 's/optimize://')
-                          refactoring="${refactoring}${clean_line}"$'\n'
-
-                      elif echo "$line" | grep -qE "(style:|format:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/style://' -e 's/format://')
-                          styling="${styling}${clean_line}"$'\n'
-
-                      elif echo "$line" | grep -qE "(test:|tests:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/test://' -e 's/tests://')
-                          testing="${testing}${clean_line}"$'\n'
-
-                      elif echo "$line" | grep -qE "(chore:|build:|ci:)"; then
-                          clean_line=$(echo "$line" | sed -e 's/chore://' -e 's/build://' -e 's/ci://')
-                          maintenance="${maintenance}${clean_line}"$'\n'
-
-                      else
-                          other_changes="${other_changes}${line}"$'\n'
+                  add_section() {
+                      if [ -n "$2" ]; then
+                          detailed_changes="${detailed_changes}"$'\n\n'"$1"$'\n'"${2%$'\n'}"
                       fi
+                  }
 
-                  done <<< "$commits"
+                  add_section "✨ Novedades:" "$features"
+                  add_section "🐛 Correcciones:" "$fixes"
+                  add_section "📚 Documentación:" "$docs"
+                  add_section "♻️ Mejoras del código:" "$refactor"
+                  add_section "💄 Estilo:" "$style"
+                  add_section "🧪 Pruebas:" "$tests"
+                  add_section "🔧 Mantenimiento:" "$maintenance"
+                  add_section "📝 Otros cambios:" "$other"
 
-                  if [ -n "$new_features" ]; then
-                      detailed_changes="${detailed_changes}"$'\n\n'"✨ New Features:"$'\n'"${new_features}"
-                  fi
-
-                  if [ -n "$bug_fixes" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"🐛 Bug Fixes:"$'\n'"${bug_fixes}"
-                  fi
-
-                  if [ -n "$documentation" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"📚 Documentation:"$'\n'"${documentation}"
-                  fi
-
-                  if [ -n "$refactoring" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"♻️ Refactoring:"$'\n'"${refactoring}"
-                  fi
-
-                  if [ -n "$styling" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"💄 Styling:"$'\n'"${styling}"
-                  fi
-
-                  if [ -n "$testing" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"🧪 Testing:"$'\n'"${testing}"
-                  fi
-
-                  if [ -n "$maintenance" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"🔧 Maintenance:"$'\n'"${maintenance}"
-                  fi
-
-                  if [ -n "$other_changes" ]; then
-                      detailed_changes="${detailed_changes}"$'\n'"📝 Other Changes:"$'\n'"${other_changes}"
-                  fi
+                  echo "$short_summary"
+                  echo "$detailed_changes"
 
                   {
                       echo "short_summary<<EOF"
@@ -246,7 +173,7 @@ jobs:
                       echo "EOF"
                   } >> "$GITHUB_OUTPUT"
 
-            - name: Bump version intelligently
+            - name: Calcular la versión nueva
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               id: bump_version
               run: |
@@ -279,25 +206,25 @@ jobs:
                   echo "new_version=$new_version" >> "$GITHUB_OUTPUT"
                   echo "bump_type=$bump_type" >> "$GITHUB_OUTPUT"
 
-            - name: Update package.json version
+            - name: Actualizar la versión de package.json
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               run: |
                   npm version ${{ steps.bump_version.outputs.new_version }} --no-git-tag-version
 
-            - name: Update README.md version badge
+            - name: Actualizar la insignia de versión del README.md
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               run: |
                   new_version="${{ steps.bump_version.outputs.new_version }}"
 
                   sed -i "s/version-[0-9]\+\.[0-9]\+\.[0-9]\+/version-$new_version/g" README.md
 
-                  echo "✅ README.md updated with version $new_version"
+                  echo "✅ README.md actualizado con la versión $new_version"
 
             # ============================================================
             # CHANGELOG.JSON
             # ============================================================
 
-            - name: Update CHANGELOG.json
+            - name: Actualizar CHANGELOG.json
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               env:
                   NEW_VERSION: ${{ steps.bump_version.outputs.new_version }}
@@ -308,15 +235,15 @@ jobs:
                   current_date=$(date -u +"%Y-%m-%d")
 
                   echo "==========================================="
-                  echo "📝 Updating CHANGELOG.json"
+                  echo "📝 Actualizando CHANGELOG.json"
                   echo "==========================================="
 
-                  echo "Version: $NEW_VERSION"
-                  echo "Type: $BUMP_TYPE"
+                  echo "Versión: $NEW_VERSION"
+                  echo "Tipo: $BUMP_TYPE"
 
                   # Crear CHANGELOG.json si no existe
                   if [ ! -f CHANGELOG.json ]; then
-                      echo "📝 CHANGELOG.json no existe."
+                      echo "📝 CHANGELOG.json no existe: se crea."
                       echo "[]" > CHANGELOG.json
                   fi
 
@@ -329,13 +256,13 @@ jobs:
                   # Obtener el título de la versión
                   case "$BUMP_TYPE" in
                     major)
-                      VERSION_TITLE="# 🚨 MAJOR: Bump version to $NEW_VERSION"
+                      VERSION_TITLE="# 🚨 MAJOR: versión $NEW_VERSION"
                       ;;
                     minor)
-                      VERSION_TITLE="# ✨ MINOR: Bump version to $NEW_VERSION"
+                      VERSION_TITLE="# ✨ MINOR: versión $NEW_VERSION"
                       ;;
                     *)
-                      VERSION_TITLE="# 🔧 PATCH: Bump version to $NEW_VERSION"
+                      VERSION_TITLE="# 🔧 PATCH: versión $NEW_VERSION"
                       ;;
                   esac
 
@@ -377,8 +304,13 @@ jobs:
             # COMMIT
             # ============================================================
 
-            - name: Commit version bump
+            - name: Hacer el commit de la versión
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
+              env:
+                  BUMP_TYPE: ${{ steps.bump_version.outputs.bump_type }}
+                  NEW_VERSION: ${{ steps.bump_version.outputs.new_version }}
+                  SHORT_SUMMARY: ${{ steps.changelog.outputs.short_summary }}
+                  DETAILED_CHANGES: ${{ steps.changelog.outputs.detailed_changes }}
               run: |
                   git config --local user.email "action@github.com"
                   git config --local user.name "🤖 Auto Version Bot"
@@ -388,51 +320,46 @@ jobs:
                   if ! git diff --quiet package.json; then
                       git add package.json
                       changed_files="$changed_files package.json"
-                      echo "✅ package.json added to commit"
+                      echo "✅ package.json añadido al commit"
                   fi
 
                   if [ -f CHANGELOG.json ] && ! git diff --quiet CHANGELOG.json; then
                       git add CHANGELOG.json
                       changed_files="$changed_files CHANGELOG.json"
-                      echo "✅ CHANGELOG.json added to commit"
+                      echo "✅ CHANGELOG.json añadido al commit"
                   fi
 
                   if [ -f README.md ] && ! git diff --quiet README.md; then
                       git add README.md
                       changed_files="$changed_files README.md"
-                      echo "✅ README.md added to commit"
-                  fi
-
-                  if [ -f changelog.md ]; then
-                      rm changelog.md
-                      echo "🗑️ temporary changelog.md removed"
+                      echo "✅ README.md añadido al commit"
                   fi
 
                   if git diff --quiet && git diff --cached --quiet; then
-                      echo "❌ No changes to commit"
+                      echo "❌ No hay cambios para el commit"
                       exit 0
                   fi
 
-                  bump_type="${{ steps.bump_version.outputs.bump_type }}"
-                  new_version="${{ steps.bump_version.outputs.new_version }}"
-                  short_summary="${{ steps.changelog.outputs.short_summary }}"
-                  detailed_changes="${{ steps.changelog.outputs.detailed_changes }}"
+                  bump_type="$BUMP_TYPE"
+                  new_version="$NEW_VERSION"
+                  short_summary="$SHORT_SUMMARY"
+                  detailed_changes="$DETAILED_CHANGES"
 
                   case "$bump_type" in
                     major)
-                      commit_title="🚨 MAJOR: Bump version to $new_version"
+                      commit_title="🚨 MAJOR: versión $new_version"
                       ;;
 
                     minor)
-                      commit_title="✨ MINOR: Bump version to $new_version"
+                      commit_title="✨ MINOR: versión $new_version"
                       ;;
 
                     *)
-                      commit_title="🔧 PATCH: Bump version to $new_version"
+                      commit_title="🔧 PATCH: versión $new_version"
                       ;;
                   esac
 
-                  echo "📝 Making commit with files:$changed_files"
+                  echo "📝 Commit con los archivos:$changed_files"
 
                   git commit \
                     -m "$commit_title" \
@@ -447,7 +374,7 @@ jobs:
             # TAG
             # ============================================================
 
-            - name: Create Release Tag
+            - name: Crear la etiqueta de la versión
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               run: |
                   git tag "v${{ steps.bump_version.outputs.new_version }}"
@@ -457,7 +384,7 @@ jobs:
             # RELEASE
             # ============================================================
 
-            - name: Create GitHub Release
+            - name: Crear la release de GitHub
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               run: |
                   new_version="${{ steps.bump_version.outputs.new_version }}"
@@ -466,21 +393,21 @@ jobs:
                   case "$bump_type" in
                     major)
                       release_type="🚨 MAJOR"
-                      change_type="Breaking Changes"
+                      change_type="Cambios incompatibles"
                       ;;
 
                     minor)
                       release_type="✨ MINOR"
-                      change_type="New Features"
+                      change_type="Novedades"
                       ;;
 
                     *)
                       release_type="🔧 PATCH"
-                      change_type="Bug Fixes/Improvements"
+                      change_type="Correcciones y mejoras"
                       ;;
                   esac
 
-                  release_body="🎉 Automatic version release - $release_type"$'\n\n'"This version has been automatically generated on push to dev branch."$'\n\n'"**Change type:** $change_type"$'\n'"**Commit:** ${{ github.sha }}"$'\n'"**Author:** @${{ github.actor }}"
+                  release_body="🎉 Versión automática - $release_type"$'\n\n'"Esta versión se ha generado sola al subir a la rama dev."$'\n\n'"**Tipo de cambio:** $change_type"$'\n'"**Commit:** ${{ github.sha }}"$'\n'"**Autor:** @${{ github.actor }}"
 
                   curl -L \
                     -X POST \
@@ -490,11 +417,11 @@ jobs:
                     "https://api.github.com/repos/${{ github.repository }}/releases" \
                     -d "{
                       \"tag_name\": \"v$new_version\",
-                      \"name\": \"Version $new_version\",
+                      \"name\": \"Versión $new_version\",
                       \"body\": $(echo "$release_body" | jq -Rs .),
                       \"draft\": false,
                       \"prerelease\": false,
                       \"generate_release_notes\": true
                     }"
 
-                  echo "✅ GitHub Release created successfully for version $new_version"
+                  echo "✅ Release de GitHub creada para la versión $new_version"
