@@ -2,655 +2,655 @@
   {
     "version": "1.7.32",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.32\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(cuentas): los inicios de sesión se abren en una ventana de la app (y no en el navegador) y, cuando a una cuenta le faltan permisos, un botón de volver a iniciar sesión que recarga la sección al conectarla\n",
+    "description": "# 🔧 PATCH: versión 1.7.32\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(cuentas): los inicios de sesión se abren en una ventana de la app (y no en el navegador) y, cuando a una cuenta le faltan permisos, un botón de volver a iniciar sesión que recarga la sección al conectarla\n",
     "date": "2026-12-18"
   },
   {
     "version": "1.7.31",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.31\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): recompensas de Kick en el panel del directo (crearlas, editarlas, pausarlas, desactivarlas y borrarlas); las que no son de Wavyn ya no desconectan la cuenta al intentar cambiarlas, y las de Twitch se abren en su panel\n",
+    "description": "# 🔧 PATCH: versión 1.7.31\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): recompensas de Kick en el panel del directo (crearlas, editarlas, pausarlas, desactivarlas y borrarlas); las que no son de Wavyn ya no desconectan la cuenta al intentar cambiarlas, y las de Twitch se abren en su panel\n",
     "date": "2026-12-18"
   },
   {
     "version": "1.7.30",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.30\n4 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(docs): ajustar formato en la sección de arquitectura y versiones del README\n- feat(moderation): solicitudes de desbaneo (aceptar o rechazar con respuesta) y términos bloqueados de Twitch en la página de moderación, y etiquetas del directo de Twitch y Kick en el panel del directo\n- feat(multi-chat): encuestas y predicciones de Twitch en el panel del directo (crearlas, verlas en directo, terminarlas, cerrar apuestas y elegir el ganador); las de Kick, en su chat\n- feat(multi-chat): más comandos de Twitch (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; en Kick abren su chat), autocompletado de @usuario con quienes han escrito y ↑/↓ para repetir lo enviado\n",
+    "description": "# 🔧 PATCH: versión 1.7.30\n4 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(docs): ajustar formato en la sección de arquitectura y versiones del README\n- feat(moderation): solicitudes de desbaneo (aceptar o rechazar con respuesta) y términos bloqueados de Twitch en la página de moderación, y etiquetas del directo de Twitch y Kick en el panel del directo\n- feat(multi-chat): encuestas y predicciones de Twitch en el panel del directo (crearlas, verlas en directo, terminarlas, cerrar apuestas y elegir el ganador); las de Kick, en su chat\n- feat(multi-chat): más comandos de Twitch (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; en Kick abren su chat), autocompletado de @usuario con quienes han escrito y ↑/↓ para repetir lo enviado\n",
     "date": "2026-12-18"
   },
   {
     "version": "1.7.29",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.29\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): el botón de fijar mensaje pasa de la cabecera al campo del chat, junto al de anuncio, y abre el modal con lo escrito; y /pin [30s…30m] <mensaje> para enviarlo y fijarlo en Twitch (en Kick abre su chat)\n- feat(multi-chat): anuncios con /announcement [color] <mensaje> (y /announceblue...) y con el botón del megáfono del campo, que elige el color; en Kick, que no tiene anuncios, se envían como mensaje\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /timeout, /ban, /unban) en los chats seleccionados, con sugerencias al escribir /; lo que Kick no deja hacer desde otra app abre su chat\n",
+    "description": "# 🔧 PATCH: versión 1.7.29\n3 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): el botón de fijar mensaje pasa de la cabecera al campo del chat, junto al de anuncio, y abre el modal con lo escrito; y /pin [30s…30m] <mensaje> para enviarlo y fijarlo en Twitch (en Kick abre su chat)\n- feat(multi-chat): anuncios con /announcement [color] <mensaje> (y /announceblue...) y con el botón del megáfono del campo, que elige el color; en Kick, que no tiene anuncios, se envían como mensaje\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /timeout, /ban, /unban) en los chats seleccionados, con sugerencias al escribir /; lo que Kick no deja hacer desde otra app abre su chat\n",
     "date": "2026-12-18"
   },
   {
     "version": "1.7.28",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.28\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): botón del directo junto a los de modos y configuración: el título a la vez en Twitch, Kick y YouTube, y la categoría de Twitch y Kick; lo que una plataforma no deja cambiar se abre en su página\n- feat(moderation): panel de moderación con el historial del canal (sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo), filtros por plataforma y tipo, y en directo\n- feat(multi-chat): botón de los modos del chat de Twitch (lento, seguidores, suscriptores, emotes, únicos y escudo) junto al de configuración, abiertos de uno en uno; los de Kick se cambian en su chat\n",
+    "description": "# 🔧 PATCH: versión 1.7.28\n3 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): botón del directo junto a los de modos y configuración: el título a la vez en Twitch, Kick y YouTube, y la categoría de Twitch y Kick; lo que una plataforma no deja cambiar se abre en su página\n- feat(moderation): panel de moderación con el historial del canal (sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo), filtros por plataforma y tipo, y en directo\n- feat(multi-chat): botón de los modos del chat de Twitch (lento, seguidores, suscriptores, emotes, únicos y escudo) junto al de configuración, abiertos de uno en uno; los de Kick se cambian en su chat\n",
     "date": "2026-12-17"
   },
   {
     "version": "1.7.27",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.27\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(desktop): la ventana ya no se abre al iniciar Windows si está desactivado, y se quitan los restos de Electron\n",
+    "description": "# 🔧 PATCH: versión 1.7.27\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(desktop): la ventana ya no se abre al iniciar Windows si está desactivado, y se quitan los restos de Electron\n",
     "date": "2026-12-17"
   },
   {
     "version": "1.7.26",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.26\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): ficha de usuario al pulsar su nombre: desde cuándo sigue el canal, sus sanciones y sus mensajes\n",
+    "description": "# 🔧 PATCH: versión 1.7.26\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): ficha de usuario al pulsar su nombre: desde cuándo sigue el canal, sus sanciones y sus mensajes\n",
     "date": "2026-12-16"
   },
   {
     "version": "1.7.25",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.25\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(chat): logo del canal en los mensajes de un chat compartido, con la opción de ocultar los de otros canales en los overlays; los canjes pasan a llamarse recompensas reclamadas\n- feat(404): página de error 404 con el diseño de la aplicación\n",
+    "description": "# 🔧 PATCH: versión 1.7.25\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(chat): logo del canal en los mensajes de un chat compartido, con la opción de ocultar los de otros canales en los overlays; los canjes pasan a llamarse recompensas reclamadas\n- feat(404): página de error 404 con el diseño de la aplicación\n",
     "date": "2026-12-16"
   },
   {
     "version": "1.7.24",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.24\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(window): barra arriba de la ventana como la de un navegador: inicio, atrás, adelante y la ruta de la página sin el origen\n",
+    "description": "# 🔧 PATCH: versión 1.7.24\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(window): barra arriba de la ventana como la de un navegador: inicio, atrás, adelante y la ruta de la página sin el origen\n",
     "date": "2026-12-14"
   },
   {
     "version": "1.7.23",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.23\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(update): tras instalar, la ventana se abre en /update con el aviso de la versión instalada en vez de volver a mostrar el progreso\n",
+    "description": "# 🔧 PATCH: versión 1.7.23\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(update): tras instalar, la ventana se abre en /update con el aviso de la versión instalada en vez de volver a mostrar el progreso\n",
     "date": "2026-12-14"
   },
   {
     "version": "1.7.22",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.22\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(update): la página de la instalación se muestra antes de cerrar la app, y solo hay una ventana de la app a la vez\n",
+    "description": "# 🔧 PATCH: versión 1.7.22\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(update): la página de la instalación se muestra antes de cerrar la app, y solo hay una ventana de la app a la vez\n",
     "date": "2026-12-14"
   },
   {
     "version": "1.7.21",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.21\n2 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  pnpm 12.29.0\n\n📝 Other Changes:\n- feat(window): la aplicación se abre en su propia ventana (WebView2, wry) en vez de en el navegador\n",
+    "description": "# 🔧 PATCH: versión 1.7.21\n2 cambios\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  pnpm 12.29.0\n\n📝 Otros cambios:\n- feat(window): la aplicación se abre en su propia ventana (WebView2, wry) en vez de en el navegador\n",
     "date": "2026-12-14"
   },
   {
     "version": "1.7.20",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.20\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(icon-picker): la búsqueda queda fija arriba del selector de iconos y solo se desplaza la cuadrícula\n",
+    "description": "# 🔧 PATCH: versión 1.7.20\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(icon-picker): la búsqueda queda fija arriba del selector de iconos y solo se desplaza la cuadrícula\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.19",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.19\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(tray): the dot of an available update is drawn on the icon of the tray (with_update_dot), as the one of Wavyn-APP-update.ico: without that icon nor scripts/create-update-icon.mjs, icojs and sharp\n",
+    "description": "# 🔧 PATCH: versión 1.7.19\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(tray): el punto de actualización disponible se dibuja sobre el icono de la bandeja (with_update_dot), como el de Wavyn-APP-update.ico: sin ese icono ni scripts/create-update-icon.mjs, icojs y sharp\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.18",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.18\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- test(tray): every icon of the tray and its menu loads, also the one of an available update\n",
+    "description": "# 🔧 PATCH: versión 1.7.18\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- test(tray): cargan todos los iconos de la bandeja y de su menú, también el de actualización disponible\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.17",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.17\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(panel): the transitions of the controls back to 0.15 s (the knob of the switches 0.18 s), still without box-shadow\n- fix(update): the card of the installation page keeps its size in every step: the log takes the rest of the height and the message keeps its place\n",
+    "description": "# 🔧 PATCH: versión 1.7.17\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- style(panel): las transiciones de los controles vuelven a 0,15 s (la bola de los interruptores, 0,18 s), todavía sin box-shadow\n- fix(update): la tarjeta de la página de instalación mantiene su tamaño en todos los pasos: el registro ocupa el resto de la altura y el mensaje no se mueve\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.16",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.16\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(panel): faster transitions of the controls (0.1 s, the knob of the switches 0.12 s) and without box-shadow: the glow of the active buttons changes at once instead of being repainted on every frame\n",
+    "description": "# 🔧 PATCH: versión 1.7.16\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- style(panel): transiciones más rápidas de los controles (0,1 s; la bola de los interruptores, 0,12 s) y sin box-shadow: el brillo de los botones activos cambia al momento en vez de repintarse en cada fotograma\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.15",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.15\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the icon of the version is white as the rest: disabled, Windows dims it\n",
+    "description": "# 🔧 PATCH: versión 1.7.15\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): el icono de la versión es blanco como los demás: desactivado, Windows lo atenuaba\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.14",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.14\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the name of the app at the top of the menu is enabled and opens the app: Windows drew its icon in grey, as a disabled item\n",
+    "description": "# 🔧 PATCH: versión 1.7.14\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): el nombre de la app arriba del menú está activado y abre la app: Windows dibujaba su icono en gris, como un elemento desactivado\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.13",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.13\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(vscode): the pnpm self-update task runs pnpm.ps1 with the execution policy bypassed, as the other PowerShell tasks\n",
+    "description": "# 🔧 PATCH: versión 1.7.13\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(vscode): la tarea de actualizar pnpm ejecuta pnpm.ps1 saltándose la directiva de ejecución, como las demás tareas de PowerShell\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.12",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(desktop): the server in Rust, inside the exe (desktop/src/server): SQLite (rusqlite), the WebSocket of the overlays (5181), the API at /api of 5180, StreamElements, Twitch EventSub, Kick, YouTube, OAuth, alerts, chat and storage; without Node, its command channel (5182) nor its API (5183)\n",
+    "description": "# 🔧 PATCH: versión 1.7.12\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): el servidor en Rust, dentro del exe (desktop/src/server): SQLite (rusqlite), el WebSocket de los overlays (5181), la API en /api del 5180, StreamElements, Twitch EventSub, Kick, YouTube, OAuth, alertas, chat y almacenamiento; sin Node, su canal de comandos (5182) ni su API (5183)\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.11",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.11\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(desktop): the app in Rust instead of Electron and Next.js, as pedidos-windows: one exe (desktop/) serves the React Router SPA on localhost:5180, passes /api to the server, starts and closes it, and keeps the tray, the notifications, the ports check, the single instance, starting with Windows and the updates\n",
+    "description": "# 🔧 PATCH: versión 1.7.11\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): la app en Rust en lugar de Electron y Next.js, como pedidos-windows: un exe (desktop/) sirve la SPA de React Router en localhost:5180, pasa /api al servidor, lo arranca y lo cierra, y mantiene la bandeja, las notificaciones, la comprobación de puertos, la instancia única, el inicio con Windows y las actualizaciones\n",
     "date": "2026-12-10"
   },
   {
     "version": "1.7.10",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.10\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(sentry): only in the installed app (production); in development Electron, the backend and the pages leave it off, so what is being edited doesn't report its errors\n",
+    "description": "# 🔧 PATCH: versión 1.7.10\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(sentry): solo en la app instalada (producción); en desarrollo, Electron, el backend y las páginas lo dejan apagado para que lo que se está editando no envíe sus errores\n",
     "date": "2026-12-09"
   },
   {
     "version": "1.7.9",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.9\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the notification of an up to date app says the latest version is installed\n",
+    "description": "# 🔧 PATCH: versión 1.7.9\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): la notificación de app al día dice que está instalada la última versión\n",
     "date": "2026-12-09"
   },
   {
     "version": "1.7.8",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.8\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(tray): the icons of the actions white again, gray only the disabled version\n",
+    "description": "# 🔧 PATCH: versión 1.7.8\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): los iconos de las acciones vuelven a ser blancos; en gris, solo la versión desactivada\n",
     "date": "2026-12-09"
   },
   {
     "version": "1.7.7",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(scripts): the installed app has every package Next.js traced, so its API routes find @sentry/nextjs again\n",
+    "description": "# 🔧 PATCH: versión 1.7.7\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(scripts): la app instalada lleva todos los paquetes que traza Next.js, así que sus rutas de la API vuelven a encontrar @sentry/nextjs\n",
     "date": "2026-12-08"
   },
   {
     "version": "1.7.6",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.6\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(scripts): the check of the native binary of better-sqlite3 also finds its prebuilds\n",
+    "description": "# 🔧 PATCH: versión 1.7.6\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(scripts): la comprobación del binario nativo de better-sqlite3 también encuentra sus prebuilds\n",
     "date": "2026-12-08"
   },
   {
     "version": "1.7.5",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.5\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(sentry): no commits set on the release (Sentry has no GitHub repository connected)\n",
+    "description": "# 🔧 PATCH: versión 1.7.5\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(sentry): sin commits en la release (Sentry no tiene ningún repositorio de GitHub conectado)\n",
     "date": "2026-12-08"
   },
   {
     "version": "1.7.4",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.4\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(instrumentation): the notifier of the application status starts with Next.js again, from src/instrumentation.ts\n",
+    "description": "# 🔧 PATCH: versión 1.7.4\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(instrumentation): el notificador del estado de la aplicación vuelve a arrancar con Next.js, desde src/instrumentation.ts\n",
     "date": "2026-12-08"
   },
   {
     "version": "1.7.3",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.3\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(sentry): the errors of Electron, the backend, Next.js and the pages (panel and overlays) to Sentry\n",
+    "description": "# 🔧 PATCH: versión 1.7.3\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(sentry): los errores de Electron, el backend, Next.js y las páginas (panel y overlays), a Sentry\n",
     "date": "2026-12-08"
   },
   {
     "version": "1.7.2",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(vscode): update pnpm before installing dependencies when the project opens\n",
+    "description": "# 🔧 PATCH: versión 1.7.2\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(vscode): actualizar pnpm antes de instalar las dependencias al abrir el proyecto\n",
     "date": "2026-12-08"
   },
   {
     "version": "1.7.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.7.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(launcher): no new browser window when Wavyn - APP is already open\n",
+    "description": "# 🔧 PATCH: versión 1.7.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(launcher): sin ventana nueva del navegador cuando Wavyn - APP ya está abierta\n",
     "date": "2026-12-05"
   },
   {
     "version": "1.7.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.7.0\n4 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add a View button for the activity feed and multi chat on the home page\n-  show the event time in the activity feed, with relative time for the last 24 hours\n\n🐛 Bug Fixes:\n-  recover StreamElements activities and keep each event's real time\n\n📝 Other Changes:\n- chore(deps): update all packages to their latest versions\n",
+    "description": "# ✨ MINOR: versión 1.7.0\n4 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n-  botón Ver del feed de actividad y del multi chat en la página de inicio\n-  la hora del evento en el feed de actividad, con tiempo relativo en las últimas 24 horas\n\n🐛 Correcciones:\n-  recuperar las actividades de StreamElements y mantener la hora real de cada evento\n\n📝 Otros cambios:\n- chore(deps): actualizar todos los paquetes a su última versión\n",
     "date": "2026-12-05"
   },
   {
     "version": "1.6.2",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.6.2\n2 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  delete the previous version's resources before installing\n-  show the update button on the home page when a new version exists\n",
+    "description": "# 🔧 PATCH: versión 1.6.2\n2 cambios: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  borrar los recursos de la versión anterior antes de instalar\n-  mostrar el botón de actualizar en la página de inicio cuando hay una versión nueva\n",
     "date": "2026-11-24"
   },
   {
     "version": "1.6.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.6.1\n2 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  show the version from package.json on the home page\n-  stop the reload loop when the running version changes\n",
+    "description": "# 🔧 PATCH: versión 1.6.1\n2 cambios: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  mostrar la versión de package.json en la página de inicio\n-  parar el bucle de recargas cuando cambia la versión en ejecución\n",
     "date": "2026-11-24"
   },
   {
     "version": "1.6.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.6.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  channel points, chat events, connection health and app polish\n\n📝 Other Changes:\n- chore(deps): update all packages to their latest versions\n",
+    "description": "# ✨ MINOR: versión 1.6.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  puntos del canal, eventos del chat, salud de las conexiones y pulido de la app\n\n📝 Otros cambios:\n- chore(deps): actualizar todos los paquetes a su última versión\n",
     "date": "2026-11-24"
   },
   {
     "version": "1.5.2",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.5.2\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  detect occupied ports on Windows builds without listen state\n",
+    "description": "# 🔧 PATCH: versión 1.5.2\n1 cambio: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  detectar los puertos ocupados en las versiones de Windows sin estado de escucha\n",
     "date": "2026-11-08"
   },
   {
     "version": "1.5.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.5.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  stop electron:dist cleanly when the release check fails\n",
+    "description": "# 🔧 PATCH: versión 1.5.1\n1 cambio: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  parar electron:dist limpiamente cuando falla la comprobación de la release\n",
     "date": "2026-11-08"
   },
   {
     "version": "1.5.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance dist-new-version script with --check option and improve commit verification\n",
+    "description": "# ✨ MINOR: versión 1.5.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar el script dist-new-version con la opción --check y mejorar la comprobación de commits\n",
     "date": "2026-11-08"
   },
   {
     "version": "1.4.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.4.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add Activity Feed panel with filtering and pagination\n",
+    "description": "# ✨ MINOR: versión 1.4.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  panel de feed de actividad con filtros y paginación\n",
     "date": "2026-11-08"
   },
   {
     "version": "1.3.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.3.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- perf: reduce installer size and speed up file copy step\n",
+    "description": "# 🔧 PATCH: versión 1.3.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- perf: instalador más pequeño y paso de copia de archivos más rápido\n",
     "date": "2026-11-08"
   },
   {
     "version": "1.3.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.3.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add source channel information and profile image handling for Twitch chat messages\n-  implement OAuth token management and chat message sending functionality\n",
+    "description": "# ✨ MINOR: versión 1.3.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  información del canal de origen y foto de perfil en los mensajes del chat de Twitch\n-  gestión de los tokens OAuth y envío de mensajes al chat\n",
     "date": "2026-11-08"
   },
   {
     "version": "1.2.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.2.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add Pagination component for page navigation with editable input\n\n📝 Other Changes:\n- Refactor and reorganize code structure\n",
+    "description": "# ✨ MINOR: versión 1.2.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  componente de paginación para navegar entre páginas, con campo editable\n\n📝 Otros cambios:\n- Reorganización de la estructura del código\n",
     "date": "2026-10-26"
   },
   {
     "version": "1.1.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.1.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor platform connection status and moderation modal components\n",
+    "description": "# 🔧 PATCH: versión 1.1.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- Reorganización de los componentes del estado de conexión de las plataformas y del modal de moderación\n",
     "date": "2026-10-26"
   },
   {
     "version": "1.1.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 1.1.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add pinning functionality for chat messages on Twitch\n",
+    "description": "# ✨ MINOR: versión 1.1.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  fijar mensajes del chat en Twitch\n",
     "date": "2026-10-25"
   },
   {
     "version": "1.0.3",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.0.3\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor styles and components for improved layout and functionality\n- Remove unused alert editor styles and components\n",
+    "description": "# 🔧 PATCH: versión 1.0.3\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- Reorganización de estilos y componentes para mejorar el diseño y el funcionamiento\n- Quitar estilos y componentes del editor de alertas que no se usaban\n",
     "date": "2026-10-25"
   },
   {
     "version": "1.0.2",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.0.2\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update TODO list with additional tasks and improvements\n",
+    "description": "# 🔧 PATCH: versión 1.0.2\n1 cambio\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  actualizar la lista de TODO con más tareas y mejoras\n",
     "date": "2026-10-25"
   },
   {
     "version": "1.0.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 1.0.1\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update version to 1.0.0 in README and package.json\n",
+    "description": "# 🔧 PATCH: versión 1.0.1\n1 cambio\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  actualizar la versión a 1.0.0 en el README y package.json\n",
     "date": "2026-10-25"
   },
   {
     "version": "1.0.0",
     "type": "major",
-    "description": "# 🚨 MAJOR: Bump version to 1.0.0\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Add new styles for components: CodeTabs, ConnectionStatus, PageHeader, Panel, and Mixins\n- New app redesign and code optimization\n",
+    "description": "# 🚨 MAJOR: versión 1.0.0\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- Estilos nuevos para los componentes CodeTabs, ConnectionStatus, PageHeader, Panel y Mixins\n- Nuevo diseño de la app y optimización del código\n",
     "date": "2026-10-25"
   },
   {
     "version": "0.52.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.52.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement custom finish page with desktop shortcut option management\n",
+    "description": "# ✨ MINOR: versión 0.52.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  página final del instalador propia, con la opción de crear el acceso directo en el escritorio\n",
     "date": "2026-10-24"
   },
   {
     "version": "0.51.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.51.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update task configurations and add git update script for repository management\n-  add git update script for repository management\n",
+    "description": "# ✨ MINOR: versión 0.51.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la configuración de las tareas y añadir un script de git para actualizar el repositorio\n-  script de git para actualizar el repositorio\n",
     "date": "2026-10-23"
   },
   {
     "version": "0.50.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.50.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance notification handling and cleanup unused code\n",
+    "description": "# ✨ MINOR: versión 0.50.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar la gestión de las notificaciones y limpiar código que no se usaba\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.49.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.49.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement vertical chat overlay with customizable settings and UI enhancements\n",
+    "description": "# ✨ MINOR: versión 0.49.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  overlay de chat vertical con ajustes personalizables y mejoras de la interfaz\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.48.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.48.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance installation process with detailed steps and cleanup for previous version\n",
+    "description": "# ✨ MINOR: versión 0.48.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar la instalación con pasos detallados y limpieza de la versión anterior\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.47.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.47.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer script to include detailed installation steps and improve UI styles for update progress\n",
+    "description": "# ✨ MINOR: versión 0.47.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  el script del instalador muestra los pasos de la instalación y mejora los estilos del progreso de la actualización\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.46.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.46.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to correct file path separators and include necessary files\n",
+    "description": "# ✨ MINOR: versión 0.46.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  corregir los separadores de rutas en los scripts del instalador e incluir los archivos necesarios\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.45.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.45.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer scripts to include custom installer and improve installation directory handling\n",
+    "description": "# ✨ MINOR: versión 0.45.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  los scripts del instalador incluyen el instalador propio y mejoran la gestión de la carpeta de instalación\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.44.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.44.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  refactor installer scripts and add focus handling for installation directory\n",
+    "description": "# ✨ MINOR: versión 0.44.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  reorganizar los scripts del instalador y gestionar el foco de la carpeta de instalación\n",
     "date": "2026-10-20"
   },
   {
     "version": "0.43.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.43.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update turbo dependency to version 2.11.9 in package.json and pnpm-lock.yaml\n-  migrate markdownlint configuration to separate file and remove inline settings\n",
+    "description": "# ✨ MINOR: versión 0.43.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar turbo a la versión 2.11.9 en package.json y pnpm-lock.yaml\n-  pasar la configuración de markdownlint a un archivo aparte y quitar la de línea\n",
     "date": "2026-10-19"
   },
   {
     "version": "0.42.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.42.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  update path resolution for proto file and improve fetch request formatting\n",
+    "description": "# 🔧 PATCH: versión 0.42.1\n1 cambio: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  actualizar cómo se resuelve la ruta del archivo proto y mejorar el formato de las peticiones fetch\n",
     "date": "2026-10-18"
   },
   {
     "version": "0.42.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.42.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add task to fix GIF shadow in event display\n",
+    "description": "# ✨ MINOR: versión 0.42.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  tarea de arreglar la sombra de los GIF en los eventos\n",
     "date": "2026-10-18"
   },
   {
     "version": "0.41.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.41.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add moderation routes for Kick and YouTube, implement custom overlay components, and enhance social media card functionality\n\n🐛 Bug Fixes:\n-  adjust formatting of TODO items for better readability\n",
+    "description": "# ✨ MINOR: versión 0.41.0\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n-  rutas de moderación de Kick y YouTube, componentes de overlay propios y mejoras de la tarjeta de redes sociales\n\n🐛 Correcciones:\n-  ajustar el formato de los TODO para leerlos mejor\n",
     "date": "2026-10-18"
   },
   {
     "version": "0.40.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.40.1\n1 changes: \n\nChanges included in this version:\n💄 Styling:\n-  update disabled state opacity and comment out pointer-events for consistency across panels\n",
+    "description": "# 🔧 PATCH: versión 0.40.1\n1 cambio\n\nCambios de esta versión:\n💄 Estilo:\n-  actualizar la opacidad del estado desactivado y comentar pointer-events para que todos los paneles se comporten igual\n",
     "date": "2026-10-11"
   },
   {
     "version": "0.40.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.40.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with new icon picker and improved styling options\n",
+    "description": "# ✨ MINOR: versión 0.40.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar los ajustes de redes sociales con un selector de iconos nuevo y más opciones de estilo\n",
     "date": "2026-10-11"
   },
   {
     "version": "0.39.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.39.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance social media settings with alignment and color options\n",
+    "description": "# ✨ MINOR: versión 0.39.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar los ajustes de redes sociales con opciones de alineación y color\n",
     "date": "2026-10-11"
   },
   {
     "version": "0.38.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.38.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor Social Media Panel styles and introduce Social Media Fields\n",
+    "description": "# 🔧 PATCH: versión 0.38.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- Reorganización de los estilos del panel de redes sociales y campos nuevos de redes sociales\n",
     "date": "2026-10-11"
   },
   {
     "version": "0.38.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.38.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add social media overlay functionality\n",
+    "description": "# ✨ MINOR: versión 0.38.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  overlay de redes sociales\n",
     "date": "2026-10-11"
   },
   {
     "version": "0.37.2",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.37.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(update): add download progress bar for update status\n",
+    "description": "# 🔧 PATCH: versión 0.37.2\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(update): barra de progreso de la descarga en el estado de la actualización\n",
     "date": "2026-10-10"
   },
   {
     "version": "0.37.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.37.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(twitch): implement moderation features including ban, timeout, warn, and delete message actions\n",
+    "description": "# 🔧 PATCH: versión 0.37.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(twitch): moderación con baneo, timeout, aviso y borrado de mensajes\n",
     "date": "2026-10-10"
   },
   {
     "version": "0.37.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.37.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add new components for Be Right Back, Ending, and Starting Soon screens with corresponding styles\n",
+    "description": "# ✨ MINOR: versión 0.37.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  componentes nuevos de las pantallas Vuelvo enseguida, Final y Empezamos pronto, con sus estilos\n",
     "date": "2026-10-09"
   },
   {
     "version": "0.36.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.36.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification handling for port recovery and updates\n",
+    "description": "# ✨ MINOR: versión 0.36.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  notificaciones de la recuperación de puertos y de las actualizaciones\n",
     "date": "2026-10-09"
   },
   {
     "version": "0.35.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.35.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement notification protocol handling and improve port recovery process\n-  add port occupation handling and notification system for service recovery\n",
+    "description": "# ✨ MINOR: versión 0.35.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  gestión del protocolo de notificaciones y mejora de la recuperación de puertos\n-  gestión de los puertos ocupados y notificaciones para recuperar el servicio\n",
     "date": "2026-10-09"
   },
   {
     "version": "0.34.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.34.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add public resources from Electron to Next.js\n",
+    "description": "# ✨ MINOR: versión 0.34.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  recursos públicos de Electron a Next.js\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.33.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.33.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update Next.js resource copying to exclude node_modules\n",
+    "description": "# ✨ MINOR: versión 0.33.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  la copia de los recursos de Next.js excluye node_modules\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.32.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.32.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline uninstallation process and simplify Next.js resource copying\n",
+    "description": "# ✨ MINOR: versión 0.32.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  simplificar la desinstalación y la copia de los recursos de Next.js\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.31.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.31.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add notification handling for Windows platform\n",
+    "description": "# ✨ MINOR: versión 0.31.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  notificaciones en Windows\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.30.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.30.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance build process and add better-sqlite3 support\n",
+    "description": "# ✨ MINOR: versión 0.30.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar la compilación y añadir better-sqlite3\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.29.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.29.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement overlays for Be Right Back, Ending, and Starting Soon settings management\n",
+    "description": "# ✨ MINOR: versión 0.29.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  overlays de los ajustes de Vuelvo enseguida, Final y Empezamos pronto\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.28.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.28.0\n2 changes: new features, bug fixes\n\nChanges included in this version:\n\n✨ New Features:\n-  add hooks for Be Right Back, Ending, and Starting Soon settings management\n\n🐛 Bug Fixes:\n-  correct file path and settings key for Be Right Back API\n",
+    "description": "# ✨ MINOR: versión 0.28.0\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n-  hooks para los ajustes de Vuelvo enseguida, Final y Empezamos pronto\n\n🐛 Correcciones:\n-  corregir la ruta del archivo y la clave de ajustes de la API de Vuelvo enseguida\n",
     "date": "2026-10-08"
   },
   {
     "version": "0.27.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.27.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update modal styles for improved accessibility and visual consistency\n",
+    "description": "# ✨ MINOR: versión 0.27.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  estilos de los modales más accesibles y coherentes\n",
     "date": "2026-10-07"
   },
   {
     "version": "0.26.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.26.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add image URL support and enhance event panel styling\n",
+    "description": "# ✨ MINOR: versión 0.26.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  URL de imagen en los eventos y mejor estilo del panel de eventos\n",
     "date": "2026-10-07"
   },
   {
     "version": "0.25.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.25.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement update notification system with changelog display\n",
+    "description": "# ✨ MINOR: versión 0.25.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  avisos de actualización con el changelog\n",
     "date": "2026-10-06"
   },
   {
     "version": "0.24.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.24.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update UI with new icons and progress label styling\n",
+    "description": "# ✨ MINOR: versión 0.24.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  interfaz de actualización con iconos nuevos y estilo de la etiqueta del progreso\n",
     "date": "2026-10-05"
   },
   {
     "version": "0.23.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.23.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to create update icon from existing ICO file\n",
+    "description": "# ✨ MINOR: versión 0.23.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  script para crear el icono de actualización a partir del ICO actual\n",
     "date": "2026-10-05"
   },
   {
     "version": "0.22.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.22.1\n1 changes: bug fixes\n\nChanges included in this version:\n🐛 Bug Fixes:\n-  TODO: add option to include URL in event images\n",
+    "description": "# 🔧 PATCH: versión 0.22.1\n1 cambio: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  TODO: opción de poner una URL en las imágenes de los eventos\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.22.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.22.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add script to publish update notifications via WebSocket\n",
+    "description": "# ✨ MINOR: versión 0.22.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  script para publicar los avisos de actualización por WebSocket\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.21.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.21.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance WebSocket update subscription handling and notification system\n",
+    "description": "# ✨ MINOR: versión 0.21.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar la suscripción a las actualizaciones por WebSocket y las notificaciones\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.20.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.20.1\n1 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  update minimumReleaseAgeExclude in pnpm-workspace.yaml\n",
+    "description": "# 🔧 PATCH: versión 0.20.1\n1 cambio\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  actualizar minimumReleaseAgeExclude en pnpm-workspace.yaml\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.20.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.20.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom check for running application in installer script\n",
+    "description": "# ✨ MINOR: versión 0.20.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  comprobación propia de la aplicación en ejecución en el script del instalador\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.19.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.19.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add custom installer script and update application icons\n",
+    "description": "# ✨ MINOR: versión 0.19.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  script del instalador propio e iconos nuevos de la aplicación\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.18.1",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.18.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
+    "description": "# 🔧 PATCH: versión 0.18.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- Reorganización del código para leerlo y mantenerlo mejor\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.18.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.18.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  streamline application startup by creating tray earlier and improving logging\n",
+    "description": "# ✨ MINOR: versión 0.18.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  arranque más ágil: la bandeja se crea antes y los registros son mejores\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.17.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.17.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update process with download progress UI and error handling\n",
+    "description": "# ✨ MINOR: versión 0.17.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualización con progreso de la descarga y gestión de errores\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.16.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.16.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.15.0 in package.json\n-  enhance CommandServer to handle Electron connections and commands\n",
+    "description": "# ✨ MINOR: versión 0.16.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la versión a 0.15.0 en package.json\n-  CommandServer gestiona las conexiones y los comandos de Electron\n",
     "date": "2026-10-04"
   },
   {
     "version": "0.15.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.15.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement changelog API and update UI components for changelog display\n",
+    "description": "# ✨ MINOR: versión 0.15.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  API del changelog y componentes para mostrarlo\n",
     "date": "2026-10-02"
   },
   {
     "version": "0.14.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.14.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update version to 0.13.0, enhance changelog and update page with new layout and styles\n-  add version check API and changelog page\n",
+    "description": "# ✨ MINOR: versión 0.14.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la versión a 0.13.0, mejorar el changelog y nuevo diseño de la página de actualización\n-  API de comprobación de versión y página del changelog\n",
     "date": "2026-10-02"
   },
   {
     "version": "0.13.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.13.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  close command socket and clear buffer during shutdown process\n",
+    "description": "# ✨ MINOR: versión 0.13.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  cerrar el socket de comandos y vaciar el búfer al apagar\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.12.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.12.0\n2 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  redesign update page with new layout and styles for better user experience\n-  enhance package management by updating dist script and adding remove-exe-files script for cleanup\n",
+    "description": "# ✨ MINOR: versión 0.12.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  nuevo diseño de la página de actualización para que se use mejor\n-  mejorar la gestión de paquetes: script dist actualizado y script remove-exe-files para limpiar\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.11.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.11.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add ssh2-sftp-client for SFTP uploads and integrate WebSocket for update notifications\n",
+    "description": "# ✨ MINOR: versión 0.11.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  ssh2-sftp-client para subir por SFTP y WebSocket para los avisos de actualización\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.10.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.10.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update installer path and enhance GitHub integration for dev branch verification\n",
+    "description": "# ✨ MINOR: versión 0.10.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la ruta del instalador y mejorar la comprobación de la rama dev en GitHub\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.9.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.9.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance update functionality with command server integration and update handling\n",
+    "description": "# ✨ MINOR: versión 0.9.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar integrada con el servidor de comandos\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.8.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.8.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality with status tracking and installer integration\n",
+    "description": "# ✨ MINOR: versión 0.8.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualización de la aplicación con seguimiento del estado e integración con el instalador\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.7.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.7.0\n3 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  implement application update functionality and UI integration\n-  add CHANGELOG.json copying functionality in build process\n\n📝 Other Changes:\n- Refactor code structure for improved readability and maintainability\n",
+    "description": "# ✨ MINOR: versión 0.7.0\n3 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualización de la aplicación e integración en la interfaz\n-  copiar CHANGELOG.json al compilar\n\n📝 Otros cambios:\n- Reorganización del código para leerlo y mantenerlo mejor\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.6.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.6.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json with new version entries and enhance README.md badge\n",
+    "description": "# ✨ MINOR: versión 0.6.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  CHANGELOG.json con las nuevas versiones y mejor insignia del README.md\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.5.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.5.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update auto version bump workflow and initialize CHANGELOG.json\n",
+    "description": "# ✨ MINOR: versión 0.5.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar el workflow de subida de versión automática e iniciar CHANGELOG.json\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.4.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.4.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  enhance CHANGELOG.json creation messages and update AppConfig structure\n",
+    "description": "# ✨ MINOR: versión 0.4.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejores mensajes al crear CHANGELOG.json y nueva estructura de AppConfig\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.3.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.3.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  update CHANGELOG.json handling and use package version in AppConfig\n",
+    "description": "# ✨ MINOR: versión 0.3.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  gestión de CHANGELOG.json y versión de package.json en AppConfig\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.2.0",
     "type": "minor",
-    "description": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  add auto version bump workflow for automated versioning and changelog generation\n",
+    "description": "# ✨ MINOR: versión 0.2.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  workflow de subida de versión automática y generación del changelog\n",
     "date": "2026-09-30"
   },
   {
     "version": "0.1.0",
     "type": "patch",
-    "description": "# 🔧 PATCH: Bump version to 0.1.0\n1 changes: initial release\n\nChanges included in this version:\n\n🔧 Initial Release:\n-  initial release of the application with basic functionality and features\n",
+    "description": "# 🔧 PATCH: versión 0.1.0\n1 cambio: primera versión\n\nCambios de esta versión:\n\n🔧 Primera versión:\n-  primera versión de la aplicación con lo básico\n",
     "date": "2026-06-30"
   }
 ]
