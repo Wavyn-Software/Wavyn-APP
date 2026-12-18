@@ -2,6 +2,9 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
+-   [ ] Hacer los overlays de encuestas y predicciones.
+-   [ ] Hacer los paneles de encuestas y predicciones.
+
 ## Futuro / dependencias externas
 
 -   [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.
