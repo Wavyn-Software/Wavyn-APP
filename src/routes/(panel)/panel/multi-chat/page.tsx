@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
     ArrowDown,
     Check,
+    Gavel,
     MessageSquareLock,
     MessageSquareText,
     Pause,
@@ -20,6 +21,8 @@ import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import ChatComposer from "@/components/MultiChat/ChatComposer";
+import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
+import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
@@ -119,7 +122,7 @@ const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
     isBroadcaster ? [] : (["warn", "timeout", "ban"] as const).filter(action => canModerate(platform, action));
 
 /** Lo que se ve sobre el chat: solo uno a la vez. */
-type OpenSection = "configuration" | "modes" | "stream" | null;
+type OpenSection = "configuration" | "modes" | "stream" | "moderation" | null;
 
 export default function MultiChatPanel() {
     const tooltip = useTooltip();
@@ -132,6 +135,7 @@ export default function MultiChatPanel() {
     const showConfiguration = openSection === "configuration";
     const showModes = openSection === "modes";
     const showStream = openSection === "stream";
+    const showModeration = openSection === "moderation";
 
     // Autor en negrita y mensaje en peso normal: se cargan los dos pesos.
     const { textStyle } = settings;
@@ -141,6 +145,9 @@ export default function MultiChatPanel() {
     // Fijar y responder: solo con la cuenta de moderación de la plataforma conectada.
     const { status } = useApplicationStatus();
     const canPinTwitch = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
+    const kickChannel = status?.streamElements.kick.connected ? status.streamElements.kick.channel : null;
+    // Lo que Kick no deja hacer desde otra app se hace en su chat.
+    const kickLink = kickChannel ? `https://kick.com/popout/${encodeURIComponent(kickChannel)}/chat` : null;
     const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
 
     const { pinned, pinModal, setPinModal, pinLoading, confirmPin, unpin } = usePinnedMessage(canPinTwitch);
@@ -195,6 +202,22 @@ export default function MultiChatPanel() {
                         onToggle={() => toggleSection("stream")}
                     />
 
+                    {canPinTwitch && (
+                        <HeaderToggle
+                            active={showModeration}
+                            activeLabel="Moderación"
+                            inactiveLabel="Moderación"
+                            activeIcon={Gavel}
+                            inactiveIcon={Gavel}
+                            title={
+                                showModeration
+                                    ? "Ocultar la moderación del chat"
+                                    : "Solicitudes de desbaneo y términos bloqueados del chat"
+                            }
+                            onToggle={() => toggleSection("moderation")}
+                        />
+                    )}
+
                     <HeaderToggle
                         active={showModes}
                         activeLabel="Modos del chat"
@@ -240,11 +263,7 @@ export default function MultiChatPanel() {
                     <StreamInfoSection />
 
                     <PollsSection
-                        kickLink={
-                            status?.streamElements.kick.connected && status.streamElements.kick.channel
-                                ? `https://kick.com/popout/${encodeURIComponent(status.streamElements.kick.channel)}/chat`
-                                : null
-                        }
+                        kickLink={kickLink}
                         openLink={url => void openExternal(url)}
                     />
 
@@ -261,7 +280,21 @@ export default function MultiChatPanel() {
                 <div className="panel__body panel__body--collapsible">
                     <ChatModesSection
                         twitch={canPinTwitch}
-                        kickChannel={status?.streamElements.kick.connected ? status.streamElements.kick.channel : null}
+                        kickChannel={kickChannel}
+                    />
+                </div>
+            )}
+
+            {showModeration && canPinTwitch && (
+                <div className="panel__body panel__body--collapsible">
+                    <UnbanRequestsSection
+                        kickLink={kickLink}
+                        openLink={url => void openExternal(url)}
+                    />
+
+                    <BlockedTermsSection
+                        kickLink={kickLink}
+                        openLink={url => void openExternal(url)}
                     />
                 </div>
             )}
