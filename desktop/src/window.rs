@@ -207,7 +207,7 @@ fn on_tooltip_message(page: &WebView, message: &str, toolbar: &Toolbar) {
     ));
 }
 
-/// What the bar asks: home, back, forward, a path of the app (go:/path), and the focus back to the page.
+/// What the bar asks: home, back, forward, reload, a path of the app (go:/path), and the focus back to the page.
 fn on_toolbar_message(page: &WebView, message: &str, home: &str, own_origins: &[String]) {
     let _ = page.evaluate_script(HIDE_TOOLTIP_SCRIPT);
     match message {
@@ -219,6 +219,9 @@ fn on_toolbar_message(page: &WebView, message: &str, home: &str, own_origins: &[
         }
         "forward" => {
             let _ = page.evaluate_script("history.forward()");
+        }
+        "reload" => {
+            let _ = page.reload();
         }
         "focus" => {}
         _ => {

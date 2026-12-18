@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.49",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.49\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(desktop): botón de recargar en la barra de la ventana (también con F5 o Ctrl+R desde la barra)",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.48",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.48\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): la descripción de las recompensas de Kick con el textarea de Wavyn, y las pausadas se distinguen con una etiqueta «En pausa», el borde y el fondo del color de aviso",
