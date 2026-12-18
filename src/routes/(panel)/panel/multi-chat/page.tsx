@@ -26,6 +26,7 @@ import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
 import PollsSection from "@/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@/components/MultiChat/UserCard";
@@ -246,6 +247,13 @@ export default function MultiChatPanel() {
                         }
                         openLink={url => void openExternal(url)}
                     />
+
+                    {status?.streamElements.kick.connected && (
+                        <KickRewardsSection
+                            twitchLink="https://dashboard.twitch.tv/viewer-rewards/channel-points/rewards"
+                            openLink={url => void openExternal(url)}
+                        />
+                    )}
                 </div>
             )}
 

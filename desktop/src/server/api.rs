@@ -42,6 +42,13 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/moderation-log", get(moderation_log))
         .route("/api/kick/moderation", post(kick_moderation))
         .route(
+            "/api/kick/rewards",
+            get(kick_rewards_get)
+                .post(kick_rewards_post)
+                .patch(kick_rewards_patch)
+                .delete(kick_rewards_delete),
+        )
+        .route(
             "/api/kick/oauth/callback",
             get(kick_oauth).delete(kick_oauth_delete),
         )
@@ -1439,6 +1446,49 @@ async fn stream_categories(Query(params): Params) -> Response {
         Ok(categories) => no_store(json_ok(json!(categories))),
         Err(e) => twitch_error("[Stream Info]", e),
     }
+}
+
+fn kick_rewards_result(result: anyhow::Result<()>) -> Response {
+    match result {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => {
+            tracing::warn!("[Kick Rewards API] {e:#}");
+            reply(
+                StatusCode::BAD_GATEWAY,
+                json!({ "success": false, "error": e.to_string() }),
+            )
+        }
+    }
+}
+
+async fn kick_rewards_get() -> Response {
+    match kick::rewards().await {
+        Ok(rewards) => no_store(json_ok(rewards)),
+        Err(e) => kick_rewards_result(Err(e)),
+    }
+}
+
+async fn kick_rewards_post(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    match kick::reward_fields(&body, true) {
+        Ok(fields) => kick_rewards_result(kick::create_reward(fields).await),
+        Err(message) => bad_request(&message),
+    }
+}
+
+/// `{ id, ...fields }`: changes a reward (also pausing or turning it off).
+async fn kick_rewards_patch(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let id = text(&body, "id").unwrap_or_default().to_string();
+    match kick::reward_fields(&body, false) {
+        Ok(fields) => kick_rewards_result(kick::update_reward(&id, fields).await),
+        Err(message) => bad_request(&message),
+    }
+}
+
+async fn kick_rewards_delete(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    kick_rewards_result(kick::delete_reward(text(&body, "id").unwrap_or_default()).await)
 }
 
 async fn kick_moderation(body: Bytes) -> Response {

@@ -188,6 +188,15 @@ pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow:
     let code = response.status().as_u16();
     if !response.status().is_success() {
         let details = response.text().await.unwrap_or_default();
+        // Kick only lets edit or delete the rewards created by the same app: not a missing permission
+        if code == 403
+            && path.starts_with("/channels/rewards/")
+            && !path.starts_with("/channels/rewards/redemptions")
+        {
+            anyhow::bail!(
+                "Kick solo deja editar o borrar las recompensas creadas desde Wavyn: esta se cambia en su panel."
+            );
+        }
         // Without the permission of the events or the rewards. Other 403 (banning a moderator) aren't of permissions
         if code == 403
             && (details.to_lowercase().contains("scope")
@@ -387,6 +396,120 @@ pub async fn list_rewards() -> anyhow::Result<Vec<Value>> {
                 .collect()
         })
         .unwrap_or_default())
+}
+
+/// Where the streamer manages the rewards in Kick.
+pub const REWARDS_URL: &str = "https://dashboard.kick.com";
+
+/// The rewards of the channel with all their fields (shared/models/KickReward.ts), or `needsReconnect`.
+pub async fn rewards() -> anyhow::Result<Value> {
+    let scopes = granted_scopes().await?;
+    if !scopes
+        .iter()
+        .any(|s| s == "channel:rewards:write" || s == "channel:rewards:read")
+    {
+        return Ok(json!({ "needsReconnect": true, "link": REWARDS_URL }));
+    }
+    let result = request(Method::GET, "/channels/rewards", None).await?;
+    let rewards: Vec<Value> = result
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|list| list.iter().map(reward_json).collect())
+        .unwrap_or_default();
+    Ok(json!({ "rewards": rewards, "link": REWARDS_URL }))
+}
+
+fn reward_json(reward: &Value) -> Value {
+    let flag = |key: &str| reward.get(key).and_then(Value::as_bool).unwrap_or(false);
+    json!({
+        "id": js::string_or(reward.get("id"), ""),
+        "title": js::string_or(reward.get("title"), ""),
+        "description": js::string_or(reward.get("description"), ""),
+        "cost": reward.get("cost").and_then(Value::as_i64).unwrap_or(0),
+        "color": js::string_or(reward.get("background_color"), ""),
+        "enabled": flag("is_enabled"),
+        "paused": flag("is_paused"),
+        "userInput": flag("is_user_input_required"),
+        "skipQueue": flag("should_redemptions_skip_request_queue"),
+    })
+}
+
+/// The fields of Kick from those of Wavyn (title, cost, description, color, enabled, paused, userInput, skipQueue),
+/// checked. Creating, the title and the cost are required and it can't be paused.
+pub fn reward_fields(body: &Value, create: bool) -> Result<Value, String> {
+    let mut fields = serde_json::Map::new();
+    if let Some(title) = body.get("title").and_then(Value::as_str).map(str::trim) {
+        if title.is_empty() || title.chars().count() > 50 {
+            return Err("El nombre debe tener entre 1 y 50 caracteres.".into());
+        }
+        fields.insert("title".into(), json!(title));
+    } else if create {
+        return Err("Escribe el nombre de la recompensa.".into());
+    }
+    match body.get("cost") {
+        Some(cost) => match cost.as_i64().filter(|c| *c >= 1) {
+            Some(cost) => {
+                fields.insert("cost".into(), json!(cost));
+            }
+            None => return Err("El coste debe ser de al menos 1 punto.".into()),
+        },
+        None if create => return Err("Indica cuántos puntos cuesta.".into()),
+        None => {}
+    }
+    if let Some(description) = body.get("description").and_then(Value::as_str) {
+        if description.chars().count() > 200 {
+            return Err("La descripción no puede pasar de 200 caracteres.".into());
+        }
+        fields.insert("description".into(), json!(description.trim()));
+    }
+    if let Some(color) = body.get("color").and_then(Value::as_str) {
+        let valid = color.len() == 7
+            && color.starts_with('#')
+            && color[1..].chars().all(|c| c.is_ascii_hexdigit());
+        if !valid {
+            return Err("El color debe ser como #00e701.".into());
+        }
+        fields.insert("background_color".into(), json!(color));
+    }
+    let mut flag = |key: &str, kick: &str| {
+        if let Some(value) = body.get(key).and_then(Value::as_bool) {
+            fields.insert(kick.into(), json!(value));
+        }
+    };
+    flag("enabled", "is_enabled");
+    flag("userInput", "is_user_input_required");
+    flag("skipQueue", "should_redemptions_skip_request_queue");
+    if !create {
+        flag("paused", "is_paused");
+    }
+    if fields.is_empty() {
+        return Err("No hay nada que cambiar.".into());
+    }
+    Ok(Value::Object(fields))
+}
+
+/// Creates a reward (at most 50 per channel).
+pub async fn create_reward(fields: Value) -> anyhow::Result<()> {
+    request(Method::POST, "/channels/rewards", Some(fields)).await?;
+    Ok(())
+}
+
+fn reward_path(id: &str) -> anyhow::Result<String> {
+    if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric()) {
+        anyhow::bail!("La recompensa no es válida.");
+    }
+    Ok(format!("/channels/rewards/{id}"))
+}
+
+/// Changes a reward. Kick only lets change the ones created by Wavyn.
+pub async fn update_reward(id: &str, fields: Value) -> anyhow::Result<()> {
+    request(Method::PATCH, &reward_path(id)?, Some(fields)).await?;
+    Ok(())
+}
+
+pub async fn delete_reward(id: &str) -> anyhow::Result<()> {
+    request(Method::DELETE, &reward_path(id)?, None).await?;
+    Ok(())
 }
 
 // ── The events ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1281,4 +1404,30 @@ pub async fn resolve_redemption(id: &str, complete: bool) -> anyhow::Result<()> 
         return Err(user_error(400, reason));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_fields_of_a_reward_are_checked() {
+        let fields = reward_fields(
+            &json!({ "title": " Hidrátate ", "cost": 100, "color": "#00e701", "paused": true }),
+            true,
+        )
+        .unwrap();
+        assert_eq!(
+            fields,
+            json!({ "title": "Hidrátate", "cost": 100, "background_color": "#00e701" })
+        );
+        assert!(reward_fields(&json!({ "title": "Sin coste" }), true).is_err());
+        assert!(reward_fields(&json!({ "title": "x", "cost": 0 }), true).is_err());
+        assert!(reward_fields(&json!({ "color": "verde" }), false).is_err());
+        assert_eq!(
+            reward_fields(&json!({ "paused": true }), false).unwrap(),
+            json!({ "is_paused": true })
+        );
+        assert!(reward_fields(&json!({}), false).is_err());
+    }
 }
