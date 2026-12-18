@@ -79,8 +79,9 @@ export function commandUser(text: string): string | null {
 }
 
 /**
- * Las plataformas a las que va un comando sobre un usuario: donde está ese usuario (la elegida en la lista, si se eligió
- * de ella). Si no ha escrito en ninguna, a todas.
+ * Las plataformas a las que va un comando sobre un usuario: solo la de ese usuario, la elegida en la lista o, escrito a
+ * mano, donde ha escrito por última vez (con el mismo nombre en Twitch y en Kick son dos usuarios distintos). Si no ha
+ * escrito en ninguna, a todas.
  */
 export function commandPlatforms<T extends Platform>(
     text: string,
@@ -91,16 +92,13 @@ export function commandPlatforms<T extends Platform>(
     const user = commandUser(text);
     if (!user) return [...targets];
 
-    if (picked && picked.name.toLowerCase() === user) {
-        const platform = targets.find(target => target === picked.platform);
-        if (platform) return [platform];
-    }
+    const chatter =
+        picked && picked.name.toLowerCase() === user && targets.some(target => target === picked.platform)
+            ? picked
+            : chatters.find(({ name, platform }) => name.toLowerCase() === user && targets.some(target => target === platform));
+    const platform = chatter && targets.find(target => target === chatter.platform);
 
-    const found = targets.filter(target =>
-        chatters.some(chatter => chatter.platform === target && chatter.name.toLowerCase() === user)
-    );
-
-    return found.length > 0 ? found : [...targets];
+    return platform ? [platform] : [...targets];
 }
 
 /** Lo que se sugiere para lo escrito: los comandos al empezar por "/" y los usuarios al escribir "@" o tras /ban, /vip... */
