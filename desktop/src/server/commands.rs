@@ -346,18 +346,18 @@ async fn run_on(platform: &str, command: &Command) -> Value {
     let result: anyhow::Result<String> = match command {
         Command::Title(title) => {
             let changed = if kick {
-                kick::update_stream_info(Some(title), None).await
+                kick::update_stream_info(Some(title), None, None).await
             } else {
-                twitch::update_stream_info(Some(title), None).await
+                twitch::update_stream_info(Some(title), None, None).await
             };
             changed.map(|_| "Título cambiado.".to_string())
         }
         Command::Category(name) => match find_category(platform, name).await {
             Ok((id, found)) => {
                 let changed = if kick {
-                    kick::update_stream_info(None, Some(&id)).await
+                    kick::update_stream_info(None, Some(&id), None).await
                 } else {
-                    twitch::update_stream_info(None, Some(&id)).await
+                    twitch::update_stream_info(None, Some(&id), None).await
                 };
                 changed.map(|_| format!("Categoría: {found}."))
             }

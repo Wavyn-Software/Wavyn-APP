@@ -1755,11 +1755,17 @@ pub async fn stream_info() -> anyhow::Result<Value> {
     Ok(json!({
         "title": text("title"),
         "category": text("game_id").map(|id| json!({ "id": id, "name": text("game_name") })),
+        "tags": channel.and_then(|c| c.get("tags")).cloned().unwrap_or_else(|| json!([])),
     }))
 }
 
-/// Changes the title and/or the category (the id of a category of search_categories).
-pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> anyhow::Result<()> {
+/// Changes the title, the category (the id of a category of search_categories) and/or the tags (an empty list removes
+/// them).
+pub async fn update_stream_info(
+    title: Option<&str>,
+    category: Option<&str>,
+    tags: Option<&[String]>,
+) -> anyhow::Result<()> {
     if !can_edit_stream().await? {
         return Err(auth_error(
             "Para cambiar el título o la categoría, vuelve a conectar Twitch en el inicio de Wavyn.",
@@ -1772,6 +1778,9 @@ pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> 
     }
     if let Some(category) = category {
         body.insert("game_id".into(), json!(category));
+    }
+    if let Some(tags) = tags {
+        body.insert("tags".into(), json!(tags));
     }
     request(
         Method::PATCH,
@@ -2118,6 +2127,142 @@ pub async fn create_clip() -> anyhow::Result<String> {
         .and_then(Value::as_str)
         .ok_or_else(|| anyhow::anyhow!("Twitch no ha creado el clip."))?;
     Ok(format!("https://clips.twitch.tv/{id}"))
+}
+
+const UNBAN_SCOPE: &str = "moderator:manage:unban_requests";
+const TERMS_SCOPE: &str = "moderator:manage:blocked_terms";
+
+/// The channel and the moderator (the connected account), for the requests of moderation of its own channel.
+async fn own_moderation() -> anyhow::Result<String> {
+    let user = authenticated_user().await?;
+    Ok(query(&[
+        ("broadcaster_id", &user.id),
+        ("moderator_id", &user.id),
+    ]))
+}
+
+async fn has_scope(scope: &str) -> anyhow::Result<bool> {
+    Ok(granted_scopes().await?.iter().any(|s| s == scope))
+}
+
+/// The pending unban requests of the channel (shared/models/UnbanRequest.ts), or `needsReconnect`.
+pub async fn unban_requests() -> anyhow::Result<Value> {
+    if !has_scope(UNBAN_SCOPE).await? {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let endpoint = format!(
+        "/moderation/unban_requests?{}&status=pending&first=100",
+        own_moderation().await?
+    );
+    let response = request(Method::GET, &endpoint, None).await?;
+    let requests: Vec<Value> = response
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .map(|r| {
+                    json!({
+                        "id": js::string_or(r.get("id"), ""),
+                        "userId": js::string_or(r.get("user_id"), ""),
+                        "userLogin": js::string_or(r.get("user_login"), ""),
+                        "userName": js::string_or(r.get("user_name"), ""),
+                        "text": js::string_or(r.get("text"), ""),
+                        "createdAt": r.get("created_at"),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(json!({ "requests": requests }))
+}
+
+/// Accepts (unbans the user) or rejects an unban request, with an optional answer for the user.
+pub async fn resolve_unban_request(
+    id: &str,
+    approve: bool,
+    resolution: Option<&str>,
+) -> anyhow::Result<()> {
+    required(id, "Falta la solicitud de desbaneo.")?;
+    require_scope(UNBAN_SCOPE).await?;
+    let mut params = vec![
+        ("unban_request_id", id),
+        ("status", if approve { "approved" } else { "denied" }),
+    ];
+    let resolution = resolution.map(str::trim).filter(|r| !r.is_empty());
+    if let Some(resolution) = resolution {
+        params.push(("resolution_text", resolution));
+    }
+    let endpoint = format!(
+        "/moderation/unban_requests?{}&{}",
+        own_moderation().await?,
+        query(&params)
+    );
+    request(Method::PATCH, &endpoint, None).await?;
+    Ok(())
+}
+
+/// The blocked terms of the channel (shared/models/BlockedTerm.ts), or `needsReconnect`.
+pub async fn blocked_terms() -> anyhow::Result<Value> {
+    if !has_scope(TERMS_SCOPE).await? {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let base = format!(
+        "/moderation/blocked_terms?{}&first=100",
+        own_moderation().await?
+    );
+    let mut terms = Vec::new();
+    let mut after: Option<String> = None;
+    // At most 1000: the channels don't have more
+    for _ in 0..10 {
+        let endpoint = match &after {
+            Some(cursor) => format!("{base}&{}", query(&[("after", cursor)])),
+            None => base.clone(),
+        };
+        let response = request(Method::GET, &endpoint, None).await?;
+        if let Some(list) = response.get("data").and_then(Value::as_array) {
+            terms.extend(list.iter().map(|t| {
+                json!({
+                    "id": js::string_or(t.get("id"), ""),
+                    "text": js::string_or(t.get("text"), ""),
+                    "createdAt": t.get("created_at"),
+                    "expiresAt": t.get("expires_at"),
+                })
+            }));
+        }
+        after = response
+            .pointer("/pagination/cursor")
+            .and_then(Value::as_str)
+            .filter(|c| !c.is_empty())
+            .map(String::from);
+        if after.is_none() {
+            break;
+        }
+    }
+    Ok(json!({ "terms": terms }))
+}
+
+/// Blocks a term in the chat (2 to 500 characters; * works as a wildcard).
+pub async fn add_blocked_term(text: &str) -> anyhow::Result<()> {
+    let text = text.trim();
+    if !(2..=500).contains(&text.chars().count()) {
+        anyhow::bail!("El término debe tener entre 2 y 500 caracteres.");
+    }
+    require_scope(TERMS_SCOPE).await?;
+    let endpoint = format!("/moderation/blocked_terms?{}", own_moderation().await?);
+    request(Method::POST, &endpoint, Some(json!({ "text": text }))).await?;
+    Ok(())
+}
+
+pub async fn remove_blocked_term(id: &str) -> anyhow::Result<()> {
+    required(id, "Falta el término.")?;
+    require_scope(TERMS_SCOPE).await?;
+    let endpoint = format!(
+        "/moderation/blocked_terms?{}&{}",
+        own_moderation().await?,
+        query(&[("id", id)])
+    );
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
 }
 
 const POLL_REQUIRED: &str = "Falta la encuesta o la predicción.";

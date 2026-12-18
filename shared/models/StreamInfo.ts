@@ -18,6 +18,8 @@ export interface PlatformStreamInfo {
     needsReconnect?: boolean;
     title?: string | null;
     category?: StreamCategory | null;
+    /** Las etiquetas (Twitch y Kick); null si la plataforma no dice cuáles tiene. */
+    tags?: string[] | null;
     /** Solo YouTube: si hay un directo en emisión o programado, cuyo título se cambia. */
     live?: boolean;
     /** Por qué no se ha podido leer. */

@@ -314,11 +314,20 @@ pub async fn stream_info() -> anyhow::Result<Value> {
         .and_then(|c| c.get("category"))
         .filter(|c| c.get("id").is_some_and(|id| !id.is_null() && id != 0))
         .map(|c| json!({ "id": js::string_or(c.get("id"), ""), "name": c.get("name") }));
-    Ok(json!({ "title": title, "category": category }))
+    // Kick doesn't always say which tags the channel has
+    let tags = channel
+        .and_then(|c| c.get("custom_tags").or_else(|| c.get("tags")))
+        .filter(|t| t.is_array())
+        .cloned();
+    Ok(json!({ "title": title, "category": category, "tags": tags }))
 }
 
-/// Changes the title and/or the category (the id of a category of search_categories).
-pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> anyhow::Result<()> {
+/// Changes the title, the category (the id of a category of search_categories) and/or the tags.
+pub async fn update_stream_info(
+    title: Option<&str>,
+    category: Option<&str>,
+    tags: Option<&[String]>,
+) -> anyhow::Result<()> {
     if !granted_scopes().await?.iter().any(|s| s == CHANNEL_WRITE) {
         anyhow::bail!(
             "Para cambiar el título o la categoría, vuelve a conectar Kick en el inicio de Wavyn."
@@ -333,6 +342,9 @@ pub async fn update_stream_info(title: Option<&str>, category: Option<&str>) -> 
             .parse()
             .map_err(|_| anyhow::anyhow!("La categoría de Kick no es válida."))?;
         body.insert("category_id".into(), json!(id));
+    }
+    if let Some(tags) = tags {
+        body.insert("custom_tags".into(), json!(tags));
     }
     request(Method::PATCH, "/channels", Some(Value::Object(body))).await?;
     Ok(())

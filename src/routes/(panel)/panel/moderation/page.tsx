@@ -1,16 +1,21 @@
 // src/routes/(panel)/panel/moderation/page.tsx
 
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, ShieldOff, UserCheck } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
+import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
+import HeaderToggle from "@/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
 import Pagination from "@/components/ui/Pagination";
 import { SkeletonList } from "@/components/ui/Skeleton";
 
 import useEvent from "@/core/events/useEvent";
+import useApplicationStatus from "@/hooks/useApplicationStatus";
 import { apiRequest } from "@/lib/api";
+import openExternal from "@/lib/openExternal";
 import { describeAction } from "@/lib/chat/moderationLog";
 
 import type { ModerationLogEntry, ModerationLogKind, ModerationLogPage } from "@/shared/models/ModerationLogEntry";
@@ -110,6 +115,14 @@ function LogItem({ entry }: Readonly<{ entry: ModerationLogEntry }>) {
 
 /** Quién ha hecho qué en el canal: sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo. */
 export default function ModerationPanel() {
+    const { status } = useApplicationStatus();
+    const twitchConnected = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
+    const kickChannel = status?.streamElements.kick.connected ? status.streamElements.kick.channel : null;
+    const kickLink = kickChannel ? `https://kick.com/popout/${encodeURIComponent(kickChannel)}/chat` : null;
+    /** Lo que está abierto sobre el historial: las solicitudes de desbaneo o los términos bloqueados. */
+    const [tool, setTool] = useState<"unban" | "terms" | null>(null);
+    const toggleTool = (value: "unban" | "terms") => setTool(current => (current === value ? null : value));
+
     const [kind, setKind] = useState<ModerationLogKind>("all");
     const [platform, setPlatform] = useState<Platform | null>(null);
     const [page, setPage] = useState(1);
@@ -224,8 +237,50 @@ export default function ModerationPanel() {
             title="Moderación"
             className="activity-feed moderation-log"
             toolbar={toolbar}
-            actions={data && <span className="panel-pill">{data.total.toLocaleString("es-ES")} acciones</span>}
+            actions={
+                <>
+                    {twitchConnected && (
+                        <>
+                            <HeaderToggle
+                                active={tool === "unban"}
+                                activeLabel="Desbaneos"
+                                inactiveLabel="Desbaneos"
+                                activeIcon={UserCheck}
+                                inactiveIcon={UserCheck}
+                                title="Solicitudes de desbaneo de Twitch"
+                                onToggle={() => toggleTool("unban")}
+                            />
+                            <HeaderToggle
+                                active={tool === "terms"}
+                                activeLabel="Términos bloqueados"
+                                inactiveLabel="Términos bloqueados"
+                                activeIcon={ShieldOff}
+                                inactiveIcon={ShieldOff}
+                                title="Términos bloqueados del chat de Twitch"
+                                onToggle={() => toggleTool("terms")}
+                            />
+                        </>
+                    )}
+                    {data && <span className="panel-pill">{data.total.toLocaleString("es-ES")} acciones</span>}
+                </>
+            }
         >
+            {tool && (
+                <div className="moderation-tools">
+                    {tool === "unban" ? (
+                        <UnbanRequestsSection
+                            kickLink={kickLink}
+                            openLink={url => void openExternal(url)}
+                        />
+                    ) : (
+                        <BlockedTermsSection
+                            kickLink={kickLink}
+                            openLink={url => void openExternal(url)}
+                        />
+                    )}
+                </div>
+            )}
+
             {!data && !error ? (
                 <SkeletonList count={8} />
             ) : error && !data?.items.length ? (
