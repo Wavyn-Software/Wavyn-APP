@@ -187,14 +187,18 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [], onComm
         focusParam(0);
     }
 
-    /** Vuelve al texto normal; con `keep`, con el nombre del comando escrito. */
-    function exitSlash(keep: boolean) {
-        if (slash && keep) setText(`/${slash.command.name}`);
+    /** Quita el comando entero y vuelve al campo de texto, vacío y con el cursor en él. */
+    function exitSlash() {
+        setText("");
         setSlash(null);
         setActiveParam(0);
         setPickedUser(null);
         setSuggestionsClosed(false);
-        requestAnimationFrame(() => textareaRef.current?.focus());
+        requestAnimationFrame(() => {
+            const textarea = textareaRef.current;
+            textarea?.focus();
+            textarea?.setSelectionRange(textarea.value.length, textarea.value.length);
+        });
     }
 
     function focusParam(index: number) {
@@ -431,17 +435,17 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [], onComm
             return;
         }
 
-        // Borrar con el parámetro vacío vuelve al anterior; en el primero, deshace los bloques
+        // Borrar con el parámetro vacío vuelve al anterior; en el primero, quita el comando
         if (event.key === "Backspace" && input.selectionStart === 0 && input.selectionEnd === 0) {
             event.preventDefault();
             if (index > 0) focusParam(index - 1);
-            else exitSlash(true);
+            else exitSlash();
             return;
         }
 
         if (event.key === "Escape") {
             event.preventDefault();
-            exitSlash(false);
+            exitSlash();
             return;
         }
 
@@ -618,7 +622,7 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [], onComm
                 title={announcing ? "Enviar como mensaje normal" : "Enviar como anuncio"}
                 disabled={sending}
                 onClick={() => {
-                    if (slash) exitSlash(false);
+                    if (slash) exitSlash();
                     setAnnouncing(current => !current);
                     textareaRef.current?.focus();
                 }}
@@ -636,7 +640,7 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [], onComm
                     onClick={() => {
                         onPin(isCommand(text) || slash ? "" : text.trim());
                         setText("");
-                        if (slash) exitSlash(false);
+                        if (slash) exitSlash();
                     }}
                 >
                     <Pin size={14} />
