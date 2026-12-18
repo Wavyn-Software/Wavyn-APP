@@ -1,6 +1,6 @@
 // src/components/MultiChat/KickRewardsSection.tsx
 
-import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, EyeOff, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
@@ -127,23 +127,36 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                         {rewards.map(reward => (
                             <li
                                 key={reward.id}
-                                className={reward.enabled ? "kick-rewards__item" : "kick-rewards__item kick-rewards__item--off"}
+                                className={`kick-rewards__item${!reward.enabled ? " kick-rewards__item--off" : reward.paused ? " kick-rewards__item--paused" : ""}`}
                             >
                                 <span
                                     className="kick-rewards__color"
                                     style={{ background: reward.color || "#00e701" }}
                                 />
                                 <span className="kick-rewards__text">
-                                    <strong>{reward.title}</strong>
-                                    <small>
-                                        {reward.cost.toLocaleString("es-ES")} puntos
-                                        {!reward.enabled ? " · desactivada" : reward.paused ? " · en pausa" : ""}
-                                    </small>
+                                    <strong>
+                                        {reward.title}
+
+                                        {!reward.enabled ? (
+                                            <span className="kick-rewards__state kick-rewards__state--off">
+                                                <EyeOff size={11} />
+                                                Desactivada
+                                            </span>
+                                        ) : (
+                                            reward.paused && (
+                                                <span className="kick-rewards__state kick-rewards__state--paused">
+                                                    <Pause size={11} />
+                                                    En pausa
+                                                </span>
+                                            )
+                                        )}
+                                    </strong>
+                                    <small>{reward.cost.toLocaleString("es-ES")} puntos</small>
                                 </span>
 
                                 <button
                                     type="button"
-                                    className="kick-rewards__button"
+                                    className={`kick-rewards__button${reward.paused ? " kick-rewards__button--resume" : ""}`}
                                     title={reward.paused ? "Reanudar" : "Pausar"}
                                     disabled={busy}
                                     onClick={() =>
@@ -217,8 +230,8 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                             </div>
 
                             <textarea
-                                className="panel-input panel-text"
-                                rows={2}
+                                className="panel-input panel-textarea kick-rewards__description"
+                                rows={3}
                                 value={draft.description}
                                 maxLength={200}
                                 disabled={busy}
