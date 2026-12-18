@@ -14,7 +14,7 @@ import {
     WrenchOff,
     X
 } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
@@ -156,6 +156,16 @@ export default function MultiChatPanel() {
     });
 
     const scroll = useChatScrollPause(messages, heldAutoModMessages, openSection !== null);
+
+    // Quienes han escrito, el más reciente primero: se sugieren al escribir @ en el campo.
+    const chatters = useMemo(() => {
+        const names = new Set<string>();
+        for (let index = messages.length - 1; index >= 0; index--) {
+            const name = messages[index].user?.username;
+            if (name) names.add(name);
+        }
+        return [...names];
+    }, [messages]);
 
     /** Abre esa parte (y cierra la otra) o la cierra si ya estaba abierta. */
     function toggleSection(section: Exclude<OpenSection, null>) {
@@ -431,6 +441,7 @@ export default function MultiChatPanel() {
             ) : (
                 <ChatComposer
                     isAvailable={canReply}
+                    chatters={chatters}
                     onPin={
                         canPinTwitch
                             ? text => {

@@ -1979,6 +1979,147 @@ const RECONNECT_FOR_MODES: &str =
     "Para cambiar los modos del chat, vuelve a conectar Twitch en el inicio de Wavyn.";
 
 /// Sends a message to the chat with the connected account (as a reply to `reply_to`). Requires user:write:chat.
+/// Fails, without asking Twitch, if the account lacks the permission: a request without it would disconnect the account.
+/// The accounts connected before Wavyn asked for it have to connect again.
+async fn require_scope(scope: &str) -> anyhow::Result<()> {
+    if granted_scopes().await?.iter().any(|s| s == scope) {
+        return Ok(());
+    }
+    anyhow::bail!(
+        "Vuelve a conectar la cuenta de Twitch en Wavyn para poder hacerlo (falta el permiso {scope})."
+    )
+}
+
+/// The id of a channel by its name, or an error if it doesn't exist.
+async fn channel_id_of(login: &str) -> anyhow::Result<String> {
+    let login = login.trim_start_matches('@');
+    user_id_of(login)
+        .await?
+        .ok_or_else(|| anyhow::anyhow!("No existe ningún canal de Twitch llamado {login}."))
+}
+
+/// Recommends another channel in the chat (a shoutout). Twitch allows one every 2 minutes.
+pub async fn shoutout(login: &str) -> anyhow::Result<()> {
+    require_scope("moderator:manage:shoutouts").await?;
+    let user = authenticated_user().await?;
+    let to = channel_id_of(login).await?;
+    let endpoint = format!(
+        "/chat/shoutouts?{}",
+        query(&[
+            ("from_broadcaster_id", &user.id),
+            ("to_broadcaster_id", &to),
+            ("moderator_id", &user.id)
+        ])
+    );
+    request(Method::POST, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Marks the current moment of the stream (to find it when editing the video). Only while live.
+pub async fn create_marker(description: Option<&str>) -> anyhow::Result<()> {
+    require_scope(BROADCAST_SCOPE).await?;
+    let user = authenticated_user().await?;
+    let mut body = json!({ "user_id": user.id });
+    if let Some(description) = description.map(str::trim).filter(|d| !d.is_empty()) {
+        if description.chars().count() > 140 {
+            anyhow::bail!("La nota del marcador no puede superar los 140 caracteres.");
+        }
+        body["description"] = json!(description);
+    }
+    request(Method::POST, "/streams/markers", Some(body)).await?;
+    Ok(())
+}
+
+/// The lengths of an ad break that Twitch accepts.
+pub const COMMERCIAL_LENGTHS: [i64; 6] = [30, 60, 90, 120, 150, 180];
+
+/// Starts an ad break of that many seconds. Only while live.
+pub async fn start_commercial(length: i64) -> anyhow::Result<()> {
+    if !COMMERCIAL_LENGTHS.contains(&length) {
+        anyhow::bail!("La pausa publicitaria debe durar 30, 60, 90, 120, 150 o 180 segundos.");
+    }
+    require_scope("channel:edit:commercial").await?;
+    let user = authenticated_user().await?;
+    request(
+        Method::POST,
+        "/channels/commercial",
+        Some(json!({ "broadcaster_id": user.id, "length": length })),
+    )
+    .await?;
+    Ok(())
+}
+
+const RAIDS_SCOPE: &str = "channel:manage:raids";
+
+/// Starts a raid to another channel: Twitch sends the viewers after 90 seconds, or when it is done in Twitch.
+pub async fn start_raid(login: &str) -> anyhow::Result<()> {
+    require_scope(RAIDS_SCOPE).await?;
+    let user = authenticated_user().await?;
+    let to = channel_id_of(login).await?;
+    let endpoint = format!(
+        "/raids?{}",
+        query(&[
+            ("from_broadcaster_id", &user.id),
+            ("to_broadcaster_id", &to)
+        ])
+    );
+    request(Method::POST, &endpoint, None).await?;
+    Ok(())
+}
+
+pub async fn cancel_raid() -> anyhow::Result<()> {
+    require_scope(RAIDS_SCOPE).await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!("/raids?{}", query(&[("broadcaster_id", &user.id)]));
+    request(Method::DELETE, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Makes a user VIP of the channel, or takes it away.
+pub async fn set_vip(user_id: &str, vip: bool) -> anyhow::Result<()> {
+    required(user_id, USER_REQUIRED)?;
+    require_scope("channel:manage:vips").await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/channels/vips?{}",
+        query(&[("broadcaster_id", &user.id), ("user_id", user_id)])
+    );
+    let method = if vip { Method::POST } else { Method::DELETE };
+    request(method, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Makes a user moderator of the channel, or takes it away.
+pub async fn set_moderator(user_id: &str, moderator: bool) -> anyhow::Result<()> {
+    required(user_id, USER_REQUIRED)?;
+    require_scope("channel:manage:moderators").await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!(
+        "/moderation/moderators?{}",
+        query(&[("broadcaster_id", &user.id), ("user_id", user_id)])
+    );
+    let method = if moderator {
+        Method::POST
+    } else {
+        Method::DELETE
+    };
+    request(method, &endpoint, None).await?;
+    Ok(())
+}
+
+/// Creates a clip of the last seconds of the stream: its address. Only while live.
+pub async fn create_clip() -> anyhow::Result<String> {
+    require_scope("clips:edit").await?;
+    let user = authenticated_user().await?;
+    let endpoint = format!("/clips?{}", query(&[("broadcaster_id", &user.id)]));
+    let response = request(Method::POST, &endpoint, None).await?;
+    let id = first(&response)
+        .and_then(|c| c.get("id"))
+        .and_then(Value::as_str)
+        .ok_or_else(|| anyhow::anyhow!("Twitch no ha creado el clip."))?;
+    Ok(format!("https://clips.twitch.tv/{id}"))
+}
+
 /// The permission to send announcements, asked since 1.7.28 (checked first: a request without it would disconnect the
 /// account).
 const ANNOUNCEMENT_SCOPE: &str = "moderator:manage:announcements";
