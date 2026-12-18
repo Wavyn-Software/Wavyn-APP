@@ -8,6 +8,13 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  // La paginación, separada de la lista (arriba y abajo)
+  > .panel-pagination:not(:last-child) {
+    margin-bottom: 12px;
+  }
+  > :not(.alert-list-header) + .panel-pagination {
+    margin-top: 12px;
+  }
 }
 .alert-list {
   display: flex;
