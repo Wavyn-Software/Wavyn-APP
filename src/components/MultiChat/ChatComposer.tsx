@@ -7,18 +7,38 @@ import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { useToast } from "@/core/toast/ToastContext";
 
-import { ANNOUNCEMENT_COLORS, type AnnouncementColor, isCommand, runChatCommand } from "@/lib/chat/chatCommands";
-import { type ChatSuggestion, getSuggestions, rememberSent, sentBefore } from "@/lib/chat/chatSuggestions";
+import { apiRequest } from "@/lib/api";
+import {
+    ANNOUNCEMENT_COLORS,
+    type AnnouncementColor,
+    type CommandResult,
+    isCommand,
+    runChatCommand
+} from "@/lib/chat/chatCommands";
+import {
+    type ChatSuggestion,
+    type Chatter,
+    categoryQuery,
+    categorySuggestions,
+    commandPlatforms,
+    getSuggestions,
+    rememberSent,
+    sentBefore
+} from "@/lib/chat/chatSuggestions";
 import openExternal from "@/lib/openExternal";
 
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
 
+import type { StreamCategory } from "@/shared/models/StreamInfo";
 import { Platform } from "@/shared/platform/Platform";
 
 const PLATFORM_INFO: Record<SendPlatform, { label: string; icon: SimpleIcon; color: string }> = {
     [Platform.Twitch]: { label: "Twitch", icon: siTwitch, color: `#${siTwitch.hex}` },
     [Platform.Kick]: { label: "Kick", icon: siKick, color: `#${siKick.hex}` }
 };
+
+/** Espera tras dejar de escribir antes de buscar las categorías. */
+const CATEGORY_SEARCH_DELAY = 300;
 
 /** Altura máxima del campo antes de mostrar scroll (unas 4 líneas). */
 const MAX_HEIGHT = 96;
@@ -28,8 +48,13 @@ interface Props {
     isAvailable: (platform: SendPlatform) => boolean;
     /** Abre el modal para fijar un mensaje nuevo con lo escrito (solo con Twitch conectado). */
     onPin?: (text: string) => void;
-    /** Nombres de quienes han escrito en el chat, el más reciente primero: se sugieren al escribir @. */
-    chatters?: readonly string[];
+    /** Quienes han escrito en cada chat, el más reciente primero: se sugieren al escribir @ y en los comandos. */
+    chatters?: readonly Chatter[];
+    /**
+     * Lo que ha hecho un comando en cada plataforma: el Multi Chat lo muestra como respuesta al comando (solo aquí, no
+     * en el chat del directo). Sin él, se avisa con toasts.
+     */
+    onCommandResult?: (command: string, results: CommandResult[]) => void;
 }
 
 /** Quita los saltos de línea: el mensaje se envía en una sola línea. */
@@ -41,7 +66,7 @@ function singleLine(value: string) {
  * Campo fijo bajo el chat para enviar un mensaje a los chats seleccionados.
  * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...).
  */
-export default function ChatComposer({ isAvailable, onPin, chatters = [] }: Readonly<Props>) {
+export default function ChatComposer({ isAvailable, onPin, chatters = [], onCommandResult }: Readonly<Props>) {
     const toast = useToast();
 
     const [text, setText] = useState("");
@@ -59,11 +84,53 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [] }: Read
     // Posiciones atrás en lo enviado al recorrerlo con ↑ y ↓; 0, escribiendo.
     const [historyBack, setHistoryBack] = useState(0);
 
+    // El usuario elegido de la lista: un comando sobre él va solo a su plataforma
+    const [pickedUser, setPickedUser] = useState<Chatter | null>(null);
+    // Las categorías de /category en cada chat seleccionado
+    const [categories, setCategories] = useState<Partial<Record<Platform, StreamCategory[]>>>({});
+
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-    const suggestions = suggestionsClosed || announcing ? [] : getSuggestions(text, chatters);
-
     const targets = SEND_PLATFORMS.filter(platform => selected[platform] && isAvailable(platform));
+    const category = suggestionsClosed || announcing ? null : categoryQuery(text);
+    const categoryTargets = targets.join(",");
+
+    useEffect(() => {
+        if (!category) {
+            setCategories({});
+            return;
+        }
+
+        let cancelled = false;
+        const timer = window.setTimeout(() => {
+            const platforms = categoryTargets.split(",").filter(Boolean) as Platform[];
+
+            void Promise.all(
+                platforms.map(platform =>
+                    apiRequest<StreamCategory[]>(
+                        `/api/stream-info/categories?platform=${platform}&q=${encodeURIComponent(category)}`
+                    ).then(
+                        found => [platform, found] as const,
+                        () => [platform, []] as const
+                    )
+                )
+            ).then(found => {
+                if (!cancelled) setCategories(Object.fromEntries(found));
+            });
+        }, CATEGORY_SEARCH_DELAY);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [category, categoryTargets]);
+
+    const suggestions =
+        suggestionsClosed || announcing
+            ? []
+            : category !== null
+              ? categorySuggestions(text, categories)
+              : getSuggestions(text, chatters);
     const canSend = !sending && text.trim().length > 0 && targets.length > 0;
 
     // El campo crece con el texto hasta MAX_HEIGHT.
@@ -127,12 +194,23 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [] }: Read
 
     async function runCommand(command: string) {
         try {
-            const results = await runChatCommand(targets, command);
+            // Un comando sobre un usuario va solo a la plataforma donde está
+            const results = await runChatCommand(commandPlatforms(command, targets, chatters, pickedUser), command);
 
             if (results.some(result => result.success)) {
                 if (!announcing) rememberSent(command);
                 setText("");
                 setHistoryBack(0);
+            }
+
+            if (onCommandResult) {
+                onCommandResult(command, results);
+
+                // Lo que la plataforma no deja hacer desde aquí se abre en su chat
+                for (const result of results) {
+                    if (!result.success && result.link) void openExternal(result.link);
+                }
+                return;
             }
 
             for (const result of results) {
@@ -175,7 +253,10 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [] }: Read
 
     function complete(suggestion: ChatSuggestion) {
         setText(suggestion.apply);
-        setSuggestionsClosed(true);
+        if (suggestion.user) setPickedUser(suggestion.user);
+        // Tras el comando, se sugiere su argumento (el usuario, el color...)
+        setSuggestionsClosed(Boolean(suggestion.close));
+        setHighlighted(0);
         textareaRef.current?.focus();
     }
 
@@ -261,6 +342,42 @@ export default function ChatComposer({ isAvailable, onPin, chatters = [] }: Read
                                 onClick={() => complete(suggestion)}
                             >
                                 <span className="multi-chat-panel__command-name">
+                                    {suggestion.swatch && (
+                                        <span
+                                            className="multi-chat-panel__command-swatch"
+                                            style={{ "--announcement-color": suggestion.swatch } as CSSProperties}
+                                        />
+                                    )}
+                                    {suggestion.user && (
+                                        <span
+                                            className="multi-chat-panel__command-avatar"
+                                            style={
+                                                {
+                                                    "--platform-color":
+                                                        PLATFORM_INFO[suggestion.user.platform as SendPlatform]?.color
+                                                } as CSSProperties
+                                            }
+                                            title={PLATFORM_INFO[suggestion.user.platform as SendPlatform]?.label}
+                                        >
+                                            {suggestion.user.avatar ? (
+                                                <img
+                                                    src={suggestion.user.avatar}
+                                                    alt=""
+                                                />
+                                            ) : (
+                                                suggestion.user.name.charAt(0).toUpperCase()
+                                            )}
+                                        </span>
+                                    )}
+                                    {suggestion.images?.map(image => (
+                                        <img
+                                            key={image.platform}
+                                            className="multi-chat-panel__command-image"
+                                            src={image.url}
+                                            alt=""
+                                            title={PLATFORM_INFO[image.platform as SendPlatform]?.label}
+                                        />
+                                    ))}
                                     {suggestion.label}
                                     {suggestion.usage && (
                                         <span className="multi-chat-panel__command-usage"> {suggestion.usage}</span>
