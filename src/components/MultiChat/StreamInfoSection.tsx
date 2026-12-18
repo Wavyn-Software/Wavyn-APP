@@ -1,12 +1,14 @@
 // src/components/MultiChat/StreamInfoSection.tsx
 
 import { ExternalLink, X } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import { useToast } from "@/core/toast/ToastContext";
+import useDropdownPosition from "@/hooks/useDropdownPosition";
 import { apiRequest } from "@/lib/api";
 import openExternal from "@/lib/openExternal";
 
@@ -134,6 +136,10 @@ export default function StreamInfoSection() {
     const [highlighted, setHighlighted] = useState(0);
     const [listOpen, setListOpen] = useState(false);
 
+    // Las sugerencias, en el desplegable de Wavyn (en un portal, pegado al campo)
+    const categoryFieldRef = useRef<HTMLDivElement>(null);
+    const suggestionsRef = useRef<HTMLDivElement>(null);
+
     const load = useCallback(async () => {
         try {
             const result = await apiRequest<StreamInfo>("/api/stream-info");
@@ -213,6 +219,9 @@ export default function StreamInfoSection() {
     function toggle(setter: typeof setTitleTargets, platform: Platform) {
         setter(current => (current.includes(platform) ? current.filter(item => item !== platform) : [...current, platform]));
     }
+
+    const suggestionsOpen = listOpen && found.length > 0;
+    const suggestionsStyle = useDropdownPosition(suggestionsOpen, categoryFieldRef, suggestionsRef);
 
     function choose(category: FoundCategory) {
         setChosen(category);
@@ -320,7 +329,10 @@ export default function StreamInfoSection() {
                 <div className="stream-info__row">
                     <span className="stream-info__row-label">Categoría</span>
 
-                    <div className="stream-info__field">
+                    <div
+                        ref={categoryFieldRef}
+                        className="stream-info__field"
+                    >
                         <PlatformToggles
                             platforms={categoryPlatforms}
                             active={categoryTargets}
@@ -345,7 +357,7 @@ export default function StreamInfoSection() {
                             placeholder="Buscar una categoría..."
                             aria-label="Categoría del directo"
                             role="combobox"
-                            aria-expanded={listOpen && found.length > 0}
+                            aria-expanded={suggestionsOpen}
                             onChange={event => {
                                 setQuery(event.target.value);
                                 setChosen(null);
@@ -371,37 +383,46 @@ export default function StreamInfoSection() {
                             </button>
                         )}
 
-                        {listOpen && found.length > 0 && (
-                            <ul
-                                className="stream-info__suggestions"
-                                role="listbox"
-                            >
-                                {found.map((category, index) => (
-                                    <li
-                                        key={category.name}
-                                        role="option"
-                                        aria-selected={index === highlighted}
+                        {suggestionsOpen &&
+                            suggestionsStyle &&
+                            createPortal(
+                                <div
+                                    ref={suggestionsRef}
+                                    className="form-select-dropdown"
+                                    style={suggestionsStyle}
+                                >
+                                    <div
+                                        className="form-select-options"
+                                        role="listbox"
                                     >
-                                        <button
-                                            type="button"
-                                            className={index === highlighted ? "stream-info__suggestion--active" : undefined}
-                                            onMouseDown={event => event.preventDefault()}
-                                            onMouseEnter={() => setHighlighted(index)}
-                                            onClick={() => choose(category)}
-                                        >
-                                            {WITH_CATEGORIES.map(platform => (
-                                                <Cover
-                                                    key={platform}
-                                                    platform={platform}
-                                                    category={category.byPlatform[platform]}
-                                                />
-                                            ))}
-                                            {category.name}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                                        {found.map((category, index) => (
+                                            <button
+                                                key={category.name}
+                                                type="button"
+                                                role="option"
+                                                aria-selected={index === highlighted}
+                                                className={`form-select-option ${index === highlighted ? "form-select-option--selected" : ""}`}
+                                                onMouseDown={event => event.preventDefault()}
+                                                onMouseEnter={() => setHighlighted(index)}
+                                                onClick={() => choose(category)}
+                                            >
+                                                <span className="form-select-option-header">
+                                                    {WITH_CATEGORIES.map(platform => (
+                                                        <Cover
+                                                            key={platform}
+                                                            platform={platform}
+                                                            category={category.byPlatform[platform]}
+                                                        />
+                                                    ))}
+
+                                                    <span className="form-select-option-label">{category.name}</span>
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>,
+                                document.body
+                            )}
                     </div>
                 </div>
             )}

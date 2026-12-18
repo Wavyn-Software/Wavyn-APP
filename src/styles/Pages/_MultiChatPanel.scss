@@ -1515,46 +1515,6 @@ button.multi-chat-panel__author-name {
     }
   }
 
-  &__suggestions {
-    @include thin-scrollbar;
-
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    left: 0;
-    z-index: 5;
-    max-height: 280px;
-    margin: 0;
-    padding: 4px;
-    overflow-y: auto;
-    list-style: none;
-    border: 1px solid $border-soft;
-    border-radius: 8px;
-    background: $surface;
-    box-shadow: 0 8px 24px rgba(#000, 0.35);
-
-    button {
-      display: flex;
-      width: 100%;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-    }
-  }
-
-  &__suggestion--active {
-    background: rgba(#fff, 0.06) !important;
-  }
-
   // Lo que tiene ahora cada plataforma
   &__now {
     display: flex;
@@ -1829,43 +1789,6 @@ button.multi-chat-panel__author-name {
     font-weight: 600;
   }
 
-  &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  &__chip {
-    padding: 5px 10px;
-    border: 1px solid $border-soft;
-    border-radius: 6px;
-    background: rgba(#fff, 0.03);
-    color: $text-secondary;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background 0.15s,
-      border-color 0.15s,
-      color 0.15s;
-
-    &:hover:not(:disabled) {
-      background: rgba(#fff, 0.07);
-    }
-
-    &--active {
-      border-color: color-mix(in srgb, $primary 60%, transparent);
-      background: color-mix(in srgb, $primary 18%, transparent);
-      color: $text;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-  }
-
   // Votos extra con puntos del canal: el interruptor y, activado, los puntos
   &__extra {
     display: flex;
@@ -1883,8 +1806,8 @@ button.multi-chat-panel__author-name {
     color: $text-muted;
     font-size: 12px;
 
-    input {
-      width: 96px;
+    .panel-number-input {
+      width: 110px;
     }
   }
 
@@ -2193,28 +2116,11 @@ button.multi-chat-panel__author-name {
     width: 110px;
   }
 
-  &__picker {
-    width: 36px;
-    height: 32px;
-    padding: 0;
-    border: 1px solid $border-soft;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-  }
-
   &__checks {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px 18px;
     font-size: 12px;
-
-    label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
   }
 }
 
@@ -2288,7 +2194,6 @@ button.multi-chat-panel__author-name {
   }
 
   &-result {
-
     button {
       display: inline-flex;
       align-items: center;

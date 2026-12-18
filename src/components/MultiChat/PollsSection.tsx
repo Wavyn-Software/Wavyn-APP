@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import { Switch } from "@/components/Panel/Fields";
+import NumberInput from "@/components/ui/NumberInput";
+import Select from "@/components/ui/Select";
 import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
@@ -34,7 +36,7 @@ const PREDICTION_WINDOWS = [
     { label: "30 min", seconds: 1800 }
 ];
 
-/** Una duración elegida entre bloques, en lugar de un desplegable. */
+/** Una duración, con el desplegable de Wavyn. */
 function DurationChoice({
     label,
     options,
@@ -51,25 +53,12 @@ function DurationChoice({
     return (
         <div className="polls__field">
             <span className="polls__label">{label}</span>
-            <div
-                className="polls__chips"
-                role="radiogroup"
-                aria-label={label}
-            >
-                {options.map(option => (
-                    <button
-                        key={option.seconds}
-                        type="button"
-                        role="radio"
-                        aria-checked={value === option.seconds}
-                        className={`polls__chip${value === option.seconds ? " polls__chip--active" : ""}`}
-                        disabled={disabled}
-                        onClick={() => onChange(option.seconds)}
-                    >
-                        {option.label}
-                    </button>
-                ))}
-            </div>
+            <Select
+                value={String(value)}
+                options={options.map(option => ({ value: String(option.seconds), label: option.label }))}
+                disabled={disabled}
+                onChange={seconds => onChange(Number(seconds))}
+            />
         </div>
     );
 }
@@ -496,9 +485,7 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
 
                                     {points > 0 && (
                                         <label className="polls__points">
-                                            <input
-                                                className="panel-input"
-                                                type="number"
+                                            <NumberInput
                                                 min={1}
                                                 step={10}
                                                 value={points}

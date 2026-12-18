@@ -4,7 +4,10 @@ import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
+import { Switch } from "@/components/Panel/Fields";
 import PanelSection from "@/components/Panel/PanelSection";
+import ColorPicker from "@/components/ui/ColorPicker";
+import NumberInput from "@/components/ui/NumberInput";
 import { useToast } from "@/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
@@ -198,24 +201,21 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                     aria-label="Nombre de la recompensa"
                                     onChange={event => setDraft({ ...draft, title: event.target.value })}
                                 />
-                                <input
-                                    className="panel-input kick-rewards__cost"
-                                    type="number"
+                                <NumberInput
+                                    className="kick-rewards__cost"
                                     min={1}
+                                    step={10}
                                     value={draft.cost}
                                     disabled={busy}
                                     aria-label="Coste en puntos"
                                     title="Coste en puntos"
                                     onChange={event => setDraft({ ...draft, cost: Math.max(1, Number(event.target.value) || 1) })}
                                 />
-                                <input
-                                    className="kick-rewards__picker"
-                                    type="color"
-                                    value={draft.color || "#00e701"}
+                                <ColorPicker
+                                    value={draft.color || "#00E701"}
                                     disabled={busy}
-                                    aria-label="Color"
-                                    title="Color"
-                                    onChange={event => setDraft({ ...draft, color: event.target.value })}
+                                    label="Color"
+                                    onChange={color => setDraft({ ...draft, color })}
                                 />
                             </div>
 
@@ -231,33 +231,24 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                             />
 
                             <div className="kick-rewards__checks">
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={draft.enabled}
-                                        disabled={busy}
-                                        onChange={event => setDraft({ ...draft, enabled: event.target.checked })}
-                                    />
-                                    Activada
-                                </label>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={draft.userInput}
-                                        disabled={busy}
-                                        onChange={event => setDraft({ ...draft, userInput: event.target.checked })}
-                                    />
-                                    Pide un texto al canjearla
-                                </label>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={draft.skipQueue}
-                                        disabled={busy}
-                                        onChange={event => setDraft({ ...draft, skipQueue: event.target.checked })}
-                                    />
-                                    Completar los canjes sola
-                                </label>
+                                <Switch
+                                    checked={draft.enabled}
+                                    disabled={busy}
+                                    label="Activada"
+                                    onChange={checked => setDraft({ ...draft, enabled: checked })}
+                                />
+                                <Switch
+                                    checked={draft.userInput}
+                                    disabled={busy}
+                                    label="Pide un texto al canjearla"
+                                    onChange={checked => setDraft({ ...draft, userInput: checked })}
+                                />
+                                <Switch
+                                    checked={draft.skipQueue}
+                                    disabled={busy}
+                                    label="Completar los canjes sola"
+                                    onChange={checked => setDraft({ ...draft, skipQueue: checked })}
+                                />
                             </div>
 
                             <div className="kick-rewards__row">
