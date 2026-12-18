@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.34",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.34\n2 cambios\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(alertas): en el editor, las dimensiones en dos columnas y la imagen en tres, a todo el ancho\n- style(alertas): la paginación del historial, separada de la lista (arriba y abajo)",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.33",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.33\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): el changelog, en español (también las versiones anteriores), y el workflow de la versión escribe sus mensajes, el changelog, el commit y la release en español; los commits con ámbito (feat(multi-chat): ...) van a su apartado",
