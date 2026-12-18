@@ -237,13 +237,13 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                 <Switch
                                     checked={draft.userInput}
                                     disabled={busy}
-                                    label="Pide un texto al canjearla"
+                                    label="Pide un texto al reclamarla"
                                     onChange={checked => setDraft({ ...draft, userInput: checked })}
                                 />
                                 <Switch
                                     checked={draft.skipQueue}
                                     disabled={busy}
-                                    label="Completar los canjes sola"
+                                    label="Se completa sola al reclamarla"
                                     onChange={checked => setDraft({ ...draft, skipQueue: checked })}
                                 />
                             </div>
