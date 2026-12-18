@@ -72,6 +72,10 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             get(twitch_oauth).delete(twitch_oauth_delete),
         )
         .route(
+            "/api/twitch/polls",
+            get(polls_get).post(polls_post).patch(polls_patch),
+        )
+        .route(
             "/api/twitch/chat-modes",
             get(chat_modes_get).put(chat_modes_put),
         )
@@ -1032,6 +1036,67 @@ async fn pin_delete(body: Bytes) -> Response {
     match twitch::unpin_message(id).await {
         Ok(()) => json_ok(json!({ "success": true })),
         Err(e) => twitch_error("[Twitch Pin API]", e),
+    }
+}
+
+async fn polls_get() -> Response {
+    match twitch::polls().await {
+        Ok(polls) => no_store(json_ok(polls)),
+        Err(e) => twitch_error("[Twitch Polls API]", e),
+    }
+}
+
+fn strings(body: &Value, key: &str) -> Vec<String> {
+    body.get(key)
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .filter_map(Value::as_str)
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Starts a poll (`kind: "poll"`) or a prediction (`kind: "prediction"`).
+async fn polls_post(body: Bytes) -> Response {
+    let Some(body) = body_json(&body) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    let title = text(&body, "title").unwrap_or_default();
+    let result = match text(&body, "kind") {
+        Some("poll") => {
+            let duration = body.get("duration").and_then(Value::as_i64).unwrap_or(0);
+            let points = body.get("points").and_then(Value::as_i64);
+            twitch::create_poll(title, &strings(&body, "choices"), duration, points).await
+        }
+        Some("prediction") => {
+            let window = body.get("window").and_then(Value::as_i64).unwrap_or(0);
+            twitch::create_prediction(title, &strings(&body, "outcomes"), window).await
+        }
+        _ => return bad_request("Indica si es una encuesta o una predicción."),
+    };
+    match result {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Polls API]", e),
+    }
+}
+
+/// Ends a poll or closes, resolves or cancels a prediction (`status`).
+async fn polls_patch(body: Bytes) -> Response {
+    let Some(body) = body_json(&body) else {
+        return bad_request("El cuerpo de la petición no es JSON válido.");
+    };
+    let id = text(&body, "id").unwrap_or_default();
+    let status = text(&body, "status").unwrap_or_default();
+    let result = match text(&body, "kind") {
+        Some("poll") => twitch::end_poll(id, status).await,
+        Some("prediction") => twitch::update_prediction(id, status, text(&body, "winner")).await,
+        _ => return bad_request("Indica si es una encuesta o una predicción."),
+    };
+    match result {
+        Ok(()) => json_ok(json!({ "success": true })),
+        Err(e) => twitch_error("[Twitch Polls API]", e),
     }
 }
 

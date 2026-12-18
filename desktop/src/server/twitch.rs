@@ -2120,6 +2120,162 @@ pub async fn create_clip() -> anyhow::Result<String> {
     Ok(format!("https://clips.twitch.tv/{id}"))
 }
 
+const POLL_REQUIRED: &str = "Falta la encuesta o la predicción.";
+const POLLS_SCOPES: [&str; 2] = ["channel:manage:polls", "channel:manage:predictions"];
+
+/// The last poll and the last prediction of the channel (shared/models/Polls.ts), or `needsReconnect` without the
+/// permissions.
+pub async fn polls() -> anyhow::Result<Value> {
+    let scopes = granted_scopes().await?;
+    if !POLLS_SCOPES.iter().all(|s| scopes.iter().any(|g| g == s)) {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let user = authenticated_user().await?;
+    let params = query(&[("broadcaster_id", &user.id), ("first", "1")]);
+    let (polls, predictions) = futures_util::future::try_join(
+        request(Method::GET, &format!("/polls?{params}"), None),
+        request(Method::GET, &format!("/predictions?{params}"), None),
+    )
+    .await?;
+    let text = |v: &Value, key: &str| js::string_or(v.get(key), "");
+    let number = |v: &Value, key: &str| v.get(key).and_then(Value::as_i64).unwrap_or(0);
+    let poll = first(&polls).map(|p| {
+        json!({
+            "id": text(p, "id"),
+            "title": text(p, "title"),
+            "status": text(p, "status"),
+            "startedAt": p.get("started_at"),
+            "duration": number(p, "duration"),
+            "choices": p.get("choices").and_then(Value::as_array).map(|choices| choices.iter().map(|c| json!({
+                "id": text(c, "id"),
+                "title": text(c, "title"),
+                "votes": number(c, "votes"),
+            })).collect::<Vec<_>>()).unwrap_or_default(),
+        })
+    });
+    let prediction = first(&predictions).map(|p| {
+        json!({
+            "id": text(p, "id"),
+            "title": text(p, "title"),
+            "status": text(p, "status"),
+            "startedAt": p.get("created_at"),
+            "window": number(p, "prediction_window"),
+            "winnerId": p.get("winning_outcome_id"),
+            "outcomes": p.get("outcomes").and_then(Value::as_array).map(|outcomes| outcomes.iter().map(|o| json!({
+                "id": text(o, "id"),
+                "title": text(o, "title"),
+                "users": number(o, "users"),
+                "points": number(o, "channel_points"),
+                "color": text(o, "color"),
+            })).collect::<Vec<_>>()).unwrap_or_default(),
+        })
+    });
+    Ok(json!({ "poll": poll, "prediction": prediction }))
+}
+
+/// The options of a poll or a prediction, checked: from `min` to `max`, of at most 25 characters.
+fn options(list: &[String], min: usize, max: usize, what: &str) -> anyhow::Result<Vec<Value>> {
+    let list: Vec<&str> = list
+        .iter()
+        .map(|o| o.trim())
+        .filter(|o| !o.is_empty())
+        .collect();
+    if list.len() < min || list.len() > max {
+        anyhow::bail!("{what} debe tener entre {min} y {max} opciones.");
+    }
+    if list.iter().any(|o| o.chars().count() > 25) {
+        anyhow::bail!("Cada opción puede tener como mucho 25 caracteres.");
+    }
+    Ok(list.iter().map(|o| json!({ "title": o })).collect())
+}
+
+fn poll_title(title: &str, max: usize) -> anyhow::Result<&str> {
+    let title = title.trim();
+    if title.is_empty() {
+        anyhow::bail!("Escribe la pregunta.");
+    }
+    if title.chars().count() > max {
+        anyhow::bail!("La pregunta puede tener como mucho {max} caracteres.");
+    }
+    Ok(title)
+}
+
+/// Starts a poll of `duration` seconds (15 s to 30 min); `points`, the channel points of each extra vote.
+pub async fn create_poll(
+    title: &str,
+    choices: &[String],
+    duration: i64,
+    points: Option<i64>,
+) -> anyhow::Result<()> {
+    let title = poll_title(title, 60)?;
+    let choices = options(choices, 2, 5, "La encuesta")?;
+    if !(15..=1800).contains(&duration) {
+        anyhow::bail!("La encuesta debe durar entre 15 segundos y 30 minutos.");
+    }
+    let user = authenticated_user().await?;
+    let mut body = json!({ "broadcaster_id": user.id, "title": title, "choices": choices, "duration": duration });
+    if let Some(points) = points.filter(|p| *p > 0) {
+        body["channel_points_voting_enabled"] = json!(true);
+        body["channel_points_per_vote"] = json!(points.min(1_000_000));
+    }
+    request(Method::POST, "/polls", Some(body)).await?;
+    Ok(())
+}
+
+/// Ends the poll: TERMINATED shows the result in the chat; ARCHIVED, doesn't.
+pub async fn end_poll(id: &str, status: &str) -> anyhow::Result<()> {
+    required(id, POLL_REQUIRED)?;
+    if !matches!(status, "TERMINATED" | "ARCHIVED") {
+        anyhow::bail!("Esa acción de la encuesta no existe.");
+    }
+    let user = authenticated_user().await?;
+    request(
+        Method::PATCH,
+        "/polls",
+        Some(json!({ "broadcaster_id": user.id, "id": id, "status": status })),
+    )
+    .await?;
+    Ok(())
+}
+
+/// Starts a prediction open for `window` seconds (30 s to 30 min).
+pub async fn create_prediction(
+    title: &str,
+    outcomes: &[String],
+    window: i64,
+) -> anyhow::Result<()> {
+    let title = poll_title(title, 45)?;
+    let outcomes = options(outcomes, 2, 10, "La predicción")?;
+    if !(30..=1800).contains(&window) {
+        anyhow::bail!("Las apuestas deben estar abiertas entre 30 segundos y 30 minutos.");
+    }
+    let user = authenticated_user().await?;
+    request(
+        Method::POST,
+        "/predictions",
+        Some(json!({ "broadcaster_id": user.id, "title": title, "outcomes": outcomes, "prediction_window": window })),
+    )
+    .await?;
+    Ok(())
+}
+
+/// LOCKED closes the bets; RESOLVED gives the points to the `winner`; CANCELED gives them back.
+pub async fn update_prediction(id: &str, status: &str, winner: Option<&str>) -> anyhow::Result<()> {
+    required(id, POLL_REQUIRED)?;
+    let user = authenticated_user().await?;
+    let mut body = json!({ "broadcaster_id": user.id, "id": id, "status": status });
+    match status {
+        "LOCKED" | "CANCELED" => {}
+        "RESOLVED" => match winner.filter(|w| !w.is_empty()) {
+            Some(winner) => body["winning_outcome_id"] = json!(winner),
+            None => anyhow::bail!("Elige el resultado ganador."),
+        },
+        _ => anyhow::bail!("Esa acción de la predicción no existe."),
+    }
+    request(Method::PATCH, "/predictions", Some(body)).await?;
+    Ok(())
+}
+
 /// The permission to send announcements, asked since 1.7.28 (checked first: a request without it would disconnect the
 /// account).
 const ANNOUNCEMENT_SCOPE: &str = "moderator:manage:announcements";

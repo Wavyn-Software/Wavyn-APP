@@ -26,6 +26,7 @@ import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import PollsSection from "@/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -236,6 +237,15 @@ export default function MultiChatPanel() {
             {showStream && (
                 <div className="panel__body panel__body--collapsible">
                     <StreamInfoSection />
+
+                    <PollsSection
+                        kickLink={
+                            status?.streamElements.kick.connected && status.streamElements.kick.channel
+                                ? `https://kick.com/popout/${encodeURIComponent(status.streamElements.kick.channel)}/chat`
+                                : null
+                        }
+                        openLink={url => void openExternal(url)}
+                    />
                 </div>
             )}
 
