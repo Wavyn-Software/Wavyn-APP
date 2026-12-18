@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.33",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.33\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): el changelog, en español (también las versiones anteriores), y el workflow de la versión escribe sus mensajes, el changelog, el commit y la release en español; los commits con ámbito (feat(multi-chat): ...) van a su apartado",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.32",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.32\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(cuentas): los inicios de sesión se abren en una ventana de la app (y no en el navegador) y, cuando a una cuenta le faltan permisos, un botón de volver a iniciar sesión que recarga la sección al conectarla\n",
