@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.42",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.42\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): el botón de configuración sin la llave tachada al estar cerrado",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.41",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.41\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): en las encuestas y predicciones, la duración en bloques (no un desplegable), los votos extra con un interruptor y sus puntos, y el botón de empezar destacado",
