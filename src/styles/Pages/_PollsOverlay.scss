@@ -1,0 +1,138 @@
+// src/styles/Pages/_PollsOverlay.scss
+//
+// Overlay de la encuesta y la predicción de Twitch (src/routes/(overlay)/polls). El ancho, el fondo y las tipografías
+// vienen de sus ajustes (--card-width, --card-background y estilos en línea).
+
+.polls-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: transparent;
+  color: #ffffff;
+  font-family: Inter, system-ui, sans-serif;
+
+  &__card {
+    width: var(--card-width, 440px);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    background: var(--card-background, rgba(14, 22, 35, 0.9));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    animation: polls-overlay-in 0.35s ease both;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__label {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  &__time {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  &__title {
+    margin: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 2.4em;
+    padding: 0 12px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
+    transition: opacity 0.3s ease;
+
+    &--winner {
+      box-shadow: inset 0 0 0 2px var(--bar-color);
+    }
+
+    &--loser {
+      opacity: 0.5;
+    }
+  }
+
+  // La barra del porcentaje, detrás del texto
+  &__bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--bar-color);
+    opacity: 0.55;
+    transition: width 0.6s ease;
+  }
+
+  &__option-title,
+  &__option-value {
+    position: relative;
+  }
+
+  &__option-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__option-value {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__footer {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+@keyframes polls-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

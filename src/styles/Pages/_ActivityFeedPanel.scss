@@ -6,6 +6,12 @@
 @use "../mixins" as *;
 
 .activity-feed {
+  // El cuerpo es una columna flexible con scroll: sin esto, al faltar alto encoge las listas (tienen overflow: hidden)
+  // en lugar de hacer scroll, y las tarjetas se cortan o desaparecen. Cada bloque mantiene su alto.
+  .panel__body > * {
+    flex-shrink: 0;
+  }
+
   // ============================================================
   // Barra de filtros (fija sobre la lista)
   // ============================================================

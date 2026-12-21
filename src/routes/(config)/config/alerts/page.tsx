@@ -193,7 +193,13 @@ export default function AlertsConfigPage() {
     function kicks(user: UserData, options: { kicks: number; gift: string; message?: string }) {
         socket.send({
             type: MessageType.DashboardKicks,
-            data: { platform: selectedActionPlatform, user, kicks: options.kicks, gift: options.gift, message: options.message ?? "" }
+            data: {
+                platform: selectedActionPlatform,
+                user,
+                kicks: options.kicks,
+                gift: options.gift,
+                message: options.message ?? ""
+            }
         });
     }
 

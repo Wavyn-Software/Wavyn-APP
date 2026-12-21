@@ -58,6 +58,10 @@ export const SettingsKey = {
     START_MINIMIZED: "application.start_minimized",
     CHECK_UPDATES: "application.check_updates",
 
+    // Alerts
+    /** Segundos de directo tras los que las alertas pausadas se reanudan solas; 0, nunca. */
+    ALERTS_AUTO_RESUME_SECONDS: "alerts.autoResumeSeconds",
+
     // Server
     HTTP_PORT: "server.http_port",
     WEBSOCKET_PORT: "server.websocket_port",
@@ -67,6 +71,7 @@ export const SettingsKey = {
 
     // Social media overlays
     SOCIAL_MEDIA_OVERLAY: "social-media.overlay",
+    POLLS_OVERLAY: "polls.overlay",
 
     // Chat overlay
     CHAT_OVERLAY: "chat.overlay",

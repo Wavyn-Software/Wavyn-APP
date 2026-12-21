@@ -127,6 +127,16 @@ const pages = [
         }
     },
     {
+        name: "Encuestas y predicciones",
+        isInDevelopment: false,
+        description: "La encuesta y la predicción de Twitch en curso, con sus resultados en directo.",
+        routes: {
+            overlay: "/polls",
+            panel: "/panel/polls",
+            config: "/config/polls"
+        }
+    },
+    {
         name: "Starting Soon",
         isInDevelopment: false,
         description: "Overlay de 'Starting Soon' para el stream.",

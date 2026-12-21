@@ -118,8 +118,9 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !macro CloseApp
   StrCpy $R9 0
   ${Do}
-    ; cmd /c removes the first and the last quote of the command: the whole command goes in another pair
-    nsExec::ExecToStack `"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXE}" /NH | "$SYSDIR\find.exe" /I "${APP_EXE}""`
+    ; cmd /c removes the first and the last quote of the command: the whole command goes in another pair. CSV: the
+    ; table of tasklist cuts the names to 25 characters, and find wouldn't see a longer one.
+    nsExec::ExecToStack `"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXE}" /NH /FO CSV | "$SYSDIR\find.exe" /I "${APP_EXE}""`
     Pop $R8
     Pop $R7
     ${If} $R8 != 0

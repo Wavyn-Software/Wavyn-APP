@@ -410,6 +410,33 @@
             }
         }
     },
+    "polls": {
+        "settingsKey": "polls.overlay",
+        "defaults": {
+            "visible": true,
+            "showPoll": true,
+            "showPrediction": true,
+            "width": 440,
+            "resultSeconds": 15,
+            "backgroundColor": "#0E1623",
+            "backgroundOpacity": 0.9,
+            "accentColor": "#9146FF",
+            "titleStyle": {
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 22,
+                "fontWeight": 700,
+                "color": "#FFFFFF"
+            },
+            "optionStyle": {
+                "fontId": "",
+                "fontFamily": "Arial",
+                "fontSize": 16,
+                "fontWeight": 600,
+                "color": "#FFFFFF"
+            }
+        }
+    },
     "starting-soon": {
         "settingsKey": "starting-soon.overlay",
         "defaults": {

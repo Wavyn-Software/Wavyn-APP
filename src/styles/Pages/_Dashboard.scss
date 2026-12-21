@@ -7,8 +7,6 @@
 @use "../variables" as *;
 @use "../mixins" as *;
 
-$dashboard-max-width: 1480px;
-
 .dashboard {
   @include app-page;
 
@@ -19,8 +17,8 @@ $dashboard-max-width: 1480px;
   > * {
     flex-shrink: 0;
   }
-  padding-right: max(20px, calc((100% - #{$dashboard-max-width}) / 2));
-  padding-left: max(20px, calc((100% - #{$dashboard-max-width}) / 2));
+
+  // El mismo ancho que las páginas de configuración (app-page, $page-max-width): al pasar de una a otra no cambia
 
   > .page-header {
     margin-bottom: 8px;

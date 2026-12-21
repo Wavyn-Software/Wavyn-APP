@@ -92,7 +92,7 @@ impl Paths {
 
 pub struct App {
     pub version: &'static str,
-    /// `--dev`: development, from the repository (never starts with Windows nor opens the window by itself).
+    /// `--dev`: development, from the repository (never starts with Windows; always opens its window on launch).
     pub dev: bool,
     /// `--dev --vite`: the pages come from Vite (pnpm dev:web) instead of build/client.
     pub vite: bool,
@@ -304,7 +304,7 @@ impl App {
                     url: Some(url),
                     mark: Some(crate::updater::shown_mark()),
                 });
-            } else if enabled(server::settings::AUTO_OPEN_BROWSER) && !self.dev {
+            } else if self.dev || enabled(server::settings::AUTO_OPEN_BROWSER) {
                 self.open_window(None);
             }
         }

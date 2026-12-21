@@ -1,6 +1,6 @@
 // config/app.ts
 
-import packajeJson from "../package.json";
+import packajeJson from "../package.json" with { type: "json" };
 
 export const AppConfig = {
     name: "Wavyn - APP",

@@ -5,6 +5,7 @@ import { DEFAULT_CUSTOM_CODE_OVERLAY_SETTINGS } from "@/shared/models/CustomCode
 import { DEFAULT_EVENT_OVERLAY_SETTINGS } from "@/shared/models/EventOverlaySettings";
 import { DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/LinealChatOverlaySettings";
 import { DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS } from "@/shared/models/MultiChatSettings";
+import { DEFAULT_POLLS_OVERLAY_SETTINGS } from "@/shared/models/PollsOverlaySettings";
 import { DEFAULT_SOCIAL_MEDIA_SETTINGS } from "@/shared/models/SocialMediaSettings";
 import { DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/VerticalChatOverlaySettings";
 import { DEFAULT_WACHAT_OVERLAY_SETTINGS } from "@/shared/models/WaChatOverlaySettings";
@@ -86,6 +87,14 @@ export const OVERLAYS = {
         endpoint: "/api/social-media",
         label: "Redes Sociales",
         updatedMessage: MessageType.SocialMediaSettingsUpdated
+    },
+
+    polls: {
+        settingsKey: SettingsKey.POLLS_OVERLAY,
+        defaults: DEFAULT_POLLS_OVERLAY_SETTINGS,
+        endpoint: "/api/polls/settings",
+        label: "Encuestas",
+        updatedMessage: MessageType.PollsSettingsUpdated
     },
 
     "starting-soon": {

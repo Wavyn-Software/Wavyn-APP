@@ -94,7 +94,7 @@ fn broadcast_chat_cache() {
     broadcast(msg::CHAT_CACHE_STATE, Value::Array(chat_cache::get_all()));
 }
 
-fn broadcast_scheduler_status() {
+pub fn broadcast_scheduler_status() {
     broadcast(
         msg::ALERT_SCHEDULER_STATUS,
         json!({ "paused": alerts::SCHEDULER.is_paused() }),
@@ -127,6 +127,7 @@ const RELAYED: &[&str] = &[
     "vertical-chat.settings.updated",
     "event.settings.updated",
     "social-media.settings.updated",
+    "polls.settings.updated",
     "starting-soon.settings.updated",
     "ending.settings.updated",
     "be-right-back.settings.updated",

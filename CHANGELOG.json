@@ -1,5 +1,71 @@
 [
   {
+    "version": "1.7.62",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.62\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): overlays y paneles de encuestas y predicciones hechos",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.61",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.61\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(dev): pnpm desktop:dev abre la aplicación de escritorio sin instalarla, con la interfaz desde Vite y la aplicación de Rust que se vuelve a compilar y abrir sola al cambiar desktop/; y la configuración de Vite sin los avisos del cargador nativo",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.60",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.60\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): sin referencias a proyectos que no son Wavyn",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.59",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.59\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix: el dashboard con el mismo ancho que las páginas de configuración, la reanudación automática de las alertas en /settings, y pnpm dev sin vigilar las carpetas de compilación (desktop/target daba EBUSY y lo ralentizaba)",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.58",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.58\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): las encuestas y predicciones en una columna por plataforma: Twitch con la encuesta y la predicción, y Kick con su explicación y el enlace a su chat",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.57",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.57\n2 cambios\n\nCambios de esta versión:\n\n🔧 Mantenimiento:\n- chore(desktop): el instalador detecta la app abierta con la salida CSV de tasklist (la tabla corta los nombres a 25 caracteres), en desarrollo la app abre su ventana al iniciarse, y se quita Turbo (solo lanzaba dev)\n- chore: pnpm 12.30.1",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.56",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.56\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(feed): las tarjetas ya no se encogen ni desaparecen al cambiar el alto o el ancho del feed: mantienen su alto y el panel hace scroll",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.55",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.55\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(alertas): las alertas pausadas se reanudan solas a los segundos configurados desde que empieza el directo en Twitch o Kick (0, nunca); una vez por directo",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.54",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.54\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(feed): botón para pausar o reanudar las alertas en el feed de actividad, el mismo que en el panel de alertas\n\n📝 Otros cambios:\n- Merge branch 'dev' of https://github.com/XtoManuel/streaming into dev",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.53",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.53\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): el responsive y el botón de pausa del feed, el inicio automático de las alertas y revisar Turbo y la instalación",
+    "date": "2026-12-21"
+  },
+  {
+    "version": "1.7.52",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.52\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): revisar las columnas de Twitch y Kick en las encuestas y el ancho del dashboard con la configuración",
+    "date": "2026-12-18"
+  },
+  {
     "version": "1.7.51",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.51\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): en las sugerencias de /timeout, la duración legible en negrita a la izquierda y los segundos a la derecha",
@@ -242,7 +308,7 @@
   {
     "version": "1.7.11",
     "type": "patch",
-    "description": "# 🔧 PATCH: versión 1.7.11\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): la app en Rust en lugar de Electron y Next.js, como pedidos-windows: un exe (desktop/) sirve la SPA de React Router en localhost:5180, pasa /api al servidor, lo arranca y lo cierra, y mantiene la bandeja, las notificaciones, la comprobación de puertos, la instancia única, el inicio con Windows y las actualizaciones\n",
+    "description": "# 🔧 PATCH: versión 1.7.11\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): la app en Rust en lugar de Electron y Next.js: un exe (desktop/) sirve la SPA de React Router en localhost:5180, pasa /api al servidor, lo arranca y lo cierra, y mantiene la bandeja, las notificaciones, la comprobación de puertos, la instancia única, el inicio con Windows y las actualizaciones\n",
     "date": "2026-12-10"
   },
   {

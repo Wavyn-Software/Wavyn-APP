@@ -171,7 +171,7 @@ fn bad_request(message: &str) -> Response {
 
 const OVERLAYS: &str = include_str!("generated/overlays.json");
 
-const OVERLAY_ROUTES: [(&str, &str); 10] = [
+const OVERLAY_ROUTES: [(&str, &str); 11] = [
     ("chat", "/api/chat/settings"),
     ("wa-chat", "/api/wa-chat/settings"),
     ("lineal-chat", "/api/lineal-chat/settings"),
@@ -179,6 +179,7 @@ const OVERLAY_ROUTES: [(&str, &str); 10] = [
     ("vertical-chat", "/api/vertical-chat/settings"),
     ("event", "/api/event"),
     ("social-media", "/api/social-media"),
+    ("polls", "/api/polls/settings"),
     ("starting-soon", "/api/starting-soon"),
     ("ending", "/api/ending"),
     ("be-right-back", "/api/be-right-back"),
