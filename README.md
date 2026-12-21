@@ -24,6 +24,7 @@ Gestión de overlays para streamings con OBS Studio: alertas, chats y paneles de
 | --- | --- |
 | `cargo run -- --dev` (en `desktop/`) | La aplicación de escritorio con la interfaz de `build/client` (`pnpm build` antes). |
 | `pnpm dev` + `cargo run -- --dev --vite` | La aplicación de escritorio con la interfaz desde Vite (recarga en caliente). |
+| `pnpm desktop:dev` | Lo mismo en un solo comando, sin instalarla: Vite y la aplicación de Rust, que se vuelve a compilar y abrir sola al cambiar `desktop/`. |
 | `cargo test` (en `desktop/`) | Los tests de la aplicación de escritorio. |
 | `pnpm typecheck` | Comprueba los tipos. |
 

@@ -4,7 +4,7 @@ import { reactRouter } from "@react-router/dev/vite";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { defineConfig } from "vite";
 
-import { AppConfig } from "./config/app";
+import { AppConfig } from "./config/app.ts";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 

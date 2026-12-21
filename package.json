@@ -15,6 +15,7 @@
         "server-data": "tsx --tsconfig tsconfig.json scripts/export-server-data.ts",
         "typecheck": "react-router typegen && tsc --noEmit",
         "lint": "eslint",
+        "desktop:dev": "node scripts/desktop-dev.mjs",
         "desktop:package": "node scripts/package-desktop.mjs",
         "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs"
     },
