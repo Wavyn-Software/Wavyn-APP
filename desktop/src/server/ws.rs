@@ -94,7 +94,7 @@ fn broadcast_chat_cache() {
     broadcast(msg::CHAT_CACHE_STATE, Value::Array(chat_cache::get_all()));
 }
 
-fn broadcast_scheduler_status() {
+pub fn broadcast_scheduler_status() {
     broadcast(
         msg::ALERT_SCHEDULER_STATUS,
         json!({ "paused": alerts::SCHEDULER.is_paused() }),

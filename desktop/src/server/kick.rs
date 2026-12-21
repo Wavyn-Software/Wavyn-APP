@@ -331,6 +331,21 @@ pub async fn stream_info() -> anyhow::Result<Value> {
     Ok(json!({ "title": title, "category": category, "tags": tags }))
 }
 
+/// When the stream of the connected channel started (ms), or None if it isn't live.
+pub async fn stream_started_at() -> anyhow::Result<Option<i64>> {
+    let channels = request(Method::GET, "/channels", None).await?;
+    let stream = channels.pointer("/data/0/stream");
+    let live = stream
+        .and_then(|s| s.get("is_live"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    Ok(stream
+        .filter(|_| live)
+        .and_then(|s| s.get("start_time"))
+        .and_then(Value::as_str)
+        .and_then(js::parse_date))
+}
+
 /// Changes the title, the category (the id of a category of search_categories) and/or the tags.
 pub async fn update_stream_info(
     title: Option<&str>,

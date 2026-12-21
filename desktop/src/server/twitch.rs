@@ -1759,6 +1759,21 @@ pub async fn stream_info() -> anyhow::Result<Value> {
     }))
 }
 
+/// When the stream of the connected channel started (ms), or None if it isn't live.
+pub async fn stream_started_at() -> anyhow::Result<Option<i64>> {
+    let user = authenticated_user().await?;
+    let streams = request(
+        Method::GET,
+        &format!("/streams?{}", query(&[("user_id", &user.id)])),
+        None,
+    )
+    .await?;
+    Ok(first(&streams)
+        .and_then(|stream| stream.get("started_at"))
+        .and_then(Value::as_str)
+        .and_then(js::parse_date))
+}
+
 /// Changes the title, the category (the id of a category of search_categories) and/or the tags (an empty list removes
 /// them).
 pub async fn update_stream_info(

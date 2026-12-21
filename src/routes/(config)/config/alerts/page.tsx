@@ -11,7 +11,7 @@ import AlertVisualEditor from "@/components/Alerts/VisualEditor/AlertVisualEdito
 import PendingAlerts from "@/components/Alerts/Queue/PendingAlerts";
 import PlayingAlert from "@/components/Alerts/Queue/PlayingAlert";
 import AlertTestActions from "@/components/Alerts/AlertTestActions";
-import { PanelField } from "@/components/Panel/Fields";
+import { NumberField, PanelField } from "@/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection from "@/components/Panel/PanelSection";
 import PlatformTabs from "@/components/Panel/PlatformTabs";
@@ -55,6 +55,9 @@ interface CheerOptions {
     bits: number;
     message?: string;
 }
+
+/** Segundos de directo tras los que se reanudan solas las alertas (desktop/src/server/alerts.rs); 0, nunca. */
+const AUTO_RESUME_SETTING = "alerts.autoResumeSeconds";
 
 interface AlertSchedulerStatus {
     paused: boolean;
@@ -193,7 +196,13 @@ export default function AlertsConfigPage() {
     function kicks(user: UserData, options: { kicks: number; gift: string; message?: string }) {
         socket.send({
             type: MessageType.DashboardKicks,
-            data: { platform: selectedActionPlatform, user, kicks: options.kicks, gift: options.gift, message: options.message ?? "" }
+            data: {
+                platform: selectedActionPlatform,
+                user,
+                kicks: options.kicks,
+                gift: options.gift,
+                message: options.message ?? ""
+            }
         });
     }
 
@@ -361,6 +370,23 @@ export default function AlertsConfigPage() {
                 description="Alerta en reproducción, cola de pendientes e historial."
                 className="dashboard-activity"
             >
+                <div className="dashboard-auto-resume">
+                    <NumberField
+                        label="Reanudar al empezar el directo"
+                        unit="s"
+                        min={0}
+                        step={30}
+                        value={Number(settings[AUTO_RESUME_SETTING]) || 0}
+                        defaultValue={0}
+                        disabled={settingsLoading}
+                        onChange={seconds => changeSetting(AUTO_RESUME_SETTING, String(Math.max(0, Math.round(seconds) || 0)))}
+                    />
+                    <p className="dashboard-auto-resume__hint">
+                        Segundos de directo (en Twitch o Kick, desde el que empezó antes) tras los que las alertas pausadas
+                        empiezan a reproducirse solas. Con 0 no se reanudan solas.
+                    </p>
+                </div>
+
                 <div className="dashboard-alerts">
                     <PlayingAlert alert={alerts.playing} />
 
