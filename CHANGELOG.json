@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.54",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.54\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(feed): botón para pausar o reanudar las alertas en el feed de actividad, el mismo que en el panel de alertas\n\n📝 Otros cambios:\n- Merge branch 'dev' of https://github.com/XtoManuel/streaming into dev",
+    "date": "2026-12-21"
+  },
+  {
     "version": "1.7.53",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.53\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): el responsive y el botón de pausa del feed, el inicio automático de las alertas y revisar Turbo y la instalación como en pedidos-windows",
