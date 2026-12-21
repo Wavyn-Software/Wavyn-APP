@@ -1,8 +1,10 @@
 // src/components/MultiChat/PollsSection.tsx
 
 import { ExternalLink, Minus, Plus } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react";
+import { type SimpleIcon, siKick, siTwitch } from "simple-icons";
 
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import { Switch } from "@/components/Panel/Fields";
 import NumberInput from "@/components/ui/NumberInput";
@@ -35,6 +37,27 @@ const PREDICTION_WINDOWS = [
     { label: "10 min", seconds: 600 },
     { label: "30 min", seconds: 1800 }
 ];
+
+/** Una columna de una plataforma: su icono y nombre, y lo que se puede hacer en ella. */
+function PlatformColumn({ icon, label, children }: Readonly<{ icon: SimpleIcon; label: string; children: ReactNode }>) {
+    return (
+        <div
+            className="polls__column"
+            style={{ "--platform-color": `#${icon.hex}` } as CSSProperties}
+        >
+            <h3 className="polls__platform">
+                <SimpleIconComponent
+                    icon={icon}
+                    color={`#${icon.hex}`}
+                    size={14}
+                />
+                {label}
+            </h3>
+
+            {children}
+        </div>
+    );
+}
 
 /** Una duración, con el desplegable de Wavyn. */
 function DurationChoice({
@@ -234,16 +257,23 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
         }
     }
 
-    const kick = kickLink && (
-        <button
-            type="button"
-            className="panel-button"
-            title="Kick no tiene encuestas ni predicciones en su API: se hacen en su chat"
-            onClick={() => openLink(kickLink)}
+    const kickColumn = kickLink && (
+        <PlatformColumn
+            icon={siKick}
+            label="Kick"
         >
-            Hacerlas en el chat de Kick
-            <ExternalLink size={13} />
-        </button>
+            <p className="stream-info__notice">Kick no tiene encuestas ni predicciones en su API: se hacen desde su chat.</p>
+            <div className="polls__links">
+                <button
+                    type="button"
+                    className="panel-button"
+                    onClick={() => openLink(kickLink)}
+                >
+                    Hacerlas en el chat de Kick
+                    <ExternalLink size={13} />
+                </button>
+            </div>
+        </PlatformColumn>
     );
 
     if (blocked) {
@@ -252,19 +282,27 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
                 title="Encuestas y predicciones"
                 description="Twitch"
             >
-                <p className="stream-info__notice">{blocked.reason}</p>
-                <div className="polls__links">
-                    {blocked.link && (
-                        <button
-                            type="button"
-                            className="panel-button"
-                            onClick={() => openLink(blocked.link ?? "")}
-                        >
-                            Abrir Twitch
-                            <ExternalLink size={13} />
-                        </button>
-                    )}
-                    {kick}
+                <div className="polls__columns">
+                    <PlatformColumn
+                        icon={siTwitch}
+                        label="Twitch"
+                    >
+                        <p className="stream-info__notice">{blocked.reason}</p>
+                        {blocked.link && (
+                            <div className="polls__links">
+                                <button
+                                    type="button"
+                                    className="panel-button"
+                                    onClick={() => openLink(blocked.link ?? "")}
+                                >
+                                    Abrir Twitch
+                                    <ExternalLink size={13} />
+                                </button>
+                            </div>
+                        )}
+                    </PlatformColumn>
+
+                    {kickColumn}
                 </div>
             </PanelSection>
         );
@@ -409,171 +447,195 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
     return (
         <PanelSection
             title="Encuestas y predicciones"
-            description="Twitch. Solo puede haber una de cada a la vez."
+            description="Solo puede haber una encuesta y una predicción a la vez."
         >
-            {loadError && <p className="stream-info__notice">{loadError}</p>}
-            {!polls && !loadError && <p className="stream-info__notice">Cargando...</p>}
-            {polls?.needsReconnect && (
-                <p className="stream-info__notice">
-                    A la cuenta de Twitch le faltan los permisos de las encuestas y predicciones.
-                </p>
-            )}
-            {polls?.needsReconnect && (
-                <ReconnectButton
-                    platform={Platform.Twitch}
-                    onConnected={() => void load()}
-                />
-            )}
+            <div className="polls__columns">
+                <PlatformColumn
+                    icon={siTwitch}
+                    label="Twitch"
+                >
+                    {loadError && <p className="stream-info__notice">{loadError}</p>}
+                    {!polls && !loadError && <p className="stream-info__notice">Cargando...</p>}
+                    {polls?.needsReconnect && (
+                        <p className="stream-info__notice">
+                            A la cuenta de Twitch le faltan los permisos de las encuestas y predicciones.
+                        </p>
+                    )}
+                    {polls?.needsReconnect && (
+                        <ReconnectButton
+                            platform={Platform.Twitch}
+                            onConnected={() => void load()}
+                        />
+                    )}
 
-            {polls && !polls.needsReconnect && (
-                <div className="stream-info__platforms">
-                    <section className="stream-info__platform polls">
-                        <h3>Encuesta</h3>
+                    {polls && !polls.needsReconnect && (
+                        <div className="polls__cards">
+                            <section className="stream-info__platform polls">
+                                <h3>Encuesta</h3>
 
-                        {poll && renderPoll(poll)}
+                                {poll && renderPoll(poll)}
 
-                        {!pollActive && (
-                            <form
-                                className="polls__form"
-                                onSubmit={event => {
-                                    event.preventDefault();
-                                    void send(
-                                        "POST",
-                                        { kind: "poll", title: pollTitle, choices, duration, points: points || undefined },
-                                        "Encuesta empezada"
-                                    ).then(ok => {
-                                        if (!ok) return;
-                                        setPollTitle("");
-                                        setChoices(["", ""]);
-                                    });
-                                }}
-                            >
-                                <input
-                                    className="panel-input panel-text"
-                                    type="text"
-                                    value={pollTitle}
-                                    maxLength={60}
-                                    disabled={busy}
-                                    placeholder="Pregunta"
-                                    aria-label="Pregunta de la encuesta"
-                                    onChange={event => setPollTitle(event.target.value)}
-                                />
+                                {!pollActive && (
+                                    <form
+                                        className="polls__form"
+                                        onSubmit={event => {
+                                            event.preventDefault();
+                                            void send(
+                                                "POST",
+                                                {
+                                                    kind: "poll",
+                                                    title: pollTitle,
+                                                    choices,
+                                                    duration,
+                                                    points: points || undefined
+                                                },
+                                                "Encuesta empezada"
+                                            ).then(ok => {
+                                                if (!ok) return;
+                                                setPollTitle("");
+                                                setChoices(["", ""]);
+                                            });
+                                        }}
+                                    >
+                                        <input
+                                            className="panel-input panel-text"
+                                            type="text"
+                                            value={pollTitle}
+                                            maxLength={60}
+                                            disabled={busy}
+                                            placeholder="Pregunta"
+                                            aria-label="Pregunta de la encuesta"
+                                            onChange={event => setPollTitle(event.target.value)}
+                                        />
 
-                                <OptionsEditor
-                                    options={choices}
-                                    min={2}
-                                    max={5}
-                                    disabled={busy}
-                                    onChange={setChoices}
-                                />
+                                        <OptionsEditor
+                                            options={choices}
+                                            min={2}
+                                            max={5}
+                                            disabled={busy}
+                                            onChange={setChoices}
+                                        />
 
-                                <DurationChoice
-                                    label="Duración"
-                                    options={POLL_DURATIONS}
-                                    value={duration}
-                                    disabled={busy}
-                                    onChange={setDuration}
-                                />
+                                        <DurationChoice
+                                            label="Duración"
+                                            options={POLL_DURATIONS}
+                                            value={duration}
+                                            disabled={busy}
+                                            onChange={setDuration}
+                                        />
 
-                                <div className="polls__extra">
-                                    <Switch
-                                        checked={points > 0}
-                                        disabled={busy}
-                                        label="Votos extra con puntos del canal"
-                                        onChange={on => setPoints(on ? DEFAULT_EXTRA_POINTS : 0)}
-                                    />
-
-                                    {points > 0 && (
-                                        <label className="polls__points">
-                                            <NumberInput
-                                                className="panel-input"
-                                                min={1}
-                                                step={10}
-                                                value={points}
+                                        <div className="polls__extra">
+                                            <Switch
+                                                checked={points > 0}
                                                 disabled={busy}
-                                                aria-label="Puntos por voto extra"
-                                                onChange={event => setPoints(Math.max(1, Number(event.target.value) || 1))}
+                                                label="Votos extra con puntos del canal"
+                                                onChange={on => setPoints(on ? DEFAULT_EXTRA_POINTS : 0)}
                                             />
-                                            <span>puntos por voto</span>
-                                        </label>
-                                    )}
-                                </div>
 
-                                <button
-                                    type="submit"
-                                    className="panel-button polls__submit"
-                                    disabled={busy || !pollTitle.trim() || choices.filter(choice => choice.trim()).length < 2}
-                                >
-                                    Empezar encuesta
-                                </button>
-                            </form>
-                        )}
-                    </section>
+                                            {points > 0 && (
+                                                <label className="polls__points">
+                                                    <NumberInput
+                                                        className="panel-input"
+                                                        min={1}
+                                                        step={10}
+                                                        value={points}
+                                                        disabled={busy}
+                                                        aria-label="Puntos por voto extra"
+                                                        onChange={event =>
+                                                            setPoints(Math.max(1, Number(event.target.value) || 1))
+                                                        }
+                                                    />
+                                                    <span>puntos por voto</span>
+                                                </label>
+                                            )}
+                                        </div>
 
-                    <section className="stream-info__platform polls">
-                        <h3>Predicción</h3>
+                                        <button
+                                            type="submit"
+                                            className="panel-button polls__submit"
+                                            disabled={
+                                                busy || !pollTitle.trim() || choices.filter(choice => choice.trim()).length < 2
+                                            }
+                                        >
+                                            Empezar encuesta
+                                        </button>
+                                    </form>
+                                )}
+                            </section>
 
-                        {prediction && renderPrediction(prediction)}
+                            <section className="stream-info__platform polls">
+                                <h3>Predicción</h3>
 
-                        {!predictionOpen && (
-                            <form
-                                className="polls__form"
-                                onSubmit={event => {
-                                    event.preventDefault();
-                                    void send(
-                                        "POST",
-                                        { kind: "prediction", title: predictionTitle, outcomes, window: predictionWindow },
-                                        "Predicción empezada"
-                                    ).then(ok => {
-                                        if (!ok) return;
-                                        setPredictionTitle("");
-                                        setOutcomes(["", ""]);
-                                    });
-                                }}
-                            >
-                                <input
-                                    className="panel-input panel-text"
-                                    type="text"
-                                    value={predictionTitle}
-                                    maxLength={45}
-                                    disabled={busy}
-                                    placeholder="¿Qué va a pasar?"
-                                    aria-label="Pregunta de la predicción"
-                                    onChange={event => setPredictionTitle(event.target.value)}
-                                />
+                                {prediction && renderPrediction(prediction)}
 
-                                <OptionsEditor
-                                    options={outcomes}
-                                    min={2}
-                                    max={10}
-                                    disabled={busy}
-                                    onChange={setOutcomes}
-                                />
+                                {!predictionOpen && (
+                                    <form
+                                        className="polls__form"
+                                        onSubmit={event => {
+                                            event.preventDefault();
+                                            void send(
+                                                "POST",
+                                                {
+                                                    kind: "prediction",
+                                                    title: predictionTitle,
+                                                    outcomes,
+                                                    window: predictionWindow
+                                                },
+                                                "Predicción empezada"
+                                            ).then(ok => {
+                                                if (!ok) return;
+                                                setPredictionTitle("");
+                                                setOutcomes(["", ""]);
+                                            });
+                                        }}
+                                    >
+                                        <input
+                                            className="panel-input panel-text"
+                                            type="text"
+                                            value={predictionTitle}
+                                            maxLength={45}
+                                            disabled={busy}
+                                            placeholder="¿Qué va a pasar?"
+                                            aria-label="Pregunta de la predicción"
+                                            onChange={event => setPredictionTitle(event.target.value)}
+                                        />
 
-                                <DurationChoice
-                                    label="Apuestas abiertas"
-                                    options={PREDICTION_WINDOWS}
-                                    value={predictionWindow}
-                                    disabled={busy}
-                                    onChange={setPredictionWindow}
-                                />
+                                        <OptionsEditor
+                                            options={outcomes}
+                                            min={2}
+                                            max={10}
+                                            disabled={busy}
+                                            onChange={setOutcomes}
+                                        />
 
-                                <button
-                                    type="submit"
-                                    className="panel-button polls__submit"
-                                    disabled={
-                                        busy || !predictionTitle.trim() || outcomes.filter(outcome => outcome.trim()).length < 2
-                                    }
-                                >
-                                    Empezar predicción
-                                </button>
-                            </form>
-                        )}
-                    </section>
-                </div>
-            )}
+                                        <DurationChoice
+                                            label="Apuestas abiertas"
+                                            options={PREDICTION_WINDOWS}
+                                            value={predictionWindow}
+                                            disabled={busy}
+                                            onChange={setPredictionWindow}
+                                        />
 
-            {kick && <div className="polls__links">{kick}</div>}
+                                        <button
+                                            type="submit"
+                                            className="panel-button polls__submit"
+                                            disabled={
+                                                busy ||
+                                                !predictionTitle.trim() ||
+                                                outcomes.filter(outcome => outcome.trim()).length < 2
+                                            }
+                                        >
+                                            Empezar predicción
+                                        </button>
+                                    </form>
+                                )}
+                            </section>
+                        </div>
+                    )}
+                </PlatformColumn>
+
+                {kickColumn}
+            </div>
         </PanelSection>
     );
 }
