@@ -6,7 +6,7 @@
 -   [ ] Hacer los paneles de encuestas y predicciones.
 -   [ ] Revisar las columnas de Twitch y Kick en las encuestas y predicciones en el multichat.
 -   [ ] Revisar el ancho del dashboard con la configuración abierta.
--   [ ] Revisar el responsive del feed: al cambiar el alto y el ancho desaparecen las cards internas, y su alto no debería cambiar.
+-   [x] Revisar el responsive del feed: al cambiar el alto y el ancho desaparecen las cards internas, y su alto no debería cambiar.
 -   [x] Añadir en el feed un botón para pausar o reproducir las alertas (el mismo que en /alerts, en su configuración).
 -   [x] En la configuración, añadir un campo numérico con los segundos de directo que deben pasar desde que empieza en alguna plataforma para que las alertas pasen a reproducirse solas; con 0 segundos (por defecto) no cambia automáticamente.
 -   [ ] Revisar los arreglos hechos en pedidos-windows relacionados con la instalación de la app y, si no hace falta Turbo, quitarlo de este proyecto.
