@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.61",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.61\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(dev): pnpm desktop:dev abre la aplicación de escritorio sin instalarla, con la interfaz desde Vite y la aplicación de Rust que se vuelve a compilar y abrir sola al cambiar desktop/; y la configuración de Vite sin los avisos del cargador nativo",
+    "date": "2026-12-21"
+  },
+  {
     "version": "1.7.60",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.60\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): sin referencias a proyectos que no son Wavyn",
