@@ -9,7 +9,6 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "turbo": "node node_modules/turbo/bin/turbo run dev",
         "dev": "react-router dev",
         "dev:web": "react-router dev",
         "build": "react-router build",
@@ -73,7 +72,6 @@
         "prettier-plugin-tailwindcss": "^0.8.1",
         "tailwindcss": "^4.3.5",
         "tsx": "^4.23.15",
-        "turbo": "2.11.13",
         "typescript": "^7.0.2",
         "vite": "^8.4.2"
     },
