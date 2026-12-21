@@ -826,7 +826,7 @@ async fn session(socket: u64, user: &User) -> u16 {
     let mut stream: Stream = match tokio_tungstenite::connect_async(EVENTSUB_URL).await {
         Ok((stream, _)) => stream,
         Err(e) => {
-            tracing::error!("[TwitchEventSub] EventSub WebSocket error: {e}");
+            tracing::warn!("[TwitchEventSub] Conexión perdida ({e}): se reconecta.");
             return 1006;
         }
     };
@@ -848,7 +848,7 @@ async fn session(socket: u64, user: &User) -> u16 {
             }
             Ok(None) => return 1006,
             Ok(Some(Err(e))) => {
-                tracing::error!("[TwitchEventSub] EventSub WebSocket error: {e}");
+                tracing::warn!("[TwitchEventSub] Conexión perdida ({e}): se reconecta.");
                 return 1006;
             }
             Ok(Some(Ok(Message::Close(frame)))) => {
@@ -888,7 +888,9 @@ async fn session(socket: u64, user: &User) -> u16 {
                             reconnected = true;
                         }
                         Err(e) => {
-                            tracing::error!("[TwitchEventSub] EventSub WebSocket error: {e}");
+                            tracing::warn!(
+                                "[TwitchEventSub] Conexión perdida ({e}): se reconecta."
+                            );
                             return 1006;
                         }
                     }

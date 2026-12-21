@@ -998,7 +998,7 @@ async fn session(socket: u64, channel: &str) {
     let stream = match tokio_tungstenite::connect_async(url).await {
         Ok((stream, _)) => stream,
         Err(e) => {
-            tracing::error!("[KickEvents] Error en la conexión con Redis: {e}");
+            tracing::warn!("[KickEvents] Conexión con Redis perdida ({e}): se reconecta.");
             return;
         }
     };
@@ -1031,7 +1031,7 @@ async fn session(socket: u64, channel: &str) {
                 Some(Ok(Message::Close(_))) | None => return,
                 Some(Ok(_)) => {}
                 Some(Err(e)) => {
-                    tracing::error!("[KickEvents] Error en la conexión con Redis: {e}");
+                    tracing::warn!("[KickEvents] Conexión con Redis perdida ({e}): se reconecta.");
                     return;
                 }
             },
