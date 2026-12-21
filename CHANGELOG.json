@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.60",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.60\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): sin referencias a proyectos que no son Wavyn",
+    "date": "2026-12-21"
+  },
+  {
     "version": "1.7.59",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.59\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix: el dashboard con el mismo ancho que las páginas de configuración, la reanudación automática de las alertas en /settings, y pnpm dev sin vigilar las carpetas de compilación (desktop/target daba EBUSY y lo ralentizaba)",
