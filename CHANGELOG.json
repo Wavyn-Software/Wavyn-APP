@@ -14,7 +14,7 @@
   {
     "version": "1.7.57",
     "type": "patch",
-    "description": "# 🔧 PATCH: versión 1.7.57\n2 cambios\n\nCambios de esta versión:\n\n🔧 Mantenimiento:\n- chore(desktop): como en pedidos-windows: el instalador detecta la app abierta con la salida CSV de tasklist (la tabla corta los nombres a 25 caracteres), en desarrollo la app abre su ventana al iniciarse, y se quita Turbo (solo lanzaba dev)\n- chore: pnpm 12.30.1",
+    "description": "# 🔧 PATCH: versión 1.7.57\n2 cambios\n\nCambios de esta versión:\n\n🔧 Mantenimiento:\n- chore(desktop): el instalador detecta la app abierta con la salida CSV de tasklist (la tabla corta los nombres a 25 caracteres), en desarrollo la app abre su ventana al iniciarse, y se quita Turbo (solo lanzaba dev)\n- chore: pnpm 12.30.1",
     "date": "2026-12-21"
   },
   {
@@ -38,7 +38,7 @@
   {
     "version": "1.7.53",
     "type": "patch",
-    "description": "# 🔧 PATCH: versión 1.7.53\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): el responsive y el botón de pausa del feed, el inicio automático de las alertas y revisar Turbo y la instalación como en pedidos-windows",
+    "description": "# 🔧 PATCH: versión 1.7.53\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): el responsive y el botón de pausa del feed, el inicio automático de las alertas y revisar Turbo y la instalación",
     "date": "2026-12-21"
   },
   {
@@ -290,7 +290,7 @@
   {
     "version": "1.7.11",
     "type": "patch",
-    "description": "# 🔧 PATCH: versión 1.7.11\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): la app en Rust en lugar de Electron y Next.js, como pedidos-windows: un exe (desktop/) sirve la SPA de React Router en localhost:5180, pasa /api al servidor, lo arranca y lo cierra, y mantiene la bandeja, las notificaciones, la comprobación de puertos, la instancia única, el inicio con Windows y las actualizaciones\n",
+    "description": "# 🔧 PATCH: versión 1.7.11\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): la app en Rust en lugar de Electron y Next.js: un exe (desktop/) sirve la SPA de React Router en localhost:5180, pasa /api al servidor, lo arranca y lo cierra, y mantiene la bandeja, las notificaciones, la comprobación de puertos, la instancia única, el inicio con Windows y las actualizaciones\n",
     "date": "2026-12-10"
   },
   {
