@@ -2,8 +2,8 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
--   [ ] Hacer los overlays de encuestas y predicciones.
--   [ ] Hacer los paneles de encuestas y predicciones.
+-   [x] Hacer los overlays de encuestas y predicciones.
+-   [x] Hacer los paneles de encuestas y predicciones.
 -   [x] Revisar las columnas de Twitch y Kick en las encuestas y predicciones en el multichat.
 -   [x] Revisar el ancho del dashboard con la configuración abierta.
 -   [x] Revisar el responsive del feed: al cambiar el alto y el ancho desaparecen las cards internas, y su alto no debería cambiar.
