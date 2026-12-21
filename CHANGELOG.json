@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.57",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.57\n2 cambios\n\nCambios de esta versión:\n\n🔧 Mantenimiento:\n- chore(desktop): como en pedidos-windows: el instalador detecta la app abierta con la salida CSV de tasklist (la tabla corta los nombres a 25 caracteres), en desarrollo la app abre su ventana al iniciarse, y se quita Turbo (solo lanzaba dev)\n- chore: pnpm 12.30.1",
+    "date": "2026-12-21"
+  },
+  {
     "version": "1.7.56",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.56\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(feed): las tarjetas ya no se encogen ni desaparecen al cambiar el alto o el ancho del feed: mantienen su alto y el panel hace scroll",
