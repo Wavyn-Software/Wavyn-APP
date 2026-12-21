@@ -597,7 +597,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
     let stream = match tokio_tungstenite::connect_async(ASTRO_URL).await {
         Ok((stream, _)) => stream,
         Err(e) => {
-            tracing::error!("[SE:{platform}] Error {e}");
+            tracing::warn!("[SE:{platform}] Conexión perdida ({e}): se reconecta.");
             with_current(platform, socket, |c| {
                 c.error = Some(
                     "No se puede conectar con StreamElements. Se volverá a intentar automáticamente."
@@ -644,7 +644,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
                     }
                     Some(Ok(_)) => continue,
                     Some(Err(e)) => {
-                        tracing::error!("[SE:{platform}] Error {e}");
+                        tracing::warn!("[SE:{platform}] Conexión perdida ({e}): se reconecta.");
                         with_current(platform, socket, |c| {
                             c.error = Some("No se puede conectar con StreamElements. Se volverá a intentar automáticamente.".into())
                         });

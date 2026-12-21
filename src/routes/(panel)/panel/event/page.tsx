@@ -17,6 +17,7 @@ import AssetType from "@/shared/models/AssetType";
 import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
 
 import { formatEventDate } from "@/lib/eventFormatters";
+import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 
 type StyleKey = "titleStyle" | "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle" | "hashtagStyle";
 
@@ -68,10 +69,14 @@ export default function EventPanel() {
             saving={saving}
             loading={loading}
             actions={
-                <HeaderToggle
-                    active={settings.visible}
-                    onToggle={() => change("visible", !settings.visible)}
-                />
+                <>
+                    <CustomCodeLink overlay="event" />
+
+                    <HeaderToggle
+                        active={settings.visible}
+                        onToggle={() => change("visible", !settings.visible)}
+                    />
+                </>
             }
         >
             <FontStyleField

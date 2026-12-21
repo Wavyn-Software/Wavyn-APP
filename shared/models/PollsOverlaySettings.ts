@@ -1,5 +1,7 @@
 // shared/models/PollsOverlaySettings.ts
 
+import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
+
 /** Tipografía de un texto del overlay de encuestas. */
 export interface PollsTextStyle {
     fontId: string;
@@ -33,6 +35,9 @@ export interface PollsOverlaySettings {
     titleStyle: PollsTextStyle;
     /** Las opciones y sus porcentajes. */
     optionStyle: PollsTextStyle;
+
+    /** Diseño propio con HTML, CSS y JavaScript (/custom/…). */
+    custom: CustomOverlaySettings;
 }
 
 export const DEFAULT_POLLS_OVERLAY_SETTINGS: PollsOverlaySettings = {
@@ -62,5 +67,7 @@ export const DEFAULT_POLLS_OVERLAY_SETTINGS: PollsOverlaySettings = {
         fontSize: 16,
         fontWeight: 600,
         color: "#FFFFFF"
-    }
+    },
+
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
 };

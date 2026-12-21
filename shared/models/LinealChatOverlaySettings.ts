@@ -1,6 +1,7 @@
 // shared/models/LinealChatOverlaySettings.ts
 
 import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
+import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 export interface LinealChatOverlaySettings {
     backgroundColor: string;
@@ -54,6 +55,9 @@ export interface LinealChatOverlaySettings {
 
     /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
     events: ChatEventSettings;
+
+    /** Diseño propio con HTML, CSS y JavaScript (/custom/…). */
+    custom: CustomOverlaySettings;
 }
 
 export const DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS: LinealChatOverlaySettings = {
@@ -105,5 +109,7 @@ export const DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS: LinealChatOverlaySettings = {
 
     showSharedChat: true,
 
-    events: DEFAULT_CHAT_EVENT_SETTINGS
+    events: DEFAULT_CHAT_EVENT_SETTINGS,
+
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
 };

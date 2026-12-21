@@ -39,6 +39,9 @@ fn main() {
         None => tracing_appender::non_blocking(std::io::stdout()),
     };
     {
+        use sentry::integrations::tracing::{BreadcrumbLayer, ErrorLayer};
+        use tracing::Level;
+        use tracing_subscriber::filter::{LevelFilter, filter_fn};
         use tracing_subscriber::prelude::*;
         let file_layer = tracing_subscriber::fmt::layer()
             .with_writer(writer)
@@ -52,6 +55,12 @@ fn main() {
             )
             .with(file_layer)
             .with(stdout_layer)
+            // The errors (tracing::error!) go to Sentry, with the previous notices and info lines as breadcrumbs.
+            // Without a Sentry client (development, or before app::start_sentry) it does nothing.
+            .with(BreadcrumbLayer::new().with_filter(filter_fn(|metadata| {
+                matches!(*metadata.level(), Level::WARN | Level::INFO)
+            })))
+            .with(ErrorLayer::new().with_filter(LevelFilter::ERROR))
             .init();
     }
 

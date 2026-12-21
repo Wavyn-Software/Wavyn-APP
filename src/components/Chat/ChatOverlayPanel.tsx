@@ -16,6 +16,7 @@ import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 import useChatPersistent from "@/hooks/useChatPersistent";
 import type { FilterableChatSettings } from "@/hooks/useOverlayChat";
 import type { OverlaySettingsState } from "@/hooks/useOverlaySettings";
+import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 
 export interface ChatPanelSettings extends FilterableChatSettings {
     authorStyle: FontStyle;
@@ -32,6 +33,8 @@ interface Props<T extends ChatPanelSettings> {
     emoteFields: ReactNode;
     /** Campos de los badges propios de cada overlay, si los muestra. */
     badgeFields?: ReactNode;
+    /** El overlay, para el botón de su código personalizado. */
+    overlay: string;
 }
 
 /**
@@ -43,7 +46,8 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
     source,
     appearance,
     emoteFields,
-    badgeFields
+    badgeFields,
+    overlay
 }: Readonly<Props<T>>) {
     const { settings, defaults, loading, saving, change, patch } = source;
 
@@ -56,6 +60,7 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
             title={title}
             saving={saving}
             loading={loading}
+            actions={<CustomCodeLink overlay={overlay} />}
         >
             <ChatConnectionSection />
 

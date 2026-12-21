@@ -15,6 +15,7 @@ import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 
 import type { PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
+import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 
 type StyleKey = "titleStyle" | "optionStyle";
 
@@ -42,10 +43,14 @@ export default function PollsPanel() {
             saving={saving}
             loading={loading}
             actions={
-                <HeaderToggle
-                    active={settings.visible}
-                    onToggle={() => change("visible", !settings.visible)}
-                />
+                <>
+                    <CustomCodeLink overlay="polls" />
+
+                    <HeaderToggle
+                        active={settings.visible}
+                        onToggle={() => change("visible", !settings.visible)}
+                    />
+                </>
             }
         >
             <PollsSection

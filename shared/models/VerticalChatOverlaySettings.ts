@@ -1,4 +1,5 @@
 import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
+import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 export interface VerticalChatOverlaySettings {
     authorContrastColor: string;
@@ -48,6 +49,9 @@ export interface VerticalChatOverlaySettings {
 
     /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
     events: ChatEventSettings;
+
+    /** Diseño propio con HTML, CSS y JavaScript (/custom/…). */
+    custom: CustomOverlaySettings;
 }
 
 export const DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS: VerticalChatOverlaySettings = {
@@ -63,5 +67,7 @@ export const DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS: VerticalChatOverlaySettings
 
     showSharedChat: true,
 
-    events: DEFAULT_CHAT_EVENT_SETTINGS
+    events: DEFAULT_CHAT_EVENT_SETTINGS,
+
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
 };

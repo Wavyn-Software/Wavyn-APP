@@ -12,6 +12,7 @@ import { resolveAssetUrl } from "@/lib/assetUrl";
 
 import { formatEventCountdown, formatEventDate } from "@/lib/eventFormatters";
 import { useFontStyles } from "@/hooks/useFont";
+import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 
 export default function EventOverlay() {
     const { settings, loading, updateFromServer } = useOverlaySettingsOf("event");
@@ -48,6 +49,32 @@ export default function EventOverlay() {
     const imageAssetUrl = settings.image ? resolveAssetUrl(settings.image, "image") : null;
     const imageUrl = settings.imageUrl || imageAssetUrl || null;
     const isGifImage = imageUrl ? /\.gif(?:$|[?#])/i.test(imageUrl) : false;
+
+    if (settings.custom.isCustom) {
+        return (
+            <main className="event-overlay">
+                <CustomOverlayRenderer
+                    type="event"
+                    settings={settings.custom}
+                    live
+                    data={{
+                        title: settings.title,
+                        subtitle: settings.subtitle,
+                        hashtag: settings.hashtag,
+                        imageUrl: settings.imageVisible ? imageUrl : null,
+                        date: settings.date,
+                        dateText: settings.date ? formatEventDate(settings.date, settings.dateFormat) : "",
+                        time: settings.time,
+                        countdown: {
+                            ...countdown,
+                            text:
+                                countdown.finished && settings.countdownFinishedText ? settings.countdownFinishedText : remaining
+                        }
+                    }}
+                />
+            </main>
+        );
+    }
 
     return (
         <main className="event-overlay">

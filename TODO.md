@@ -2,18 +2,9 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
--   [x] Hacer los overlays de encuestas y predicciones.
--   [x] Hacer los paneles de encuestas y predicciones.
--   [x] Revisar las columnas de Twitch y Kick en las encuestas y predicciones en el multichat.
--   [x] Revisar el ancho del dashboard con la configuración abierta.
--   [x] Revisar el responsive del feed: al cambiar el alto y el ancho desaparecen las cards internas, y su alto no debería cambiar.
--   [x] Añadir en el feed un botón para pausar o reproducir las alertas (el mismo que en /alerts, en su configuración).
--   [x] En la configuración, añadir un campo numérico con los segundos de directo que deben pasar desde que empieza en alguna plataforma para que las alertas pasen a reproducirse solas; con 0 segundos (por defecto) no cambia automáticamente.
--   [x] Revisar los arreglos hechos en pedidos-windows relacionados con la instalación de la app y, si no hace falta Turbo, quitarlo de este proyecto.
-
 ## Futuro / dependencias externas
 
--   [ ] Extender el código personalizado HTML/CSS/JS a otros overlays; por ahora solo está disponible para alertas y redes sociales.
+-   [x] Extender el código personalizado HTML/CSS/JS a otros overlays.
 -   [ ] Revisar y centralizar la renovación de tokens OAuth cuando esté disponible la configuración del backend propio para esas aplicaciones OAuth.
 -   [ ] Recibir eventos de borrado de mensajes de Kick; depende de que Kick exponga ese evento. El borrado manual desde la app ya está implementado.
 -   [ ] Añadir soporte de AutoMod para Kick cuando Kick exponga eventos o una API para revisar y resolver mensajes retenidos.

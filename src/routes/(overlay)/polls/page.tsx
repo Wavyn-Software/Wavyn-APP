@@ -10,6 +10,7 @@ import { apiRequest } from "@/lib/api";
 import type { Poll, Polls, Prediction } from "@/shared/models/Polls";
 import type { PollsOverlaySettings, PollsTextStyle } from "@/shared/models/PollsOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
+import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 
 /** Cada cuánto se pregunta a Twitch por la encuesta y la predicción. */
 const REFRESH_MS = 3000;
@@ -182,6 +183,51 @@ function PredictionCard({
     );
 }
 
+/** La encuesta para el código personalizado: con los totales, los porcentajes y el tiempo ya calculados. */
+function customPoll(poll: Poll, now: number, ended: boolean) {
+    const total = poll.choices.reduce((sum, choice) => sum + choice.votes, 0);
+    const top = Math.max(0, ...poll.choices.map(choice => choice.votes));
+    const seconds = remaining(poll.startedAt, poll.duration, now);
+
+    return {
+        ...poll,
+        total,
+        ended,
+        remaining: seconds,
+        timeText: ended ? "Resultado" : formatTime(seconds),
+        choices: poll.choices.map(choice => ({
+            ...choice,
+            percent: percent(choice.votes, total),
+            winner: ended && total > 0 && choice.votes === top
+        }))
+    };
+}
+
+/** La predicción para el código personalizado: con los totales, los porcentajes y el estado en texto. */
+function customPrediction(prediction: Prediction, now: number) {
+    const total = prediction.outcomes.reduce((sum, outcome) => sum + outcome.points, 0);
+    const seconds = remaining(prediction.startedAt, prediction.window, now);
+    const resolved = prediction.status === "RESOLVED";
+
+    return {
+        ...prediction,
+        total,
+        remaining: seconds,
+        statusText:
+            prediction.status === "ACTIVE"
+                ? `Apuestas abiertas · ${formatTime(seconds)}`
+                : prediction.status === "LOCKED"
+                  ? "Apuestas cerradas"
+                  : "Resultado",
+        outcomes: prediction.outcomes.map(outcome => ({
+            ...outcome,
+            percent: percent(outcome.points, total),
+            colorHex: OUTCOME_COLORS[outcome.color] ?? outcome.color,
+            winner: resolved && outcome.id === prediction.winnerId
+        }))
+    };
+}
+
 /** La encuesta y la predicción de Twitch en curso, y su resultado unos segundos al terminar. */
 export default function PollsOverlay() {
     const { settings, loading, updateFromServer } = useOverlaySettingsOf("polls");
@@ -236,6 +282,22 @@ export default function PollsOverlay() {
         settings.showPrediction &&
         prediction &&
         (predictionActive || (prediction.status === "RESOLVED" && showsResult(predictionEndedAt)));
+
+    if (settings.custom.isCustom) {
+        return (
+            <main className="polls-overlay">
+                <CustomOverlayRenderer
+                    type="polls"
+                    settings={settings.custom}
+                    live
+                    data={{
+                        poll: showPoll && poll ? customPoll(poll, now, !pollActive) : null,
+                        prediction: showPrediction && prediction ? customPrediction(prediction, now) : null
+                    }}
+                />
+            </main>
+        );
+    }
 
     return (
         <main

@@ -73,6 +73,12 @@
                     "announcement": true,
                     "other": true
                 }
+            },
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
             }
         }
     },
@@ -145,6 +151,12 @@
                     "announcement": true,
                     "other": true
                 }
+            },
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
             }
         }
     },
@@ -214,6 +226,12 @@
                     "announcement": true,
                     "other": true
                 }
+            },
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
             }
         }
     },
@@ -295,6 +313,12 @@
                     "announcement": true,
                     "other": true
                 }
+            },
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
             }
         }
     },
@@ -366,6 +390,12 @@
                 "fontWeight": 400,
                 "color": "#ffffff",
                 "align": "center"
+            },
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
             }
         }
     },
@@ -434,6 +464,12 @@
                 "fontSize": 16,
                 "fontWeight": 600,
                 "color": "#FFFFFF"
+            },
+            "custom": {
+                "isCustom": false,
+                "html": "",
+                "js": "",
+                "css": ""
             }
         }
     },

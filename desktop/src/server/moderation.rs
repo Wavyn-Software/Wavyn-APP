@@ -47,13 +47,15 @@ async fn run() {
                         }
                         Ok(_) => {}
                         Err(e) => {
-                            tracing::error!("[WebSocket] Redis WS error: {e}");
+                            tracing::warn!(
+                                "[WebSocket] Conexión con Redis perdida ({e}): se reconecta."
+                            );
                             break;
                         }
                     }
                 }
             }
-            Err(e) => tracing::error!("[WebSocket] Redis WS error: {e}"),
+            Err(e) => tracing::warn!("[WebSocket] Conexión con Redis perdida ({e}): se reconecta."),
         }
         tokio::time::sleep(Duration::from_secs(10)).await;
     }

@@ -17,6 +17,7 @@ export default function WaChatPanel() {
             icon={MessagesSquare}
             title="WA - Chat"
             source={source}
+            overlay="wa-chat"
             appearance={
                 <PanelSection
                     title="Burbujas"

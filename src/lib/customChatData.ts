@@ -1,0 +1,43 @@
+// src/lib/customChatData.ts
+
+import type { ChatMessage } from "@/shared/models/ChatMessage";
+
+function escapeHtml(value: string) {
+    return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
+/**
+ * Los datos de un mensaje para el código personalizado de los chats: el mensaje tal cual, `text` (el texto plano),
+ * `messageHtml` (el texto escapado y los emotes como `<img class="emote">`), `badgesHtml` y `time` (HH:MM).
+ */
+export function customChatData(message: ChatMessage): Record<string, unknown> {
+    const fragments = message.fragments ?? [];
+
+    const messageHtml = fragments
+        .map(fragment =>
+            fragment.type === "emote" && fragment.imageUrl
+                ? `<img class="emote" src="${escapeHtml(fragment.imageUrl)}" alt="${escapeHtml(fragment.text)}">`
+                : escapeHtml(fragment.text)
+        )
+        .join("");
+
+    const badgesHtml = (message.badges ?? [])
+        .filter(badge => badge.imageUrl)
+        .map(badge => `<img class="badge" src="${escapeHtml(badge.imageUrl ?? "")}" alt="">`)
+        .join("");
+
+    const date = new Date(message.timestamp);
+
+    return {
+        ...message,
+        text: fragments.map(fragment => fragment.text).join(""),
+        messageHtml,
+        badgesHtml,
+        time: `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`
+    };
+}

@@ -1,6 +1,7 @@
 // shared/models/EventOverlaySettings.ts
 
 import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 export interface EventTextStyle {
     visible: boolean;
@@ -37,6 +38,9 @@ export interface EventOverlaySettings {
 
     hashtag: string;
     hashtagStyle: EventTextStyle;
+
+    /** Diseño propio con HTML, CSS y JavaScript (/custom/…). */
+    custom: CustomOverlaySettings;
 }
 
 export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
@@ -122,5 +126,7 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
         fontWeight: 400,
         color: "#ffffff",
         align: "center"
-    }
+    },
+
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
 };
