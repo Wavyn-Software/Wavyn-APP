@@ -7,8 +7,6 @@
 @use "../variables" as *;
 @use "../mixins" as *;
 
-$dashboard-max-width: 1480px;
-
 .dashboard {
   @include app-page;
 
@@ -19,8 +17,8 @@ $dashboard-max-width: 1480px;
   > * {
     flex-shrink: 0;
   }
-  padding-right: max(20px, calc((100% - #{$dashboard-max-width}) / 2));
-  padding-left: max(20px, calc((100% - #{$dashboard-max-width}) / 2));
+
+  // El mismo ancho que las páginas de configuración (app-page, $page-max-width): al pasar de una a otra no cambia
 
   > .page-header {
     margin-bottom: 8px;
@@ -363,27 +361,6 @@ $dashboard-max-width: 1480px;
 // ================================================================
 // Actividad
 // ================================================================
-
-// Reanudar solas las alertas al empezar el directo: encima de la cola
-.dashboard-auto-resume {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 6px 16px;
-  margin-bottom: 14px;
-
-  .panel-field {
-    flex: 0 1 260px;
-  }
-
-  &__hint {
-    flex: 1 1 280px;
-    margin: 0 0 10px;
-    color: $text-muted;
-    font-size: 11.5px;
-    line-height: 1.45;
-  }
-}
 
 .dashboard-alerts {
   display: grid;

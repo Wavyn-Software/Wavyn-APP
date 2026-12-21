@@ -21,8 +21,6 @@ const AUDIO_TIMEOUT: Duration = Duration::from_secs(60);
 /// Fallback check in case the queue changes without notify().
 const FALLBACK_INTERVAL: Duration = Duration::from_secs(2);
 
-/// Seconds of stream after which the paused alerts start playing by themselves; 0 (the default), never.
-pub const AUTO_RESUME_SETTING: &str = "alerts.autoResumeSeconds";
 /// How often it checks whether the stream has started.
 const AUTO_RESUME_INTERVAL: Duration = Duration::from_secs(20);
 
@@ -1084,7 +1082,7 @@ async fn play(id: &str) {
 
 /// The seconds of the setting (0 if missing or not a number).
 fn auto_resume_seconds() -> i64 {
-    settings::get(AUTO_RESUME_SETTING)
+    settings::get(settings::ALERTS_AUTO_RESUME_SECONDS)
         .and_then(|value| value.trim().parse::<i64>().ok())
         .unwrap_or(0)
         .max(0)

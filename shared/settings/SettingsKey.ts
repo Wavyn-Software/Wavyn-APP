@@ -58,6 +58,10 @@ export const SettingsKey = {
     START_MINIMIZED: "application.start_minimized",
     CHECK_UPDATES: "application.check_updates",
 
+    // Alerts
+    /** Segundos de directo tras los que las alertas pausadas se reanudan solas; 0, nunca. */
+    ALERTS_AUTO_RESUME_SECONDS: "alerts.autoResumeSeconds",
+
     // Server
     HTTP_PORT: "server.http_port",
     WEBSOCKET_PORT: "server.websocket_port",

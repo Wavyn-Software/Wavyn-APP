@@ -48,6 +48,11 @@ export default defineConfig({
         strictPort: true,
         // Desde la aplicación de escritorio (5180) el WebSocket de la recarga en caliente conecta aquí: ella solo pasa HTTP
         hmr: { clientPort: 5184 },
+        // Sin vigilar lo que se compila: la carpeta de Rust (desktop/target, miles de archivos que Cargo bloquea al compilar
+        // y daban EBUSY) ni las de la interfaz y los instaladores
+        watch: {
+            ignored: ["**/desktop/target/**", "**/build/**", "**/dist/**", "**/release/**", "**/logs/**", "**/cache/**"]
+        },
         proxy: {
             "/api": AppConfig.web
         }

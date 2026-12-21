@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import PageHeader from "@/components/Layout/PageHeader";
-import { Switch } from "@/components/Panel/Fields";
+import { Switch, UnitNumberInput } from "@/components/Panel/Fields";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { useToast } from "@/core/toast/ToastContext";
 
@@ -256,6 +256,32 @@ export default function SettingsPage() {
                             </SettingsOption>
                         ))
                     )}
+                </SettingsSection>
+
+                <SettingsSection
+                    eyebrow="Alertas"
+                    title="Reproducción"
+                >
+                    <SettingsOption
+                        title="Reanudar al empezar el directo"
+                        description="Segundos de directo (en Twitch o Kick, desde el que empezó antes) tras los que las alertas pausadas empiezan a reproducirse solas, una vez por directo. Con 0 no se reanudan solas."
+                    >
+                        <div className="settings-option-number">
+                            <UnitNumberInput
+                                unit="s"
+                                min={0}
+                                step={30}
+                                value={Number(settings[SettingsKey.ALERTS_AUTO_RESUME_SECONDS]) || 0}
+                                disabled={settingsLoading}
+                                onChange={seconds =>
+                                    changeSetting(
+                                        SettingsKey.ALERTS_AUTO_RESUME_SECONDS,
+                                        String(Math.max(0, Math.round(seconds) || 0))
+                                    )
+                                }
+                            />
+                        </div>
+                    </SettingsOption>
                 </SettingsSection>
 
                 <SettingsSection

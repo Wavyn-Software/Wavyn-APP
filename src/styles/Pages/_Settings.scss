@@ -48,6 +48,11 @@
   flex-direction: column;
 }
 
+// Un número con su unidad a la derecha de una opción (los segundos para reanudar las alertas)
+.settings-option-number {
+  flex: 0 0 140px;
+}
+
 .settings-option {
   display: flex;
   align-items: center;
