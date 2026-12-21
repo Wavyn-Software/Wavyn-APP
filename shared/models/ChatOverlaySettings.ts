@@ -2,6 +2,7 @@
 
 import { type ChatEventSettings, DEFAULT_CHAT_EVENT_SETTINGS } from "@/shared/models/ChatEventSettings";
 import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 export interface ChatOverlaySettings {
     broadcasterBubbleColor: string;
@@ -66,6 +67,9 @@ export interface ChatOverlaySettings {
 
     /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran, con y sin mensaje. */
     events: ChatEventSettings;
+
+    /** Diseño propio con HTML, CSS y JavaScript (/custom/…). */
+    custom: CustomOverlaySettings;
 }
 
 export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
@@ -128,5 +132,7 @@ export const DEFAULT_CHAT_OVERLAY_SETTINGS: ChatOverlaySettings = {
 
     showSharedChat: true,
 
-    events: DEFAULT_CHAT_EVENT_SETTINGS
+    events: DEFAULT_CHAT_EVENT_SETTINGS,
+
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
 };

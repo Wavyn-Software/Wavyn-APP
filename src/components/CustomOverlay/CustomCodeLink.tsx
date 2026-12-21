@@ -1,0 +1,17 @@
+// src/components/CustomOverlay/CustomCodeLink.tsx
+
+import { Code2 } from "lucide-react";
+import { Link } from "react-router";
+
+/** Botón de la cabecera de un panel que abre el editor de su código personalizado (/custom/<overlay>). */
+export default function CustomCodeLink({ overlay }: Readonly<{ overlay: string }>) {
+    return (
+        <Link
+            to={`/custom/${overlay}`}
+            className="panel-button"
+        >
+            <Code2 size={14} />
+            Código
+        </Link>
+    );
+}

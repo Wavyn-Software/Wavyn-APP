@@ -23,6 +23,7 @@ export default function ChatPanel() {
             icon={MessageCircle}
             title="Chat"
             source={source}
+            overlay="chat"
             appearance={
                 <PanelSection
                     title="Burbujas"

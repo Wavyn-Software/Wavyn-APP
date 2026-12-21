@@ -14,6 +14,7 @@ import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
 
 import useChatPersistent from "@/hooks/useChatPersistent";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
+import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 
 export default function VerticalChatPanel() {
     const { settings, defaults, loading, saving, bind, change, patch } = useOverlaySettingsOf("vertical-chat", {
@@ -29,6 +30,7 @@ export default function VerticalChatPanel() {
             title="Vertical Chat"
             saving={saving}
             loading={loading}
+            actions={<CustomCodeLink overlay="vertical-chat" />}
         >
             <ChatConnectionSection />
 

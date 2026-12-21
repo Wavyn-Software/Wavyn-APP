@@ -87,8 +87,8 @@ function CustomEditor({
                 <Palette size={16} />
 
                 <span>
-                    El código se guarda con el botón Guardar o con Ctrl+S. Desactiva el diseño personalizado para volver al
-                    diseño del editor visual.
+                    El código se guarda con el botón Guardar o con Ctrl+S. Desactiva el diseño personalizado para volver al diseño
+                    del editor visual.
                 </span>
             </div>
         </PanelPage>
@@ -182,11 +182,72 @@ function SocialMediaCustomEditor() {
     );
 }
 
+/** Overlays con el código en sus ajustes (`custom`): el editor de cada uno y qué datos recibe. */
+const OVERLAY_EDITORS = {
+    event: {
+        title: "Evento",
+        dataHelp:
+            'data contiene title, subtitle, hashtag, imageUrl, date, dateText, time y countdown (days, hours, minutes, seconds, finished y text). La cuenta atrás cambia cada segundo: pon data-field="countdown.text" en un elemento para que se actualice solo, o escucha el evento wavyn:data en container.'
+    },
+    polls: {
+        title: "Encuestas y predicciones",
+        dataHelp:
+            'data contiene poll (title, choices con title, votes, percent y winner, total, timeText y ended) y prediction (title, outcomes con title, points, users, percent, colorHex y winner, total y statusText); cada uno es null cuando no se muestra. Los votos cambian solos: usa data-field="poll.timeText" o escucha el evento wavyn:data en container para repintar.'
+    },
+    chat: {
+        title: "Chat",
+        dataHelp:
+            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+    },
+    "wa-chat": {
+        title: "WA Chat",
+        dataHelp:
+            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+    },
+    "lineal-chat": {
+        title: "Lineal Chat",
+        dataHelp:
+            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+    },
+    "vertical-chat": {
+        title: "Chat (Vertical)",
+        dataHelp:
+            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+    }
+} as const;
+
+type OverlayEditorId = keyof typeof OVERLAY_EDITORS;
+
+function OverlayCustomEditor({ overlay }: Readonly<{ overlay: OverlayEditorId }>) {
+    const { settings, loading, saving, patch } = useOverlaySettingsOf(overlay, { broadcast: true });
+    const { title, dataHelp } = OVERLAY_EDITORS[overlay];
+
+    return (
+        <CustomEditor
+            title={`Código personalizado · ${title}`}
+            saving={saving}
+            loading={loading}
+            description={`Diseño personalizado para el overlay de ${title}.`}
+            dataHelp={dataHelp}
+            custom={settings.custom}
+            onChange={custom => patch("custom", custom)}
+        />
+    );
+}
+
 export default function CustomOverlayPage() {
     const { type } = useParams<{ type: string }>();
 
     if (type === "alerts") return <AlertsCustomEditor />;
     if (type === "social-media") return <SocialMediaCustomEditor />;
+    if (type && type in OVERLAY_EDITORS) {
+        return (
+            <OverlayCustomEditor
+                key={type}
+                overlay={type as OverlayEditorId}
+            />
+        );
+    }
 
     return <NotFoundPage />;
 }

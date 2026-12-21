@@ -62,6 +62,21 @@ const PAGES: Record<string, [title: string, description: string]> = {
         "Código personalizado de redes sociales",
         "Editor de código personalizado para el overlay de redes sociales."
     ],
+    "/custom/event": ["Código personalizado de evento", "Editor de código personalizado para el overlay de evento."],
+    "/custom/polls": [
+        "Código personalizado de encuestas y predicciones",
+        "Editor de código personalizado para el overlay de encuestas y predicciones."
+    ],
+    "/custom/chat": ["Código personalizado de chat", "Editor de código personalizado para el overlay de chat."],
+    "/custom/wa-chat": ["Código personalizado de WA Chat", "Editor de código personalizado para el overlay de WA Chat."],
+    "/custom/lineal-chat": [
+        "Código personalizado de Lineal Chat",
+        "Editor de código personalizado para el overlay de Lineal Chat."
+    ],
+    "/custom/vertical-chat": [
+        "Código personalizado de chat vertical",
+        "Editor de código personalizado para el overlay de chat vertical."
+    ],
 
     // Paneles (docks) y páginas de configuración de cada sección
     ...Object.fromEntries(

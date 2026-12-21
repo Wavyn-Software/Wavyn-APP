@@ -17,6 +17,7 @@ export default function LinealChatPanel() {
             icon={MessageSquareMore}
             title="Lineal Chat"
             source={source}
+            overlay="lineal-chat"
             appearance={
                 <PanelSection
                     title="Colores"
