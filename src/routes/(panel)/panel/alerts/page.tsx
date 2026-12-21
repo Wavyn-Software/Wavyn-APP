@@ -1,21 +1,18 @@
 // src/routes/(panel)/panel/alerts/page.tsx
 
-import { Pause, Play, Radio } from "lucide-react";
+import { Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import AlertCard from "@/components/Alerts/Queue/AlertCard";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
 import Pagination from "@/components/ui/Pagination";
 import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection from "@/components/Panel/PanelSection";
 import { SkeletonList } from "@/components/ui/Skeleton";
 
-import useEvent from "@/core/events/useEvent";
-import useSocket from "@/core/socket/useSocket";
 import useAlerts from "@/hooks/useAlerts";
 
 import type { Alert } from "@/shared/models/Alert";
-import { MessageType } from "@/shared/socket/MessageType";
 
 const ALERTS_PER_PAGE = 30;
 
@@ -25,33 +22,9 @@ function getAlertTimestamp(alert: Alert) {
 }
 
 export default function AlertsPanel() {
-    const socket = useSocket();
-
     const { alerts, loading, runAction } = useAlerts();
 
-    const [paused, setPaused] = useState(true);
     const [page, setPage] = useState(1);
-
-    useEvent(MessageType.AlertSchedulerStatus, (event: { data?: { paused?: boolean }; paused?: boolean }) => {
-        const status = event.data ?? event;
-
-        if (typeof status?.paused === "boolean") {
-            setPaused(status.paused);
-        }
-    });
-
-    useEffect(() => {
-        if (socket.connected) {
-            socket.send({ type: MessageType.AlertSchedulerGetStatus, data: {} });
-        }
-    }, [socket.connected, socket.send]);
-
-    function togglePause() {
-        socket.send({
-            type: paused ? MessageType.AlertSchedulerResume : MessageType.AlertSchedulerPause,
-            data: {}
-        });
-    }
 
     /*
      * Pendientes e historial se muestran como una única lista
@@ -80,17 +53,7 @@ export default function AlertsPanel() {
         <PanelPage
             icon={Radio}
             title="Alertas"
-            actions={
-                <HeaderToggle
-                    active={!paused}
-                    activeLabel="Alertas activas"
-                    inactiveLabel="Alertas pausadas"
-                    activeIcon={Play}
-                    inactiveIcon={Pause}
-                    title={paused ? "Reanudar alertas" : "Pausar alertas"}
-                    onToggle={togglePause}
-                />
-            }
+            actions={<AlertsPauseToggle />}
         >
             <PanelSection
                 title="Reproduciendo"

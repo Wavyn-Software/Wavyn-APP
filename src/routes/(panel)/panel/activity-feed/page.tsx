@@ -1,19 +1,10 @@
 // src/routes/(panel)/panel/activity-feed/page.tsx
 
-import {
-    Activity,
-    Ban,
-    Clock3,
-    FilterX,
-    type LucideIcon,
-    PlayCircle,
-    RotateCcw,
-    Search,
-    X
-} from "lucide-react";
+import { Activity, Ban, Clock3, FilterX, type LucideIcon, PlayCircle, RotateCcw, Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
+import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import PanelPage from "@/components/Panel/PanelPage";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
@@ -426,9 +417,16 @@ export default function ActivityFeedPanel() {
                     <ToggleChip
                         key={platform}
                         active={!filters.hiddenPlatforms.includes(platform)}
-                        title={filters.hiddenPlatforms.includes(platform) ? `Mostrar ${PLATFORM_LABELS[platform]}` : `Ocultar ${PLATFORM_LABELS[platform]}`}
+                        title={
+                            filters.hiddenPlatforms.includes(platform)
+                                ? `Mostrar ${PLATFORM_LABELS[platform]}`
+                                : `Ocultar ${PLATFORM_LABELS[platform]}`
+                        }
                         onClick={() =>
-                            feed.setFilters(current => ({ ...current, hiddenPlatforms: toggle(current.hiddenPlatforms, platform) }))
+                            feed.setFilters(current => ({
+                                ...current,
+                                hiddenPlatforms: toggle(current.hiddenPlatforms, platform)
+                            }))
                         }
                     >
                         <SimpleIconComponent
@@ -465,8 +463,14 @@ export default function ActivityFeedPanel() {
                         <ToggleChip
                             key={type}
                             active={!filters.hiddenTypes.includes(type)}
-                            title={filters.hiddenTypes.includes(type) ? `Mostrar ${info.filter.toLowerCase()}` : `Ocultar ${info.filter.toLowerCase()}`}
-                            onClick={() => feed.setFilters(current => ({ ...current, hiddenTypes: toggle(current.hiddenTypes, type) }))}
+                            title={
+                                filters.hiddenTypes.includes(type)
+                                    ? `Mostrar ${info.filter.toLowerCase()}`
+                                    : `Ocultar ${info.filter.toLowerCase()}`
+                            }
+                            onClick={() =>
+                                feed.setFilters(current => ({ ...current, hiddenTypes: toggle(current.hiddenTypes, type) }))
+                            }
                         >
                             <span
                                 className="activity-feed__chip-icon"
@@ -490,7 +494,11 @@ export default function ActivityFeedPanel() {
             className="activity-feed"
             toolbar={toolbar}
             actions={
-                <span className="panel-pill">{feed.total.toLocaleString("es-ES")} eventos</span>
+                <>
+                    <span className="panel-pill">{feed.total.toLocaleString("es-ES")} eventos</span>
+
+                    <AlertsPauseToggle />
+                </>
             }
         >
             {feed.loading ? (
