@@ -72,6 +72,7 @@ export const SettingsKey = {
     // Social media overlays
     SOCIAL_MEDIA_OVERLAY: "social-media.overlay",
     POLLS_OVERLAY: "polls.overlay",
+    PREDICTIONS_OVERLAY: "predictions.overlay",
 
     // Chat overlay
     CHAT_OVERLAY: "chat.overlay",

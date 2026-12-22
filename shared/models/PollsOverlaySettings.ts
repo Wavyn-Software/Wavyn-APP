@@ -2,7 +2,10 @@
 
 import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
-/** Tipografía de un texto del overlay de encuestas. */
+/** Las opciones en el orden en que se crearon o la más votada primero (y se reordenan, con animación, al cambiar). */
+export type PollsOrder = "original" | "ranking";
+
+/** Tipografía de un texto de los overlays de encuestas y predicciones. */
 export interface PollsTextStyle {
     fontId: string;
     fontFamily: string;
@@ -11,24 +14,30 @@ export interface PollsTextStyle {
     color: string;
 }
 
-/** El overlay de la encuesta y la predicción de Twitch en curso (src/routes/(overlay)/polls). */
+/**
+ * Los overlays de la encuesta (src/routes/(overlay)/polls) y de la predicción (src/routes/(overlay)/predictions) de
+ * Twitch: cada uno con sus ajustes, con la misma forma.
+ */
 export interface PollsOverlaySettings {
     visible: boolean;
 
-    /** Mostrar la encuesta en curso. */
-    showPoll: boolean;
-    /** Mostrar la predicción en curso. */
-    showPrediction: boolean;
+    /** Oculta los votos (encuesta) o lo apostado (predicción) hasta que termina o se cierran las apuestas. */
+    hideResults: boolean;
+    /** Orden de las opciones (con más de dos). */
+    order: PollsOrder;
 
-    /** Ancho de cada tarjeta, en píxeles. */
+    /** Ancho de la tarjeta, en píxeles. */
     width: number;
-    /** Segundos que se queda el resultado al terminar; con 0 se oculta al momento. */
+    /**
+     * Segundos que se queda el resultado: al terminar la encuesta, al cerrarse las apuestas y al resolverse la
+     * predicción. Con 0 se oculta al momento.
+     */
     resultSeconds: number;
 
     backgroundColor: string;
     /** 0-1. */
     backgroundOpacity: number;
-    /** Color de las barras de la encuesta (las de la predicción, el de cada resultado). */
+    /** Color de las barras y del efecto al terminar (en la predicción, las barras con el color de cada resultado). */
     accentColor: string;
 
     /** La pregunta. */
@@ -43,8 +52,8 @@ export interface PollsOverlaySettings {
 export const DEFAULT_POLLS_OVERLAY_SETTINGS: PollsOverlaySettings = {
     visible: true,
 
-    showPoll: true,
-    showPrediction: true,
+    hideResults: false,
+    order: "original",
 
     width: 440,
     resultSeconds: 15,
@@ -70,4 +79,9 @@ export const DEFAULT_POLLS_OVERLAY_SETTINGS: PollsOverlaySettings = {
     },
 
     custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
+};
+
+export const DEFAULT_PREDICTIONS_OVERLAY_SETTINGS: PollsOverlaySettings = {
+    ...DEFAULT_POLLS_OVERLAY_SETTINGS,
+    accentColor: "#387AFF"
 };

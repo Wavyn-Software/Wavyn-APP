@@ -127,13 +127,23 @@ const pages = [
         }
     },
     {
-        name: "Encuestas y predicciones",
+        name: "Encuestas",
         isInDevelopment: false,
-        description: "La encuesta y la predicción de Twitch en curso, con sus resultados en directo.",
+        description: "La encuesta de Twitch en curso, con sus votos en directo y el resultado al terminar.",
         routes: {
             overlay: "/polls",
             panel: "/panel/polls",
             config: "/config/polls"
+        }
+    },
+    {
+        name: "Predicciones",
+        isInDevelopment: false,
+        description: "La predicción de Twitch en curso, lo apostado y el ganador al resolverse.",
+        routes: {
+            overlay: "/predictions",
+            panel: "/panel/predictions",
+            config: "/config/predictions"
         }
     },
     {

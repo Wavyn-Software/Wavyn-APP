@@ -34,6 +34,7 @@ export enum MessageType {
     // Social Media
     SocialMediaSettingsUpdated = "social-media.settings.updated",
     PollsSettingsUpdated = "polls.settings.updated",
+    PredictionsSettingsUpdated = "predictions.settings.updated",
 
     // Chat
     ChatCacheGet = "chat.cache.get",

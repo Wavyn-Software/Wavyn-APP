@@ -126,6 +126,12 @@ pub async fn refresh(platform: &str, stale: Option<&str>) -> anyhow::Result<Stri
     request_refresh(platform).await
 }
 
+/// The backend answers 401 `invalid_refresh_token` when the platform rejects the refresh token
+/// (server-backend, src/integrations/oauth/refreshTokens.ts).
+fn is_rejected(code: u16, details: &str) -> bool {
+    code == 401 || details.contains("invalid_refresh_token")
+}
+
 async fn request_refresh(platform: &str) -> anyhow::Result<String> {
     let Some(refresh_token) = refresh_token(platform) else {
         let message = format!("No hay refresh token de {platform}: vuelve a conectar la cuenta.");
@@ -144,8 +150,10 @@ async fn request_refresh(platform: &str) -> anyhow::Result<String> {
         let message = format!("No se pudo renovar el token de {platform} (HTTP {code}). {details}")
             .trim()
             .to_string();
-        // The platform rejected the refresh token: it won't renew. A 502/503 without that answer is of the backend
-        if code == 400 || code == 401 || details.contains("token_refresh_failed") {
+        // Only a 401 (invalid_refresh_token) means the platform rejected the refresh token and it won't renew: the
+        // account has to be connected again. Anything else (the backend or the platform down, the network...) is
+        // retried later without disconnecting it.
+        if is_rejected(code, &details) {
             disconnect(platform, &message, None).await;
         }
         anyhow::bail!(message);
@@ -249,4 +257,18 @@ pub async fn disconnect(platform: &str, reason: &str, user: Option<&str>) {
     let reason = user.unwrap_or_else(|| user_reason(reason)).to_string();
     Box::pin(super::platform_account_changed(platform, Some(reason))).await;
     DISCONNECTING.lock().unwrap().remove(platform);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_rejected;
+
+    #[test]
+    fn only_a_rejected_refresh_token_disconnects() {
+        assert!(is_rejected(401, r#"{"error":"invalid_refresh_token"}"#));
+        assert!(is_rejected(401, r#"{"error":"token_refresh_failed"}"#));
+        assert!(!is_rejected(502, r#"{"error":"token_refresh_failed"}"#));
+        assert!(!is_rejected(500, r#"{"error":"token_refresh_failed"}"#));
+        assert!(!is_rejected(503, ""));
+    }
 }
