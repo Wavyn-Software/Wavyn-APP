@@ -4,8 +4,6 @@
 
 ## Futuro / dependencias externas
 
--   [x] Extender el código personalizado HTML/CSS/JS a otros overlays.
--   [x] Revisar y centralizar la renovación de tokens OAuth.
 -   [ ] Recibir eventos de borrado de mensajes de Kick; depende de que Kick exponga ese evento. El borrado manual desde la app ya está implementado.
 -   [ ] Añadir soporte de AutoMod para Kick cuando Kick exponga eventos o una API para revisar y resolver mensajes retenidos.
 -   [ ] Valorar timeout y baneo para YouTube. La API los permite, pero cada acción consume 200 unidades de cuota y no hay una acción de advertencia equivalente a Twitch.
