@@ -3,7 +3,7 @@
 import { index, layout, type RouteConfig, route } from "@react-router/dev/routes";
 
 /** Las secciones con overlay, panel y página de configuración (src/routes/(overlay), (panel) y (config)). */
-const OVERLAYS = ["alerts", "be-right-back", "chat", "ending", "event", "lineal-chat", "polls", "social-media", "starting-soon", "vertical-chat", "wa-chat"];
+const OVERLAYS = ["alerts", "be-right-back", "chat", "ending", "event", "lineal-chat", "polls", "predictions", "social-media", "starting-soon", "vertical-chat", "wa-chat"];
 const SECTIONS = [...OVERLAYS, "activity-feed", "moderation", "multi-chat"].sort();
 
 const page = (path: string, file: string, id?: string) => route(path, `./routes/${file}`, { caseSensitive: true, id });

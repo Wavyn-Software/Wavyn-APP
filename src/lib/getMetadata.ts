@@ -27,7 +27,8 @@ const SECTION_NAMES: Record<string, string> = {
     "lineal-chat": "Lineal Chat",
     "vertical-chat": "Vertical Chat",
     "social-media": "Redes Sociales",
-    polls: "Encuestas y predicciones",
+    polls: "Encuestas",
+    predictions: "Predicciones",
     event: "Eventos",
     "starting-soon": "Starting Soon",
     "be-right-back": "Be Right Back",
@@ -50,7 +51,8 @@ const PAGES: Record<string, [title: string, description: string]> = {
     "/lineal-chat": ["Lineal Chat", "Chat en horizontal para el stream."],
     "/vertical-chat": ["Vertical Chat", "Chat vertical unificado para el stream."],
     "/social-media": ["Redes Sociales", "Overlay de redes sociales para el stream."],
-    "/polls": ["Encuestas y predicciones", "La encuesta y la predicción de Twitch en curso."],
+    "/polls": ["Encuestas", "La encuesta de Twitch en curso."],
+    "/predictions": ["Predicciones", "La predicción de Twitch en curso."],
     "/event": ["Eventos", "Eventos para mostrar en el stream."],
     "/starting-soon": ["Starting Soon", "Overlay de 'Starting Soon' para el stream."],
     "/be-right-back": ["Be Right Back", "Overlay de 'Be Right Back' para el stream."],
@@ -63,9 +65,10 @@ const PAGES: Record<string, [title: string, description: string]> = {
         "Editor de código personalizado para el overlay de redes sociales."
     ],
     "/custom/event": ["Código personalizado de evento", "Editor de código personalizado para el overlay de evento."],
-    "/custom/polls": [
-        "Código personalizado de encuestas y predicciones",
-        "Editor de código personalizado para el overlay de encuestas y predicciones."
+    "/custom/polls": ["Código personalizado de encuestas", "Editor de código personalizado para el overlay de encuestas."],
+    "/custom/predictions": [
+        "Código personalizado de predicciones",
+        "Editor de código personalizado para el overlay de predicciones."
     ],
     "/custom/chat": ["Código personalizado de chat", "Editor de código personalizado para el overlay de chat."],
     "/custom/wa-chat": ["Código personalizado de WA Chat", "Editor de código personalizado para el overlay de WA Chat."],

@@ -128,6 +128,7 @@ const RELAYED: &[&str] = &[
     "event.settings.updated",
     "social-media.settings.updated",
     "polls.settings.updated",
+    "predictions.settings.updated",
     "starting-soon.settings.updated",
     "ending.settings.updated",
     "be-right-back.settings.updated",

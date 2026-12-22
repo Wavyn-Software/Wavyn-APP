@@ -190,9 +190,14 @@ const OVERLAY_EDITORS = {
             'data contiene title, subtitle, hashtag, imageUrl, date, dateText, time y countdown (days, hours, minutes, seconds, finished y text). La cuenta atrás cambia cada segundo: pon data-field="countdown.text" en un elemento para que se actualice solo, o escucha el evento wavyn:data en container.'
     },
     polls: {
-        title: "Encuestas y predicciones",
+        title: "Encuestas",
         dataHelp:
-            'data contiene poll (title, choices con title, votes, percent y winner, total, timeText y ended) y prediction (title, outcomes con title, points, users, percent, colorHex y winner, total y statusText); cada uno es null cuando no se muestra. Los votos cambian solos: usa data-field="poll.timeText" o escucha el evento wavyn:data en container para repintar.'
+            'data.poll contiene title, phase ("live" o "ended"), resultsHidden, total, timeText, ended y choices (id, title, votes, percent y winner, ya en el orden elegido); es null cuando no se muestra, y con los votos ocultos sus cifras son null. Los votos cambian solos: usa data-field="poll.timeText" o escucha el evento wavyn:data en container para repintar.'
+    },
+    predictions: {
+        title: "Predicciones",
+        dataHelp:
+            'data.prediction contiene title, phase ("live", "locked", "resolved" o "canceled"), resultsHidden, total, statusText, winner y outcomes (title, points, users, percent, colorHex y winner, ya en el orden elegido); es null cuando no se muestra, y con lo apostado oculto sus cifras son null. Lo apostado cambia solo: usa data-field="prediction.statusText" o escucha el evento wavyn:data en container para repintar.'
     },
     chat: {
         title: "Chat",
