@@ -1145,26 +1145,58 @@ async fn redemption(event: &Value) {
     );
 }
 
-/// The fragments of a Twitch message (EventSub) as the ones of the chat: emotes with their image.
+/// The tiers of the bits, from the highest: each one has its GIF in public/bits (`<tier>.gif`).
+const BIT_TIERS: [u64; 6] = [100_000, 10_000, 5_000, 1_000, 100, 1];
+
+/// The GIF of the tier a cheer of `bits` reaches (public/bits, served with the page).
+fn bits_image(bits: u64) -> String {
+    let tier = BIT_TIERS
+        .iter()
+        .copied()
+        .find(|tier| bits >= *tier)
+        .unwrap_or(1);
+    format!("/bits/{tier}.gif")
+}
+
+/// A cheer (`Cheer20`, or any other cheermote) as the bit of its tier and the number beside it; `None` if `fragment`
+/// isn't one.
+pub fn cheer_fragments(fragment: &Value) -> Option<[Value; 2]> {
+    if fragment.get("type").and_then(Value::as_str) != Some("cheermote") {
+        return None;
+    }
+    let bits = fragment
+        .pointer("/cheermote/bits")
+        .and_then(Value::as_u64)?;
+    Some([
+        json!({ "type": "emote", "id": format!("bits-{bits}"), "text": fragment.get("text"), "imageUrl": bits_image(bits) }),
+        json!({ "type": "text", "text": bits.to_string() }),
+    ])
+}
+
+/// The fragments of a Twitch message (EventSub) as the ones of the chat: emotes with their image and the cheers as
+/// the bit of their tier with the number.
 pub fn map_fragments(fragments: Option<&Value>) -> Vec<Value> {
     fragments
         .and_then(Value::as_array)
         .map(|fragments| {
             fragments
                 .iter()
-                .map(|fragment| {
+                .flat_map(|fragment| {
+                    if let Some(cheer) = cheer_fragments(fragment) {
+                        return cheer.to_vec();
+                    }
                     let emote = fragment
                         .pointer("/emote/id")
                         .filter(|id| !id.is_null() && id.as_str() != Some(""));
-                    match emote {
+                    vec![match emote {
                         Some(id) if fragment.get("type").and_then(Value::as_str) == Some("emote") => json!({
                             "type": "emote",
                             "text": fragment.get("text"),
                             "imageUrl": format!("{EMOTES_CDN}/{}/default/dark/3.0", js::string(id)),
                         }),
-                        // Cheermotes and mentions are shown as text
+                        // Mentions are shown as text
                         _ => js::compact(json!({ "type": "text", "text": fragment.get("text") })),
-                    }
+                    }]
                 })
                 .collect()
         })
@@ -2537,6 +2569,32 @@ pub async fn validate_connection() -> anyhow::Result<User> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cheer_is_the_bit_of_its_tier_and_its_number() {
+        let cheer = |bits: u64| {
+            cheer_fragments(&json!({
+                "type": "cheermote", "text": format!("Cheer{bits}"),
+                "cheermote": { "prefix": "cheer", "bits": bits, "tier": 1 }
+            }))
+            .unwrap()
+        };
+        let [image, number] = cheer(20);
+        assert_eq!(image["type"], "emote");
+        assert_eq!(image["imageUrl"], "/bits/1.gif");
+        assert_eq!(number, json!({ "type": "text", "text": "20" }));
+        for (bits, tier) in [
+            (99, 1),
+            (100, 100),
+            (4_999, 1_000),
+            (5_000, 5_000),
+            (99_999, 10_000),
+            (250_000, 100_000),
+        ] {
+            assert_eq!(cheer(bits)[0]["imageUrl"], format!("/bits/{tier}.gif"));
+        }
+        assert!(cheer_fragments(&json!({ "type": "text", "text": "hola" })).is_none());
+    }
 
     #[test]
     fn the_modes_of_the_chat_are_read_from_its_settings() {

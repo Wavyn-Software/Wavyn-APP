@@ -213,12 +213,16 @@ async fn twitch(data: &Value) -> Option<Value> {
         .get("fragments")?
         .as_array()?
         .iter()
-        .map(|fragment| {
+        .flat_map(|fragment| {
+            // Cheer20: the bit of its tier and the number
+            if let Some(cheer) = super::twitch::cheer_fragments(fragment) {
+                return cheer.to_vec();
+            }
             let emote = fragment
                 .get("emote")
                 .and_then(|e| e.get("id"))
                 .filter(|id| !id.is_null() && id.as_str() != Some(""));
-            match emote {
+            vec![match emote {
                 Some(id) if fragment.get("type").and_then(Value::as_str) == Some("emote") => {
                     json!({
                         "type": "emote",
@@ -229,7 +233,7 @@ async fn twitch(data: &Value) -> Option<Value> {
                 _ => js::compact(
                     json!({ "type": fragment.get("type"), "text": fragment.get("text") }),
                 ),
-            }
+            }]
         })
         .collect();
     let mut message = json!({
