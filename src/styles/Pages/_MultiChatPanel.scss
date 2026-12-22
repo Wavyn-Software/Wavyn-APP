@@ -194,6 +194,11 @@ button.multi-chat-panel__author-name {
     max-width: 100%;
   }
 
+  &--mention {
+    color: #f3f5f8;
+    font-weight: 700;
+  }
+
   &--link {
     padding: 0;
     border: 0;

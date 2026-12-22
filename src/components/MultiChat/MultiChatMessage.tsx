@@ -196,6 +196,17 @@ export default function MultiChatMessage({
                                             </span>
                                         );
 
+                                    // El @usuario de una respuesta o mención de Twitch
+                                    case "mention":
+                                        return (
+                                            <span
+                                                key={key}
+                                                className="multi-chat-panel__fragment multi-chat-panel__fragment--mention"
+                                            >
+                                                {fragment.text}
+                                            </span>
+                                        );
+
                                     case "emote":
                                         return (
                                             <img

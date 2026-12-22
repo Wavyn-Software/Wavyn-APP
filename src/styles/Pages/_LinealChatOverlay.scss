@@ -116,6 +116,12 @@
   flex: 0 0 auto;
 
   white-space: nowrap;
+
+  // Each fragment is a flex item: with nowrap it would lose the spaces at its ends (the one between the @user of a
+  // reply and its text). pre keeps them, and still on one line
+  span {
+    white-space: pre;
+  }
 }
 
 .lineal-chat-emote {
