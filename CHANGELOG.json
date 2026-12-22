@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.65",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.65\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): los cheers de Twitch (Cheer20 y los demás) se ven en los chats y en el Multi Chat como el bit animado de su nivel (1, 100, 1000, 5000, 10000 y 100000) con el número al lado, en vez del texto\n\n🐛 Correcciones:\n- fix(chat): en las respuestas, el @usuario y el texto separados en Lineal Chat (cada trozo del mensaje perdía los espacios de sus extremos) y el @usuario visible, en negrita, en el Multi Chat, que no lo mostraba",
+    "date": "2026-12-22"
+  },
+  {
     "version": "1.7.64",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.64\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(encuestas): encuestas y predicciones separadas, cada una con su overlay, su panel y sus ajustes. Se pueden ocultar los votos (o lo apostado) hasta que termina y, con más de dos opciones, ordenarlas como se crearon o con la más votada primero, que sube con una animación. Al terminar, la tarjeta muestra el resultado con un efecto y desaparece al cabo de unos segundos; la predicción se va al cerrarse las apuestas y vuelve al resolverse, con el ganador y lo que gana\n\n🐛 Correcciones:\n- fix(oauth): la aplicación solo desconecta una cuenta cuando la plataforma rechaza su refresh token (401 del backend); un fallo pasajero al renovarlo se reintenta sin desconectarla",
