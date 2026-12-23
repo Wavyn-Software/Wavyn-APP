@@ -19,7 +19,7 @@ import {
     type LucideIcon
 } from "lucide-react";
 
-import { formatDuration } from "@/lib/chat/userCard";
+import { formatDuration } from "@wavyn/core/lib/chat/userCard";
 
 import type { ModerationLogEntry } from "@/shared/models/ModerationLogEntry";
 

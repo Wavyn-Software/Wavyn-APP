@@ -10,7 +10,7 @@ import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useEvent from "@/core/events/useEvent";
 
-import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
+import { canModerate, type ModerationAction } from "@wavyn/core/lib/chat/moderation";
 
 import { WidgetModerationCode, type WidgetModerationPlatform } from "@/components/StreamElements/widgetModerationCode";
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";

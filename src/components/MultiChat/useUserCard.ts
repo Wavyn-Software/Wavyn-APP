@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { apiRequest } from "@wavyn/core/lib/api";
-import type { UserCardData } from "@/lib/chat/userCard";
+import type { UserCardData } from "@wavyn/core/lib/chat/userCard";
 
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 

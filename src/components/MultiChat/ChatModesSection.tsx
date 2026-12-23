@@ -10,7 +10,7 @@ import ReconnectButton from "@/components/Layout/ReconnectButton";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import Select from "@wavyn/core/components/ui/Select";
 import { apiRequest } from "@wavyn/core/lib/api";
-import { formatDuration } from "@/lib/chat/userCard";
+import { formatDuration } from "@wavyn/core/lib/chat/userCard";
 import openExternal from "@/lib/openExternal";
 
 import type { ChatModes, ChatModesState } from "@wavyn/core/shared/ChatModes";

@@ -24,15 +24,16 @@ import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
 import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
 import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
-import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
-import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
+import { PinModal, ReasonModal, TimeoutModal } from "@wavyn/core/components/MultiChat/ModerationModals";
+import MultiChatMessage from "@wavyn/core/components/MultiChat/MultiChatMessage";
+import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
-import ReplyBar from "@/components/MultiChat/ReplyBar";
+import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
+import ReplyBar from "@wavyn/core/components/MultiChat/ReplyBar";
 import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
 import PollsSection from "@/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
-import UserCard from "@/components/MultiChat/UserCard";
+import UserCard from "@wavyn/core/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useUserCard from "@/components/MultiChat/useUserCard";
 import useTooltip from "@wavyn/core/hooks/useTooltip";
@@ -47,7 +48,7 @@ import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import type { Chatter } from "@/lib/chat/chatSuggestions";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
-import { canModerate } from "@/services/ChatModerationService";
+import { canModerate } from "@wavyn/core/lib/chat/moderation";
 
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
@@ -128,6 +129,16 @@ const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
 const MAX_COMMAND_REPLIES = 20;
 
 type OpenSection = "configuration" | "modes" | "stream" | "moderation" | null;
+
+/** Los botones de un canje de recompensa, debajo de su aviso en el chat. */
+const renderRedemption = ({ platform, event }: ChatMessage) =>
+    event?.redemption && (
+        <RedemptionActions
+            platform={platform}
+            redemption={event.redemption}
+            className="multi-chat-panel__redemption-actions"
+        />
+    );
 
 export default function MultiChatPanel() {
     const tooltip = useTooltip();
@@ -411,8 +422,9 @@ export default function MultiChatPanel() {
                                             : undefined
                                     }
                                     onOpenLink={url => void openExternal(url)}
-                                    onMouseEnter={() => scroll.handleMessageMouseEnter(message.id)}
-                                    onMouseLeave={() => scroll.handleMessageMouseLeave(message.id)}
+                                    onMouseEnter={scroll.handleMessageMouseEnter}
+                                    onMouseLeave={scroll.handleMessageMouseLeave}
+                                    renderExtra={renderRedemption}
                                 />
                             );
                         })}
@@ -489,7 +501,11 @@ export default function MultiChatPanel() {
             {userCard.message && (
                 <UserCard
                     message={userCard.message}
-                    card={userCard.card}
+                    info={userCard.card}
+                    sanctions={userCard.card?.sanctions ?? null}
+                    messages={userCard.card?.messages ?? []}
+                    messagesLoading={!userCard.card}
+                    reconnect="Vuelve a conectar Twitch en el inicio de Wavyn"
                     actions={getUserActions(userCard.message)}
                     onAction={action => {
                         if (!userCard.message) return;
@@ -497,6 +513,7 @@ export default function MultiChatPanel() {
                         handleModerate(action, userCard.message);
                         userCard.close();
                     }}
+                    onOpenLink={url => void openExternal(url)}
                     onClose={userCard.close}
                 />
             )}

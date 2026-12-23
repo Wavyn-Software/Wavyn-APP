@@ -4,7 +4,7 @@ import { ToggleLeft, ToggleRight } from "lucide-react";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 import { platformColorStyle } from "@wavyn/core/lib/chat/platforms";
-import { CHAT_EVENT_COLORS, CHAT_EVENT_ICONS } from "@/lib/eventIcons";
+import { CHAT_EVENT_COLORS, CHAT_EVENT_ICONS } from "@wavyn/core/lib/chat/chatEvents";
 
 import {
     CHAT_EVENT_KINDS_WITH_MESSAGE,
