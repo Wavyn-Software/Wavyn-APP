@@ -424,7 +424,6 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         Command::Warn { .. }
         | Command::Shoutout(_)
         | Command::Marker(_)
-        | Command::Commercial(_)
         | Command::Raid(_)
         | Command::Unraid
         | Command::Vip { .. }
@@ -450,6 +449,12 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         Command::Marker(note) => twitch::create_marker(note.as_deref())
             .await
             .map(|_| "Marcador creado.".to_string()),
+        Command::Commercial(length) if kick => {
+            kick::start_ad_break(*length).await.map(|left| match left {
+                Some(left) => format!("Pausa publicitaria de {length} s. Quedan {left}."),
+                None => format!("Pausa publicitaria de {length} s."),
+            })
+        }
         Command::Commercial(length) => twitch::start_commercial(*length)
             .await
             .map(|_| format!("Pausa publicitaria de {length} s.")),

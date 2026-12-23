@@ -71,6 +71,30 @@ pub fn record_own(
     save_own(platform, action, user_id, seconds, detail);
 }
 
+/// A ban or a timeout notified by Kick. The ones done from Wavyn are already saved: the same action on the same user in
+/// the last minute isn't saved twice.
+pub fn record_kick_ban(sanction: Sanction) {
+    let recent = db::with(|db| {
+        db.prepare_cached(
+            "SELECT COUNT(*) FROM moderation_log
+             WHERE platform = ?1 AND action = ?2 AND user_id = ?3 AND created_at > ?4",
+        )?
+        .query_row(
+            rusqlite::params![
+                sanction.platform,
+                sanction.action,
+                sanction.user_id,
+                db::now_ms() - 60_000
+            ],
+            |row| row.get::<_, i64>(0),
+        )
+    });
+    if matches!(recent, Ok(count) if count > 0) {
+        return;
+    }
+    record(sanction);
+}
+
 /// A message held by AutoMod, approved or rejected: Twitch doesn't notify it with the rest of the actions.
 pub fn record_automod(action: &str, user_id: &str, user_name: Option<&str>, message: Option<&str>) {
     record(Sanction {
