@@ -20,8 +20,9 @@ import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
 import ChatComposer from "@/components/MultiChat/ChatComposer";
-import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
-import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
+import ReconnectButton from "@/components/Layout/ReconnectButton";
+import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
+import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
 import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
 import { PinModal, ReasonModal, TimeoutModal } from "@wavyn/core/components/MultiChat/ModerationModals";
@@ -30,8 +31,8 @@ import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
 import ReplyBar from "@wavyn/core/components/MultiChat/ReplyBar";
-import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
-import PollsSection from "@/components/MultiChat/PollsSection";
+import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
+import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@wavyn/core/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -300,12 +301,24 @@ export default function MultiChatPanel() {
                     <PollsSection
                         kickLink={kickLink}
                         openLink={url => void openExternal(url)}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
                     />
 
                     {status?.streamElements.kick.connected && (
                         <KickRewardsSection
                             twitchLink="https://dashboard.twitch.tv/viewer-rewards/channel-points/rewards"
                             openLink={url => void openExternal(url)}
+                            reconnect={reload => (
+                                <ReconnectButton
+                                    platform={Platform.Kick}
+                                    onConnected={reload}
+                                />
+                            )}
                         />
                     )}
                 </div>
@@ -325,11 +338,23 @@ export default function MultiChatPanel() {
                     <UnbanRequestsSection
                         kickLink={kickLink}
                         openLink={url => void openExternal(url)}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
                     />
 
                     <BlockedTermsSection
                         kickLink={kickLink}
                         openLink={url => void openExternal(url)}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
                     />
                 </div>
             )}

@@ -5,8 +5,9 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
-import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
-import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
+import ReconnectButton from "@/components/Layout/ReconnectButton";
+import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
+import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
 import Pagination from "@wavyn/core/components/ui/Pagination";
@@ -271,11 +272,23 @@ export default function ModerationPanel() {
                         <UnbanRequestsSection
                             kickLink={kickLink}
                             openLink={url => void openExternal(url)}
+                            reconnect={reload => (
+                                <ReconnectButton
+                                    platform={Platform.Twitch}
+                                    onConnected={reload}
+                                />
+                            )}
                         />
                     ) : (
                         <BlockedTermsSection
                             kickLink={kickLink}
                             openLink={url => void openExternal(url)}
+                            reconnect={reload => (
+                                <ReconnectButton
+                                    platform={Platform.Twitch}
+                                    onConnected={reload}
+                                />
+                            )}
                         />
                     )}
                 </div>

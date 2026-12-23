@@ -1,9 +1,10 @@
 // src/components/Polls/PollsOverlayPanel.tsx
 
+import ReconnectButton from "@/components/Layout/ReconnectButton";
 import type { LucideIcon } from "lucide-react";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
-import PollsSection from "@/components/MultiChat/PollsSection";
+import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
 import { ColorField, NumberField, OpacityField, PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
@@ -17,6 +18,7 @@ import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 
 import type { PollsOrder, PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 type StyleKey = "titleStyle" | "optionStyle";
 
@@ -109,6 +111,12 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
                 only={overlay === "polls" ? "poll" : "prediction"}
                 kickLink={kickPopoutChat(kickSlug(status))}
                 openLink={url => void openExternal(url)}
+                reconnect={reload => (
+                    <ReconnectButton
+                        platform={Platform.Twitch}
+                        onConnected={reload}
+                    />
+                )}
             />
 
             <PanelSection
