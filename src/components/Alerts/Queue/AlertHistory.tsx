@@ -4,8 +4,8 @@ import { History } from "lucide-react";
 
 import type { Alert } from "@/shared/models/Alert";
 
-import Pagination from "@/components/ui/Pagination";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import Pagination from "@wavyn/core/components/ui/Pagination";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 import AlertCard from "@/components/Alerts/Queue/AlertCard";
 
 interface Props {

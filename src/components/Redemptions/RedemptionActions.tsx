@@ -3,11 +3,11 @@
 import { Check, CheckCircle2, Info, LoaderCircle, Undo2, XCircle } from "lucide-react";
 import { useState } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { RedemptionAction, RedemptionInfo } from "@/shared/models/Redemption";
-import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, type Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     platform: Platform;

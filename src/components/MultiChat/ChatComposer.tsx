@@ -4,8 +4,8 @@ import { Megaphone, Pin, SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/core/toast/ToastContext";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import { apiRequest } from "@/lib/api";
 import {
@@ -31,7 +31,7 @@ import openExternal from "@/lib/openExternal";
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
 
 import type { StreamCategory } from "@/shared/models/StreamInfo";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const PLATFORM_INFO: Record<SendPlatform, { label: string; icon: SimpleIcon; color: string }> = {
     [Platform.Twitch]: { label: "Twitch", icon: siTwitch, color: `#${siTwitch.hex}` },

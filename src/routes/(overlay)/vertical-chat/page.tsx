@@ -5,8 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import useFont from "@/hooks/useFont";
 import useOverlayChat from "@/hooks/useOverlayChat";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { Platform } from "@/shared/platform/Platform";
-import { getAuthorColor } from "@/lib/colors";
+import { Platform } from "@wavyn/core/shared/Platform";
+import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { customChatData } from "@/lib/customChatData";
 

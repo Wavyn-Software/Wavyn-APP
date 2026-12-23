@@ -4,7 +4,7 @@ import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventTyp
 import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 import type { AlertSettingsData } from "./AlertSettings";
 import type { AlertSettingsVariant } from "./AlertSettingsVariant";
 import { DEFAULT_CUSTOM_OVERLAY_SETTINGS, parseCustomOverlaySettings } from "./CustomOverlaySettings";

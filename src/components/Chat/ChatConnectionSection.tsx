@@ -4,7 +4,7 @@ import { Link2, ShieldCheck } from "lucide-react";
 import { Link } from "react-router";
 import { useState } from "react";
 
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import { usePanelVariant } from "@/components/Panel/PanelVariant";
 import PlatformConnectionList from "@/components/StreamElements/PlatformConnectionStatus";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";

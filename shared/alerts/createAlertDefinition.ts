@@ -1,7 +1,7 @@
 // shared/alerts/createAlertDefinition.ts
 
 import AssetType from "@/shared/models/AssetType";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 import DefaultData from "@/shared/settings/defaults.json";
 
 import type { AlertDefinition } from "./AlertDefinition";

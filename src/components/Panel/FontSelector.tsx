@@ -4,9 +4,9 @@ import { createPortal } from "react-dom";
 
 import { Check, ChevronDown, Search, Type } from "lucide-react";
 
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
-import useDropdownPosition from "@/hooks/useDropdownPosition";
+import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
 import useFonts from "@/hooks/useFonts";
 import { getFontPreview, loadFontPreview } from "@/lib/fontPreview";
 

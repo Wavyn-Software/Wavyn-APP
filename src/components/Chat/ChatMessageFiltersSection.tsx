@@ -4,9 +4,9 @@ import { Plus, X } from "lucide-react";
 import { useState } from "react";
 
 import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { PanelField, SwitchField } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import type { ChatPlatformKey } from "@/lib/chat/fragments";
 

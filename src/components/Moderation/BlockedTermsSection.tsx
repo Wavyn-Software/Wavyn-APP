@@ -4,12 +4,12 @@ import { ExternalLink, Plus, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import PanelSection from "@/components/Panel/PanelSection";
-import { useToast } from "@/core/toast/ToastContext";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { BlockedTerm } from "@/shared/models/UnbanRequest";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const ENDPOINT = "/api/twitch/blocked-terms";
 

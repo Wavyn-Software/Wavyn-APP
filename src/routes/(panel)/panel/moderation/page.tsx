@@ -4,13 +4,13 @@ import { ShieldCheck, ShieldOff, UserCheck } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
 import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import Pagination from "@/components/ui/Pagination";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import Pagination from "@wavyn/core/components/ui/Pagination";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
@@ -20,7 +20,7 @@ import openExternal from "@/lib/openExternal";
 import { describeAction } from "@/lib/chat/moderationLog";
 
 import type { ModerationLogEntry, ModerationLogKind, ModerationLogPage } from "@/shared/models/ModerationLogEntry";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 const PAGE_SIZE = 25;

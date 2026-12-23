@@ -1,7 +1,7 @@
 // src/services/ChatModerationService.ts
 
 import type { AutoModMessage } from "@/shared/models/AutoModMessage";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { apiRequest } from "@/lib/api";
 
 export type ModerationAction = "ban" | "timeout" | "warn" | "deleteMessage";

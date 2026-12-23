@@ -4,7 +4,7 @@ import { apiRequest } from "@/lib/api";
 
 import type { SendPlatform } from "@/services/ChatSendService";
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export interface ChatCommand {
     /** Nombre sin la barra. */

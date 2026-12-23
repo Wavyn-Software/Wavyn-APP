@@ -3,15 +3,15 @@
 import type { ReactNode } from "react";
 
 import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Panel/FontSelector";
-import AlignmentButtons from "@/components/Panel/AlignmentButtons";
-import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
-import ResetButton from "@/components/Panel/ResetButton";
-import Select from "@/components/ui/Select";
+import AlignmentButtons from "@wavyn/core/components/Panel/AlignmentButtons";
+import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ResetButton from "@wavyn/core/components/Panel/ResetButton";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useFonts from "@/hooks/useFonts";
 
-import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
     200: "Extra Light",

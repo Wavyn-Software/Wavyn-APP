@@ -3,10 +3,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import PageHeader from "@/components/Layout/PageHeader";
-import Loading from "@/components/ui/Loading";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import Loading from "@wavyn/core/components/ui/Loading";
 import { usePanelVariant } from "@/components/Panel/PanelVariant";
-import { PanelSkeleton } from "@/components/ui/Skeleton";
+import { PanelSkeleton } from "@wavyn/core/components/ui/Skeleton";
 
 import useAutosaveToast from "@/hooks/useAutosaveToast";
 

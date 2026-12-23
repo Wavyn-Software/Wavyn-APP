@@ -1,8 +1,8 @@
 // src/components/Chat/ChatEventsSection.tsx
 
 import { ToggleLeft, ToggleRight } from "lucide-react";
-import PanelSection from "@/components/Panel/PanelSection";
-import ResetButton from "@/components/Panel/ResetButton";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 import { platformColorStyle } from "@/lib/chat/platforms";
 import { CHAT_EVENT_COLORS, CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 

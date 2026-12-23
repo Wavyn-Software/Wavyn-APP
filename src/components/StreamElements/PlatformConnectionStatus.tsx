@@ -5,12 +5,12 @@ import { AlertTriangle, Server } from "lucide-react";
 import ConnectionActions, { backendIndicator, EVENTS_LABELS, useConnectionActions } from "@/components/StreamElements/ConnectionActions";
 import useSocket from "@/core/socket/useSocket";
 import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
 import type { PlatformStatus, ServiceHealth } from "@/shared/models/ApplicationStatus";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 export type IndicatorState = "online" | "pending" | "offline";
 

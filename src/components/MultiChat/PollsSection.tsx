@@ -4,17 +4,17 @@ import { ExternalLink, Minus, Plus } from "lucide-react";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import { Switch } from "@/components/Panel/Fields";
-import NumberInput from "@/components/ui/NumberInput";
-import Select from "@/components/ui/Select";
-import PanelSection from "@/components/Panel/PanelSection";
-import { useToast } from "@/core/toast/ToastContext";
+import { Switch } from "@wavyn/core/components/Panel/Fields";
+import NumberInput from "@wavyn/core/components/ui/NumberInput";
+import Select from "@wavyn/core/components/ui/Select";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { Poll, Polls, Prediction } from "@/shared/models/Polls";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const ENDPOINT = "/api/twitch/polls";
 const REFRESH_MS = 5000;

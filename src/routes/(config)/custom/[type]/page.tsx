@@ -7,9 +7,9 @@ import { type ReactNode, useState } from "react";
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
-import { PanelField } from "@/components/Panel/Fields";
+import { PanelField } from "@wavyn/core/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
-import Select from "@/components/ui/Select";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useAlertVariant from "@/hooks/useAlertVariant";
 import useSettings from "@/hooks/useSettings";
@@ -19,7 +19,7 @@ import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventTyp
 
 import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const PLATFORMS = [Platform.Twitch, Platform.Kick, Platform.YouTube];
 

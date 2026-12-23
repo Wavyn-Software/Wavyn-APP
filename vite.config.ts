@@ -24,7 +24,8 @@ export default defineConfig({
                       project: "wavyn-app",
                       authToken: process.env.SENTRY_AUTH_TOKEN,
                       release: { name: AppConfig.sentry.release, setCommits: false },
-                      sourcemaps: { filesToDeleteAfterUpload: ["build/client/**/*.map"] },
+                      // Los source maps se suben y no se escriben en build/client
+                      sourcemaps: { delete: true },
                       telemetry: false
                   })
               ]
@@ -38,7 +39,10 @@ export default defineConfig({
             { find: /^@\/config\//, replacement: `${path("./config")}/` },
             { find: /^@\/types\//, replacement: `${path("./src/types")}/` },
             { find: /^@\//, replacement: `${path("./src")}/` }
-        ]
+        ],
+        // @wavyn/core (enlace a ../Wavyn-Core, código fuente que se compila con la app) usa los paquetes de esta app y no
+        // los de su node_modules: una sola copia de React
+        dedupe: ["react", "react-dom", "react-router", "lucide-react", "simple-icons", "react-colorful", "framer-motion"]
     },
     server: {
         // `pnpm dev`: las páginas aquí y /api pasada a la aplicación de escritorio (5180). Ella, en desarrollo

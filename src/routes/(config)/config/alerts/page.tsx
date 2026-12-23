@@ -11,12 +11,12 @@ import AlertVisualEditor from "@/components/Alerts/VisualEditor/AlertVisualEdito
 import PendingAlerts from "@/components/Alerts/Queue/PendingAlerts";
 import PlayingAlert from "@/components/Alerts/Queue/PlayingAlert";
 import AlertTestActions from "@/components/Alerts/AlertTestActions";
-import { PanelField } from "@/components/Panel/Fields";
+import { PanelField } from "@wavyn/core/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
-import PlatformTabs from "@/components/Panel/PlatformTabs";
-import Skeleton, { SkeletonList } from "@/components/ui/Skeleton";
-import Select from "@/components/ui/Select";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
+import Skeleton, { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
@@ -28,7 +28,7 @@ import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 import type { Alert } from "@/shared/models/Alert";
 import type { UserData } from "@/shared/models/UserData";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 interface SubscriptionOptions {

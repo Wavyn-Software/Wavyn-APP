@@ -1,6 +1,6 @@
 // shared/models/AlertVisualSettings.ts
 
-import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 
 export interface AlertTextStyle {
     visible: boolean;

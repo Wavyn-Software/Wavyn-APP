@@ -1,6 +1,6 @@
 // shared/models/EventOverlaySettings.ts
 
-import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 export interface EventTextStyle {

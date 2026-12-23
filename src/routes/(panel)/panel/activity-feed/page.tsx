@@ -5,13 +5,13 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import PanelPage from "@/components/Panel/PanelPage";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
-import Pagination from "@/components/ui/Pagination";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import Pagination from "@wavyn/core/components/ui/Pagination";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import useActivityFeed from "@/hooks/useActivityFeed";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
 import { apiRequest } from "@/lib/api";
@@ -21,7 +21,7 @@ import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
 import type { RedemptionInfo } from "@/shared/models/Redemption";
 import type { UserData } from "@/shared/models/UserData";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 // ================================================================
 // Datos de presentación

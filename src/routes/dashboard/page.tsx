@@ -1,7 +1,7 @@
 // src/routes/dashboard/page.tsx
 import ConnectionsOverview from "@/components/Dashboard/ConnectionsOverview";
-import PageHeader from "@/components/Layout/PageHeader";
-import PanelSection from "@/components/Panel/PanelSection";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";

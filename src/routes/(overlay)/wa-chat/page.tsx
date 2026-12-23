@@ -13,7 +13,7 @@ import useScrollingChatMessages from "@/hooks/useScrollingChatMessages";
 
 import useFont from "@/hooks/useFont";
 
-import { getAuthorColor, getReadableAuthorColor } from "@/lib/colors";
+import { getAuthorColor, getReadableAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { customChatData } from "@/lib/customChatData";
 

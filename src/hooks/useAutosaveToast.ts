@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 

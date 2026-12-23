@@ -3,15 +3,15 @@
 import { CalendarClock, X } from "lucide-react";
 
 import AssetSelector from "@/components/Assets/AssetSelector";
-import { AlignmentField, PanelField, TextField, VisibilitySwitch } from "@/components/Panel/Fields";
+import { AlignmentField, PanelField, TextField, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import useEventCountdown from "@/hooks/useEventCountdown";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
-import useTooltip from "@/hooks/useTooltip";
+import useTooltip from "@wavyn/core/hooks/useTooltip";
 
 import AssetType from "@/shared/models/AssetType";
 import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";

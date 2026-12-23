@@ -2,7 +2,7 @@
 
 import { apiRequest } from "@/lib/api";
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
 

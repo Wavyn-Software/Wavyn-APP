@@ -9,11 +9,11 @@ import AssetPreview from "@/components/Assets/AssetPreview";
 import AssetSearch from "@/components/Assets/AssetSearch";
 import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsset";
 
-import ConfirmModal from "@/components/ui/ConfirmModal";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import RenameAssetModal from "@/components/Assets/RenameAssetModal";
-import Skeleton from "@/components/ui/Skeleton";
+import Skeleton from "@wavyn/core/components/ui/Skeleton";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useAssets from "@/hooks/useAssets";
 import { apiRequest } from "@/lib/api";

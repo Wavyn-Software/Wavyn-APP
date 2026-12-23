@@ -1,8 +1,8 @@
 // src/components/Chat/ChatPlatformsSection.tsx
 
 import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import PanelSection from "@/components/Panel/PanelSection";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import type { ChatPlatformKey } from "@/lib/chat/fragments";
 

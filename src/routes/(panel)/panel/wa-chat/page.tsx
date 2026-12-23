@@ -3,8 +3,8 @@
 import { MessagesSquare } from "lucide-react";
 
 import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
-import { ColorField, NumberField, OpacityField } from "@/components/Panel/Fields";
-import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
+import { ColorField, NumberField, OpacityField } from "@wavyn/core/components/Panel/Fields";
+import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 

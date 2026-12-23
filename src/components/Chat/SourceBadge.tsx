@@ -1,6 +1,6 @@
 // src/components/Chat/SourceBadge.tsx
 
-import useImageColor from "@/hooks/useImageColor";
+import useImageColor from "@wavyn/core/hooks/useImageColor";
 import { getPlatformColor } from "@/lib/chat/platforms";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";

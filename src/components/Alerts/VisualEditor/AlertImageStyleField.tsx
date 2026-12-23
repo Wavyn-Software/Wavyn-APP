@@ -1,7 +1,7 @@
 // src/components/Alerts/VisualEditor/AlertImageStyleField.tsx
 
-import { AlignmentField, NumberField, VisibilitySwitch } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
+import { AlignmentField, NumberField, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
 

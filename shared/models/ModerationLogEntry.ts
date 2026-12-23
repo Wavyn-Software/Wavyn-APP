@@ -1,6 +1,6 @@
 // shared/models/ModerationLogEntry.ts
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 /** Una acción del historial de moderación del canal (desktop/src/server/viewer.rs). */
 export interface ModerationLogEntry {

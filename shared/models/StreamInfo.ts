@@ -1,6 +1,6 @@
 // shared/models/StreamInfo.ts
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export interface StreamCategory {
     id: string;

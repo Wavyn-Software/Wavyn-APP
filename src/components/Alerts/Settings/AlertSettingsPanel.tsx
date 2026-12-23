@@ -5,15 +5,15 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, LoaderCircle, Play, Square } from "lucide-react";
 
 import TtsVoiceSelector from "@/components/Alerts/Settings/TtsVoiceSelector";
-import { OpacityField, PanelField, PercentRange, SwitchField } from "@/components/Panel/Fields";
-import { PanelGroup } from "@/components/Panel/PanelSection";
+import { OpacityField, PanelField, PercentRange, SwitchField } from "@wavyn/core/components/Panel/Fields";
+import { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import TtsPreviewService, { type TtsPreviewState } from "@/services/TtsPreviewService";
 
 import AlertSection from "@/components/Alerts/Settings/AlertSection";
 import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import useChannelRewards from "@/hooks/useChannelRewards";
 import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
@@ -21,7 +21,7 @@ import type { AlertVariantRule } from "@/shared/alerts/AlertVariantRule";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     platform: Platform;

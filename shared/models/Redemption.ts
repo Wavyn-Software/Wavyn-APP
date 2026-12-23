@@ -1,6 +1,6 @@
 // shared/models/Redemption.ts
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 /**
  * Estado de un canje de recompensa (puntos del canal de Twitch, recompensas de Kick).

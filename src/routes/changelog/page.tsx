@@ -1,5 +1,5 @@
-import PageHeader from "@/components/Layout/PageHeader";
-import ChangelogComponent from "@/components/Update/ChangelogComponent";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import ChangelogComponent from "@wavyn/core/components/Update/ChangelogComponent";
 
 export default function changelogPage() {
     return (

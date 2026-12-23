@@ -1,7 +1,7 @@
 // shared/alerts/AlertRegistry.ts
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 import createAlertDefinition, { type AlertSpec } from "./createAlertDefinition";
 import EmptyAlert from "./EmptyAlert";

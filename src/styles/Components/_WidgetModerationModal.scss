@@ -1,7 +1,7 @@
 // src/styles/Components/_WidgetModerationModal.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .widget-moderation-modal {
   @include modal-backdrop;

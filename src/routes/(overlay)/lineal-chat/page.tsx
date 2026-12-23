@@ -11,7 +11,7 @@ import useOverlayChat from "@/hooks/useOverlayChat";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 
-import { getAuthorColor } from "@/lib/colors";
+import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { customChatData } from "@/lib/customChatData";
 

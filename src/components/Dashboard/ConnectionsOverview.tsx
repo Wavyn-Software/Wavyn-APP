@@ -5,8 +5,8 @@ import { useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import { platformColorStyle } from "@/lib/chat/platforms";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import Skeleton from "@/components/ui/Skeleton";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import Skeleton from "@wavyn/core/components/ui/Skeleton";
 import { ConnectionIndicator, getConnectionState } from "@/components/StreamElements/PlatformConnectionStatus";
 import ConnectionActions, {
     backendIndicator,
@@ -19,7 +19,7 @@ import useSocket from "@/core/socket/useSocket";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
 import type { ApplicationState } from "@/shared/models/ApplicationStatus";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 const PLATFORMS: { platform: Platform; icon: SimpleIcon }[] = [
     { platform: Platform.Twitch, icon: siTwitch },

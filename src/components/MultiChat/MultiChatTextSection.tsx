@@ -1,9 +1,9 @@
 // src/components/MultiChat/MultiChatTextSection.tsx
 
 import FontSelector from "@/components/Panel/FontSelector";
-import { PanelField, UnitNumberInput } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
-import ResetButton from "@/components/Panel/ResetButton";
+import { PanelField, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 
 import { DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS, type MultiChatSettings } from "@/shared/models/MultiChatSettings";
 

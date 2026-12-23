@@ -4,11 +4,11 @@ import type { LucideIcon } from "lucide-react";
 
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
-import PanelSection from "@/components/Panel/PanelSection";
-import PlatformTabs from "@/components/Panel/PlatformTabs";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
 
 import type { UserData } from "@/shared/models/UserData";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 interface SubscriptionOptions {
     tier?: "1" | "2" | "3" | "prime";

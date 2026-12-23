@@ -35,12 +35,12 @@ import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import UserCard from "@/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useUserCard from "@/components/MultiChat/useUserCard";
-import useTooltip from "@/hooks/useTooltip";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import useTooltip from "@wavyn/core/hooks/useTooltip";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
-import useChatScrollPause from "@/hooks/useChatScrollPause";
+import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
@@ -51,7 +51,7 @@ import { canModerate } from "@/services/ChatModerationService";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 /** Variables CSS con la tipografía y el tamaño del texto del chat. */
 function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textStyle"]): CSSProperties {

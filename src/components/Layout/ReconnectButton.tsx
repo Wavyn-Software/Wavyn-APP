@@ -7,7 +7,7 @@ import useEvent from "@/core/events/useEvent";
 import startLogin from "@/lib/startLogin";
 
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
-import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, type Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 interface ReconnectButtonProps {

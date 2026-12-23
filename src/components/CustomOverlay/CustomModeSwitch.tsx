@@ -1,6 +1,6 @@
 // src/components/CustomOverlay/CustomModeSwitch.tsx
 
-import { Switch } from "@/components/Panel/Fields";
+import { Switch } from "@wavyn/core/components/Panel/Fields";
 
 export default function CustomModeSwitch({
     checked,

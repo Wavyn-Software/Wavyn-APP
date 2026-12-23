@@ -2,8 +2,8 @@
 //
 // Panel "Feed de actividad": historial de eventos de alertas.
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .activity-feed {
   // El cuerpo es una columna flexible con scroll: sin esto, al faltar alto encoge las listas (tienen overflow: hidden)

@@ -4,15 +4,15 @@ import { ExternalLink, EyeOff, Pause, Pencil, Play, Plus, Trash2 } from "lucide-
 import { useCallback, useEffect, useState } from "react";
 
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import { ColorInput, Switch } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
-import ConfirmButton from "@/components/ui/ConfirmButton";
-import NumberInput from "@/components/ui/NumberInput";
-import { useToast } from "@/core/toast/ToastContext";
+import { ColorInput, Switch } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ConfirmButton from "@wavyn/core/components/ui/ConfirmButton";
+import NumberInput from "@wavyn/core/components/ui/NumberInput";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { KickReward, KickRewards } from "@/shared/models/KickReward";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const ENDPOINT = "/api/kick/rewards";
 const MAX_REWARDS = 50;

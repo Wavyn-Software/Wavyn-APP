@@ -5,15 +5,15 @@ import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useRef,
 import { createPortal } from "react-dom";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import { useToast } from "@/core/toast/ToastContext";
-import useDropdownPosition from "@/hooks/useDropdownPosition";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
 import { apiRequest } from "@/lib/api";
 import openExternal from "@/lib/openExternal";
 
 import type { PlatformStreamInfo, StreamCategory, StreamInfo, StreamInfoResults } from "@/shared/models/StreamInfo";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 const PLATFORMS = [Platform.Twitch, Platform.Kick, Platform.YouTube];
 

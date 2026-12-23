@@ -5,8 +5,8 @@ import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/core/toast/ToastContext";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useEvent from "@/core/events/useEvent";
 
@@ -14,7 +14,7 @@ import { canModerate, type ModerationAction } from "@/services/ChatModerationSer
 
 import { WidgetModerationCode, type WidgetModerationPlatform } from "@/components/StreamElements/widgetModerationCode";
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 import BackendConfig from "@/config/backend";
 

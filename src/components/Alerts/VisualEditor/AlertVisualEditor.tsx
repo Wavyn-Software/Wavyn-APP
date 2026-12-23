@@ -8,13 +8,13 @@ import AlertTextStyleField from "@/components/Alerts/VisualEditor/AlertTextStyle
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import AlertImageStyleField from "@/components/Alerts/VisualEditor/AlertImageStyleField";
 
-import { NumberField } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
+import { NumberField } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import { DEFAULT_ALERT_VISUAL_SETTINGS } from "@/shared/models/AlertVisualSettings";
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 interface AlertVisualEditorProps {
     alertType: StreamElementsEventType;

@@ -45,7 +45,7 @@ import {
 } from "simple-icons";
 
 import type { SimpleIcon } from "simple-icons";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import type { SocialMediaIcons } from "@/shared/models/SocialMediaSettings";
 
 interface IconOption {

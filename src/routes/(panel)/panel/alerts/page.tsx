@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import AlertCard from "@/components/Alerts/Queue/AlertCard";
 import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
-import Pagination from "@/components/ui/Pagination";
+import Pagination from "@wavyn/core/components/ui/Pagination";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useAlerts from "@/hooks/useAlerts";
 

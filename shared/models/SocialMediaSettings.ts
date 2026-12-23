@@ -3,7 +3,7 @@
 import type { CustomOverlaySettings } from "./CustomOverlaySettings";
 import { DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "./CustomOverlaySettings";
 
-import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 
 /**
  * Iconos disponibles para las redes sociales (marcas de simple-icons).

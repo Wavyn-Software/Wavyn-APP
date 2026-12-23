@@ -3,7 +3,7 @@
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import { type ChatPlatformKey, getPlatformSettingKey } from "@/lib/chat/fragments";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export interface ChatPlatformInfo {
     key: ChatPlatformKey;

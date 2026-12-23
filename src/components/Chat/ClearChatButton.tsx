@@ -2,7 +2,7 @@
 
 import { Broom } from "lucide-react";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 export default function ClearChatButton({ onClear }: Readonly<{ onClear: () => void }>) {
     const { success } = useToast();

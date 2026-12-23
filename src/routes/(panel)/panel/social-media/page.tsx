@@ -5,11 +5,11 @@ import { Link } from "react-router";
 import { useState } from "react";
 
 import IconPicker, { ICON_OPTIONS } from "@/components/Icons/IconPicker";
-import { ColorInput, NumberField, PanelField, Switch, VisibilitySwitch } from "@/components/Panel/Fields";
+import { ColorInput, NumberField, PanelField, Switch, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import SocialMediaPreview from "@/components/SocialMedia/SocialMediaPreview";
 
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";

@@ -1,7 +1,7 @@
 // shared/models/ChatMessage.ts
 
 import type { RedemptionInfo } from "@/shared/models/Redemption";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export type ChatEventKind =
     | "subscription"

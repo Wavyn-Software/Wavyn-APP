@@ -6,7 +6,7 @@ import useEvent from "@/core/events/useEvent";
 
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { Alert } from "@/shared/models/Alert";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 /**

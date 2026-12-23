@@ -10,7 +10,7 @@ import {
     User
 } from "lucide-react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import { siKick, siTwitch, siYoutube } from "simple-icons";
@@ -18,7 +18,7 @@ import { siKick, siTwitch, siYoutube } from "simple-icons";
 import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
 import type { UserData } from "@/shared/models/UserData";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     alert: Alert;

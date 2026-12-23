@@ -2,11 +2,10 @@
 
 @use "tailwindcss";
 
-@use "Features";
+// Los estilos comunes de Wavyn (Wavyn-Core), antes que los de la app.
+@use "@wavyn/core/styles";
 @use "Components";
 @use "Pages";
-
-@use "./scrollbar";
 
 /* Las fuentes Geist (@fontsource-variable, importadas en src/root.tsx), con los nombres de variable de antes */
 :root {

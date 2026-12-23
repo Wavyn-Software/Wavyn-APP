@@ -7,7 +7,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import SevenTVEmoteService, { type SevenTVEmote } from "@/services/7tv/SevenTVEmoteService";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 type EmoteMap = Map<string, SevenTVEmote>;
 

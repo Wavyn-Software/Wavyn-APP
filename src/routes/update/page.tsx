@@ -6,11 +6,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import packageJson from "../../../package.json";
 import useEvent from "@/core/events/useEvent";
-import PageHeader from "@/components/Layout/PageHeader";
-import Skeleton from "@/components/ui/Skeleton";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import Skeleton from "@wavyn/core/components/ui/Skeleton";
 import { MessageType } from "@/shared/socket/MessageType";
-import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
-import { useToast } from "@/core/toast/ToastContext";
+import ChangelogDataComponent from "@wavyn/core/components/Update/ChangelogDataComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { fetchRunningVersion, handleUpdateReloadInPage } from "@/utils/updateReload";
 import { compareVersions } from "@/utils/compareVersions";
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import type { TtsVoice } from "@/shared/models/TtsVoice";
 

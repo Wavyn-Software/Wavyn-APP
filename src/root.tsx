@@ -9,13 +9,13 @@ import { type PropsWithChildren, useEffect } from "react";
 import { isRouteErrorResponse, Links, type LinksFunction, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
 import AppReloadListener from "@/components/Layout/AppReloadListener";
-import AppTooltip from "@/components/Layout/AppTooltip";
+import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
 import PagePresence from "@/components/Layout/PagePresence";
 import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectListener";
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
-import { ToastProvider } from "@/core/toast/ToastContext";
+import { ToastProvider } from "@wavyn/core/toast/ToastContext";
 import getMetadata from "@/lib/getMetadata";
 
 export const links: LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];

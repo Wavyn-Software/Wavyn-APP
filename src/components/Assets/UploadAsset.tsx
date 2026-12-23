@@ -1,7 +1,7 @@
 // src/components/Assets/UploadAsset.tsx
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import AssetType from "@/shared/models/AssetType";
 

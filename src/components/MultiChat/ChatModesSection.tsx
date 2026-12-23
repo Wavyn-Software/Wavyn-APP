@@ -3,18 +3,18 @@
 import { ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
-import { Switch } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import { Switch } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import Select from "@/components/ui/Select";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import Select from "@wavyn/core/components/ui/Select";
 import { apiRequest } from "@/lib/api";
 import { formatDuration } from "@/lib/chat/userCard";
 import openExternal from "@/lib/openExternal";
 
 import type { ChatModes, ChatModesState } from "@/shared/models/ChatModes";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const SLOW_OPTIONS = [3, 5, 10, 20, 30, 60, 120];
 const DEFAULT_SLOW = 30;

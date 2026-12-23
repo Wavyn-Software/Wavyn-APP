@@ -4,8 +4,8 @@
 // estilos compartidos del panel (Components/_Panel.scss). La vista
 // previa y el diseño de la alerta tienen sus propias hojas.
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .dashboard {
   @include app-page;

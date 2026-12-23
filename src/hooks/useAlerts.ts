@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import { apiRequest } from "@/lib/api";
 

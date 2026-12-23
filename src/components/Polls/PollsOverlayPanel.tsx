@@ -4,12 +4,12 @@ import type { LucideIcon } from "lucide-react";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 import PollsSection from "@/components/MultiChat/PollsSection";
-import { ColorField, NumberField, OpacityField, PanelField, SwitchField } from "@/components/Panel/Fields";
+import { ColorField, NumberField, OpacityField, PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
-import Select from "@/components/ui/Select";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import { type FieldBinding, useOverlaySettingsOf } from "@/hooks/useOverlaySettings";

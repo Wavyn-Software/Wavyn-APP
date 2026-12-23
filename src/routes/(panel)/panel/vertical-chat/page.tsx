@@ -7,10 +7,10 @@ import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSecti
 import ChatEventsSection from "@/components/Chat/ChatEventsSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import { ColorField, NumberField, SwitchField } from "@/components/Panel/Fields";
+import { ColorField, NumberField, SwitchField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
+import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import useChatPersistent from "@/hooks/useChatPersistent";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";

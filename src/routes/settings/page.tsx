@@ -3,11 +3,11 @@
 import { Download, Upload } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import PageHeader from "@/components/Layout/PageHeader";
-import { Switch, UnitNumberInput } from "@/components/Panel/Fields";
-import { SkeletonList } from "@/components/ui/Skeleton";
-import { useToast } from "@/core/toast/ToastContext";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import { Switch, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useSettings from "@/hooks/useSettings";
 

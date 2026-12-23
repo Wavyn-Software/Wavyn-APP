@@ -2,7 +2,7 @@
 
 import { Clock3, Pause, Play } from "lucide-react";
 
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import type { Alert } from "@/shared/models/Alert";
 

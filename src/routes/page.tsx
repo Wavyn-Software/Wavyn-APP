@@ -4,7 +4,7 @@ import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, Sliders
 
 import { Link } from "react-router";
 
-import CopyButton from "@/components/ui/CopyButton";
+import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import { AppConfig } from "@/config/app";
 import { useCallback, useEffect, useState } from "react";
 import { compareVersions } from "@/utils/compareVersions";

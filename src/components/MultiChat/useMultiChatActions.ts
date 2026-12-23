@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import { ApiError } from "@/lib/api";
 
@@ -13,7 +13,7 @@ import { replyToMessage } from "@/services/ChatReplyService";
 
 import type { AutoModMessage } from "@/shared/models/AutoModMessage";
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 /*

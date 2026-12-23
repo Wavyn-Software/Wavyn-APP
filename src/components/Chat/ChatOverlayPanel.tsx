@@ -8,10 +8,10 @@ import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatEventsSection from "@/components/Chat/ChatEventsSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import { NumberField, SwitchField } from "@/components/Panel/Fields";
+import { NumberField, SwitchField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField, { type FontStyle } from "@/components/Panel/FontStyleField";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
+import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import useChatPersistent from "@/hooks/useChatPersistent";
 import type { FilterableChatSettings } from "@/hooks/useOverlayChat";

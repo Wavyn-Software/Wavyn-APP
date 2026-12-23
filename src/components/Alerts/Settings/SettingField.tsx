@@ -1,11 +1,11 @@
 // src/components/Alerts/Settings/SettingField.tsx
 import AssetSelector from "@/components/Assets/AssetSelector";
 
-import { PanelField, Switch } from "@/components/Panel/Fields";
-import NumberInput from "@/components/ui/NumberInput";
+import { PanelField, Switch } from "@wavyn/core/components/Panel/Fields";
+import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import AssetType from "@/shared/models/AssetType";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
-import Select from "@/components/ui/Select";
+import Select from "@wavyn/core/components/ui/Select";
 import SettingVariantField from "@/components/Alerts/Settings/SettingVariantField";
 
 export interface SettingFieldProps extends SettingFieldDefinition {

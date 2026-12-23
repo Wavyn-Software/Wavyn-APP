@@ -3,8 +3,8 @@
 import { Copy, Plus, Trash2 } from "lucide-react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";
-import { PanelField, SwitchField } from "@/components/Panel/Fields";
-import Select from "@/components/ui/Select";
+import { PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
+import Select from "@wavyn/core/components/ui/Select";
 
 import type { SettingVariantFieldProps } from "@/shared/settings/SettingVariantFieldProps";
 

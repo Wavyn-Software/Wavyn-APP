@@ -4,7 +4,7 @@ import { ANNOUNCEMENT_COLORS, suggestCommands } from "@/lib/chat/chatCommands";
 import { type CommandParam, commandParams } from "@/lib/chat/slashCommands";
 
 import type { StreamCategory } from "@/shared/models/StreamInfo";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 /** Una sugerencia del campo del chat: un comando, un usuario, una categoría, un color de anuncio o una opción. */
 export interface ChatSuggestion {

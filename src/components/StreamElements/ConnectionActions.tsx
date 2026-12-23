@@ -4,11 +4,11 @@ import { PlugZap, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import useSocket from "@/core/socket/useSocket";
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 import type { BackendStatus } from "@/shared/models/ApplicationStatus";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 export type ConnectionAction = "check" | "reconnect";
 

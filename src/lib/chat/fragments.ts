@@ -3,7 +3,7 @@
 import type { SevenTVEmote } from "@/services/7tv/SevenTVEmoteService";
 
 import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import ServicesConfig from "@/config/services";
 
 export type ChatFragments = NonNullable<ChatMessage["fragments"]>;
