@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import useSocket from "@/core/socket/useSocket";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import type { BackendStatus } from "@/shared/models/ApplicationStatus";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";

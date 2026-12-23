@@ -7,7 +7,7 @@ import useChatPersistent from "@/hooks/useChatPersistent";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import useSevenTVEmotes from "@/hooks/useSevenTVEmotes";
 
-import { decorateMessage, getMessageText, getPlatformSettingKey, type ChatPlatformKey } from "@/lib/chat/fragments";
+import { decorateMessage, getMessageText, getPlatformSettingKey, type ChatPlatformKey } from "@wavyn/core/lib/chat/fragments";
 
 import { applyChatEventSettings, type ChatEventSettings } from "@/shared/models/ChatEventSettings";
 import { OVERLAYS } from "@/shared/overlays/OverlayRegistry";

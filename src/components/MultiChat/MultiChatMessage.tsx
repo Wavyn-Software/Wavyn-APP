@@ -11,7 +11,7 @@ import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
 import { canPin } from "@/services/ChatPinService";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 import { getAuthorColor } from "@wavyn/core/lib/colors";
 

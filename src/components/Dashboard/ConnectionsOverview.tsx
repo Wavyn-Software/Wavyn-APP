@@ -4,7 +4,7 @@ import { AlertTriangle, Link2, Link2Off, Settings } from "lucide-react";
 import { useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import { platformColorStyle } from "@/lib/chat/platforms";
+import { platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import Skeleton from "@wavyn/core/components/ui/Skeleton";
 import { ConnectionIndicator, getConnectionState } from "@/components/StreamElements/PlatformConnectionStatus";

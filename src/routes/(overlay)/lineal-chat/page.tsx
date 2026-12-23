@@ -9,7 +9,7 @@ import useModerationWidgets from "@/hooks/useModerationWidgets";
 import useFont from "@/hooks/useFont";
 import useOverlayChat from "@/hooks/useOverlayChat";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";

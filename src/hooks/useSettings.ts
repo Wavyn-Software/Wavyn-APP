@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 export default function useSettings() {
     const [settings, setSettings] = useState<Record<string, string>>({});

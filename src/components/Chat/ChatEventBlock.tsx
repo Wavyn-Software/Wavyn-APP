@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { CHAT_EVENT_COLORS, CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 
-import type { ChatEvent } from "@/shared/models/ChatMessage";
+import type { ChatEvent } from "@wavyn/core/shared/ChatMessage";
 
 interface Props {
     /** Aviso del mensaje (suscripción, canje, bits, KICKs...). Sin aviso, el mensaje se muestra tal cual. */

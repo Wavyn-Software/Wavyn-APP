@@ -16,7 +16,7 @@ import Skeleton from "@wavyn/core/components/ui/Skeleton";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useAssets from "@/hooks/useAssets";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import useAudioPreview from "@/hooks/useAudioPreview";
 
 import type { Asset } from "@/shared/models/Asset";

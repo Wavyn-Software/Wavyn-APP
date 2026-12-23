@@ -5,14 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 import useEvent from "@/core/events/useEvent";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@wavyn/core/lib/api";
 
 import { moderate, type ModerationAction } from "@/services/ChatModerationService";
 import { getPinnedMessage, pinMessage, type PinnedMessage, sendPinnedMessage, unpinMessage } from "@/services/ChatPinService";
 import { replyToMessage } from "@/services/ChatReplyService";
 
-import type { AutoModMessage } from "@/shared/models/AutoModMessage";
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 

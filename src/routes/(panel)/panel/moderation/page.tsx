@@ -14,7 +14,7 @@ import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { describeAction } from "@/lib/chat/moderationLog";

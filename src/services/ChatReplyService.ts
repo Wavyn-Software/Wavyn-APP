@@ -1,8 +1,8 @@
 // src/services/ChatReplyService.ts
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 /**
  * Responder a mensajes del chat con la cuenta conectada de cada plataforma.

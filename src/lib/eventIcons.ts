@@ -3,7 +3,7 @@
 import { Activity, Award, CircleEuro, Crown, Gift, Heart, Info, type LucideIcon, Megaphone, Sparkles, Star, Users } from "lucide-react";
 
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
-import type { ChatEventKind } from "@/shared/models/ChatMessage";
+import type { ChatEventKind } from "@wavyn/core/shared/ChatMessage";
 
 /**
  * Icono de cada tipo de evento, el mismo en todo el proyecto: selector y cola de alertas, simular eventos, feed de

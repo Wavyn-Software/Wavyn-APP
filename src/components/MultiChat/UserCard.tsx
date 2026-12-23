@@ -8,7 +8,7 @@ import { getAuthorColor } from "@wavyn/core/lib/colors";
 import { describeSanction, timeSince, type UserCardData } from "@/lib/chat/userCard";
 import openExternal from "@/lib/openExternal";
 import type { ModerationAction } from "@/services/ChatModerationService";
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 const PANEL_BACKGROUND = "#0f141c";

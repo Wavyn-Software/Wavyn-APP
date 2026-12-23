@@ -11,9 +11,9 @@ import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import Select from "@wavyn/core/components/ui/Select";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
-import type { Poll, Polls, Prediction } from "@/shared/models/Polls";
+import type { Poll, Polls, Prediction } from "@wavyn/core/shared/Polls";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 const ENDPOINT = "/api/twitch/polls";

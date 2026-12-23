@@ -1,10 +1,10 @@
 // src/components/Chat/ChatPlatformsSection.tsx
 
-import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
+import { CHAT_PLATFORMS, platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
-import type { ChatPlatformKey } from "@/lib/chat/fragments";
+import type { ChatPlatformKey } from "@wavyn/core/lib/chat/fragments";
 
 interface Props {
     value: Record<ChatPlatformKey, boolean>;

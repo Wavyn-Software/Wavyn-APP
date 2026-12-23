@@ -1,7 +1,7 @@
 // src/services/ChatSendService.ts
 
 import { Platform } from "@wavyn/core/shared/Platform";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 /**
  * Enviar mensajes nuevos al chat con la cuenta conectada de cada plataforma.

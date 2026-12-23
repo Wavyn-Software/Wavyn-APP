@@ -24,7 +24,7 @@ import useEvent from "@/core/events/useEvent";
 import { useFontStyles } from "@/hooks/useFont";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
-import type { Prediction } from "@/shared/models/Polls";
+import type { Prediction } from "@wavyn/core/shared/Polls";
 import type { PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
 

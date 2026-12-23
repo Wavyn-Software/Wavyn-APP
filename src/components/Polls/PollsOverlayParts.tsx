@@ -6,9 +6,9 @@
 import { motion } from "framer-motion";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
-import type { Polls } from "@/shared/models/Polls";
+import type { Polls } from "@wavyn/core/shared/Polls";
 import type { PollsOrder, PollsOverlaySettings, PollsTextStyle } from "@/shared/models/PollsOverlaySettings";
 
 /** Cada cuánto se pregunta a Twitch por la encuesta y la predicción. */

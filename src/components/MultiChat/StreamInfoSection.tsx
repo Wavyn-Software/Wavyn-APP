@@ -9,7 +9,7 @@ import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponen
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import openExternal from "@/lib/openExternal";
 
 import type { PlatformStreamInfo, StreamCategory, StreamInfo, StreamInfoResults } from "@/shared/models/StreamInfo";

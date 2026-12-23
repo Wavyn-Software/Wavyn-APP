@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import useEvent from "@/core/events/useEvent";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import { MessageType } from "@/shared/socket/MessageType";
 

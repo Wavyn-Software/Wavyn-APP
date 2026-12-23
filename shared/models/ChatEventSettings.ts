@@ -1,6 +1,6 @@
 // shared/models/ChatEventSettings.ts
 
-import type { ChatEventKind, ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatEventKind, ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 /** Avisos del chat (suscripciones, canjes, KICKs...) que se muestran en cada chat, separados por si llevan mensaje o no. */
 export interface ChatEventSettings {

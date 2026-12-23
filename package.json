@@ -32,7 +32,7 @@
         "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/geist-mono": "^5.3.1",
         "@sentry/react": "^11.29.0",
-        "@wavyn/core": "link:../Wavyn-Core",
+        "@wavyn/core": "github:XtoManuel/Wavyn-Core",
         "acorn": "^8.19.2",
         "archiver": "^8.0.0",
         "class-variance-authority": "^0.7.1",

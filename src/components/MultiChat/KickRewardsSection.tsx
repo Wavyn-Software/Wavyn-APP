@@ -9,9 +9,9 @@ import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ConfirmButton from "@wavyn/core/components/ui/ConfirmButton";
 import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
-import type { KickReward, KickRewards } from "@/shared/models/KickReward";
+import type { KickReward, KickRewards } from "@wavyn/core/shared/KickReward";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 const ENDPOINT = "/api/kick/rewards";

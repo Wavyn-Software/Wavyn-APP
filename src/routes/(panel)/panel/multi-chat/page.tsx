@@ -49,7 +49,7 @@ import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { canModerate } from "@/services/ChatModerationService";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { Platform } from "@wavyn/core/shared/Platform";
 

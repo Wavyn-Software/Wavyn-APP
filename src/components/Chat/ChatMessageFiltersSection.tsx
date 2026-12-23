@@ -3,12 +3,12 @@
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 
-import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
+import { CHAT_PLATFORMS, platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
-import type { ChatPlatformKey } from "@/lib/chat/fragments";
+import type { ChatPlatformKey } from "@wavyn/core/lib/chat/fragments";
 
 type PlatformRecord<T> = Record<ChatPlatformKey, T>;
 

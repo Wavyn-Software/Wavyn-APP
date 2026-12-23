@@ -4,7 +4,7 @@ import { AlertTriangle, Server } from "lucide-react";
 
 import ConnectionActions, { backendIndicator, EVENTS_LABELS, useConnectionActions } from "@/components/StreamElements/ConnectionActions";
 import useSocket from "@/core/socket/useSocket";
-import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
+import { CHAT_PLATFORMS, platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";

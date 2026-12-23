@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import useEvent from "@/core/events/useEvent";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { RedemptionUpdate } from "@/shared/models/Redemption";
 
 import type { Platform } from "@wavyn/core/shared/Platform";

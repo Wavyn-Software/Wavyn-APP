@@ -1,6 +1,6 @@
 // src/services/StreamElementsConnectionService.ts
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import type { Platform } from "@wavyn/core/shared/Platform";
 

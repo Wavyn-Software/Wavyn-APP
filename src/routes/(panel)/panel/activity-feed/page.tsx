@@ -14,7 +14,7 @@ import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import useActivityFeed from "@/hooks/useActivityFeed";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { Alert } from "@/shared/models/Alert";

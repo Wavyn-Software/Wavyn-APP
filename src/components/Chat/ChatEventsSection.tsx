@@ -3,7 +3,7 @@
 import { ToggleLeft, ToggleRight } from "lucide-react";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ResetButton from "@wavyn/core/components/Panel/ResetButton";
-import { platformColorStyle } from "@/lib/chat/platforms";
+import { platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import { CHAT_EVENT_COLORS, CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 
 import {
@@ -12,7 +12,7 @@ import {
     type ChatEventSettings,
     DEFAULT_CHAT_EVENT_SETTINGS
 } from "@/shared/models/ChatEventSettings";
-import type { ChatEventKind } from "@/shared/models/ChatMessage";
+import type { ChatEventKind } from "@wavyn/core/shared/ChatMessage";
 
 /** Nombre de cada tipo de aviso en la configuración. */
 const EVENT_LABELS: Record<ChatEventKind, string> = {

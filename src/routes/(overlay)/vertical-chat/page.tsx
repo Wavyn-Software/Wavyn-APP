@@ -4,7 +4,7 @@ import SourceBadge from "@/components/Chat/SourceBadge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useFont from "@/hooks/useFont";
 import useOverlayChat from "@/hooks/useOverlayChat";
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";

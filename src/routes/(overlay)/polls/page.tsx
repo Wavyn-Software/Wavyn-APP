@@ -22,7 +22,7 @@ import useEvent from "@/core/events/useEvent";
 import { useFontStyles } from "@/hooks/useFont";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
-import type { Poll } from "@/shared/models/Polls";
+import type { Poll } from "@wavyn/core/shared/Polls";
 import type { PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
 

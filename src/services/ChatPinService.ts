@@ -1,7 +1,7 @@
 // src/services/ChatPinService.ts
 
 import { Platform } from "@wavyn/core/shared/Platform";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 /**
  * Fijar mensajes del chat. Solo Twitch lo permite por API: Kick no tiene

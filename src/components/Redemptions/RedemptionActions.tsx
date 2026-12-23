@@ -4,7 +4,7 @@ import { Check, CheckCircle2, Info, LoaderCircle, Undo2, XCircle } from "lucide-
 import { useState } from "react";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import type { RedemptionAction, RedemptionInfo } from "@/shared/models/Redemption";
 import { PLATFORM_LABELS, type Platform } from "@wavyn/core/shared/Platform";
