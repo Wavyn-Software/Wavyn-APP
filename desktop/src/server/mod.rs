@@ -16,6 +16,7 @@ pub mod oauth;
 pub mod pages;
 pub mod redemptions;
 pub mod settings;
+pub mod shared_log;
 pub mod status;
 pub mod storage;
 pub mod streamelements;

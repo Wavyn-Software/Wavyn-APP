@@ -10,6 +10,8 @@ const DEFAULTS: &str = include_str!("../../../shared/settings/defaults.json");
 
 pub const AUTO_START: &str = "application.auto_start";
 pub const AUTO_OPEN_BROWSER: &str = "application.auto_open_browser";
+/// The history of moderation also goes to server-backend, for the moderators (Wavyn - Moderation).
+pub const SHARE_MODERATION_LOG: &str = "application.share_moderation_log";
 /// Seconds of stream after which the paused alerts start playing by themselves; 0 (the default), never.
 pub const ALERTS_AUTO_RESUME_SECONDS: &str = "alerts.autoResumeSeconds";
 pub const RECOVERY_MONTHS: &str = "streamelements.recovery_months";

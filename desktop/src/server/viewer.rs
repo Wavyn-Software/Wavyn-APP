@@ -4,7 +4,7 @@
 
 use serde_json::{Map, Value, json};
 
-use super::{KICK, TWITCH, chat, chat_cache, db, js, msg, streamelements, twitch, ws};
+use super::{KICK, TWITCH, chat, chat_cache, db, js, msg, shared_log, streamelements, twitch, ws};
 
 /// How long the moderation actions are kept.
 const KEEP_MS: i64 = 365 * 86_400_000;
@@ -23,6 +23,8 @@ pub struct Sanction<'a> {
     pub seconds: Option<i64>,
     /// The reason or the deleted message.
     pub detail: Option<String>,
+    /// The id of the deleted message: Wavyn - Moderation identifies the action with it (shared_log.rs).
+    pub reference: Option<String>,
 }
 
 pub fn record(sanction: Sanction) {
@@ -45,13 +47,16 @@ pub fn record(sanction: Sanction) {
             sanction.user_name,
             sanction.moderator,
             sanction.seconds,
-            sanction.detail.filter(|d| !d.trim().is_empty()),
+            sanction.detail.as_deref().filter(|d| !d.trim().is_empty()),
             now,
         ])
     });
     match saved {
         Ok(0) => {}
-        Ok(_) => ws::broadcast(msg::MODERATION_LOG_UPDATED, json!({})),
+        Ok(_) => {
+            shared_log::push(&sanction, now);
+            ws::broadcast(msg::MODERATION_LOG_UPDATED, json!({}));
+        }
         Err(e) => tracing::error!("[Viewer] No se pudo guardar la acción de moderación: {e}"),
     }
 }
@@ -140,6 +145,7 @@ fn own<'a>(
             .map(String::from),
         seconds,
         detail: detail.map(String::from),
+        reference: None,
     }
 }
 

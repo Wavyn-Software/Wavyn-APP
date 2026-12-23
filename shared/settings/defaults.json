@@ -144,5 +144,6 @@
     "streamelements.youtube.tip.image": "",
 
     "application.auto_start": "false",
-    "application.auto_open_browser": "false"
+    "application.auto_open_browser": "false",
+    "application.share_moderation_log": "true"
 }
