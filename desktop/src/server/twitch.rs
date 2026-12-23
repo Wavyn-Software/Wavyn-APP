@@ -264,6 +264,11 @@ fn first(response: &Value) -> Option<&Value> {
     response.get("data").and_then(|d| d.get(0))
 }
 
+/// The id of the account connected (its channel).
+pub async fn own_id() -> anyhow::Result<String> {
+    Ok(authenticated_user().await?.id)
+}
+
 async fn authenticated_user() -> anyhow::Result<User> {
     if let Some(user) = STATE.lock().unwrap().user.clone() {
         return Ok(user);
@@ -453,6 +458,7 @@ fn parse_shield_mode(id: &str, kind: &str, event: &Value) -> viewer::Sanction<'s
             .map(String::from),
         seconds: None,
         detail: None,
+        reference: None,
     }
 }
 
@@ -523,6 +529,7 @@ fn parse_chat_moderate(id: &str, event: &Value, action: &str) -> Option<viewer::
             .map(String::from),
         seconds,
         detail: None,
+        reference: None,
     })
 }
 
@@ -575,6 +582,7 @@ fn parse_moderate(id: &str, event: &Value, now: i64) -> Option<viewer::Sanction<
             .iter()
             .find_map(|key| text(key))
             .map(String::from),
+        reference: text("message_id").map(String::from),
     })
 }
 

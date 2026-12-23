@@ -233,6 +233,11 @@ pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow:
     Ok(serde_json::from_str(&text).unwrap_or(Value::Null))
 }
 
+/// The id of the account connected (its channel).
+pub async fn own_id() -> anyhow::Result<String> {
+    Ok(js::string_or(Some(&user().await?.user_id), ""))
+}
+
 async fn user() -> anyhow::Result<KickUser> {
     if let Some(user) = API_STATE.lock().unwrap().user.clone() {
         return Ok(user);
@@ -1550,6 +1555,7 @@ fn parse_banned(id: &str, data: &Value, now: i64) -> Option<viewer::Sanction<'st
         moderator: text(data.get("moderator").and_then(|m| m.get("username"))),
         seconds: expires.map(|at| ((at - start) as f64 / 1000.0).round().max(1.0) as i64),
         detail: text(metadata.and_then(|m| m.get("reason"))),
+        reference: None,
     })
 }
 

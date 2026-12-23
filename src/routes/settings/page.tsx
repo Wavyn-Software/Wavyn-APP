@@ -23,6 +23,11 @@ const TOGGLES = [
         key: SettingsKey.AUTO_OPEN_BROWSER,
         title: "Abrir la ventana al iniciar",
         description: "Abre automáticamente la ventana de la aplicación al iniciar."
+    },
+    {
+        key: SettingsKey.SHARE_MODERATION_LOG,
+        title: "Compartir el historial de moderación",
+        description: "Lo que pasa en tu canal llega también al historial de tus moderadores en Wavyn - Moderation, aunque no tengan la aplicación abierta."
     }
 ];
 
