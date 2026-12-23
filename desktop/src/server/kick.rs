@@ -15,9 +15,16 @@ use tokio_tungstenite::tungstenite::Message;
 
 use super::{
     BACKEND, KICK, UserError, alerts, chat, db, http, js, oauth, redemptions, status, user_error,
+    viewer,
 };
 
 const API: &str = "https://api.kick.com/public/v1";
+/// The search of categories, in the version 2 of the API (the one of /public/v1 is deprecated).
+const CATEGORIES_URL: &str = "https://api.kick.com/public/v2/categories";
+/// Kick searches the categories from 3 letters.
+const MIN_CATEGORY_SEARCH: usize = 3;
+/// The permission of the ad breaks: optional, the accounts connected before Wavyn asked for it don't have it.
+const ADS_SCOPE: &str = "ads:write";
 const INTROSPECT_URL: &str = "https://id.kick.com/oauth/token/introspect";
 const RECONNECT_MESSAGE: &str = "La sesión de Kick ha caducado o no es válida. Vuelve a conectar la cuenta de Kick desde Wavyn.";
 const NOT_CONNECTED: &str = "Kick no está conectado. Inicia sesión con Kick desde Wavyn.";
@@ -143,12 +150,17 @@ pub fn invalidate_user() {
     api.scopes = None;
 }
 
-/// A request to the public API of Kick with the connected account.
+/// A request to the public API of Kick with the connected account. `path` goes after /public/v1, or is a whole address.
 pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow::Result<Value> {
     let client = oauth::client_id(KICK).ok_or_else(|| anyhow::anyhow!(NOT_CONNECTED))?;
+    let url = if path.starts_with("https://") {
+        path.to_string()
+    } else {
+        format!("{API}{path}")
+    };
     let send = |token: String| {
         let mut request = http()
-            .request(method.clone(), format!("{API}{path}"))
+            .request(method.clone(), url.clone())
             .bearer_auth(token)
             .header("Client-Id", client.clone())
             .timeout(Duration::from_secs(30));
@@ -376,9 +388,13 @@ pub async fn update_stream_info(
 
 /// The categories of Kick whose name has that text: id, name and image.
 pub async fn search_categories(text: &str) -> anyhow::Result<Vec<Value>> {
+    let text = text.trim();
+    if text.chars().count() < MIN_CATEGORY_SEARCH {
+        return Ok(Vec::new());
+    }
     let response = request(
         Method::GET,
-        &format!("/categories?q={}", encode(text)),
+        &format!("{CATEGORIES_URL}?name={}&limit=20", encode(text)),
         None,
     )
     .await?;
@@ -529,12 +545,13 @@ pub async fn delete_reward(id: &str) -> anyhow::Result<()> {
 
 // ── The events ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const EVENTS: [&str; 5] = [
+const EVENTS: [&str; 6] = [
     "channel.reward.redemption.updated",
     "channel.subscription.new",
     "channel.subscription.renewal",
     "channel.subscription.gifts",
     "kicks.gifted",
+    "moderation.banned",
 ];
 const RETRY_DELAYS_MS: [u64; 4] = [5000, 10_000, 30_000, 60_000];
 const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(30);
@@ -1130,6 +1147,12 @@ async fn handle_message(raw: &str) {
             .unwrap_or(f64::NAN)
     };
     match kind {
+        "moderation.banned" => {
+            let id = packet.get("id").and_then(Value::as_str).unwrap_or_default();
+            if let Some(sanction) = parse_banned(id, data, db::now_ms()) {
+                viewer::record_kick_ban(sanction);
+            }
+        }
         "channel.reward.redemption.updated" => redemption(data).await,
         "channel.subscription.new" => {
             let months = months();
@@ -1421,9 +1444,156 @@ pub async fn resolve_redemption(id: &str, complete: bool) -> anyhow::Result<()> 
     Ok(())
 }
 
+// ── Ad breaks ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/// The shortest and the longest ad break of Kick, in seconds.
+pub const AD_BREAK_SECONDS: (i64, i64) = (7, 90);
+
+/// What Kick answers when it doesn't start the ad break, for the user.
+fn ad_break_error(details: &str) -> Option<&'static str> {
+    [
+        ("CHANNEL_IS_NOT_LIVE", "El canal no está en directo."),
+        (
+            "CHANNEL_NOT_OPTED_IN",
+            "El canal no tiene activados los anuncios de Kick: actívalos en su panel de creador.",
+        ),
+        (
+            "ADS_BLOCKED",
+            "Kick tiene bloqueados los anuncios en este canal.",
+        ),
+        (
+            "ADS_RESTRICTED",
+            "Kick no deja poner anuncios en este canal ahora mismo.",
+        ),
+        (
+            "AD_BREAK_ACTIVE",
+            "Ya hay una pausa publicitaria en marcha.",
+        ),
+        (
+            "MAX_AD_BREAKS_REACHED",
+            "No quedan pausas publicitarias: se ha llegado al máximo que deja Kick.",
+        ),
+        (
+            "AUTO_ADS_ACTIVE",
+            "El canal tiene los anuncios automáticos: Kick no deja lanzarlos a mano.",
+        ),
+    ]
+    .into_iter()
+    .find(|(code, _)| details.contains(code))
+    .map(|(_, message)| message)
+}
+
+/// Starts an ad break on the channel of the account. Answers how many are left.
+pub async fn start_ad_break(seconds: i64) -> anyhow::Result<Option<i64>> {
+    let (min, max) = AD_BREAK_SECONDS;
+    if !(min..=max).contains(&seconds) {
+        return Err(user_error(
+            400,
+            format!("En Kick las pausas publicitarias duran de {min} a {max} s."),
+        ));
+    }
+    // Without the permission, Kick answers 401 and the account would be disconnected: it is checked first.
+    if !granted_scopes().await?.iter().any(|s| s == ADS_SCOPE) {
+        return Err(user_error(
+            403,
+            "Para lanzar pausas publicitarias, vuelve a conectar Kick y concede el permiso de los anuncios.",
+        ));
+    }
+    let body = json!({
+        "break_duration_seconds": seconds,
+        "id": uuid::Uuid::new_v4().to_string(),
+    });
+    match request(Method::POST, "/ads/ad-break", Some(body)).await {
+        Ok(response) => Ok(response
+            .pointer("/data/remaining_ad_breaks")
+            .and_then(Value::as_i64)),
+        Err(e) => match ad_break_error(&format!("{e:#}")) {
+            Some(message) => Err(user_error(409, message)),
+            None => Err(e),
+        },
+    }
+}
+
+// ── Bans ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/// A ban or a timeout notified by Kick (moderation.banned): a timeout has `expires_at`, a ban doesn't.
+fn parse_banned(id: &str, data: &Value, now: i64) -> Option<viewer::Sanction<'static>> {
+    let text = |value: Option<&Value>| {
+        value
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
+            .map(String::from)
+    };
+    let user = data.get("banned_user")?;
+    let user_id = js::string_or(user.get("user_id"), "");
+    if user_id.is_empty() {
+        return None;
+    }
+    let metadata = data.get("metadata");
+    let expires = text(metadata.and_then(|m| m.get("expires_at")))
+        .as_deref()
+        .and_then(js::parse_date);
+    let start = text(metadata.and_then(|m| m.get("created_at")))
+        .as_deref()
+        .and_then(js::parse_date)
+        .unwrap_or(now);
+    Some(viewer::Sanction {
+        id: if id.is_empty() {
+            format!("kick-ban-{user_id}-{now}")
+        } else {
+            format!("kick-{id}")
+        },
+        platform: KICK,
+        action: if expires.is_some() { "timeout" } else { "ban" },
+        user_id,
+        user_name: text(user.get("username")),
+        moderator: text(data.get("moderator").and_then(|m| m.get("username"))),
+        seconds: expires.map(|at| ((at - start) as f64 / 1000.0).round().max(1.0) as i64),
+        detail: text(metadata.and_then(|m| m.get("reason"))),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_bans_of_kick_are_read() {
+        let data = json!({
+            "moderator": { "user_id": 1, "username": "Mod" },
+            "banned_user": { "user_id": 22, "username": "Pesado" },
+            "metadata": {
+                "reason": "spam",
+                "created_at": "2025-01-14T16:08:05Z",
+                "expires_at": "2025-01-14T16:10:05Z"
+            }
+        });
+        let timeout = parse_banned("abc", &data, 0).unwrap();
+        assert_eq!(timeout.id, "kick-abc");
+        assert_eq!(timeout.action, "timeout");
+        assert_eq!(timeout.user_id, "22");
+        assert_eq!(timeout.user_name.as_deref(), Some("Pesado"));
+        assert_eq!(timeout.moderator.as_deref(), Some("Mod"));
+        assert_eq!(timeout.seconds, Some(120));
+        assert_eq!(timeout.detail.as_deref(), Some("spam"));
+
+        let mut data = data;
+        data["metadata"]["expires_at"] = Value::Null;
+        let ban = parse_banned("abc", &data, 0).unwrap();
+        assert_eq!(ban.action, "ban");
+        assert_eq!(ban.seconds, None);
+
+        assert!(parse_banned("abc", &json!({ "banned_user": {} }), 0).is_none());
+    }
+
+    #[test]
+    fn the_errors_of_the_ad_breaks_are_explained() {
+        assert_eq!(
+            ad_break_error(r#"Error de Kick (409): {"data":"AD_BREAK_ACTIVE","message":""}"#),
+            Some("Ya hay una pausa publicitaria en marcha.")
+        );
+        assert_eq!(ad_break_error("Error de Kick (500): boom"), None);
+    }
 
     #[test]
     fn the_fields_of_a_reward_are_checked() {
