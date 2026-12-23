@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.67",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.67\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(historial): el historial de moderación del canal también se envía a server-backend, donde lo leen tus moderadores en Wavyn - Moderation, aunque ninguno tenga la aplicación abierta; se puede desactivar en los ajustes («Compartir el historial de moderación»)",
+    "date": "2026-12-23"
+  },
+  {
     "version": "1.7.66",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.7.66\n3 cambios: novedades, documentación\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(kick): /commercial lanza pausas publicitarias en Kick (de 7 a 90 s, dice cuántas quedan; pide reconectar Kick si falta el permiso, sin desconectarla); los baneos y timeouts de Kick, también los de otros moderadores, se guardan en el historial de moderación; las categorías se buscan con la API v2 de Kick\n\n📚 Documentación:\n- docs(todo): fuera las tareas ya hechas del código personalizado en los overlays y la renovación de los tokens OAuth\n\n🔧 Mantenimiento:\n- chore(vscode): las tareas de inicio cierran su terminal al terminar bien; si falla el git pull o pnpm i, esperan a que se pulse Intro para que se vea el error. Solo queda abierto el monitor de versiones",
