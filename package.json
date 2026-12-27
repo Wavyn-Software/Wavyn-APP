@@ -28,9 +28,9 @@
         "@codemirror/language": "^6.13.1",
         "@codemirror/lint": "^6.9.8",
         "@codemirror/state": "^6.7.6",
-        "@codemirror/view": "^6.44.3",
-        "@fontsource-variable/geist": "^5.3.1",
-        "@fontsource-variable/geist-mono": "^5.3.1",
+        "@codemirror/view": "^6.44.5",
+        "@fontsource-variable/geist": "^6.0.0",
+        "@fontsource-variable/geist-mono": "^6.0.0",
         "@sentry/react": "^11.29.0",
         "@wavyn/core": "github:XtoManuel/Wavyn-Core",
         "acorn": "^8.19.2",
@@ -41,7 +41,7 @@
         "dotenv": "^18.0.10",
         "framer-motion": "^15.0.3",
         "html-validate": "^11.30.0",
-        "lucide-react": "^1.94.0",
+        "lucide-react": "^1.96.0",
         "react": "19.3.1",
         "react-colorful": "5.9.0",
         "react-dom": "19.3.1",
@@ -52,7 +52,7 @@
         "ws": "^8.23.4"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.6.11",
+        "@biomejs/biome": "^2.6.12",
         "@react-router/dev": "8.5.5",
         "@sentry/node": "^11.29.0",
         "@sentry/vite-plugin": "^11.29.0",
@@ -75,7 +75,7 @@
         "tailwindcss": "^4.3.5",
         "tsx": "^4.23.16",
         "typescript": "^7.1.2",
-        "vite": "^8.4.5"
+        "vite": "^8.4.6"
     },
     "packageManager": "pnpm@12.31.0"
 }
