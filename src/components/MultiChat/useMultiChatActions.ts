@@ -262,9 +262,12 @@ export function useChatModeration({ remove, removeByUserId, onAction }: Moderati
                 await moderate(message.platform, { action, userId, reason: String(value) || undefined });
             }
 
-            // Un aviso (canje, KICKs...) no se quita al advertir: no es un mensaje del chat.
+            // Advertir no borra nada en la plataforma: el mensaje se queda y se confirma con un aviso.
             if (action === "warn") {
-                if (!message.system) remove(message.id);
+                toast.success({
+                    title: "Advertencia enviada",
+                    message: `${message.user.displayName} ha recibido la advertencia.`
+                });
             } else {
                 removeByUserId(userId);
             }

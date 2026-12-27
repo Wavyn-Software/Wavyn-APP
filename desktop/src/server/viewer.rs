@@ -156,42 +156,49 @@ pub fn record_deleted(platform: &str, message_id: &str) {
     }
 }
 
-/// The kinds of action of the filters of the history.
+/// The kinds of action of the filters of the history (MODERATION_ACTIONS of shared/ModerationLog.ts of Wavyn-Core).
 const SANCTIONS: &[&str] = &[
     "ban",
     "timeout",
     "unban",
     "untimeout",
     "warn",
-    "mod",
-    "unmod",
-    "vip",
-    "unvip",
     "approve_unban_request",
     "deny_unban_request",
 ];
-const MESSAGES: &[&str] = &["delete", "automod_allow", "automod_deny", "clear"];
-const MODES: &[&str] = &[
-    "slow",
-    "slowoff",
-    "followers",
-    "followersoff",
-    "subscribers",
-    "subscribersoff",
+const MESSAGES: &[&str] = &["delete", "clear", "automod_allow", "automod_deny"];
+/// The settings of the channel: the modes of the chat, its terms, its moderators and VIPs, the raids.
+const CHANNEL: &[&str] = &[
     "emoteonly",
     "emoteonlyoff",
+    "followers",
+    "followersoff",
+    "slow",
+    "slowoff",
+    "subscribers",
+    "subscribersoff",
     "uniquechat",
     "uniquechatoff",
     "shield",
     "shieldoff",
+    "add_blocked_term",
+    "remove_blocked_term",
+    "add_permitted_term",
+    "remove_permitted_term",
+    "mod",
+    "unmod",
+    "vip",
+    "unvip",
+    "raid",
+    "unraid",
 ];
 
-/// The actions of a filter of the history (sanctions, messages, modes): any other one, all of them.
+/// The actions of a filter of the history (sanctions, messages, channel): any other one, all of them.
 fn actions_of(kind: &str) -> Option<&'static [&'static str]> {
     match kind {
         "sanctions" => Some(SANCTIONS),
         "messages" => Some(MESSAGES),
-        "modes" => Some(MODES),
+        "channel" => Some(CHANNEL),
         _ => None,
     }
 }
