@@ -1,19 +1,33 @@
 //! The commands of the box of the Multi Chat (/title, /slow 30, /ban user...): instead of being sent to the chat, they
-//! are done with the API of each platform selected. What a platform doesn't let do from another app (the modes of the
-//! chat of Kick, clearing it) is answered with its chat, to do it there.
+//! are done with the API of each platform selected. The page reads the text (lib/chat/chatCommands.ts of Wavyn-Core)
+//! and sends the command already read. What a platform doesn't let do from another app (the modes of the chat of
+//! Kick, clearing it) is answered with its chat, to do it there.
 
+use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{KICK, TWITCH, chat, chat_cache, kick, settings, twitch, viewer};
 
-/// A command already read.
-#[derive(Debug, PartialEq)]
+/// The colors of the announcements of Twitch.
+const ANNOUNCEMENT_COLORS: [&str; 5] = ["primary", "blue", "green", "orange", "purple"];
+
+/// A command already read (the `ChatCommand` of lib/chat/chatCommands.ts of Wavyn-Core).
+#[derive(Debug, Deserialize, PartialEq)]
+#[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Command {
-    Title(String),
-    Category(String),
+    Title {
+        text: String,
+    },
+    Category {
+        text: String,
+    },
     /// The settings of the chat of Twitch that change (twitch::chat_modes_patch).
-    Modes(Value),
-    Shield(bool),
+    Modes {
+        modes: Value,
+    },
+    Shield {
+        active: bool,
+    },
     Ban {
         user: String,
         reason: Option<String>,
@@ -40,11 +54,19 @@ pub enum Command {
         user: String,
         reason: String,
     },
-    Shoutout(String),
-    Marker(Option<String>),
+    Shoutout {
+        channel: String,
+    },
+    Marker {
+        note: Option<String>,
+    },
     /// Seconds of the ad break.
-    Commercial(i64),
-    Raid(String),
+    Commercial {
+        length: i64,
+    },
+    Raid {
+        channel: String,
+    },
     Unraid,
     Vip {
         user: String,
@@ -55,223 +77,6 @@ pub enum Command {
         on: bool,
     },
     Clip,
-}
-
-/// The color of an announcement by its name (also in Spanish).
-fn announcement_color(word: &str) -> Option<&'static str> {
-    Some(match word.to_lowercase().as_str() {
-        "primary" | "principal" | "default" => "primary",
-        "blue" | "azul" => "blue",
-        "green" | "verde" => "green",
-        "orange" | "naranja" => "orange",
-        "purple" | "morado" | "púrpura" | "purpura" => "purple",
-        _ => return None,
-    })
-}
-
-const DEFAULT_SLOW: i64 = 30;
-const DEFAULT_TIMEOUT: i64 = 600;
-
-/// "30" (in the unit given), "30s", "10m", "2h", "1d", "1w", "3mo": seconds.
-fn duration(text: &str, unit: i64) -> Option<i64> {
-    let text = text.trim().to_lowercase();
-    let split = text
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(text.len());
-    let (number, suffix) = text.split_at(split);
-    let number: i64 = number.parse().ok()?;
-    let seconds = match suffix {
-        "" => unit,
-        "s" => 1,
-        "m" | "min" => 60,
-        "h" => 3600,
-        "d" => 86_400,
-        "w" => 604_800,
-        "mo" => 2_592_000,
-        _ => return None,
-    };
-    number.checked_mul(seconds)
-}
-
-/// on / off of the commands like "/emotemode off" (without it, on).
-fn switch(argument: Option<&str>) -> Result<bool, String> {
-    match argument.map(str::to_lowercase).as_deref() {
-        None | Some("on" | "si" | "sí" | "1" | "true") => Ok(true),
-        Some("off" | "no" | "0" | "false") => Ok(false),
-        Some(other) => Err(format!("«{other}» no es on ni off.")),
-    }
-}
-
-fn mode(key: &str, on: bool) -> Command {
-    Command::Modes(json!({ key: on }))
-}
-
-/// The user and the rest (the reason) of a command of moderation.
-fn user_and_rest(rest: &str, usage: &str) -> Result<(String, Option<String>), String> {
-    let mut parts = rest.splitn(2, char::is_whitespace);
-    let user = parts
-        .next()
-        .map(|u| u.trim_start_matches('@'))
-        .filter(|u| !u.is_empty())
-        .ok_or_else(|| format!("Uso: {usage}"))?;
-    let rest = parts.next().map(str::trim).filter(|r| !r.is_empty());
-    Ok((user.to_string(), rest.map(String::from)))
-}
-
-/// Reads a command (the text starts with /). The names of Twitch, and on/off forms (/emotemode off).
-pub fn parse(text: &str) -> Result<Command, String> {
-    let text = text.trim().trim_start_matches('/');
-    let (name, rest) = text
-        .split_once(char::is_whitespace)
-        .map(|(n, r)| (n, r.trim()))
-        .unwrap_or((text, ""));
-    let argument = Some(rest).filter(|r| !r.is_empty());
-    let name = name.to_lowercase();
-    Ok(match name.as_str() {
-        "title" | "titulo" | "título" => match argument {
-            Some(title) => Command::Title(title.to_string()),
-            None => return Err("Uso: /title <título del directo>".into()),
-        },
-        "category" | "categoria" | "categoría" | "game" | "juego" => match argument {
-            Some(category) => Command::Category(category.to_string()),
-            None => return Err("Uso: /category <nombre de la categoría>".into()),
-        },
-        "slow" | "slowmode" => match argument.map(str::to_lowercase).as_deref() {
-            Some("off" | "no" | "0") => Command::Modes(json!({ "slow": null })),
-            None | Some("on") => Command::Modes(json!({ "slow": DEFAULT_SLOW })),
-            Some(time) => Command::Modes(json!({
-                "slow": duration(time, 1).ok_or("Uso: /slow [segundos] o /slow off")?
-            })),
-        },
-        "slowoff" => Command::Modes(json!({ "slow": null })),
-        "followers" | "followersmode" | "followmode" => {
-            match argument.map(str::to_lowercase).as_deref() {
-                Some("off" | "no") => Command::Modes(json!({ "followers": null })),
-                None | Some("on") => Command::Modes(json!({ "followers": 0 })),
-                Some(time) => Command::Modes(json!({
-                    "followers": duration(time, 60).ok_or("Uso: /followers [10m, 1h, 1d...] o /followers off")? / 60
-                })),
-            }
-        }
-        "followersoff" => Command::Modes(json!({ "followers": null })),
-        "subscribers" | "subs" | "submode" | "subscribersmode" | "subsmode" => {
-            mode("subscribers", switch(argument)?)
-        }
-        "subscribersoff" | "subsoff" => mode("subscribers", false),
-        "emoteonly" | "emotemode" | "emotesonly" | "emotes" => mode("emotes", switch(argument)?),
-        "emoteonlyoff" | "emotesoff" => mode("emotes", false),
-        "uniquechat" | "uniquemode" | "unique" | "r9kbeta" => mode("unique", switch(argument)?),
-        "uniquechatoff" | "uniqueoff" | "r9kbetaoff" => mode("unique", false),
-        "shield" | "shieldmode" => Command::Shield(switch(argument)?),
-        "shieldoff" => Command::Shield(false),
-        "ban" => {
-            let (user, reason) = user_and_rest(rest, "/ban <usuario> [motivo]")?;
-            Command::Ban { user, reason }
-        }
-        "timeout" | "to" => {
-            let (user, rest) = user_and_rest(rest, "/timeout <usuario> [duración] [motivo]")?;
-            // The duration is optional: if the next word isn't one, it is the start of the reason
-            let (seconds, reason) = match rest
-                .as_deref()
-                .map(|r| r.split_once(' ').unwrap_or((r, "")))
-            {
-                Some((first, more)) if duration(first, 1).is_some() => (
-                    duration(first, 1).unwrap_or(DEFAULT_TIMEOUT),
-                    Some(more.trim())
-                        .filter(|m| !m.is_empty())
-                        .map(String::from),
-                ),
-                _ => (DEFAULT_TIMEOUT, rest),
-            };
-            Command::Timeout {
-                user,
-                seconds,
-                reason,
-            }
-        }
-        "unban" | "untimeout" => {
-            let (user, _) = user_and_rest(rest, "/unban <usuario>")?;
-            Command::Unban { user }
-        }
-        "clear" => Command::Clear,
-        "warn" => {
-            let (user, reason) = user_and_rest(rest, "/warn <usuario> <motivo>")?;
-            let reason = reason.ok_or("Uso: /warn <usuario> <motivo>")?;
-            Command::Warn { user, reason }
-        }
-        "shoutout" | "so" => Command::Shoutout(user_and_rest(rest, "/shoutout <canal>")?.0),
-        "marker" | "marcador" => Command::Marker(argument.map(String::from)),
-        "commercial" | "ad" | "ads" | "anuncios" => match argument {
-            None => Command::Commercial(30),
-            Some(time) => Command::Commercial(
-                duration(time, 1).ok_or("Uso: /commercial [30, 60, 90, 120, 150 o 180]")?,
-            ),
-        },
-        "raid" => Command::Raid(user_and_rest(rest, "/raid <canal>")?.0),
-        "unraid" => Command::Unraid,
-        "vip" | "unvip" => Command::Vip {
-            user: user_and_rest(rest, &format!("/{name} <usuario>"))?.0,
-            on: name == "vip",
-        },
-        "mod" | "unmod" => Command::Mod {
-            user: user_and_rest(rest, &format!("/{name} <usuario>"))?.0,
-            on: name == "mod",
-        },
-        "clip" => Command::Clip,
-        "pin" | "fijar" => {
-            // The duration needs its unit (30s, 5m): a number alone is the start of the message
-            let (seconds, text) = match rest.split_once(char::is_whitespace) {
-                Some((first, more))
-                    if first.ends_with(|c: char| c.is_ascii_alphabetic())
-                        && duration(first, 1).is_some() =>
-                {
-                    (duration(first, 1), more.trim())
-                }
-                _ => (None, rest),
-            };
-            if text.is_empty() {
-                return Err("Uso: /pin [30s…30m] <mensaje>".into());
-            }
-            Command::Pin {
-                seconds,
-                text: text.into(),
-            }
-        }
-        "announcement" | "announce" | "anuncio" => {
-            // The color is optional: if the first word isn't one, it is part of the message
-            let (color, text) = match rest.split_once(char::is_whitespace) {
-                Some((first, more)) if announcement_color(first).is_some() => {
-                    (announcement_color(first).unwrap_or("primary"), more.trim())
-                }
-                _ if announcement_color(rest).is_some() => {
-                    (announcement_color(rest).unwrap_or("primary"), "")
-                }
-                _ => ("primary", rest),
-            };
-            if text.is_empty() {
-                return Err("Uso: /announcement [blue|green|orange|purple] <mensaje>".into());
-            }
-            Command::Announcement {
-                color: color.into(),
-                text: text.into(),
-            }
-        }
-        // As in Twitch: /announceblue, /announcegreen...
-        name if name.starts_with("announce") && announcement_color(&name[8..]).is_some() => {
-            if rest.is_empty() {
-                return Err(format!("Uso: /{name} <mensaje>"));
-            }
-            Command::Announcement {
-                color: announcement_color(&name[8..]).unwrap_or("primary").into(),
-                text: rest.into(),
-            }
-        }
-        _ => {
-            return Err(format!(
-                "El comando /{name} no existe. Escribe / para ver los comandos."
-            ));
-        }
-    })
 }
 
 /// What happened in a platform: `message` if it went well, `error` if not, and `link` to do it in its page.
@@ -349,7 +154,7 @@ async fn find_category(platform: &str, name: &str) -> anyhow::Result<(String, St
 async fn run_on(platform: &str, command: &Command) -> Value {
     let kick = platform == KICK;
     let result: anyhow::Result<String> = match command {
-        Command::Title(title) => {
+        Command::Title { text: title } => {
             let changed = if kick {
                 kick::update_stream_info(Some(title), None, None).await
             } else {
@@ -357,7 +162,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             };
             changed.map(|_| "Título cambiado.".to_string())
         }
-        Command::Category(name) => match find_category(platform, name).await {
+        Command::Category { text: name } => match find_category(platform, name).await {
             Ok((id, found)) => {
                 let changed = if kick {
                     kick::update_stream_info(None, Some(&id), None).await
@@ -368,7 +173,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             }
             Err(e) => Err(e),
         },
-        Command::Modes(changes) => {
+        Command::Modes { modes: changes } => {
             if kick {
                 return kick_chat("cambiar los modos del chat");
             }
@@ -385,7 +190,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                 Err(e) => Err(e),
             }
         }
-        Command::Shield(active) => {
+        Command::Shield { active } => {
             if kick {
                 return kick_chat("activar el modo escudo");
             }
@@ -410,6 +215,9 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             })
         }
         Command::Announcement { color, text } => {
+            if !ANNOUNCEMENT_COLORS.contains(&color.as_str()) {
+                return failed(platform, "Ese color de anuncio no existe.");
+            }
             if kick {
                 // Kick has no announcements: it goes as a message
                 kick::send_message(text, None)
@@ -422,9 +230,9 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             }
         }
         Command::Warn { .. }
-        | Command::Shoutout(_)
-        | Command::Marker(_)
-        | Command::Raid(_)
+        | Command::Shoutout { .. }
+        | Command::Marker { .. }
+        | Command::Raid { .. }
         | Command::Unraid
         | Command::Vip { .. }
         | Command::Mod { .. }
@@ -443,22 +251,22 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             }
             Err(e) => Err(e),
         },
-        Command::Shoutout(channel) => twitch::shoutout(channel)
+        Command::Shoutout { channel } => twitch::shoutout(channel)
             .await
             .map(|_| format!("Recomendación de {channel} enviada.")),
-        Command::Marker(note) => twitch::create_marker(note.as_deref())
+        Command::Marker { note } => twitch::create_marker(note.as_deref())
             .await
             .map(|_| "Marcador creado.".to_string()),
-        Command::Commercial(length) if kick => {
+        Command::Commercial { length } if kick => {
             kick::start_ad_break(*length).await.map(|left| match left {
                 Some(left) => format!("Pausa publicitaria de {length} s. Quedan {left}."),
                 None => format!("Pausa publicitaria de {length} s."),
             })
         }
-        Command::Commercial(length) => twitch::start_commercial(*length)
+        Command::Commercial { length } => twitch::start_commercial(*length)
             .await
             .map(|_| format!("Pausa publicitaria de {length} s.")),
-        Command::Raid(channel) => twitch::start_raid(channel).await.map(|_| {
+        Command::Raid { channel } => twitch::start_raid(channel).await.map(|_| {
             format!("Raid a {channel} preparada: sale en 90 s o al confirmarla en Twitch.")
         }),
         Command::Unraid => twitch::cancel_raid()
@@ -564,8 +372,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
 }
 
 /// Runs a command in the chats given (Twitch, Kick): the result of each one.
-pub async fn run(text: &str, platforms: &[&str]) -> Result<Vec<Value>, String> {
-    let command = parse(text)?;
+pub async fn run(command: &Command, platforms: &[&str]) -> Result<Vec<Value>, String> {
     let platforms: Vec<&str> = platforms
         .iter()
         .copied()
@@ -574,7 +381,7 @@ pub async fn run(text: &str, platforms: &[&str]) -> Result<Vec<Value>, String> {
     if platforms.is_empty() {
         return Err("Selecciona al menos un chat (Twitch o Kick).".into());
     }
-    Ok(futures_util::future::join_all(platforms.iter().map(|p| run_on(p, &command))).await)
+    Ok(futures_util::future::join_all(platforms.iter().map(|p| run_on(p, command))).await)
 }
 
 #[cfg(test)]
@@ -582,149 +389,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn durations() {
-        assert_eq!(duration("30", 1), Some(30));
-        assert_eq!(duration("10", 60), Some(600));
-        assert_eq!(duration("10m", 1), Some(600));
-        assert_eq!(duration("1D", 1), Some(86_400));
-        assert_eq!(duration("3mo", 1), Some(7_776_000));
-        assert_eq!(duration("spam", 1), None);
-        assert_eq!(duration("10x", 1), None);
-    }
-
-    #[test]
-    fn the_commands_are_read() {
+    fn the_commands_arrive_read() {
+        let read = |value: Value| serde_json::from_value::<Command>(value).unwrap();
         assert_eq!(
-            parse("/title  Hola mundo ").unwrap(),
-            Command::Title("Hola mundo".into())
-        );
-        assert_eq!(
-            parse("/game Just Chatting").unwrap(),
-            Command::Category("Just Chatting".into())
-        );
-        assert_eq!(
-            parse("/emotemode off").unwrap(),
-            Command::Modes(json!({ "emotes": false }))
-        );
-        assert_eq!(
-            parse("/EMOTEONLY").unwrap(),
-            Command::Modes(json!({ "emotes": true }))
-        );
-        assert_eq!(
-            parse("/slow").unwrap(),
-            Command::Modes(json!({ "slow": 30 }))
-        );
-        assert_eq!(
-            parse("/slow 10").unwrap(),
-            Command::Modes(json!({ "slow": 10 }))
-        );
-        assert_eq!(
-            parse("/slow off").unwrap(),
-            Command::Modes(json!({ "slow": null }))
-        );
-        assert_eq!(
-            parse("/followers 1h").unwrap(),
-            Command::Modes(json!({ "followers": 60 }))
-        );
-        assert_eq!(
-            parse("/followers 10").unwrap(),
-            Command::Modes(json!({ "followers": 10 }))
-        );
-        assert_eq!(parse("/shieldmode on").unwrap(), Command::Shield(true));
-        assert_eq!(
-            parse("/timeout @Pepe 10m por spam").unwrap(),
-            Command::Timeout {
-                user: "Pepe".into(),
-                seconds: 600,
-                reason: Some("por spam".into())
+            read(json!({ "kind": "title", "text": "Hola mundo" })),
+            Command::Title {
+                text: "Hola mundo".into()
             }
         );
         assert_eq!(
-            parse("/timeout pepe spam").unwrap(),
-            Command::Timeout {
-                user: "pepe".into(),
-                seconds: 600,
-                reason: Some("spam".into())
+            read(json!({ "kind": "modes", "modes": { "slow": null } })),
+            Command::Modes {
+                modes: json!({ "slow": null })
             }
         );
         assert_eq!(
-            parse("/ban pepe").unwrap(),
-            Command::Ban {
+            read(json!({ "kind": "timeout", "user": "pepe", "seconds": 600 })),
+            Command::Timeout {
                 user: "pepe".into(),
+                seconds: 600,
                 reason: None
             }
         );
         assert_eq!(
-            parse("/announcement blue Hola a todos").unwrap(),
-            Command::Announcement {
-                color: "blue".into(),
-                text: "Hola a todos".into()
-            }
-        );
-        assert_eq!(
-            parse("/announcement Azulejos").unwrap(),
-            Command::Announcement {
-                color: "primary".into(),
-                text: "Azulejos".into()
-            }
-        );
-        assert_eq!(
-            parse("/announcegreen hola").unwrap(),
-            Command::Announcement {
-                color: "green".into(),
-                text: "hola".into()
-            }
-        );
-        assert!(parse("/announcement purple").is_err());
-        assert_eq!(
-            parse("/pin 5m Sorteo a las 22:00").unwrap(),
-            Command::Pin {
-                seconds: Some(300),
-                text: "Sorteo a las 22:00".into()
-            }
-        );
-        assert_eq!(
-            parse("/pin 2 cosas").unwrap(),
+            read(json!({ "kind": "pin", "text": "Sorteo" })),
             Command::Pin {
                 seconds: None,
-                text: "2 cosas".into()
+                text: "Sorteo".into()
             }
         );
-        assert!(parse("/pin").is_err());
-        assert_eq!(
-            parse("/warn pepe para ya").unwrap(),
-            Command::Warn {
-                user: "pepe".into(),
-                reason: "para ya".into()
-            }
-        );
-        assert!(parse("/warn pepe").is_err());
-        assert_eq!(
-            parse("/so @Amigo").unwrap(),
-            Command::Shoutout("Amigo".into())
-        );
-        assert_eq!(parse("/marker").unwrap(), Command::Marker(None));
-        assert_eq!(parse("/commercial 1m").unwrap(), Command::Commercial(60));
-        assert_eq!(parse("/ad").unwrap(), Command::Commercial(30));
-        assert_eq!(
-            parse("/unvip pepe").unwrap(),
-            Command::Vip {
-                user: "pepe".into(),
-                on: false
-            }
-        );
-        assert_eq!(
-            parse("/mod pepe").unwrap(),
-            Command::Mod {
-                user: "pepe".into(),
-                on: true
-            }
-        );
-        assert_eq!(parse("/clip").unwrap(), Command::Clip);
-        assert!(parse("/title").is_err());
-        assert!(parse("/ban").is_err());
-        assert!(parse("/emotemode quizá").is_err());
-        assert!(parse("/nada").is_err());
+        assert_eq!(read(json!({ "kind": "clip" })), Command::Clip);
+        assert!(serde_json::from_value::<Command>(json!({ "kind": "nada" })).is_err());
     }
 
     #[test]

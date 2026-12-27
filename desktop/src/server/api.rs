@@ -763,13 +763,18 @@ async fn chat_command(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
         return bad_request("El cuerpo de la petición no es JSON válido.");
     };
-    let command = text(&body, "text").unwrap_or_default();
+    let Some(command) = body
+        .get("command")
+        .and_then(|command| serde_json::from_value::<commands::Command>(command.clone()).ok())
+    else {
+        return bad_request("El comando no es válido.");
+    };
     let platforms: Vec<&str> = body
         .get("platforms")
         .and_then(Value::as_array)
         .map(|list| list.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
-    match commands::run(command, &platforms).await {
+    match commands::run(&command, &platforms).await {
         Ok(results) => json_ok(json!({ "results": results })),
         Err(error) => bad_request(&error),
     }

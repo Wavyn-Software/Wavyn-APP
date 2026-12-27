@@ -19,12 +19,12 @@ import { type CSSProperties, useMemo, useState } from "react";
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import ChatComposer from "@/components/MultiChat/ChatComposer";
+import ChatComposer from "@wavyn/core/components/MultiChat/ChatComposer";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
 import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
-import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
+import CommandReply, { type CommandReplyEntry } from "@wavyn/core/components/MultiChat/CommandReply";
 import { PinModal, ReasonModal, TimeoutModal } from "@wavyn/core/components/MultiChat/ModerationModals";
 import MultiChatMessage from "@wavyn/core/components/MultiChat/MultiChatMessage";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
@@ -33,7 +33,7 @@ import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
 import ReplyBar from "@wavyn/core/components/MultiChat/ReplyBar";
 import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
 import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
-import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
+import StreamInfoSection from "@wavyn/core/components/MultiChat/StreamInfoSection";
 import UserCard from "@wavyn/core/components/MultiChat/UserCard";
 import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useUserCard from "@/components/MultiChat/useUserCard";
@@ -46,9 +46,12 @@ import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
-import type { Chatter } from "@/lib/chat/chatSuggestions";
+import type { Chatter } from "@wavyn/core/lib/chat/chatSuggestions";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
+import { runChatCommand } from "@/services/ChatCommandService";
+import { sendChatMessage } from "@/services/ChatSendService";
+import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 import { canModerate } from "@wavyn/core/lib/chat/moderation";
 
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
@@ -296,7 +299,18 @@ export default function MultiChatPanel() {
 
             {showStream && (
                 <div className="panel__body panel__body--collapsible">
-                    <StreamInfoSection />
+                    <StreamInfoSection
+                        load={loadStreamInfo}
+                        save={saveStreamInfo}
+                        emptyText="Conecta Twitch, Kick o YouTube en el inicio de Wavyn para cambiar el directo."
+                        reconnect={(platform, reload) => (
+                            <ReconnectButton
+                                platform={platform}
+                                onConnected={reload}
+                            />
+                        )}
+                        openLink={url => void openExternal(url)}
+                    />
 
                     <PollsSection
                         kickLink={kickLink}
@@ -573,6 +587,10 @@ export default function MultiChatPanel() {
                 <ChatComposer
                     isAvailable={canReply}
                     chatters={chatters}
+                    sendMessage={sendChatMessage}
+                    runCommand={runChatCommand}
+                    openLink={url => void openExternal(url)}
+                    openPageAtOnce
                     onCommandResult={(command, results) =>
                         setCommandReplies(current => [
                             ...current.slice(-(MAX_COMMAND_REPLIES - 1)),

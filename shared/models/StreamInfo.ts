@@ -1,12 +1,9 @@
 // shared/models/StreamInfo.ts
 
 import type { Platform } from "@wavyn/core/shared/Platform";
+import type { StreamCategory } from "@wavyn/core/shared/StreamCategory";
 
-export interface StreamCategory {
-    id: string;
-    name: string;
-    image?: string | null;
-}
+export type { StreamCategory };
 
 /** Lo que se sabe del directo en una plataforma (GET /api/stream-info). */
 export interface PlatformStreamInfo {
