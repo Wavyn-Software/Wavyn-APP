@@ -1,5 +1,6 @@
 // src/services/ChatModerationService.ts
 
+import type { ModerationRequest as CoreModerationRequest } from "@wavyn/core/components/MultiChat/useMultiChatActions";
 import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { apiRequest } from "@wavyn/core/lib/api";
@@ -12,10 +13,7 @@ const ENDPOINTS: Partial<Record<Platform, string>> = {
 };
 
 type ModerationRequest =
-    | { action: "ban"; userId: string; reason?: string }
-    | { action: "timeout"; userId: string; duration: number; reason?: string }
-    | { action: "warn"; userId: string; reason: string }
-    | { action: "deleteMessage"; messageId: string }
+    | CoreModerationRequest
     | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY"; heldMessage: AutoModMessage };
 
 /**
