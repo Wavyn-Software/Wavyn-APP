@@ -540,10 +540,10 @@ export default function MultiChatPanel() {
             {userCard.message && (
                 <UserCard
                     message={userCard.message}
-                    info={userCard.card}
-                    sanctions={userCard.card?.sanctions ?? null}
-                    messages={userCard.card?.messages ?? []}
-                    messagesLoading={!userCard.card}
+                    info={userCard.info}
+                    sanctions={userCard.sanctions}
+                    messages={userCard.messages}
+                    messagesLoading={userCard.loading}
                     reconnect="Vuelve a conectar Twitch en el inicio de Wavyn"
                     actions={getUserActions(userCard.message)}
                     onAction={action => {

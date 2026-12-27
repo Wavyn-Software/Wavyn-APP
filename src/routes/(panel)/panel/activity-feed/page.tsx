@@ -1,10 +1,11 @@
 // src/routes/(panel)/panel/activity-feed/page.tsx
 
 import { Activity, Ban, Clock3, FilterX, type LucideIcon, PlayCircle, RotateCcw, Search, X } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
+import { ActivityFeedDays, ActivityFeedItem } from "@wavyn/core/components/Activity/ActivityFeed";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import PanelPage from "@/components/Panel/PanelPage";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
@@ -173,10 +174,6 @@ const STATUS: Partial<Record<AlertStatus, { label: string; icon: LucideIcon }>> 
 
 const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto", style: "long" });
 
-const fullFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "full", timeStyle: "medium" });
-const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
-const dayFormat = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
 function relativeTime(timestamp: number, now: number) {
     const seconds = Math.round((timestamp - now) / 1000);
     const abs = Math.abs(seconds);
@@ -189,21 +186,6 @@ function relativeTime(timestamp: number, now: number) {
     if (abs < 86400 * 365) return relativeFormat.format(Math.round(seconds / (86400 * 30)), "month");
 
     return relativeFormat.format(Math.round(seconds / (86400 * 365)), "year");
-}
-
-function dayKey(timestamp: number) {
-    const date = new Date(timestamp);
-
-    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-function dayLabel(timestamp: number, now: number) {
-    if (dayKey(timestamp) === dayKey(now)) return "Hoy";
-    if (dayKey(timestamp) === dayKey(now - 86400000)) return "Ayer";
-
-    const label = dayFormat.format(new Date(timestamp));
-
-    return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 /** Hora actual, actualizada cada segundo para refrescar los tiempos relativos (incluidos los segundos). */
@@ -227,8 +209,6 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
     const payload = (alert.payload ?? {}) as Payload;
 
     const type = TYPES[alert.type] ?? FALLBACK_TYPE;
-    const TypeIcon = type.icon;
-    const platform = PLATFORM_ICONS[alert.platform];
     const status = STATUS[alert.status];
     const StatusIcon = status?.icon;
 
@@ -239,44 +219,23 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
     const user = payload.user?.displayName || payload.user?.username || "Anónimo";
 
     return (
-        <li
-            className={`activity-feed__item ${isNew ? "activity-feed__item--new" : ""}`}
-            style={{ "--event-color": type.color } as React.CSSProperties}
-        >
-            <div className="activity-feed__row">
-                <span
-                    className="activity-feed__platform"
-                    title={PLATFORM_LABELS[alert.platform] ?? alert.platform}
-                >
-                    {platform ? (
-                        <SimpleIconComponent
-                            icon={platform.icon}
-                            color={platform.color}
-                            size={14}
-                        />
-                    ) : (
-                        <Activity size={14} />
-                    )}
-                </span>
-
-                <div className="activity-feed__badges">
-                    {isNew && <span className="activity-feed__new">Nuevo</span>}
-
-                    <span className="activity-feed__type">
-                        <TypeIcon size={12} />
-                        {typeLabel(alert)}
-                    </span>
-
-                    {amount && <span className="activity-feed__amount">{amount}</span>}
-                </div>
-
-                <div className="activity-feed__who">
+        <ActivityFeedItem
+            platform={alert.platform}
+            icon={type.icon}
+            color={type.color}
+            label={typeLabel(alert)}
+            at={alert.created_at}
+            isNew={isNew}
+            badges={amount && <span className="activity-feed__amount">{amount}</span>}
+            who={
+                <>
                     <strong title={payload.user?.username}>{user}</strong>
 
                     {extra && <span>{extra}</span>}
-                </div>
-
-                <div className="activity-feed__meta">
+                </>
+            }
+            meta={
+                <>
                     {status && StatusIcon && (
                         <span className={`activity-feed__status activity-feed__status--${alert.status}`}>
                             <StatusIcon size={11} />
@@ -295,19 +254,11 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
                             <RotateCcw size={13} />
                         </button>
                     )}
-
-                    <time
-                        dateTime={new Date(alert.created_at).toISOString()}
-                        title={fullFormat.format(new Date(alert.created_at))}
-                    >
-                        {timeFormat.format(new Date(alert.created_at))}
-                        {isNew && ` (${relativeTime(alert.created_at, now)})`}
-                    </time>
-                </div>
-            </div>
-
-            {message && <p className="activity-feed__message">{message}</p>}
-
+                </>
+            }
+            timeSuffix={isNew ? ` (${relativeTime(alert.created_at, now)})` : undefined}
+            message={message}
+        >
             {payload.redemption && (
                 <RedemptionActions
                     platform={alert.platform}
@@ -315,7 +266,7 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
                     className="activity-feed__redemption"
                 />
             )}
-        </li>
+        </ActivityFeedItem>
     );
 }
 
@@ -350,24 +301,6 @@ export default function ActivityFeedPanel() {
     const { filters } = feed;
 
     const hasFilters = filters.hiddenPlatforms.length > 0 || filters.hiddenTypes.length > 0 || feed.search.trim() !== "";
-
-    // Agrupa los eventos por día manteniendo el orden (más recientes primero).
-    const groups = useMemo(() => {
-        const result: { key: string; label: string; items: Alert[] }[] = [];
-
-        for (const alert of feed.items) {
-            const key = dayKey(alert.created_at);
-            const last = result.at(-1);
-
-            if (last?.key === key) {
-                last.items.push(alert);
-            } else {
-                result.push({ key, label: dayLabel(alert.created_at, now), items: [alert] });
-            }
-        }
-
-        return result;
-    }, [feed.items, now]);
 
     async function replay(alert: Alert) {
         try {
@@ -523,24 +456,19 @@ export default function ActivityFeedPanel() {
                 </div>
             ) : (
                 <>
-                    {groups.map(group => (
-                        <Fragment key={group.key}>
-                            <h2 className="activity-feed__day">
-                                <span>{group.label}</span>
-                            </h2>
-
-                            <ul className="activity-feed__list">
-                                {group.items.map(alert => (
-                                    <FeedItem
-                                        key={alert.id}
-                                        alert={alert}
-                                        now={now}
-                                        onReplay={item => void replay(item)}
-                                    />
-                                ))}
-                            </ul>
-                        </Fragment>
-                    ))}
+                    <ActivityFeedDays
+                        items={feed.items}
+                        timeOf={alert => alert.created_at}
+                        now={now}
+                        render={alert => (
+                            <FeedItem
+                                key={alert.id}
+                                alert={alert}
+                                now={now}
+                                onReplay={item => void replay(item)}
+                            />
+                        )}
+                    />
 
                     {feed.totalPages > 1 && (
                         <div className="activity-feed__pagination">

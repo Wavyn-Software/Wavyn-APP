@@ -1,38 +1,14 @@
 // src/components/MultiChat/useUserCard.ts
 
-import { useCallback, useEffect, useState } from "react";
-
+import useCoreUserCard, { type UserCardInfo } from "@wavyn/core/components/MultiChat/useUserCard";
 import { apiRequest } from "@wavyn/core/lib/api";
-import type { UserCardData } from "@wavyn/core/lib/chat/userCard";
 
-import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
-
-/** La ficha del usuario que se ha pulsado en el chat. */
+/** La ficha del usuario (de Wavyn-Core): sus datos, sanciones y mensajes, en una sola petición a la app. */
 export default function useUserCard() {
-    const [message, setMessage] = useState<ChatMessage | null>(null);
-    const [card, setCard] = useState<UserCardData | null>(null);
-
-    useEffect(() => {
-        setCard(null);
-
-        if (!message) return;
-
-        const { platform, user } = message;
-        const params = new URLSearchParams({ platform, userId: user.id, username: user.username ?? "" });
-        let active = true;
-
-        void apiRequest<UserCardData>(`/api/chat/user?${params}`)
-            .catch((error: unknown) => {
-                console.warn("[MultiChatPanel] No se pudo cargar la ficha del usuario:", error);
-
-                return { sanctions: [], messages: [] };
-            })
-            .then(result => active && setCard(result));
-
-        return () => {
-            active = false;
-        };
-    }, [message]);
-
-    return { message, card, open: setMessage, close: useCallback(() => setMessage(null), []) };
+    return useCoreUserCard({
+        loadInfo: ({ platform, user }) =>
+            apiRequest<UserCardInfo>(
+                `/api/chat/user?${new URLSearchParams({ platform, userId: user.id, username: user.username ?? "" })}`
+            )
+    });
 }
