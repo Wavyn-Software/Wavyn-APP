@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.8.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.8.3\n2 cambios: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(overlays): el chat vertical ya no se queda parado al llenarse (los mensajes nuevos quedaban ocultos por debajo y los antiguos volvían a salir); en el vertical y el lineal, los mensajes que ya se ven también muestran los emotes de 7TV y el estado de las recompensas cuando llegan después\n\n🔧 Mantenimiento:\n- chore(lint): revisados los 56 avisos de pnpm lint, que vuelve a tratar como errores las reglas de React",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.8.3\n2 changes: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(overlays): the vertical chat no longer gets stuck when it fills up (new messages stayed hidden below and old ones came back); in the vertical and lineal chats, messages already on screen also show 7TV emotes and the reward status when they arrive later\n\n🔧 Maintenance:\n- chore(lint): the 56 pnpm lint warnings have been reviewed, and the React rules are errors again"
+    }
+  },
+  {
     "version": "1.8.2",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.8.2\n3 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): selector de emotes al escribir, con los de 7TV y los de Twitch, del canal y de todos; el chat es el mismo que el de Wavyn - Moderation, desde Wavyn-Core\n- feat(overlays): varios diseños personalizados en cada overlay y en cada alerta: se guardan con su nombre y se elige cuál se usa, se crean, se duplican y se borran\n\n🔧 Mantenimiento:\n- chore(lint): pnpm lint vuelve a funcionar, con la API de TypeScript 6 solo para typescript-eslint; fuera el código sin usar",
