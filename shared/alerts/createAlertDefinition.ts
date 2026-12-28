@@ -1,14 +1,16 @@
 // shared/alerts/createAlertDefinition.ts
 
+import { getLocale, type Locale, t } from "@wavyn/core/i18n";
 import AssetType from "@/shared/models/AssetType";
 import type { Platform } from "@wavyn/core/shared/Platform";
 import DefaultData from "@/shared/settings/defaults.json";
+import EnglishDefaultData from "@/shared/settings/defaults.en.json";
 
 import type { AlertDefinition } from "./AlertDefinition";
 
 export type AlertSpec = Pick<AlertDefinition, "id" | "title" | "icon" | "variables" | "variantsRule">;
 
-const DEFAULTS: Record<string, string> = DefaultData;
+const DEFAULTS: Record<Locale, Record<string, string>> = { es: DefaultData, en: { ...DefaultData, ...EnglishDefaultData } };
 
 /**
  * Construye la definición completa de una alerta. Todas las alertas comparten
@@ -17,7 +19,7 @@ const DEFAULTS: Record<string, string> = DefaultData;
 export default function createAlertDefinition(platform: Platform, spec: AlertSpec): AlertDefinition {
     const { id, title, icon, variables, variantsRule } = spec;
 
-    const placeholder = (key: string) => DEFAULTS[`streamelements.${platform}.${id}.${key}`];
+    const placeholder = (key: string) => DEFAULTS[getLocale()][`streamelements.${platform}.${id}.${key}`];
 
     return {
         ...spec,
@@ -29,50 +31,52 @@ export default function createAlertDefinition(platform: Platform, spec: AlertSpe
             fields: [
                 {
                     key: "title",
-                    label: "Título",
-                    description: "Título que aparecerá en la alerta.",
+                    label: t("streamInfoSection.title"),
+                    description: t("app.createAlertDefinition.titleThatWillAppearInThe"),
                     placeholder: placeholder("title"),
                     type: "text"
                 },
                 {
                     key: "subtitle",
-                    label: "Subtítulo",
-                    description: `Variables disponibles: ${variables.map(variable => `{${variable.name}}`).join(" ")}`,
+                    label: t("app.createAlertDefinition.subtitle"),
+                    description: t("app.createAlertDefinition.availableVariables", {
+                        channels: variables.map(variable => `{${variable.name}}`).join(" ")
+                    }),
                     placeholder: placeholder("subtitle"),
                     type: "textarea"
                 },
                 {
                     key: "duration",
-                    label: "Duración",
+                    label: t("moderationModals.duration"),
                     placeholder: placeholder("duration"),
                     type: "number"
                 },
                 {
                     key: "priority",
-                    label: "Prioridad",
+                    label: t("app.createAlertDefinition.priority"),
                     placeholder: placeholder("priority"),
                     type: "number"
                 },
                 {
                     key: "sound",
-                    label: "Sonido",
+                    label: t("app.createAlertDefinition.sound"),
                     type: AssetType.Audio
                 },
                 {
                     key: "image",
-                    label: "Imagen",
+                    label: t("app.createAlertDefinition.image"),
                     type: AssetType.Image
                 },
                 {
                     key: "enabled",
-                    label: "Activada",
+                    label: t("kickRewardsSection.enabled"),
                     type: "boolean"
                 },
                 ...(variantsRule
                     ? [
                           {
                               key: "variants",
-                              label: "Variantes",
+                              label: t("app.createAlertDefinition.variants"),
                               type: "variants" as const
                           }
                       ]

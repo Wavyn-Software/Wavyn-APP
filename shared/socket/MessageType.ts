@@ -59,6 +59,9 @@ export enum MessageType {
     /** Se ha desconectado sola la cuenta de una plataforma (token no renovable, faltan permisos): hay que reconectarla. */
     PlatformDisconnected = "application.platform-disconnected",
 
+    /** Se ha cambiado el idioma en los ajustes: todas las páginas y los overlays abiertos cambian también. */
+    LanguageChanged = "application.language-changed",
+
     // StreamElements
     StreamElementsModeration = "streamelements.moderation",
 

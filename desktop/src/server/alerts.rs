@@ -1,6 +1,7 @@
 //! The alerts: their queue in the database, the settings of each type and variant (shared/alerts, shared/models), the
 //! view sent to the overlay, and the scheduler that plays them one at a time while the overlay is connected.
 
+use crate::i18n::tr;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
@@ -117,9 +118,7 @@ fn supports_tts(kind: &str) -> bool {
     )
 }
 
-static DEFAULTS: LazyLock<Map<String, Value>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../shared/settings/defaults.json")).unwrap_or_default()
-});
+static DEFAULTS: LazyLock<Map<String, Value>> = LazyLock::new(settings::defaults);
 
 fn placeholder(key: &str) -> Option<String> {
     DEFAULTS.get(key).map(js::string)
@@ -485,8 +484,12 @@ fn build_view(alert: &Alert) -> anyhow::Result<Value> {
                 .unwrap_or(json!(1)),
         );
     }
-    let definition = definition(&alert.platform, &alert.kind)
-        .ok_or_else(|| anyhow::anyhow!("Definición de alerta no encontrada para {}", alert.kind))?;
+    let definition = definition(&alert.platform, &alert.kind).ok_or_else(|| {
+        anyhow::anyhow!(tr!(
+            "app.desktop.alerts.alertDefinitionNotFoundFor",
+            kind = alert.kind
+        ))
+    })?;
     let settings = resolve_settings(&alert.platform, definition, &payload);
     let visual_text = match &settings.visual {
         Value::Null => None,
@@ -934,7 +937,7 @@ pub fn create_test(kind: &str, data: &Value) -> Option<String> {
         "subscribe-prime" => json!({ "months": 1, "tier": "1", "message": "" }),
         "tip" | "cheer" => json!({ "message": "" }),
         "redemption" => {
-            json!({ "reward": "Recompensa de prueba", "rewardId": "test", "cost": 1000, "message": "" })
+            json!({ "reward": tr!("app.desktop.alerts.testReward"), "rewardId": "test", "cost": 1000, "message": "" })
         }
         "kicks" => json!({ "kicks": 100, "gift": "", "message": "" }),
         _ => json!({}),

@@ -2,6 +2,7 @@
 
 import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import useSocket from "@/core/socket/useSocket";
 import { OVERLAYS, type OverlayId, type OverlaySettingsOf } from "@/shared/overlays/OverlayRegistry";
 import type { MessageType } from "@/shared/socket/MessageType";
@@ -125,7 +126,7 @@ export default function useOverlaySettings<T extends object>(
                 });
 
                 if (!response.ok) {
-                    throw new Error(`No se pudo guardar la configuración de ${label}.`);
+                    throw new Error(t("app.overlaySettings.couldntSaveTheSettings", { label }));
                 }
 
                 const data = (await response.json()) as { ok: boolean; settings: T };
@@ -225,7 +226,10 @@ export interface OverlaySettingsOfOptions<T> extends Omit<OverlaySettingsOptions
  * Ajustes de un overlay del registro (`OVERLAYS`): endpoint, valores
  * por defecto y mensaje de actualización salen de su definición.
  */
-export function useOverlaySettingsOf<K extends OverlayId>(overlay: K, options: OverlaySettingsOfOptions<OverlaySettingsOf<K>> = {}) {
+export function useOverlaySettingsOf<K extends OverlayId>(
+    overlay: K,
+    options: OverlaySettingsOfOptions<OverlaySettingsOf<K>> = {}
+) {
     const { endpoint, defaults, label, updatedMessage } = OVERLAYS[overlay];
 
     return useOverlaySettings<OverlaySettingsOf<K>>(

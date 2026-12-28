@@ -7,6 +7,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import type { ChatModes, ChatModesState } from "@wavyn/core/shared/ChatModes";
 import { Platform } from "@wavyn/core/shared/Platform";
 
+import { t } from "@wavyn/core/i18n";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import openExternal from "@/lib/openExternal";
 
@@ -30,7 +31,7 @@ export default function ChatModesSection({ twitch, kickChannel }: Readonly<Props
             setState(await apiRequest<ChatModesState>("/api/twitch/chat-modes"));
             setProblem(null);
         } catch (error) {
-            setProblem(error instanceof Error ? error.message : "No se han podido leer los modos del chat.");
+            setProblem(error instanceof Error ? error.message : t("app.chatModesSection.couldntReadTheChatModes"));
         }
     }, []);
 
@@ -59,8 +60,8 @@ export default function ChatModesSection({ twitch, kickChannel }: Readonly<Props
     const ready = state && !state.needsReconnect ? state : null;
 
     let notice: string | null = null;
-    if (!twitch) notice = "Conecta Twitch en el inicio de Wavyn para ver y cambiar los modos de su chat.";
-    else if (state?.needsReconnect) notice = "A la cuenta de Twitch le faltan los permisos de los modos del chat.";
+    if (!twitch) notice = t("app.chatModesSection.connectTwitchOnTheWavynHome");
+    else if (state?.needsReconnect) notice = t("app.chatModesSection.theTwitchAccountIsMissingThe");
     else if (problem) notice = problem;
 
     return (

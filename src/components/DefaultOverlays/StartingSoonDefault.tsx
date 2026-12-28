@@ -1,5 +1,7 @@
 import { Radio } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
+
 export default function StartingSoonDefault() {
     return (
         <main className="starting-soon-default">
@@ -15,7 +17,7 @@ export default function StartingSoonDefault() {
                 <section className="starting-soon-default__content">
                     <header className="starting-soon-default__eyebrow">
                         <span className="starting-soon-default__status-dot" />
-                        <span>DIRECTO EN PREPARACIÓN</span>
+                        <span>{t("app.startingSoonDefault.streamINPREPARATION")}</span>
                     </header>
 
                     <div className="starting-soon-default__hero">
@@ -28,11 +30,11 @@ export default function StartingSoonDefault() {
                         </div>
 
                         <div className="starting-soon-default__heading">
-                            <p className="starting-soon-default__overline">EN DIRECTO DENTRO DE POCO</p>
+                            <p className="starting-soon-default__overline">{t("app.startingSoonDefault.liveINAMOMENT")}</p>
 
                             <h1 className="starting-soon-default__title">
-                                COMENZAMOS
-                                <span>EN BREVE</span>
+                                {t("app.startingSoonDefault.weSTART")}
+                                <span>{t("app.startingSoonDefault.verySOON")}</span>
                             </h1>
                         </div>
                     </div>
@@ -42,11 +44,13 @@ export default function StartingSoonDefault() {
                     </div>
 
                     <footer className="starting-soon-default__bottom">
-                        <p className="starting-soon-default__subtitle">Estamos preparando todo para empezar.</p>
+                        <p className="starting-soon-default__subtitle">
+                            {t("app.startingSoonDefault.wereGettingEverythingReadyToStart")}
+                        </p>
 
                         <div className="starting-soon-default__footer">
                             <span className="starting-soon-default__footer-mark" />
-                            <span>GRACIAS POR ESTAR AHÍ</span>
+                            <span>{t("app.startingSoonDefault.thanksFORBEINGTHERE")}</span>
                             <span className="starting-soon-default__footer-mark" />
                         </div>
                     </footer>

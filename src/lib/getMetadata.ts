@@ -1,5 +1,7 @@
 // src/lib/getMetadata.ts
 
+import { t } from "@wavyn/core/i18n";
+
 interface AppMetadata {
     title: string;
     description: string;
@@ -9,86 +11,76 @@ const APP_NAME = "Wavyn - APP";
 
 const DEFAULT_METADATA: AppMetadata = {
     title: APP_NAME,
-    description: "Centro de control de la aplicación."
+    get description() {
+        return t("app.getMetadata.applicationControlCenter");
+    }
 };
 
-const NOT_FOUND: [title: string, description: string] = ["Página no encontrada", ""];
+const notFound = (): [title: string, description: string] => [t("app.notFoundPage.pageNotFound"), ""];
 
 /**
  * Nombre de cada sección configurable: se usa en sus rutas /panel y /config.
  */
-const SECTION_NAMES: Record<string, string> = {
-    alerts: "Alertas",
-    "activity-feed": "Feed de actividad",
+const getSectionNames = (): Record<string, string> => ({
+    alerts: t("app.getMetadata.alerts"),
+    "activity-feed": t("app.getMetadata.activityFeed"),
     "multi-chat": "Multi Chat",
-    moderation: "Moderación",
+    moderation: t("app.chatConnectionSection.moderation"),
     chat: "Chat",
     "wa-chat": "WA - Chat",
     "lineal-chat": "Lineal Chat",
     "vertical-chat": "Vertical Chat",
-    "social-media": "Redes Sociales",
-    polls: "Encuestas",
-    predictions: "Predicciones",
-    event: "Eventos",
+    "social-media": t("app.overlayRegistry.socialMedia"),
+    polls: t("pollsSection.polls"),
+    predictions: t("pollsSection.predictions"),
+    event: t("app.connectionsOverview.events"),
     "starting-soon": "Starting Soon",
     "be-right-back": "Be Right Back",
     ending: "Ending"
-};
+});
 
 /**
  * Título (sin el nombre de la aplicación) y descripción de cada ruta.
  */
-const PAGES: Record<string, [title: string, description: string]> = {
-    "/dashboard": ["Dashboard", "Configura, prueba y supervisa tus alertas."],
-    "/settings": ["Configuración", "Configura el comportamiento de la aplicación."],
-    "/update": ["Actualización", "Actualiza la aplicación a la última versión."],
-    "/changelog": ["Changelog", "Historial de cambios de la aplicación."],
+const getPages = (): Record<string, [title: string, description: string]> => ({
+    "/dashboard": ["Dashboard", t("app.getMetadata.setUpTestAndMonitorYour")],
+    "/settings": [t("app.getMetadata.settings"), t("app.getMetadata.setHowTheApplicationBehaves")],
+    "/update": [t("app.getMetadata.update"), t("app.getMetadata.updateTheApplicationToTheLatest")],
+    "/changelog": ["Changelog", t("app.getMetadata.changeHistoryOfTheApplication")],
 
     // Overlays
-    "/alerts": ["Alertas", "Sistema de alertas del stream."],
-    "/chat": ["Chat", "Chat principal del stream."],
-    "/wa-chat": ["WA - Chat", "Chat con formato de WhatsApp para el stream."],
-    "/lineal-chat": ["Lineal Chat", "Chat en horizontal para el stream."],
-    "/vertical-chat": ["Vertical Chat", "Chat vertical unificado para el stream."],
-    "/social-media": ["Redes Sociales", "Overlay de redes sociales para el stream."],
-    "/polls": ["Encuestas", "La encuesta de Twitch en curso."],
-    "/predictions": ["Predicciones", "La predicción de Twitch en curso."],
-    "/event": ["Eventos", "Eventos para mostrar en el stream."],
-    "/starting-soon": ["Starting Soon", "Overlay de 'Starting Soon' para el stream."],
-    "/be-right-back": ["Be Right Back", "Overlay de 'Be Right Back' para el stream."],
-    "/ending": ["Ending", "Overlay de 'Ending' para el stream."],
+    "/alerts": [t("app.getMetadata.alerts"), t("app.getMetadata.streamAlertSystem")],
+    "/chat": ["Chat", t("app.getMetadata.mainStreamChat")],
+    "/wa-chat": ["WA - Chat", t("app.getMetadata.whatsappStyleChatForTheStream")],
+    "/lineal-chat": ["Lineal Chat", t("app.getMetadata.horizontalChatForTheStream")],
+    "/vertical-chat": ["Vertical Chat", t("app.getMetadata.unifiedVerticalChatForTheStream")],
+    "/social-media": [t("app.overlayRegistry.socialMedia"), t("app.getMetadata.socialMediaOverlayForTheStream")],
+    "/polls": [t("pollsSection.polls"), t("app.getMetadata.theCurrentTwitchPoll")],
+    "/predictions": [t("pollsSection.predictions"), t("app.getMetadata.theCurrentTwitchPrediction")],
+    "/event": [t("app.connectionsOverview.events"), t("app.getMetadata.eventsToShowOnTheStream")],
+    "/starting-soon": ["Starting Soon", t("app.getMetadata.startingSoonOverlayForTheStream")],
+    "/be-right-back": ["Be Right Back", t("app.getMetadata.beRightBackOverlayForThe")],
+    "/ending": ["Ending", t("app.getMetadata.endingOverlayForTheStream")],
 
     // Código personalizado
-    "/custom/alerts": ["Código personalizado de alertas", "Editor de código personalizado para las alertas."],
-    "/custom/social-media": [
-        "Código personalizado de redes sociales",
-        "Editor de código personalizado para el overlay de redes sociales."
-    ],
-    "/custom/event": ["Código personalizado de evento", "Editor de código personalizado para el overlay de evento."],
-    "/custom/polls": ["Código personalizado de encuestas", "Editor de código personalizado para el overlay de encuestas."],
-    "/custom/predictions": [
-        "Código personalizado de predicciones",
-        "Editor de código personalizado para el overlay de predicciones."
-    ],
-    "/custom/chat": ["Código personalizado de chat", "Editor de código personalizado para el overlay de chat."],
-    "/custom/wa-chat": ["Código personalizado de WA Chat", "Editor de código personalizado para el overlay de WA Chat."],
-    "/custom/lineal-chat": [
-        "Código personalizado de Lineal Chat",
-        "Editor de código personalizado para el overlay de Lineal Chat."
-    ],
-    "/custom/vertical-chat": [
-        "Código personalizado de chat vertical",
-        "Editor de código personalizado para el overlay de chat vertical."
-    ],
+    "/custom/alerts": [t("app.getMetadata.customAlertCode"), t("app.getMetadata.customCodeEditorForTheAlerts")],
+    "/custom/social-media": [t("app.getMetadata.customSocialMediaCode"), t("app.getMetadata.customCodeEditorForTheSocial")],
+    "/custom/event": [t("app.getMetadata.customEventCode"), t("app.getMetadata.customCodeEditorForTheEvent")],
+    "/custom/polls": [t("app.getMetadata.customPollCode"), t("app.getMetadata.customCodeEditorForThePolls")],
+    "/custom/predictions": [t("app.getMetadata.customPredictionCode"), t("app.getMetadata.customCodeEditorForThePredictions")],
+    "/custom/chat": [t("app.getMetadata.customChatCode"), t("app.getMetadata.customCodeEditorForTheChat")],
+    "/custom/wa-chat": [t("app.getMetadata.customWAChatCode"), t("app.getMetadata.customCodeEditorForTheWA")],
+    "/custom/lineal-chat": [t("app.getMetadata.customLinealChatCode"), t("app.getMetadata.customCodeEditorForTheLineal")],
+    "/custom/vertical-chat": [t("app.getMetadata.customVerticalChatCode"), t("app.getMetadata.customCodeEditorForTheVertical")],
 
     // Paneles (docks) y páginas de configuración de cada sección
     ...Object.fromEntries(
-        Object.entries(SECTION_NAMES).flatMap(([path, name]) => [
-            [`/panel/${path}`, [`Panel de ${name}`, ""]],
-            [`/config/${path}`, [`Configuración de ${name}`, ""]]
+        Object.entries(getSectionNames()).flatMap(([path, name]) => [
+            [`/panel/${path}`, [t("app.getMetadata.panel", { name }), ""]],
+            [`/config/${path}`, [t("app.getMetadata.settings2", { name }), ""]]
         ])
     )
-};
+});
 
 const getMetadata = (path: string): AppMetadata => {
     // "/settings/" es la misma página que "/settings".
@@ -98,7 +90,7 @@ const getMetadata = (path: string): AppMetadata => {
         return DEFAULT_METADATA;
     }
 
-    const [title, description] = PAGES[route] ?? NOT_FOUND;
+    const [title, description] = getPages()[route] ?? notFound();
 
     return { title: `${title} | ${APP_NAME}`, description };
 };

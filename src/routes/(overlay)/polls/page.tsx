@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 
+import { t } from "@wavyn/core/i18n";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 import {
     CARD_MOTION,
@@ -54,12 +55,12 @@ function PollCard({
             className={`polls-overlay__card${ended ? " polls-overlay__card--ended" : ""}`}
         >
             <header className="polls-overlay__header">
-                <span className="polls-overlay__label">Encuesta</span>
+                <span className="polls-overlay__label">{t("pollsSection.poll")}</span>
                 <span className={`polls-overlay__time${ended ? " polls-overlay__time--ended" : ""}`}>
                     {ended
                         ? poll.status === "TERMINATED"
-                            ? "Cerrada"
-                            : "Terminada"
+                            ? t("app.polls.closed")
+                            : t("app.polls.ended")
                         : formatTime(remaining(poll.startedAt, poll.duration, now))}
                 </span>
             </header>
@@ -87,7 +88,9 @@ function PollCard({
             </ul>
 
             <footer className="polls-overlay__footer">
-                {hidden ? "Los resultados, al terminar" : `${formatNumber(total)} ${total === 1 ? "voto" : "votos"}`}
+                {hidden
+                    ? t("app.polls.resultsWhenItEnds")
+                    : t("app.polls.totalVotes", { count: total, total: formatNumber(total) })}
             </footer>
         </motion.section>
     );
@@ -108,7 +111,7 @@ function customPoll(poll: Poll, now: number, phase: Phase, settings: PollsOverla
         resultsHidden: hidden,
         total: hidden ? null : total,
         remaining: seconds,
-        timeText: ended ? "Terminada" : formatTime(seconds),
+        timeText: ended ? t("app.polls.ended") : formatTime(seconds),
         choices: ordered(poll.choices, settings.order, hidden, choice => choice.votes).map(choice => ({
             id: choice.id,
             title: choice.title,

@@ -1,5 +1,6 @@
 // src/routes/(panel)/panel/alerts/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -52,26 +53,26 @@ export default function AlertsPanel() {
     return (
         <PanelPage
             icon={Radio}
-            title="Alertas"
+            title={t("app.getMetadata.alerts")}
             actions={<AlertsPauseToggle />}
         >
             <PanelSection
-                title="Reproduciendo"
-                description="Alerta que se está mostrando ahora en el overlay."
+                title={t("app.alertCard.playing")}
+                description={t("app.alerts.alertBeingShownOnTheOverlay")}
             >
                 {loading ? (
                     <SkeletonList count={1} />
                 ) : alerts.playing ? (
                     <AlertCard alert={alerts.playing} />
                 ) : (
-                    <p className="panel-empty">Ninguna alerta reproduciéndose.</p>
+                    <p className="panel-empty">{t("app.alerts.noAlertIsPlaying")}</p>
                 )}
             </PanelSection>
 
             <PanelSection
-                title="Actividad"
-                description="Alertas pendientes y ya mostradas, de la más reciente a la más antigua."
-                actions={<span className="panel-pill">{alerts.pending.length} pendientes</span>}
+                title={t("app.alerts.activity")}
+                description={t("app.alerts.pendingAndAlreadyShownAlertsFrom")}
+                actions={<span className="panel-pill">{t("app.alertsPanel.pending", { count: alerts.pending.length })}</span>}
             >
                 {activity.length > ALERTS_PER_PAGE && (
                     <Pagination
@@ -84,7 +85,7 @@ export default function AlertsPanel() {
                 {loading ? (
                     <SkeletonList count={4} />
                 ) : activity.length === 0 ? (
-                    <p className="panel-empty">No hay actividad.</p>
+                    <p className="panel-empty">{t("app.alerts.thereIsNoActivity")}</p>
                 ) : (
                     <div className="alert-list">
                         {paginatedActivity.map(alert => (

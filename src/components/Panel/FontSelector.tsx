@@ -7,6 +7,7 @@ import { Check, ChevronDown, Search, Type } from "lucide-react";
 import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
+import { t } from "@wavyn/core/i18n";
 import useFonts from "@/hooks/useFonts";
 import { getFontPreview, loadFontPreview } from "@/lib/fontPreview";
 
@@ -182,7 +183,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                           <input
                               ref={searchRef}
                               type="search"
-                              placeholder="Buscar tipografía..."
+                              placeholder={t("app.fontSelector.searchForAFont")}
                               value={search}
                               onChange={event => setSearch(event.target.value)}
                           />
@@ -195,7 +196,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                       >
                           {filteredSystemFonts.length > 0 && (
                               <>
-                                  <div className="font-selector-section">Fuentes del sistema</div>
+                                  <div className="font-selector-section">{t("app.fontSelector.systemFonts")}</div>
 
                                   {filteredSystemFonts.map(family => {
                                       const selected = isSystemFont(fontId) && fontFamily === family;
@@ -220,7 +221,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                                       {family}
                                                   </span>
 
-                                                  <small>Sistema</small>
+                                                  <small>{t("app.fontSelector.system")}</small>
                                               </div>
 
                                               {selected && <Check size={14} />}
@@ -274,7 +275,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                           )}
 
                           {!loading && !error && filteredSystemFonts.length === 0 && filteredFonts.length === 0 && (
-                              <div className="font-selector-message">No se encontraron tipografías.</div>
+                              <div className="font-selector-message">{t("app.fontSelector.noFontsFound")}</div>
                           )}
 
                           {error && <div className="font-selector-message font-selector-message--error">{error}</div>}

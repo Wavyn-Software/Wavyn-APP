@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import AlertPreviewPanel from "@/components/Alerts/VisualEditor/AlertPreviewPanel";
 import AlertTextStyleField from "@/components/Alerts/VisualEditor/AlertTextStyleField";
 
@@ -61,10 +62,10 @@ export default function AlertVisualEditor({
             />
 
             <div className="alert-editor-controls">
-                <PanelSection title="Dimensiones">
+                <PanelSection title={t("app.alertVisualEditor.dimensions")}>
                     <div className="panel-grid panel-grid--2">
                         <NumberField
-                            label="Ancho máximo"
+                            label={t("app.alertImageStyleField.maximumWidth")}
                             unit="px"
                             min={100}
                             step={10}
@@ -74,7 +75,7 @@ export default function AlertVisualEditor({
                         />
 
                         <NumberField
-                            label="Alto máximo"
+                            label={t("app.alertImageStyleField.maximumHeight")}
                             unit="px"
                             min={100}
                             step={10}
@@ -97,7 +98,7 @@ export default function AlertVisualEditor({
                 />
 
                 <AlertTextStyleField
-                    title="Título"
+                    title={t("streamInfoSection.title")}
                     value={visual.titleStyle}
                     defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.titleStyle}
                     onChange={titleStyle =>
@@ -110,7 +111,7 @@ export default function AlertVisualEditor({
                 />
 
                 <AlertTextStyleField
-                    title="Subtítulo"
+                    title={t("app.createAlertDefinition.subtitle")}
                     value={visual.subtitleStyle}
                     defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.subtitleStyle}
                     onChange={subtitleStyle =>
@@ -124,7 +125,7 @@ export default function AlertVisualEditor({
 
                 {EventsWithMessage.includes(alertType) && (
                     <AlertTextStyleField
-                        title="Mensaje"
+                        title={t("moderationModals.message")}
                         value={visual.messageStyle}
                         defaultValue={DEFAULT_ALERT_VISUAL_SETTINGS.messageStyle}
                         onChange={messageStyle =>

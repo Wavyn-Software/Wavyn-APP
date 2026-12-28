@@ -72,7 +72,11 @@ jobs:
               if: steps.check_org.outputs.proceed == 'true'
               id: version_type
               run: |
-                  commits=$(git log --pretty=format:"%s" ${{ github.event.before }}..${{ github.sha }})
+                  before="${{ github.event.before }}"
+                  range="$before..${{ github.sha }}"
+                  git cat-file -e "$before^{commit}" 2>/dev/null || range="-1 ${{ github.sha }}"
+
+                  commits=$(git log --pretty=format:"%s" $range)
 
                   echo "Commits:"
                   echo "$commits"
@@ -95,91 +99,6 @@ jobs:
                       echo "bump_type=patch" >> "$GITHUB_OUTPUT"
                       echo "Subida PATCH (correcciones y cambios pequeños)"
                   fi
-
-            - name: Generar el resumen del changelog
-              if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
-              id: changelog
-              run: |
-                  commits=$(git log --pretty=format:"- %s" ${{ github.event.before }}..${{ github.sha }})
-
-                  # El tipo de un commit (feat, fix...), también con ámbito: feat(multi-chat): ...
-                  classify() {
-                      type=$(echo "$1" | sed -nE 's/^- ([A-Za-z]+)(\([^)]*\))?!?:.*/\1/p' | tr '[:upper:]' '[:lower:]')
-                      case "$type" in
-                          feat|feature|add|new) echo "features" ;;
-                          fix|bug|patch) echo "fixes" ;;
-                          docs|doc) echo "docs" ;;
-                          style|format) echo "style" ;;
-                          refactor|optimize|perf) echo "refactor" ;;
-                          test|tests) echo "tests" ;;
-                          chore|build|ci) echo "maintenance" ;;
-                          *) echo "other" ;;
-                      esac
-                  }
-
-                  features=""; fixes=""; docs=""; style=""; refactor=""; tests=""; maintenance=""; other=""
-
-                  while IFS= read -r line; do
-                      [ -z "$line" ] && continue
-                      case "$(classify "$line")" in
-                          features) features="${features}${line}"$'\n' ;;
-                          fixes) fixes="${fixes}${line}"$'\n' ;;
-                          docs) docs="${docs}${line}"$'\n' ;;
-                          style) style="${style}${line}"$'\n' ;;
-                          refactor) refactor="${refactor}${line}"$'\n' ;;
-                          tests) tests="${tests}${line}"$'\n' ;;
-                          maintenance) maintenance="${maintenance}${line}"$'\n' ;;
-                          *) other="${other}${line}"$'\n' ;;
-                      esac
-                  done <<< "$commits"
-
-                  commit_count=$(echo "$commits" | grep -c . || true)
-
-                  if [ "$commit_count" = "1" ]; then
-                      short_summary="1 cambio"
-                  else
-                      short_summary="$commit_count cambios"
-                  fi
-
-                  kinds=""
-                  [ -n "$features" ] && kinds="${kinds}novedades, "
-                  [ -n "$fixes" ] && kinds="${kinds}correcciones, "
-                  [ -n "$docs" ] && kinds="${kinds}documentación, "
-                  [ -n "$refactor" ] && kinds="${kinds}mejoras del código, "
-
-                  if [ -n "$kinds" ]; then
-                      short_summary="${short_summary}: $(echo "$kinds" | sed 's/, $//')"
-                  fi
-
-                  detailed_changes="Cambios de esta versión:"
-
-                  add_section() {
-                      if [ -n "$2" ]; then
-                          detailed_changes="${detailed_changes}"$'\n\n'"$1"$'\n'"${2%$'\n'}"
-                      fi
-                  }
-
-                  add_section "✨ Novedades:" "$features"
-                  add_section "🐛 Correcciones:" "$fixes"
-                  add_section "📚 Documentación:" "$docs"
-                  add_section "♻️ Mejoras del código:" "$refactor"
-                  add_section "💄 Estilo:" "$style"
-                  add_section "🧪 Pruebas:" "$tests"
-                  add_section "🔧 Mantenimiento:" "$maintenance"
-                  add_section "📝 Otros cambios:" "$other"
-
-                  echo "$short_summary"
-                  echo "$detailed_changes"
-
-                  {
-                      echo "short_summary<<EOF"
-                      echo "$short_summary"
-                      echo "EOF"
-
-                      echo "detailed_changes<<EOF"
-                      echo "$detailed_changes"
-                      echo "EOF"
-                  } >> "$GITHUB_OUTPUT"
 
             - name: Calcular la versión nueva
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
@@ -232,81 +151,21 @@ jobs:
             # CHANGELOG.JSON
             # ============================================================
 
+            # En todos los idiomas: en español, el asunto de cada commit; en inglés, su línea `Changelog-en: ...`
             - name: Actualizar CHANGELOG.json
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
+              id: changelog
               env:
+                  BEFORE: ${{ github.event.before }}
+                  AFTER: ${{ github.sha }}
                   NEW_VERSION: ${{ steps.bump_version.outputs.new_version }}
                   BUMP_TYPE: ${{ steps.bump_version.outputs.bump_type }}
-                  SHORT_SUMMARY: ${{ steps.changelog.outputs.short_summary }}
-                  DETAILED_CHANGES: ${{ steps.changelog.outputs.detailed_changes }}
               run: |
-                  current_date=$(date -u +"%Y-%m-%d")
-
-                  echo "==========================================="
-                  echo "📝 Actualizando CHANGELOG.json"
-                  echo "==========================================="
-
-                  echo "Versión: $NEW_VERSION"
-                  echo "Tipo: $BUMP_TYPE"
-
-                  # Crear CHANGELOG.json si no existe
-                  if [ ! -f CHANGELOG.json ]; then
-                      echo "📝 CHANGELOG.json no existe: se crea."
-                      echo "[]" > CHANGELOG.json
-                  fi
-
-                  # Comprobar que es JSON válido
-                  if ! jq empty CHANGELOG.json 2>/dev/null; then
-                      echo "❌ CHANGELOG.json contiene JSON inválido."
-                      exit 1
-                  fi
-
-                  # Obtener el título de la versión
-                  case "$BUMP_TYPE" in
-                    major)
-                      VERSION_TITLE="# 🚨 MAJOR: versión $NEW_VERSION"
-                      ;;
-                    minor)
-                      VERSION_TITLE="# ✨ MINOR: versión $NEW_VERSION"
-                      ;;
-                    *)
-                      VERSION_TITLE="# 🔧 PATCH: versión $NEW_VERSION"
-                      ;;
-                  esac
-
-                  # Construir exactamente la descripción que queremos guardar
-                  DESCRIPTION="${VERSION_TITLE}"$'\n'"${SHORT_SUMMARY}"$'\n\n'"${DETAILED_CHANGES}"
-
-                  # Crear el nuevo objeto JSON y añadirlo al principio
-                  jq \
-                    --arg version "$NEW_VERSION" \
-                    --arg type "$BUMP_TYPE" \
-                    --arg description "$DESCRIPTION" \
-                    --arg date "$current_date" \
-                    '[
-                        {
-                            "version": $version,
-                            "type": $type,
-                            "description": $description,
-                            "date": $date
-                        }
-                    ] + .' \
-                    CHANGELOG.json > CHANGELOG.tmp.json
-
-                  # Verificar que el resultado generado es JSON válido
-                  if ! jq empty CHANGELOG.tmp.json 2>/dev/null; then
-                      echo "❌ El CHANGELOG generado no es JSON válido."
-                      rm -f CHANGELOG.tmp.json
-                      exit 1
-                  fi
-
-                  mv CHANGELOG.tmp.json CHANGELOG.json
-
-                  echo ""
-                  echo "✅ CHANGELOG.json actualizado correctamente."
-                  echo ""
-                  cat CHANGELOG.json
-                  echo ""
+                  node node_modules/@wavyn/core/scripts/changelog.mjs \
+                    --from "$BEFORE" \
+                    --to "$AFTER" \
+                    --version "$NEW_VERSION" \
+                    --type "$BUMP_TYPE"
 
             # ============================================================
             # COMMIT

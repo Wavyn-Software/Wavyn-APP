@@ -1,5 +1,6 @@
 // src/components/Alerts/Settings/SettingVariantField.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Copy, Plus, Trash2 } from "lucide-react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";
@@ -29,14 +30,14 @@ export default function SettingVariantField({
     /** "Tier 1 · 3 Meses+", "Hidratarse (500 puntos) · 0 Puntos+", "... (sin alerta)". */
     const variantLabel = (variant: SettingVariantFieldProps["variants"][number]) => {
         if (variant.id === "default") {
-            return "Predeterminada";
+            return t("app.settingVariantField.default");
         }
 
         const condition = selector
             ? `${selector.options.find(option => option.value === (variant.conditions?.[selector.field] ?? "all"))?.label ?? selector.options[0]?.label ?? ""} · `
             : "";
 
-        const disabled = variant.enabled === false ? " (sin alerta)" : "";
+        const disabled = variant.enabled === false ? ` ${t("app.variants.noAlert")}` : "";
 
         // Sin umbral, la variante es solo su selector ("Hidratarse (500 puntos)").
         if (rule.withoutThreshold) {
@@ -48,7 +49,7 @@ export default function SettingVariantField({
 
     return (
         <div className="setting-variant-field">
-            <PanelField description="Selecciona la variante que deseas editar.">
+            <PanelField description={t("app.settingVariantField.selectTheVariantYouWantTo")}>
                 <Select
                     value={selectedVariantId}
                     options={variants.map(variant => ({ value: variant.id, label: variantLabel(variant) }))}
@@ -58,7 +59,7 @@ export default function SettingVariantField({
 
             {rule.selector && (
                 <SettingField
-                    label={`Aplicar a ${rule.selector.label.toLowerCase()}`}
+                    label={t("app.settingVariantField.applyTo", { name: rule.selector.label.toLowerCase() })}
                     description={rule.selector.description}
                     type="select"
                     options={rule.selector.options}
@@ -69,22 +70,22 @@ export default function SettingVariantField({
             )}
 
             {!rule.withoutThreshold && (
-            <SettingField
-                label={`A partir de ${rule.label}`}
-                description={`Valor mínimo de ${rule.label.toLowerCase()} para utilizar esta variante.`}
-                type="number"
-                min={rule.min || minimumThreshold}
-                step={rule.step}
-                disabled={selectedVariantId === "default"}
-                value={String(threshold)}
-                onChange={value => onThresholdChange(Number(value))}
-            />
+                <SettingField
+                    label={t("app.settingVariantField.from", { label: rule.label })}
+                    description={t("app.settingVariantField.minimumValueOfToUseThis", { name: rule.label.toLowerCase() })}
+                    type="number"
+                    min={rule.min || minimumThreshold}
+                    step={rule.step}
+                    disabled={selectedVariantId === "default"}
+                    value={String(threshold)}
+                    onChange={value => onThresholdChange(Number(value))}
+                />
             )}
 
             {/* Una variante puede quedarse sin alerta (p. ej. una recompensa concreta) aunque la alerta esté activada. */}
             {selectedVariantId !== "default" && (
                 <SwitchField
-                    label="Mostrar alerta en esta variante"
+                    label={t("app.settingVariantField.showAlertInThisVariant")}
                     value={enabled}
                     defaultValue={true}
                     onChange={onEnabledChange}
@@ -98,7 +99,7 @@ export default function SettingVariantField({
                     onClick={onCreate}
                 >
                     <Plus size={16} />
-                    <span>Nueva</span>
+                    <span>{t("app.settingVariantField.new")}</span>
                 </button>
 
                 <button
@@ -107,7 +108,7 @@ export default function SettingVariantField({
                     onClick={onDuplicate}
                 >
                     <Copy size={16} />
-                    <span>Duplicar</span>
+                    <span>{t("app.settingVariantField.duplicate")}</span>
                 </button>
 
                 <button
@@ -117,7 +118,7 @@ export default function SettingVariantField({
                     onClick={onRemove}
                 >
                     <Trash2 size={16} />
-                    <span>Eliminar</span>
+                    <span>{t("common.delete")}</span>
                 </button>
             </div>
         </div>

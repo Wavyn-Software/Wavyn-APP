@@ -1,5 +1,6 @@
 // src/components/StreamElements/WidgetModerationModal.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Check, ChevronDown, Copy, Link2, LogIn, Save, ShieldCheck, Trash2, X } from "lucide-react";
 import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
@@ -36,10 +37,14 @@ interface PlatformConfig {
 }
 
 const ACTION_LABELS: Record<ModerationAction, string> = {
-    deleteMessage: "Borrar mensajes",
+    get deleteMessage() {
+        return t("app.widgetModerationModal.deleteMessages");
+    },
     timeout: "Timeout",
     ban: "Ban",
-    warn: "Advertencias"
+    get warn() {
+        return t("app.widgetModerationModal.warnings");
+    }
 };
 
 /**
@@ -47,38 +52,69 @@ const ACTION_LABELS: Record<ModerationAction, string> = {
  * lo que se borra desde su chat no se quita de los overlays.
  */
 function deletedMessageWarning(platform: ModalPlatform) {
-    return `${platform} no envía el evento de mensaje eliminado: los mensajes que se borran desde el chat de ${platform} no se quitan de los overlays; los que se borran desde Wavyn - APP sí.`;
+    return t("app.widgetModerationModal.doesntSendTheDeletedMessageEvent", { platform, platform2: platform });
 }
 
 const PLATFORMS: Record<ModalPlatform, PlatformConfig> = {
     Twitch: {
         key: "twitch",
         icon: siTwitch,
-        description:
-            "Permite moderar el chat de Twitch desde el Multi-Chat de Wavyn - APP y recibir las recompensas reclamadas y los avisos del chat (suscripciones, regalos, raids...).",
-        notice: "Inicia sesión con la cuenta de Twitch que administra el canal que quieres moderar.",
+        get description() {
+            return t("app.widgetModerationModal.letsYouModerateTheTwitchChat");
+        },
+        get notice() {
+            return t("app.widgetModerationModal.signInWithTheTwitchAccount");
+        },
         // Además de moderar: los permisos nuevos (channel:manage:redemptions, user:read:chat).
-        extraActions: ["AutoMod", "Responder", "Fijar mensajes", "Puntos del canal", "Avisos del chat"],
+        get extraActions() {
+            return [
+                "AutoMod",
+                t("replyBar.reply"),
+                t("app.widgetModerationModal.pinMessages"),
+                t("app.widgetModerationModal.channelPoints"),
+                t("app.widgetModerationModal.chatNotices")
+            ];
+        },
         hasWidget: true
     },
     Kick: {
         key: "kick",
         icon: siKick,
-        description:
-            "Permite moderar el chat de Kick desde el Multi-Chat de Wavyn - APP y recibir las recompensas reclamadas, las suscripciones y los KICKs.",
-        warning: deletedMessageWarning("Kick"),
-        notice: "Inicia sesión con la cuenta propietaria o moderadora del canal.",
+        get description() {
+            return t("app.widgetModerationModal.letsYouModerateTheKickChat");
+        },
+        get warning() {
+            return deletedMessageWarning("Kick");
+        },
+        get notice() {
+            return t("app.widgetModerationModal.signInWithTheAccountThat");
+        },
         // Además de moderar: los permisos nuevos (channel:rewards:*, events:subscribe, kicks:read).
-        extraActions: ["Responder", "Puntos del canal", "Suscripciones", "KICKs"],
+        get extraActions() {
+            return [
+                t("replyBar.reply"),
+                t("app.widgetModerationModal.channelPoints"),
+                t("app.chatEventsSection.subscriptions"),
+                "KICKs"
+            ];
+        },
         hasWidget: false
     },
     YouTube: {
         key: "youtube",
         icon: siYoutube,
-        description: "Permite borrar y responder mensajes del chat de YouTube desde el Multi-Chat de Wavyn - APP.",
-        warning: deletedMessageWarning("YouTube"),
-        notice: "Inicia sesión con la cuenta de YouTube que administra el canal que quieres moderar.",
-        extraActions: ["Responder (con mención)"],
+        get description() {
+            return t("app.widgetModerationModal.letsYouDeleteAndReplyTo");
+        },
+        get warning() {
+            return deletedMessageWarning("YouTube");
+        },
+        get notice() {
+            return t("app.widgetModerationModal.signInWithTheYouTubeAccount");
+        },
+        get extraActions() {
+            return [t("app.widgetModerationModal.replyWithAMention")];
+        },
         hasWidget: false
     }
 };
@@ -197,8 +233,8 @@ export default function WidgetModerationModal({
         const timeouts = connected.map(name =>
             window.setTimeout(() => {
                 success({
-                    title: `${name} conectado`,
-                    message: `La cuenta de ${name} se ha conectado correctamente.`,
+                    title: t("app.widgetModerationModal.connected", { platform: name }),
+                    message: t("app.widgetModerationModal.theAccountHasBeenConnectedSuccessfully", { name }),
                     duration: 3000
                 });
             }, 3000)
@@ -230,7 +266,7 @@ export default function WidgetModerationModal({
 
             error({
                 title: errorTitle,
-                message: exception instanceof Error ? exception.message : logMessage
+                message: exception instanceof Error ? exception.message : undefined
             });
         } finally {
             setSaving(false);
@@ -240,15 +276,19 @@ export default function WidgetModerationModal({
     function disconnect() {
         void run(
             async () => {
-                await request(`/api/${config.key}/oauth/callback`, { method: "DELETE" }, `No se pudo desconectar ${platform}.`);
+                await request(
+                    `/api/${config.key}/oauth/callback`,
+                    { method: "DELETE" },
+                    t("app.widgetModerationModal.couldntDisconnect", { platform })
+                );
 
                 success({
-                    title: `${platform} desconectado`,
-                    message: `La cuenta de ${platform} se ha desconectado correctamente.`,
+                    title: t("app.widgetModerationModal.disconnected", { platform }),
+                    message: t("app.widgetModerationModal.theAccountHasBeenDisconnectedSuccessfully", { platform }),
                     duration: 3000
                 });
             },
-            "No se pudo desconectar",
+            t("app.widgetModerationModal.couldntDisconnect2"),
             `Error desconectando ${platform}`
         );
     }
@@ -260,8 +300,8 @@ export default function WidgetModerationModal({
             setCopied(true);
 
             success({
-                title: "Código copiado",
-                message: `El código del widget de ${platform} se ha copiado al portapapeles.`,
+                title: t("app.widgetModerationModal.codeCopied"),
+                message: t("app.widgetModerationModal.theCodeOfTheWidgetHas", { platform }),
                 duration: 3000
             });
 
@@ -269,7 +309,10 @@ export default function WidgetModerationModal({
         } catch (exception) {
             console.error("[WidgetModerationModal] Error copiando código:", exception);
 
-            error({ title: "Error al copiar", message: "No se pudo copiar el código al portapapeles." });
+            error({
+                title: t("app.widgetModerationModal.copyError"),
+                message: t("app.widgetModerationModal.couldntCopyTheCodeToThe")
+            });
         }
     }
 
@@ -287,18 +330,18 @@ export default function WidgetModerationModal({
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ platform: config.key })
                     },
-                    "No se pudo eliminar la URL."
+                    t("app.widgetModerationModal.couldntDeleteTheURL")
                 );
 
                 setUrls(current => ({ ...current, [platform]: "" }));
 
                 success({
-                    title: "URL eliminada",
-                    message: `La URL del widget de ${platform} se ha eliminado correctamente.`,
+                    title: t("app.widgetModerationModal.urlDeleted"),
+                    message: t("app.widgetModerationModal.theURLOfTheWidgetHas", { platform }),
                     duration: 3000
                 });
             },
-            "No se pudo eliminar",
+            t("app.widgetModerationModal.couldntDelete"),
             "Error eliminando URL"
         );
     }
@@ -307,12 +350,18 @@ export default function WidgetModerationModal({
         const value = url.trim();
 
         if (!value) {
-            error({ title: "URL no válida", message: `Introduce la URL del widget de ${platform}.` });
+            error({
+                title: t("app.widgetModerationModal.invalidURL"),
+                message: t("app.widgetModerationModal.enterTheURLOfTheWidget", { platform })
+            });
             return;
         }
 
         if (!URL.canParse(value)) {
-            error({ title: "URL no válida", message: "Introduce una URL válida para el widget de StreamElements." });
+            error({
+                title: t("app.widgetModerationModal.invalidURL"),
+                message: t("app.widgetModerationModal.enterAValidURLForThe")
+            });
             return;
         }
 
@@ -325,18 +374,18 @@ export default function WidgetModerationModal({
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ platform: config.key, url: value })
                     },
-                    "No se pudo guardar la URL."
+                    t("app.widgetModerationModal.couldntSaveTheURL")
                 );
 
                 setUrls(current => ({ ...current, [platform]: data.url ?? value }));
 
                 success({
-                    title: "URL guardada",
-                    message: `La URL del widget de ${platform} se ha guardado correctamente.`,
+                    title: t("app.widgetModerationModal.urlSaved"),
+                    message: t("app.widgetModerationModal.theURLOfTheWidgetHas2", { platform }),
                     duration: 3000
                 });
             },
-            "No se pudo guardar",
+            t("app.widgetModerationModal.couldntSave"),
             "Error guardando URL"
         );
     }
@@ -351,7 +400,7 @@ export default function WidgetModerationModal({
         <div className={`widget-moderation-modal__layout ${inline ? "widget-moderation-modal__layout--inline" : ""}`}>
             <nav
                 className="widget-moderation-modal__nav"
-                aria-label="Plataformas"
+                aria-label={t("app.chatPlatformsSection.platforms")}
             >
                 {PLATFORM_NAMES.map(item => {
                     const itemConnected = isConnected(applicationStatus, item);
@@ -372,7 +421,11 @@ export default function WidgetModerationModal({
 
                             <span className="widget-moderation-modal__nav-text">
                                 <strong>{item}</strong>
-                                <small>{itemConnected ? "Conectado" : "Sin conectar"}</small>
+                                <small>
+                                    {itemConnected
+                                        ? t("app.streamElementsConnectionModal.connected")
+                                        : t("app.platformConnectionStatus.notConnected")}
+                                </small>
                             </span>
 
                             <span className={`status-dot ${itemConnected ? "status-dot--online" : ""}`} />
@@ -395,7 +448,7 @@ export default function WidgetModerationModal({
                         </span>
 
                         <div className="widget-moderation-modal__account-text">
-                            <strong>Cuenta de {platform}</strong>
+                            <strong>{t("app.moderationModal.accountOf", { platform })}</strong>
                             <span>{config.description}</span>
                         </div>
 
@@ -403,7 +456,7 @@ export default function WidgetModerationModal({
                             className={`widget-moderation-modal__account-status ${connected ? "widget-moderation-modal__account-status--connected" : ""}`}
                         >
                             {connected ? <Check size={12} /> : <Link2 size={12} />}
-                            {connected ? "Conectada" : "Sin conectar"}
+                            {connected ? t("app.connectionsOverview.connected") : t("app.platformConnectionStatus.notConnected")}
                         </span>
                     </div>
 
@@ -428,7 +481,9 @@ export default function WidgetModerationModal({
                                 disabled={saving}
                             >
                                 <Trash2 size={14} />
-                                {saving ? "Desconectando..." : "Desconectar"}
+                                {saving
+                                    ? t("app.streamElementsConnectionModal.disconnecting")
+                                    : t("app.streamElementsConnectionModal.disconnect")}
                             </button>
                         ) : (
                             <Link
@@ -438,7 +493,7 @@ export default function WidgetModerationModal({
                                 onClick={() => pendingLogins.current.add(platform)}
                             >
                                 <LogIn size={14} />
-                                Iniciar sesión con {platform}
+                                {t("app.moderationModal.signIn", { platform })}
                             </Link>
                         )}
                     </div>
@@ -447,17 +502,14 @@ export default function WidgetModerationModal({
                 {config.hasWidget && (
                     <section className="widget-moderation-modal__widget">
                         <div className="widget-moderation-modal__widget-header">
-                            <strong>Detectar mensajes borrados</strong>
-                            <span>
-                                Un Custom Widget de StreamElements avisa a Wavyn - APP cuando se borra un mensaje en el chat de{" "}
-                                {platform}, para quitarlo también de los overlays.
-                            </span>
+                            <strong>{t("app.widgetModerationModal.detectDeletedMessages")}</strong>
+                            <span>{t("app.moderationModal.widgetHelp", { platform })}</span>
                         </div>
 
                         <ol className="widget-moderation-modal__steps">
                             <li className="widget-moderation-modal__step">
                                 <div className="widget-moderation-modal__step-title">
-                                    <strong>Añade el código a un Custom Widget</strong>
+                                    <strong>{t("app.widgetModerationModal.addTheCodeToACustom")}</strong>
 
                                     <div className="widget-moderation-modal__step-actions">
                                         <button
@@ -470,7 +522,9 @@ export default function WidgetModerationModal({
                                                 size={14}
                                                 className={showCode ? "widget-moderation-modal__chevron--open" : ""}
                                             />
-                                            {showCode ? "Ocultar código" : "Ver código"}
+                                            {showCode
+                                                ? t("app.widgetModerationModal.hideCode")
+                                                : t("app.widgetModerationModal.viewCode")}
                                         </button>
 
                                         <button
@@ -479,12 +533,12 @@ export default function WidgetModerationModal({
                                             onClick={copyCode}
                                         >
                                             {copied ? <Check size={14} /> : <Copy size={14} />}
-                                            {copied ? "Copiado" : "Copiar código"}
+                                            {copied ? t("common.copied") : t("app.widgetModerationModal.copyCode")}
                                         </button>
                                     </div>
                                 </div>
 
-                                <p>Crea un Custom Widget en tu overlay de StreamElements y pega el código en la pestaña JS.</p>
+                                <p>{t("app.widgetModerationModal.createACustomWidgetInYour")}</p>
 
                                 {showCode && (
                                     <pre className="widget-moderation-modal__code">
@@ -495,10 +549,10 @@ export default function WidgetModerationModal({
 
                             <li className="widget-moderation-modal__step">
                                 <div className="widget-moderation-modal__step-title">
-                                    <strong>Guarda la URL del overlay</strong>
+                                    <strong>{t("app.widgetModerationModal.saveTheOverlayURL")}</strong>
                                 </div>
 
-                                <p>Wavyn - APP la abrirá en segundo plano para recibir los eventos de moderación.</p>
+                                <p>{t("app.widgetModerationModal.wavynAPPWillOpenItIn")}</p>
 
                                 <div className="widget-moderation-modal__url">
                                     <input
@@ -514,8 +568,8 @@ export default function WidgetModerationModal({
                                         className="widget-moderation-modal__delete"
                                         onClick={deleteUrl}
                                         disabled={!url.trim() || saving}
-                                        aria-label={`Eliminar URL de ${platform}`}
-                                        title={`Eliminar URL de ${platform}`}
+                                        aria-label={t("app.widgetModerationModal.deleteURL", { platform })}
+                                        title={t("app.widgetModerationModal.deleteURL", { platform })}
                                     >
                                         <Trash2 size={14} />
                                     </button>
@@ -527,7 +581,7 @@ export default function WidgetModerationModal({
                                         disabled={saving}
                                     >
                                         <Save size={14} />
-                                        {saving ? "Guardando..." : "Guardar"}
+                                        {saving ? t("streamInfoSection.saving") : t("kickRewardsSection.save")}
                                     </button>
                                 </div>
                             </li>
@@ -557,15 +611,15 @@ export default function WidgetModerationModal({
             <div className="widget-moderation-modal__content">
                 <header className="widget-moderation-modal__header">
                     <div>
-                        <span>Moderación</span>
+                        <span>{t("app.chatConnectionSection.moderation")}</span>
 
-                        <h2 id="widget-moderation-modal-title">Conexiones de moderación</h2>
+                        <h2 id="widget-moderation-modal-title">{t("app.widgetModerationModal.moderationConnections")}</h2>
                     </div>
 
                     <button
                         type="button"
                         className="widget-moderation-modal__close"
-                        aria-label="Cerrar"
+                        aria-label={t("moderationModals.close")}
                         onClick={onClose}
                         disabled={saving}
                     >

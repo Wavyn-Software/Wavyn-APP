@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import useEvent from "@/core/events/useEvent";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
@@ -97,7 +98,7 @@ export default function useAlerts() {
                 await load();
             } catch (error) {
                 toast.error({
-                    title: action === "cancel" ? "No se pudo cancelar la alerta" : "No se pudo repetir la alerta",
+                    title: action === "cancel" ? t("app.alerts.couldntCancelTheAlert") : t("app.alerts.couldntReplayTheAlert"),
                     message: error instanceof Error ? error.message : undefined
                 });
             }

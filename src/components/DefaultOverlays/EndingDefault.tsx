@@ -1,5 +1,7 @@
 import { Radio } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
+
 export default function EndingDefault() {
     return (
         <main className="ending-default">
@@ -15,7 +17,7 @@ export default function EndingDefault() {
                 <section className="ending-default__content">
                     <header className="ending-default__eyebrow">
                         <span className="ending-default__status-dot" />
-                        <span>DIRECTO FINALIZADO</span>
+                        <span>{t("app.endingDefault.streamENDED")}</span>
                     </header>
 
                     <div className="ending-default__hero">
@@ -28,11 +30,11 @@ export default function EndingDefault() {
                         </div>
 
                         <div className="ending-default__heading">
-                            <p className="ending-default__overline">GRACIAS POR ACOMPAÑARNOS</p>
+                            <p className="ending-default__overline">{t("app.endingDefault.thanksFORJOININGUS")}</p>
 
                             <h1 className="ending-default__title">
-                                HASTA
-                                <span>LA PRÓXIMA</span>
+                                {t("app.endingDefault.seeYOU")}
+                                <span>{t("app.endingDefault.nextTIME")}</span>
                             </h1>
                         </div>
                     </div>
@@ -42,11 +44,11 @@ export default function EndingDefault() {
                     </div>
 
                     <footer className="ending-default__bottom">
-                        <p className="ending-default__subtitle">Gracias por formar parte de este directo.</p>
+                        <p className="ending-default__subtitle">{t("app.endingDefault.thankYouForBeingPartOf")}</p>
 
                         <div className="ending-default__footer">
                             <span className="ending-default__footer-mark" />
-                            <span>EL PRÓXIMO DIRECTO NOS ESPERA</span>
+                            <span>{t("app.endingDefault.theNEXTSTREAMAWAITS")}</span>
                             <span className="ending-default__footer-mark" />
                         </div>
                     </footer>

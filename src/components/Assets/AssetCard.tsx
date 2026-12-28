@@ -1,7 +1,9 @@
 // src/components/Assets/AssetCard.tsx
 
+import { formatNumber } from "@wavyn/core/i18n";
 import { FileImage, FileVideo, Pencil, Play, Square, Trash2 } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import { resolveAssetUrl } from "@/lib/assetUrl";
 
 import type { Asset } from "@/shared/models/Asset";
@@ -96,7 +98,9 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
                         <small>{asset.mime}</small>
                     </div>
 
-                    <span className="asset-card-size">{(asset.size / 1024).toFixed(1)} KB</span>
+                    <span className="asset-card-size">
+                        {formatNumber(asset.size / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB
+                    </span>
                 </div>
             </div>
 
@@ -104,8 +108,8 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
                 <button
                     type="button"
                     className="asset-card-rename"
-                    title={`Renombrar ${asset.name}`}
-                    aria-label={`Renombrar ${asset.name}`}
+                    title={t("app.assetCard.rename", { name: asset.name })}
+                    aria-label={t("app.assetCard.rename", { name: asset.name })}
                     onClick={event => {
                         event.stopPropagation();
 
@@ -118,8 +122,8 @@ export default function AssetCard({ asset, selected, playing, onClick, onPlay, o
                 <button
                     type="button"
                     className="asset-card-delete"
-                    title={`Eliminar ${asset.name}`}
-                    aria-label={`Eliminar ${asset.name}`}
+                    title={t("app.assetCard.delete", { name: asset.name })}
+                    aria-label={t("app.assetCard.delete", { name: asset.name })}
                     onClick={event => {
                         event.stopPropagation();
 

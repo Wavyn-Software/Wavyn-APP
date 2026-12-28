@@ -3,6 +3,7 @@
 import { AlignmentField, NumberField, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
+import { t } from "@wavyn/core/i18n";
 import type { AlertImageStyle } from "@/shared/models/AlertVisualSettings";
 
 interface Props {
@@ -22,7 +23,7 @@ export default function AlertImageStyleField({ value, defaultValue, onChange }: 
 
     return (
         <PanelSection
-            title="Imagen"
+            title={t("app.createAlertDefinition.image")}
             muted={!value.visible}
             actions={
                 <VisibilitySwitch
@@ -33,7 +34,7 @@ export default function AlertImageStyleField({ value, defaultValue, onChange }: 
         >
             <div className="panel-grid panel-grid--3">
                 <NumberField
-                    label="Ancho máximo"
+                    label={t("app.alertImageStyleField.maximumWidth")}
                     unit="px"
                     min={1}
                     step={10}
@@ -41,7 +42,7 @@ export default function AlertImageStyleField({ value, defaultValue, onChange }: 
                 />
 
                 <NumberField
-                    label="Alto máximo"
+                    label={t("app.alertImageStyleField.maximumHeight")}
                     unit="px"
                     min={1}
                     step={10}

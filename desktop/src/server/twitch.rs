@@ -1,6 +1,7 @@
 //! The Twitch account connected in Wavyn: its EventSub (AutoMod, redemptions, chat notices), which reconnects by itself
 //! if it falls or Twitch stops sending keepalives, and the moderation through Helix (bans, pins, messages...).
 
+use crate::i18n::{tr, tr_count};
 use std::collections::HashSet;
 use std::future::Future;
 use std::pin::Pin;
@@ -22,9 +23,12 @@ const EVENTSUB_URL: &str = "wss://eventsub.wss.twitch.tv/ws";
 const EMOTES_CDN: &str = "https://static-cdn.jtvnw.net/emoticons/v2";
 /// The waits between retries of EventSub or the API of Twitch (the last one repeats).
 const RETRY_DELAYS_MS: [u64; 4] = [5000, 10_000, 30_000, 60_000];
-const EXPIRED_MESSAGE: &str =
-    "El token de Twitch ha caducado o no es válido. Vuelve a conectar la cuenta.";
-pub const NOT_AFFILIATE_MESSAGE: &str = "Este canal no tiene recompensas de puntos: Twitch solo las activa en los canales afiliados o partner.";
+fn expired_message() -> &'static str {
+    tr!("app.desktop.twitch.theTwitchTokenHasExpiredOrIs")
+}
+pub fn not_affiliate_message() -> &'static str {
+    tr!("app.desktop.twitch.thisChannelHasNoPointRewardsTwitch")
+}
 
 /// The account isn't connected, its token expired or it lacks a permission: it has to be connected again (401).
 fn auth_error(message: impl Into<String>) -> anyhow::Error {
@@ -83,7 +87,10 @@ static SOCKETS: AtomicU64 = AtomicU64::new(0);
 fn disabled_health() -> Map<String, Value> {
     let mut health = Map::new();
     health.insert("state".into(), json!("disabled"));
-    health.insert("text".into(), json!("Sin cuenta conectada"));
+    health.insert(
+        "text".into(),
+        json!(tr!("app.desktop.kick.noAccountConnected")),
+    );
     health
 }
 
@@ -122,19 +129,19 @@ pub fn events_health() -> Value {
 async fn access_token() -> anyhow::Result<String> {
     match oauth::access_token(TWITCH).await {
         Ok(Some(token)) => Ok(token),
-        Ok(None) => Err(auth_error(
-            "Twitch no está conectado. Inicia sesión con Twitch desde Wavyn.",
-        )),
-        Err(_) => Err(auth_error(EXPIRED_MESSAGE)),
+        Ok(None) => Err(auth_error(tr!(
+            "app.desktop.twitch.twitchIsNotConnectedSignInWith"
+        ))),
+        Err(_) => Err(auth_error(expired_message())),
     }
 }
 
 fn client_id() -> anyhow::Result<String> {
     // The Client ID of the OAuth app registered in Twitch
     oauth::client_id(TWITCH).ok_or_else(|| {
-        anyhow::anyhow!(
-            "No se ha podido obtener el Client ID de Twitch. Vuelve a conectar la cuenta."
-        )
+        anyhow::anyhow!(tr!(
+            "app.desktop.twitch.couldntGetTheTwitchClientIdReconnect"
+        ))
     })
 }
 
@@ -206,8 +213,9 @@ async fn failure(code: u16, details: String) -> anyhow::Error {
     let lower = details.to_lowercase();
     // Twitch also answers 401 when a scope is missing: the account is disconnected to connect it again with it
     if code == 401 && lower.contains("scope") {
-        let message = format!(
-            "La cuenta de Twitch conectada no tiene el permiso necesario ({details}). Vuelve a conectarla aceptando ese permiso."
+        let message = tr!(
+            "app.desktop.twitch.theConnectedTwitchAccountDoesntHaveThe",
+            details = details
         );
         forget_user();
         oauth::disconnect(TWITCH, &message, None).await;
@@ -215,19 +223,20 @@ async fn failure(code: u16, details: String) -> anyhow::Error {
     }
     if code == 401 {
         forget_user();
-        oauth::disconnect(TWITCH, EXPIRED_MESSAGE, None).await;
-        return auth_error(EXPIRED_MESSAGE);
+        oauth::disconnect(TWITCH, expired_message(), None).await;
+        return auth_error(expired_message());
     }
     // EventSub answers 403 "subscription missing proper authorization" when the token lacks the scope
     if code == 403 && (lower.contains("missing proper authorization") || lower.contains("scope")) {
-        let message = format!("A la cuenta de Twitch conectada le faltan permisos ({details}).");
+        let message = tr!("app.desktop.twitch.missingPermissions", details = details);
         forget_user();
         oauth::disconnect(TWITCH, &message, None).await;
         return auth_error(message);
     }
     if code == 403 {
         return anyhow::anyhow!(
-            "Twitch ha denegado la acción. Comprueba los permisos OAuth y los permisos de moderación.{}",
+            "{}{}",
+            tr!("app.desktop.twitch.denied"),
             if details.is_empty() {
                 String::new()
             } else {
@@ -244,7 +253,11 @@ async fn failure(code: u16, details: String) -> anyhow::Error {
     } else {
         details
     };
-    anyhow::anyhow!("Error de Twitch ({code}): {reason}")
+    anyhow::anyhow!(tr!(
+        "app.desktop.twitch.twitchError",
+        code = code,
+        reason = reason
+    ))
 }
 
 fn query(params: &[(&str, &str)]) -> String {
@@ -275,7 +288,9 @@ async fn authenticated_user() -> anyhow::Result<User> {
     }
     let response = request(Method::GET, "/users", None).await?;
     let user = first(&response).ok_or_else(|| {
-        anyhow::anyhow!("No se ha podido obtener el usuario autenticado de Twitch.")
+        anyhow::anyhow!(tr!(
+            "app.desktop.twitch.couldntGetTheAuthenticatedTwitchUser"
+        ))
     })?;
     let user = User {
         id: js::string_or(user.get("id"), ""),
@@ -295,10 +310,10 @@ async fn granted_scopes() -> anyhow::Result<Vec<String>> {
         .send()
         .await?;
     if !response.status().is_success() {
-        anyhow::bail!(
-            "Twitch no ha validado el token (HTTP {})",
-            response.status().as_u16()
-        );
+        anyhow::bail!(tr!(
+            "desktop.twitch.twitchDidntValidateTheTokenHttp",
+            status = response.status().as_u16()
+        ));
     }
     let data: Value = response.json().await?;
     Ok(data
@@ -617,7 +632,7 @@ fn schedule_retry(reason: String) {
     };
     set_health(json!({
         "state": "connecting",
-        "text": "Reconectando...",
+        "text": tr!("app.desktop.kick.reconnecting"),
         "error": reason,
         "retryAt": db::now_ms() + delay as i64,
     }));
@@ -634,13 +649,13 @@ pub async fn initialize() {
     // The start of Wavyn isn't blocked if Twitch isn't connected
     if !connected() {
         set_health(
-            json!({ "state": "disabled", "text": "Sin cuenta conectada", "error": null, "retryAt": null }),
+            json!({ "state": "disabled", "text": tr!("app.desktop.kick.noAccountConnected"), "error": null, "retryAt": null }),
         );
         return;
     }
     set_health(json!({
         "state": "connecting",
-        "text": if attempts > 0 { "Reconectando..." } else { "Conectando..." },
+        "text": if attempts > 0 { tr!("app.desktop.kick.reconnecting") } else { tr!("app.desktop.kick.connecting") },
         "retryAt": null,
     }));
     match authenticated_user().await {
@@ -656,17 +671,14 @@ pub async fn initialize() {
                 tracing::warn!("[TwitchModeration] {error}");
                 set_health(json!({
                     "state": "error",
-                    "text": "Vuelve a conectar Twitch",
-                    "error": "Vuelve a conectar la cuenta de Twitch.",
+                    "text": tr!("app.desktop.twitch.reconnectTwitch"),
+                    "error": tr!("app.desktop.twitch.reconnectTheTwitchAccount"),
                     "retryAt": null,
                 }));
             } else {
                 // The API of Twitch down, without connection...: tried again
                 tracing::error!("[TwitchModeration] No se pudo preparar la cuenta: {error:#}");
-                schedule_retry(
-                    "No se puede conectar con Twitch. Se volverá a intentar automáticamente."
-                        .into(),
-                );
+                schedule_retry(tr!("app.desktop.twitch.cantConnectToTwitchItWillBe").into());
             }
         }
     }
@@ -677,7 +689,7 @@ pub async fn initialize() {
 pub async fn check_status() {
     if !connected() {
         set_health(
-            json!({ "state": "disabled", "text": "Sin cuenta conectada", "error": null, "retryAt": null }),
+            json!({ "state": "disabled", "text": tr!("app.desktop.kick.noAccountConnected"), "error": null, "retryAt": null }),
         );
         return;
     }
@@ -721,19 +733,19 @@ pub async fn check_status() {
             // Twitch left the session without subscriptions: no event would arrive
             terminate(
                 socket,
-                json!({ "state": "connecting", "error": "Twitch ha dejado de enviar eventos. Se volverá a intentar automáticamente." }),
+                json!({ "state": "connecting", "error": tr!("app.desktop.twitch.twitchStoppedSendingEventsItWillBe") }),
             );
         }
         Err(error) if is_auth_error(&error) => set_health(json!({
             "state": "error",
-            "text": "Vuelve a conectar Twitch",
-            "error": "Vuelve a conectar la cuenta de Twitch.",
+            "text": tr!("app.desktop.twitch.reconnectTwitch"),
+            "error": tr!("app.desktop.twitch.reconnectTheTwitchAccount"),
             "retryAt": null,
         })),
         Err(_) => set_health(json!({
             "state": "error",
-            "text": "No se puede conectar con Twitch",
-            "error": "No se puede conectar con Twitch. Inténtalo de nuevo en unos minutos.",
+            "text": tr!("app.desktop.twitch.cantConnectToTwitch"),
+            "error": tr!("app.desktop.twitch.cantConnectToTwitchTryAgainIn"),
         })),
     }
 }
@@ -811,8 +823,7 @@ fn closed(socket: u64, code: u16) {
             .map(String::from);
         match error {
             Some(error) if !online => error,
-            _ => "Se ha perdido la conexión con Twitch. Se volverá a intentar automáticamente."
-                .into(),
+            _ => tr!("app.desktop.twitch.theConnectionToTwitchWasLostIt").into(),
         }
     };
     tracing::warn!("[TwitchEventSub] Conexión cerrada ({code})");
@@ -850,7 +861,7 @@ async fn session(socket: u64, user: &User) -> u16 {
                 );
                 mark_health(json!({
                     "state": "connecting",
-                    "error": "Twitch ha dejado de enviar eventos. Se volverá a intentar automáticamente.",
+                    "error": tr!("app.desktop.twitch.twitchStoppedSendingEventsItWillBe"),
                 }));
                 return 1006;
             }
@@ -1029,7 +1040,7 @@ async fn subscribe(socket: u64, user: &User, session_id: &str) {
         // Without any subscription Twitch closes the session: tried again
         terminate(
             socket,
-            json!({ "error": "Twitch no ha aceptado la suscripción a los eventos. Se volverá a intentar automáticamente." }),
+            json!({ "error": tr!("app.desktop.twitch.twitchDidntAcceptTheSubscriptionToThe") }),
         );
         return;
     }
@@ -1043,11 +1054,11 @@ async fn subscribe(socket: u64, user: &User, session_id: &str) {
     set_health(json!({
         "state": if failed > 0 { "error" } else { "online" },
         "text": if failed > 0 {
-            format!("Faltan {failed} de {} suscripciones", total - not_applicable)
+            tr!("app.desktop.twitch.ofSubscriptionsMissing", failed = failed, total = total - not_applicable)
         } else {
-            "Recibiendo eventos".into()
+            tr!("app.desktop.kick.receivingEvents").into()
         },
-        "error": if failed > 0 { Some("Vuelve a conectar la cuenta de Twitch y acepta todos los permisos.") } else { None },
+        "error": if failed > 0 { Some(tr!("app.desktop.twitch.reconnectTheTwitchAccountAndAcceptAll")) } else { None },
         "retryAt": null,
     }));
 }
@@ -1131,7 +1142,7 @@ async fn redemption(event: &Value) {
             redemption: json!({
                 "id": js::string_or(event.get("id"), "undefined"),
                 "rewardId": reward_id,
-                "rewardTitle": js::string_or(reward.get("title"), "Recompensa"),
+                "rewardTitle": js::string_or(reward.get("title"), tr!("app.desktop.kick.reward")),
                 "cost": js::number_or(reward.get("cost"), 0.0),
                 "status": status,
                 "manageable": manageable,
@@ -1211,14 +1222,6 @@ pub fn map_fragments(fragments: Option<&Value>) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-fn plural(count: f64, one: &str, many: &str) -> String {
-    format!(
-        "{} {}",
-        js::es_number(count),
-        if count == 1.0 { one } else { many }
-    )
-}
-
 /// "1000" → "nivel 1"; Prime.
 fn tier_label(tier: Option<&Value>, prime: bool) -> String {
     if prime {
@@ -1232,10 +1235,11 @@ fn tier_label(tier: Option<&Value>, prime: bool) -> String {
         .and_then(|c| js::number_from_str(&c))
         .filter(|n| *n != 0.0 && !n.is_nan())
         .unwrap_or(1.0);
-    format!("nivel {}", js::format_number(level))
+    tr!("app.desktop.notice.tier", level = js::format_number(level))
 }
 
-/// The notice of channel.chat.notification in Spanish, as the chat of Twitch shows it. None for the ones not shown.
+/// The notice of channel.chat.notification, as the chat of Twitch shows it. None for the ones not shown.
+/// Its texts are in the language of the user.
 fn describe_notification(event: &Value) -> Option<Value> {
     let get = |value: &Value, key: &str| value.get(key).filter(|v| !v.is_null()).cloned();
     let text = |value: &Value, key: &str| get(value, key).map(|v| js::string(&v));
@@ -1255,11 +1259,11 @@ fn describe_notification(event: &Value) -> Option<Value> {
         _ => true,
     };
     let name = if truthy(event, "chatter_is_anonymous") {
-        "Un anónimo".to_string()
+        tr!("app.desktop.notice.anonymous").to_string()
     } else {
         text(event, "chatter_user_name")
             .or_else(|| text(event, "chatter_user_login"))
-            .unwrap_or_else(|| "Alguien".into())
+            .unwrap_or_else(|| tr!("app.desktop.notice.someone").into())
     };
     // In a shared chat the notices of the other channel arrive as shared_chat_<type>
     let notice = js::string_or(event.get("notice_type"), "");
@@ -1273,9 +1277,10 @@ fn describe_notification(event: &Value) -> Option<Value> {
         .unwrap_or(empty);
     let gifter = |data: &Value| {
         if truthy(data, "gifter_is_anonymous") {
-            "un anónimo".to_string()
+            tr!("app.desktop.notice.anonymousGifter").to_string()
         } else {
-            text(data, "gifter_user_name").unwrap_or_else(|| "alguien".into())
+            text(data, "gifter_user_name")
+                .unwrap_or_else(|| tr!("app.desktop.notice.someoneElse").into())
         }
     };
     let amount_or_none = |n: f64| {
@@ -1288,26 +1293,44 @@ fn describe_notification(event: &Value) -> Option<Value> {
     let event = match kind.as_str() {
         "sub" => {
             let months = number(&data, "duration_months", 1.0);
+            let text = {
+                let tier = tier_label(data.get("sub_tier"), truthy(&data, "is_prime"));
+                if months > 1.0 {
+                    tr_count!(
+                        "app.desktop.notice.subMonths",
+                        months,
+                        name = name,
+                        tier = tier
+                    )
+                } else {
+                    tr!("app.desktop.notice.sub", name = name, tier = tier)
+                }
+            };
             json!({
                 "kind": "subscription",
-                "text": format!(
-                    "{name} se ha suscrito con {}{}.",
-                    tier_label(data.get("sub_tier"), truthy(&data, "is_prime")),
-                    if months > 1.0 { format!(" por {}", plural(months, "mes", "meses")) } else { String::new() }
-                ),
+                "text": text,
             })
         }
         "resub" => {
             let cumulative = number(&data, "cumulative_months", 0.0);
             let streak = number(&data, "streak_months", 0.0);
+            let text = {
+                let mut parts = vec![tr!(
+                    "app.desktop.notice.resub",
+                    name = name,
+                    tier = tier_label(data.get("sub_tier"), truthy(&data, "is_prime"))
+                )];
+                if cumulative > 1.0 {
+                    parts.push(tr_count!("app.desktop.notice.total", cumulative));
+                }
+                if streak > 1.0 {
+                    parts.push(tr_count!("app.desktop.notice.streak", streak));
+                }
+                parts.join(" ")
+            };
             js::compact(json!({
                 "kind": "resubscription",
-                "text": format!(
-                    "{name} ha renovado su suscripción con {}.{}{}",
-                    tier_label(data.get("sub_tier"), truthy(&data, "is_prime")),
-                    if cumulative > 1.0 { format!(" ¡Lleva {}!", plural(cumulative, "mes", "meses")) } else { String::new() },
-                    if streak > 1.0 { format!(" Racha de {}.", plural(streak, "mes", "meses")) } else { String::new() }
-                ),
+                "text": text,
                 "amount": amount_or_none(cumulative),
             }))
         }
@@ -1317,66 +1340,90 @@ fn describe_notification(event: &Value) -> Option<Value> {
                 return None;
             }
             let months = number(&data, "duration_months", 1.0);
+            let text = {
+                let tier = tier_label(data.get("sub_tier"), false);
+                let recipient = text(&data, "recipient_user_name")
+                    .or_else(|| text(&data, "recipient_user_login"))
+                    .unwrap_or_else(|| tr!("app.desktop.notice.someoneElse").into());
+                if months > 1.0 {
+                    tr_count!(
+                        "app.desktop.notice.giftMonths",
+                        months,
+                        name = name,
+                        tier = tier,
+                        recipient = recipient
+                    )
+                } else {
+                    tr!(
+                        "app.desktop.notice.gift",
+                        name = name,
+                        tier = tier,
+                        recipient = recipient
+                    )
+                }
+            };
             json!({
                 "kind": "gift",
-                "text": format!(
-                    "{name} ha regalado una suscripción de {}{} a {}.",
-                    tier_label(data.get("sub_tier"), false),
-                    if months > 1.0 { format!(" de {}", plural(months, "mes", "meses")) } else { String::new() },
-                    text(&data, "recipient_user_name")
-                        .or_else(|| text(&data, "recipient_user_login"))
-                        .unwrap_or_else(|| "alguien".into())
-                ),
+                "text": text,
             })
         }
         "community_sub_gift" => {
             let total = number(&data, "total", 1.0);
             let cumulative = number(&data, "cumulative_total", 0.0);
+            let text = {
+                let gifts = tr_count!(
+                    "app.desktop.notice.communityGift",
+                    total,
+                    name = name,
+                    tier = tier_label(data.get("sub_tier"), false)
+                );
+                if cumulative > total {
+                    format!(
+                        "{gifts} {}",
+                        tr_count!("app.desktop.notice.giftedTotal", cumulative)
+                    )
+                } else {
+                    gifts
+                }
+            };
             json!({
                 "kind": "community-gift",
-                "text": format!(
-                    "{name} ha regalado {} de {} a la comunidad.{}",
-                    plural(total, "suscripción", "suscripciones"),
-                    tier_label(data.get("sub_tier"), false),
-                    if cumulative > total {
-                        format!(" ¡Lleva {} en el canal!", plural(cumulative, "regalada", "regaladas"))
-                    } else {
-                        String::new()
-                    }
-                ),
+                "text": text,
                 "amount": js::json_number(total),
             })
         }
         "gift_paid_upgrade" => json!({
             "kind": "subscription",
-            "text": format!("{name} continúa la suscripción que le regaló {}.", gifter(&data)),
+            "text": tr!("app.desktop.notice.giftUpgrade", name = name, gifter = gifter(&data)),
         }),
         "prime_paid_upgrade" => json!({
             "kind": "subscription",
-            "text": format!("{name} ha pasado de Prime a una suscripción de {}.", tier_label(data.get("sub_tier"), false)),
+            "text": tr!("app.desktop.notice.primeUpgrade", name = name, tier = tier_label(data.get("sub_tier"), false)),
         }),
         "pay_it_forward" => json!({
             "kind": "gift",
-            "text": format!("{name} devuelve el favor del regalo de {}.", gifter(&data)),
+            "text": tr!("app.desktop.notice.payForward", name = name, gifter = gifter(&data)),
         }),
         "raid" => {
             let viewers = number(&data, "viewer_count", 0.0);
             json!({
                 "kind": "raid",
-                "text": format!(
-                    "{} está haciendo raid con {}.",
-                    text(&data, "user_name").unwrap_or_else(|| name.clone()),
-                    plural(viewers, "espectador", "espectadores")
+                "text": tr_count!(
+                    "app.desktop.notice.raid",
+                    viewers,
+                    name = text(&data, "user_name").unwrap_or_else(|| name.clone())
                 ),
                 "amount": js::json_number(viewers),
             })
         }
-        "announcement" => json!({ "kind": "announcement", "text": format!("Anuncio de {name}") }),
+        "announcement" => {
+            json!({ "kind": "announcement", "text": tr!("app.desktop.notice.announcement", name = name) })
+        }
         "bits_badge_tier" => {
             let tier = number(&data, "tier", 0.0);
             js::compact(json!({
                 "kind": "bits",
-                "text": format!("{name} ha desbloqueado la insignia de {} bits.", js::es_number(tier)),
+                "text": tr!("app.desktop.notice.bitsBadge", name = name, bits = js::local_number(tier)),
                 "amount": amount_or_none(tier),
             }))
         }
@@ -1391,11 +1438,12 @@ fn describe_notification(event: &Value) -> Option<Value> {
             };
             json!({
                 "kind": "other",
-                "text": format!(
-                    "{name} ha donado {} {} a {}.",
-                    js::es_number(amount),
-                    data.pointer("/amount/currency").filter(|c| !c.is_null()).map(js::string).unwrap_or_default(),
-                    text(&data, "charity_name").unwrap_or_else(|| "una ONG".into())
+                "text": tr!(
+                    "app.desktop.notice.donation",
+                    name = name,
+                    amount = js::local_number(amount),
+                    currency = data.pointer("/amount/currency").filter(|c| !c.is_null()).map(js::string).unwrap_or_default(),
+                    charity = text(&data, "charity_name").unwrap_or_else(|| tr!("app.desktop.notice.charity").into())
                 ),
             })
         }
@@ -1450,7 +1498,7 @@ async fn notification(event: &Value, broadcaster: &str) {
             "id": js::string_or(event.get("chatter_user_id"), ""),
             "username": js::string_or(login, ""),
             "displayName": if anonymous {
-                "Anónimo".to_string()
+                tr!("app.desktop.twitch.anonymous").to_string()
             } else {
                 js::string_or(event.get("chatter_user_name").filter(|v| !v.is_null()).or(login), "")
             },
@@ -1572,11 +1620,15 @@ fn required(value: &str, message: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-const ID_REQUIRED: &str = "El identificador del mensaje es obligatorio.";
-const USER_REQUIRED: &str = "El identificador del usuario es obligatorio.";
+fn id_required() -> &'static str {
+    tr!("desktop.api.theMessageIdentifierIsRequired")
+}
+fn user_required() -> &'static str {
+    tr!("desktop.api.theUserIdentifierIsRequired")
+}
 
 pub async fn delete_message(message_id: &str) -> anyhow::Result<()> {
-    required(message_id, ID_REQUIRED)?;
+    required(message_id, id_required())?;
     let user = authenticated_user().await?;
     let endpoint = format!(
         "/moderation/chat?{}",
@@ -1595,15 +1647,15 @@ pub async fn timeout_user(
     duration: f64,
     reason: Option<&str>,
 ) -> anyhow::Result<Value> {
-    required(user_id, USER_REQUIRED)?;
+    required(user_id, user_required())?;
     if duration.fract() != 0.0 || !(1.0..=1_209_600.0).contains(&duration) {
-        anyhow::bail!("La duración del timeout debe estar entre 1 segundo y 14 días.");
+        anyhow::bail!(tr!("desktop.twitch.theTimeoutMustLastBetween1Second"));
     }
     suspend_user(user_id, Some(duration as i64), reason).await
 }
 
 pub async fn ban_user(user_id: &str, reason: Option<&str>) -> anyhow::Result<Value> {
-    required(user_id, USER_REQUIRED)?;
+    required(user_id, user_required())?;
     suspend_user(user_id, None, reason).await
 }
 
@@ -1628,14 +1680,16 @@ async fn suspend_user(
         data["reason"] = json!(reason);
     }
     let response = request(Method::POST, &endpoint, Some(json!({ "data": data }))).await?;
-    first(&response)
-        .cloned()
-        .ok_or_else(|| anyhow::anyhow!("Twitch no ha devuelto información sobre la suspensión."))
+    first(&response).cloned().ok_or_else(|| {
+        anyhow::anyhow!(tr!(
+            "app.desktop.twitch.twitchDidntReturnInformationAboutTheSuspension"
+        ))
+    })
 }
 
 /// Removes the ban or the timeout of a user.
 pub async fn unban_user(user_id: &str) -> anyhow::Result<()> {
-    required(user_id, USER_REQUIRED)?;
+    required(user_id, user_required())?;
     let moderator = authenticated_user().await?;
     let endpoint = format!(
         "/moderation/bans?{}",
@@ -1678,8 +1732,8 @@ pub async fn user_id_of(login: &str) -> anyhow::Result<Option<String>> {
 }
 
 pub async fn warn_user(user_id: &str, reason: &str) -> anyhow::Result<()> {
-    required(user_id, USER_REQUIRED)?;
-    required(reason, "Debes indicar el motivo de la advertencia.")?;
+    required(user_id, user_required())?;
+    required(reason, tr!("desktop.api.youMustEnterTheReasonForThe"))?;
     let moderator = authenticated_user().await?;
     let endpoint = format!(
         "/moderation/warnings?{}",
@@ -1721,11 +1775,11 @@ pub async fn pinned_message() -> anyhow::Result<Value> {
 
 /// Pins a message: without a duration, until the stream ends; with one, between 30 seconds and 30 minutes.
 pub async fn pin_message(message_id: &str, duration: Option<f64>) -> anyhow::Result<()> {
-    required(message_id, ID_REQUIRED)?;
+    required(message_id, id_required())?;
     if let Some(duration) = duration
         && (duration.fract() != 0.0 || !(30.0..=1800.0).contains(&duration))
     {
-        anyhow::bail!("La duración debe estar entre 30 segundos y 30 minutos.");
+        anyhow::bail!(tr!("desktop.twitch.theDurationMustBeBetween30Seconds"));
     }
     let moderator = authenticated_user().await?;
     let seconds = duration.map(|d| (d as i64).to_string());
@@ -1742,7 +1796,7 @@ pub async fn pin_message(message_id: &str, duration: Option<f64>) -> anyhow::Res
 }
 
 pub async fn unpin_message(message_id: &str) -> anyhow::Result<()> {
-    required(message_id, ID_REQUIRED)?;
+    required(message_id, id_required())?;
     let moderator = authenticated_user().await?;
     let endpoint = format!(
         "/chat/pins?{}",
@@ -1824,9 +1878,9 @@ pub async fn update_stream_info(
     tags: Option<&[String]>,
 ) -> anyhow::Result<()> {
     if !can_edit_stream().await? {
-        return Err(auth_error(
-            "Para cambiar el título o la categoría, vuelve a conectar Twitch en el inicio de Wavyn.",
-        ));
+        return Err(auth_error(tr!(
+            "app.desktop.twitch.toChangeTheTitleOrTheCategory"
+        )));
     }
     let user = authenticated_user().await?;
     let mut body = Map::new();
@@ -1951,14 +2005,14 @@ pub fn chat_modes_patch(changes: &Value) -> anyhow::Result<Value> {
         "slow_mode",
         "slow_mode_wait_time",
         &|n| SLOW_SECONDS.contains(&n),
-        "El modo lento debe estar entre 3 y 120 segundos.",
+        tr!("app.desktop.twitch.slowModeMustBeBetween3And"),
     )?;
     limit(
         "followers",
         "follower_mode",
         "follower_mode_duration",
         &|n| (0..=MAX_FOLLOWER_MINUTES).contains(&n),
-        "El tiempo de seguidor no puede pasar de 3 meses.",
+        tr!("desktop.twitch.theFollowerTimeCantBeLongerThan"),
     )?;
     for (key, mode) in CHAT_MODE_SWITCHES {
         match changes.get(key) {
@@ -1966,11 +2020,11 @@ pub fn chat_modes_patch(changes: &Value) -> anyhow::Result<Value> {
             Some(Value::Bool(on)) => {
                 patch.insert(mode.into(), json!(on));
             }
-            Some(_) => anyhow::bail!("El modo del chat no es válido."),
+            Some(_) => anyhow::bail!(tr!("desktop.twitch.theChatModeIsNotValid")),
         }
     }
     if patch.is_empty() {
-        anyhow::bail!("No hay nada que cambiar.");
+        anyhow::bail!(tr!("desktop.api.thereIsNothingToChange"));
     }
     Ok(Value::Object(patch))
 }
@@ -2016,7 +2070,7 @@ pub async fn chat_modes() -> anyhow::Result<Value> {
 /// Changes the modes of the patch (chat_modes_patch) and returns them all as they are now.
 pub async fn update_chat_modes(patch: Value) -> anyhow::Result<Value> {
     let Some(params) = own_channel().await? else {
-        return Err(auth_error(RECONNECT_FOR_MODES));
+        return Err(auth_error(reconnect_for_modes()));
     };
     let settings = request(
         Method::PATCH,
@@ -2030,7 +2084,7 @@ pub async fn update_chat_modes(patch: Value) -> anyhow::Result<Value> {
 /// Turns the shield mode on or off: the restrictions the channel has prepared in Twitch.
 pub async fn set_shield_mode(active: bool) -> anyhow::Result<()> {
     let Some(params) = own_channel().await? else {
-        return Err(auth_error(RECONNECT_FOR_MODES));
+        return Err(auth_error(reconnect_for_modes()));
     };
     request(
         Method::PUT,
@@ -2041,8 +2095,9 @@ pub async fn set_shield_mode(active: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-const RECONNECT_FOR_MODES: &str =
-    "Para cambiar los modos del chat, vuelve a conectar Twitch en el inicio de Wavyn.";
+fn reconnect_for_modes() -> &'static str {
+    tr!("app.desktop.twitch.toChangeTheChatModesReconnectTwitch")
+}
 
 /// Sends a message to the chat with the connected account (as a reply to `reply_to`). Requires user:write:chat.
 /// Fails, without asking Twitch, if the account lacks the permission: a request without it would disconnect the account.
@@ -2051,17 +2106,21 @@ async fn require_scope(scope: &str) -> anyhow::Result<()> {
     if granted_scopes().await?.iter().any(|s| s == scope) {
         return Ok(());
     }
-    anyhow::bail!(
-        "Vuelve a conectar la cuenta de Twitch en Wavyn para poder hacerlo (falta el permiso {scope})."
-    )
+    anyhow::bail!(tr!(
+        "app.desktop.twitch.reconnectTheTwitchAccountInWavynTo",
+        scope = scope
+    ))
 }
 
 /// The id of a channel by its name, or an error if it doesn't exist.
 async fn channel_id_of(login: &str) -> anyhow::Result<String> {
     let login = login.trim_start_matches('@');
-    user_id_of(login)
-        .await?
-        .ok_or_else(|| anyhow::anyhow!("No existe ningún canal de Twitch llamado {login}."))
+    user_id_of(login).await?.ok_or_else(|| {
+        anyhow::anyhow!(tr!(
+            "app.desktop.twitch.thereIsNoTwitchChannelCalled",
+            login = login
+        ))
+    })
 }
 
 /// Recommends another channel in the chat (a shoutout). Twitch allows one every 2 minutes.
@@ -2088,7 +2147,7 @@ pub async fn create_marker(description: Option<&str>) -> anyhow::Result<()> {
     let mut body = json!({ "user_id": user.id });
     if let Some(description) = description.map(str::trim).filter(|d| !d.is_empty()) {
         if description.chars().count() > 140 {
-            anyhow::bail!("La nota del marcador no puede superar los 140 caracteres.");
+            anyhow::bail!(tr!("desktop.twitch.theMarkerNoteCantBeLongerThan"));
         }
         body["description"] = json!(description);
     }
@@ -2102,7 +2161,7 @@ pub const COMMERCIAL_LENGTHS: [i64; 6] = [30, 60, 90, 120, 150, 180];
 /// Starts an ad break of that many seconds. Only while live.
 pub async fn start_commercial(length: i64) -> anyhow::Result<()> {
     if !COMMERCIAL_LENGTHS.contains(&length) {
-        anyhow::bail!("La pausa publicitaria debe durar 30, 60, 90, 120, 150 o 180 segundos.");
+        anyhow::bail!(tr!("desktop.twitch.theAdBreakMustLast3060"));
     }
     require_scope("channel:edit:commercial").await?;
     let user = authenticated_user().await?;
@@ -2143,7 +2202,7 @@ pub async fn cancel_raid() -> anyhow::Result<()> {
 
 /// Makes a user VIP of the channel, or takes it away.
 pub async fn set_vip(user_id: &str, vip: bool) -> anyhow::Result<()> {
-    required(user_id, USER_REQUIRED)?;
+    required(user_id, user_required())?;
     require_scope("channel:manage:vips").await?;
     let user = authenticated_user().await?;
     let endpoint = format!(
@@ -2157,7 +2216,7 @@ pub async fn set_vip(user_id: &str, vip: bool) -> anyhow::Result<()> {
 
 /// Makes a user moderator of the channel, or takes it away.
 pub async fn set_moderator(user_id: &str, moderator: bool) -> anyhow::Result<()> {
-    required(user_id, USER_REQUIRED)?;
+    required(user_id, user_required())?;
     require_scope("channel:manage:moderators").await?;
     let user = authenticated_user().await?;
     let endpoint = format!(
@@ -2182,7 +2241,7 @@ pub async fn create_clip() -> anyhow::Result<String> {
     let id = first(&response)
         .and_then(|c| c.get("id"))
         .and_then(Value::as_str)
-        .ok_or_else(|| anyhow::anyhow!("Twitch no ha creado el clip."))?;
+        .ok_or_else(|| anyhow::anyhow!(tr!("desktop.twitch.twitchDidntCreateTheClip")))?;
     Ok(format!("https://clips.twitch.tv/{id}"))
 }
 
@@ -2239,7 +2298,7 @@ pub async fn resolve_unban_request(
     approve: bool,
     resolution: Option<&str>,
 ) -> anyhow::Result<()> {
-    required(id, "Falta la solicitud de desbaneo.")?;
+    required(id, tr!("desktop.twitch.theUnbanRequestIsMissing"))?;
     require_scope(UNBAN_SCOPE).await?;
     let mut params = vec![
         ("unban_request_id", id),
@@ -2302,7 +2361,7 @@ pub async fn blocked_terms() -> anyhow::Result<Value> {
 pub async fn add_blocked_term(text: &str) -> anyhow::Result<()> {
     let text = text.trim();
     if !(2..=500).contains(&text.chars().count()) {
-        anyhow::bail!("El término debe tener entre 2 y 500 caracteres.");
+        anyhow::bail!(tr!("desktop.twitch.theTermMustHaveBetween2And"));
     }
     require_scope(TERMS_SCOPE).await?;
     let endpoint = format!("/moderation/blocked_terms?{}", own_moderation().await?);
@@ -2311,7 +2370,7 @@ pub async fn add_blocked_term(text: &str) -> anyhow::Result<()> {
 }
 
 pub async fn remove_blocked_term(id: &str) -> anyhow::Result<()> {
-    required(id, "Falta el término.")?;
+    required(id, tr!("desktop.twitch.theTermIsMissing"))?;
     require_scope(TERMS_SCOPE).await?;
     let endpoint = format!(
         "/moderation/blocked_terms?{}&{}",
@@ -2322,7 +2381,9 @@ pub async fn remove_blocked_term(id: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-const POLL_REQUIRED: &str = "Falta la encuesta o la predicción.";
+fn poll_required() -> &'static str {
+    tr!("desktop.twitch.thePollOrPredictionIsMissing")
+}
 const POLLS_SCOPES: [&str; 2] = ["channel:manage:polls", "channel:manage:predictions"];
 
 /// The last poll and the last prediction of the channel (shared/models/Polls.ts), or `needsReconnect` without the
@@ -2376,17 +2437,22 @@ pub async fn polls() -> anyhow::Result<Value> {
 }
 
 /// The options of a poll or a prediction, checked: from `min` to `max`, of at most 25 characters.
-fn options(list: &[String], min: usize, max: usize, what: &str) -> anyhow::Result<Vec<Value>> {
+fn options(
+    list: &[String],
+    min: usize,
+    max: usize,
+    what: fn(usize, usize) -> String,
+) -> anyhow::Result<Vec<Value>> {
     let list: Vec<&str> = list
         .iter()
         .map(|o| o.trim())
         .filter(|o| !o.is_empty())
         .collect();
     if list.len() < min || list.len() > max {
-        anyhow::bail!("{what} debe tener entre {min} y {max} opciones.");
+        anyhow::bail!(what(min, max));
     }
     if list.iter().any(|o| o.chars().count() > 25) {
-        anyhow::bail!("Cada opción puede tener como mucho 25 caracteres.");
+        anyhow::bail!(tr!("desktop.twitch.eachChoiceCanHave25CharactersAt"));
     }
     Ok(list.iter().map(|o| json!({ "title": o })).collect())
 }
@@ -2394,10 +2460,13 @@ fn options(list: &[String], min: usize, max: usize, what: &str) -> anyhow::Resul
 fn poll_title(title: &str, max: usize) -> anyhow::Result<&str> {
     let title = title.trim();
     if title.is_empty() {
-        anyhow::bail!("Escribe la pregunta.");
+        anyhow::bail!(tr!("desktop.twitch.enterTheQuestion"));
     }
     if title.chars().count() > max {
-        anyhow::bail!("La pregunta puede tener como mucho {max} caracteres.");
+        anyhow::bail!(tr!(
+            "desktop.twitch.theQuestionCanHaveCharactersAtMost",
+            max = max
+        ));
     }
     Ok(title)
 }
@@ -2410,9 +2479,11 @@ pub async fn create_poll(
     points: Option<i64>,
 ) -> anyhow::Result<()> {
     let title = poll_title(title, 60)?;
-    let choices = options(choices, 2, 5, "La encuesta")?;
+    let choices = options(choices, 2, 5, |min, max| {
+        tr!("desktop.poll.options", min = min, max = max)
+    })?;
     if !(15..=1800).contains(&duration) {
-        anyhow::bail!("La encuesta debe durar entre 15 segundos y 30 minutos.");
+        anyhow::bail!(tr!("desktop.twitch.thePollMustLastBetween15Seconds"));
     }
     let user = authenticated_user().await?;
     let mut body = json!({ "broadcaster_id": user.id, "title": title, "choices": choices, "duration": duration });
@@ -2426,9 +2497,9 @@ pub async fn create_poll(
 
 /// Ends the poll: TERMINATED shows the result in the chat; ARCHIVED, doesn't.
 pub async fn end_poll(id: &str, status: &str) -> anyhow::Result<()> {
-    required(id, POLL_REQUIRED)?;
+    required(id, poll_required())?;
     if !matches!(status, "TERMINATED" | "ARCHIVED") {
-        anyhow::bail!("Esa acción de la encuesta no existe.");
+        anyhow::bail!(tr!("desktop.twitch.thatPollActionDoesntExist"));
     }
     let user = authenticated_user().await?;
     request(
@@ -2447,9 +2518,11 @@ pub async fn create_prediction(
     window: i64,
 ) -> anyhow::Result<()> {
     let title = poll_title(title, 45)?;
-    let outcomes = options(outcomes, 2, 10, "La predicción")?;
+    let outcomes = options(outcomes, 2, 10, |min, max| {
+        tr!("desktop.prediction.options", min = min, max = max)
+    })?;
     if !(30..=1800).contains(&window) {
-        anyhow::bail!("Las apuestas deben estar abiertas entre 30 segundos y 30 minutos.");
+        anyhow::bail!(tr!("desktop.twitch.bettingMustBeOpenBetween30Seconds"));
     }
     let user = authenticated_user().await?;
     request(
@@ -2463,16 +2536,16 @@ pub async fn create_prediction(
 
 /// LOCKED closes the bets; RESOLVED gives the points to the `winner`; CANCELED gives them back.
 pub async fn update_prediction(id: &str, status: &str, winner: Option<&str>) -> anyhow::Result<()> {
-    required(id, POLL_REQUIRED)?;
+    required(id, poll_required())?;
     let user = authenticated_user().await?;
     let mut body = json!({ "broadcaster_id": user.id, "id": id, "status": status });
     match status {
         "LOCKED" | "CANCELED" => {}
         "RESOLVED" => match winner.filter(|w| !w.is_empty()) {
             Some(winner) => body["winning_outcome_id"] = json!(winner),
-            None => anyhow::bail!("Elige el resultado ganador."),
+            None => anyhow::bail!(tr!("desktop.twitch.chooseTheWinningOutcome")),
         },
-        _ => anyhow::bail!("Esa acción de la predicción no existe."),
+        _ => anyhow::bail!(tr!("desktop.twitch.thatPredictionActionDoesntExist")),
     }
     request(Method::PATCH, "/predictions", Some(body)).await?;
     Ok(())
@@ -2488,20 +2561,22 @@ pub const ANNOUNCEMENT_COLORS: [&str; 5] = ["primary", "blue", "green", "orange"
 pub async fn send_announcement(text: &str, color: &str) -> anyhow::Result<()> {
     let message = text.trim();
     if message.is_empty() {
-        anyhow::bail!("El anuncio no puede estar vacío.");
+        anyhow::bail!(tr!("app.desktop.twitch.theAnnouncementCantBeEmpty"));
     }
     if message.encode_utf16().count() > 500 {
-        anyhow::bail!("El anuncio no puede superar los 500 caracteres.");
+        anyhow::bail!(tr!("app.desktop.twitch.theAnnouncementCantBeLongerThan500"));
     }
     if !ANNOUNCEMENT_COLORS.contains(&color) {
-        anyhow::bail!("El color del anuncio no es válido.");
+        anyhow::bail!(tr!("app.desktop.twitch.theAnnouncementColorIsNotValid"));
     }
     if !granted_scopes()
         .await?
         .iter()
         .any(|s| s == ANNOUNCEMENT_SCOPE)
     {
-        anyhow::bail!("Vuelve a conectar la cuenta de Twitch para enviar anuncios.");
+        anyhow::bail!(tr!(
+            "app.desktop.twitch.reconnectTheTwitchAccountToSendAnnouncements"
+        ));
     }
     let user = authenticated_user().await?;
     let endpoint = format!(
@@ -2520,10 +2595,10 @@ pub async fn send_announcement(text: &str, color: &str) -> anyhow::Result<()> {
 pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<String> {
     let message = text.trim();
     if message.is_empty() {
-        anyhow::bail!("El mensaje no puede estar vacío.");
+        anyhow::bail!(tr!("desktop.api.theMessageCantBeEmpty"));
     }
     if message.encode_utf16().count() > 500 {
-        anyhow::bail!("El mensaje no puede superar los 500 caracteres.");
+        anyhow::bail!(tr!("app.desktop.kick.theMessageCantBeLongerThan500"));
     }
     let user = authenticated_user().await?;
     let mut body = json!({ "broadcaster_id": user.id, "sender_id": user.id, "message": message });
@@ -2546,7 +2621,10 @@ pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<
                 .filter(|m| !m.is_empty())
                 .map(|m| format!(" {m}"))
                 .unwrap_or_default();
-            anyhow::bail!("Twitch no ha enviado el mensaje.{reason}")
+            anyhow::bail!(tr!(
+                "app.desktop.twitch.twitchDidntSendTheMessage",
+                reason = reason
+            ))
         }
     }
 }

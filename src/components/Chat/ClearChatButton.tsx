@@ -4,6 +4,8 @@ import { Broom } from "lucide-react";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
+import { t } from "@wavyn/core/i18n";
+
 export default function ClearChatButton({ onClear }: Readonly<{ onClear: () => void }>) {
     const { success } = useToast();
 
@@ -11,8 +13,8 @@ export default function ClearChatButton({ onClear }: Readonly<{ onClear: () => v
         onClear();
 
         success({
-            title: "Chat limpiado",
-            message: "Se han eliminado los mensajes de los overlays de chat.",
+            title: t("app.clearChatButton.chatCleared"),
+            message: t("app.clearChatButton.theMessagesHaveBeenRemovedFrom"),
             duration: 3000
         });
     }
@@ -26,8 +28,8 @@ export default function ClearChatButton({ onClear }: Readonly<{ onClear: () => v
             <Broom size={16} />
 
             <span className="panel-danger-action__text">
-                <strong>Limpiar chat</strong>
-                <small>Esto no elimina los mensajes del stream, solo del overlay.</small>
+                <strong>{t("app.clearChatButton.clearChat")}</strong>
+                <small>{t("app.clearChatButton.thisDoesntDeleteTheMessagesFrom")}</small>
             </span>
         </button>
     );

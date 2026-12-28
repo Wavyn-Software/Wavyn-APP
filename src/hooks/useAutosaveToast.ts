@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
+import { t } from "@wavyn/core/i18n";
 import useAutosaveStatus from "@/hooks/useAutosaveStatus";
 
 const TOAST_ID = "autosave";
@@ -19,12 +20,12 @@ export default function useAutosaveToast(saving: boolean) {
 
     useEffect(() => {
         if (status === "saving") {
-            showToast("info", { id: TOAST_ID, title: "Guardando...", loading: true, duration: 0 });
+            showToast("info", { id: TOAST_ID, title: t("streamInfoSection.saving"), loading: true, duration: 0 });
         } else if (status === "saved") {
             showToast("success", {
                 id: TOAST_ID,
-                title: "Cambios guardados",
-                message: "Se han guardado automáticamente.",
+                title: t("app.autosaveToast.changesSaved"),
+                message: t("app.autosaveToast.theyWereSavedAutomatically"),
                 duration: 2000
             });
         }

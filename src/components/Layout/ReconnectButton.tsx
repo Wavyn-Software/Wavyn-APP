@@ -1,5 +1,6 @@
 // src/components/Layout/ReconnectButton.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { LogIn } from "lucide-react";
 import { useRef } from "react";
 
@@ -45,7 +46,7 @@ export default function ReconnectButton({ platform, onConnected, className = "pa
             }}
         >
             <LogIn size={13} />
-            Volver a iniciar sesión en {PLATFORM_LABELS[platform]}
+            {t("app.layout.signInAgain", { platform: PLATFORM_LABELS[platform] })}
         </button>
     );
 }

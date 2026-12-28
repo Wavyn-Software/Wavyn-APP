@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 
+import { t } from "@wavyn/core/i18n";
 import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
 
@@ -36,11 +37,11 @@ export default function AlertsPauseToggle() {
     return (
         <HeaderToggle
             active={!paused}
-            activeLabel="Alertas activas"
-            inactiveLabel="Alertas pausadas"
+            activeLabel={t("app.alertsPauseToggle.alertsOn")}
+            inactiveLabel={t("app.alertsPauseToggle.alertsPaused")}
             activeIcon={Play}
             inactiveIcon={Pause}
-            title={paused ? "Reanudar alertas" : "Pausar alertas"}
+            title={paused ? t("app.alertsPauseToggle.resumeAlerts") : t("app.alertsPauseToggle.pauseAlerts")}
             onToggle={() =>
                 socket.send({
                     type: paused ? MessageType.AlertSchedulerResume : MessageType.AlertSchedulerPause,

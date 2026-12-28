@@ -2,6 +2,7 @@
 
 import { Braces } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { AlertVariable } from "@/shared/alerts/AlertVariable";
 
 interface Props {
@@ -19,7 +20,7 @@ export default function VariablesList({ variables }: Readonly<Props>) {
                 <div className="variables-list-title">
                     <Braces size={14} />
 
-                    <span>Variables disponibles</span>
+                    <span>{t("app.variablesList.availableVariables")}</span>
                 </div>
 
                 <span className="variables-list-count">{variables.length}</span>

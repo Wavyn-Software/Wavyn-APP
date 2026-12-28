@@ -1,5 +1,6 @@
 // shared/overlays/OverlayRegistry.ts
 
+import { t } from "@wavyn/core/i18n";
 import { DEFAULT_CHAT_OVERLAY_SETTINGS } from "@/shared/models/ChatOverlaySettings";
 import { DEFAULT_CUSTOM_CODE_OVERLAY_SETTINGS } from "@/shared/models/CustomCodeOverlaySettings";
 import { DEFAULT_EVENT_OVERLAY_SETTINGS } from "@/shared/models/EventOverlaySettings";
@@ -77,7 +78,9 @@ export const OVERLAYS = {
         settingsKey: SettingsKey.EVENT_OVERLAY,
         defaults: DEFAULT_EVENT_OVERLAY_SETTINGS,
         endpoint: "/api/event",
-        label: "Evento",
+        get label() {
+            return t("app.overlayRegistry.event");
+        },
         updatedMessage: MessageType.EventSettingsUpdated
     },
 
@@ -85,7 +88,9 @@ export const OVERLAYS = {
         settingsKey: SettingsKey.SOCIAL_MEDIA_OVERLAY,
         defaults: DEFAULT_SOCIAL_MEDIA_SETTINGS,
         endpoint: "/api/social-media",
-        label: "Redes Sociales",
+        get label() {
+            return t("app.overlayRegistry.socialMedia");
+        },
         updatedMessage: MessageType.SocialMediaSettingsUpdated
     },
 
@@ -93,7 +98,9 @@ export const OVERLAYS = {
         settingsKey: SettingsKey.POLLS_OVERLAY,
         defaults: DEFAULT_POLLS_OVERLAY_SETTINGS,
         endpoint: "/api/polls/settings",
-        label: "Encuestas",
+        get label() {
+            return t("pollsSection.polls");
+        },
         updatedMessage: MessageType.PollsSettingsUpdated
     },
 
@@ -101,7 +108,9 @@ export const OVERLAYS = {
         settingsKey: SettingsKey.PREDICTIONS_OVERLAY,
         defaults: DEFAULT_PREDICTIONS_OVERLAY_SETTINGS,
         endpoint: "/api/predictions/settings",
-        label: "Predicciones",
+        get label() {
+            return t("pollsSection.predictions");
+        },
         updatedMessage: MessageType.PredictionsSettingsUpdated
     },
 

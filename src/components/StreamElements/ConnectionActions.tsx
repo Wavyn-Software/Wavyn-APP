@@ -1,8 +1,10 @@
 // src/components/StreamElements/ConnectionActions.tsx
 
+import { formatDate } from "@wavyn/core/i18n";
 import { PlugZap, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import useSocket from "@/core/socket/useSocket";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@wavyn/core/lib/api";
@@ -13,8 +15,22 @@ import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 export type ConnectionAction = "check" | "reconnect";
 
 const ACTION_LABELS: Record<ConnectionAction, { done: string; error: string }> = {
-    check: { done: "Estado actualizado", error: "No se pudo actualizar el estado" },
-    reconnect: { done: "Reconectando", error: "No se pudo reconectar" }
+    check: {
+        get done() {
+            return t("app.connectionActions.statusUpdated");
+        },
+        get error() {
+            return t("app.connectionActions.couldntUpdateTheStatus");
+        }
+    },
+    reconnect: {
+        get done() {
+            return t("app.connectionActions.reconnecting");
+        },
+        get error() {
+            return t("app.connectionActions.couldntReconnect");
+        }
+    }
 };
 
 /** De dónde llegan los eventos de la cuenta conectada en Wavyn (canjes, avisos del chat...). */
@@ -23,7 +39,8 @@ export const EVENTS_LABELS: Partial<Record<Platform, string>> = {
     [Platform.Kick]: "Webhooks"
 };
 
-const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const formatTime = (time: number | string) =>
+    formatDate(new Date(time), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /** Estado de la API de Wavyn (server-backend), con la latencia y la última comprobación en el detalle. */
 export function backendIndicator(backend: BackendStatus | undefined): {
@@ -31,20 +48,27 @@ export function backendIndicator(backend: BackendStatus | undefined): {
     text: string;
     detail?: string;
 } {
-    const checked = backend?.checkedAt ? `Última comprobación: ${timeFormat.format(new Date(backend.checkedAt))}` : undefined;
+    const checked = backend?.checkedAt
+        ? t("app.connectionActions.lastCheck", { time: formatTime(backend.checkedAt) })
+        : undefined;
 
     if (!backend || backend.state === "checking") {
-        return { state: "pending", text: "Comprobando" };
+        return { state: "pending", text: t("app.connectionActions.checking") };
     }
 
     if (backend.state === "offline") {
-        return { state: "offline", text: "Sin conexión", detail: checked };
+        return { state: "offline", text: t("app.connectionsOverview.offline"), detail: checked };
     }
 
     return {
         state: "online",
-        text: "Conectada",
-        detail: [backend.latencyMs === null ? null : `Latencia: ${backend.latencyMs} ms`, checked].filter(Boolean).join(" · ")
+        text: t("app.connectionsOverview.connected"),
+        detail: [
+            backend.latencyMs === null ? null : t("app.connectionActions.latencyMs", { latencyMs: backend.latencyMs }),
+            checked
+        ]
+            .filter(Boolean)
+            .join(" · ")
     };
 }
 
@@ -62,7 +86,7 @@ export function useConnectionActions(refresh: () => void) {
     const [running, setRunning] = useState<{ action: ConnectionAction; platform: Platform | null } | null>(null);
 
     async function run(action: ConnectionAction, platform: Platform | null) {
-        const target = platform ? PLATFORM_LABELS[platform] : "todas las plataformas";
+        const target = platform ? PLATFORM_LABELS[platform] : t("app.connectionActions.allPlatforms");
         const labels = ACTION_LABELS[action];
 
         setRunning({ action, platform });
@@ -106,8 +130,8 @@ export default function ConnectionActions({
             <button
                 type="button"
                 className="dashboard-connection-action"
-                title={`Actualizar el estado de ${target} (comprueba las conexiones sin cortarlas)`}
-                aria-label={`Actualizar el estado de ${target}`}
+                title={t("app.connectionActions.updateTheStatusOfChecksThe", { target })}
+                aria-label={t("app.connectionActions.updateTheStatusOf", { target })}
                 disabled={disabled}
                 onClick={() => onRun("check")}
             >
@@ -120,8 +144,8 @@ export default function ConnectionActions({
             <button
                 type="button"
                 className="dashboard-connection-action"
-                title={`Reconectar ${target} (corta y vuelve a conectar)`}
-                aria-label={`Reconectar ${target}`}
+                title={t("app.connectionActions.reconnectDisconnectsAndConnectsAgain", { target })}
+                aria-label={t("app.connectionActions.reconnect", { target })}
                 disabled={disabled}
                 onClick={() => onRun("reconnect")}
             >

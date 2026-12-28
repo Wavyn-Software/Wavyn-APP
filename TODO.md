@@ -2,6 +2,11 @@
 
 ## Pendiente que se puede abordar en el proyecto
 
+Revisar si esto es en el core para todos los proyectos:
+
+-   [ ] Emotes en el multichat (7tv, los propios del streamer y los de la plataforma, como selecctor)??
+-   [ ] Multiples diseños personalizados, no uno solo y el default, ahora poder elegir con un select, eliminar, editar y añadir diseños extra en los overlays y alertas
+
 ## Futuro / dependencias externas
 
 -   [ ] Recibir eventos de borrado de mensajes de Kick; depende de que Kick exponga ese evento. El borrado manual desde la app ya está implementado.

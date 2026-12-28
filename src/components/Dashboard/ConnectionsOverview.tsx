@@ -7,6 +7,7 @@ import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 import { platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import Skeleton from "@wavyn/core/components/ui/Skeleton";
+import { t } from "@wavyn/core/i18n";
 import { ConnectionIndicator, getConnectionState } from "@/components/StreamElements/PlatformConnectionStatus";
 import ConnectionActions, {
     backendIndicator,
@@ -28,12 +29,24 @@ const PLATFORMS: { platform: Platform; icon: SimpleIcon }[] = [
 ];
 
 const APPLICATION_STATES: Record<ApplicationState, string> = {
-    starting: "Iniciando",
-    running: "En ejecución",
-    restarting: "Reiniciando",
-    stopping: "Deteniéndose",
-    stopped: "Detenida",
-    updating: "Actualizando"
+    get starting() {
+        return t("app.connectionsOverview.starting");
+    },
+    get running() {
+        return t("app.connectionsOverview.running");
+    },
+    get restarting() {
+        return t("app.connectionsOverview.restarting");
+    },
+    get stopping() {
+        return t("app.connectionsOverview.stopping");
+    },
+    get stopped() {
+        return t("app.connectionsOverview.stopped");
+    },
+    get updating() {
+        return t("app.connectionsOverview.updating");
+    }
 };
 
 /**
@@ -55,11 +68,11 @@ export default function ConnectionsOverview() {
             <div className="panel-grid panel-grid--4 dashboard-connections">
                 <div className="panel-group connection-group">
                     <h3>
-                        Aplicación
+                        {t("app.connectionsOverview.application")}
 
                         {status && (
                             <ConnectionActions
-                                target="todas las plataformas"
+                                target={t("app.connectionActions.allPlatforms")}
                                 busy={actions.busyFor(null)}
                                 disabled={actions.disabled}
                                 onRun={action => actions.run(action, null)}
@@ -70,13 +83,13 @@ export default function ConnectionsOverview() {
                     {status ? (
                         <>
                             <ConnectionIndicator
-                                label="Conexión"
+                                label={t("app.connectionsOverview.connection")}
                                 state={online ? "online" : "offline"}
-                                text={online ? "Conectada" : "Sin conexión"}
+                                text={online ? t("app.connectionsOverview.connected") : t("app.connectionsOverview.offline")}
                             />
 
                             <ConnectionIndicator
-                                label="Estado"
+                                label={t("app.connectionsOverview.status")}
                                 state={applicationState === "running" ? "online" : "pending"}
                                 text={applicationState ? APPLICATION_STATES[applicationState] : "—"}
                             />
@@ -155,13 +168,17 @@ export default function ConnectionsOverview() {
                                         )}
 
                                         <div>
-                                            <strong>{user?.displayName ?? "Sin cuenta"}</strong>
-                                            <small>{user ? `@${user.login}` : "StreamElements sin conectar"}</small>
+                                            <strong>{user?.displayName ?? t("app.connectionsOverview.noAccount")}</strong>
+                                            <small>
+                                                {user
+                                                    ? `@${user.login}`
+                                                    : t("app.connectionsOverview.streamelementsNotConnected")}
+                                            </small>
                                         </div>
                                     </div>
 
                                     <ConnectionIndicator
-                                        label="Cuenta"
+                                        label={t("app.connectionsOverview.account")}
                                         {...account}
                                     />
 
@@ -172,7 +189,7 @@ export default function ConnectionsOverview() {
 
                                     {events && (
                                         <ConnectionIndicator
-                                            label={EVENTS_LABELS[platform] ?? "Eventos"}
+                                            label={EVENTS_LABELS[platform] ?? t("app.connectionsOverview.events")}
                                             {...events}
                                         />
                                     )}
@@ -194,7 +211,9 @@ export default function ConnectionsOverview() {
                                     >
                                         {/* Configurar: engranaje; conectar: enlace. */}
                                         {platformStatus?.connected ? <Settings size={14} /> : <Link2 size={14} />}
-                                        {platformStatus?.connected ? "Configurar" : `Conectar ${label}`}
+                                        {platformStatus?.connected
+                                            ? t("app.connectionsOverview.setUp")
+                                            : t("app.connectionsOverview.connect", { label })}
                                     </button>
                                 </>
                             ) : (

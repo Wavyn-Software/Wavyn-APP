@@ -1,6 +1,7 @@
 // src/hooks/useFonts.ts
 import { useEffect, useMemo, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import type { Font } from "@/shared/fonts/Font";
 import ServicesConfig from "@/config/services";
 
@@ -25,7 +26,7 @@ export default function useFonts() {
                 });
 
                 if (!response.ok) {
-                    throw new Error(`Error ${response.status} cargando las tipografías.`);
+                    throw new Error(t("app.fonts.errorLoadingTheFonts", { status: response.status }));
                 }
 
                 const data = (await response.json()) as Font[];
@@ -38,7 +39,7 @@ export default function useFonts() {
 
                 console.error("Error cargando Fontsource:", error);
 
-                setError("No se pudieron cargar las tipografías.");
+                setError(t("app.fonts.couldntLoadTheFonts"));
             } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false);

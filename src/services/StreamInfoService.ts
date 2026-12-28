@@ -4,6 +4,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { StreamInfoChanges, StreamInfoPlatform, StreamInfoState } from "@wavyn/core/shared/StreamInfo";
 
+import { t } from "@wavyn/core/i18n";
 import type { PlatformStreamInfo, StreamInfo, StreamInfoResults } from "@/shared/models/StreamInfo";
 
 const PLATFORMS: StreamInfoPlatform[] = [Platform.Twitch, Platform.Kick, Platform.YouTube];
@@ -16,9 +17,9 @@ const MAX_TITLE: Partial<Record<StreamInfoPlatform, number>> = {
 
 /** Por qué no se puede cambiar desde Wavyn (y se abre su página), o null si se puede. */
 function blockedReason(platform: StreamInfoPlatform, info: PlatformStreamInfo): string | null {
-    if (info.needsReconnect) return "A la cuenta le faltan permisos para cambiarlo desde aquí.";
+    if (info.needsReconnect) return t("app.streamInfoService.theAccountIsMissingPermissionsTo");
     if (info.error) return info.error;
-    if (platform === Platform.YouTube && !info.live) return "No hay ningún directo en emisión ni programado.";
+    if (platform === Platform.YouTube && !info.live) return t("app.streamInfoService.thereIsNoStreamLiveOr");
 
     return null;
 }
@@ -55,9 +56,9 @@ export async function saveStreamInfo(platform: StreamInfoPlatform, { title, cate
             platforms: title === undefined ? [] : [platform],
             categories: categoryId === undefined ? {} : { [platform]: categoryId }
         },
-        fallbackError: "No se pudo actualizar el directo."
+        fallbackError: t("streamInfoSection.couldntUpdateTheStream")
     });
     const result = results[platform];
 
-    if (result !== true) throw new Error(result?.error ?? "No se pudo actualizar el directo.");
+    if (result !== true) throw new Error(result?.error ?? t("streamInfoSection.couldntUpdateTheStream"));
 }

@@ -15,6 +15,7 @@ import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
+import { t } from "@wavyn/core/i18n";
 import useEvent from "@/core/events/useEvent";
 import { moderate } from "@/services/ChatModerationService";
 import { getPinnedMessage, pinMessage, sendPinnedMessage, unpinMessage } from "@/services/ChatPinService";
@@ -91,7 +92,10 @@ export function useChatModeration({ remove, removeByUserId, onAction }: Moderati
         // YouTube no avisa por el socket de los mensajes borrados.
         onDeleted: (message: ChatMessage) => {
             if (message.platform === Platform.YouTube) {
-                toast.success({ title: "Mensaje eliminado", message: "El mensaje se eliminó del chat de YouTube." });
+                toast.success({
+                    title: t("app.multiChatActions.messageDeleted"),
+                    message: t("app.multiChatActions.theMessageWasDeletedFromThe")
+                });
             }
         },
         // Los avisos de Twitch con mensaje (renovación, anuncio) son mensajes reales del chat: también se borran en Twitch.

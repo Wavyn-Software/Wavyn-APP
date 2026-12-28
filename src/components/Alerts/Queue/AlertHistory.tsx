@@ -2,6 +2,7 @@
 
 import { History } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { Alert } from "@/shared/models/Alert";
 
 import Pagination from "@wavyn/core/components/ui/Pagination";
@@ -48,7 +49,7 @@ export default function AlertHistory({
                 <div className="alert-list-title">
                     <History size={17} />
 
-                    <h2>Historial</h2>
+                    <h2>{t("app.alertHistory.history")}</h2>
                 </div>
 
                 <span className="alert-list-count">{total}</span>
@@ -62,7 +63,7 @@ export default function AlertHistory({
                 <div className="alert-list-empty">
                     <History size={24} />
 
-                    <span>Todavía no hay alertas en el historial.</span>
+                    <span>{t("app.alertHistory.thereAreNoAlertsInThe")}</span>
                 </div>
             ) : (
                 <div className="alert-list">

@@ -1,5 +1,6 @@
 // src/services/TtsPreviewService.ts
 
+import { t } from "@wavyn/core/i18n";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
 
 export type TtsPreviewState = "idle" | "loading" | "playing";
@@ -82,7 +83,9 @@ class TtsPreviewService {
             if (!response.ok) {
                 const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
-                throw new Error(payload?.error ?? `No se pudo generar el audio (HTTP ${response.status}).`);
+                throw new Error(
+                    payload?.error ?? t("app.ttsPreviewService.couldntGenerateTheAudioHTTP", { status: response.status })
+                );
             }
 
             const blob = await response.blob();

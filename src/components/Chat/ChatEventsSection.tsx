@@ -6,6 +6,7 @@ import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 import { platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import { CHAT_EVENT_COLORS, CHAT_EVENT_ICONS } from "@wavyn/core/lib/chat/chatEvents";
 
+import { t } from "@wavyn/core/i18n";
 import {
     CHAT_EVENT_KINDS_WITH_MESSAGE,
     CHAT_EVENT_KINDS_WITHOUT_MESSAGE,
@@ -16,16 +17,30 @@ import type { ChatEventKind } from "@wavyn/core/shared/ChatMessage";
 
 /** Nombre de cada tipo de aviso en la configuración. */
 const EVENT_LABELS: Record<ChatEventKind, string> = {
-    subscription: "Suscripciones",
-    resubscription: "Renovaciones",
-    gift: "Suscripciones regaladas",
-    "community-gift": "Regalos a la comunidad",
+    get subscription() {
+        return t("app.chatEventsSection.subscriptions");
+    },
+    get resubscription() {
+        return t("app.chatEventsSection.renewals");
+    },
+    get gift() {
+        return t("app.alertRegistry.giftedSubscriptions");
+    },
+    get "community-gift"() {
+        return t("app.chatEventsSection.communityGifts");
+    },
     raid: "Raids",
     bits: "Bits",
     kicks: "KICKs",
-    redemption: "Puntos",
-    announcement: "Anuncios",
-    other: "Otros avisos"
+    get redemption() {
+        return t("chatEvents.points");
+    },
+    get announcement() {
+        return t("app.chatEventsSection.announcements");
+    },
+    get other() {
+        return t("app.chatEventsSection.otherNotices");
+    }
 };
 
 type Column = keyof ChatEventSettings;
@@ -34,15 +49,23 @@ const COLUMNS: { key: Column; title: string; description: string; kinds: ChatEve
     {
         key: "withoutMessage",
         kinds: CHAT_EVENT_KINDS_WITHOUT_MESSAGE,
-        title: "Eventos sin mensaje",
-        description: "Salen en el chat como un mensaje sin contenido. Desactivados, no se muestran."
+        get title() {
+            return t("app.chatEventsSection.eventsWithoutAMessage");
+        },
+        get description() {
+            return t("app.chatEventsSection.theyAppearInTheChatAs");
+        }
     },
     {
         key: "withMessage",
         // Sin los regalos de suscripciones ni los raids: nunca llevan mensaje.
         kinds: CHAT_EVENT_KINDS_WITH_MESSAGE,
-        title: "Eventos con mensaje",
-        description: "El mensaje sale dentro del evento. Desactivados, el mensaje sale como uno normal."
+        get title() {
+            return t("app.chatEventsSection.eventsWithAMessage");
+        },
+        get description() {
+            return t("app.chatEventsSection.theMessageAppearsInsideTheEvent");
+        }
     }
 ];
 
@@ -66,8 +89,8 @@ export default function ChatEventsSection({ value, onChange }: Readonly<Props>) 
 
     return (
         <PanelSection
-            title="Eventos en el chat"
-            description="Suscripciones, regalos, bits, KICKs, puntos... que aparecen en el chat, con y sin mensaje del usuario."
+            title={t("app.chatEventsSection.chatEvents")}
+            description={t("app.chatEventsSection.subscriptionsGiftsBitsKICKsPointsThat")}
         >
             <div className="chat-events-settings">
                 {COLUMNS.map(({ key, title, description, kinds }) => {
@@ -88,7 +111,7 @@ export default function ChatEventsSection({ value, onChange }: Readonly<Props>) 
                                     value={column}
                                     defaultValue={DEFAULT_CHAT_EVENT_SETTINGS[key]}
                                     onReset={() => changeColumn(key, { ...DEFAULT_CHAT_EVENT_SETTINGS[key] })}
-                                    label={`Restablecer ${title.toLowerCase()}`}
+                                    label={t("app.chatEventsSection.reset", { name: title.toLowerCase() })}
                                 />
                             </div>
 
@@ -100,7 +123,7 @@ export default function ChatEventsSection({ value, onChange }: Readonly<Props>) 
                                     onClick={() => changeColumn(key, setAll(column, kinds, true))}
                                 >
                                     <ToggleRight size={14} />
-                                    Activar todos
+                                    {t("app.chatEventsSection.turnAllOn")}
                                 </button>
 
                                 <button
@@ -110,7 +133,7 @@ export default function ChatEventsSection({ value, onChange }: Readonly<Props>) 
                                     onClick={() => changeColumn(key, setAll(column, kinds, false))}
                                 >
                                     <ToggleLeft size={14} />
-                                    Desactivar todos
+                                    {t("app.chatEventsSection.turnAllOff")}
                                 </button>
                             </div>
 

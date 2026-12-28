@@ -46,6 +46,7 @@ import {
 
 import type { SimpleIcon } from "simple-icons";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { t } from "@wavyn/core/i18n";
 import type { SocialMediaIcons } from "@/shared/models/SocialMediaSettings";
 
 interface IconOption {
@@ -264,7 +265,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                         <span>{selected.name}</span>
                     </>
                 ) : (
-                    <span className="icon-picker__placeholder">{value || "Seleccionar icono"}</span>
+                    <span className="icon-picker__placeholder">{value || t("app.iconPicker.selectIcon")}</span>
                 )}
 
                 <ChevronDown
@@ -281,7 +282,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                         ref={popoverRef}
                         className={`icon-picker__popover icon-picker__popover--${position.placement}`}
                         role="dialog"
-                        aria-label="Seleccionar icono"
+                        aria-label={t("app.iconPicker.selectIcon")}
                         style={{
                             position: "fixed",
                             top: position.top,
@@ -302,8 +303,8 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                                 type="text"
                                 value={query}
                                 onChange={event => setQuery(event.target.value)}
-                                placeholder="Buscar icono..."
-                                aria-label="Buscar icono"
+                                placeholder={t("app.iconPicker.searchForAnIcon")}
+                                aria-label={t("app.iconPicker.searchForAnIcon2")}
                                 autoComplete="off"
                                 spellCheck={false}
                             />
@@ -338,7 +339,9 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                                 );
                             })}
 
-                            {filteredIcons.length === 0 && <p className="icon-picker__empty">No se encontraron iconos.</p>}
+                            {filteredIcons.length === 0 && (
+                                <p className="icon-picker__empty">{t("app.iconPicker.noIconsFound")}</p>
+                            )}
                         </div>
                     </div>,
                     document.body

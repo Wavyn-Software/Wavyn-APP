@@ -1,4 +1,5 @@
 // src/routes/dashboard/page.tsx
+import { t } from "@wavyn/core/i18n";
 import ConnectionsOverview from "@/components/Dashboard/ConnectionsOverview";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
@@ -17,20 +18,20 @@ export default function Dashboard() {
         <main className="dashboard">
             <PageHeader
                 title="Dashboard"
-                subtitle="Supervisa las conexiones y la moderación de cada plataforma."
+                subtitle={t("app.dashboard.monitorTheConnectionsAndModerationOf")}
             />
 
             <PanelSection
-                title="Conexiones"
-                description="Estado de la aplicación y de la conexión con StreamElements de cada plataforma."
+                title={t("app.chatConnectionSection.connections")}
+                description={t("app.dashboard.statusOfTheApplicationAndOf")}
                 className="dashboard-connections-section"
             >
                 <ConnectionsOverview />
             </PanelSection>
 
             <PanelSection
-                title="Moderación"
-                description="Conecta tus cuentas para moderar el chat y detectar los mensajes borrados."
+                title={t("app.chatConnectionSection.moderation")}
+                description={t("app.dashboard.connectYourAccountsToModerateThe")}
                 className="dashboard-moderation"
             >
                 <WidgetModerationModal

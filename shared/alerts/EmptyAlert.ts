@@ -1,12 +1,15 @@
 // shared/alerts/EmptyAlert.ts
 
+import { t } from "@wavyn/core/i18n";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { AlertDefinition } from "./AlertDefinition";
 
 const EmptyAlert: AlertDefinition = {
     id: StreamElementsEventType.None,
 
-    title: "Sin alertas",
+    get title() {
+        return t("app.emptyAlert.noAlerts");
+    },
 
     icon: "ℹ️",
 
@@ -15,7 +18,9 @@ const EmptyAlert: AlertDefinition = {
     settings: {
         id: "none",
 
-        title: "Sin alertas",
+        get title() {
+            return t("app.emptyAlert.noAlerts");
+        },
 
         icon: "ℹ️",
 

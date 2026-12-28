@@ -2,6 +2,7 @@
 //! overlays: badges, emotes and the source channel are resolved in parallel, but the messages are sent in the order they
 //! arrived.
 
+use crate::i18n::tr_count;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -261,7 +262,7 @@ async fn twitch(data: &Value) -> Option<Value> {
             .unwrap_or_else(|| "undefined".into());
         message["event"] = json!({
             "kind": "bits",
-            "text": format!("{name} ha enviado {} bits", js::es_number(bits)),
+            "text": tr_count!("app.desktop.notice.bits", bits, name = name),
             "amount": js::json_number(bits),
         });
     }

@@ -1,5 +1,6 @@
 // src/routes/(panel)/panel/activity-feed/page.tsx
 
+import { formatNumber, getLocale, LOCALES, t } from "@wavyn/core/i18n";
 import { Activity, Ban, Clock3, FilterX, type LucideIcon, PlayCircle, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
@@ -44,29 +45,39 @@ interface TypeInfo {
 }
 
 // Iconos y colores: los mismos en todo el proyecto (src/lib/eventIcons.ts).
-const type = (eventType: StreamElementsEventType, filter: string): TypeInfo => ({
-    filter,
+const type = (eventType: StreamElementsEventType, filter: () => string): TypeInfo => ({
+    get filter() {
+        return filter();
+    },
     icon: EVENT_TYPE_ICONS[eventType],
     color: EVENT_TYPE_COLORS[eventType]
 });
 
 const TYPES: Partial<Record<StreamElementsEventType, TypeInfo>> = {
-    [StreamElementsEventType.Follow]: type(StreamElementsEventType.Follow, "Follows"),
-    [StreamElementsEventType.Subscribe]: type(StreamElementsEventType.Subscribe, "Suscripciones"),
-    [StreamElementsEventType.SubscribePrime]: type(StreamElementsEventType.SubscribePrime, "Prime"),
-    [StreamElementsEventType.SubscribeGifted]: type(StreamElementsEventType.SubscribeGifted, "Suscripciones regaladas"),
-    [StreamElementsEventType.Raid]: type(StreamElementsEventType.Raid, "Raids"),
-    [StreamElementsEventType.Tip]: type(StreamElementsEventType.Tip, "Donaciones"),
-    [StreamElementsEventType.Cheer]: type(StreamElementsEventType.Cheer, "Bits"),
+    [StreamElementsEventType.Follow]: type(StreamElementsEventType.Follow, () => "Follows"),
+    [StreamElementsEventType.Subscribe]: type(StreamElementsEventType.Subscribe, () => t("app.chatEventsSection.subscriptions")),
+    [StreamElementsEventType.SubscribePrime]: type(StreamElementsEventType.SubscribePrime, () => "Prime"),
+    [StreamElementsEventType.SubscribeGifted]: type(StreamElementsEventType.SubscribeGifted, () =>
+        t("app.alertRegistry.giftedSubscriptions")
+    ),
+    [StreamElementsEventType.Raid]: type(StreamElementsEventType.Raid, () => "Raids"),
+    [StreamElementsEventType.Tip]: type(StreamElementsEventType.Tip, () => t("app.activityFeed.donations")),
+    [StreamElementsEventType.Cheer]: type(StreamElementsEventType.Cheer, () => "Bits"),
     // Distintos de los bits: mismo icono, color de Kick.
-    [StreamElementsEventType.Kicks]: type(StreamElementsEventType.Kicks, "KICKs"),
-    [StreamElementsEventType.Redemption]: type(StreamElementsEventType.Redemption, "Puntos")
+    [StreamElementsEventType.Kicks]: type(StreamElementsEventType.Kicks, () => "KICKs"),
+    [StreamElementsEventType.Redemption]: type(StreamElementsEventType.Redemption, () => t("chatEvents.points"))
 };
 
 /** Tipos que aparecen en los filtros (referencia estable para el hook). */
 const FILTER_TYPES = Object.keys(TYPES) as StreamElementsEventType[];
 
-const FALLBACK_TYPE: TypeInfo = { filter: "Otros", icon: Activity, color: "#a5b0c2" };
+const FALLBACK_TYPE: TypeInfo = {
+    get filter() {
+        return t("app.activityFeed.other");
+    },
+    icon: Activity,
+    color: "#a5b0c2"
+};
 
 /** Nombre del evento en cada fila (YouTube usa su propia terminología). */
 function typeLabel(alert: Alert) {
@@ -74,21 +85,21 @@ function typeLabel(alert: Alert) {
 
     switch (alert.type) {
         case StreamElementsEventType.Follow:
-            return youtube ? "Suscriptor" : "Follow";
+            return youtube ? t("app.activityFeed.subscriber") : "Follow";
         case StreamElementsEventType.Subscribe:
-            return youtube ? "Miembro" : "Suscripción";
+            return youtube ? t("app.activityFeed.member") : t("userCard.subscription");
         case StreamElementsEventType.SubscribePrime:
             return "Prime";
         case StreamElementsEventType.SubscribeGifted:
-            return youtube ? "Membresías regaladas" : "Subs regaladas";
+            return youtube ? t("app.alertRegistry.giftedMemberships") : t("chatEvents.giftedSubs");
         case StreamElementsEventType.Raid:
             return "Raid";
         case StreamElementsEventType.Tip:
-            return "Donación";
+            return t("app.alertRegistry.donation");
         case StreamElementsEventType.Cheer:
             return "Bits";
         case StreamElementsEventType.Redemption:
-            return "Puntos";
+            return t("chatEvents.points");
         case StreamElementsEventType.Kicks:
             return "KICKs";
         default:
@@ -118,7 +129,7 @@ function formatAmount(amount: number | string, currency = "") {
 
     if (Number.isFinite(value) && /^[A-Z]{3}$/.test(currency)) {
         try {
-            return new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(value);
+            return formatNumber(value, { style: "currency", currency });
         } catch {
             // Código de moneda desconocido: se muestra tal cual.
         }
@@ -130,16 +141,14 @@ function formatAmount(amount: number | string, currency = "") {
     return `${amount}${separator}${currency}`.trim();
 }
 
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("es-ES")} ${count === 1 ? one : many}`;
-
 /** Cifra destacada del evento (importe, bits, espectadores...). */
 function highlight(payload: Payload) {
-    if (payload.redemption) return plural(payload.redemption.cost, "punto", "puntos");
+    if (payload.redemption) return t("app.alertCard.points", { count: payload.redemption.cost });
     if (payload.amount !== undefined && payload.amount !== "") return formatAmount(payload.amount, payload.currency);
-    if (payload.bits !== undefined) return plural(payload.bits, "bit", "bits");
-    if (payload.kicks !== undefined) return plural(payload.kicks, "KICK", "KICKs");
-    if (payload.viewers !== undefined) return plural(payload.viewers, "espectador", "espectadores");
-    if (payload.count !== undefined) return `×${payload.count.toLocaleString("es-ES")}`;
+    if (payload.bits !== undefined) return t("app.alertCard.bits", { count: payload.bits });
+    if (payload.kicks !== undefined) return t("app.alertCard.kicks", { count: payload.kicks });
+    if (payload.viewers !== undefined) return t("app.alertCard.viewers", { count: payload.viewers });
+    if (payload.count !== undefined) return `×${formatNumber(payload.count)}`;
 
     return null;
 }
@@ -152,33 +161,47 @@ function details(alert: Alert, payload: Payload) {
     if (payload.gift) parts.push(payload.gift);
 
     if (payload.tier && payload.tier !== "prime" && alert.type === StreamElementsEventType.Subscribe) {
-        parts.push(`Nivel ${payload.tier}`);
+        parts.push(t("app.activityFeed.tier", { tier: payload.tier }));
     }
 
     if (payload.months && payload.months > 1) {
-        parts.push(plural(payload.months, "mes", "meses"));
+        parts.push(t("app.alertCard.months", { count: payload.months }));
     }
 
     return parts.join(" · ");
 }
 
 const STATUS: Partial<Record<AlertStatus, { label: string; icon: LucideIcon }>> = {
-    [AlertStatus.Pending]: { label: "En cola", icon: Clock3 },
-    [AlertStatus.Playing]: { label: "En pantalla", icon: PlayCircle },
-    [AlertStatus.Cancelled]: { label: "Cancelada", icon: Ban }
+    [AlertStatus.Pending]: {
+        get label() {
+            return t("app.activityFeed.inQueue");
+        },
+        icon: Clock3
+    },
+    [AlertStatus.Playing]: {
+        get label() {
+            return t("app.activityFeed.onScreen");
+        },
+        icon: PlayCircle
+    },
+    [AlertStatus.Cancelled]: {
+        get label() {
+            return t("app.alertCard.canceled");
+        },
+        icon: Ban
+    }
 };
 
 // ================================================================
 // Fechas
 // ================================================================
 
-const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto", style: "long" });
-
 function relativeTime(timestamp: number, now: number) {
     const seconds = Math.round((timestamp - now) / 1000);
     const abs = Math.abs(seconds);
+    const relativeFormat = new Intl.RelativeTimeFormat(LOCALES[getLocale()].format, { numeric: "auto", style: "long" });
 
-    if (abs < 5) return "ahora";
+    if (abs < 5) return relativeFormat.format(0, "second");
     if (abs < 60) return relativeFormat.format(seconds, "second");
     if (abs < 3600) return relativeFormat.format(Math.round(seconds / 60), "minute");
     if (abs < 86400) return relativeFormat.format(Math.round(seconds / 3600), "hour");
@@ -216,7 +239,7 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
     const amount = highlight(payload);
     const extra = details(alert, payload);
     const message = payload.message?.trim();
-    const user = payload.user?.displayName || payload.user?.username || "Anónimo";
+    const user = payload.user?.displayName || payload.user?.username || t("app.activityFeed.anonymous");
 
     return (
         <ActivityFeedItem
@@ -247,8 +270,8 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
                         <button
                             type="button"
                             className="activity-feed__replay"
-                            title="Volver a reproducir"
-                            aria-label={`Volver a reproducir la alerta de ${user}`}
+                            title={t("app.alertCard.playAgain")}
+                            aria-label={t("app.activityFeed.playSAlertAgain", { user })}
                             onClick={() => onReplay(alert)}
                         >
                             <RotateCcw size={13} />
@@ -306,10 +329,10 @@ export default function ActivityFeedPanel() {
         try {
             await apiRequest(`/api/alerts/${alert.id}/replay`, { method: "POST" });
 
-            toast.success({ title: "Alerta añadida a la cola" });
+            toast.success({ title: t("app.activityFeed.alertAddedToTheQueue") });
         } catch (error) {
             toast.error({
-                title: "No se pudo repetir la alerta",
+                title: t("app.alerts.couldntReplayTheAlert"),
                 message: error instanceof Error ? error.message : undefined
             });
         }
@@ -324,16 +347,16 @@ export default function ActivityFeedPanel() {
                     className="panel-input panel-text"
                     type="search"
                     value={feed.search}
-                    placeholder="Buscar usuario o mensaje..."
-                    aria-label="Buscar usuario o mensaje"
+                    placeholder={t("app.activityFeed.searchForAUserOrMessage")}
+                    aria-label={t("app.activityFeed.searchForAUserOrMessage2")}
                     onChange={event => feed.setSearch(event.target.value)}
                 />
 
                 {feed.search && (
                     <button
                         type="button"
-                        title="Borrar búsqueda"
-                        aria-label="Borrar búsqueda"
+                        title={t("app.activityFeed.clearSearch")}
+                        aria-label={t("app.activityFeed.clearSearch")}
                         onClick={() => feed.setSearch("")}
                     >
                         <X size={13} />
@@ -344,7 +367,7 @@ export default function ActivityFeedPanel() {
             <div
                 className="activity-feed__filters"
                 role="group"
-                aria-label="Filtrar por plataforma"
+                aria-label={t("app.activityFeed.filterByPlatform")}
             >
                 {Object.values(Platform).map(platform => (
                     <ToggleChip
@@ -352,8 +375,8 @@ export default function ActivityFeedPanel() {
                         active={!filters.hiddenPlatforms.includes(platform)}
                         title={
                             filters.hiddenPlatforms.includes(platform)
-                                ? `Mostrar ${PLATFORM_LABELS[platform]}`
-                                : `Ocultar ${PLATFORM_LABELS[platform]}`
+                                ? t("app.activityFeed.show", { value: PLATFORM_LABELS[platform] })
+                                : t("app.activityFeed.hide", { value: PLATFORM_LABELS[platform] })
                         }
                         onClick={() =>
                             feed.setFilters(current => ({
@@ -375,11 +398,11 @@ export default function ActivityFeedPanel() {
                     <button
                         type="button"
                         className="activity-feed__clear"
-                        title="Volver a mostrar todo"
+                        title={t("app.activityFeed.showEverythingAgain")}
                         onClick={feed.clearFilters}
                     >
                         <FilterX size={13} />
-                        <span>Limpiar</span>
+                        <span>{t("app.activityFeed.clear")}</span>
                     </button>
                 )}
             </div>
@@ -387,7 +410,7 @@ export default function ActivityFeedPanel() {
             <div
                 className="activity-feed__filters activity-feed__filters--types"
                 role="group"
-                aria-label="Filtrar por tipo de evento"
+                aria-label={t("app.activityFeed.filterByEventType")}
             >
                 {(Object.entries(TYPES) as [StreamElementsEventType, TypeInfo][]).map(([type, info]) => {
                     const Icon = info.icon;
@@ -398,8 +421,8 @@ export default function ActivityFeedPanel() {
                             active={!filters.hiddenTypes.includes(type)}
                             title={
                                 filters.hiddenTypes.includes(type)
-                                    ? `Mostrar ${info.filter.toLowerCase()}`
-                                    : `Ocultar ${info.filter.toLowerCase()}`
+                                    ? t("app.activityFeed.show2", { name: info.filter.toLowerCase() })
+                                    : t("app.activityFeed.hide2", { name: info.filter.toLowerCase() })
                             }
                             onClick={() =>
                                 feed.setFilters(current => ({ ...current, hiddenTypes: toggle(current.hiddenTypes, type) }))
@@ -423,12 +446,12 @@ export default function ActivityFeedPanel() {
     return (
         <PanelPage
             icon={Activity}
-            title="Feed de actividad"
+            title={t("app.getMetadata.activityFeed")}
             className="activity-feed"
             toolbar={toolbar}
             actions={
                 <>
-                    <span className="panel-pill">{feed.total.toLocaleString("es-ES")} eventos</span>
+                    <span className="panel-pill">{t("app.activityFeed.events", { count: feed.total })}</span>
 
                     <AlertsPauseToggle />
                 </>
@@ -437,11 +460,13 @@ export default function ActivityFeedPanel() {
             {feed.loading ? (
                 <SkeletonList count={8} />
             ) : feed.error && feed.items.length === 0 ? (
-                <p className="panel-empty">No se pudo cargar el feed de actividad.</p>
+                <p className="panel-empty">{t("app.activityFeed.couldntLoadTheActivityFeed")}</p>
             ) : feed.items.length === 0 ? (
                 <div className="activity-feed__empty">
                     <Activity size={22} />
-                    <span>{hasFilters ? "Ningún evento coincide con los filtros." : "Todavía no hay actividad."}</span>
+                    <span>
+                        {hasFilters ? t("app.activityFeed.noEventMatchesTheFilters") : t("app.activityFeed.thereIsNoActivityYet")}
+                    </span>
 
                     {hasFilters && (
                         <button
@@ -450,7 +475,7 @@ export default function ActivityFeedPanel() {
                             onClick={feed.clearFilters}
                         >
                             <FilterX size={14} />
-                            Quitar filtros
+                            {t("app.activityFeed.clearFilters")}
                         </button>
                     )}
                 </div>

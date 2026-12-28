@@ -1,14 +1,7 @@
 // src/components/Alerts/Queue/AlertCard.tsx
 
-import {
-    Ban,
-    CheckCircle2,
-    Clock3,
-    PlayCircle,
-    RotateCcw,
-    Trash2,
-    User
-} from "lucide-react";
+import { formatDate, t } from "@wavyn/core/i18n";
+import { Ban, CheckCircle2, Clock3, PlayCircle, RotateCcw, Trash2, User } from "lucide-react";
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
@@ -64,32 +57,32 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
     function getTypeTitle() {
         switch (alertKey) {
             case "youtube.follow":
-                return "Nuevo suscriptor";
+                return t("app.alertCard.newSubscriber");
             case "youtube.subscribe":
-                return "Membresía";
+                return t("app.alertRegistry.membership");
             case "youtube.subscribe-gifted":
-                return "Membresía regalada";
+                return t("app.alertRegistry.giftedMembership");
         }
 
         switch (alert.type) {
             case StreamElementsEventType.Follow:
-                return "Nuevo follow";
+                return t("app.alertCard.newFollow");
             case StreamElementsEventType.Subscribe:
-                return "Suscripción";
+                return t("userCard.subscription");
             case StreamElementsEventType.SubscribeGifted:
-                return "Suscripción regalada";
+                return t("app.alertRegistry.giftedSubscription");
             case StreamElementsEventType.SubscribePrime:
-                return "Suscripción Prime";
+                return t("app.alertRegistry.primeSubscription");
             case StreamElementsEventType.Raid:
                 return "Raid";
             case StreamElementsEventType.Tip:
-                return "Donación";
+                return t("app.alertRegistry.donation");
             case StreamElementsEventType.Cheer:
                 return "Cheer";
             case StreamElementsEventType.Kicks:
                 return "KICKs";
             case StreamElementsEventType.Redemption:
-                return "Puntos";
+                return t("chatEvents.points");
             default:
                 return alert.type;
         }
@@ -113,28 +106,28 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
             case AlertStatus.Pending:
                 return {
                     icon: <Clock3 size={12} />,
-                    label: "Pendiente",
+                    label: t("moderationLogList.pending"),
                     className: "pending"
                 };
 
             case AlertStatus.Playing:
                 return {
                     icon: <PlayCircle size={12} />,
-                    label: "Reproduciendo",
+                    label: t("app.alertCard.playing"),
                     className: "playing"
                 };
 
             case AlertStatus.Completed:
                 return {
                     icon: <CheckCircle2 size={12} />,
-                    label: "Completada",
+                    label: t("app.alertCard.completed"),
                     className: "completed"
                 };
 
             case AlertStatus.Cancelled:
                 return {
                     icon: <Ban size={12} />,
-                    label: "Cancelada",
+                    label: t("app.alertCard.canceled"),
                     className: "cancelled"
                 };
         }
@@ -144,7 +137,7 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
         const details: string[] = [];
 
         if (payload.months) {
-            details.push(`${payload.months} ${payload.months === 1 ? "mes" : "meses"}`);
+            details.push(t("app.alertCard.months", { count: payload.months }));
         }
 
         if (payload.tier) {
@@ -152,7 +145,7 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
         }
 
         if (payload.viewers !== undefined) {
-            details.push(`${payload.viewers} espectadores`);
+            details.push(t("app.alertCard.viewers", { count: payload.viewers }));
         }
 
         if (payload.amount) {
@@ -160,25 +153,25 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
         }
 
         if (payload.bits !== undefined) {
-            details.push(`${payload.bits} bits`);
+            details.push(t("app.alertCard.bits", { count: payload.bits }));
         }
 
         if (payload.count !== undefined) {
-            details.push(`${payload.count} ${payload.count === 1 ? "suscripción" : "suscripciones"} regaladas`);
+            details.push(t("app.alertCard.gifted", { count: payload.count }));
         }
 
         return details;
     }
 
     function formatTime(timestamp: number) {
-        return new Intl.DateTimeFormat("es-ES", {
+        return formatDate(new Date(timestamp), {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit"
-        }).format(new Date(timestamp));
+        });
     }
 
     const typeData = getTypeData();
@@ -246,8 +239,8 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
                             <button
                                 type="button"
                                 className="alert-card-cancel"
-                                title="Quitar de pendientes"
-                                aria-label="Quitar alerta de pendientes"
+                                title={t("app.alertCard.removeFromPending")}
+                                aria-label={t("app.alertCard.removeAlertFromPending")}
                                 onClick={() => onCancel(alert)}
                             >
                                 <Trash2 size={13} />
@@ -258,8 +251,8 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
                             <button
                                 type="button"
                                 className="alert-card-replay"
-                                title="Volver a reproducir"
-                                aria-label="Volver a reproducir alerta"
+                                title={t("app.alertCard.playAgain")}
+                                aria-label={t("app.alertCard.playAlertAgain")}
                                 onClick={() => onReplay(alert)}
                             >
                                 <RotateCcw size={13} />

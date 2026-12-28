@@ -1,5 +1,6 @@
 // src/routes/(panel)/panel/multi-chat/page.tsx
 
+import { formatDate, t } from "@wavyn/core/i18n";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     ArrowDown,
@@ -101,7 +102,7 @@ function PausedStatus({
                     <span className="multi-chat-panel__cursor-count-value">{countdown}</span>
                 </span>
 
-                <span className="multi-chat-panel__scroll-paused-label">Chat pausado por el cursor del ratón</span>
+                <span className="multi-chat-panel__scroll-paused-label">{t("chatView.chatPausedByTheMousePointer")}</span>
             </>
         );
     }
@@ -115,7 +116,7 @@ function PausedStatus({
                 />
 
                 <span className="multi-chat-panel__scroll-paused-label">
-                    {reason === "scroll" ? "Chat pausado por el desplazamiento" : "Chat pausado por el cursor del ratón"}
+                    {reason === "scroll" ? t("chatView.chatPausedByScrolling") : t("chatView.chatPausedByTheMousePointer")}
                 </span>
             </>
         );
@@ -228,25 +229,29 @@ export default function MultiChatPanel() {
                 <>
                     <HeaderToggle
                         active={showStream}
-                        activeLabel="Directo"
-                        inactiveLabel="Directo"
+                        activeLabel={t("app.multiChat.stream")}
+                        inactiveLabel={t("app.multiChat.stream")}
                         activeIcon={Radio}
                         inactiveIcon={Radio}
-                        title={showStream ? "Ocultar la información del directo" : "Cambiar el título y la categoría del directo"}
+                        title={
+                            showStream
+                                ? t("app.multiChat.hideTheStreamInformation")
+                                : t("app.multiChat.changeTheStreamTitleAndCategory")
+                        }
                         onToggle={() => toggleSection("stream")}
                     />
 
                     {canPinTwitch && (
                         <HeaderToggle
                             active={showModeration}
-                            activeLabel="Moderación"
-                            inactiveLabel="Moderación"
+                            activeLabel={t("app.chatConnectionSection.moderation")}
+                            inactiveLabel={t("app.chatConnectionSection.moderation")}
                             activeIcon={Gavel}
                             inactiveIcon={Gavel}
                             title={
                                 showModeration
-                                    ? "Ocultar la moderación del chat"
-                                    : "Solicitudes de desbaneo y términos bloqueados del chat"
+                                    ? t("app.multiChat.hideTheChatModeration")
+                                    : t("app.multiChat.unbanRequestsAndBlockedTermsOf")
                             }
                             onToggle={() => toggleSection("moderation")}
                         />
@@ -254,21 +259,21 @@ export default function MultiChatPanel() {
 
                     <HeaderToggle
                         active={showModes}
-                        activeLabel="Modos del chat"
-                        inactiveLabel="Modos del chat"
+                        activeLabel={t("app.multiChat.chatModes")}
+                        inactiveLabel={t("app.multiChat.chatModes")}
                         activeIcon={MessageSquareLock}
                         inactiveIcon={MessageSquareLock}
-                        title={showModes ? "Ocultar los modos del chat" : "Mostrar los modos del chat"}
+                        title={showModes ? t("app.multiChat.hideTheChatModes") : t("app.multiChat.showTheChatModes")}
                         onToggle={() => toggleSection("modes")}
                     />
 
                     <HeaderToggle
                         active={showConfiguration}
-                        activeLabel="Configuración"
-                        inactiveLabel="Configuración"
+                        activeLabel={t("app.getMetadata.settings")}
+                        inactiveLabel={t("app.getMetadata.settings")}
                         activeIcon={Wrench}
                         inactiveIcon={Wrench}
-                        title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
+                        title={showConfiguration ? t("app.multiChat.hideSettings") : t("app.multiChat.showSettings")}
                         onToggle={() => toggleSection("configuration")}
                     />
                 </>
@@ -302,7 +307,7 @@ export default function MultiChatPanel() {
                     <StreamInfoSection
                         load={loadStreamInfo}
                         save={saveStreamInfo}
-                        emptyText="Conecta Twitch, Kick o YouTube en el inicio de Wavyn para cambiar el directo."
+                        emptyText={t("app.multiChat.connectTwitchKickOrYouTubeOn")}
                         reconnect={(platform, reload) => (
                             <ReconnectButton
                                 platform={platform}
@@ -386,10 +391,11 @@ export default function MultiChatPanel() {
                         </span>
 
                         <small>
-                            Fijado en Twitch ·{" "}
                             {pinned.endsAt
-                                ? `hasta las ${new Date(pinned.endsAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
-                                : "hasta el final del directo"}
+                                ? t("chatView.pinnedUntil", {
+                                      time: formatDate(new Date(pinned.endsAt), { hour: "2-digit", minute: "2-digit" })
+                                  })
+                                : t("chatView.pinnedUntilEnd")}
                         </small>
                     </div>
 
@@ -398,7 +404,7 @@ export default function MultiChatPanel() {
                         onClick={() => void unpin()}
                     >
                         <PinOff size={13} />
-                        Desfijar
+                        {t("chatView.unpin")}
                     </button>
                 </div>
             )}
@@ -415,8 +421,8 @@ export default function MultiChatPanel() {
                     {timeline.length === 0 && heldAutoModMessages.length === 0 && (
                         <div className="multi-chat-panel__empty">
                             <MessageSquareText size={28} />
-                            <strong>Esperando mensajes</strong>
-                            <span>Los mensajes de las plataformas activas aparecerán aquí.</span>
+                            <strong>{t("chatView.waitingForMessages")}</strong>
+                            <span>{t("chatView.messagesFromTheActivePlatformsWill")}</span>
                         </div>
                     )}
 
@@ -481,7 +487,7 @@ export default function MultiChatPanel() {
                                     <div className="multi-chat-panel__author">
                                         <PlatformBadge platform={Platform.Twitch} />
                                         <strong className="multi-chat-panel__author-name">{message.user.displayName}:</strong>
-                                        <span className="multi-chat-panel__automod-label">Retenido por AutoMod</span>
+                                        <span className="multi-chat-panel__automod-label">{t("chatView.heldByAutoMod")}</span>
                                     </div>
 
                                     <div className="multi-chat-panel__message-text">{message.message}</div>
@@ -492,7 +498,7 @@ export default function MultiChatPanel() {
                                             onClick={() => void resolveAutoModMessage(message, "ALLOW")}
                                             disabled={resolvingAutoModId !== null}
                                         >
-                                            <Check size={14} /> Aprobar
+                                            <Check size={14} /> {t("chatView.approve")}
                                         </button>
 
                                         <button
@@ -500,7 +506,7 @@ export default function MultiChatPanel() {
                                             onClick={() => void resolveAutoModMessage(message, "DENY")}
                                             disabled={resolvingAutoModId !== null}
                                         >
-                                            <X size={14} /> Denegar
+                                            <X size={14} /> {t("chatView.deny")}
                                         </button>
                                     </div>
                                 </div>
@@ -525,14 +531,14 @@ export default function MultiChatPanel() {
 
                         {scroll.hasNewMessages && (
                             <span className="multi-chat-panel__scroll-paused-count">
-                                {scroll.newMessagesCount} mensajes nuevos
+                                {t("chatView.newMessages", { count: scroll.newMessagesCount })}
                             </span>
                         )}
                     </span>
 
                     <span className="multi-chat-panel__scroll-paused-hover">
                         <ArrowDown size={12} />
-                        <span>Desplazarse al final del chat</span>
+                        <span>{t("chatView.scrollToTheEndOfThe")}</span>
                     </span>
                 </button>
             )}
@@ -544,7 +550,7 @@ export default function MultiChatPanel() {
                     sanctions={userCard.sanctions}
                     messages={userCard.messages}
                     messagesLoading={userCard.loading}
-                    reconnect="Vuelve a conectar Twitch en el inicio de Wavyn"
+                    reconnect={t("app.multiChat.reconnectTwitchOnTheWavynHome")}
                     actions={getUserActions(userCard.message)}
                     onAction={action => {
                         if (!userCard.message) return;

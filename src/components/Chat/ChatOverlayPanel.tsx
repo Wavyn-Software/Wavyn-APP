@@ -3,6 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSection";
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatEventsSection from "@/components/Chat/ChatEventsSection";
@@ -74,12 +75,12 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
             {appearance}
 
             <PanelSection
-                title="Eliminar mensajes después de un tiempo"
-                description="Establece el tiempo de vida de los mensajes. 0 = ∞ (no se elimina)."
+                title={t("app.chatOverlayPanel.deleteMessagesAfterAWhile")}
+                description={t("app.chatOverlayPanel.setsTheLifetimeOfTheMessages")}
             >
                 <NumberField
-                    label="Tiempo de vida de los mensajes"
-                    unit="segundos"
+                    label={t("app.chatOverlayPanel.messageLifetime")}
+                    unit={t("app.common.seconds")}
                     min={0}
                     value={settings.messageTimeout}
                     defaultValue={defaults.messageTimeout}
@@ -88,27 +89,27 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
             </PanelSection>
 
             <FontStyleField
-                title="Autor"
+                title={t("app.chatOverlayPanel.author")}
                 value={settings.authorStyle}
                 defaultValue={defaults.authorStyle}
                 onChange={values => patch("authorStyle", values as Partial<T["authorStyle"]>)}
             />
 
             <FontStyleField
-                title="Mensaje"
+                title={t("moderationModals.message")}
                 value={settings.messageStyle}
                 defaultValue={defaults.messageStyle}
                 onChange={values => patch("messageStyle", values as Partial<T["messageStyle"]>)}
             />
 
             <PanelSection
-                title="Imágenes"
-                description="Tamaño y fuentes de los emotes y los badges."
+                title={t("app.chatOverlayPanel.images")}
+                description={t("app.chatOverlayPanel.sizeAndSourcesOfTheEmotes")}
             >
                 <div className="panel-grid panel-grid--2">
                     <PanelGroup title="Emotes">
                         <SwitchField
-                            label="Usar emotes de 7TV"
+                            label={t("app.chatOverlayPanel.use7TVEmotes")}
                             value={settings.enableEmote["7TV"]}
                             defaultValue={defaults.enableEmote["7TV"]}
                             onChange={value => patch("enableEmote", { "7TV": value } as Partial<T["enableEmote"]>)}

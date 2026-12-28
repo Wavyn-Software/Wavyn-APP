@@ -2,6 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
 import { AlignmentField, ColorField, NumberField, OpacityField } from "@wavyn/core/components/Panel/Fields";
 import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
@@ -9,9 +10,24 @@ import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSect
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 const BUBBLES = [
-    { title: "Burbuja del broadcaster", prefix: "broadcaster" },
-    { title: "Burbuja de los usuarios", prefix: "viewer" },
-    { title: "Burbuja de los mensajes", prefix: "message" }
+    {
+        get title() {
+            return t("app.chat.broadcasterBubble");
+        },
+        prefix: "broadcaster"
+    },
+    {
+        get title() {
+            return t("app.chat.userBubble");
+        },
+        prefix: "viewer"
+    },
+    {
+        get title() {
+            return t("app.chat.messageBubble");
+        },
+        prefix: "message"
+    }
 ] as const;
 
 export default function ChatPanel() {
@@ -26,8 +42,8 @@ export default function ChatPanel() {
             overlay="chat"
             appearance={
                 <PanelSection
-                    title="Burbujas"
-                    description="Configuración de las burbujas del chat."
+                    title={t("app.chat.bubbles")}
+                    description={t("app.chat.settingsOfTheChatBubbles")}
                 >
                     <div className="panel-grid panel-grid--3">
                         {BUBBLES.map(({ title, prefix }) => (
@@ -38,12 +54,12 @@ export default function ChatPanel() {
                                 <OpacityField {...bind(`${prefix}BubbleOpacity`)} />
 
                                 <ColorField
-                                    label="Color de la burbuja"
+                                    label={t("app.chat.bubbleColor")}
                                     {...bind(`${prefix}BubbleColor`)}
                                 />
 
                                 <AlignmentField
-                                    label="Posición de la burbuja"
+                                    label={t("app.chat.bubblePosition")}
                                     {...bind(`${prefix}BubblePosition`)}
                                 />
                             </PanelGroup>
@@ -54,14 +70,14 @@ export default function ChatPanel() {
             emoteFields={
                 <>
                     <NumberField
-                        label="Altura de los emotes en el mensaje"
+                        label={t("app.chat.emoteHeightInTheMessage")}
                         unit="px"
                         min={1}
                         {...bind("imageHeight")}
                     />
 
                     <NumberField
-                        label="Altura de los emotes de solo emote"
+                        label={t("app.chat.emoteHeightForEmoteOnlyMessages")}
                         unit="px"
                         min={1}
                         {...bind("emoteTypeImageHeight")}
@@ -71,14 +87,14 @@ export default function ChatPanel() {
             badgeFields={
                 <>
                     <NumberField
-                        label="Altura de los badges del broadcaster"
+                        label={t("app.chat.broadcasterBadgeHeight")}
                         unit="px"
                         min={1}
                         {...bind("broadcasterBadgeHeight")}
                     />
 
                     <NumberField
-                        label="Altura de los badges de los usuarios"
+                        label={t("app.chat.userBadgeHeight")}
                         unit="px"
                         min={1}
                         {...bind("viewerBadgeHeight")}

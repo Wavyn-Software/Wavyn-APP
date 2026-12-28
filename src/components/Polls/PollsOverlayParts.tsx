@@ -3,6 +3,7 @@
 // Lo común de los overlays de la encuesta (src/routes/(overlay)/polls) y de la predicción
 // (src/routes/(overlay)/predictions): la consulta a Twitch, los momentos de cada una y las filas con sus barras.
 
+import { formatNumber } from "@wavyn/core/i18n";
 import { motion } from "framer-motion";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
@@ -34,7 +35,7 @@ export type Phase = "live" | "ended" | "locked" | "resolved" | "canceled";
 
 export const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export const formatNumber = (value: number) => value.toLocaleString("es-ES");
+export { formatNumber };
 
 export const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
 

@@ -6,6 +6,8 @@ import { apiRequest } from "@wavyn/core/lib/api";
 
 import type { Platform } from "@wavyn/core/shared/Platform";
 
+import { t } from "@wavyn/core/i18n";
+
 export interface ChannelReward {
     id: string;
     title: string;
@@ -38,7 +40,7 @@ export default function useChannelRewards(platform: Platform, enabled: boolean) 
         setUnavailable(null);
 
         apiRequest<{ rewards: ChannelReward[]; unavailable?: string }>(`/api/rewards?platform=${platform}`, {
-            fallbackError: "No se pudieron cargar las recompensas."
+            fallbackError: t("app.channelRewards.couldntLoadTheRewards")
         })
             .then(data => {
                 if (cancelled) return;

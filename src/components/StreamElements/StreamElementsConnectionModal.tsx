@@ -1,5 +1,6 @@
 // src/components/StreamElements/StreamElementsConnectionModal.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Check, ExternalLink, Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -79,7 +80,10 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
     async function connect(channelId: string) {
         await StreamElementsConnectionService.connect(platform, jwt, channelId);
 
-        showSuccess({ title: "Conexión exitosa", message: `${platformName} se ha conectado correctamente.` });
+        showSuccess({
+            title: t("app.streamElementsConnectionModal.connectedSuccessfully"),
+            message: t("app.streamElementsConnectionModal.hasBeenConnectedSuccessfully", { platform: platformName })
+        });
 
         onClose();
     }
@@ -94,7 +98,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                 const { channels: found } = await StreamElementsConnectionService.test(platform, jwt);
 
                 if (!found.length) {
-                    throw new Error(`No se encontró ningún canal de ${platformName}.`);
+                    throw new Error(t("app.streamElementsConnectionModal.noChannelWasFound", { platform: platformName }));
                 }
 
                 if (found.length === 1) {
@@ -105,9 +109,9 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                 setChannels(found);
                 setSelectedChannelId(found[0]._id);
             },
-            "Comprobando el JWT...",
-            "Error de conexión",
-            "No se pudo conectar con StreamElements."
+            t("app.streamElementsConnectionModal.checkingTheJWT"),
+            t("app.streamElementsConnectionModal.connectionError"),
+            t("app.streamElementsConnectionModal.couldntConnectToStreamElements")
         );
     }
 
@@ -115,9 +119,9 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
         if (selectedChannelId) {
             void run(
                 () => connect(selectedChannelId),
-                "Conectando el canal...",
-                "Error de conexión",
-                "No se pudo conectar con StreamElements."
+                t("app.streamElementsConnectionModal.connectingTheChannel"),
+                t("app.streamElementsConnectionModal.connectionError"),
+                t("app.streamElementsConnectionModal.couldntConnectToStreamElements")
             );
         }
     }
@@ -127,13 +131,16 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
             async () => {
                 await StreamElementsConnectionService.disconnect(platform);
 
-                showSuccess({ title: "Cuenta desconectada", message: `${platformName} se ha desconectado correctamente.` });
+                showSuccess({
+                    title: t("app.streamElementsConnectionModal.accountDisconnected"),
+                    message: t("app.streamElementsConnectionModal.hasBeenDisconnectedSuccessfully", { platform: platformName })
+                });
 
                 onClose();
             },
-            "Desconectando...",
-            "Error al desconectar",
-            "No se pudo desconectar StreamElements."
+            t("app.streamElementsConnectionModal.disconnecting"),
+            t("app.streamElementsConnectionModal.errorDisconnecting"),
+            t("app.streamElementsConnectionModal.couldntDisconnectStreamElements")
         );
     }
 
@@ -149,7 +156,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
     return (
         <Modal
             open={open}
-            title={`Conexión con ${platformName}`}
+            title={t("app.streamElementsConnectionModal.connectionWith", { platform: platformName })}
             onClose={onClose}
             size="md"
         >
@@ -179,11 +186,13 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                 <span>@{user.login}</span>
                             </div>
 
-                            <div className="streamelements-modal-badge streamelements-modal-badge--connected">Conectado</div>
+                            <div className="streamelements-modal-badge streamelements-modal-badge--connected">
+                                {t("app.streamElementsConnectionModal.connected")}
+                            </div>
                         </div>
 
                         <p className="streamelements-modal-description">
-                            {platformName} está configurado correctamente. Puedes actualizar el JWT o desconectar la cuenta.
+                            {t("app.streamElements.configured", { platform: platformName })}
                         </p>
 
                         <div className="streamelements-modal-actions">
@@ -194,7 +203,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             >
                                 <Pencil size={16} />
 
-                                <span>Actualizar JWT</span>
+                                <span>{t("app.streamElementsConnectionModal.updateJWT")}</span>
                             </button>
 
                             <button
@@ -205,19 +214,16 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             >
                                 <Trash2 size={16} />
 
-                                <span>Desconectar</span>
+                                <span>{t("app.streamElementsConnectionModal.disconnect")}</span>
                             </button>
                         </div>
                     </>
                 ) : channels.length > 1 ? (
                     <>
                         <div className="streamelements-modal-channel-header">
-                            <strong>Selecciona un canal</strong>
+                            <strong>{t("app.streamElementsConnectionModal.selectAChannel")}</strong>
 
-                            <p>
-                                Esta cuenta de StreamElements tiene varios canales de {platformName}. Selecciona el que quieres
-                                utilizar para las alertas.
-                            </p>
+                            <p>{t("app.streamElements.severalChannels", { platform: platformName })}</p>
                         </div>
 
                         <div className="streamelements-modal-channels">
@@ -260,7 +266,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             >
                                 <X size={16} />
 
-                                <span>Volver</span>
+                                <span>{t("app.streamElementsConnectionModal.back")}</span>
                             </button>
 
                             <button
@@ -271,14 +277,14 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             >
                                 <Save size={16} />
 
-                                <span>Conectar canal</span>
+                                <span>{t("app.streamElementsConnectionModal.connectChannel")}</span>
                             </button>
                         </div>
                     </>
                 ) : (
                     <>
                         <p className="streamelements-modal-description">
-                            Introduce el JWT de StreamElements para conectar {platformName}.
+                            {t("app.streamElements.enterJwt", { platform: platformName })}
                         </p>
 
                         <div className="streamelements-modal-field">
@@ -290,7 +296,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                     type={showJwt ? "text" : "password"}
                                     value={jwt}
                                     autoComplete="off"
-                                    placeholder="Pega aquí tu JWT..."
+                                    placeholder={t("app.streamElementsConnectionModal.pasteYourJWTHere")}
                                     onChange={event => setJwt(event.target.value)}
                                 />
 
@@ -305,7 +311,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
 
                         <div className="streamelements-modal-help">
                             <div className="streamelements-modal-help-header">
-                                <strong>¿Dónde obtengo el JWT?</strong>
+                                <strong>{t("app.streamElementsConnectionModal.whereDoIGetTheJWT")}</strong>
 
                                 <Link
                                     className="streamelements-modal-link"
@@ -313,16 +319,17 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    <span>Ir a StreamElements</span>
+                                    <span>{t("app.streamElementsConnectionModal.goToStreamElements")}</span>
 
                                     <ExternalLink size={14} />
                                 </Link>
                             </div>
 
                             <p>
-                                StreamElements → <code>Imagen de Perfil</code> → <code>Seleccionar el canal</code> →{" "}
-                                <code>Imagen de Perfil</code> → <code>My Account</code> → <code>Canales</code> →{" "}
-                                <code>JWT Token</code>
+                                StreamElements → <code>{t("app.streamElementsConnectionModal.profilePicture")}</code> →{" "}
+                                <code>{t("app.streamElementsConnectionModal.selectTheChannel")}</code> →{" "}
+                                <code>{t("app.streamElementsConnectionModal.profilePicture")}</code> → <code>My Account</code> →{" "}
+                                <code>{t("app.streamElementsConnectionModal.channels")}</code> → <code>JWT Token</code>
                             </p>
                         </div>
 
@@ -335,7 +342,7 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             >
                                 <X size={16} />
 
-                                <span>Cancelar</span>
+                                <span>{t("common.cancel")}</span>
                             </button>
 
                             <button
@@ -346,7 +353,11 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                             >
                                 <Save size={16} />
 
-                                <span>{connected ? "Actualizar JWT" : "Comprobar JWT"}</span>
+                                <span>
+                                    {connected
+                                        ? t("app.streamElementsConnectionModal.updateJWT")
+                                        : t("app.streamElementsConnectionModal.checkJWT")}
+                                </span>
                             </button>
                         </div>
                     </>

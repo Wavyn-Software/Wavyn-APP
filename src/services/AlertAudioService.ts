@@ -1,5 +1,6 @@
 // src/services/AlertAudioService.ts
 
+import { t } from "@wavyn/core/i18n";
 import { isPlural, resolvePluralText } from "@/lib/alertText";
 import { resolveAssetUrl } from "@/lib/assetUrl";
 
@@ -153,7 +154,7 @@ class AlertAudioService {
                 () => {
                     cleanup();
 
-                    reject(new Error("No se pudo reproducir el audio TTS."));
+                    reject(new Error(t("app.alertAudioService.couldntPlayTheTTSAudio")));
                 },
                 {
                     once: true

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Check, ChevronDown, LoaderCircle, Play, Search, Square, Volume2 } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { TikTokVoice, TtsVoice } from "@/shared/models/TtsVoice";
 
 interface Props {
@@ -145,14 +146,14 @@ export default function TtsVoiceSelector({
         const isCurrentPreview = previewVoiceId === voice.id;
 
         if (isCurrentPreview && previewState === "loading") {
-            return `Cargando ${voice.name}`;
+            return t("app.ttsVoiceSelector.loading", { name: voice.name });
         }
 
         if (isCurrentPreview && previewState === "playing") {
-            return `Parar ${voice.name}`;
+            return t("app.ttsVoiceSelector.stop", { name: voice.name });
         }
 
-        return `Probar ${voice.name}`;
+        return t("app.ttsVoiceSelector.test", { name: voice.name });
     }
 
     return (
@@ -174,10 +175,10 @@ export default function TtsVoiceSelector({
 
                 <span className="tts-voice-selector-trigger-value">
                     {loading
-                        ? "Cargando voces..."
+                        ? t("app.ttsVoiceSelector.loadingVoices")
                         : selectedVoice
                           ? `${selectedVoice.name} (${selectedVoice.language})`
-                          : "Selecciona una voz..."}
+                          : t("app.ttsVoiceSelector.selectAVoice")}
                 </span>
 
                 <ChevronDown
@@ -194,7 +195,7 @@ export default function TtsVoiceSelector({
                         <input
                             ref={searchRef}
                             type="search"
-                            placeholder="Buscar voz..."
+                            placeholder={t("app.ttsVoiceSelector.searchForAVoice")}
                             value={search}
                             onChange={event => setSearch(event.target.value)}
                         />
@@ -243,7 +244,9 @@ export default function TtsVoiceSelector({
                                         } ${isPlaying ? "tts-voice-selector-option-preview--playing" : ""}`}
                                         aria-label={getPreviewLabel(voice)}
                                         title={
-                                            !testText.trim() ? "Introduce un texto para probar la voz" : getPreviewLabel(voice)
+                                            !testText.trim()
+                                                ? t("app.ttsVoiceSelector.enterATextToTestThe")
+                                                : getPreviewLabel(voice)
                                         }
                                         disabled={!testText.trim() || isLoading}
                                         onClick={event => previewVoice(event, voice)}
@@ -255,7 +258,7 @@ export default function TtsVoiceSelector({
                         })}
 
                         {!loading && filteredVoices.length === 0 && (
-                            <div className="tts-voice-selector-message">No se encontraron voces.</div>
+                            <div className="tts-voice-selector-message">{t("app.ttsVoiceSelector.noVoicesFound")}</div>
                         )}
                     </div>
                 </div>

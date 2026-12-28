@@ -2,6 +2,8 @@
 
 import { Switch } from "@wavyn/core/components/Panel/Fields";
 
+import { t } from "@wavyn/core/i18n";
+
 export default function CustomModeSwitch({
     checked,
     onChange
@@ -9,11 +11,11 @@ export default function CustomModeSwitch({
     return (
         <div className="panel-callout panel-callout--switch">
             <div>
-                <strong>Usar diseño personalizado</strong>
+                <strong>{t("app.customModeSwitch.useCustomDesign")}</strong>
                 <span>
                     {checked
-                        ? "Este código reemplaza el diseño visual predeterminado."
-                        : "Puedes editar y guardar el código; se usará cuando actives el diseño personalizado."}
+                        ? t("app.customModeSwitch.thisCodeReplacesTheDefaultVisual")
+                        : t("app.customModeSwitch.youCanEditAndSaveThe")}
                 </span>
             </div>
 

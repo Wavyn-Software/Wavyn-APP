@@ -1,5 +1,6 @@
 // src/components/Polls/PollsOverlayPanel.tsx
 
+import { t } from "@wavyn/core/i18n";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
 import type { LucideIcon } from "lucide-react";
 
@@ -25,28 +26,59 @@ type StyleKey = "titleStyle" | "optionStyle";
 /** Los textos de cada panel. */
 const TEXTS = {
     polls: {
-        title: "Encuestas",
-        overlayDescription: "Al terminar se ve el resultado unos segundos, con un efecto, y desaparece.",
-        hideResults: "Ocultar los votos hasta que termine",
-        order: "Orden de las opciones",
-        accent: "Barras y efecto al terminar"
+        get title() {
+            return t("pollsSection.polls");
+        },
+        get overlayDescription() {
+            return t("app.pollsOverlayPanel.whenItEndsTheResultIs");
+        },
+        get hideResults() {
+            return t("app.pollsOverlayPanel.hideTheVotesUntilItEnds");
+        },
+        get order() {
+            return t("app.pollsOverlayPanel.orderOfTheChoices");
+        },
+        get accent() {
+            return t("app.pollsOverlayPanel.barsAndEndEffect");
+        }
     },
     predictions: {
-        title: "Predicciones",
-        overlayDescription:
-            "Al cerrarse las apuestas se ve lo apostado unos segundos y desaparece; vuelve al resolverse, con el ganador.",
-        hideResults: "Ocultar lo apostado hasta cerrar las apuestas",
-        order: "Orden de los resultados",
-        accent: "Efecto al terminar"
+        get title() {
+            return t("pollsSection.predictions");
+        },
+        get overlayDescription() {
+            return t("app.pollsOverlayPanel.whenBettingClosesTheBetsAre");
+        },
+        get hideResults() {
+            return t("app.pollsOverlayPanel.hideTheBetsUntilBettingCloses");
+        },
+        get order() {
+            return t("app.pollsOverlayPanel.orderOfTheOutcomes");
+        },
+        get accent() {
+            return t("app.pollsOverlayPanel.endEffect");
+        }
     }
 } as const;
 
 const ORDER_OPTIONS = [
-    { value: "original", label: "Como se creó", description: "Las opciones no se mueven." },
+    {
+        value: "original",
+        get label() {
+            return t("app.pollsOverlayPanel.asCreated");
+        },
+        get description() {
+            return t("app.pollsOverlayPanel.theChoicesDontMove");
+        }
+    },
     {
         value: "ranking",
-        label: "La más votada primero",
-        description: "Se reordenan con una animación según van cambiando los votos."
+        get label() {
+            return t("app.pollsOverlayPanel.mostVotedFirst");
+        },
+        get description() {
+            return t("app.pollsOverlayPanel.theyAreReorderedWithAnAnimation");
+        }
     }
 ];
 
@@ -55,7 +87,7 @@ function OrderField({ label, value, defaultValue, onChange }: Readonly<FieldBind
     return (
         <PanelField
             label={label}
-            description="Solo con más de dos opciones."
+            description={t("app.pollsOverlayPanel.onlyWithMoreThanTwoChoices")}
             reset={{ value, defaultValue, onReset: () => onChange(defaultValue) }}
         >
             <Select
@@ -137,7 +169,7 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
 
                 <div className="panel-row">
                     <NumberField
-                        label="Ancho"
+                        label={t("app.pollsOverlayPanel.width")}
                         unit="px"
                         min={240}
                         max={1200}
@@ -146,7 +178,7 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
                     />
 
                     <NumberField
-                        label="Resultado en pantalla"
+                        label={t("app.pollsOverlayPanel.resultOnScreen")}
                         unit="s"
                         min={0}
                         max={300}
@@ -155,10 +187,10 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
                 </div>
             </PanelSection>
 
-            <PanelSection title="Colores">
+            <PanelSection title={t("app.pollsOverlayPanel.colors")}>
                 <div className="panel-row">
                     <ColorField
-                        label="Fondo"
+                        label={t("app.pollsOverlayPanel.background")}
                         {...bind("backgroundColor")}
                     />
 
@@ -169,19 +201,19 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
                 </div>
 
                 <OpacityField
-                    label="Opacidad del fondo"
+                    label={t("app.pollsOverlayPanel.backgroundOpacity")}
                     {...bind("backgroundOpacity")}
                 />
             </PanelSection>
 
             <FontStyleField
-                title="Pregunta"
+                title={t("pollsSection.question")}
                 {...styleProps("titleStyle")}
             />
 
             <FontStyleField
-                title="Opciones"
-                description="Las opciones, con sus porcentajes."
+                title={t("app.pollsOverlayPanel.choices")}
+                description={t("app.pollsOverlayPanel.theChoicesWithTheirPercentages")}
                 {...styleProps("optionStyle")}
             />
         </PanelPage>

@@ -7,8 +7,25 @@ use super::db;
 
 /// The default values (shared/settings/defaults.json), inserted when missing.
 const DEFAULTS: &str = include_str!("../../../shared/settings/defaults.json");
+/// The texts of the alerts in English: what they start with when the app is installed in English.
+const ENGLISH_DEFAULTS: &str = include_str!("../../../shared/settings/defaults.en.json");
+
+/// The default values, with the texts in the language of the user.
+pub fn defaults() -> serde_json::Map<String, serde_json::Value> {
+    let mut defaults: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(DEFAULTS).unwrap_or_default();
+    if crate::i18n::language() == "en" {
+        defaults.extend(
+            serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(ENGLISH_DEFAULTS)
+                .unwrap_or_default(),
+        );
+    }
+    defaults
+}
 
 pub const AUTO_START: &str = "application.auto_start";
+/// The language, for the page: the one that counts is the one of the registry (i18n.rs).
+pub const LANGUAGE: &str = "application.language";
 pub const AUTO_OPEN_BROWSER: &str = "application.auto_open_browser";
 /// The history of moderation also goes to server-backend, for the moderators (Wavyn - Moderation).
 pub const SHARE_MODERATION_LOG: &str = "application.share_moderation_log";
@@ -28,8 +45,7 @@ pub fn se_key(platform: &str, field: &str) -> String {
 }
 
 pub fn initialize_defaults() -> rusqlite::Result<()> {
-    let defaults: serde_json::Map<String, serde_json::Value> =
-        serde_json::from_str(DEFAULTS).unwrap_or_default();
+    let defaults = defaults();
     let now = db::now_ms();
     db::with_mut(|db| {
         let transaction = db.transaction()?;

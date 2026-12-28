@@ -4,6 +4,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 
 import type { Platform } from "@wavyn/core/shared/Platform";
 
+import { t } from "@wavyn/core/i18n";
 import type { StreamElementsChannel } from "@/shared/models/StreamElementsUser";
 
 class StreamElementsConnectionService {
@@ -11,7 +12,7 @@ class StreamElementsConnectionService {
         return apiRequest<{ success: true; channels: StreamElementsChannel[] }>("/api/streamelements/test", {
             method: "POST",
             body: { platform, jwt },
-            fallbackError: "No se pudo comprobar la conexión con StreamElements."
+            fallbackError: t("app.streamElementsConnectionService.couldntCheckTheStreamElementsConnection")
         });
     }
 
@@ -19,7 +20,7 @@ class StreamElementsConnectionService {
         await apiRequest("/api/streamelements/connect", {
             method: "POST",
             body: { platform, jwt, channelId },
-            fallbackError: "No se pudo conectar con StreamElements."
+            fallbackError: t("app.streamElementsConnectionModal.couldntConnectToStreamElements")
         });
     }
 
@@ -27,7 +28,7 @@ class StreamElementsConnectionService {
         await apiRequest("/api/streamelements/disconnect", {
             method: "DELETE",
             body: { platform },
-            fallbackError: "No se pudo desconectar StreamElements."
+            fallbackError: t("app.streamElementsConnectionModal.couldntDisconnectStreamElements")
         });
     }
 }

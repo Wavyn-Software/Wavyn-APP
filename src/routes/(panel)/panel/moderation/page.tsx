@@ -1,5 +1,6 @@
 // src/routes/(panel)/panel/moderation/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { ShieldCheck, ShieldOff, UserCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
@@ -34,10 +35,30 @@ const PLATFORM_ICONS: Record<Platform, { icon: SimpleIcon; color: string }> = {
 };
 
 const KINDS: { kind: ModerationLogKind; label: string }[] = [
-    { kind: "all", label: "Todo" },
-    { kind: "sanctions", label: "Sanciones" },
-    { kind: "messages", label: "Mensajes" },
-    { kind: "channel", label: "Ajustes" }
+    {
+        kind: "all",
+        get label() {
+            return t("app.moderation.all");
+        }
+    },
+    {
+        kind: "sanctions",
+        get label() {
+            return t("userCard.sanctions");
+        }
+    },
+    {
+        kind: "messages",
+        get label() {
+            return t("userCard.messages");
+        }
+    },
+    {
+        kind: "channel",
+        get label() {
+            return t("app.moderation.settings");
+        }
+    }
 ];
 
 /** Quién ha hecho qué en el canal: sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo. */
@@ -96,7 +117,7 @@ export default function ModerationPanel() {
             <div
                 className="activity-feed__filters"
                 role="group"
-                aria-label="Filtrar por plataforma"
+                aria-label={t("app.activityFeed.filterByPlatform")}
             >
                 <button
                     type="button"
@@ -104,7 +125,7 @@ export default function ModerationPanel() {
                     aria-pressed={platform === null}
                     onClick={() => filter(() => setPlatform(null))}
                 >
-                    Todas
+                    {t("app.moderation.all2")}
                 </button>
 
                 {Object.values(Platform).map(value => (
@@ -128,7 +149,7 @@ export default function ModerationPanel() {
             <div
                 className="activity-feed__filters activity-feed__filters--types"
                 role="group"
-                aria-label="Filtrar por tipo de acción"
+                aria-label={t("app.moderation.filterByActionType")}
             >
                 {KINDS.map(option => (
                     <button
@@ -148,7 +169,7 @@ export default function ModerationPanel() {
     return (
         <PanelPage
             icon={ShieldCheck}
-            title="Moderación"
+            title={t("app.chatConnectionSection.moderation")}
             className="activity-feed moderation-log"
             toolbar={toolbar}
             actions={
@@ -157,25 +178,25 @@ export default function ModerationPanel() {
                         <>
                             <HeaderToggle
                                 active={tool === "unban"}
-                                activeLabel="Desbaneos"
-                                inactiveLabel="Desbaneos"
+                                activeLabel={t("app.moderation.unbans")}
+                                inactiveLabel={t("app.moderation.unbans")}
                                 activeIcon={UserCheck}
                                 inactiveIcon={UserCheck}
-                                title="Solicitudes de desbaneo de Twitch"
+                                title={t("app.moderation.twitchUnbanRequests")}
                                 onToggle={() => toggleTool("unban")}
                             />
                             <HeaderToggle
                                 active={tool === "terms"}
-                                activeLabel="Términos bloqueados"
-                                inactiveLabel="Términos bloqueados"
+                                activeLabel={t("blockedTermsSection.blockedTerms")}
+                                inactiveLabel={t("blockedTermsSection.blockedTerms")}
                                 activeIcon={ShieldOff}
                                 inactiveIcon={ShieldOff}
-                                title="Términos bloqueados del chat de Twitch"
+                                title={t("app.moderation.blockedTermsOfTheTwitchChat")}
                                 onToggle={() => toggleTool("terms")}
                             />
                         </>
                     )}
-                    {data && <span className="panel-pill">{data.total.toLocaleString("es-ES")} acciones</span>}
+                    {data && <span className="panel-pill">{t("app.moderationPanel.actions", { count: data.total })}</span>}
                 </>
             }
         >
@@ -210,14 +231,14 @@ export default function ModerationPanel() {
             {!data && !error ? (
                 <SkeletonList count={8} />
             ) : error && !data?.items.length ? (
-                <p className="panel-empty">No se pudo cargar el historial de moderación.</p>
+                <p className="panel-empty">{t("app.moderation.couldntLoadTheModerationHistory")}</p>
             ) : !data?.items.length ? (
                 <div className="activity-feed__empty">
                     <ShieldCheck size={22} />
                     <span>
                         {kind === "all" && platform === null
-                            ? "Todavía no hay acciones de moderación."
-                            : "Ninguna acción coincide con los filtros."}
+                            ? t("app.moderation.thereAreNoModerationActionsYet")
+                            : t("app.moderation.noActionMatchesTheFilters")}
                     </span>
                 </div>
             ) : (

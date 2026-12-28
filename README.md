@@ -118,6 +118,14 @@ pull request hacia `dev` después de pasar `pnpm typecheck` y `pnpm build`; si t
 Cada push a `dev` sube la versión con GitHub Actions según los mensajes de los commits, y crea la etiqueta y la release. Con
 `[skip ci]` en el mensaje no lo hace.
 
+El changelog sale en todos los idiomas: en español, el asunto del commit; en inglés, una línea al final del mensaje:
+
+```text
+feat(chat): emotes de 7TV en el Multi Chat
+
+Changelog-en: feat(chat): 7TV emotes in the Multi Chat
+```
+
 `pnpm desktop:dist` integra `dev` en `main`, crea el instalador, lo sube y avisa a las aplicaciones abiertas. Usa estas
 variables de `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `REDIS_WS_URL` y `REDIS_TOKEN`.
 

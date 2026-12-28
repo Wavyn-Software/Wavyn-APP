@@ -4,6 +4,8 @@ import { Platform } from "@wavyn/core/shared/Platform";
 import { apiRequest } from "@wavyn/core/lib/api";
 import type { PinnedMessage } from "@wavyn/core/lib/chat/pin";
 
+import { t } from "@wavyn/core/i18n";
+
 /**
  * Fijar mensajes del chat. Solo Twitch lo permite por API: Kick no tiene
  * endpoint público para fijar y la API de YouTube tampoco.
@@ -11,7 +13,7 @@ import type { PinnedMessage } from "@wavyn/core/lib/chat/pin";
 const ENDPOINT = "/api/twitch/pin";
 
 function request<T>(method: "GET" | "POST" | "PUT" | "DELETE", body?: object): Promise<T> {
-    return apiRequest<T>(ENDPOINT, { method, body, fallbackError: "No se pudo completar la acción en Twitch." });
+    return apiRequest<T>(ENDPOINT, { method, body, fallbackError: t("app.chatPinService.theActionCouldNotBeCompleted") });
 }
 
 export async function getPinnedMessage(): Promise<PinnedMessage | null> {

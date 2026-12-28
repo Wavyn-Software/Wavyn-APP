@@ -2,6 +2,7 @@
 
 import { Play, Square } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
@@ -27,7 +28,7 @@ export default function AssetPreview({ asset, playing, progress, currentTime, du
     return (
         <div className="asset-preview">
             <div className="asset-preview-header">
-                <span>Seleccionado</span>
+                <span>{t("app.assetPreview.selected")}</span>
 
                 <strong>{asset.name}</strong>
             </div>
@@ -50,12 +51,12 @@ export default function AssetPreview({ asset, playing, progress, currentTime, du
                             {playing ? (
                                 <>
                                     <Square size={18} />
-                                    Detener
+                                    {t("app.assetPreview.stop")}
                                 </>
                             ) : (
                                 <>
                                     <Play size={18} />
-                                    Reproducir
+                                    {t("app.assetPreview.play")}
                                 </>
                             )}
                         </button>

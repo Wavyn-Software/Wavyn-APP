@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
+
 interface Props {
     open: boolean;
 
@@ -18,7 +20,7 @@ interface Props {
 
 export default function RenameAssetModal({
     open,
-    title = "Renombrar archivo",
+    title = t("app.renameAssetModal.renameFile"),
     value,
     loading = false,
     onCancel,
@@ -80,7 +82,7 @@ export default function RenameAssetModal({
 
                 <div className="confirm-modal-content">
                     <label className="confirm-modal-input">
-                        <span>Nombre</span>
+                        <span>{t("kickRewardsSection.name")}</span>
 
                         <input
                             autoFocus
@@ -104,7 +106,7 @@ export default function RenameAssetModal({
                         disabled={loading}
                         onClick={onCancel}
                     >
-                        Cancelar
+                        {t("common.cancel")}
                     </button>
 
                     <button
@@ -113,7 +115,7 @@ export default function RenameAssetModal({
                         disabled={loading || name.trim() === ""}
                         onClick={handleConfirm}
                     >
-                        {loading ? "Guardando..." : "Guardar"}
+                        {loading ? t("streamInfoSection.saving") : t("kickRewardsSection.save")}
                     </button>
                 </div>
             </div>

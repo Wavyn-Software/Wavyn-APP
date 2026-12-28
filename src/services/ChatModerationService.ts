@@ -6,6 +6,8 @@ import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { apiRequest } from "@wavyn/core/lib/api";
 import type { ModerationAction } from "@wavyn/core/lib/chat/moderation";
 
+import { t } from "@wavyn/core/i18n";
+
 const ENDPOINTS: Partial<Record<Platform, string>> = {
     [Platform.Twitch]: "/api/twitch/moderation",
     [Platform.Kick]: "/api/kick/moderation",
@@ -13,8 +15,7 @@ const ENDPOINTS: Partial<Record<Platform, string>> = {
 };
 
 type ModerationRequest =
-    | CoreModerationRequest
-    | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY"; heldMessage: AutoModMessage };
+    CoreModerationRequest | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY"; heldMessage: AutoModMessage };
 
 /**
  * Envía una acción de moderación a la API de la plataforma.
@@ -24,12 +25,12 @@ export async function moderate(platform: Platform, request: ModerationRequest): 
     const endpoint = ENDPOINTS[platform];
 
     if (!endpoint) {
-        throw new Error(`La moderación no está disponible en ${platform}.`);
+        throw new Error(t("app.chatModerationService.moderationIsNotAvailableOn", { platform }));
     }
 
     await apiRequest(endpoint, {
         method: "POST",
         body: request,
-        fallbackError: `No se pudo completar la acción en ${PLATFORM_LABELS[platform]}.`
+        fallbackError: t("app.chatModerationService.theActionCouldNotBeCompleted", { value: PLATFORM_LABELS[platform] })
     });
 }

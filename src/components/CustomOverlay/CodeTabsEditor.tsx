@@ -3,6 +3,7 @@
 import { Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import CodeEditor from "@/components/CodeEditor/CodeEditor";
 
 export type CodeTab = "html" | "css" | "js";
@@ -32,7 +33,7 @@ interface Props {
  * Para editar otro código (p. ej. otra alerta o variante), el padre debe
  * cambiar la `key` del componente, así se descarta el borrador anterior.
  */
-export default function CodeTabsEditor({ sources, onSave, label = "Código personalizado" }: Readonly<Props>) {
+export default function CodeTabsEditor({ sources, onSave, label = t("app.codeTabsEditor.customCode") }: Readonly<Props>) {
     const [tab, setTab] = useState<CodeTab>("html");
 
     const [draft, setDraft] = useState<CodeSources>(sources);
@@ -85,7 +86,7 @@ export default function CodeTabsEditor({ sources, onSave, label = "Código perso
                             {isTabDirty(item.id) && (
                                 <span
                                     className="code-tabs__dirty-dot"
-                                    title="Cambios sin guardar"
+                                    title={t("app.codeTabsEditor.unsavedChanges")}
                                 />
                             )}
                         </button>
@@ -97,16 +98,16 @@ export default function CodeTabsEditor({ sources, onSave, label = "Código perso
                         className="code-tabs__unsaved"
                         role="status"
                     >
-                        <span>Hay cambios sin guardar</span>
+                        <span>{t("app.codeTabsEditor.thereAreUnsavedChanges")}</span>
 
                         <button
                             type="button"
                             className="code-tabs__unsaved-save"
                             onClick={save}
-                            title="Guardar (Ctrl+S)"
+                            title={t("app.codeTabsEditor.saveCtrlS")}
                         >
                             <Save size={13} />
-                            Guardar
+                            {t("kickRewardsSection.save")}
                         </button>
                     </div>
                 )}

@@ -2,6 +2,7 @@
 
 import { PlayCircle } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "@/components/Alerts/Queue/AlertCard";
@@ -17,7 +18,7 @@ export default function PlayingAlert({ alert }: Readonly<Props>) {
                 <div className="alert-list-title">
                     <PlayCircle size={17} />
 
-                    <h2>Reproduciéndose</h2>
+                    <h2>{t("app.playingAlert.nowPlaying")}</h2>
                 </div>
 
                 <span className="alert-list-count">{alert ? 1 : 0}</span>
@@ -31,7 +32,7 @@ export default function PlayingAlert({ alert }: Readonly<Props>) {
                 <div className="alert-list-empty">
                     <PlayCircle size={24} />
 
-                    <span>No hay ninguna alerta reproduciéndose.</span>
+                    <span>{t("app.playingAlert.noAlertIsPlaying")}</span>
                 </div>
             )}
         </div>

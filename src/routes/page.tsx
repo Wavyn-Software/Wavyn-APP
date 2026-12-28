@@ -1,5 +1,6 @@
 // src/routes/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, SlidersHorizontal } from "lucide-react";
 
 import { Link } from "react-router";
@@ -27,9 +28,13 @@ interface Page {
 
 const pages = [
     {
-        name: "Alertas",
+        get name() {
+            return t("app.getMetadata.alerts");
+        },
         isInDevelopment: false,
-        description: "Sistema de alertas del stream.",
+        get description() {
+            return t("app.getMetadata.streamAlertSystem");
+        },
         routes: {
             overlay: "/alerts",
             panel: "/panel/alerts",
@@ -37,9 +42,13 @@ const pages = [
         }
     },
     {
-        name: "Feed de actividad",
+        get name() {
+            return t("app.getMetadata.activityFeed");
+        },
         isInDevelopment: false,
-        description: "Historial de todos los eventos de alertas, con filtros y búsqueda.",
+        get description() {
+            return t("app.routes.historyOfAllTheAlertEvents");
+        },
         routes: {
             panel: "/panel/activity-feed",
             config: "/config/activity-feed"
@@ -47,9 +56,13 @@ const pages = [
         viewOnly: true
     },
     {
-        name: "Moderación",
+        get name() {
+            return t("app.chatConnectionSection.moderation");
+        },
         isInDevelopment: false,
-        description: "Quién ha hecho qué en el canal: sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo.",
+        get description() {
+            return t("app.routes.whoDidWhatOnTheChannel");
+        },
         routes: {
             panel: "/panel/moderation",
             config: "/config/moderation"
@@ -59,7 +72,9 @@ const pages = [
     {
         name: "Multi Chat",
         isInDevelopment: false,
-        description: "Gestor de múltiples chats para el stream.",
+        get description() {
+            return t("app.routes.multipleChatManagerForTheStream");
+        },
         routes: {
             panel: "/panel/multi-chat",
             config: "/config/multi-chat"
@@ -69,7 +84,9 @@ const pages = [
     {
         name: "Chat",
         isInDevelopment: false,
-        description: "Chat principal del stream.",
+        get description() {
+            return t("app.getMetadata.mainStreamChat");
+        },
         routes: {
             overlay: "/chat",
             panel: "/panel/chat",
@@ -79,7 +96,9 @@ const pages = [
     {
         name: "Chat (WhatsApp)",
         isInDevelopment: false,
-        description: "Chat con formato de WhatsApp para el stream.",
+        get description() {
+            return t("app.getMetadata.whatsappStyleChatForTheStream");
+        },
         routes: {
             overlay: "/wa-chat",
             panel: "/panel/wa-chat",
@@ -89,7 +108,9 @@ const pages = [
     {
         name: "Chat (Lineal)",
         isInDevelopment: false,
-        description: "Chat en horizontal para el stream.",
+        get description() {
+            return t("app.getMetadata.horizontalChatForTheStream");
+        },
         routes: {
             overlay: "/lineal-chat",
             panel: "/panel/lineal-chat",
@@ -99,7 +120,9 @@ const pages = [
     {
         name: "Chat (Vertical)",
         isInDevelopment: false,
-        description: "Chat vertical unificado, sin controles de moderación ni etiquetas de plataforma.",
+        get description() {
+            return t("app.routes.unifiedVerticalChatWithoutModerationControls");
+        },
         routes: {
             overlay: "/vertical-chat",
             panel: "/panel/vertical-chat",
@@ -107,9 +130,13 @@ const pages = [
         }
     },
     {
-        name: "Redes Sociales",
+        get name() {
+            return t("app.overlayRegistry.socialMedia");
+        },
         isInDevelopment: false,
-        description: "Overlay de redes sociales para el stream.",
+        get description() {
+            return t("app.getMetadata.socialMediaOverlayForTheStream");
+        },
         routes: {
             overlay: "/social-media",
             panel: "/panel/social-media",
@@ -117,9 +144,13 @@ const pages = [
         }
     },
     {
-        name: "Eventos",
+        get name() {
+            return t("app.connectionsOverview.events");
+        },
         isInDevelopment: false,
-        description: "Eventos para mostrar en el stream.",
+        get description() {
+            return t("app.getMetadata.eventsToShowOnTheStream");
+        },
         routes: {
             overlay: "/event",
             panel: "/panel/event",
@@ -127,9 +158,13 @@ const pages = [
         }
     },
     {
-        name: "Encuestas",
+        get name() {
+            return t("pollsSection.polls");
+        },
         isInDevelopment: false,
-        description: "La encuesta de Twitch en curso, con sus votos en directo y el resultado al terminar.",
+        get description() {
+            return t("app.routes.theCurrentTwitchPollWithIts");
+        },
         routes: {
             overlay: "/polls",
             panel: "/panel/polls",
@@ -137,9 +172,13 @@ const pages = [
         }
     },
     {
-        name: "Predicciones",
+        get name() {
+            return t("pollsSection.predictions");
+        },
         isInDevelopment: false,
-        description: "La predicción de Twitch en curso, lo apostado y el ganador al resolverse.",
+        get description() {
+            return t("app.routes.theCurrentTwitchPredictionTheBets");
+        },
         routes: {
             overlay: "/predictions",
             panel: "/panel/predictions",
@@ -149,7 +188,9 @@ const pages = [
     {
         name: "Starting Soon",
         isInDevelopment: false,
-        description: "Overlay de 'Starting Soon' para el stream.",
+        get description() {
+            return t("app.getMetadata.startingSoonOverlayForTheStream");
+        },
         routes: {
             overlay: "/starting-soon",
             panel: "/panel/starting-soon",
@@ -159,7 +200,9 @@ const pages = [
     {
         name: "Be Right Back",
         isInDevelopment: false,
-        description: "Overlay de 'Be Right Back' para el stream.",
+        get description() {
+            return t("app.getMetadata.beRightBackOverlayForThe");
+        },
         routes: {
             overlay: "/be-right-back",
             panel: "/panel/be-right-back",
@@ -169,7 +212,9 @@ const pages = [
     {
         name: "Ending",
         isInDevelopment: false,
-        description: "Overlay de 'Ending' para el stream.",
+        get description() {
+            return t("app.getMetadata.endingOverlayForTheStream");
+        },
         routes: {
             overlay: "/ending",
             panel: "/panel/ending",
@@ -183,19 +228,41 @@ const MAIN_LINKS = [
         href: "/dashboard",
         icon: Monitor,
         title: "Dashboard",
-        description: "Configura alertas, eventos, conexiones y todos los componentes del stream."
+        get description() {
+            return t("app.routes.setUpAlertsEventsConnectionsAnd");
+        }
     },
     {
         href: "/settings",
         icon: Settings,
-        title: "Configuración",
-        description: "Preferencias generales de la aplicación y del servidor."
+        get title() {
+            return t("app.getMetadata.settings");
+        },
+        get description() {
+            return t("app.routes.generalPreferencesOfTheApplicationAnd");
+        }
     }
 ];
 
 const SECONDARY_LINKS = [
-    { href: "/update", icon: RotateCwClock, title: "Actualización", description: "Actualización de la aplicación." },
-    { href: "/changelog", icon: ListClock, title: "Changelog", description: "Changelog de la aplicación." }
+    {
+        href: "/update",
+        icon: RotateCwClock,
+        get title() {
+            return t("app.getMetadata.update");
+        },
+        get description() {
+            return t("app.routes.applicationUpdate");
+        }
+    },
+    {
+        href: "/changelog",
+        icon: ListClock,
+        title: "Changelog",
+        get description() {
+            return t("app.routes.applicationChangelog");
+        }
+    }
 ];
 
 function RouteColumn({ title, route }: Readonly<{ title: string; route?: string }>) {
@@ -210,7 +277,7 @@ function RouteColumn({ title, route }: Readonly<{ title: string; route?: string 
             <div className="home-page-column-actions">
                 <CopyButton
                     value={`${AppConfig.web}${route}`}
-                    label={`Copiar URL del ${title.toLowerCase()}`}
+                    label={t("app.routes.copyTheURL", { name: title.toLowerCase() })}
                 />
 
                 <a
@@ -218,11 +285,11 @@ function RouteColumn({ title, route }: Readonly<{ title: string; route?: string 
                     target="_blank"
                     rel="noreferrer"
                     className="home-page-action"
-                    aria-label={`Abrir ${title.toLowerCase()}`}
-                    title={`Abrir ${title.toLowerCase()}`}
+                    aria-label={t("app.routes.open", { name: title.toLowerCase() })}
+                    title={t("app.routes.open", { name: title.toLowerCase() })}
                 >
                     <ExternalLink size={15} />
-                    <span>Abrir</span>
+                    <span>{t("chatComposer.open")}</span>
                 </a>
             </div>
         </div>
@@ -267,7 +334,7 @@ export default function HomePage() {
                     />
                     <div>
                         <h1>Wavyn - APP</h1>
-                        <p>Centro de control de la aplicación.</p>
+                        <p>{t("app.getMetadata.applicationControlCenter")}</p>
                     </div>
                 </div>
 
@@ -281,7 +348,7 @@ export default function HomePage() {
                             to={`/update`}
                         >
                             <RotateCwClock size={13} />
-                            Actualizar a la v{lastVersion}
+                            {t("app.home.updateTo", { version: lastVersion })}
                         </Link>
                     )}
                 </div>
@@ -306,7 +373,7 @@ export default function HomePage() {
                             </div>
                         </div>
 
-                        <span className="home-card-link">Abrir</span>
+                        <span className="home-card-link">{t("chatComposer.open")}</span>
                     </Link>
                 ))}
             </section>
@@ -326,16 +393,16 @@ export default function HomePage() {
 
                         <p>{description}</p>
 
-                        <span className="home-subcard-link">Abrir</span>
+                        <span className="home-subcard-link">{t("chatComposer.open")}</span>
                     </Link>
                 ))}
             </section>
 
             <section className="home-pages">
                 <div className="home-pages-header">
-                    <h2>Componentes</h2>
+                    <h2>{t("app.routes.components")}</h2>
 
-                    <p>Accede a los overlays y paneles de cada componente del stream.</p>
+                    <p>{t("app.routes.openTheOverlaysAndPanelsOf")}</p>
                 </div>
 
                 <div className="home-page-list">
@@ -344,7 +411,7 @@ export default function HomePage() {
                             key={page.name}
                             className="home-page"
                         >
-                            {page.isInDevelopment && <div className="home-page-tag">En Desarrollo</div>}
+                            {page.isInDevelopment && <div className="home-page-tag">{t("app.routes.inDevelopment")}</div>}
                             <div className="home-page-info">
                                 <strong>{page.name}</strong>
 
@@ -355,11 +422,11 @@ export default function HomePage() {
                                 <Link
                                     to={page.routes.config}
                                     className="home-page-action home-page-config"
-                                    aria-label={`${page.viewOnly ? "Ver" : "Configurar"} ${page.name}`}
-                                    title={`${page.viewOnly ? "Ver" : "Configurar"} ${page.name}`}
+                                    aria-label={`${page.viewOnly ? t("app.routes.view") : t("app.connectionsOverview.setUp")} ${page.name}`}
+                                    title={`${page.viewOnly ? t("app.routes.view") : t("app.connectionsOverview.setUp")} ${page.name}`}
                                 >
                                     {page.viewOnly ? <Eye size={15} /> : <SlidersHorizontal size={15} />}
-                                    <span>{page.viewOnly ? "Ver" : "Configurar"}</span>
+                                    <span>{page.viewOnly ? t("app.routes.view") : t("app.connectionsOverview.setUp")}</span>
                                 </Link>
                             ) : (
                                 <span />

@@ -1,8 +1,14 @@
 // src/components/StreamElements/PlatformConnectionStatus.tsx
 
+import { formatDate } from "@wavyn/core/i18n";
 import { AlertTriangle, Server } from "lucide-react";
 
-import ConnectionActions, { backendIndicator, EVENTS_LABELS, useConnectionActions } from "@/components/StreamElements/ConnectionActions";
+import { t } from "@wavyn/core/i18n";
+import ConnectionActions, {
+    backendIndicator,
+    EVENTS_LABELS,
+    useConnectionActions
+} from "@/components/StreamElements/ConnectionActions";
 import useSocket from "@/core/socket/useSocket";
 import { CHAT_PLATFORMS, platformColorStyle } from "@wavyn/core/lib/chat/platforms";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
@@ -28,15 +34,24 @@ interface ConnectionState {
     events: IndicatorValue | null;
 }
 
-const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const formatTime = (time: number | string) =>
+    formatDate(new Date(time), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /** "Último mensaje: 18:42:10 · Reintento a las 18:43:00 · <error>". */
-function healthDetail({ error, lastMessageAt, retryAt }: { error?: string | null; lastMessageAt?: number | null; retryAt?: number | null }) {
+function healthDetail({
+    error,
+    lastMessageAt,
+    retryAt
+}: {
+    error?: string | null;
+    lastMessageAt?: number | null;
+    retryAt?: number | null;
+}) {
     const parts: string[] = [];
 
     if (error) parts.push(error);
-    if (retryAt) parts.push(`Reintento a las ${timeFormat.format(new Date(retryAt))}`);
-    if (lastMessageAt) parts.push(`Último mensaje: ${timeFormat.format(new Date(lastMessageAt))}`);
+    if (retryAt) parts.push(t("app.platformConnectionStatus.retryingAt", { time: formatTime(retryAt) }));
+    if (lastMessageAt) parts.push(t("app.platformConnectionStatus.lastMessage", { time: formatTime(lastMessageAt) }));
 
     return parts.length ? parts.join(" · ") : undefined;
 }
@@ -63,16 +78,18 @@ export function getConnectionState(status: PlatformStatus | null | undefined): C
 
     let realtimeValue: IndicatorValue;
 
-    if (realtime?.authenticated) realtimeValue = { state: "online", text: "Activo" };
-    else if (realtime?.connected) realtimeValue = { state: "pending", text: "Autenticando" };
-    else if (realtime?.reconnecting) realtimeValue = { state: "pending", text: "Reconectando" };
+    if (realtime?.authenticated) realtimeValue = { state: "online", text: t("app.platformConnectionStatus.active") };
+    else if (realtime?.connected) realtimeValue = { state: "pending", text: t("app.platformConnectionStatus.authenticating") };
+    else if (realtime?.reconnecting) realtimeValue = { state: "pending", text: t("app.connectionActions.reconnecting") };
     else if (realtime?.error) realtimeValue = { state: "offline", text: "Error" };
-    else realtimeValue = { state: "offline", text: "Inactivo" };
+    else realtimeValue = { state: "offline", text: t("app.platformConnectionStatus.inactive") };
 
     if (realtime) realtimeValue.detail = healthDetail(realtime);
 
     return {
-        account: status?.connected ? { state: "online", text: "Conectada" } : { state: "offline", text: "Sin conectar" },
+        account: status?.connected
+            ? { state: "online", text: t("app.connectionsOverview.connected") }
+            : { state: "offline", text: t("app.platformConnectionStatus.notConnected") },
         realtime: realtimeValue,
         events:
             events && events.state !== "disabled"
@@ -144,7 +161,9 @@ export default function PlatformConnectionList() {
 
                 <StatusChip
                     state={socketConnected && status ? "online" : "offline"}
-                    text={socketConnected && status ? "Conectada" : "Sin conexión"}
+                    text={
+                        socketConnected && status ? t("app.connectionsOverview.connected") : t("app.connectionsOverview.offline")
+                    }
                 />
 
                 <StatusChip
@@ -157,7 +176,7 @@ export default function PlatformConnectionList() {
                 <span />
 
                 <ConnectionActions
-                    target="todas las plataformas"
+                    target={t("app.connectionActions.allPlatforms")}
                     busy={actions.busyFor(null)}
                     disabled={actions.disabled}
                     onRun={action => actions.run(action, null)}
@@ -196,7 +215,9 @@ export default function PlatformConnectionList() {
                             />
                         </span>
 
-                        <span className="connection-list__user">{user ? user.displayName : "Sin cuenta"}</span>
+                        <span className="connection-list__user">
+                            {user ? user.displayName : t("app.connectionsOverview.noAccount")}
+                        </span>
 
                         <StatusChip {...account} />
 
@@ -209,7 +230,7 @@ export default function PlatformConnectionList() {
                         {events ? (
                             <StatusChip
                                 state={events.state}
-                                text={`${EVENTS_LABELS[platform] ?? "Eventos"}: ${events.text.toLowerCase()}`}
+                                text={`${EVENTS_LABELS[platform] ?? t("app.connectionsOverview.events")}: ${events.text.toLowerCase()}`}
                                 detail={events.detail}
                             />
                         ) : (
@@ -218,7 +239,11 @@ export default function PlatformConnectionList() {
 
                         <StatusChip
                             state={moderation ? "online" : "offline"}
-                            text={moderation ? "Moderación activa" : "Moderación sin conectar"}
+                            text={
+                                moderation
+                                    ? t("app.platformConnectionStatus.moderationOn")
+                                    : t("app.platformConnectionStatus.moderationNotConnected")
+                            }
                         />
 
                         {canRefresh ? (

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Code2, GripVertical, Plus, Share2, Trash2 } from "l
 import { Link } from "react-router";
 import { useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import IconPicker, { ICON_OPTIONS } from "@/components/Icons/IconPicker";
 import { ColorInput, NumberField, PanelField, Switch, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
@@ -75,7 +76,7 @@ export default function SocialMediaPanel() {
     return (
         <PanelPage
             icon={Share2}
-            title="Redes Sociales"
+            title={t("app.overlayRegistry.socialMedia")}
             saving={saving}
             loading={loading}
             actions={
@@ -85,7 +86,7 @@ export default function SocialMediaPanel() {
                         className="panel-button"
                     >
                         <Code2 size={14} />
-                        Código
+                        {t("app.customCodeLink.code")}
                     </Link>
 
                     <HeaderToggle
@@ -97,9 +98,9 @@ export default function SocialMediaPanel() {
         >
             <SocialMediaPreview settings={settings} />
 
-            <PanelSection title="Dimensiones">
+            <PanelSection title={t("app.alertVisualEditor.dimensions")}>
                 <NumberField
-                    label="Ancho del banner"
+                    label={t("app.socialMedia.bannerWidth")}
                     unit="px"
                     min={100}
                     max={3000}
@@ -109,12 +110,12 @@ export default function SocialMediaPanel() {
             </PanelSection>
 
             <PanelSection
-                title="Tiempos de espera"
-                description="Cada red social se muestra durante el tiempo de visualización. Tras la última, el overlay se oculta durante el tiempo de espera y vuelve a empezar."
+                title={t("app.socialMedia.waitingTimes")}
+                description={t("app.socialMedia.eachSocialNetworkIsShownFor")}
             >
                 <div className="panel-row">
                     <NumberField
-                        label="Tiempo de espera"
+                        label={t("app.socialMedia.waitingTime")}
                         unit="s"
                         min={0}
                         max={200}
@@ -122,7 +123,7 @@ export default function SocialMediaPanel() {
                     />
 
                     <NumberField
-                        label="Tiempo de visualización"
+                        label={t("app.socialMedia.displayTime")}
                         unit="s"
                         min={0}
                         max={200}
@@ -132,7 +133,7 @@ export default function SocialMediaPanel() {
             </PanelSection>
 
             <PanelSection
-                title="Iconos"
+                title={t("app.socialMedia.icons")}
                 muted={!iconStyle.visible}
                 actions={
                     <VisibilitySwitch
@@ -143,7 +144,7 @@ export default function SocialMediaPanel() {
             >
                 <div className="panel-row">
                     <NumberField
-                        label="Tamaño"
+                        label={t("app.multiChatTextSection.size")}
                         unit="px"
                         min={0}
                         max={200}
@@ -168,7 +169,7 @@ export default function SocialMediaPanel() {
                     >
                         <div className="panel-inline">
                             <Switch
-                                label="Color original"
+                                label={t("app.socialMedia.originalColor")}
                                 checked={iconStyle.useDefaultColor}
                                 onChange={useDefaultColor => patch("iconStyle", { useDefaultColor })}
                             />
@@ -184,7 +185,7 @@ export default function SocialMediaPanel() {
             </PanelSection>
 
             <FontStyleField
-                title="Título"
+                title={t("streamInfoSection.title")}
                 value={settings.titleStyle}
                 defaultValue={defaults.titleStyle}
                 onChange={values => patch("titleStyle", values)}
@@ -194,7 +195,7 @@ export default function SocialMediaPanel() {
             />
 
             <FontStyleField
-                title="Subtítulo"
+                title={t("app.createAlertDefinition.subtitle")}
                 value={settings.subtitleStyle}
                 defaultValue={defaults.subtitleStyle}
                 onChange={values => patch("subtitleStyle", values)}
@@ -203,7 +204,7 @@ export default function SocialMediaPanel() {
                 showVisibility
             />
 
-            <PanelSection title="Fondo">
+            <PanelSection title={t("app.pollsOverlayPanel.background")}>
                 <div className="panel-row">
                     <PanelField
                         label="Color"
@@ -223,8 +224,8 @@ export default function SocialMediaPanel() {
             </PanelSection>
 
             <PanelSection
-                title="Redes Sociales"
-                description="Se muestran en este orden de forma rotativa."
+                title={t("app.overlayRegistry.socialMedia")}
+                description={t("app.socialMedia.theyAreShownInThisOrder")}
             >
                 <ul className="panel-list">
                     {settings.list.map((item, index) => (
@@ -261,7 +262,7 @@ export default function SocialMediaPanel() {
                         >
                             <span
                                 className="panel-list__handle"
-                                title="Arrastra para reordenar"
+                                title={t("app.socialMedia.dragToReorder")}
                                 onPointerDown={() => setDraggable(index)}
                                 onPointerUp={() => setDraggable(null)}
                             >
@@ -270,13 +271,13 @@ export default function SocialMediaPanel() {
 
                             <span
                                 className="panel-list__index"
-                                title="Posición en la rotación"
+                                title={t("app.socialMedia.positionInTheRotation")}
                             >
                                 {index + 1}
                             </span>
 
                             <div className="panel-list__fields">
-                                <PanelField label="Icono">
+                                <PanelField label={t("app.socialMedia.icon")}>
                                     <IconPicker
                                         value={item.icon}
                                         onChange={icon =>
@@ -288,7 +289,7 @@ export default function SocialMediaPanel() {
                                     />
                                 </PanelField>
 
-                                <PanelField label="Subtítulo">
+                                <PanelField label={t("app.createAlertDefinition.subtitle")}>
                                     <input
                                         className="panel-input panel-text"
                                         type="text"
@@ -303,8 +304,8 @@ export default function SocialMediaPanel() {
                                     type="button"
                                     onClick={() => moveItem(index, -1)}
                                     disabled={index === 0}
-                                    title="Mover hacia arriba"
-                                    aria-label="Mover hacia arriba"
+                                    title={t("app.socialMedia.moveUp")}
+                                    aria-label={t("app.socialMedia.moveUp")}
                                 >
                                     <ArrowUp size={15} />
                                 </button>
@@ -313,8 +314,8 @@ export default function SocialMediaPanel() {
                                     type="button"
                                     onClick={() => moveItem(index, 1)}
                                     disabled={index === settings.list.length - 1}
-                                    title="Mover hacia abajo"
-                                    aria-label="Mover hacia abajo"
+                                    title={t("app.socialMedia.moveDown")}
+                                    aria-label={t("app.socialMedia.moveDown")}
                                 >
                                     <ArrowDown size={15} />
                                 </button>
@@ -325,8 +326,8 @@ export default function SocialMediaPanel() {
                                     type="button"
                                     className="panel-list__delete"
                                     onClick={() => updateList(list => list.filter((_, i) => i !== index))}
-                                    title="Eliminar red social"
-                                    aria-label="Eliminar red social"
+                                    title={t("app.socialMedia.deleteSocialNetwork")}
+                                    aria-label={t("app.socialMedia.deleteSocialNetwork")}
                                 >
                                     <Trash2 size={15} />
                                 </button>
@@ -338,10 +339,15 @@ export default function SocialMediaPanel() {
                 <button
                     type="button"
                     className="panel-add-button"
-                    onClick={() => updateList(list => [...list, { icon: "twitch", title: "Twitch", subtitle: "Subtítulo" }])}
+                    onClick={() =>
+                        updateList(list => [
+                            ...list,
+                            { icon: "twitch", title: "Twitch", subtitle: t("app.createAlertDefinition.subtitle") }
+                        ])
+                    }
                 >
                     <Plus size={16} />
-                    Añadir red social
+                    {t("app.socialMedia.addSocialNetwork")}
                 </button>
             </PanelSection>
         </PanelPage>

@@ -3,6 +3,7 @@
 //! and sends the command already read. What a platform doesn't let do from another app (the modes of the chat of
 //! Kick, clearing it) is answered with its chat, to do it there.
 
+use crate::i18n::tr;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -101,7 +102,10 @@ fn kick_chat(what: &str) -> Value {
         .map(|login| kick_slug(&login));
     let mut result = failed(
         KICK,
-        format!("Kick no deja {what} desde otras aplicaciones: se abre su chat."),
+        tr!(
+            "desktop.commands.kickDoesntLetOtherAppsItsChat",
+            what = what
+        ),
     );
     if let Some(channel) = channel {
         result["link"] = json!(format!("https://kick.com/popout/{channel}/chat"));
@@ -128,7 +132,7 @@ async fn user_id(platform: &str, name: &str) -> anyhow::Result<String> {
             })
             .filter(|id| !id.is_empty())
     };
-    found.ok_or_else(|| anyhow::anyhow!("No se ha encontrado al usuario {name}."))
+    found.ok_or_else(|| anyhow::anyhow!(tr!("desktop.commands.userWasNotFound", name = name)))
 }
 
 /// The category of the platform with that name, or else the first one found.
@@ -147,7 +151,7 @@ async fn find_category(platform: &str, name: &str) -> anyhow::Result<(String, St
         .iter()
         .find(|c| text(c, "name").eq_ignore_ascii_case(name))
         .or_else(|| found.first())
-        .ok_or_else(|| anyhow::anyhow!("No hay ninguna categoría «{name}»."))?;
+        .ok_or_else(|| anyhow::anyhow!(tr!("desktop.commands.thereIsNoCategory", name = name)))?;
     Ok((text(chosen, "id"), text(chosen, "name")))
 }
 
@@ -160,7 +164,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             } else {
                 twitch::update_stream_info(Some(title), None, None).await
             };
-            changed.map(|_| "Título cambiado.".to_string())
+            changed.map(|_| tr!("desktop.commands.titleChanged").to_string())
         }
         Command::Category { text: name } => match find_category(platform, name).await {
             Ok((id, found)) => {
@@ -169,13 +173,13 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                 } else {
                     twitch::update_stream_info(None, Some(&id), None).await
                 };
-                changed.map(|_| format!("Categoría: {found}."))
+                changed.map(|_| tr!("app.desktop.commands.category", found = found))
             }
             Err(e) => Err(e),
         },
         Command::Modes { modes: changes } => {
             if kick {
-                return kick_chat("cambiar los modos del chat");
+                return kick_chat(tr!("desktop.commands.changeTheChatModes"));
             }
             match twitch::chat_modes_patch(changes) {
                 Ok(patch) => {
@@ -185,48 +189,53 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                             viewer::record_own_mode(action, seconds);
                         }
                     }
-                    result.map(|_| "Modo del chat cambiado.".to_string())
+                    result.map(|_| tr!("desktop.commands.chatModeChanged").to_string())
                 }
                 Err(e) => Err(e),
             }
         }
         Command::Shield { active } => {
             if kick {
-                return kick_chat("activar el modo escudo");
+                return kick_chat(tr!("desktop.commands.turnOnShieldMode"));
             }
             let result = twitch::set_shield_mode(*active).await;
             if result.is_ok() && !twitch::receives_shield_mode() {
                 viewer::record_own_mode(if *active { "shield" } else { "shieldoff" }, None);
             }
             result.map(|_| {
-                format!(
-                    "Modo escudo {}.",
-                    if *active { "activado" } else { "desactivado" }
-                )
+                if *active {
+                    tr!("desktop.commands.shieldOn")
+                } else {
+                    tr!("desktop.commands.shieldOff")
+                }
+                .to_string()
             })
         }
         Command::Clear => {
             if kick {
-                return kick_chat("vaciar el chat");
+                return kick_chat(tr!("desktop.commands.clearTheChat"));
             }
             twitch::clear_chat().await.map(|_| {
                 viewer::record_own_mode("clear", None);
-                "Chat vaciado.".to_string()
+                tr!("desktop.commands.chatCleared").to_string()
             })
         }
         Command::Announcement { color, text } => {
             if !ANNOUNCEMENT_COLORS.contains(&color.as_str()) {
-                return failed(platform, "Ese color de anuncio no existe.");
+                return failed(
+                    platform,
+                    tr!("desktop.commands.thatAnnouncementColorDoesntExist"),
+                );
             }
             if kick {
                 // Kick has no announcements: it goes as a message
                 kick::send_message(text, None)
                     .await
-                    .map(|_| "Kick no tiene anuncios: se ha enviado como mensaje.".to_string())
+                    .map(|_| tr!("desktop.commands.kickHasNoAnnouncementsItWasSent").to_string())
             } else {
                 twitch::send_announcement(text, color)
                     .await
-                    .map(|_| "Anuncio enviado.".to_string())
+                    .map(|_| tr!("desktop.commands.announcementSent").to_string())
             }
         }
         Command::Warn { .. }
@@ -239,7 +248,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         | Command::Clip
             if kick =>
         {
-            return kick_chat("hacerlo");
+            return kick_chat(tr!("desktop.commands.kickDoIt"));
         }
         Command::Warn { user, reason } => match user_id(platform, user).await {
             Ok(id) => {
@@ -247,37 +256,44 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                 if result.is_ok() {
                     viewer::record_own(platform, "warn", &id, None, Some(reason));
                 }
-                result.map(|_| format!("Advertencia enviada a {user}."))
+                result.map(|_| tr!("desktop.commands.warningSentTo", user = user))
             }
             Err(e) => Err(e),
         },
         Command::Shoutout { channel } => twitch::shoutout(channel)
             .await
-            .map(|_| format!("Recomendación de {channel} enviada.")),
+            .map(|_| tr!("desktop.commands.shoutoutToSent", channel = channel)),
         Command::Marker { note } => twitch::create_marker(note.as_deref())
             .await
-            .map(|_| "Marcador creado.".to_string()),
+            .map(|_| tr!("desktop.commands.markerCreated").to_string()),
         Command::Commercial { length } if kick => {
             kick::start_ad_break(*length).await.map(|left| match left {
-                Some(left) => format!("Pausa publicitaria de {length} s. Quedan {left}."),
-                None => format!("Pausa publicitaria de {length} s."),
+                Some(left) => tr!(
+                    "desktop.commands.sAdBreakLeft",
+                    length = length,
+                    left = left
+                ),
+                None => tr!("desktop.commands.sAdBreak", length = length),
             })
         }
         Command::Commercial { length } => twitch::start_commercial(*length)
             .await
-            .map(|_| format!("Pausa publicitaria de {length} s.")),
+            .map(|_| tr!("desktop.commands.sAdBreak", length = length)),
         Command::Raid { channel } => twitch::start_raid(channel).await.map(|_| {
-            format!("Raid a {channel} preparada: sale en 90 s o al confirmarla en Twitch.")
+            tr!(
+                "desktop.commands.raidToReadyItStartsIn90",
+                channel = channel
+            )
         }),
         Command::Unraid => twitch::cancel_raid()
             .await
-            .map(|_| "Raid cancelada.".to_string()),
+            .map(|_| tr!("desktop.commands.raidCanceled").to_string()),
         Command::Vip { user, on } => match user_id(platform, user).await {
             Ok(id) => twitch::set_vip(&id, *on).await.map(|_| {
                 if *on {
-                    format!("{user} ahora es VIP.")
+                    tr!("desktop.commands.vipOn", user = user)
                 } else {
-                    format!("{user} ya no es VIP.")
+                    tr!("desktop.commands.vipOff", user = user)
                 }
             }),
             Err(e) => Err(e),
@@ -285,9 +301,9 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         Command::Mod { user, on } => match user_id(platform, user).await {
             Ok(id) => twitch::set_moderator(&id, *on).await.map(|_| {
                 if *on {
-                    format!("{user} ahora es moderador.")
+                    tr!("desktop.commands.modOn", user = user)
                 } else {
-                    format!("{user} ya no es moderador.")
+                    tr!("desktop.commands.modOff", user = user)
                 }
             }),
             Err(e) => Err(e),
@@ -295,7 +311,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         Command::Clip => {
             return match twitch::create_clip().await {
                 Ok(link) => {
-                    let mut result = done(platform, "Clip creado.");
+                    let mut result = done(platform, tr!("desktop.commands.clipCreated"));
                     result["link"] = json!(link);
                     result
                 }
@@ -304,11 +320,11 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         }
         Command::Pin { seconds, text } => {
             if kick {
-                return kick_chat("fijar mensajes");
+                return kick_chat(tr!("desktop.commands.pinMessages"));
             }
             twitch::send_pinned_message(text, seconds.map(|s| s as f64))
                 .await
-                .map(|_| "Mensaje enviado y fijado.".to_string())
+                .map(|_| tr!("desktop.commands.messageSentAndPinned").to_string())
         }
         Command::Ban { user, reason } => match user_id(platform, user).await {
             Ok(id) => {
@@ -320,7 +336,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                 if result.is_ok() {
                     viewer::record_own(platform, "ban", &id, None, reason.as_deref());
                 }
-                result.map(|_| format!("{user} baneado."))
+                result.map(|_| tr!("desktop.commands.banned", user = user))
             }
             Err(e) => Err(e),
         },
@@ -343,7 +359,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                     let seconds = if kick { minutes * 60 } else { *seconds };
                     viewer::record_own(platform, "timeout", &id, Some(seconds), reason.as_deref());
                 }
-                result.map(|_| format!("Timeout a {user}."))
+                result.map(|_| tr!("desktop.commands.timedOut", user = user))
             }
             Err(e) => Err(e),
         },
@@ -357,7 +373,7 @@ async fn run_on(platform: &str, command: &Command) -> Value {
                 if result.is_ok() {
                     viewer::record_own(platform, "unban", &id, None, None);
                 }
-                result.map(|_| format!("Sanción de {user} quitada."))
+                result.map(|_| tr!("desktop.commands.sSanctionRemoved", user = user))
             }
             Err(e) => Err(e),
         },
@@ -379,7 +395,7 @@ pub async fn run(command: &Command, platforms: &[&str]) -> Result<Vec<Value>, St
         .filter(|p| *p == TWITCH || *p == KICK)
         .collect();
     if platforms.is_empty() {
-        return Err("Selecciona al menos un chat (Twitch o Kick).".into());
+        return Err(tr!("desktop.api.selectAtLeastOneChatTwitchOr").into());
     }
     Ok(futures_util::future::join_all(platforms.iter().map(|p| run_on(p, command))).await)
 }

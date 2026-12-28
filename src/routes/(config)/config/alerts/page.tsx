@@ -1,6 +1,7 @@
 // src/routes/(config)/config/alerts/page.tsx
 
 import { Code2, Radio } from "lucide-react";
+import { t } from "@wavyn/core/i18n";
 import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
 import { Link } from "react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -252,7 +253,7 @@ export default function AlertsConfigPage() {
     return (
         <PanelPage
             icon={Radio}
-            title="Alertas"
+            title={t("app.getMetadata.alerts")}
             saving={settingsSaving}
             className="panel--alerts-config"
             actions={
@@ -260,7 +261,7 @@ export default function AlertsConfigPage() {
                     to="/custom/alerts"
                     className="panel-button"
                 >
-                    <Code2 size={14} /> Código personalizado
+                    <Code2 size={14} /> {t("app.codeTabsEditor.customCode")}
                 </Link>
             }
         >
@@ -280,8 +281,8 @@ export default function AlertsConfigPage() {
 
             <div className="dashboard-workspace">
                 <PanelSection
-                    title="Editar alerta"
-                    description="Textos, sonido, imagen y variantes de cada alerta."
+                    title={t("app.alerts.editAlert")}
+                    description={t("app.alerts.textsSoundImageAndVariantsOf")}
                     className="dashboard-settings"
                 >
                     <PlatformTabs
@@ -290,7 +291,7 @@ export default function AlertsConfigPage() {
                         onChange={handleEditPlatformChange}
                     />
 
-                    <PanelField label="Tipo de alerta">
+                    <PanelField label={t("app.alerts.alertType")}>
                         <Select
                             value={selectedAlertType}
                             onChange={setSelectedAlertType}
@@ -303,7 +304,7 @@ export default function AlertsConfigPage() {
                                     label: alert.title,
                                     icon: eventTypeIcon(alert.id),
                                     iconColor: eventTypeColor(alert.id),
-                                    tag: settings[enabledKey] !== "false" ? "Activada" : "Desactivada"
+                                    tag: settings[enabledKey] !== "false" ? t("app.alerts.on") : t("app.alerts.off")
                                 };
                             })}
                         />
@@ -333,15 +334,15 @@ export default function AlertsConfigPage() {
                 </PanelSection>
 
                 <PanelSection
-                    title="Editor visual"
-                    description="Vista previa y estilo de la alerta seleccionada."
+                    title={t("app.alerts.visualEditor")}
+                    description={t("app.alerts.previewAndStyleOfTheSelected")}
                     className="dashboard-editor"
                 >
                     {settingsLoading ? (
                         <div
                             className="dashboard-editor-skeleton"
                             role="status"
-                            aria-label="Preparando el editor visual"
+                            aria-label={t("app.alerts.preparingTheVisualEditor")}
                         >
                             <Skeleton height={260} />
 
@@ -363,8 +364,8 @@ export default function AlertsConfigPage() {
             </div>
 
             <PanelSection
-                title="Estado de las alertas"
-                description="Alerta en reproducción, cola de pendientes e historial."
+                title={t("app.alerts.alertStatus")}
+                description={t("app.alerts.alertPlayingPendingQueueAndHistory")}
                 className="dashboard-activity"
             >
                 <div className="dashboard-alerts">

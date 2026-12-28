@@ -1,4 +1,6 @@
 // src/components/Assets/AssetSearch.tsx
+
+import { t } from "@wavyn/core/i18n";
 interface Props {
     value: string;
 
@@ -11,7 +13,7 @@ export default function AssetSearch({ value, onChange }: Readonly<Props>) {
             <input
                 className="asset-search-input"
                 type="search"
-                placeholder="Buscar archivos..."
+                placeholder={t("app.assetSearch.searchFiles")}
                 value={value}
                 onChange={event => onChange(event.target.value)}
             />

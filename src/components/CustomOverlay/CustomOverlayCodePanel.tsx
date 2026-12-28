@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -39,7 +40,7 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             title={title}
             saving={saving}
             loading={loading}
-            loadingMessage="Cargando el editor..."
+            loadingMessage={t("app.customOverlayCodePanel.loadingTheEditor")}
             className="panel--editor"
         >
             <CustomModeSwitch
@@ -48,7 +49,7 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             />
 
             <CodeTabsEditor
-                label={`Código de ${title}`}
+                label={t("app.customOverlayCodePanel.code", { title })}
                 sources={{ html: settings.html, css: settings.css, js: settings.js }}
                 onSave={save}
             />

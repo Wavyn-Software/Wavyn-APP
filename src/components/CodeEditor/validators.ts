@@ -5,6 +5,8 @@ import * as csstree from "css-tree";
 import { type Diagnostic } from "@codemirror/lint";
 import { HtmlValidate } from "html-validate/browser";
 
+import { t } from "@wavyn/core/i18n";
+
 const htmlValidator = new HtmlValidate({
     extends: ["html-validate:recommended"]
 });
@@ -121,7 +123,7 @@ function validateCssProperties(code: string): Diagnostic[] {
                         from: node.loc.start.offset,
                         to: node.loc.end.offset,
                         severity: "error",
-                        message: `Propiedad CSS desconocida: ${property}`
+                        message: t("app.validators.unknownCSSProperty", { property })
                     });
                 }
             }
@@ -400,7 +402,7 @@ function validateCssBraces(code: string): Diagnostic | null {
                     from: index,
                     to: Math.min(index + 1, code.length),
                     severity: "error",
-                    message: "Llave de cierre inesperada: }"
+                    message: t("app.validators.unexpectedClosingBrace")
                 };
             }
 
@@ -419,7 +421,7 @@ function validateCssBraces(code: string): Diagnostic | null {
             from: openingBrace,
             to: Math.min(openingBrace + 1, code.length),
             severity: "error",
-            message: "Falta una llave de cierre: }"
+            message: t("app.validators.missingAClosingBrace")
         };
     }
 

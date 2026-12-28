@@ -10,6 +10,8 @@ import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import type { ChatPlatformKey } from "@wavyn/core/lib/chat/fragments";
 
+import { t } from "@wavyn/core/i18n";
+
 type PlatformRecord<T> = Record<ChatPlatformKey, T>;
 
 interface Props {
@@ -40,8 +42,13 @@ function IgnoredUsersEditor({ users, onChange }: Readonly<{ users: string[]; onC
 
     return (
         <PanelField
-            label="Usuarios ignorados"
-            reset={{ value: users, defaultValue: [], onReset: () => onChange([]), label: "Vaciar usuarios ignorados" }}
+            label={t("app.chatMessageFiltersSection.ignoredUsers")}
+            reset={{
+                value: users,
+                defaultValue: [],
+                onReset: () => onChange([]),
+                label: t("app.chatMessageFiltersSection.clearIgnoredUsers")
+            }}
         >
             <div className="panel-tags">
                 <div className="panel-tags__add">
@@ -49,7 +56,7 @@ function IgnoredUsersEditor({ users, onChange }: Readonly<{ users: string[]; onC
                         className="panel-input panel-text"
                         type="text"
                         value={input}
-                        placeholder="Nombre de usuario"
+                        placeholder={t("app.chatMessageFiltersSection.username")}
                         onChange={event => setInput(event.target.value)}
                         onKeyDown={event => {
                             if (event.key === "Enter") {
@@ -62,8 +69,8 @@ function IgnoredUsersEditor({ users, onChange }: Readonly<{ users: string[]; onC
                     <button
                         type="button"
                         className="panel-button panel-button--icon"
-                        aria-label="Añadir usuario"
-                        title="Añadir usuario"
+                        aria-label={t("app.chatMessageFiltersSection.addUser")}
+                        title={t("app.chatMessageFiltersSection.addUser")}
                         onClick={add}
                     >
                         <Plus size={15} />
@@ -81,7 +88,7 @@ function IgnoredUsersEditor({ users, onChange }: Readonly<{ users: string[]; onC
 
                                 <button
                                     type="button"
-                                    aria-label={`Eliminar ${username}`}
+                                    aria-label={t("app.chatMessageFiltersSection.remove", { username })}
                                     onClick={() => onChange(users.filter(user => user !== username))}
                                 >
                                     <X size={12} />
@@ -107,11 +114,11 @@ export default function ChatMessageFiltersSection({
 }: Readonly<Props>) {
     return (
         <PanelSection
-            title="Mensajes"
-            description="Configura qué mensajes se muestran en cada plataforma. En un chat compartido, los mensajes llevan el logo de su canal."
+            title={t("userCard.messages")}
+            description={t("app.chatMessageFiltersSection.setWhichMessagesAreShownOn")}
         >
             <SwitchField
-                label="Mostrar mensajes de otros canales en el chat compartido de Twitch"
+                label={t("app.chatMessageFiltersSection.showMessagesFromOtherChannelsIn")}
                 value={showSharedChat}
                 defaultValue={defaultShowSharedChat}
                 onChange={onShowSharedChatChange}
@@ -134,7 +141,7 @@ export default function ChatMessageFiltersSection({
                         </h3>
 
                         <SwitchField
-                            label="Ignorar comandos"
+                            label={t("app.chatMessageFiltersSection.ignoreCommands")}
                             value={ignoreCommands[key]}
                             defaultValue={defaultIgnoreCommands[key]}
                             onChange={value => onIgnoreCommandsChange({ ...ignoreCommands, [key]: value })}
