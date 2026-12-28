@@ -1,46 +1,129 @@
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.7.67-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
-
-</div>
+<img src="public/icon.png" alt="Logo de Wavyn - APP" width="112">
 
 # Wavyn - APP
 
-Gestión de overlays para streamings con OBS Studio: alertas, chats y paneles de Twitch, Kick y YouTube.
+Overlays para OBS, alertas y un solo chat para tus directos de Twitch, Kick y YouTube.
 
-## Arquitectura
+[![version](https://img.shields.io/badge/version-1.7.67-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
--   **Aplicación de escritorio** (`desktop/`, en Rust): un exe que sirve la interfaz en `http://localhost:5180` (la SPA de
-  React Router 8 de `src/`, compilada con `pnpm build` en `build/client`) y los archivos de `public/`, vive en la
-  bandeja, muestra las notificaciones y comprueba las actualizaciones. Sus logs están en `%APPDATA%\Wavyn - APP\logs`.
--   **Servidor** (`desktop/src/server/`, dentro del mismo exe): las conexiones con Twitch, Kick, YouTube y
-  StreamElements, la base de datos SQLite (`%APPDATA%\Wavyn-APP`), el WebSocket de los overlays (`5181`) y la API
-  (`/api` en `5180`, `desktop/src/server/api.rs`). Los ajustes por defecto de los overlays y las voces del TTS salen de
-  `shared/` con `pnpm server-data` (`desktop/src/server/generated`): hay que ejecutarlo al cambiarlos.
+**[Descargar para Windows](https://bcknd.xtomanuel.dev/wavyn-app/download)** · [Cambios de cada versión](CHANGELOG.json) · [Informar de un problema](https://github.com/Wavyn-Software/Wavyn-APP/issues)
+
+</div>
+
+## Qué hace
+
+Wavyn - APP es una aplicación de escritorio para quien emite. Se queda en la bandeja de Windows y sirve los overlays en tu
+propio equipo; en OBS se añaden como fuentes de navegador y sus paneles, como docks.
+
+| Para el directo | Qué muestra |
+| --- | --- |
+| **Alertas** | Los avisos del directo, con imágenes, sonido y texto a voz. |
+| **Chats** | Cuatro formatos: normal, vertical, en una línea y con aspecto de WhatsApp. |
+| **Encuestas y predicciones** | Las de Twitch en curso, con los votos o lo apostado y el resultado. |
+| **Pantallas** | Starting Soon, Be Right Back y Ending. |
+| **Eventos y redes sociales** | Un evento destacado y tus redes, que van rotando. |
+
+| Para ti | Qué puedes hacer |
+| --- | --- |
+| **Multi Chat** | Leer y moderar los chats de las tres plataformas desde un solo sitio. |
+| **Feed de actividad** | Ver todos los eventos, con filtros y búsqueda. |
+| **Moderación** | Consultar quién ha hecho qué: sanciones, mensajes borrados, AutoMod y modos del chat. |
+
+Cada overlay se configura desde la aplicación y los cambios se ven al momento en OBS. Si necesitas más, algunos admiten
+código propio, con un editor incluido.
+
+> Lo que se puede hacer en cada plataforma depende de su API. Por ejemplo, las encuestas y las predicciones son solo de Twitch.
+
+## Empezar
+
+1. [Descarga el instalador](https://bcknd.xtomanuel.dev/wavyn-app/download) y ábrelo.
+2. En el **Dashboard**, conecta tus cuentas. Las alertas y el chat llegan a través de StreamElements.
+3. En OBS, añade una fuente de **navegador** con la dirección del overlay:
+
+    | Overlay | Dirección |
+    | --- | --- |
+    | Alertas | `http://localhost:5180/alerts` |
+    | Chat | `http://localhost:5180/chat` |
+    | Chat vertical | `http://localhost:5180/vertical-chat` |
+    | Chat en una línea | `http://localhost:5180/lineal-chat` |
+    | Chat de WhatsApp | `http://localhost:5180/wa-chat` |
+    | Encuestas | `http://localhost:5180/polls` |
+    | Predicciones | `http://localhost:5180/predictions` |
+    | Redes sociales | `http://localhost:5180/social-media` |
+    | Evento | `http://localhost:5180/event` |
+    | Pantallas | `http://localhost:5180/starting-soon`, `/be-right-back` y `/ending` |
+
+4. Para tener un panel dentro de OBS, añade un **dock de navegador** con `http://localhost:5180/panel/` y el nombre de la
+   sección; por ejemplo, `http://localhost:5180/panel/multi-chat`.
+
+La aplicación tiene que estar abierta para que funcionen los overlays. Avisa cuando hay una versión nueva y se actualiza
+desde la página **Actualización**, sin perder los datos.
+
+## Tus datos
+
+Los ajustes, el historial y las cuentas se guardan en tu equipo, en `%APPDATA%\Wavyn-APP`. Los registros están en
+`%APPDATA%\Wavyn - APP\logs`.
+
+La aplicación usa además el servidor de Wavyn (`bcknd.xtomanuel.dev`), cuyo código no es público, para conectar las cuentas,
+recibir los eventos de Kick, buscar actualizaciones y compartir el historial de moderación con los moderadores de tu canal.
+Esto último se puede desactivar en los ajustes.
 
 ## Desarrollo
 
+Necesitas Windows, [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/), [Rust](https://rustup.rs/) y las Visual Studio
+Build Tools.
+
+```bash
+git clone -b dev https://github.com/Wavyn-Software/Wavyn-APP.git
+cd Wavyn-APP
+pnpm install
+pnpm desktop:dev
+```
+
+`pnpm desktop:dev` abre la aplicación sin instalarla. La interfaz se recarga al cambiarla y la parte de Rust se vuelve a
+compilar sola.
+
 | Comando | Qué hace |
 | --- | --- |
-| `cargo run -- --dev` (en `desktop/`) | La aplicación de escritorio con la interfaz de `build/client` (`pnpm build` antes). |
-| `pnpm dev` + `cargo run -- --dev --vite` | La aplicación de escritorio con la interfaz desde Vite (recarga en caliente). |
-| `pnpm desktop:dev` | Lo mismo en un solo comando, sin instalarla: Vite y la aplicación de Rust, que se vuelve a compilar y abrir sola al cambiar `desktop/`. |
-| `cargo test` (en `desktop/`) | Los tests de la aplicación de escritorio. |
-| `pnpm typecheck` | Comprueba los tipos. |
+| `pnpm typecheck` | Comprueba los tipos de la interfaz. |
+| `pnpm build` | Compila la interfaz en `build/client`. |
+| `pnpm server-data` | Pasa al servidor los ajustes por defecto y las voces. Hay que ejecutarlo al cambiarlos en `shared/`. |
+| `cargo test` (en `desktop/`) | Ejecuta los tests de la aplicación de escritorio. |
+| `pnpm desktop:package` | Crea el instalador en `release/`. Necesita NSIS: `winget install NSIS.NSIS`. |
 
-La aplicación de escritorio necesita Rust (`winget install Rustlang.Rustup`) y las Visual Studio Build Tools.
+### Cómo está hecha
 
-## Versiones
+| Carpeta | Contenido |
+| --- | --- |
+| `src/` | La interfaz: una SPA de React Router, con los overlays, los paneles y la configuración. |
+| `desktop/` | La aplicación, en Rust: la ventana, la bandeja y las actualizaciones. |
+| `desktop/src/server/` | El servidor, dentro del mismo exe: las conexiones con las plataformas, la base de datos SQLite, la API (`/api`, puerto 5180) y el WebSocket de los overlays (puerto 5181). |
+| `shared/` | Los modelos y los ajustes por defecto de los overlays. |
+| `installer/` | El instalador de NSIS. |
 
--   `pnpm desktop:package`: el instalador, `release/Wavyn - APP Setup X.Y.Z.exe` (`installer/wavyn.nsi`, necesita NSIS:
-  `winget install NSIS.NSIS`).
--   `pnpm desktop:dist`: lo empaqueta y lo publica (bcknd y el aviso en Redis).
+Los componentes comunes con las demás aplicaciones están en [Wavyn-Core](https://github.com/Wavyn-Software/Wavyn-Core).
 
-La aplicación se actualiza sola: la página `/update` descarga el instalador y la aplicación de escritorio
-lo ejecuta en silencio, se cierra y vuelve a abrirse al terminar. El instalador se instala sobre cualquier versión
-anterior (misma carpeta, mismas claves del registro), quita lo que dejara en el registro y conserva los datos.
+## Colaborar
+
+Los errores y las ideas, en [issues](https://github.com/Wavyn-Software/Wavyn-APP/issues). Para un cambio de código, abre un
+pull request hacia `dev` después de pasar `pnpm typecheck` y `pnpm build`; si tocas `desktop/`, también `cargo fmt`,
+`cargo clippy` y `cargo test`.
+
+<details>
+<summary>Publicar una versión (mantenedores)</summary>
+
+Cada push a `dev` sube la versión con GitHub Actions según los mensajes de los commits, y crea la etiqueta y la release. Con
+`[skip ci]` en el mensaje no lo hace.
+
+`pnpm desktop:dist` integra `dev` en `main`, crea el instalador, lo sube y avisa a las aplicaciones abiertas. Usa estas
+variables de `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `REDIS_WS_URL` y `REDIS_TOKEN`.
+
+</details>
 
 ## Licencia
 
-[GPL-3.0](LICENSE). El nombre y el logo de Wavyn, y las imágenes y marcas de otras plataformas (los bits de Twitch
-y las insignias de Kick, por ejemplo), no están incluidos: son de sus dueños.
+[GPL-3.0](LICENSE). El nombre y el logo de Wavyn, y las imágenes y marcas de otras plataformas (los bits de Twitch y las
+insignias de Kick, por ejemplo), no están incluidos: son de sus dueños.
