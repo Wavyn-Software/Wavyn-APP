@@ -74,6 +74,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         )
         .route("/api/tts", post(tts))
         .route("/api/tts/voices", get(tts_voices))
+        .route("/api/twitch/emotes", get(twitch_emotes))
         .route("/api/twitch/moderation", post(twitch_moderation))
         .route(
             "/api/twitch/oauth/callback",
@@ -1091,6 +1092,13 @@ async fn unban_requests_put(body: Bytes) -> Response {
     match twitch::resolve_unban_request(id, approve, text(&body, "resolution")).await {
         Ok(()) => json_ok(json!({ "success": true })),
         Err(e) => twitch_error("[Twitch Unban Requests API]", e),
+    }
+}
+
+async fn twitch_emotes() -> Response {
+    match twitch::emotes().await {
+        Ok(emotes) => no_store(json_ok(emotes)),
+        Err(e) => twitch_error("[Twitch Emotes API]", e),
     }
 }
 

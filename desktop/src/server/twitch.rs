@@ -1930,6 +1930,33 @@ pub async fn search_categories(text: &str) -> anyhow::Result<Vec<Value>> {
         .collect())
 }
 
+/// The emotes of the channel and the global ones, for the picker of the Multi Chat.
+pub async fn emotes() -> anyhow::Result<Value> {
+    let id = own_id().await?;
+    let channel_path = format!("/chat/emotes?{}", query(&[("broadcaster_id", &id)]));
+    let (channel, global) = tokio::try_join!(
+        request(Method::GET, &channel_path, None),
+        request(Method::GET, "/chat/emotes/global", None)
+    )?;
+    Ok(json!({ "channel": emote_list(&channel), "global": emote_list(&global) }))
+}
+
+fn emote_list(answer: &Value) -> Vec<Value> {
+    answer["data"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|emote| {
+            let id = emote["id"].as_str()?;
+            Some(json!({
+                "id": id,
+                "name": emote["name"].as_str()?,
+                "imageUrl": format!("https://static-cdn.jtvnw.net/emoticons/v2/{id}/default/dark/2.0"),
+            }))
+        })
+        .collect()
+}
+
 // ── The modes of the chat ───────────────────────────────────────────────────────────────────────────────────────────
 
 /// The permissions to see and change the modes of the chat, asked since 1.7.28: without them, the account is asked to
