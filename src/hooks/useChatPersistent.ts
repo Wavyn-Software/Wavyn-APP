@@ -38,7 +38,7 @@ type StreamElementsModerationEvent =
       };
 
 export default function useChatPersistent(options: UseChatPersistentOptions = {}) {
-    const socket = useSocket();
+    const { connected, send } = useSocket();
 
     const [messages, setMessages] = useState<ChatMessage[]>([]);
 
@@ -54,15 +54,15 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
      * actual de la caché.
      */
     useEffect(() => {
-        if (!socket.connected) {
+        if (!connected) {
             return;
         }
 
-        socket.send({
+        send({
             type: MessageType.ChatCacheGet,
             data: null
         });
-    }, [socket.connected, socket.send]);
+    }, [connected, send]);
 
     /*
      * Estado de la caché del servidor: al conectar y cada vez que
@@ -96,7 +96,10 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
         setMessages(current =>
             current.map(message =>
                 message.platform === update.platform && message.event?.redemption?.id === update.id
-                    ? { ...message, event: { ...message.event, redemption: { ...message.event.redemption, status: update.status } } }
+                    ? {
+                          ...message,
+                          event: { ...message.event, redemption: { ...message.event.redemption, status: update.status } }
+                      }
                     : message
             )
         );
@@ -146,14 +149,14 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
         (id: string) => {
             setMessages(current => current.filter(message => message.id !== id));
 
-            socket.send({
+            send({
                 type: MessageType.ChatCacheRemove,
                 data: {
                     messageId: id
                 }
             });
         },
-        [socket.send]
+        [send]
     );
 
     /*
@@ -165,14 +168,14 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
             // Los canjes de puntos se quedan (como en la caché del servidor).
             setMessages(current => current.filter(message => message.user.id !== userId || Boolean(message.event?.redemption)));
 
-            socket.send({
+            send({
                 type: MessageType.ChatCacheRemoveByUser,
                 data: {
                     userId
                 }
             });
         },
-        [socket.send]
+        [send]
     );
 
     /*
@@ -181,11 +184,11 @@ export default function useChatPersistent(options: UseChatPersistentOptions = {}
     const clear = useCallback(() => {
         setMessages([]);
 
-        socket.send({
+        send({
             type: MessageType.ChatCacheClear,
             data: null
         });
-    }, [socket.send]);
+    }, [send]);
 
     const includeSystem = options.includeSystem ?? false;
 

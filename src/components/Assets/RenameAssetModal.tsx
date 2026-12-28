@@ -1,6 +1,6 @@
 // src/components/Assets/RenameAssetModal.tsx
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
 
@@ -18,33 +18,25 @@ interface Props {
     onConfirm(name: string): void;
 }
 
-export default function RenameAssetModal({
-    open,
+/** El diálogo solo existe mientras está abierto: cada vez empieza con el nombre actual del archivo. */
+export default function RenameAssetModal({ open, ...props }: Readonly<Props>) {
+    return open ? (
+        <RenameAssetDialog
+            key={props.value}
+            {...props}
+        />
+    ) : null;
+}
+
+function RenameAssetDialog({
     title = t("app.renameAssetModal.renameFile"),
     value,
     loading = false,
     onCancel,
     onConfirm
-}: Readonly<Props>) {
-    const [name, setName] = useState("");
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        const dot = value.lastIndexOf(".");
-
-        if (dot > 0) {
-            setName(value.substring(0, dot));
-        } else {
-            setName(value);
-        }
-    }, [open, value]);
-
-    if (!open) {
-        return null;
-    }
+}: Readonly<Omit<Props, "open">>) {
+    const dot = value.lastIndexOf(".");
+    const [name, setName] = useState(dot > 0 ? value.substring(0, dot) : value);
 
     function handleConfirm() {
         const trimmed = name.trim();
@@ -52,8 +44,6 @@ export default function RenameAssetModal({
         if (!trimmed) {
             return;
         }
-
-        const dot = value.lastIndexOf(".");
 
         const extension = dot > 0 ? value.substring(dot) : "";
 

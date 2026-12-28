@@ -189,20 +189,25 @@ export default function WidgetModerationModal({
 
     useEvent<ApplicationStatus>(MessageType.ApplicationStatusUpdated, setApplicationStatus);
 
-    useEffect(() => {
-        if (!status) {
-            return;
-        }
+    const [previousStatus, setPreviousStatus] = useState(status);
 
-        setApplicationStatus(status);
-        setUrls(getWidgetUrls(status));
-    }, [status]);
+    if (status !== previousStatus) {
+        setPreviousStatus(status);
 
-    useEffect(() => {
-        if (open) {
-            setCopied(false);
+        if (status) {
+            setApplicationStatus(status);
+            setUrls(getWidgetUrls(status));
         }
-    }, [open, platform]);
+    }
+
+    // El «copiado» es del código de una plataforma: al cambiar de plataforma o abrir el modal, se quita.
+    const view = `${open}:${platform}`;
+    const [previousView, setPreviousView] = useState(view);
+
+    if (view !== previousView) {
+        setPreviousView(view);
+        setCopied(false);
+    }
 
     /*
      * Avisa cuando una cuenta se conecta tras iniciar sesión desde este modal
@@ -216,16 +221,16 @@ export default function WidgetModerationModal({
 
     useEffect(() => {
         const previous = previousConnections.current?.split(",");
+        const current = connectionKey?.split(",");
 
         previousConnections.current = connectionKey;
 
-        if (!previous || !connectionKey) {
+        if (!previous || !current) {
             return;
         }
 
         const connected = PLATFORM_NAMES.filter(
-            (name, index) =>
-                previous[index] === "false" && isConnected(applicationStatus, name) && pendingLogins.current.has(name)
+            (name, index) => previous[index] === "false" && current[index] === "true" && pendingLogins.current.has(name)
         );
 
         connected.forEach(name => pendingLogins.current.delete(name));
@@ -241,7 +246,7 @@ export default function WidgetModerationModal({
         );
 
         return () => timeouts.forEach(timeout => window.clearTimeout(timeout));
-    }, [connectionKey]);
+    }, [connectionKey, success]);
 
     const config = PLATFORMS[platform];
     const color = platformColor(platform);

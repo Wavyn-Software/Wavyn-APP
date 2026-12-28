@@ -16,7 +16,7 @@ import { MessageType } from "@/shared/socket/MessageType";
  * El estado llega del servidor: cambiarlo en un sitio lo cambia en todos.
  */
 export default function AlertsPauseToggle() {
-    const socket = useSocket();
+    const { connected, send } = useSocket();
 
     const [paused, setPaused] = useState(true);
 
@@ -29,10 +29,10 @@ export default function AlertsPauseToggle() {
     });
 
     useEffect(() => {
-        if (socket.connected) {
-            socket.send({ type: MessageType.AlertSchedulerGetStatus, data: {} });
+        if (connected) {
+            send({ type: MessageType.AlertSchedulerGetStatus, data: {} });
         }
-    }, [socket.connected, socket.send]);
+    }, [connected, send]);
 
     return (
         <HeaderToggle
@@ -43,7 +43,7 @@ export default function AlertsPauseToggle() {
             inactiveIcon={Pause}
             title={paused ? t("app.alertsPauseToggle.resumeAlerts") : t("app.alertsPauseToggle.pauseAlerts")}
             onToggle={() =>
-                socket.send({
+                send({
                     type: paused ? MessageType.AlertSchedulerResume : MessageType.AlertSchedulerPause,
                     data: {}
                 })

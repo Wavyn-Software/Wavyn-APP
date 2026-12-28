@@ -14,54 +14,47 @@ export interface ChannelReward {
     cost: number;
 }
 
+const NO_REWARDS: ChannelReward[] = [];
+
 /**
  * Recompensas del canal de la cuenta conectada (Twitch, Kick), para las variantes de la alerta de puntos.
  * Con `enabled` a false no se piden.
  */
 export default function useChannelRewards(platform: Platform, enabled: boolean) {
-    const [rewards, setRewards] = useState<ChannelReward[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    /** El canal no tiene recompensas de puntos (Twitch: ni afiliado ni partner). */
-    const [unavailable, setUnavailable] = useState<string | null>(null);
+    /** `unavailable`: el canal no tiene recompensas de puntos (Twitch: ni afiliado ni partner). */
+    const [result, setResult] = useState<{ rewards: ChannelReward[]; error?: string; unavailable?: string } | null>(null);
 
     useEffect(() => {
-        if (!enabled) {
-            setRewards([]);
-            setError(null);
-            setUnavailable(null);
-            return;
-        }
+        if (!enabled) return;
 
         let cancelled = false;
-
-        setLoading(true);
-        setError(null);
-        setUnavailable(null);
 
         apiRequest<{ rewards: ChannelReward[]; unavailable?: string }>(`/api/rewards?platform=${platform}`, {
             fallbackError: t("app.channelRewards.couldntLoadTheRewards")
         })
-            .then(data => {
+            .then(({ rewards, unavailable }) => {
                 if (cancelled) return;
 
-                setRewards([...data.rewards].sort((a, b) => a.cost - b.cost || a.title.localeCompare(b.title)));
-                setUnavailable(data.unavailable ?? null);
+                setResult({
+                    rewards: [...rewards].sort((a, b) => a.cost - b.cost || a.title.localeCompare(b.title)),
+                    unavailable
+                });
             })
-            .catch(requestError => {
-                if (!cancelled) {
-                    setRewards([]);
-                    setError(requestError instanceof Error ? requestError.message : String(requestError));
-                }
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
+            .catch(error => {
+                if (!cancelled) setResult({ rewards: [], error: error instanceof Error ? error.message : String(error) });
             });
 
         return () => {
             cancelled = true;
+            // Las de una plataforma no se muestran en la otra mientras se cargan.
+            setResult(null);
         };
     }, [platform, enabled]);
 
-    return { rewards, loading, error, unavailable };
+    return {
+        rewards: result?.rewards ?? NO_REWARDS,
+        loading: enabled && !result,
+        error: result?.error ?? null,
+        unavailable: result?.unavailable ?? null
+    };
 }

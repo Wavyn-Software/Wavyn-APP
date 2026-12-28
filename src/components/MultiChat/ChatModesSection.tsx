@@ -38,6 +38,8 @@ export default function ChatModesSection({ twitch, kickChannel }: Readonly<Props
     useEffect(() => {
         if (!twitch) return;
 
+        // Carga del servidor: el estado cambia al llegar la respuesta.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void load();
         const interval = window.setInterval(() => void load(), REFRESH_MS);
 

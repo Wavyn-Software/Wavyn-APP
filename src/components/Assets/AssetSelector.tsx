@@ -1,7 +1,7 @@
 // src/components/Assets/AssetSelector.tsx
 
 import { t } from "@wavyn/core/i18n";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Upload, X } from "lucide-react";
 
@@ -42,7 +42,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
     const [search, setSearch] = useState("");
 
-    const [page, setPage] = useState(1);
+    const [requestedPage, setPage] = useState(1);
 
     const [deleteAsset, setDeleteAsset] = useState<Asset | null>(null);
 
@@ -64,22 +64,14 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
     }, [assets, search, type]);
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    // Al borrar archivos puede haber menos páginas que antes.
+    const page = Math.min(requestedPage, totalPages);
 
     const paginatedAssets = useMemo(() => {
         const start = (page - 1) * ITEMS_PER_PAGE;
 
         return filtered.slice(start, start + ITEMS_PER_PAGE);
     }, [filtered, page]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [search, type]);
-
-    useEffect(() => {
-        if (page > totalPages) {
-            setPage(totalPages);
-        }
-    }, [page, totalPages]);
 
     function goToPage(value: number) {
         setPage(Math.min(Math.max(1, value), totalPages));
@@ -155,7 +147,10 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
             <div className="asset-selector-toolbar">
                 <AssetSearch
                     value={search}
-                    onChange={setSearch}
+                    onChange={value => {
+                        setSearch(value);
+                        setPage(1);
+                    }}
                 />
 
                 <button

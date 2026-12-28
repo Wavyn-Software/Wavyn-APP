@@ -19,13 +19,7 @@ export default defineConfig([
         },
 
         rules: {
-            "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true, varsIgnorePattern: "^_" }],
-
-            // Consejos para React Compiler, que el proyecto no usa: avisan, pero no son errores.
-            "react-hooks/set-state-in-effect": "warn",
-            "react-hooks/refs": "warn",
-            "react-hooks/purity": "warn",
-            "react-hooks/immutability": "warn"
+            "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true, varsIgnorePattern: "^_" }]
         }
     }
 ]);

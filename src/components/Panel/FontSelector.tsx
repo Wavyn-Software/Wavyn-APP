@@ -42,6 +42,8 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     const fontsById = useMemo(() => new Map(fonts.map(font => [font.id, font])), [fonts]);
 
     const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
+    // La lista no está en la página hasta que se sabe su posición.
+    const positioned = Boolean(dropdownStyle);
 
     const filteredSystemFonts = useMemo(() => {
         const value = search.trim().toLowerCase();
@@ -111,7 +113,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
         }
 
         return () => observer.disconnect();
-    }, [open, Boolean(dropdownStyle), filteredFonts, fontsById]);
+    }, [open, positioned, filteredFonts, fontsById]);
 
     /*
      * Enfoca la búsqueda al abrir.
@@ -145,6 +147,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
             }
 
             setOpen(false);
+            setSearch("");
         }
 
         document.addEventListener("pointerdown", handlePointerDown);
@@ -152,15 +155,6 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
         return () => {
             document.removeEventListener("pointerdown", handlePointerDown);
         };
-    }, [open]);
-
-    /*
-     * Limpia la búsqueda al cerrar.
-     */
-    useEffect(() => {
-        if (!open) {
-            setSearch("");
-        }
     }, [open]);
 
     function selectFont(id: string, family: string, weights: number[] = []) {
@@ -297,7 +291,10 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                     className="font-selector-trigger"
                     aria-haspopup="listbox"
                     aria-expanded={open}
-                    onClick={() => setOpen(current => !current)}
+                    onClick={() => {
+                        setOpen(!open);
+                        setSearch("");
+                    }}
                 >
                     <div className="font-selector-trigger-icon">
                         <Type size={15} />

@@ -185,7 +185,7 @@ export default function PredictionsOverlay() {
     useEvent<PollsOverlaySettings>(MessageType.PredictionsSettingsUpdated, updated => updateFromServer(updated));
 
     const prediction = polls?.prediction;
-    const history = useStatusHistory(prediction);
+    const history = useStatusHistory(prediction, now);
 
     if (loading || !settings.visible) return null;
 

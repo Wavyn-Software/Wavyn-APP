@@ -75,5 +75,6 @@ export function useFontStyles(styles: readonly (FontStyleLike | null | undefined
             }
         }
         // `key` resume los estilos: solo se vuelve a ejecutar si cambia alguna tipografía.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
 }

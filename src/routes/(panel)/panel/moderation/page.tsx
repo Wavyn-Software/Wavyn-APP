@@ -99,6 +99,8 @@ export default function ModerationPanel() {
     }, [kind, platform, page]);
 
     useEffect(() => {
+        // Carga del servidor: el estado cambia al llegar la respuesta.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void load();
     }, [load]);
 

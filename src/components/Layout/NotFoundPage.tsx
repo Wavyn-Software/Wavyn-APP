@@ -1,7 +1,6 @@
 // src/components/Layout/NotFoundPage.tsx
 
 import { ArrowLeft, House } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { t } from "@wavyn/core/i18n";
@@ -10,16 +9,12 @@ import { t } from "@wavyn/core/i18n";
  * Página de error 404. Sin proveedores: también la usa el ErrorBoundary de src/root.tsx.
  */
 export default function NotFoundPage() {
-    const { pathname, key } = useLocation();
+    const { pathname } = useLocation();
     const navigate = useNavigate();
-    const [canGoBack, setCanGoBack] = useState(false);
 
     // Solo hay a dónde volver si antes se ha visto otra página de la aplicación en esta ventana.
-    useEffect(() => {
-        const { navigation } = window as Window & { navigation?: { canGoBack: boolean } };
-
-        setCanGoBack(navigation?.canGoBack ?? false);
-    }, [key]);
+    const { navigation } = globalThis as { navigation?: { canGoBack: boolean } };
+    const canGoBack = navigation?.canGoBack ?? false;
 
     return (
         <main className="not-found">

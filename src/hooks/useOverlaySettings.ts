@@ -96,6 +96,8 @@ export default function useOverlaySettings<T extends object>(
     }, [endpoint, label]);
 
     useEffect(() => {
+        // Carga del servidor: el estado cambia al llegar la respuesta.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void load();
 
         return cancelPendingSave;

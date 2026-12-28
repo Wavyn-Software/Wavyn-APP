@@ -17,10 +17,14 @@ export default function SocialMediaOverlay() {
 
     useEvent<SocialMediaSettings>(MessageType.SocialMediaSettingsUpdated, updateFromServer);
 
-    useEffect(() => {
+    // Al añadir o quitar redes sociales, se vuelve a empezar.
+    const [listLength, setListLength] = useState(settings.list.length);
+
+    if (listLength !== settings.list.length) {
+        setListLength(settings.list.length);
         setIndex(0);
         setWaiting(false);
-    }, [settings.list.length]);
+    }
 
     /*
      * Cada red social se muestra durante el tiempo de visualización. Tras la

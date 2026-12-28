@@ -11,19 +11,19 @@ import { MessageType } from "@/shared/socket/MessageType";
 
 export default function Alerts() {
     const { current } = useCurrentAlert();
-    const socket = useSocket();
+    const { connected, send } = useSocket();
 
     useEffect(() => {
-        if (!socket.connected) {
+        if (!connected) {
             return;
         }
 
-        socket.send({ type: MessageType.AlertOverlayConnect, data: {} });
+        send({ type: MessageType.AlertOverlayConnect, data: {} });
 
         return () => {
-            socket.send({ type: MessageType.AlertOverlayDisconnect, data: {} });
+            send({ type: MessageType.AlertOverlayDisconnect, data: {} });
         };
-    }, [socket.connected, socket.send]);
+    }, [connected, send]);
 
     return (
         <main className="overlay-root">

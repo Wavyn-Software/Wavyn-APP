@@ -132,7 +132,7 @@ export default function PollsOverlay() {
     useEvent<PollsOverlaySettings>(MessageType.PollsSettingsUpdated, updated => updateFromServer(updated));
 
     const poll = polls?.poll;
-    const history = useStatusHistory(poll);
+    const history = useStatusHistory(poll, now);
 
     if (loading || !settings.visible) return null;
 

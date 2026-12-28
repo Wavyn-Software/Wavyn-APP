@@ -2,7 +2,7 @@
 
 import { t } from "@wavyn/core/i18n";
 import { Check, ExternalLink, Eye, EyeOff, Pencil, Save, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import Modal from "@wavyn/core/components/ui/Modal";
 import Loading from "@wavyn/core/components/ui/Loading";
@@ -56,11 +56,14 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
         setSelectedChannelId("");
     }
 
-    useEffect(() => {
-        if (open) {
-            reset(!connected);
-        }
-    }, [open, connected, platform]);
+    // Empieza de cero al abrirse, al cambiar de plataforma y al conectar o desconectar la cuenta.
+    const formKey = open ? `${platform}:${connected}` : null;
+    const [shownFormKey, setShownFormKey] = useState<string | null>(null);
+
+    if (formKey !== shownFormKey) {
+        setShownFormKey(formKey);
+        if (open) reset(!connected);
+    }
 
     /**
      * Ejecuta una acción mostrando el estado de carga y los errores.

@@ -5,7 +5,7 @@
 
 import { formatNumber } from "@wavyn/core/i18n";
 import { motion } from "framer-motion";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 import { apiRequest } from "@wavyn/core/lib/api";
 
@@ -78,22 +78,21 @@ export function ordered<T>(items: T[], order: PollsOrder, hidden: boolean, value
  * Lo que se ha visto de cada encuesta o predicción: desde cuándo está en su estado actual y por qué estados ha
  * pasado. Los resultados solo aparecen de las que se vieron en curso: al abrir el overlay no sale una antigua.
  */
-export function useStatusHistory(item: { id: string; status: string } | null | undefined) {
-    const since = useRef(new Map<string, number>());
-    const seen = useRef(new Map<string, Set<string>>());
+export function useStatusHistory(item: { id: string; status: string } | null | undefined, now: number) {
+    // id → estado → cuándo se vio por primera vez
+    const [history, setHistory] = useState<Record<string, Record<string, number>>>({});
 
     if (!item) return null;
 
-    const key = `${item.id}:${item.status}`;
-    if (!since.current.has(key)) since.current.set(key, Date.now());
+    const statuses = history[item.id] ?? {};
 
-    const statuses = seen.current.get(item.id) ?? new Set<string>();
-    statuses.add(item.status);
-    seen.current.set(item.id, statuses);
+    if (statuses[item.status] === undefined) {
+        setHistory({ ...history, [item.id]: { ...statuses, [item.status]: now } });
+    }
 
     return {
-        since: since.current.get(key) ?? Date.now(),
-        seen: (...names: string[]) => names.some(name => statuses.has(name))
+        since: statuses[item.status] ?? now,
+        seen: (...names: string[]) => names.some(name => name === item.status || statuses[name] !== undefined)
     };
 }
 

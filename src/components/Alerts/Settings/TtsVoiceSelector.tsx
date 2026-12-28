@@ -75,6 +75,7 @@ export default function TtsVoiceSelector({
         function handlePointerDown(event: PointerEvent) {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
                 setOpen(false);
+                setSearch("");
             }
         }
 
@@ -87,8 +88,6 @@ export default function TtsVoiceSelector({
 
     useEffect(() => {
         if (!open) {
-            setSearch("");
-
             return;
         }
 
@@ -167,7 +166,10 @@ export default function TtsVoiceSelector({
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 disabled={loading}
-                onClick={() => setOpen(current => !current)}
+                onClick={() => {
+                    setOpen(!open);
+                    setSearch("");
+                }}
             >
                 <div className="tts-voice-selector-trigger-icon">
                     <Volume2 size={15} />

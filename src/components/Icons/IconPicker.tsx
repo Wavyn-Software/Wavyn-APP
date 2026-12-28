@@ -129,7 +129,6 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [position, setPosition] = useState<Position | null>(null);
-    const [mounted, setMounted] = useState(false);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -147,10 +146,6 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
             icon => icon.name.toLowerCase().includes(normalizedQuery) || icon.id.toLowerCase().includes(normalizedQuery)
         );
     }, [query]);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     const updatePosition = useCallback(() => {
         const trigger = triggerRef.current;
@@ -185,7 +180,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
     }, []);
 
     useEffect(() => {
-        if (!open || !mounted) return;
+        if (!open) return;
 
         updatePosition();
 
@@ -222,7 +217,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
             window.removeEventListener("scroll", handleScroll, true);
             window.cancelAnimationFrame(frame);
         };
-    }, [open, mounted, updatePosition]);
+    }, [open, updatePosition]);
 
     function selectIcon(icon: IconOption) {
         onChange(icon.id as SocialMediaIcons);
@@ -275,7 +270,6 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
             </button>
 
             {open &&
-                mounted &&
                 position &&
                 createPortal(
                     <div

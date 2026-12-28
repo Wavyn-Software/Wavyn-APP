@@ -42,6 +42,7 @@ export default function CodeTabsEditor({ sources, onSave, label = t("app.codeTab
 
     const dirty = TABS.some(item => isTabDirty(item.id));
 
+    const { html, css, js } = sources;
     const previousSources = useRef(sources);
 
     /*
@@ -50,11 +51,12 @@ export default function CodeTabsEditor({ sources, onSave, label = t("app.codeTab
      */
     useEffect(() => {
         const previous = previousSources.current;
+        const next = { html, css, js };
 
-        previousSources.current = sources;
+        previousSources.current = next;
 
-        setDraft(currentDraft => (TABS.every(item => currentDraft[item.id] === previous[item.id]) ? sources : currentDraft));
-    }, [sources.html, sources.css, sources.js]);
+        setDraft(currentDraft => (TABS.every(item => currentDraft[item.id] === previous[item.id]) ? next : currentDraft));
+    }, [html, css, js]);
 
     const current = TABS.find(item => item.id === tab) ?? TABS[0];
 

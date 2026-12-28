@@ -66,7 +66,12 @@ export default function useActivityFeed(filterTypes: readonly StreamElementsEven
 
         // Solo se filtra si hay algo desactivado: se envían los valores que siguen activos.
         if (filters.hiddenPlatforms.length) {
-            params.set("platform", Object.values(Platform).filter(platform => !filters.hiddenPlatforms.includes(platform)).join(","));
+            params.set(
+                "platform",
+                Object.values(Platform)
+                    .filter(platform => !filters.hiddenPlatforms.includes(platform))
+                    .join(",")
+            );
         }
 
         if (filters.hiddenTypes.length) {
@@ -99,6 +104,8 @@ export default function useActivityFeed(filterTypes: readonly StreamElementsEven
     }, [filters, page, filterTypes]);
 
     useEffect(() => {
+        // Carga del servidor: el estado cambia al llegar la respuesta.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void load();
     }, [load]);
 

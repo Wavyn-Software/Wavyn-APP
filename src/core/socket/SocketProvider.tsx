@@ -51,103 +51,103 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
 
     const [connected, setConnected] = useState(false);
 
-    const connect = useCallback(() => {
-        if (!mounted.current) {
-            return;
-        }
-
-        const current = socket.current;
-
-        if (current && (current.readyState === WebSocket.CONNECTING || current.readyState === WebSocket.OPEN)) {
-            return;
-        }
-
-        const websocket = new WebSocket(AppConfig.websocket);
-
-        socket.current = websocket;
-
-        websocket.onopen = () => {
+    useEffect(() => {
+        function connect() {
             if (!mounted.current) {
-                websocket.close();
                 return;
             }
 
-            setConnected(true);
+            const current = socket.current;
 
-            // Al conectar (y al volver a conectar tras cerrarse la app): si ahora responde otra versión, la app se ha
-            // actualizado mientras esta página estaba abierta y se recarga. La página /update que instaló la
-            // actualización se recarga ella sola (isUpdateReloadHandledByPage).
-            void fetchRunningVersion().then(version => {
-                if (!version || !mounted.current) return;
+            if (current && (current.readyState === WebSocket.CONNECTING || current.readyState === WebSocket.OPEN)) {
+                return;
+            }
 
-                if (knownVersion.current === null) {
-                    knownVersion.current = version;
+            const websocket = new WebSocket(AppConfig.websocket);
+
+            socket.current = websocket;
+
+            websocket.onopen = () => {
+                if (!mounted.current) {
+                    websocket.close();
                     return;
                 }
 
-                if (version !== knownVersion.current && !isUpdateReloadHandledByPage() && !reloadedRecently()) {
-                    markReload();
-                    globalThis.location.reload();
-                }
-            });
-        };
+                setConnected(true);
 
-        websocket.onclose = () => {
-            if (socket.current === websocket) {
-                socket.current = null;
-            }
+                // Al conectar (y al volver a conectar tras cerrarse la app): si ahora responde otra versión, la app se ha
+                // actualizado mientras esta página estaba abierta y se recarga. La página /update que instaló la
+                // actualización se recarga ella sola (isUpdateReloadHandledByPage).
+                void fetchRunningVersion().then(version => {
+                    if (!version || !mounted.current) return;
 
-            setConnected(false);
-
-            if (!mounted.current) {
-                return;
-            }
-
-            reconnectTimer.current = setTimeout(() => {
-                reconnectTimer.current = null;
-
-                connect();
-            }, RECONNECT_DELAY);
-        };
-
-        websocket.onerror = () => {
-            // onclose se encargará de la reconexión.
-        };
-
-        websocket.onmessage = message => {
-            try {
-                const event = JSON.parse(message.data) as SocketMessage;
-
-                console.log("[SocketProvider] Evento recibido:", event.type, event);
-
-                EventBus.publish(event);
-
-                switch (event.type) {
-                    case MessageType.AlertShow:
-                        setCurrent(event.data as AlertView);
-                        break;
-
-                    case MessageType.AlertEnd: {
-                        const { id } = event.data as { id: string };
-
-                        setCurrent(current => {
-                            if (current?.id !== id) {
-                                return current;
-                            }
-
-                            return null;
-                        });
-
-                        break;
+                    if (knownVersion.current === null) {
+                        knownVersion.current = version;
+                        return;
                     }
-                }
-            } catch (error) {
-                console.error("[SocketProvider] Error procesando mensaje:", error);
-            }
-        };
-    }, [setCurrent]);
 
-    useEffect(() => {
+                    if (version !== knownVersion.current && !isUpdateReloadHandledByPage() && !reloadedRecently()) {
+                        markReload();
+                        globalThis.location.reload();
+                    }
+                });
+            };
+
+            websocket.onclose = () => {
+                if (socket.current === websocket) {
+                    socket.current = null;
+                }
+
+                setConnected(false);
+
+                if (!mounted.current) {
+                    return;
+                }
+
+                reconnectTimer.current = setTimeout(() => {
+                    reconnectTimer.current = null;
+
+                    connect();
+                }, RECONNECT_DELAY);
+            };
+
+            websocket.onerror = () => {
+                // onclose se encargará de la reconexión.
+            };
+
+            websocket.onmessage = message => {
+                try {
+                    const event = JSON.parse(message.data) as SocketMessage;
+
+                    console.log("[SocketProvider] Evento recibido:", event.type, event);
+
+                    EventBus.publish(event);
+
+                    switch (event.type) {
+                        case MessageType.AlertShow:
+                            setCurrent(event.data as AlertView);
+                            break;
+
+                        case MessageType.AlertEnd: {
+                            const { id } = event.data as { id: string };
+
+                            setCurrent(current => {
+                                if (current?.id !== id) {
+                                    return current;
+                                }
+
+                                return null;
+                            });
+
+                            break;
+                        }
+                    }
+                } catch (error) {
+                    console.error("[SocketProvider] Error procesando mensaje:", error);
+                }
+            };
+        }
+
         mounted.current = true;
 
         connect();
@@ -170,7 +170,7 @@ export default function SocketProvider({ children }: Readonly<PropsWithChildren>
 
             setConnected(false);
         };
-    }, [connect]);
+    }, [setCurrent]);
 
     const send = useCallback((data: SocketMessage) => {
         const websocket = socket.current;

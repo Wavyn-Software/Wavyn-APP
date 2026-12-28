@@ -39,7 +39,7 @@ export default function useTtsVoices() {
         }
 
         void load();
-    }, []);
+    }, [errorToast]);
 
     return {
         voices,

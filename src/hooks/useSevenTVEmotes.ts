@@ -30,10 +30,7 @@ export default function useSevenTVEmotes(enabled = true) {
     const [emotes, setEmotes] = useState<{ twitch: EmoteMap; kick: EmoteMap }>({ twitch: EMPTY, kick: EMPTY });
 
     useEffect(() => {
-        if (!enabled) {
-            setEmotes({ twitch: EMPTY, kick: EMPTY });
-            return;
-        }
+        if (!enabled) return;
 
         let active = true;
 
