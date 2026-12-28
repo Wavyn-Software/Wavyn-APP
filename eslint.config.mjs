@@ -8,7 +8,7 @@ export default defineConfig([
     ...tsPlugin.configs["flat/recommended"],
     reactHooks.configs.flat["recommended-latest"],
 
-    globalIgnores([".react-router/**", "build/**", "desktop/**", "dist/**", "release/**", "node_modules/**"]),
+    globalIgnores([".github/**", ".react-router/**", "build/**", "desktop/**", "dist/**", "release/**", "node_modules/**"]),
 
     {
         languageOptions: {
@@ -16,6 +16,16 @@ export default defineConfig([
                 ...globals.browser,
                 ...globals.node
             }
+        },
+
+        rules: {
+            "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true, varsIgnorePattern: "^_" }],
+
+            // Consejos para React Compiler, que el proyecto no usa: avisan, pero no son errores.
+            "react-hooks/set-state-in-effect": "warn",
+            "react-hooks/refs": "warn",
+            "react-hooks/purity": "warn",
+            "react-hooks/immutability": "warn"
         }
     }
 ]);

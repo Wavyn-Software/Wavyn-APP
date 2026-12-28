@@ -141,7 +141,7 @@ export default function AlertCard({ alert, onReplay, onCancel }: Readonly<Props>
         }
 
         if (payload.tier) {
-            payload.tier === "prime" ? details.push("Prime") : details.push(`Tier ${payload.tier}`);
+            details.push(payload.tier === "prime" ? "Prime" : `Tier ${payload.tier}`);
         }
 
         if (payload.viewers !== undefined) {

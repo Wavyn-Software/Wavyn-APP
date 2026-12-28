@@ -1,9 +1,8 @@
 // src/lib/eventIcons.ts
 
-import { Activity, Award, CircleEuro, Crown, Gift, Heart, Info, type LucideIcon, Megaphone, Sparkles, Star, Users } from "lucide-react";
+import { Activity, Award, CircleEuro, Crown, Gift, Heart, type LucideIcon, Sparkles, Star, Users } from "lucide-react";
 
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
-import type { ChatEventKind } from "@wavyn/core/shared/ChatMessage";
 
 /**
  * Icono de cada tipo de evento, el mismo en todo el proyecto: selector y cola de alertas, simular eventos, feed de
@@ -48,4 +47,3 @@ export function eventTypeColor(type: string): string {
 export function eventTypeIcon(type: string): LucideIcon {
     return EVENT_TYPE_ICONS[type as StreamElementsEventType] ?? Activity;
 }
-

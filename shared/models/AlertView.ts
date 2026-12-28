@@ -35,5 +35,6 @@ export interface AlertView {
 
     custom: CustomOverlaySettings;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cada tipo de alerta tiene el suyo
     payload: any;
 }

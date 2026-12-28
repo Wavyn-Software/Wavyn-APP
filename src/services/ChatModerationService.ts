@@ -4,7 +4,6 @@ import type { ModerationRequest as CoreModerationRequest } from "@wavyn/core/com
 import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { apiRequest } from "@wavyn/core/lib/api";
-import type { ModerationAction } from "@wavyn/core/lib/chat/moderation";
 
 import { t } from "@wavyn/core/i18n";
 
