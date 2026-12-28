@@ -417,7 +417,15 @@ pub fn resolve_settings(platform: &str, definition: &Definition, payload: &Value
         sound_volume: or("soundVolume", json!(1)),
         tts: variant.get("tts").cloned(),
         visual: variant.get("visual").cloned().unwrap_or(Value::Null),
-        custom: parse_custom(variant.get("custom").unwrap_or(&Value::Null)),
+        custom: {
+            // Only the design in use: the other saved ones stay in the settings
+            let mut custom = parse_custom(variant.get("custom").unwrap_or(&Value::Null));
+            if let Some(fields) = custom.as_object_mut() {
+                fields.remove("designs");
+                fields.remove("designId");
+            }
+            custom
+        },
     }
 }
 

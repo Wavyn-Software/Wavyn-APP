@@ -6,6 +6,7 @@ import { useParams } from "react-router";
 import { type ReactNode, useState } from "react";
 
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
+import CustomDesignField from "@/components/CustomOverlay/CustomDesignField";
 import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
 import { PanelField } from "@wavyn/core/components/Panel/Fields";
@@ -18,6 +19,7 @@ import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 
+import { getDesigns, saveDesignCode } from "@/shared/models/customDesigns";
 import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
 import { Platform } from "@wavyn/core/shared/Platform";
@@ -79,10 +81,15 @@ function CustomEditor({
                 onChange={isCustom => onChange({ ...custom, isCustom })}
             />
 
+            <CustomDesignField
+                custom={custom}
+                onChange={change => onChange({ ...custom, ...change })}
+            />
+
             <CodeTabsEditor
-                key={editorKey}
+                key={`${editorKey ?? ""}:${getDesigns(custom).current.id}`}
                 sources={custom}
-                onSave={(sources: CodeSources) => onChange({ ...custom, ...sources })}
+                onSave={(sources: CodeSources) => onChange({ ...custom, ...saveDesignCode(custom, sources) })}
             />
 
             <div className="panel-callout panel-callout--muted">

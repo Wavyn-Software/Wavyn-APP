@@ -33,7 +33,7 @@ propio equipo; en OBS se añaden como fuentes de navegador y sus paneles, como d
 | **Moderación** | Consultar quién ha hecho qué: sanciones, mensajes borrados, AutoMod y modos del chat. |
 
 Cada overlay se configura desde la aplicación y los cambios se ven al momento en OBS. Si necesitas más, algunos admiten
-código propio, con un editor incluido.
+código propio, con un editor incluido y tantos diseños guardados como quieras.
 
 > Lo que se puede hacer en cada plataforma depende de su API. Por ejemplo, las encuestas y las predicciones son solo de Twitch.
 
