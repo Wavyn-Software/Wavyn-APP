@@ -6,6 +6,7 @@
         "url": "https://github.com/XtoManuel"
     },
     "version": "1.7.67",
+    "license": "GPL-3.0-only",
     "private": true,
     "type": "module",
     "scripts": {
@@ -32,7 +33,7 @@
         "@fontsource-variable/geist": "^6.0.0",
         "@fontsource-variable/geist-mono": "^6.0.0",
         "@sentry/react": "^11.29.0",
-        "@wavyn/core": "github:XtoManuel/Wavyn-Core",
+        "@wavyn/core": "github:Wavyn-Software/Wavyn-Core",
         "acorn": "^8.19.2",
         "archiver": "^8.0.0",
         "class-variance-authority": "^0.7.1",

@@ -39,3 +39,8 @@ La aplicación de escritorio necesita Rust (`winget install Rustlang.Rustup`) y 
 La aplicación se actualiza sola: la página `/update` descarga el instalador y la aplicación de escritorio
 lo ejecuta en silencio, se cierra y vuelve a abrirse al terminar. El instalador se instala sobre cualquier versión
 anterior (misma carpeta, mismas claves del registro), quita lo que dejara en el registro y conserva los datos.
+
+## Licencia
+
+[GPL-3.0](LICENSE). El nombre y el logo de Wavyn, y las imágenes y marcas de otras plataformas (los bits de Twitch
+y las insignias de Kick, por ejemplo), no están incluidos: son de sus dueños.

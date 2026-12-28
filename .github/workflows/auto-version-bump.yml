@@ -27,11 +27,11 @@ jobs:
                   echo "Repositorio: $repo_name"
                   echo "Dueño del repositorio: $owner_name"
 
-                  if [ "$owner_name" = "XtoManuel" ]; then
-                      echo "✅ El repositorio es de XtoManuel"
+                  if [ "$owner_name" = "Wavyn-Software" ]; then
+                      echo "✅ El repositorio es de Wavyn-Software"
                       echo "proceed=true" >> "$GITHUB_OUTPUT"
                   else
-                      echo "⚠️ El repositorio no es de XtoManuel"
+                      echo "⚠️ El repositorio no es de Wavyn-Software"
                       echo "❌ No se sube la versión, por seguridad"
                       echo "proceed=false" >> "$GITHUB_OUTPUT"
                   fi
@@ -48,12 +48,13 @@ jobs:
                   corepack enable
                   corepack prepare pnpm@latest --activate
 
-            - name: Dar acceso a Wavyn-Core (repositorio privado, dependencia @wavyn/core)
+            - name: Dar acceso a Wavyn-Core (dependencia @wavyn/core; solo si es privado)
               if: steps.check_org.outputs.proceed == 'true'
               env:
                   WAVYN_CORE_TOKEN: ${{ secrets.WAVYN_CORE_TOKEN }}
               run: |
-                  git config --global url."https://x-access-token:${WAVYN_CORE_TOKEN}@github.com/XtoManuel/Wavyn-Core".insteadOf "https://github.com/XtoManuel/Wavyn-Core"
+                  [ -n "$WAVYN_CORE_TOKEN" ] || exit 0
+                  git config --global url."https://x-access-token:${WAVYN_CORE_TOKEN}@github.com/Wavyn-Software/Wavyn-Core".insteadOf "https://github.com/Wavyn-Software/Wavyn-Core"
 
             - name: Instalar las dependencias
               if: steps.check_org.outputs.proceed == 'true'

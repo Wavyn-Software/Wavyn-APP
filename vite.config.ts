@@ -40,7 +40,7 @@ export default defineConfig({
             { find: /^@\/types\//, replacement: `${path("./src/types")}/` },
             { find: /^@\//, replacement: `${path("./src")}/` }
         ],
-        // @wavyn/core (de github.com/XtoManuel/Wavyn-Core) usa los paquetes de esta app: una sola copia de React
+        // @wavyn/core (de github.com/Wavyn-Software/Wavyn-Core) usa los paquetes de esta app: una sola copia de React
         dedupe: ["react", "react-dom", "react-router", "lucide-react", "simple-icons", "react-colorful", "framer-motion"]
     },
     // @wavyn/core es código fuente (TypeScript y SCSS): se compila con la app, sin preempaquetarlo como las demás dependencias
