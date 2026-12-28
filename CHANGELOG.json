@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.8.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.8.2\n3 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): selector de emotes al escribir, con los de 7TV y los de Twitch, del canal y de todos; el chat es el mismo que el de Wavyn - Moderation, desde Wavyn-Core\n- feat(overlays): varios diseños personalizados en cada overlay y en cada alerta: se guardan con su nombre y se elige cuál se usa, se crean, se duplican y se borran\n\n🔧 Mantenimiento:\n- chore(lint): pnpm lint vuelve a funcionar, con la API de TypeScript 6 solo para typescript-eslint; fuera el código sin usar",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.8.2\n3 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): emote picker when writing, with the 7TV and Twitch emotes, from the channel and for everyone; the chat is the same as the one in Wavyn - Moderation, from Wavyn-Core\n- feat(overlays): several custom designs for each overlay and each alert: they are saved with a name, and you can choose which one is used, create, duplicate and delete them\n\n🔧 Maintenance:\n- chore(lint): pnpm lint works again, with the TypeScript 6 API only for typescript-eslint; unused code removed"
+    }
+  },
+  {
     "version": "1.8.1",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.8.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(actualización): el último cambio de la página de actualización sale en el idioma elegido",
