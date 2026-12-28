@@ -8,7 +8,7 @@ import { Link } from "react-router";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import { AppConfig } from "@/config/app";
 import { useCallback, useEffect, useState } from "react";
-import { compareVersions } from "@/utils/compareVersions";
+import { compareVersions } from "@wavyn/core/lib/compareVersions";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
 
