@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.9.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat: los programas que se abren al iniciar Wavyn se eligen en los ajustes, con su modo de ventana; versión y changelog en los ajustes; idiomas con bandera",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.9.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- Choose in settings which programs open when Wavyn starts, and how their window opens; version and changelog in settings; languages with flags"
+    }
+  },
+  {
     "version": "1.8.4",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.8.4\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(sentry): los source maps se vuelven a subir a Sentry al compilar",
