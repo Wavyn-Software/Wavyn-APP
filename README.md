@@ -8,7 +8,7 @@
 
 OBS overlays, alerts and a single chat for your Twitch, Kick and YouTube streams.
 
-[![version](https://img.shields.io/badge/version-1.9.7-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![version](https://img.shields.io/badge/version-1.9.8-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
 **[Download for Windows](https://bcknd.xtomanuel.dev/wavyn-app/download)** · [Changes in each version](CHANGELOG.json) · [Report a problem](https://github.com/Wavyn-Software/Wavyn-APP/issues)
