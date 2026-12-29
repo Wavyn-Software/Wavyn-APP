@@ -14,7 +14,7 @@ import {
 
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 interface UseAlertVariantOptions {
     platform: Platform;

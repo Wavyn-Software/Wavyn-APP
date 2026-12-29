@@ -4,10 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 
-import SevenTVEmoteService, { type SevenTVEmote } from "@/services/7tv/SevenTVEmoteService";
+import SevenTVEmoteService, { type SevenTVEmote } from "@wavyn/core/services/SevenTVEmoteService";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { Platform } from "@/shared/platform/Platform";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 type EmoteMap = Map<string, SevenTVEmote>;
 
@@ -30,10 +30,7 @@ export default function useSevenTVEmotes(enabled = true) {
     const [emotes, setEmotes] = useState<{ twitch: EmoteMap; kick: EmoteMap }>({ twitch: EMPTY, kick: EMPTY });
 
     useEffect(() => {
-        if (!enabled) {
-            setEmotes({ twitch: EMPTY, kick: EMPTY });
-            return;
-        }
+        if (!enabled) return;
 
         let active = true;
 

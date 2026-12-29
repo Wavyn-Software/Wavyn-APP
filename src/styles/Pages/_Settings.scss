@@ -1,7 +1,7 @@
 // src/styles/Pages/_Settings.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .settings-page {
   @include app-page;
@@ -10,6 +10,14 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+    gap: 16px;
+  }
+
+  // Cada columna por su lado: una sección larga no deja un hueco en la otra
+  &-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
     gap: 16px;
   }
 
@@ -51,6 +59,29 @@
 // Un número con su unidad a la derecha de una opción (los segundos para reanudar las alertas)
 .settings-option-number {
   flex: 0 0 140px;
+}
+
+// Los programas que se abren con Wavyn: su icono, y lo que ocupa el nombre
+.settings-programs-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+
+  & + .settings-option-content {
+    flex: 1;
+  }
+}
+
+.settings-programs-switch {
+  display: flex;
+}
+
+.settings-programs-empty {
+  margin: 0;
+  padding: 18px;
+  color: $text-muted;
+  font-size: 12px;
 }
 
 .settings-option {

@@ -1,12 +1,19 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import SocialMediaCard from "@/components/SocialMedia/SocialMediaCard";
 import type { SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
 
-const FALLBACK_ITEM = { icon: "twitch" as const, title: "Twitch", subtitle: "tu_usuario" };
+const FALLBACK_ITEM = {
+    icon: "twitch" as const,
+    title: "Twitch",
+    get subtitle() {
+        return t("app.createAlertDefinition.subtitle");
+    }
+};
 
 /**
  * Vista previa del overlay: rota las redes sociales igual que el overlay,
@@ -33,9 +40,11 @@ export default function SocialMediaPreview({ settings }: Readonly<{ settings: So
     return (
         <section className="socialmedia-preview">
             <div className="socialmedia-preview__header">
-                <span>Vista previa del overlay</span>
+                <span>{t("app.socialMediaPreview.overlayPreview")}</span>
                 <span className="socialmedia-preview__hint">
-                    {count > 1 ? `${current + 1} / ${count} · cambia cada ${viewTime} s` : "Se actualiza mientras configuras"}
+                    {count > 1
+                        ? t("app.socialMediaPreview.changesEvery", { current: current + 1, total: count, seconds: viewTime })
+                        : t("app.socialMediaPreview.itUpdatesAsYouChangeThe")}
                 </span>
             </div>
             <div className="socialmedia-preview__canvas">

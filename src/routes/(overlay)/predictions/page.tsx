@@ -1,5 +1,6 @@
 // src/routes/(overlay)/predictions/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { AnimatePresence, motion } from "framer-motion";
 import type { CSSProperties } from "react";
 
@@ -24,14 +25,20 @@ import useEvent from "@/core/events/useEvent";
 import { useFontStyles } from "@/hooks/useFont";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
-import type { Prediction } from "@/shared/models/Polls";
+import type { Prediction } from "@wavyn/core/shared/Polls";
 import type { PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
 const STATUS_TEXT: Record<Exclude<Phase, "live" | "ended">, string> = {
-    locked: "Apuestas cerradas",
-    resolved: "Resuelta",
-    canceled: "Cancelada"
+    get locked() {
+        return t("app.predictions.bettingClosed");
+    },
+    get resolved() {
+        return t("app.predictions.resolved");
+    },
+    get canceled() {
+        return t("app.alertCard.canceled");
+    }
 };
 
 /**
@@ -56,7 +63,7 @@ function predictionPhase(
 
 function statusText(prediction: Prediction, phase: Phase, now: number) {
     if (phase === "live" || phase === "ended") {
-        return `Apuestas abiertas · ${formatTime(remaining(prediction.startedAt, prediction.window, now))}`;
+        return t("app.predictions.bettingOpen", { time: formatTime(remaining(prediction.startedAt, prediction.window, now)) });
     }
 
     return STATUS_TEXT[phase];
@@ -82,7 +89,7 @@ function PredictionCard({
             className={`polls-overlay__card${live ? "" : " polls-overlay__card--ended"}`}
         >
             <header className="polls-overlay__header">
-                <span className="polls-overlay__label">Predicción</span>
+                <span className="polls-overlay__label">{t("pollsSection.prediction")}</span>
                 <span className={`polls-overlay__time${live ? "" : " polls-overlay__time--ended"}`}>
                     {statusText(prediction, phase, now)}
                 </span>
@@ -100,7 +107,7 @@ function PredictionCard({
                     className="polls-overlay__winner"
                     style={{ "--bar-color": colorOf(winner.color) } as CSSProperties}
                 >
-                    <span className="polls-overlay__winner-label">Ganador</span>
+                    <span className="polls-overlay__winner-label">{t("app.predictions.winner")}</span>
                     <strong
                         className="polls-overlay__winner-title"
                         style={textStyle(settings.optionStyle)}
@@ -108,8 +115,7 @@ function PredictionCard({
                         {winner.title}
                     </strong>
                     <span className="polls-overlay__winner-stats">
-                        {formatNumber(winner.users)} {winner.users === 1 ? "persona gana" : "personas ganan"}{" "}
-                        {formatNumber(total)} puntos
+                        {t("app.predictions.winners", { count: winner.users, points: total })}
                         {winner.points > 0 && ` · 1:${(total / winner.points).toFixed(2)}`}
                     </span>
                 </div>
@@ -135,10 +141,10 @@ function PredictionCard({
 
             <footer className="polls-overlay__footer">
                 {phase === "canceled"
-                    ? "Se han devuelto los puntos apostados"
+                    ? t("app.predictions.thePointsBetHaveBeenRefunded")
                     : hidden
-                      ? "Lo apostado, al cerrarse las apuestas"
-                      : `${formatNumber(total)} puntos apostados`}
+                      ? t("app.predictions.betsShownWhenBettingCloses")
+                      : t("app.predictions.pointsBet", { points: formatNumber(total) })}
             </footer>
         </motion.section>
     );
@@ -179,7 +185,7 @@ export default function PredictionsOverlay() {
     useEvent<PollsOverlaySettings>(MessageType.PredictionsSettingsUpdated, updated => updateFromServer(updated));
 
     const prediction = polls?.prediction;
-    const history = useStatusHistory(prediction);
+    const history = useStatusHistory(prediction, now);
 
     if (loading || !settings.visible) return null;
 

@@ -1,33 +1,48 @@
 // src/routes/settings/page.tsx
 
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import { Switch, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
+
+import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
+import { t } from "@wavyn/core/i18n";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { Download, Upload } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import PageHeader from "@/components/Layout/PageHeader";
-import { Switch, UnitNumberInput } from "@/components/Panel/Fields";
-import { SkeletonList } from "@/components/ui/Skeleton";
-import { useToast } from "@/core/toast/ToastContext";
-
+import { AppConfig } from "@/config/app";
+import ProgramsList from "@/components/Settings/ProgramsList";
 import useSettings from "@/hooks/useSettings";
-
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 const TOGGLES = [
     {
         key: SettingsKey.AUTO_START,
-        title: "Iniciar con Windows",
-        description: "Inicia automáticamente la aplicación cuando se inicia Windows."
+        get title() {
+            return t("app.settings.startWithWindows");
+        },
+        get description() {
+            return t("app.settings.startsTheApplicationAutomaticallyWhenWindows");
+        }
     },
     {
         key: SettingsKey.AUTO_OPEN_BROWSER,
-        title: "Abrir la ventana al iniciar",
-        description: "Abre automáticamente la ventana de la aplicación al iniciar."
+        get title() {
+            return t("app.settings.openTheWindowOnStartup");
+        },
+        get description() {
+            return t("app.settings.opensTheApplicationWindowAutomaticallyOn");
+        }
     },
     {
         key: SettingsKey.SHARE_MODERATION_LOG,
-        title: "Compartir el historial de moderación",
-        description: "Lo que pasa en tu canal llega también al historial de tus moderadores en Wavyn - Moderation, aunque no tengan la aplicación abierta."
+        get title() {
+            return t("app.settings.shareTheModerationHistory");
+        },
+        get description() {
+            return t("app.settings.whatHappensOnYourChannelAlso");
+        }
     }
 ];
 
@@ -101,7 +116,7 @@ export default function SettingsPage() {
             const response = await fetch("/api/storage");
 
             if (!response.ok) {
-                throw new Error("No se ha podido exportar el almacenamiento.");
+                throw new Error(t("app.settings.couldntExportTheStorage"));
             }
 
             const blob = await response.blob();
@@ -126,15 +141,15 @@ export default function SettingsPage() {
             URL.revokeObjectURL(url);
 
             success({
-                title: "Almacenamiento exportado",
-                message: `La copia de seguridad ${fileName} se ha descargado correctamente.`
+                title: t("app.settings.storageExported"),
+                message: t("app.settings.theBackupHasBeenDownloadedSuccessfully", { fileName })
             });
         } catch (exception) {
             console.error("[Settings] Error exportando almacenamiento:", exception);
 
             error({
-                title: "Error al exportar",
-                message: exception instanceof Error ? exception.message : "No se ha podido exportar el almacenamiento."
+                title: t("app.settings.exportError"),
+                message: exception instanceof Error ? exception.message : t("app.settings.couldntExportTheStorage")
             });
         } finally {
             setStorageExporting(false);
@@ -160,8 +175,8 @@ export default function SettingsPage() {
 
         if (!file.name.toLowerCase().endsWith(".zip")) {
             error({
-                title: "Archivo no válido",
-                message: "El archivo seleccionado debe ser un ZIP."
+                title: t("app.settings.invalidFile"),
+                message: t("app.settings.theSelectedFileMustBeA")
             });
 
             return;
@@ -201,7 +216,7 @@ export default function SettingsPage() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error ?? "No se ha podido importar el almacenamiento.");
+                throw new Error(data.error ?? t("app.settings.couldntImportTheStorage"));
             }
 
             const channel = new BroadcastChannel("wavyn-app");
@@ -213,15 +228,15 @@ export default function SettingsPage() {
             channel.close();
 
             success({
-                title: "Almacenamiento importado",
-                message: "La copia de seguridad se ha restaurado correctamente."
+                title: t("app.settings.storageImported"),
+                message: t("app.settings.theBackupHasBeenRestoredSuccessfully")
             });
         } catch (exception) {
             console.error("[Settings] Error importando almacenamiento:", exception);
 
             error({
-                title: "Error al importar",
-                message: exception instanceof Error ? exception.message : "No se ha podido importar el almacenamiento."
+                title: t("app.settings.importError"),
+                message: exception instanceof Error ? exception.message : t("app.settings.couldntImportTheStorage")
             });
         } finally {
             setStorageImporting(false);
@@ -232,120 +247,145 @@ export default function SettingsPage() {
     return (
         <main className="settings-page">
             <PageHeader
-                title="Configuración"
-                subtitle="Configura el comportamiento de la aplicación."
+                title={t("app.getMetadata.settings")}
+                subtitle={t("app.getMetadata.setHowTheApplicationBehaves")}
             />
 
             <div className="settings-page-workspace">
-                <SettingsSection
-                    eyebrow="Aplicación"
-                    title="Configuración general"
-                >
-                    {settingsLoading ? (
-                        <SkeletonList
-                            count={TOGGLES.length}
-                            height={60}
-                        />
-                    ) : (
-                        TOGGLES.map(toggle => (
-                            <SettingsOption
-                                key={toggle.key}
-                                title={toggle.title}
-                                description={toggle.description}
-                            >
-                                <Switch
-                                    checked={settings[toggle.key] === "true"}
-                                    disabled={settingsSaving}
-                                    onChange={checked => changeSetting(toggle.key, String(checked))}
-                                />
-                            </SettingsOption>
-                        ))
-                    )}
-                </SettingsSection>
-
-                <SettingsSection
-                    eyebrow="Alertas"
-                    title="Reproducción"
-                >
-                    <SettingsOption
-                        title="Reanudar al empezar el directo"
-                        description="Segundos de directo (en Twitch o Kick, desde el que empezó antes) tras los que las alertas pausadas empiezan a reproducirse solas, una vez por directo. Con 0 no se reanudan solas."
+                <div className="settings-page-column">
+                    <SettingsSection
+                        eyebrow={t("app.connectionsOverview.application")}
+                        title={t("app.settings.generalSettings")}
                     >
-                        <div className="settings-option-number">
-                            <UnitNumberInput
-                                unit="s"
-                                min={0}
-                                step={30}
-                                value={Number(settings[SettingsKey.ALERTS_AUTO_RESUME_SECONDS]) || 0}
-                                disabled={settingsLoading}
-                                onChange={seconds =>
-                                    changeSetting(
-                                        SettingsKey.ALERTS_AUTO_RESUME_SECONDS,
-                                        String(Math.max(0, Math.round(seconds) || 0))
-                                    )
-                                }
+                        {settingsLoading ? (
+                            <SkeletonList
+                                count={TOGGLES.length}
+                                height={60}
                             />
-                        </div>
-                    </SettingsOption>
-                </SettingsSection>
+                        ) : (
+                            TOGGLES.map(toggle => (
+                                <SettingsOption
+                                    key={toggle.key}
+                                    title={toggle.title}
+                                    description={toggle.description}
+                                >
+                                    <Switch
+                                        checked={settings[toggle.key] === "true"}
+                                        disabled={settingsSaving}
+                                        onChange={checked => changeSetting(toggle.key, String(checked))}
+                                    />
+                                </SettingsOption>
+                            ))
+                        )}
 
-                <SettingsSection
-                    eyebrow="Datos"
-                    title="Almacenamiento"
-                >
-                    <SettingsOption
-                        title="Exportar almacenamiento"
-                        description="Exporta la carpeta de datos de Wavyn - APP a un archivo ZIP para realizar una copia de seguridad."
-                    >
-                        <button
-                            type="button"
-                            className="panel-button"
-                            disabled={storageExporting || storageImporting}
-                            onClick={exportStorage}
+                        <SettingsOption
+                            title={t("app.settings.language")}
+                            description={t("app.settings.languageDescription")}
                         >
-                            <Download size={14} />
+                            <LanguageSelect />
+                        </SettingsOption>
+                    </SettingsSection>
 
-                            {storageExporting ? "Exportando..." : "Exportar"}
-                        </button>
-                    </SettingsOption>
-
-                    <SettingsOption
-                        title="Importar almacenamiento"
-                        description="Restaura una copia de seguridad ZIP de Wavyn - APP. Los datos actuales serán sobrescritos."
+                    <SettingsSection
+                        eyebrow={t("app.getMetadata.alerts")}
+                        title={t("app.settings.playback")}
                     >
-                        <button
-                            type="button"
-                            className="panel-button"
-                            disabled={storageExporting || storageImporting}
-                            onClick={selectImportFile}
+                        <SettingsOption
+                            title={t("app.settings.resumeWhenTheStreamStarts")}
+                            description={t("app.settings.secondsOfStreamOnTwitchOr")}
                         >
-                            <Upload size={14} />
+                            <div className="settings-option-number">
+                                <UnitNumberInput
+                                    unit="s"
+                                    min={0}
+                                    step={30}
+                                    value={Number(settings[SettingsKey.ALERTS_AUTO_RESUME_SECONDS]) || 0}
+                                    disabled={settingsLoading}
+                                    onChange={seconds =>
+                                        changeSetting(
+                                            SettingsKey.ALERTS_AUTO_RESUME_SECONDS,
+                                            String(Math.max(0, Math.round(seconds) || 0))
+                                        )
+                                    }
+                                />
+                            </div>
+                        </SettingsOption>
+                    </SettingsSection>
 
-                            {storageImporting ? "Importando..." : "Importar"}
-                        </button>
+                    <SettingsSection
+                        eyebrow={t("app.settings.data")}
+                        title={t("app.settings.storage")}
+                    >
+                        <SettingsOption
+                            title={t("app.settings.exportStorage")}
+                            description={t("app.settings.exportsTheWavynAPPDataFolder")}
+                        >
+                            <button
+                                type="button"
+                                className="panel-button"
+                                disabled={storageExporting || storageImporting}
+                                onClick={exportStorage}
+                            >
+                                <Download size={14} />
 
-                        <input
-                            ref={importInputRef}
-                            type="file"
-                            accept=".zip,application/zip"
-                            hidden
-                            onChange={handleImportFile}
-                        />
-                    </SettingsOption>
-                </SettingsSection>
+                                {storageExporting ? t("app.settings.exporting") : t("app.settings.export")}
+                            </button>
+                        </SettingsOption>
+
+                        <SettingsOption
+                            title={t("app.settings.importStorage")}
+                            description={t("app.settings.restoresAWavynAPPZIPBackup")}
+                        >
+                            <button
+                                type="button"
+                                className="panel-button"
+                                disabled={storageExporting || storageImporting}
+                                onClick={selectImportFile}
+                            >
+                                <Upload size={14} />
+
+                                {storageImporting ? t("app.settings.importing") : t("app.settings.import")}
+                            </button>
+
+                            <input
+                                ref={importInputRef}
+                                type="file"
+                                accept=".zip,application/zip"
+                                hidden
+                                onChange={handleImportFile}
+                            />
+                        </SettingsOption>
+                    </SettingsSection>
+                </div>
+
+                <div className="settings-page-column">
+                    <SettingsSection
+                        eyebrow="Streaming"
+                        title={t("app.programs.title")}
+                    >
+                        <ProgramsList />
+                    </SettingsSection>
+
+                    <SettingsSection
+                        eyebrow={t("app.connectionsOverview.application")}
+                        title={t("app.settings.version")}
+                    >
+                        <UpdateLinks version={AppConfig.version} />
+                    </SettingsSection>
+                </div>
             </div>
 
             <ConfirmModal
                 open={importModalOpen}
-                title="Importar almacenamiento"
+                title={t("app.settings.importStorage")}
                 message={
                     importFile
-                        ? `La importación de "${importFile.name}" sobrescribirá los datos actuales de Wavyn - APP. Se recomienda realizar una exportación antes de continuar. ¿Quieres continuar?`
-                        : "La importación sobrescribirá los datos actuales de Wavyn - APP. ¿Quieres continuar?"
+                        ? t("app.settings.importingWillOverwriteTheCurrentWavyn", { name: importFile.name })
+                        : t("app.settings.theImportWillOverwriteTheCurrent")
                 }
-                confirmText="Importar"
-                cancelText="Cancelar"
-                loadingText="Importando..."
+                confirmText={t("app.settings.import")}
+                cancelText={t("common.cancel")}
+                loadingText={t("app.settings.importing")}
                 loading={storageImporting}
                 onConfirm={confirmImport}
                 onCancel={cancelImport}

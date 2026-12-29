@@ -1,6 +1,7 @@
 //! The moderation of the YouTube chat through its data API (deleting and sending messages). YouTube doesn't tell the
 //! deleted messages through the socket: a deletion is only shown when the app does it.
 
+use crate::i18n::tr;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -29,10 +30,14 @@ fn error_message(payload: &Value) -> Option<String> {
 pub async fn delete_message(message_id: &str) -> anyhow::Result<()> {
     let id = message_id.trim();
     if id.is_empty() {
-        anyhow::bail!("El identificador del mensaje de YouTube es obligatorio.");
+        anyhow::bail!(tr!(
+            "app.desktop.youtube.theYoutubeMessageIdentifierIsRequired"
+        ));
     }
-    let token =
-        token("Conecta YouTube desde el widget de moderación antes de borrar mensajes.").await?;
+    let token = token(tr!(
+        "app.desktop.youtube.connectYoutubeFromTheModerationWidgetBefore2"
+    ))
+    .await?;
     let response = http()
         .delete(format!(
             "{API}/liveChat/messages?id={}",
@@ -51,14 +56,14 @@ pub async fn delete_message(message_id: &str) -> anyhow::Result<()> {
         .pointer("/error/errors/0/reason")
         .and_then(Value::as_str);
     if code == 403 && matches!(reason, Some("insufficientPermissions") | Some("forbidden")) {
-        anyhow::bail!(
-            "YouTube rechazó el borrado. La cuenta conectada debe ser propietaria o moderadora del canal y autorizar el permiso de moderación."
-        );
+        anyhow::bail!(tr!(
+            "app.desktop.youtube.youtubeRejectedTheDeletionTheConnectedAccount"
+        ));
     }
     anyhow::bail!(
         "{}",
         error_message(&payload)
-            .unwrap_or_else(|| format!("YouTube no pudo borrar el mensaje (HTTP {code})."))
+            .unwrap_or_else(|| tr!("app.desktop.youtube.deleteFailed", code = code))
     )
 }
 
@@ -67,16 +72,20 @@ pub async fn delete_message(message_id: &str) -> anyhow::Result<()> {
 pub async fn send_message(text: &str, live_chat_id: Option<&str>) -> anyhow::Result<()> {
     let message = text.trim();
     if message.is_empty() {
-        anyhow::bail!("El mensaje no puede estar vacío.");
+        anyhow::bail!(tr!("desktop.api.theMessageCantBeEmpty"));
     }
     if message.encode_utf16().count() > 200 {
-        anyhow::bail!("YouTube no permite mensajes de más de 200 caracteres.");
+        anyhow::bail!(tr!(
+            "desktop.youtube.youtubeDoesntAllowMessagesLongerThan200"
+        ));
     }
     let Some(live_chat_id) = live_chat_id.filter(|id| !id.is_empty()) else {
-        anyhow::bail!("No se conoce el chat en directo de YouTube de este mensaje.");
+        anyhow::bail!(tr!("app.desktop.youtube.theYoutubeLiveChatOfThisMessage"));
     };
-    let token =
-        token("Conecta YouTube desde el widget de moderación antes de enviar mensajes.").await?;
+    let token = token(tr!(
+        "app.desktop.youtube.connectYoutubeFromTheModerationWidgetBefore"
+    ))
+    .await?;
     let response = http()
         .post(format!("{API}/liveChat/messages?part=snippet"))
         .bearer_auth(token)
@@ -98,7 +107,7 @@ pub async fn send_message(text: &str, live_chat_id: Option<&str>) -> anyhow::Res
     anyhow::bail!(
         "{}",
         error_message(&payload)
-            .unwrap_or_else(|| format!("YouTube no pudo enviar el mensaje (HTTP {code})."))
+            .unwrap_or_else(|| tr!("app.desktop.youtube.sendFailed", code = code))
     )
 }
 
@@ -125,7 +134,7 @@ async fn current_broadcast(token: &str) -> anyhow::Result<Option<Value>> {
             anyhow::bail!(
                 "{}",
                 error_message(&payload)
-                    .unwrap_or_else(|| format!("YouTube no ha dado el directo (HTTP {code})."))
+                    .unwrap_or_else(|| tr!("app.desktop.youtube.liveFailed", code = code))
             );
         }
         if let Some(broadcast) = payload.pointer("/items/0").filter(|b| b.is_object()) {
@@ -137,7 +146,7 @@ async fn current_broadcast(token: &str) -> anyhow::Result<Option<Value>> {
 
 /// The title of the stream on air (or the next one): null without any.
 pub async fn stream_info() -> anyhow::Result<Value> {
-    let token = token("YouTube no está conectado.").await?;
+    let token = token(tr!("app.desktop.youtube.youtubeIsNotConnected")).await?;
     let broadcast = current_broadcast(&token).await?;
     let snippet = broadcast.as_ref().and_then(|b| b.get("snippet"));
     Ok(json!({
@@ -160,9 +169,9 @@ fn title_update(broadcast: &Value, title: &str) -> Value {
 }
 
 pub async fn update_title(title: &str) -> anyhow::Result<()> {
-    let token = token("YouTube no está conectado.").await?;
+    let token = token(tr!("app.desktop.youtube.youtubeIsNotConnected")).await?;
     let Some(broadcast) = current_broadcast(&token).await? else {
-        anyhow::bail!("No hay ningún directo de YouTube en emisión ni programado.");
+        anyhow::bail!(tr!("desktop.youtube.thereIsNoYoutubeStreamLiveOr"));
     };
     let response = http()
         .put(format!("{API}/liveBroadcasts?part=snippet"))
@@ -178,8 +187,10 @@ pub async fn update_title(title: &str) -> anyhow::Result<()> {
     let payload: Value = response.json().await.unwrap_or(Value::Null);
     anyhow::bail!(
         "{}",
-        error_message(&payload)
-            .unwrap_or_else(|| format!("YouTube no ha cambiado el título (HTTP {code})."))
+        error_message(&payload).unwrap_or_else(|| tr!(
+            "app.desktop.youtube.youtubeDidntChangeTheTitleHttp",
+            code = code
+        ))
     )
 }
 

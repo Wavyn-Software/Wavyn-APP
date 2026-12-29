@@ -3,12 +3,13 @@
 // Lo común de los overlays de la encuesta (src/routes/(overlay)/polls) y de la predicción
 // (src/routes/(overlay)/predictions): la consulta a Twitch, los momentos de cada una y las filas con sus barras.
 
+import { formatNumber } from "@wavyn/core/i18n";
 import { motion } from "framer-motion";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
-import type { Polls } from "@/shared/models/Polls";
+import type { Polls } from "@wavyn/core/shared/Polls";
 import type { PollsOrder, PollsOverlaySettings, PollsTextStyle } from "@/shared/models/PollsOverlaySettings";
 
 /** Cada cuánto se pregunta a Twitch por la encuesta y la predicción. */
@@ -34,7 +35,7 @@ export type Phase = "live" | "ended" | "locked" | "resolved" | "canceled";
 
 export const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export const formatNumber = (value: number) => value.toLocaleString("es-ES");
+export { formatNumber };
 
 export const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
 
@@ -77,22 +78,21 @@ export function ordered<T>(items: T[], order: PollsOrder, hidden: boolean, value
  * Lo que se ha visto de cada encuesta o predicción: desde cuándo está en su estado actual y por qué estados ha
  * pasado. Los resultados solo aparecen de las que se vieron en curso: al abrir el overlay no sale una antigua.
  */
-export function useStatusHistory(item: { id: string; status: string } | null | undefined) {
-    const since = useRef(new Map<string, number>());
-    const seen = useRef(new Map<string, Set<string>>());
+export function useStatusHistory(item: { id: string; status: string } | null | undefined, now: number) {
+    // id → estado → cuándo se vio por primera vez
+    const [history, setHistory] = useState<Record<string, Record<string, number>>>({});
 
     if (!item) return null;
 
-    const key = `${item.id}:${item.status}`;
-    if (!since.current.has(key)) since.current.set(key, Date.now());
+    const statuses = history[item.id] ?? {};
 
-    const statuses = seen.current.get(item.id) ?? new Set<string>();
-    statuses.add(item.status);
-    seen.current.set(item.id, statuses);
+    if (statuses[item.status] === undefined) {
+        setHistory({ ...history, [item.id]: { ...statuses, [item.status]: now } });
+    }
 
     return {
-        since: since.current.get(key) ?? Date.now(),
-        seen: (...names: string[]) => names.some(name => statuses.has(name))
+        since: statuses[item.status] ?? now,
+        seen: (...names: string[]) => names.some(name => name === item.status || statuses[name] !== undefined)
     };
 }
 

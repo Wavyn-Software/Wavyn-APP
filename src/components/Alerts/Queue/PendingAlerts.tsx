@@ -2,8 +2,9 @@
 
 import { Clock3, Pause, Play } from "lucide-react";
 
-import { SkeletonList } from "@/components/ui/Skeleton";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
+import { t } from "@wavyn/core/i18n";
 import type { Alert } from "@/shared/models/Alert";
 
 import AlertCard from "@/components/Alerts/Queue/AlertCard";
@@ -36,7 +37,7 @@ export default function PendingAlerts({
                 <div className="alert-list-title">
                     <Clock3 size={17} />
 
-                    <h2>Pendientes</h2>
+                    <h2>{t("app.pendingAlerts.pending")}</h2>
                 </div>
 
                 <div className="alert-list-header-actions">
@@ -45,20 +46,20 @@ export default function PendingAlerts({
                     <button
                         type="button"
                         className={`alert-queue-toggle ${paused ? "alert-queue-toggle--paused" : "alert-queue-toggle--active"}`}
-                        title={paused ? "Activar alertas" : "Pausar alertas"}
-                        aria-label={paused ? "Activar alertas" : "Pausar alertas"}
+                        title={paused ? t("app.pendingAlerts.resumeAlerts") : t("app.alertsPauseToggle.pauseAlerts")}
+                        aria-label={paused ? t("app.pendingAlerts.resumeAlerts") : t("app.alertsPauseToggle.pauseAlerts")}
                         aria-pressed={!paused}
                         onClick={onTogglePause}
                     >
                         {paused ? (
                             <>
                                 <Play size={13} />
-                                Activar
+                                {t("app.pendingAlerts.resume")}
                             </>
                         ) : (
                             <>
                                 <Pause size={13} />
-                                Pausar
+                                {t("kickRewardsSection.pause")}
                             </>
                         )}
                     </button>
@@ -70,7 +71,7 @@ export default function PendingAlerts({
                     className="alert-pending-overlay-status"
                     role="status"
                 >
-                    El overlay está desconectado. Las alertas esperarán hasta que abras la fuente /alerts.
+                    {t("app.pendingAlerts.theOverlayIsDisconnectedTheAlerts")}
                 </div>
             )}
 
@@ -80,7 +81,7 @@ export default function PendingAlerts({
                 <div className="alert-list-empty">
                     <Clock3 size={24} />
 
-                    <span>No hay alertas pendientes.</span>
+                    <span>{t("app.pendingAlerts.thereAreNoPendingAlerts")}</span>
                 </div>
             ) : (
                 <div className="alert-list">

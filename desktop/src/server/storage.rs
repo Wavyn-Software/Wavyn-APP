@@ -1,6 +1,7 @@
 //! The backup of the settings page: a ZIP with the database (a consistent copy) and the assets, and its import, which
 //! replaces the database in one transaction and restores the assets.
 
+use crate::i18n::tr;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 
@@ -131,7 +132,10 @@ fn extract(bytes: &[u8], database: &Path, assets: &Path) -> anyhow::Result<bool>
                     .components()
                     .any(|c| !matches!(c, Component::Normal(_)))
             {
-                anyhow::bail!("El ZIP contiene una ruta no válida: {original}");
+                anyhow::bail!(tr!(
+                    "app.desktop.storage.theZipContainsAnInvalidPath",
+                    original = original
+                ));
             }
             let destination = assets.join(relative);
             std::fs::create_dir_all(destination.parent().unwrap_or(assets))?;
@@ -142,7 +146,9 @@ fn extract(bytes: &[u8], database: &Path, assets: &Path) -> anyhow::Result<bool>
         }
     }
     if !found_database {
-        anyhow::bail!("El ZIP no contiene la base de datos application.db.");
+        anyhow::bail!(tr!(
+            "app.desktop.storage.theZipDoesntContainTheApplicationDb"
+        ));
     }
     Ok(has_assets)
 }
@@ -261,14 +267,20 @@ fn copy_schema_and_data(db: &rusqlite::Connection) -> anyhow::Result<()> {
     }
     let integrity: String = db.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
     if integrity != "ok" {
-        anyhow::bail!("La comprobación de integridad ha fallado: {integrity}");
+        anyhow::bail!(tr!(
+            "app.desktop.storage.theIntegrityCheckFailed",
+            integrity = integrity
+        ));
     }
     let errors = db
         .prepare("PRAGMA foreign_key_check")?
         .query_map([], |_| Ok(()))?
         .count();
     if errors > 0 {
-        anyhow::bail!("La comprobación de foreign keys ha encontrado {errors} errores.");
+        anyhow::bail!(tr!(
+            "app.desktop.storage.theForeignKeyCheckFoundErrors",
+            errors = errors
+        ));
     }
     Ok(())
 }

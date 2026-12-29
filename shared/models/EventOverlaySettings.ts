@@ -1,6 +1,7 @@
 // shared/models/EventOverlaySettings.ts
 
-import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import { t } from "@wavyn/core/i18n";
+import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 export interface EventTextStyle {
@@ -54,9 +55,13 @@ export const DEFAULT_EVENT_OVERLAY_SETTINGS: EventOverlaySettings = {
 
     imageAlign: "center",
 
-    title: "Próximo evento",
+    get title() {
+        return t("app.event.defaultTitle");
+    },
 
-    subtitle: "El evento comenzará próximamente",
+    get subtitle() {
+        return t("app.event.defaultSubtitle");
+    },
 
     date: "",
 

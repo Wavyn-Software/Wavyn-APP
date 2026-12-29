@@ -2,15 +2,16 @@
 
 import { MessageSquareMore } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatMessageFiltersSection from "@/components/Chat/ChatMessageFiltersSection";
 import ChatEventsSection from "@/components/Chat/ChatEventsSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import { ColorField, NumberField, SwitchField } from "@/components/Panel/Fields";
+import { ColorField, NumberField, SwitchField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
+import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import useChatPersistent from "@/hooks/useChatPersistent";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
@@ -42,8 +43,8 @@ export default function VerticalChatPanel() {
             <ClearChatButton onClear={clear} />
 
             <PanelSection
-                title="Color de referencia"
-                description="Solo sirve para detectar nombres de autor parecidos y mostrar su color invertido. No se aplica al fondo del overlay."
+                title={t("app.verticalChat.referenceColor")}
+                description={t("app.verticalChat.itIsOnlyUsedToDetect")}
             >
                 <ColorField
                     label="Color"
@@ -52,26 +53,26 @@ export default function VerticalChatPanel() {
             </PanelSection>
 
             <PanelSection
-                title="Eliminar mensajes después de un tiempo"
-                description="Establece el tiempo de vida de los mensajes. 0 = ∞ (no se elimina)."
+                title={t("app.chatOverlayPanel.deleteMessagesAfterAWhile")}
+                description={t("app.chatOverlayPanel.setsTheLifetimeOfTheMessages")}
             >
                 <NumberField
-                    label="Tiempo de vida de los mensajes"
-                    unit="segundos"
+                    label={t("app.chatOverlayPanel.messageLifetime")}
+                    unit={t("app.common.seconds")}
                     min={0}
                     {...bind("messageTimeout")}
                 />
             </PanelSection>
 
             <FontStyleField
-                title="Nombre del autor"
+                title={t("app.verticalChat.authorName")}
                 value={settings.authorStyle}
                 defaultValue={defaults.authorStyle}
                 onChange={values => patch("authorStyle", values)}
             />
 
             <FontStyleField
-                title="Contenido del mensaje"
+                title={t("app.linealChat.messageContent")}
                 value={settings.messageStyle}
                 defaultValue={defaults.messageStyle}
                 colorKey="fontColor"
@@ -79,20 +80,20 @@ export default function VerticalChatPanel() {
             />
 
             <PanelSection
-                title="Imágenes"
-                description="Tamaño y fuentes de los emotes y los badges."
+                title={t("app.chatOverlayPanel.images")}
+                description={t("app.chatOverlayPanel.sizeAndSourcesOfTheEmotes")}
             >
                 <div className="panel-grid panel-grid--2">
                     <PanelGroup title="Emotes">
                         <SwitchField
-                            label="Usar emotes de 7TV"
+                            label={t("app.chatOverlayPanel.use7TVEmotes")}
                             {...bind("enableEmote", "7TV")}
                         />
                     </PanelGroup>
 
                     <PanelGroup title="Badges">
                         <NumberField
-                            label="Altura de las badges"
+                            label={t("app.verticalChat.badgeHeight")}
                             unit="px"
                             min={8}
                             max={120}

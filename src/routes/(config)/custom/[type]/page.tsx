@@ -1,15 +1,17 @@
 ﻿// src/routes/(config)/custom/[type]/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Code2, Palette } from "lucide-react";
 import { useParams } from "react-router";
 import { type ReactNode, useState } from "react";
 
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
+import CustomDesignField from "@/components/CustomOverlay/CustomDesignField";
 import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
-import { PanelField } from "@/components/Panel/Fields";
+import { PanelField } from "@wavyn/core/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
-import Select from "@/components/ui/Select";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useAlertVariant from "@/hooks/useAlertVariant";
 import useSettings from "@/hooks/useSettings";
@@ -17,9 +19,10 @@ import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 
+import { getDesigns, saveDesignCode } from "@/shared/models/customDesigns";
 import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const PLATFORMS = [Platform.Twitch, Platform.Kick, Platform.YouTube];
 
@@ -53,7 +56,7 @@ function CustomEditor({
             title={title}
             saving={saving}
             loading={loading}
-            loadingMessage="Cargando el editor..."
+            loadingMessage={t("app.customOverlayCodePanel.loadingTheEditor")}
             className="panel--editor"
         >
             {selectors && <div className="panel-row">{selectors}</div>}
@@ -66,8 +69,9 @@ function CustomEditor({
                 <div>
                     <strong>{description}</strong>
                     <span>
-                        El HTML acepta variables como <code>{"{{title}}"}</code> y <code>{"{{user.displayName}}"}</code>. El
-                        JavaScript recibe <code>container</code> y <code>data</code>. {dataHelp}
+                        {t("app.customEditor.htmlAccepts")} <code>{"{{title}}"}</code> {t("app.customEditor.and")}{" "}
+                        <code>{"{{user.displayName}}"}</code>. {t("app.customEditor.jsReceives")} <code>container</code>{" "}
+                        {t("app.customEditor.and")} <code>data</code>. {dataHelp}
                     </span>
                 </div>
             </div>
@@ -77,19 +81,21 @@ function CustomEditor({
                 onChange={isCustom => onChange({ ...custom, isCustom })}
             />
 
+            <CustomDesignField
+                custom={custom}
+                onChange={change => onChange({ ...custom, ...change })}
+            />
+
             <CodeTabsEditor
-                key={editorKey}
+                key={`${editorKey ?? ""}:${getDesigns(custom).current.id}`}
                 sources={custom}
-                onSave={(sources: CodeSources) => onChange({ ...custom, ...sources })}
+                onSave={(sources: CodeSources) => onChange({ ...custom, ...saveDesignCode(custom, sources) })}
             />
 
             <div className="panel-callout panel-callout--muted">
                 <Palette size={16} />
 
-                <span>
-                    El código se guarda con el botón Guardar o con Ctrl+S. Desactiva el diseño personalizado para volver al diseño
-                    del editor visual.
-                </span>
+                <span>{t("app.type.theCodeIsSavedWithThe")}</span>
             </div>
         </PanelPage>
     );
@@ -121,17 +127,17 @@ function AlertsCustomEditor() {
 
     return (
         <CustomEditor
-            title="Código personalizado · Alertas"
+            title={t("app.type.customCodeAlerts")}
             saving={saving}
             loading={loading}
-            description={`Diseño personalizado para ${selectedAlert?.title ?? "alerta"} de ${platform}.`}
-            dataHelp="Los datos del evento están disponibles como propiedades de data."
+            description={t("app.type.customDesignForOn", { value: selectedAlert?.title ?? "", platform })}
+            dataHelp={t("app.type.theEventDataIsAvailableAs")}
             custom={variant.custom}
             onChange={custom => update({ custom })}
             editorKey={`${platform}:${selectedAlert?.id}:${variantId}`}
             selectors={
                 <>
-                    <PanelField label="Plataforma">
+                    <PanelField label={t("moderationModals.platform")}>
                         <Select
                             value={platform}
                             options={PLATFORMS.map(item => ({ value: item, label: item }))}
@@ -139,7 +145,7 @@ function AlertsCustomEditor() {
                         />
                     </PanelField>
 
-                    <PanelField label="Tipo de alerta">
+                    <PanelField label={t("app.alerts.alertType")}>
                         <Select
                             value={selectedAlert?.id ?? ""}
                             options={alerts.map(alert => ({ value: alert.id, label: alert.title }))}
@@ -150,12 +156,12 @@ function AlertsCustomEditor() {
                         />
                     </PanelField>
 
-                    <PanelField label="Variante">
+                    <PanelField label={t("app.type.variant")}>
                         <Select
                             value={variantId}
                             options={variants.map(item => ({
                                 value: item.id,
-                                label: item.id === "default" ? "Predeterminada" : item.id
+                                label: item.id === "default" ? t("app.settingVariantField.default") : item.id
                             }))}
                             onChange={setVariantId}
                         />
@@ -171,11 +177,11 @@ function SocialMediaCustomEditor() {
 
     return (
         <CustomEditor
-            title="Código personalizado · Redes sociales"
+            title={t("app.type.customCodeSocialMedia")}
             saving={saving}
             loading={loading}
-            description="Diseño personalizado para el overlay de redes sociales."
-            dataHelp="data contiene title, subtitle e icon para la red activa."
+            description={t("app.type.customDesignForTheSocialMedia")}
+            dataHelp={t("app.type.dataContainsTitleSubtitleAndIcon")}
             custom={settings.custom}
             onChange={custom => patch("custom", custom)}
         />
@@ -185,39 +191,52 @@ function SocialMediaCustomEditor() {
 /** Overlays con el código en sus ajustes (`custom`): el editor de cada uno y qué datos recibe. */
 const OVERLAY_EDITORS = {
     event: {
-        title: "Evento",
-        dataHelp:
-            'data contiene title, subtitle, hashtag, imageUrl, date, dateText, time y countdown (days, hours, minutes, seconds, finished y text). La cuenta atrás cambia cada segundo: pon data-field="countdown.text" en un elemento para que se actualice solo, o escucha el evento wavyn:data en container.'
+        get title() {
+            return t("app.overlayRegistry.event");
+        },
+        get dataHelp() {
+            return t("app.type.dataContainsTitleSubtitleHashtagImageUrl");
+        }
     },
     polls: {
-        title: "Encuestas",
-        dataHelp:
-            'data.poll contiene title, phase ("live" o "ended"), resultsHidden, total, timeText, ended y choices (id, title, votes, percent y winner, ya en el orden elegido); es null cuando no se muestra, y con los votos ocultos sus cifras son null. Los votos cambian solos: usa data-field="poll.timeText" o escucha el evento wavyn:data en container para repintar.'
+        get title() {
+            return t("pollsSection.polls");
+        },
+        get dataHelp() {
+            return t("app.type.dataPollContainsTitlePhaseLive");
+        }
     },
     predictions: {
-        title: "Predicciones",
-        dataHelp:
-            'data.prediction contiene title, phase ("live", "locked", "resolved" o "canceled"), resultsHidden, total, statusText, winner y outcomes (title, points, users, percent, colorHex y winner, ya en el orden elegido); es null cuando no se muestra, y con lo apostado oculto sus cifras son null. Lo apostado cambia solo: usa data-field="prediction.statusText" o escucha el evento wavyn:data en container para repintar.'
+        get title() {
+            return t("pollsSection.predictions");
+        },
+        get dataHelp() {
+            return t("app.type.dataPredictionContainsTitlePhaseLive");
+        }
     },
     chat: {
         title: "Chat",
-        dataHelp:
-            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+        get dataHelp() {
+            return t("app.type.eachMessageIsACopyOf");
+        }
     },
     "wa-chat": {
         title: "WA Chat",
-        dataHelp:
-            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+        get dataHelp() {
+            return t("app.type.eachMessageIsACopyOf");
+        }
     },
     "lineal-chat": {
         title: "Lineal Chat",
-        dataHelp:
-            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+        get dataHelp() {
+            return t("app.type.eachMessageIsACopyOf");
+        }
     },
     "vertical-chat": {
         title: "Chat (Vertical)",
-        dataHelp:
-            "Cada mensaje es una copia del HTML con sus datos: user.displayName, user.color, platform, text, time, isModerator, isSubscriber e isBroadcaster. {{{messageHtml}}} pone el mensaje con sus emotes y {{{badgesHtml}}}, las insignias. El CSS se aplica una vez a todos los mensajes."
+        get dataHelp() {
+            return t("app.type.eachMessageIsACopyOf");
+        }
     }
 } as const;
 
@@ -229,10 +248,10 @@ function OverlayCustomEditor({ overlay }: Readonly<{ overlay: OverlayEditorId }>
 
     return (
         <CustomEditor
-            title={`Código personalizado · ${title}`}
+            title={t("app.type.customCode", { title })}
             saving={saving}
             loading={loading}
-            description={`Diseño personalizado para el overlay de ${title}.`}
+            description={t("app.type.customDesignForTheOverlay", { title })}
             dataHelp={dataHelp}
             custom={settings.custom}
             onChange={custom => patch("custom", custom)}

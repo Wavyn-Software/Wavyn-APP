@@ -3,7 +3,7 @@
 import BackendConfig from "@/config/backend";
 import openExternal from "@/lib/openExternal";
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 /** Si la página está en la ventana de Wavyn (su webview tiene `window.ipc`), y no en un dock de OBS o en el navegador. */
 export function inAppWindow(): boolean {

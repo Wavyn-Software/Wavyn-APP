@@ -160,6 +160,8 @@ export default function CodeEditor({ value, language, onChange, onBlur, onSave }
             editorRef.current = null;
             view.destroy();
         };
+        // `value` solo es el texto inicial: sus cambios los aplica el efecto de abajo, sin volver a crear el editor.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [language]);
 
     useEffect(() => {

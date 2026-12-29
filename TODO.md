@@ -1,7 +1,5 @@
 # TODO
 
-## Pendiente que se puede abordar en el proyecto
-
 ## Futuro / dependencias externas
 
 -   [ ] Recibir eventos de borrado de mensajes de Kick; depende de que Kick exponga ese evento. El borrado manual desde la app ya está implementado.

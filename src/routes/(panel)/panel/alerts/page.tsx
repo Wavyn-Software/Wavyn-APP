@@ -1,14 +1,15 @@
 // src/routes/(panel)/panel/alerts/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Radio } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import AlertCard from "@/components/Alerts/Queue/AlertCard";
 import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
-import Pagination from "@/components/ui/Pagination";
+import Pagination from "@wavyn/core/components/ui/Pagination";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useAlerts from "@/hooks/useAlerts";
 
@@ -24,7 +25,7 @@ function getAlertTimestamp(alert: Alert) {
 export default function AlertsPanel() {
     const { alerts, loading, runAction } = useAlerts();
 
-    const [page, setPage] = useState(1);
+    const [requestedPage, setPage] = useState(1);
 
     /*
      * Pendientes e historial se muestran como una única lista
@@ -36,6 +37,8 @@ export default function AlertsPanel() {
     );
 
     const totalPages = Math.max(1, Math.ceil(activity.length / ALERTS_PER_PAGE));
+    // Al vaciarse la lista puede haber menos páginas que antes.
+    const page = Math.min(requestedPage, totalPages);
 
     const paginatedActivity = useMemo(() => {
         const start = (page - 1) * ALERTS_PER_PAGE;
@@ -43,35 +46,29 @@ export default function AlertsPanel() {
         return activity.slice(start, start + ALERTS_PER_PAGE);
     }, [activity, page]);
 
-    useEffect(() => {
-        if (page > totalPages) {
-            setPage(totalPages);
-        }
-    }, [page, totalPages]);
-
     return (
         <PanelPage
             icon={Radio}
-            title="Alertas"
+            title={t("app.getMetadata.alerts")}
             actions={<AlertsPauseToggle />}
         >
             <PanelSection
-                title="Reproduciendo"
-                description="Alerta que se está mostrando ahora en el overlay."
+                title={t("app.alertCard.playing")}
+                description={t("app.alerts.alertBeingShownOnTheOverlay")}
             >
                 {loading ? (
                     <SkeletonList count={1} />
                 ) : alerts.playing ? (
                     <AlertCard alert={alerts.playing} />
                 ) : (
-                    <p className="panel-empty">Ninguna alerta reproduciéndose.</p>
+                    <p className="panel-empty">{t("app.alerts.noAlertIsPlaying")}</p>
                 )}
             </PanelSection>
 
             <PanelSection
-                title="Actividad"
-                description="Alertas pendientes y ya mostradas, de la más reciente a la más antigua."
-                actions={<span className="panel-pill">{alerts.pending.length} pendientes</span>}
+                title={t("app.alerts.activity")}
+                description={t("app.alerts.pendingAndAlreadyShownAlertsFrom")}
+                actions={<span className="panel-pill">{t("app.alertsPanel.pending", { count: alerts.pending.length })}</span>}
             >
                 {activity.length > ALERTS_PER_PAGE && (
                     <Pagination
@@ -84,7 +81,7 @@ export default function AlertsPanel() {
                 {loading ? (
                     <SkeletonList count={4} />
                 ) : activity.length === 0 ? (
-                    <p className="panel-empty">No hay actividad.</p>
+                    <p className="panel-empty">{t("app.alerts.thereIsNoActivity")}</p>
                 ) : (
                     <div className="alert-list">
                         {paginatedActivity.map(alert => (

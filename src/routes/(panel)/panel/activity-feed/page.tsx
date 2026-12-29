@@ -1,27 +1,29 @@
 // src/routes/(panel)/panel/activity-feed/page.tsx
 
+import { formatNumber, getLocale, LOCALES, t } from "@wavyn/core/i18n";
 import { Activity, Ban, Clock3, FilterX, type LucideIcon, PlayCircle, RotateCcw, Search, X } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import { ActivityFeedDays, ActivityFeedItem } from "@wavyn/core/components/Activity/ActivityFeed";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import PanelPage from "@/components/Panel/PanelPage";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
-import Pagination from "@/components/ui/Pagination";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import Pagination from "@wavyn/core/components/ui/Pagination";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import useActivityFeed from "@/hooks/useActivityFeed";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
 import type { RedemptionInfo } from "@/shared/models/Redemption";
 import type { UserData } from "@/shared/models/UserData";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 // ================================================================
 // Datos de presentación
@@ -43,29 +45,39 @@ interface TypeInfo {
 }
 
 // Iconos y colores: los mismos en todo el proyecto (src/lib/eventIcons.ts).
-const type = (eventType: StreamElementsEventType, filter: string): TypeInfo => ({
-    filter,
+const type = (eventType: StreamElementsEventType, filter: () => string): TypeInfo => ({
+    get filter() {
+        return filter();
+    },
     icon: EVENT_TYPE_ICONS[eventType],
     color: EVENT_TYPE_COLORS[eventType]
 });
 
 const TYPES: Partial<Record<StreamElementsEventType, TypeInfo>> = {
-    [StreamElementsEventType.Follow]: type(StreamElementsEventType.Follow, "Follows"),
-    [StreamElementsEventType.Subscribe]: type(StreamElementsEventType.Subscribe, "Suscripciones"),
-    [StreamElementsEventType.SubscribePrime]: type(StreamElementsEventType.SubscribePrime, "Prime"),
-    [StreamElementsEventType.SubscribeGifted]: type(StreamElementsEventType.SubscribeGifted, "Suscripciones regaladas"),
-    [StreamElementsEventType.Raid]: type(StreamElementsEventType.Raid, "Raids"),
-    [StreamElementsEventType.Tip]: type(StreamElementsEventType.Tip, "Donaciones"),
-    [StreamElementsEventType.Cheer]: type(StreamElementsEventType.Cheer, "Bits"),
+    [StreamElementsEventType.Follow]: type(StreamElementsEventType.Follow, () => "Follows"),
+    [StreamElementsEventType.Subscribe]: type(StreamElementsEventType.Subscribe, () => t("app.chatEventsSection.subscriptions")),
+    [StreamElementsEventType.SubscribePrime]: type(StreamElementsEventType.SubscribePrime, () => "Prime"),
+    [StreamElementsEventType.SubscribeGifted]: type(StreamElementsEventType.SubscribeGifted, () =>
+        t("app.alertRegistry.giftedSubscriptions")
+    ),
+    [StreamElementsEventType.Raid]: type(StreamElementsEventType.Raid, () => "Raids"),
+    [StreamElementsEventType.Tip]: type(StreamElementsEventType.Tip, () => t("app.activityFeed.donations")),
+    [StreamElementsEventType.Cheer]: type(StreamElementsEventType.Cheer, () => "Bits"),
     // Distintos de los bits: mismo icono, color de Kick.
-    [StreamElementsEventType.Kicks]: type(StreamElementsEventType.Kicks, "KICKs"),
-    [StreamElementsEventType.Redemption]: type(StreamElementsEventType.Redemption, "Puntos")
+    [StreamElementsEventType.Kicks]: type(StreamElementsEventType.Kicks, () => "KICKs"),
+    [StreamElementsEventType.Redemption]: type(StreamElementsEventType.Redemption, () => t("chatEvents.points"))
 };
 
 /** Tipos que aparecen en los filtros (referencia estable para el hook). */
 const FILTER_TYPES = Object.keys(TYPES) as StreamElementsEventType[];
 
-const FALLBACK_TYPE: TypeInfo = { filter: "Otros", icon: Activity, color: "#a5b0c2" };
+const FALLBACK_TYPE: TypeInfo = {
+    get filter() {
+        return t("app.activityFeed.other");
+    },
+    icon: Activity,
+    color: "#a5b0c2"
+};
 
 /** Nombre del evento en cada fila (YouTube usa su propia terminología). */
 function typeLabel(alert: Alert) {
@@ -73,21 +85,21 @@ function typeLabel(alert: Alert) {
 
     switch (alert.type) {
         case StreamElementsEventType.Follow:
-            return youtube ? "Suscriptor" : "Follow";
+            return youtube ? t("app.activityFeed.subscriber") : "Follow";
         case StreamElementsEventType.Subscribe:
-            return youtube ? "Miembro" : "Suscripción";
+            return youtube ? t("app.activityFeed.member") : t("userCard.subscription");
         case StreamElementsEventType.SubscribePrime:
             return "Prime";
         case StreamElementsEventType.SubscribeGifted:
-            return youtube ? "Membresías regaladas" : "Subs regaladas";
+            return youtube ? t("app.alertRegistry.giftedMemberships") : t("chatEvents.giftedSubs");
         case StreamElementsEventType.Raid:
             return "Raid";
         case StreamElementsEventType.Tip:
-            return "Donación";
+            return t("app.alertRegistry.donation");
         case StreamElementsEventType.Cheer:
             return "Bits";
         case StreamElementsEventType.Redemption:
-            return "Puntos";
+            return t("chatEvents.points");
         case StreamElementsEventType.Kicks:
             return "KICKs";
         default:
@@ -117,7 +129,7 @@ function formatAmount(amount: number | string, currency = "") {
 
     if (Number.isFinite(value) && /^[A-Z]{3}$/.test(currency)) {
         try {
-            return new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(value);
+            return formatNumber(value, { style: "currency", currency });
         } catch {
             // Código de moneda desconocido: se muestra tal cual.
         }
@@ -129,16 +141,14 @@ function formatAmount(amount: number | string, currency = "") {
     return `${amount}${separator}${currency}`.trim();
 }
 
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("es-ES")} ${count === 1 ? one : many}`;
-
 /** Cifra destacada del evento (importe, bits, espectadores...). */
 function highlight(payload: Payload) {
-    if (payload.redemption) return plural(payload.redemption.cost, "punto", "puntos");
+    if (payload.redemption) return t("app.alertCard.points", { count: payload.redemption.cost });
     if (payload.amount !== undefined && payload.amount !== "") return formatAmount(payload.amount, payload.currency);
-    if (payload.bits !== undefined) return plural(payload.bits, "bit", "bits");
-    if (payload.kicks !== undefined) return plural(payload.kicks, "KICK", "KICKs");
-    if (payload.viewers !== undefined) return plural(payload.viewers, "espectador", "espectadores");
-    if (payload.count !== undefined) return `×${payload.count.toLocaleString("es-ES")}`;
+    if (payload.bits !== undefined) return t("app.alertCard.bits", { count: payload.bits });
+    if (payload.kicks !== undefined) return t("app.alertCard.kicks", { count: payload.kicks });
+    if (payload.viewers !== undefined) return t("app.alertCard.viewers", { count: payload.viewers });
+    if (payload.count !== undefined) return `×${formatNumber(payload.count)}`;
 
     return null;
 }
@@ -151,37 +161,47 @@ function details(alert: Alert, payload: Payload) {
     if (payload.gift) parts.push(payload.gift);
 
     if (payload.tier && payload.tier !== "prime" && alert.type === StreamElementsEventType.Subscribe) {
-        parts.push(`Nivel ${payload.tier}`);
+        parts.push(t("app.activityFeed.tier", { tier: payload.tier }));
     }
 
     if (payload.months && payload.months > 1) {
-        parts.push(plural(payload.months, "mes", "meses"));
+        parts.push(t("app.alertCard.months", { count: payload.months }));
     }
 
     return parts.join(" · ");
 }
 
 const STATUS: Partial<Record<AlertStatus, { label: string; icon: LucideIcon }>> = {
-    [AlertStatus.Pending]: { label: "En cola", icon: Clock3 },
-    [AlertStatus.Playing]: { label: "En pantalla", icon: PlayCircle },
-    [AlertStatus.Cancelled]: { label: "Cancelada", icon: Ban }
+    [AlertStatus.Pending]: {
+        get label() {
+            return t("app.activityFeed.inQueue");
+        },
+        icon: Clock3
+    },
+    [AlertStatus.Playing]: {
+        get label() {
+            return t("app.activityFeed.onScreen");
+        },
+        icon: PlayCircle
+    },
+    [AlertStatus.Cancelled]: {
+        get label() {
+            return t("app.alertCard.canceled");
+        },
+        icon: Ban
+    }
 };
 
 // ================================================================
 // Fechas
 // ================================================================
 
-const relativeFormat = new Intl.RelativeTimeFormat("es", { numeric: "auto", style: "long" });
-
-const fullFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "full", timeStyle: "medium" });
-const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
-const dayFormat = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
 function relativeTime(timestamp: number, now: number) {
     const seconds = Math.round((timestamp - now) / 1000);
     const abs = Math.abs(seconds);
+    const relativeFormat = new Intl.RelativeTimeFormat(LOCALES[getLocale()].format, { numeric: "auto", style: "long" });
 
-    if (abs < 5) return "ahora";
+    if (abs < 5) return relativeFormat.format(0, "second");
     if (abs < 60) return relativeFormat.format(seconds, "second");
     if (abs < 3600) return relativeFormat.format(Math.round(seconds / 60), "minute");
     if (abs < 86400) return relativeFormat.format(Math.round(seconds / 3600), "hour");
@@ -189,21 +209,6 @@ function relativeTime(timestamp: number, now: number) {
     if (abs < 86400 * 365) return relativeFormat.format(Math.round(seconds / (86400 * 30)), "month");
 
     return relativeFormat.format(Math.round(seconds / (86400 * 365)), "year");
-}
-
-function dayKey(timestamp: number) {
-    const date = new Date(timestamp);
-
-    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-function dayLabel(timestamp: number, now: number) {
-    if (dayKey(timestamp) === dayKey(now)) return "Hoy";
-    if (dayKey(timestamp) === dayKey(now - 86400000)) return "Ayer";
-
-    const label = dayFormat.format(new Date(timestamp));
-
-    return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 /** Hora actual, actualizada cada segundo para refrescar los tiempos relativos (incluidos los segundos). */
@@ -227,8 +232,6 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
     const payload = (alert.payload ?? {}) as Payload;
 
     const type = TYPES[alert.type] ?? FALLBACK_TYPE;
-    const TypeIcon = type.icon;
-    const platform = PLATFORM_ICONS[alert.platform];
     const status = STATUS[alert.status];
     const StatusIcon = status?.icon;
 
@@ -236,47 +239,26 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
     const amount = highlight(payload);
     const extra = details(alert, payload);
     const message = payload.message?.trim();
-    const user = payload.user?.displayName || payload.user?.username || "Anónimo";
+    const user = payload.user?.displayName || payload.user?.username || t("app.activityFeed.anonymous");
 
     return (
-        <li
-            className={`activity-feed__item ${isNew ? "activity-feed__item--new" : ""}`}
-            style={{ "--event-color": type.color } as React.CSSProperties}
-        >
-            <div className="activity-feed__row">
-                <span
-                    className="activity-feed__platform"
-                    title={PLATFORM_LABELS[alert.platform] ?? alert.platform}
-                >
-                    {platform ? (
-                        <SimpleIconComponent
-                            icon={platform.icon}
-                            color={platform.color}
-                            size={14}
-                        />
-                    ) : (
-                        <Activity size={14} />
-                    )}
-                </span>
-
-                <div className="activity-feed__badges">
-                    {isNew && <span className="activity-feed__new">Nuevo</span>}
-
-                    <span className="activity-feed__type">
-                        <TypeIcon size={12} />
-                        {typeLabel(alert)}
-                    </span>
-
-                    {amount && <span className="activity-feed__amount">{amount}</span>}
-                </div>
-
-                <div className="activity-feed__who">
+        <ActivityFeedItem
+            platform={alert.platform}
+            icon={type.icon}
+            color={type.color}
+            label={typeLabel(alert)}
+            at={alert.created_at}
+            isNew={isNew}
+            badges={amount && <span className="activity-feed__amount">{amount}</span>}
+            who={
+                <>
                     <strong title={payload.user?.username}>{user}</strong>
 
                     {extra && <span>{extra}</span>}
-                </div>
-
-                <div className="activity-feed__meta">
+                </>
+            }
+            meta={
+                <>
                     {status && StatusIcon && (
                         <span className={`activity-feed__status activity-feed__status--${alert.status}`}>
                             <StatusIcon size={11} />
@@ -288,26 +270,18 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
                         <button
                             type="button"
                             className="activity-feed__replay"
-                            title="Volver a reproducir"
-                            aria-label={`Volver a reproducir la alerta de ${user}`}
+                            title={t("app.alertCard.playAgain")}
+                            aria-label={t("app.activityFeed.playSAlertAgain", { user })}
                             onClick={() => onReplay(alert)}
                         >
                             <RotateCcw size={13} />
                         </button>
                     )}
-
-                    <time
-                        dateTime={new Date(alert.created_at).toISOString()}
-                        title={fullFormat.format(new Date(alert.created_at))}
-                    >
-                        {timeFormat.format(new Date(alert.created_at))}
-                        {isNew && ` (${relativeTime(alert.created_at, now)})`}
-                    </time>
-                </div>
-            </div>
-
-            {message && <p className="activity-feed__message">{message}</p>}
-
+                </>
+            }
+            timeSuffix={isNew ? ` (${relativeTime(alert.created_at, now)})` : undefined}
+            message={message}
+        >
             {payload.redemption && (
                 <RedemptionActions
                     platform={alert.platform}
@@ -315,7 +289,7 @@ function FeedItem({ alert, now, onReplay }: Readonly<{ alert: Alert; now: number
                     className="activity-feed__redemption"
                 />
             )}
-        </li>
+        </ActivityFeedItem>
     );
 }
 
@@ -351,32 +325,14 @@ export default function ActivityFeedPanel() {
 
     const hasFilters = filters.hiddenPlatforms.length > 0 || filters.hiddenTypes.length > 0 || feed.search.trim() !== "";
 
-    // Agrupa los eventos por día manteniendo el orden (más recientes primero).
-    const groups = useMemo(() => {
-        const result: { key: string; label: string; items: Alert[] }[] = [];
-
-        for (const alert of feed.items) {
-            const key = dayKey(alert.created_at);
-            const last = result.at(-1);
-
-            if (last?.key === key) {
-                last.items.push(alert);
-            } else {
-                result.push({ key, label: dayLabel(alert.created_at, now), items: [alert] });
-            }
-        }
-
-        return result;
-    }, [feed.items, now]);
-
     async function replay(alert: Alert) {
         try {
             await apiRequest(`/api/alerts/${alert.id}/replay`, { method: "POST" });
 
-            toast.success({ title: "Alerta añadida a la cola" });
+            toast.success({ title: t("app.activityFeed.alertAddedToTheQueue") });
         } catch (error) {
             toast.error({
-                title: "No se pudo repetir la alerta",
+                title: t("app.alerts.couldntReplayTheAlert"),
                 message: error instanceof Error ? error.message : undefined
             });
         }
@@ -391,16 +347,16 @@ export default function ActivityFeedPanel() {
                     className="panel-input panel-text"
                     type="search"
                     value={feed.search}
-                    placeholder="Buscar usuario o mensaje..."
-                    aria-label="Buscar usuario o mensaje"
+                    placeholder={t("app.activityFeed.searchForAUserOrMessage")}
+                    aria-label={t("app.activityFeed.searchForAUserOrMessage2")}
                     onChange={event => feed.setSearch(event.target.value)}
                 />
 
                 {feed.search && (
                     <button
                         type="button"
-                        title="Borrar búsqueda"
-                        aria-label="Borrar búsqueda"
+                        title={t("app.activityFeed.clearSearch")}
+                        aria-label={t("app.activityFeed.clearSearch")}
                         onClick={() => feed.setSearch("")}
                     >
                         <X size={13} />
@@ -411,7 +367,7 @@ export default function ActivityFeedPanel() {
             <div
                 className="activity-feed__filters"
                 role="group"
-                aria-label="Filtrar por plataforma"
+                aria-label={t("app.activityFeed.filterByPlatform")}
             >
                 {Object.values(Platform).map(platform => (
                     <ToggleChip
@@ -419,8 +375,8 @@ export default function ActivityFeedPanel() {
                         active={!filters.hiddenPlatforms.includes(platform)}
                         title={
                             filters.hiddenPlatforms.includes(platform)
-                                ? `Mostrar ${PLATFORM_LABELS[platform]}`
-                                : `Ocultar ${PLATFORM_LABELS[platform]}`
+                                ? t("app.activityFeed.show", { value: PLATFORM_LABELS[platform] })
+                                : t("app.activityFeed.hide", { value: PLATFORM_LABELS[platform] })
                         }
                         onClick={() =>
                             feed.setFilters(current => ({
@@ -442,11 +398,11 @@ export default function ActivityFeedPanel() {
                     <button
                         type="button"
                         className="activity-feed__clear"
-                        title="Volver a mostrar todo"
+                        title={t("app.activityFeed.showEverythingAgain")}
                         onClick={feed.clearFilters}
                     >
                         <FilterX size={13} />
-                        <span>Limpiar</span>
+                        <span>{t("app.activityFeed.clear")}</span>
                     </button>
                 )}
             </div>
@@ -454,7 +410,7 @@ export default function ActivityFeedPanel() {
             <div
                 className="activity-feed__filters activity-feed__filters--types"
                 role="group"
-                aria-label="Filtrar por tipo de evento"
+                aria-label={t("app.activityFeed.filterByEventType")}
             >
                 {(Object.entries(TYPES) as [StreamElementsEventType, TypeInfo][]).map(([type, info]) => {
                     const Icon = info.icon;
@@ -465,8 +421,8 @@ export default function ActivityFeedPanel() {
                             active={!filters.hiddenTypes.includes(type)}
                             title={
                                 filters.hiddenTypes.includes(type)
-                                    ? `Mostrar ${info.filter.toLowerCase()}`
-                                    : `Ocultar ${info.filter.toLowerCase()}`
+                                    ? t("app.activityFeed.show2", { name: info.filter.toLowerCase() })
+                                    : t("app.activityFeed.hide2", { name: info.filter.toLowerCase() })
                             }
                             onClick={() =>
                                 feed.setFilters(current => ({ ...current, hiddenTypes: toggle(current.hiddenTypes, type) }))
@@ -490,12 +446,12 @@ export default function ActivityFeedPanel() {
     return (
         <PanelPage
             icon={Activity}
-            title="Feed de actividad"
+            title={t("app.getMetadata.activityFeed")}
             className="activity-feed"
             toolbar={toolbar}
             actions={
                 <>
-                    <span className="panel-pill">{feed.total.toLocaleString("es-ES")} eventos</span>
+                    <span className="panel-pill">{t("app.activityFeed.events", { count: feed.total })}</span>
 
                     <AlertsPauseToggle />
                 </>
@@ -504,11 +460,13 @@ export default function ActivityFeedPanel() {
             {feed.loading ? (
                 <SkeletonList count={8} />
             ) : feed.error && feed.items.length === 0 ? (
-                <p className="panel-empty">No se pudo cargar el feed de actividad.</p>
+                <p className="panel-empty">{t("app.activityFeed.couldntLoadTheActivityFeed")}</p>
             ) : feed.items.length === 0 ? (
                 <div className="activity-feed__empty">
                     <Activity size={22} />
-                    <span>{hasFilters ? "Ningún evento coincide con los filtros." : "Todavía no hay actividad."}</span>
+                    <span>
+                        {hasFilters ? t("app.activityFeed.noEventMatchesTheFilters") : t("app.activityFeed.thereIsNoActivityYet")}
+                    </span>
 
                     {hasFilters && (
                         <button
@@ -517,30 +475,25 @@ export default function ActivityFeedPanel() {
                             onClick={feed.clearFilters}
                         >
                             <FilterX size={14} />
-                            Quitar filtros
+                            {t("app.activityFeed.clearFilters")}
                         </button>
                     )}
                 </div>
             ) : (
                 <>
-                    {groups.map(group => (
-                        <Fragment key={group.key}>
-                            <h2 className="activity-feed__day">
-                                <span>{group.label}</span>
-                            </h2>
-
-                            <ul className="activity-feed__list">
-                                {group.items.map(alert => (
-                                    <FeedItem
-                                        key={alert.id}
-                                        alert={alert}
-                                        now={now}
-                                        onReplay={item => void replay(item)}
-                                    />
-                                ))}
-                            </ul>
-                        </Fragment>
-                    ))}
+                    <ActivityFeedDays
+                        items={feed.items}
+                        timeOf={alert => alert.created_at}
+                        now={now}
+                        render={alert => (
+                            <FeedItem
+                                key={alert.id}
+                                alert={alert}
+                                now={now}
+                                onReplay={item => void replay(item)}
+                            />
+                        )}
+                    />
 
                     {feed.totalPages > 1 && (
                         <div className="activity-feed__pagination">

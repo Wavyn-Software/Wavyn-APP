@@ -2,9 +2,10 @@
 
 import { MessageSquareMore } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
-import { ColorField, NumberField, OpacityField, VerticalAlignmentField } from "@/components/Panel/Fields";
-import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
+import { ColorField, NumberField, OpacityField, VerticalAlignmentField } from "@wavyn/core/components/Panel/Fields";
+import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
@@ -20,36 +21,36 @@ export default function LinealChatPanel() {
             overlay="lineal-chat"
             appearance={
                 <PanelSection
-                    title="Colores"
-                    description="Configuración de los colores del chat."
+                    title={t("app.pollsOverlayPanel.colors")}
+                    description={t("app.linealChat.settingsOfTheChatColors")}
                 >
                     <div className="panel-grid panel-grid--3">
-                        <PanelGroup title="Fondo">
+                        <PanelGroup title={t("app.pollsOverlayPanel.background")}>
                             <OpacityField {...bind("backgroundOpacity")} />
 
                             <ColorField
-                                label="Color del fondo"
+                                label={t("app.linealChat.backgroundColor")}
                                 {...bind("backgroundColor")}
                             />
 
                             <NumberField
-                                label="Altura del fondo"
+                                label={t("app.linealChat.backgroundHeight")}
                                 unit="px"
                                 min={0}
                                 {...bind("backgroundHeight")}
                             />
                         </PanelGroup>
 
-                        <PanelGroup title="Mensajes">
+                        <PanelGroup title={t("userCard.messages")}>
                             <ColorField
-                                label="Contenido del mensaje"
+                                label={t("app.linealChat.messageContent")}
                                 {...bind("messageStyle", "fontColor")}
                             />
                         </PanelGroup>
 
-                        <PanelGroup title="Posición">
+                        <PanelGroup title={t("fields.position")}>
                             <VerticalAlignmentField
-                                label="Posición del chat"
+                                label={t("app.linealChat.chatPosition")}
                                 {...bind("backgroundPosition")}
                             />
                         </PanelGroup>
@@ -58,7 +59,7 @@ export default function LinealChatPanel() {
             }
             emoteFields={
                 <NumberField
-                    label="Altura de los emotes en el mensaje"
+                    label={t("app.chat.emoteHeightInTheMessage")}
                     unit="px"
                     min={1}
                     {...bind("imageHeight")}

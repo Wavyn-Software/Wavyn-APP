@@ -1,4 +1,4 @@
-@use "../variables" as *;
+@use "@wavyn/core/styles/variables" as *;
 
 .vertical-chat {
   position: relative;
@@ -22,7 +22,8 @@
   justify-content: flex-end;
   align-items: flex-start;
   gap: 2px;
-  min-height: 100%;
+  // Con min-height la columna crecería hacia abajo al llenarse y los mensajes nuevos quedarían ocultos.
+  height: 100%;
 }
 
 .vertical-chat__message {

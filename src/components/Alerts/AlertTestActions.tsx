@@ -2,13 +2,14 @@
 
 import type { LucideIcon } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
-import PanelSection from "@/components/Panel/PanelSection";
-import PlatformTabs from "@/components/Panel/PlatformTabs";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
 
 import type { UserData } from "@/shared/models/UserData";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 interface SubscriptionOptions {
     tier?: "1" | "2" | "3" | "prime";
@@ -131,7 +132,7 @@ function randomUsername() {
     return `${prefix}${separator}${name}${number}`;
 }
 
-const USER_MESSAGE = "Este es un mensaje enviado por el usuario, y como se vería en la notificación.";
+const userMessage = () => t("app.alertTestActions.thisIsAMessageSentBy");
 
 function randomInt(max: number) {
     return Math.floor(Math.random() * max) + 1;
@@ -153,67 +154,98 @@ interface TestAction {
     run(actions: Actions, user: UserData): void;
 }
 
-const follow = (label: string): TestAction => ({ label, icon: EVENT_TYPE_ICONS[StreamElementsEventType.Follow], color: EVENT_TYPE_COLORS[StreamElementsEventType.Follow], run: (a, user) => a.follow(user) });
+const follow = (label: string): TestAction => ({
+    label,
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Follow],
+    color: EVENT_TYPE_COLORS[StreamElementsEventType.Follow],
+    run: (a, user) => a.follow(user)
+});
 
 const subscription = (label: string, options: () => Omit<SubscriptionOptions, "months"> = () => ({})): TestAction => ({
     label,
-    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Subscribe], color: EVENT_TYPE_COLORS[StreamElementsEventType.Subscribe],
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Subscribe],
+    color: EVENT_TYPE_COLORS[StreamElementsEventType.Subscribe],
     run: (a, user) => a.subscribe(user, { ...options(), months: randomInt(12) })
 });
 
 const gifted = (label: string): TestAction => ({
     label,
-    icon: EVENT_TYPE_ICONS[StreamElementsEventType.SubscribeGifted], color: EVENT_TYPE_COLORS[StreamElementsEventType.SubscribeGifted],
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.SubscribeGifted],
+    color: EVENT_TYPE_COLORS[StreamElementsEventType.SubscribeGifted],
     run: (a, user) => a.subscribeGifted(user, { count: randomInt(10) })
 });
 
 const tip = (message?: string): TestAction => ({
-    label: "Donación",
-    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Tip], color: EVENT_TYPE_COLORS[StreamElementsEventType.Tip],
+    label: t("app.alertRegistry.donation"),
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Tip],
+    color: EVENT_TYPE_COLORS[StreamElementsEventType.Tip],
     run: (a, user) => a.tip(user, { amount: randomInt(1000), currency: "€", message })
 });
 
 const TEST_KICK_GIFTS = ["Rage Quit", "Hype", "Full Send", "Hell Yeah"];
 
-const TEST_REWARDS = ["Hidratarse", "Elegir la próxima canción", "Hacer 10 flexiones", "Saludo en directo"];
+const testRewards = () => [
+    t("app.alertTestActions.hydrate"),
+    t("app.alertTestActions.chooseTheNextSong"),
+    t("app.alertTestActions.do10PushUps"),
+    t("app.alertTestActions.onStreamShoutOut")
+];
 
 const redemption = (): TestAction => ({
-    label: "Puntos",
-    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Redemption], color: EVENT_TYPE_COLORS[StreamElementsEventType.Redemption],
-    run: (a, user) => a.redemption(user, { reward: randomItem(TEST_REWARDS), cost: randomInt(5000), message: USER_MESSAGE })
+    label: t("chatEvents.points"),
+    icon: EVENT_TYPE_ICONS[StreamElementsEventType.Redemption],
+    color: EVENT_TYPE_COLORS[StreamElementsEventType.Redemption],
+    run: (a, user) => a.redemption(user, { reward: randomItem(testRewards()), cost: randomInt(5000), message: userMessage() })
 });
 
-const TEST_ACTIONS: Record<Platform, TestAction[]> = {
+const createTestActions = (): Record<Platform, TestAction[]> => ({
     [Platform.Twitch]: [
         follow("Follow"),
-        subscription("Tier 1", () => ({ tier: "1", message: USER_MESSAGE })),
-        subscription("Tier 2", () => ({ tier: "2", message: USER_MESSAGE })),
+        subscription("Tier 1", () => ({ tier: "1", message: userMessage() })),
+        subscription("Tier 2", () => ({ tier: "2", message: userMessage() })),
         subscription("Tier 3", () => ({ tier: "3" })),
         {
             label: "Prime",
-            icon: EVENT_TYPE_ICONS[StreamElementsEventType.SubscribePrime], color: EVENT_TYPE_COLORS[StreamElementsEventType.SubscribePrime],
-            run: (a, user) => a.subscribePrime(user, { tier: "prime", months: randomInt(12), message: USER_MESSAGE })
+            icon: EVENT_TYPE_ICONS[StreamElementsEventType.SubscribePrime],
+            color: EVENT_TYPE_COLORS[StreamElementsEventType.SubscribePrime],
+            run: (a, user) => a.subscribePrime(user, { tier: "prime", months: randomInt(12), message: userMessage() })
         },
-        gifted("Suscripciones regaladas"),
-        tip(USER_MESSAGE),
-        { label: "Bits", icon: EVENT_TYPE_ICONS[StreamElementsEventType.Cheer], color: EVENT_TYPE_COLORS[StreamElementsEventType.Cheer], run: (a, user) => a.cheer(user, { bits: randomInt(10000), message: USER_MESSAGE }) },
-        { label: "Raid", icon: EVENT_TYPE_ICONS[StreamElementsEventType.Raid], color: EVENT_TYPE_COLORS[StreamElementsEventType.Raid], run: (a, user) => a.raid(user, { viewers: randomInt(1000) }) },
+        gifted(t("app.alertTestActions.giftedSubs")),
+        tip(userMessage()),
+        {
+            label: "Bits",
+            icon: EVENT_TYPE_ICONS[StreamElementsEventType.Cheer],
+            color: EVENT_TYPE_COLORS[StreamElementsEventType.Cheer],
+            run: (a, user) => a.cheer(user, { bits: randomInt(10000), message: userMessage() })
+        },
+        {
+            label: "Raid",
+            icon: EVENT_TYPE_ICONS[StreamElementsEventType.Raid],
+            color: EVENT_TYPE_COLORS[StreamElementsEventType.Raid],
+            run: (a, user) => a.raid(user, { viewers: randomInt(1000) })
+        },
         redemption()
     ],
     [Platform.Kick]: [
         follow("Follow"),
-        subscription("Suscripción"),
-        gifted("Suscripciones regaladas"),
+        subscription(t("userCard.subscription")),
+        gifted(t("app.alertTestActions.giftedSubs")),
         tip(),
         {
             label: "KICKs",
-            icon: EVENT_TYPE_ICONS[StreamElementsEventType.Kicks], color: EVENT_TYPE_COLORS[StreamElementsEventType.Kicks],
-            run: (a, user) => a.kicks(user, { kicks: randomInt(5000), gift: randomItem(TEST_KICK_GIFTS), message: USER_MESSAGE })
+            icon: EVENT_TYPE_ICONS[StreamElementsEventType.Kicks],
+            color: EVENT_TYPE_COLORS[StreamElementsEventType.Kicks],
+            run: (a, user) => a.kicks(user, { kicks: randomInt(5000), gift: randomItem(TEST_KICK_GIFTS), message: userMessage() })
         },
         redemption()
     ],
-    [Platform.YouTube]: [follow("Suscripción"), subscription("Membresía"), gifted("Membresías regaladas"), tip()]
-};
+    [Platform.YouTube]: [
+        follow(t("userCard.subscription")),
+        subscription(t("app.alertRegistry.membership")),
+        gifted(t("app.alertRegistry.giftedMemberships")),
+        tip()
+    ]
+});
 
 /** Hasta 6 botones, todos en una fila; con más, en dos filas iguales (Twitch: 2 filas de 5). */
 function columnsFor(count: number) {
@@ -221,12 +253,12 @@ function columnsFor(count: number) {
 }
 
 export default function AlertTestActions({ platform, onPlatformChange, ...actions }: Readonly<Props>) {
-    const testActions = TEST_ACTIONS[platform];
+    const testActions = createTestActions()[platform];
 
     return (
         <PanelSection
-            title="Simular eventos"
-            description="Envía eventos de prueba al sistema de alertas."
+            title={t("app.alertTestActions.simulateEvents")}
+            description={t("app.alertTestActions.sendsTestEventsToTheAlert")}
             className="dashboard-actions"
         >
             <PlatformTabs

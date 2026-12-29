@@ -45,7 +45,8 @@ import {
 } from "simple-icons";
 
 import type { SimpleIcon } from "simple-icons";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { t } from "@wavyn/core/i18n";
 import type { SocialMediaIcons } from "@/shared/models/SocialMediaSettings";
 
 interface IconOption {
@@ -128,7 +129,6 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [position, setPosition] = useState<Position | null>(null);
-    const [mounted, setMounted] = useState(false);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -146,10 +146,6 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
             icon => icon.name.toLowerCase().includes(normalizedQuery) || icon.id.toLowerCase().includes(normalizedQuery)
         );
     }, [query]);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     const updatePosition = useCallback(() => {
         const trigger = triggerRef.current;
@@ -184,7 +180,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
     }, []);
 
     useEffect(() => {
-        if (!open || !mounted) return;
+        if (!open) return;
 
         updatePosition();
 
@@ -221,7 +217,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
             window.removeEventListener("scroll", handleScroll, true);
             window.cancelAnimationFrame(frame);
         };
-    }, [open, mounted, updatePosition]);
+    }, [open, updatePosition]);
 
     function selectIcon(icon: IconOption) {
         onChange(icon.id as SocialMediaIcons);
@@ -264,7 +260,7 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                         <span>{selected.name}</span>
                     </>
                 ) : (
-                    <span className="icon-picker__placeholder">{value || "Seleccionar icono"}</span>
+                    <span className="icon-picker__placeholder">{value || t("app.iconPicker.selectIcon")}</span>
                 )}
 
                 <ChevronDown
@@ -274,14 +270,13 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
             </button>
 
             {open &&
-                mounted &&
                 position &&
                 createPortal(
                     <div
                         ref={popoverRef}
                         className={`icon-picker__popover icon-picker__popover--${position.placement}`}
                         role="dialog"
-                        aria-label="Seleccionar icono"
+                        aria-label={t("app.iconPicker.selectIcon")}
                         style={{
                             position: "fixed",
                             top: position.top,
@@ -302,8 +297,8 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                                 type="text"
                                 value={query}
                                 onChange={event => setQuery(event.target.value)}
-                                placeholder="Buscar icono..."
-                                aria-label="Buscar icono"
+                                placeholder={t("app.iconPicker.searchForAnIcon")}
+                                aria-label={t("app.iconPicker.searchForAnIcon2")}
                                 autoComplete="off"
                                 spellCheck={false}
                             />
@@ -338,7 +333,9 @@ export default function IconPicker({ value, onChange, disabled = false }: Readon
                                 );
                             })}
 
-                            {filteredIcons.length === 0 && <p className="icon-picker__empty">No se encontraron iconos.</p>}
+                            {filteredIcons.length === 0 && (
+                                <p className="icon-picker__empty">{t("app.iconPicker.noIconsFound")}</p>
+                            )}
                         </div>
                     </div>,
                     document.body

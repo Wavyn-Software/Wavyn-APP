@@ -3,24 +3,17 @@
 import { AnimatePresence, motion } from "framer-motion";
 import ChatEventBlock from "@/components/Chat/ChatEventBlock";
 import SourceBadge from "@/components/Chat/SourceBadge";
-import { useEffect, useRef, useState } from "react";
 
 import useModerationWidgets from "@/hooks/useModerationWidgets";
 import useFont from "@/hooks/useFont";
 import useOverlayChat from "@/hooks/useOverlayChat";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
-
-import { getAuthorColor } from "@/lib/colors";
+import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { customChatData } from "@/lib/customChatData";
 
 export default function LinealChatOverlay() {
     const { messages, settings } = useOverlayChat("lineal-chat");
-
-    const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
-
-    const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
     useFont({
         id: settings.authorStyle.fontId,
@@ -33,99 +26,6 @@ export default function LinealChatOverlay() {
         family: settings.messageStyle.fontFamily,
         weight: settings.messageStyle.fontWeight
     });
-
-    /*
-     * Sincronizamos la lista visual con los mensajes visibles.
-     *
-     * Los mensajes nuevos entran por la derecha.
-     * Los mensajes que desaparecen de la caché dejan de mostrarse.
-     *
-     * Nunca eliminamos mensajes mediante useLinealChat().
-     */
-    useEffect(() => {
-        setDisplayMessages(current => {
-            const visibleIds = new Set(messages.map(message => message.id));
-
-            const currentIds = new Set(current.map(message => message.id));
-
-            const newMessages = messages.filter(message => !currentIds.has(message.id));
-
-            const remainingMessages = current.filter(message => visibleIds.has(message.id));
-
-            if (newMessages.length === 0) {
-                if (remainingMessages.length === current.length) {
-                    return current;
-                }
-
-                return remainingMessages;
-            }
-
-            return [...remainingMessages, ...newMessages];
-        });
-    }, [messages]);
-
-    /*
-     * Gestionamos el messageTimeout.
-     *
-     * messageTimeout = 0 → los mensajes no caducan.
-     */
-    useEffect(() => {
-        if (settings.messageTimeout <= 0) {
-            return;
-        }
-
-        const timeout = settings.messageTimeout * 1000;
-
-        for (const message of messages) {
-            if (timersRef.current.has(message.id)) {
-                continue;
-            }
-
-            const timer = setTimeout(() => {
-                setDisplayMessages(current => current.filter(currentMessage => currentMessage.id !== message.id));
-
-                timersRef.current.delete(message.id);
-            }, timeout);
-
-            timersRef.current.set(message.id, timer);
-        }
-
-        return () => {
-            for (const timer of timersRef.current.values()) {
-                clearTimeout(timer);
-            }
-
-            timersRef.current.clear();
-        };
-    }, [messages, settings.messageTimeout]);
-
-    /*
-     * Limpiamos los temporizadores de mensajes
-     * que ya no existen en la caché.
-     */
-    useEffect(() => {
-        const messageIds = new Set(messages.map(message => message.id));
-
-        for (const [id, timer] of timersRef.current) {
-            if (!messageIds.has(id)) {
-                clearTimeout(timer);
-                timersRef.current.delete(id);
-            }
-        }
-    }, [messages]);
-
-    /*
-     * Limpieza final de temporizadores.
-     */
-    useEffect(() => {
-        return () => {
-            for (const timer of timersRef.current.values()) {
-                clearTimeout(timer);
-            }
-
-            timersRef.current.clear();
-        };
-    }, []);
 
     const moderationWidgets = useModerationWidgets();
 
@@ -173,7 +73,7 @@ export default function LinealChatOverlay() {
                         initial={false}
                         mode="popLayout"
                     >
-                        {displayMessages.map(message => {
+                        {messages.map(message => {
                             const authorColor = getAuthorColor(message.user.color || "#000000", settings.backgroundColor);
 
                             return (

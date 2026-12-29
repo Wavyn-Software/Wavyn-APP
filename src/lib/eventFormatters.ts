@@ -1,21 +1,6 @@
 // src/lib/eventFormatters.ts
 
-const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-
-const MONTHS = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre"
-];
+import { t } from "@wavyn/core/i18n";
 
 function capitalize(value: string) {
     if (!value) {
@@ -38,8 +23,8 @@ export function formatEventDate(value: string, format: string) {
 
     const date = new Date(year, month - 1, day);
 
-    const weekday = WEEKDAYS[date.getDay()];
-    const monthName = MONTHS[month - 1];
+    const weekday = formatDate(date, { weekday: "long" });
+    const monthName = formatDate(date, { month: "long" });
 
     const variables: Record<string, string> = {
         ds: weekday,
@@ -79,8 +64,9 @@ export function formatEventCountdown(countdown: {
     const seconds = String(countdown.seconds).padStart(2, "0");
 
     if (countdown.days > 0) {
-        return `${countdown.days} DÍAS ${hours}:${minutes}:${seconds}`;
+        return t("app.eventFormatters.days", { days: countdown.days, hours, minutes, seconds });
     }
 
     return `${hours}:${minutes}:${seconds}`;
 }
+import { formatDate } from "@wavyn/core/i18n";

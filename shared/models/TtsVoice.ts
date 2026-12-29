@@ -1,3 +1,4 @@
+import { t } from "@wavyn/core/i18n";
 export interface TtsVoice {
     id: string;
 
@@ -153,61 +154,81 @@ export const TIKTOK_VOICES = [
 
     {
         id: "es_002",
-        name: "Español (España) - Masculino",
+        get name() {
+            return t("app.ttsVoice.spanishSpainMale");
+        },
         language: "es-ES"
     },
 
     {
         id: "es_mx_002",
-        name: "Español (México) - Masculino",
+        get name() {
+            return t("app.ttsVoice.spanishMexicoMale");
+        },
         language: "es-MX"
     },
 
     {
         id: "fr_001",
-        name: "Francés - Masculino 1",
+        get name() {
+            return t("app.ttsVoice.frenchMale1");
+        },
         language: "fr"
     },
 
     {
         id: "fr_002",
-        name: "Francés - Masculino 2",
+        get name() {
+            return t("app.ttsVoice.frenchMale2");
+        },
         language: "fr"
     },
 
     {
         id: "de_001",
-        name: "Alemán - Femenino",
+        get name() {
+            return t("app.ttsVoice.germanFemale");
+        },
         language: "de"
     },
 
     {
         id: "de_002",
-        name: "Alemán - Masculino",
+        get name() {
+            return t("app.ttsVoice.germanMale");
+        },
         language: "de"
     },
 
     {
         id: "jp_001",
-        name: "Japonés - Femenino 1",
+        get name() {
+            return t("app.ttsVoice.japaneseFemale1");
+        },
         language: "ja"
     },
 
     {
         id: "jp_003",
-        name: "Japonés - Femenino 2",
+        get name() {
+            return t("app.ttsVoice.japaneseFemale2");
+        },
         language: "ja"
     },
 
     {
         id: "jp_005",
-        name: "Japonés - Femenino 3",
+        get name() {
+            return t("app.ttsVoice.japaneseFemale3");
+        },
         language: "ja"
     },
 
     {
         id: "jp_006",
-        name: "Japonés - Masculino",
+        get name() {
+            return t("app.ttsVoice.japaneseMale");
+        },
         language: "ja"
     },
 
@@ -231,25 +252,33 @@ export const TIKTOK_VOICES = [
 
     {
         id: "br_001",
-        name: "Portugués BR - Femenino 1",
+        get name() {
+            return t("app.ttsVoice.portugueseBRFemale1");
+        },
         language: "pt-BR"
     },
 
     {
         id: "br_003",
-        name: "Portugués BR - Femenino 2",
+        get name() {
+            return t("app.ttsVoice.portugueseBRFemale2");
+        },
         language: "pt-BR"
     },
 
     {
         id: "br_004",
-        name: "Portugués BR - Femenino 3",
+        get name() {
+            return t("app.ttsVoice.portugueseBRFemale3");
+        },
         language: "pt-BR"
     },
 
     {
         id: "br_005",
-        name: "Portugués BR - Masculino",
+        get name() {
+            return t("app.ttsVoice.portugueseBRMale");
+        },
         language: "pt-BR"
     },
 

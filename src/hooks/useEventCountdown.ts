@@ -45,20 +45,6 @@ export default function useEventCountdown(date: string, time: string) {
 
     useEffect(() => {
         if (!target) {
-            setCountdown(current => {
-                if (
-                    current.days === 0 &&
-                    current.hours === 0 &&
-                    current.minutes === 0 &&
-                    current.seconds === 0 &&
-                    !current.finished
-                ) {
-                    return current;
-                }
-
-                return EMPTY_COUNTDOWN;
-            });
-
             return;
         }
 
@@ -140,5 +126,5 @@ export default function useEventCountdown(date: string, time: string) {
         };
     }, [target]);
 
-    return countdown;
+    return target ? countdown : EMPTY_COUNTDOWN;
 }

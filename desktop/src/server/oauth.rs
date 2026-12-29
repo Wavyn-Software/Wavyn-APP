@@ -1,6 +1,7 @@
 //! The OAuth tokens of the account connected in Wavyn (Twitch, Kick, YouTube): read from the database every time, renewed
 //! through the backend before they expire (checked every minute), and the account disconnected when they can't be.
 
+use crate::i18n::tr;
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
@@ -134,7 +135,10 @@ fn is_rejected(code: u16, details: &str) -> bool {
 
 async fn request_refresh(platform: &str) -> anyhow::Result<String> {
     let Some(refresh_token) = refresh_token(platform) else {
-        let message = format!("No hay refresh token de {platform}: vuelve a conectar la cuenta.");
+        let message = tr!(
+            "app.desktop.oauth.thereIsNoRefreshTokenReconnectThe",
+            platform = platform
+        );
         disconnect(platform, &message, None).await;
         anyhow::bail!(message);
     };
@@ -147,9 +151,14 @@ async fn request_refresh(platform: &str) -> anyhow::Result<String> {
     let code = response.status().as_u16();
     if !response.status().is_success() {
         let details = response.text().await.unwrap_or_default();
-        let message = format!("No se pudo renovar el token de {platform} (HTTP {code}). {details}")
-            .trim()
-            .to_string();
+        let message = tr!(
+            "app.desktop.oauth.couldntRenewTheTokenHttp",
+            platform = platform,
+            code = code,
+            details = details
+        )
+        .trim()
+        .to_string();
         // Only a 401 (invalid_refresh_token) means the platform rejected the refresh token and it won't renew: the
         // account has to be connected again. Anything else (the backend or the platform down, the network...) is
         // retried later without disconnecting it.
@@ -168,7 +177,10 @@ async fn request_refresh(platform: &str) -> anyhow::Result<String> {
         .and_then(Value::as_f64)
         .filter(|n| *n != 0.0);
     let (Some(access), Some(expires)) = (access, expires) else {
-        anyhow::bail!("La renovación del token de {platform} ha devuelto datos incompletos.");
+        anyhow::bail!(tr!(
+            "app.desktop.oauth.theTokenRenewalReturnedIncompleteData",
+            platform = platform
+        ));
     };
     let key = |name: &str| settings::se_key(platform, name);
     settings::set_logged(&key("widget_moderation_access_token"), access);
@@ -221,10 +233,14 @@ pub fn clear_tokens(platform: &str) {
 /// The reason for the notice of the panels: the technical detail stays in the log.
 fn user_reason(reason: &str) -> &'static str {
     let lower = reason.to_lowercase();
-    if lower.contains("scope") || lower.contains("permiso") || lower.contains("authorization") {
-        "A la cuenta le faltan permisos."
+    if lower.contains("scope")
+        || lower.contains("permiso")
+        || lower.contains("permission")
+        || lower.contains("authorization")
+    {
+        tr!("app.desktop.oauth.theAccountIsMissingPermissions")
     } else {
-        "La sesión ha caducado o se ha revocado y no se ha podido renovar."
+        tr!("app.desktop.oauth.theSessionHasExpiredOrWasRevoked")
     }
 }
 

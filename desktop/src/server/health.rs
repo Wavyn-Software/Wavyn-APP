@@ -1,6 +1,7 @@
 //! The connection between Wavyn and its API (server-backend: updates, OAuth, the Kick webhooks...): checked on start,
 //! every minute (every 20 s while it doesn't answer) and from the dashboard. Its state goes in the application status.
 
+use crate::i18n::tr;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -94,9 +95,7 @@ pub async fn check() {
                 state: "offline",
                 latency_ms: None,
                 checked_at: Some(db::now_ms()),
-                error: Some(
-                    "No se puede conectar con la API de Wavyn. Se volverá a intentar automáticamente.",
-                ),
+                error: Some(tr!("app.desktop.health.cantConnectToTheWavynApiIt")),
             }
         }
     };

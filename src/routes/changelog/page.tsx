@@ -1,17 +1,3 @@
-import PageHeader from "@/components/Layout/PageHeader";
-import ChangelogComponent from "@/components/Update/ChangelogComponent";
+// src/routes/changelog/page.tsx
 
-export default function changelogPage() {
-    return (
-        <main className="changelog-page">
-            <PageHeader
-                title="Changelog"
-                subtitle="Actualización de la aplicación"
-            />
-
-            <div className="changelog-page-workspace">
-                <ChangelogComponent />
-            </div>
-        </main>
-    );
-}
+export { default } from "@wavyn/core/components/Update/ChangelogPage";

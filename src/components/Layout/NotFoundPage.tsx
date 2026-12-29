@@ -1,23 +1,20 @@
 // src/components/Layout/NotFoundPage.tsx
 
 import { ArrowLeft, House } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+
+import { t } from "@wavyn/core/i18n";
 
 /**
  * Página de error 404. Sin proveedores: también la usa el ErrorBoundary de src/root.tsx.
  */
 export default function NotFoundPage() {
-    const { pathname, key } = useLocation();
+    const { pathname } = useLocation();
     const navigate = useNavigate();
-    const [canGoBack, setCanGoBack] = useState(false);
 
     // Solo hay a dónde volver si antes se ha visto otra página de la aplicación en esta ventana.
-    useEffect(() => {
-        const { navigation } = window as Window & { navigation?: { canGoBack: boolean } };
-
-        setCanGoBack(navigation?.canGoBack ?? false);
-    }, [key]);
+    const { navigation } = globalThis as { navigation?: { canGoBack: boolean } };
+    const canGoBack = navigation?.canGoBack ?? false;
 
     return (
         <main className="not-found">
@@ -29,9 +26,9 @@ export default function NotFoundPage() {
 
             <p className="not-found__code">404</p>
 
-            <h1>Página no encontrada</h1>
+            <h1>{t("app.notFoundPage.pageNotFound")}</h1>
 
-            <p className="not-found__description">La página que buscas no existe o ha cambiado de sitio.</p>
+            <p className="not-found__description">{t("app.notFoundPage.thePageYouAreLookingFor")}</p>
 
             <code className="not-found__path">{pathname}</code>
 
@@ -43,7 +40,7 @@ export default function NotFoundPage() {
                         onClick={() => void navigate(-1)}
                     >
                         <ArrowLeft size={15} />
-                        Volver atrás
+                        {t("app.notFoundPage.goBack")}
                     </button>
                 )}
 
@@ -52,7 +49,7 @@ export default function NotFoundPage() {
                     className="not-found__button not-found__button--primary"
                 >
                     <House size={15} />
-                    Ir al inicio
+                    {t("app.notFoundPage.goToTheHomePage")}
                 </Link>
             </div>
         </main>

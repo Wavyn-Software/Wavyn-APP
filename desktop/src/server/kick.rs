@@ -1,6 +1,7 @@
 //! The Kick account connected in Wavyn: its public API (moderation, chat, rewards) and its events (redemptions,
 //! subscriptions, KICKs), which arrive by webhook to the backend and it publishes in Redis (wavyn-app:kick:<user_id>).
 
+use crate::i18n::{tr, tr_count};
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;
 use std::pin::Pin;
@@ -26,8 +27,12 @@ const MIN_CATEGORY_SEARCH: usize = 3;
 /// The permission of the ad breaks: optional, the accounts connected before Wavyn asked for it don't have it.
 const ADS_SCOPE: &str = "ads:write";
 const INTROSPECT_URL: &str = "https://id.kick.com/oauth/token/introspect";
-const RECONNECT_MESSAGE: &str = "La sesión de Kick ha caducado o no es válida. Vuelve a conectar la cuenta de Kick desde Wavyn.";
-const NOT_CONNECTED: &str = "Kick no está conectado. Inicia sesión con Kick desde Wavyn.";
+fn reconnect_message() -> &'static str {
+    tr!("app.desktop.kick.theKickSessionHasExpiredOrIs")
+}
+fn not_connected() -> &'static str {
+    tr!("app.desktop.kick.kickIsNotConnectedSignInWith")
+}
 
 /// Every permission Wavyn needs (the same the backend asks for).
 pub const REQUIRED_SCOPES: [&str; 9] = [
@@ -43,7 +48,9 @@ pub const REQUIRED_SCOPES: [&str; 9] = [
 ];
 
 /// The message for the user, without technical details (the missing scopes go to the log).
-pub const MISSING_SCOPES_MESSAGE: &str = "No has concedido todos los permisos que necesita Wavyn. Vuelve a conectar Kick y marca todas las opciones de datos a compartir.";
+pub fn missing_scopes_message() -> &'static str {
+    tr!("app.desktop.kick.youDidntGrantAllThePermissionsWavyn")
+}
 
 pub fn missing_scopes_log(missing: &[&str]) -> String {
     format!("Faltan los permisos de Kick: {}.", missing.join(", "))
@@ -51,7 +58,7 @@ pub fn missing_scopes_log(missing: &[&str]) -> String {
 
 /// The token is valid but lacks permissions: the account is disconnected and has to be connected again (403).
 fn permission_error() -> anyhow::Error {
-    user_error(403, MISSING_SCOPES_MESSAGE)
+    user_error(403, missing_scopes_message())
 }
 
 pub fn is_permission_error(error: &anyhow::Error) -> bool {
@@ -93,7 +100,7 @@ fn missing_of(scopes: &[String]) -> Vec<&'static str> {
 pub async fn missing_scopes(token: &str) -> anyhow::Result<Vec<&'static str>> {
     let (active, scopes) = introspect_token(token).await?;
     if !active {
-        anyhow::bail!("Kick no reconoce el token de la cuenta.");
+        anyhow::bail!(tr!("desktop.kick.kickDoesntRecognizeTheAccountToken"));
     }
     Ok(missing_of(&scopes))
 }
@@ -130,8 +137,8 @@ async fn introspect(token: &str) -> anyhow::Result<(bool, Vec<String>)> {
 async fn access_token() -> anyhow::Result<String> {
     match oauth::access_token(KICK).await {
         Ok(Some(token)) => Ok(token),
-        Ok(None) => anyhow::bail!(NOT_CONNECTED),
-        Err(_) => anyhow::bail!(RECONNECT_MESSAGE),
+        Ok(None) => anyhow::bail!(not_connected()),
+        Err(_) => anyhow::bail!(reconnect_message()),
     }
 }
 
@@ -152,7 +159,7 @@ pub fn invalidate_user() {
 
 /// A request to the public API of Kick with the connected account. `path` goes after /public/v1, or is a whole address.
 pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow::Result<Value> {
-    let client = oauth::client_id(KICK).ok_or_else(|| anyhow::anyhow!(NOT_CONNECTED))?;
+    let client = oauth::client_id(KICK).ok_or_else(|| anyhow::anyhow!(not_connected()))?;
     let url = if path.starts_with("https://") {
         path.to_string()
     } else {
@@ -183,18 +190,18 @@ pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow:
             } else {
                 missing_scopes_log(&missing)
             };
-            oauth::disconnect(KICK, &reason, Some(MISSING_SCOPES_MESSAGE)).await;
+            oauth::disconnect(KICK, &reason, Some(missing_scopes_message())).await;
             return Err(permission_error());
         }
         let refreshed = oauth::refresh(KICK, Some(&token))
             .await
-            .map_err(|_| anyhow::anyhow!(RECONNECT_MESSAGE))?;
+            .map_err(|_| anyhow::anyhow!(reconnect_message()))?;
         response = send(refreshed).await?;
         if response.status().as_u16() == 401 {
             forget_user();
             // It won't fix itself: Kick is disconnected to connect it again
-            oauth::disconnect(KICK, RECONNECT_MESSAGE, None).await;
-            anyhow::bail!(RECONNECT_MESSAGE);
+            oauth::disconnect(KICK, reconnect_message(), None).await;
+            anyhow::bail!(reconnect_message());
         }
     }
     let code = response.status().as_u16();
@@ -205,9 +212,7 @@ pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow:
             && path.starts_with("/channels/rewards/")
             && !path.starts_with("/channels/rewards/redemptions")
         {
-            anyhow::bail!(
-                "Kick solo deja editar o borrar las recompensas creadas desde Wavyn: esta se cambia en su panel."
-            );
+            anyhow::bail!(tr!("desktop.kick.kickOnlyLetsYouEditOrDelete"));
         }
         // Without the permission of the events or the rewards. Other 403 (banning a moderator) aren't of permissions
         if code == 403
@@ -218,13 +223,21 @@ pub async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow:
             forget_user();
             oauth::disconnect(
                 KICK,
-                &format!("Kick ha denegado {path} (403): {details}"),
-                Some(MISSING_SCOPES_MESSAGE),
+                &tr!(
+                    "app.desktop.kick.kickDenied403",
+                    path = path,
+                    details = details
+                ),
+                Some(missing_scopes_message()),
             )
             .await;
             return Err(permission_error());
         }
-        anyhow::bail!("Error de Kick ({code}): {details}");
+        anyhow::bail!(tr!(
+            "app.desktop.kick.kickError",
+            code = code,
+            details = details
+        ));
     }
     if code == 204 {
         return Ok(Value::Null);
@@ -246,7 +259,9 @@ async fn user() -> anyhow::Result<KickUser> {
     let user = result
         .pointer("/data/0")
         .filter(|u| !u.is_null())
-        .ok_or_else(|| anyhow::anyhow!("No se pudo obtener la cuenta conectada de Kick."))?;
+        .ok_or_else(|| {
+            anyhow::anyhow!(tr!("app.desktop.kick.couldntGetTheConnectedKickAccount"))
+        })?;
     let user = KickUser {
         user_id: user.get("user_id").cloned().unwrap_or(Value::Null),
     };
@@ -299,10 +314,10 @@ pub async fn unsuspend_user(user_id: &str) -> anyhow::Result<()> {
 pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<()> {
     let content = text.trim();
     if content.is_empty() {
-        anyhow::bail!("El mensaje no puede estar vacío.");
+        anyhow::bail!(tr!("desktop.api.theMessageCantBeEmpty"));
     }
     if content.encode_utf16().count() > 500 {
-        anyhow::bail!("El mensaje no puede superar los 500 caracteres.");
+        anyhow::bail!(tr!("app.desktop.kick.theMessageCantBeLongerThan500"));
     }
     let user = user().await?;
     let mut body =
@@ -312,7 +327,10 @@ pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<
     }
     let result = request(Method::POST, "/chat", Some(body)).await?;
     if result.pointer("/data/is_sent") == Some(&Value::Bool(false)) {
-        anyhow::bail!("Kick no ha enviado el mensaje.");
+        anyhow::bail!(tr!("desktop.kick.kickDidntSendTheMessage"));
+    }
+    if let Some(id) = result.pointer("/data/message_id").and_then(Value::as_str) {
+        chat::expect_own_kick_message(js::string(&user.user_id), id.into(), content.into());
     }
     Ok(())
 }
@@ -370,9 +388,7 @@ pub async fn update_stream_info(
     tags: Option<&[String]>,
 ) -> anyhow::Result<()> {
     if !granted_scopes().await?.iter().any(|s| s == CHANNEL_WRITE) {
-        anyhow::bail!(
-            "Para cambiar el título o la categoría, vuelve a conectar Kick en el inicio de Wavyn."
-        );
+        anyhow::bail!(tr!("app.desktop.kick.toChangeTheTitleOrTheCategory"));
     }
     let mut body = Map::new();
     if let Some(title) = title {
@@ -381,7 +397,7 @@ pub async fn update_stream_info(
     if let Some(category) = category {
         let id: i64 = category
             .parse()
-            .map_err(|_| anyhow::anyhow!("La categoría de Kick no es válida."))?;
+            .map_err(|_| anyhow::anyhow!(tr!("app.desktop.kick.theKickCategoryIsNotValid")))?;
         body.insert("category_id".into(), json!(id));
     }
     if let Some(tags) = tags {
@@ -476,25 +492,25 @@ pub fn reward_fields(body: &Value, create: bool) -> Result<Value, String> {
     let mut fields = serde_json::Map::new();
     if let Some(title) = body.get("title").and_then(Value::as_str).map(str::trim) {
         if title.is_empty() || title.chars().count() > 50 {
-            return Err("El nombre debe tener entre 1 y 50 caracteres.".into());
+            return Err(tr!("desktop.kick.theNameMustHaveBetween1And").into());
         }
         fields.insert("title".into(), json!(title));
     } else if create {
-        return Err("Escribe el nombre de la recompensa.".into());
+        return Err(tr!("desktop.kick.enterTheNameOfTheReward").into());
     }
     match body.get("cost") {
         Some(cost) => match cost.as_i64().filter(|c| *c >= 1) {
             Some(cost) => {
                 fields.insert("cost".into(), json!(cost));
             }
-            None => return Err("El coste debe ser de al menos 1 punto.".into()),
+            None => return Err(tr!("desktop.kick.theCostMustBeAtLeast1").into()),
         },
-        None if create => return Err("Indica cuántos puntos cuesta.".into()),
+        None if create => return Err(tr!("desktop.kick.enterHowManyPointsItCosts").into()),
         None => {}
     }
     if let Some(description) = body.get("description").and_then(Value::as_str) {
         if description.chars().count() > 200 {
-            return Err("La descripción no puede pasar de 200 caracteres.".into());
+            return Err(tr!("desktop.kick.theDescriptionCantBeLongerThan200").into());
         }
         fields.insert("description".into(), json!(description.trim()));
     }
@@ -503,7 +519,7 @@ pub fn reward_fields(body: &Value, create: bool) -> Result<Value, String> {
             && color.starts_with('#')
             && color[1..].chars().all(|c| c.is_ascii_hexdigit());
         if !valid {
-            return Err("El color debe ser como #00e701.".into());
+            return Err(tr!("desktop.kick.theColorMustLookLike00e701").into());
         }
         fields.insert("background_color".into(), json!(color));
     }
@@ -519,7 +535,7 @@ pub fn reward_fields(body: &Value, create: bool) -> Result<Value, String> {
         flag("paused", "is_paused");
     }
     if fields.is_empty() {
-        return Err("No hay nada que cambiar.".into());
+        return Err(tr!("desktop.api.thereIsNothingToChange").into());
     }
     Ok(Value::Object(fields))
 }
@@ -532,7 +548,7 @@ pub async fn create_reward(fields: Value) -> anyhow::Result<()> {
 
 fn reward_path(id: &str) -> anyhow::Result<String> {
     if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric()) {
-        anyhow::bail!("La recompensa no es válida.");
+        anyhow::bail!(tr!("desktop.kick.theRewardIsNotValid"));
     }
     Ok(format!("/channels/rewards/{id}"))
 }
@@ -606,7 +622,10 @@ static SOCKETS: AtomicU64 = AtomicU64::new(0);
 fn disabled_health() -> Map<String, Value> {
     let mut health = Map::new();
     health.insert("state".into(), json!("disabled"));
-    health.insert("text".into(), json!("Sin cuenta conectada"));
+    health.insert(
+        "text".into(),
+        json!(tr!("app.desktop.kick.noAccountConnected")),
+    );
     health
 }
 
@@ -626,7 +645,7 @@ fn set_health(fields: Value) {
 
 fn disabled() {
     set_health(
-        json!({ "state": "disabled", "text": "Sin cuenta conectada", "error": null, "retryAt": null }),
+        json!({ "state": "disabled", "text": tr!("app.desktop.kick.noAccountConnected"), "error": null, "retryAt": null }),
     );
 }
 
@@ -654,14 +673,14 @@ fn refresh_health() {
     if !redis {
         set_health(json!({
             "state": "connecting",
-            "text": if attempts > 0 { "Reconectando..." } else { "Conectando..." },
+            "text": if attempts > 0 { tr!("app.desktop.kick.reconnecting") } else { tr!("app.desktop.kick.connecting") },
             "retryAt": null,
         }));
     } else if let Some((text, error)) = problem {
         set_health(json!({ "state": "error", "text": text, "error": error, "retryAt": null }));
     } else {
         set_health(
-            json!({ "state": "online", "text": "Recibiendo eventos", "error": null, "retryAt": null }),
+            json!({ "state": "online", "text": tr!("app.desktop.kick.receivingEvents"), "error": null, "retryAt": null }),
         );
     }
 }
@@ -695,7 +714,7 @@ pub async fn initialize() {
     }
     set_health(json!({
         "state": "connecting",
-        "text": if attempts > 0 { "Reconectando..." } else { "Conectando..." },
+        "text": if attempts > 0 { tr!("app.desktop.kick.reconnecting") } else { tr!("app.desktop.kick.connecting") },
         "retryAt": null,
     }));
     let prepared = async {
@@ -712,14 +731,14 @@ pub async fn initialize() {
             tracing::warn!("[KickEvents] {}", missing_scopes_log(&missing));
             set_health(json!({
                 "state": "error",
-                "text": "Faltan permisos de Kick",
-                "error": MISSING_SCOPES_MESSAGE,
+                "text": tr!("app.desktop.kick.kickPermissionsMissing"),
+                "error": missing_scopes_message(),
                 "retryAt": null,
             }));
             oauth::disconnect(
                 KICK,
                 &missing_scopes_log(&missing),
-                Some(MISSING_SCOPES_MESSAGE),
+                Some(missing_scopes_message()),
             )
             .await;
             return anyhow::Ok(());
@@ -738,7 +757,7 @@ pub async fn initialize() {
     // Missing permissions: retrying doesn't fix it
     if is_permission_error(&error) {
         set_health(
-            json!({ "state": "error", "text": "Faltan permisos de Kick", "error": error.to_string(), "retryAt": null }),
+            json!({ "state": "error", "text": tr!("app.desktop.kick.kickPermissionsMissing"), "error": error.to_string(), "retryAt": null }),
         );
         return;
     }
@@ -761,8 +780,8 @@ pub async fn initialize() {
     };
     set_health(json!({
         "state": "error",
-        "text": "No se puede conectar con Kick",
-        "error": "No se puede conectar con Kick. Se volverá a intentar automáticamente.",
+        "text": tr!("app.desktop.kick.cantConnectToKick"),
+        "error": tr!("app.desktop.kick.cantConnectToKickItWillBe"),
         "retryAt": db::now_ms() + delay as i64,
     }));
 }
@@ -834,7 +853,7 @@ async fn check() {
     }
     let unavailable = |error: &str| {
         Some((
-            "Eventos de Kick no disponibles".to_string(),
+            tr!("app.desktop.kick.kickEventsNotAvailable").to_string(),
             error.to_string(),
         ))
     };
@@ -849,25 +868,23 @@ async fn check() {
             Ok(missing) if missing.is_empty() => None,
             Ok(missing) => {
                 tracing::warn!("[KickEvents] Kick no ha aceptado: {}.", missing.join(", "));
-                unavailable(
-                    "Kick no ha aceptado la suscripción a algunos eventos. Se volverá a intentar automáticamente.",
-                )
+                unavailable(tr!("app.desktop.kick.kickDidntAcceptTheSubscriptionToSome"))
             }
             Err(error) => {
                 let message = error.to_string();
                 tracing::warn!("[KickEvents] Error en la comprobación de Kick: {message}");
                 if is_permission_error(&error) {
-                    Some(("Faltan permisos de Kick".into(), message))
+                    Some((
+                        tr!("app.desktop.kick.kickPermissionsMissing").into(),
+                        message,
+                    ))
                 } else if message.to_lowercase().contains("webhook not enabled") {
                     // The app of Kick doesn't have the webhooks on: it isn't of the account of the user
-                    unavailable(
-                        "Kick no está enviando los eventos de tu canal en este momento. No es un problema de tu cuenta. Se volverá a intentar automáticamente.",
-                    )
+                    unavailable(tr!("app.desktop.kick.kickIsntSendingTheEventsOfYour"))
                 } else {
                     Some((
-                        "No se puede conectar con Kick".into(),
-                        "No se puede conectar con Kick. Se volverá a intentar automáticamente."
-                            .into(),
+                        tr!("app.desktop.kick.cantConnectToKick").into(),
+                        tr!("app.desktop.kick.cantConnectToKickItWillBe").into(),
                     ))
                 }
             }
@@ -878,9 +895,7 @@ async fn check() {
                 .map(|r| format!(" (HTTP {})", r.status().as_u16()))
                 .unwrap_or_default();
             tracing::warn!("[KickEvents] El backend no responde{code}.");
-            unavailable(
-                "El servicio que recibe los eventos de Kick no está disponible en este momento. Se volverá a intentar automáticamente.",
-            )
+            unavailable(tr!("app.desktop.kick.theServiceThatReceivesTheKickEvents"))
         }
     };
     let delay = if problem.is_some() {
@@ -1006,8 +1021,8 @@ async fn run(socket: u64, channel: String) {
     };
     set_health(json!({
         "state": "connecting",
-        "text": "Reconectando...",
-        "error": "Se ha perdido la conexión con el servicio de eventos. Se volverá a intentar automáticamente.",
+        "text": tr!("app.desktop.kick.reconnecting"),
+        "error": tr!("app.desktop.kick.theConnectionToTheEventServiceWas"),
         "retryAt": db::now_ms() + delay as i64,
     }));
 }
@@ -1077,16 +1092,8 @@ fn display_name(user: Option<&Value>) -> String {
         .is_some_and(|a| a.as_bool() == Some(true));
     match user.and_then(|u| u.get("username")).and_then(Value::as_str) {
         Some(name) if !anonymous && !name.is_empty() => name.to_string(),
-        _ => "Un anónimo".into(),
+        _ => tr!("app.desktop.notice.anonymous").into(),
     }
-}
-
-fn plural(count: f64, one: &str, many: &str) -> String {
-    format!(
-        "{} {}",
-        js::es_number(count),
-        if count == 1.0 { one } else { many }
-    )
 }
 
 fn date_or_now(value: Option<&Value>) -> i64 {
@@ -1167,11 +1174,11 @@ async fn handle_message(raw: &str) {
                 subscriber,
                 json!({
                     "kind": "subscription",
-                    "text": format!(
-                        "{} se ha suscrito{}.",
-                        display_name(subscriber),
-                        if months > 1.0 { format!(" por {}", plural(months, "mes", "meses")) } else { String::new() }
-                    ),
+                    "text": if months > 1.0 {
+                        tr_count!("app.desktop.notice.kickSubMonths", months, name = display_name(subscriber))
+                    } else {
+                        tr!("app.desktop.notice.kickSub", name = display_name(subscriber))
+                    },
                 }),
                 "",
             );
@@ -1179,16 +1186,23 @@ async fn handle_message(raw: &str) {
         "channel.subscription.renewal" => {
             let months = months();
             let subscriber = data.get("subscriber");
+            let text = {
+                let text = tr!(
+                    "app.desktop.notice.kickRenewal",
+                    name = display_name(subscriber)
+                );
+                if months > 1.0 {
+                    format!("{text} {}", tr_count!("app.desktop.notice.total", months))
+                } else {
+                    text
+                }
+            };
             notice(
                 &packet,
                 subscriber,
                 json!({
                     "kind": "resubscription",
-                    "text": format!(
-                        "{} ha renovado su suscripción.{}",
-                        display_name(subscriber),
-                        if months > 1.0 { format!(" ¡Lleva {}!", plural(months, "mes", "meses")) } else { String::new() }
-                    ),
+                    "text": text,
                     "amount": js::json_number(months),
                 }),
                 "",
@@ -1201,25 +1215,27 @@ async fn handle_message(raw: &str) {
                 .and_then(Value::as_array)
                 .unwrap_or(&empty);
             let count = giftees.len().max(1) as f64;
-            let recipients = if giftees.len() == 1 {
-                format!(
-                    " a {}",
-                    js::string_or(giftees[0].get("username"), "undefined")
+            let gifter = data.get("gifter");
+            let text = if giftees.len() == 1 {
+                tr!(
+                    "app.desktop.notice.kickGift",
+                    name = display_name(gifter),
+                    count = 1,
+                    recipient = js::string_or(giftees[0].get("username"), "undefined")
                 )
             } else {
-                String::new()
+                tr_count!(
+                    "app.desktop.notice.kickGifts",
+                    count,
+                    name = display_name(gifter)
+                )
             };
-            let gifter = data.get("gifter");
             notice(
                 &packet,
                 gifter,
                 json!({
                     "kind": if count > 1.0 { "community-gift" } else { "gift" },
-                    "text": format!(
-                        "{} ha regalado {}{recipients}.",
-                        display_name(gifter),
-                        plural(count, "suscripción", "suscripciones")
-                    ),
+                    "text": text,
                     "amount": count,
                 }),
                 "",
@@ -1249,7 +1265,7 @@ async fn handle_message(raw: &str) {
                 sender,
                 json!({
                     "kind": "kicks",
-                    "text": format!("{} ha enviado {}{name}", display_name(sender), plural(amount, "KICK", "KICKs")),
+                    "text": tr_count!("app.desktop.notice.kicks", amount, name = display_name(sender), gift = name),
                     "amount": js::json_number(amount),
                 }),
                 &js::string_or(gift.and_then(|g| g.get("message")), ""),
@@ -1356,7 +1372,7 @@ async fn redemption(data: &Value) {
             redemption: json!({
                 "id": id,
                 "rewardId": reward_id,
-                "rewardTitle": js::string_or(reward.get("title"), "Recompensa"),
+                "rewardTitle": js::string_or(reward.get("title"), tr!("app.desktop.kick.reward")),
                 "cost": js::number_or(reward.get("cost"), 0.0),
                 "status": status,
                 "manageable": manageable,
@@ -1364,7 +1380,7 @@ async fn redemption(data: &Value) {
             user: js::compact(json!({
                 "id": js::string_or(redeemer.get("user_id"), ""),
                 "username": js::string_or(redeemer.get("username"), ""),
-                "displayName": js::string_or(redeemer.get("username"), "Alguien"),
+                "displayName": js::string_or(redeemer.get("username"), tr!("app.desktop.kick.someone")),
                 "avatar": redeemer.get("profile_picture").filter(|p| p.as_str().is_some_and(|p| !p.is_empty())),
             })),
             message: js::string_or(data.get("user_input"), ""),
@@ -1433,16 +1449,15 @@ pub async fn resolve_redemption(id: &str, complete: bool) -> anyhow::Result<()> 
         });
     if let Some(failure) = failure {
         let reason = match failure.get("reason").and_then(Value::as_str) {
-            Some("NOT_PENDING") => "La recompensa reclamada ya no está pendiente.".to_string(),
-            Some("NOT_FOUND") => "Kick no encuentra la recompensa reclamada.".to_string(),
-            Some("NOT_OWNED") => {
-                "Esta recompensa no la ha creado Wavyn: Kick solo deja gestionarla desde su panel."
-                    .to_string()
+            Some("NOT_PENDING") => {
+                tr!("app.desktop.kick.theRedeemedRewardIsNoLongerPending").to_string()
             }
-            _ => format!(
-                "Kick no ha podido {} la recompensa reclamada.",
-                if complete { "aceptar" } else { "rechazar" }
-            ),
+            Some("NOT_FOUND") => tr!("app.desktop.kick.kickCantFindTheRedeemedReward").to_string(),
+            Some("NOT_OWNED") => {
+                tr!("app.desktop.kick.thisRewardWasntCreatedByWavynKick").to_string()
+            }
+            _ if complete => tr!("app.desktop.kick.acceptFailed").to_string(),
+            _ => tr!("app.desktop.kick.rejectFailed").to_string(),
         };
         return Err(user_error(400, reason));
     }
@@ -1457,30 +1472,33 @@ pub const AD_BREAK_SECONDS: (i64, i64) = (7, 90);
 /// What Kick answers when it doesn't start the ad break, for the user.
 fn ad_break_error(details: &str) -> Option<&'static str> {
     [
-        ("CHANNEL_IS_NOT_LIVE", "El canal no está en directo."),
+        (
+            "CHANNEL_IS_NOT_LIVE",
+            tr!("desktop.kick.theChannelIsNotLive"),
+        ),
         (
             "CHANNEL_NOT_OPTED_IN",
-            "El canal no tiene activados los anuncios de Kick: actívalos en su panel de creador.",
+            tr!("desktop.kick.theChannelDoesntHaveKickAdsTurned"),
         ),
         (
             "ADS_BLOCKED",
-            "Kick tiene bloqueados los anuncios en este canal.",
+            tr!("desktop.kick.kickHasBlockedAdsOnThisChannel"),
         ),
         (
             "ADS_RESTRICTED",
-            "Kick no deja poner anuncios en este canal ahora mismo.",
+            tr!("desktop.kick.kickDoesntAllowAdsOnThisChannel"),
         ),
         (
             "AD_BREAK_ACTIVE",
-            "Ya hay una pausa publicitaria en marcha.",
+            tr!("desktop.kick.anAdBreakIsAlreadyRunning"),
         ),
         (
             "MAX_AD_BREAKS_REACHED",
-            "No quedan pausas publicitarias: se ha llegado al máximo que deja Kick.",
+            tr!("desktop.kick.thereAreNoAdBreaksLeftThe"),
         ),
         (
             "AUTO_ADS_ACTIVE",
-            "El canal tiene los anuncios automáticos: Kick no deja lanzarlos a mano.",
+            tr!("desktop.kick.theChannelHasAutomaticAdsKickDoesnt"),
         ),
     ]
     .into_iter()
@@ -1494,14 +1512,18 @@ pub async fn start_ad_break(seconds: i64) -> anyhow::Result<Option<i64>> {
     if !(min..=max).contains(&seconds) {
         return Err(user_error(
             400,
-            format!("En Kick las pausas publicitarias duran de {min} a {max} s."),
+            tr!(
+                "desktop.kick.onKickAdBreaksLastFromTo",
+                min = min,
+                max = max
+            ),
         ));
     }
     // Without the permission, Kick answers 401 and the account would be disconnected: it is checked first.
     if !granted_scopes().await?.iter().any(|s| s == ADS_SCOPE) {
         return Err(user_error(
             403,
-            "Para lanzar pausas publicitarias, vuelve a conectar Kick y concede el permiso de los anuncios.",
+            tr!("app.desktop.kick.toStartAdBreaksReconnectKickAnd"),
         ));
     }
     let body = json!({

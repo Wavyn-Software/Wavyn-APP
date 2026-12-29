@@ -1,5 +1,7 @@
 import { Radio, Pause } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
+
 export default function BeRightBackDefault() {
     return (
         <main className="be-right-back-default">
@@ -15,7 +17,7 @@ export default function BeRightBackDefault() {
                 <section className="be-right-back-default__content">
                     <header className="be-right-back-default__eyebrow">
                         <span className="be-right-back-default__status-dot" />
-                        <span>PAUSA TEMPORAL</span>
+                        <span>{t("app.beRightBackDefault.shortBREAK")}</span>
                     </header>
 
                     <div className="be-right-back-default__hero">
@@ -36,11 +38,11 @@ export default function BeRightBackDefault() {
                         </div>
 
                         <div className="be-right-back-default__heading">
-                            <p className="be-right-back-default__overline">NO TE VAYAS MUY LEJOS</p>
+                            <p className="be-right-back-default__overline">{t("app.beRightBackDefault.dontGOTOOFAR")}</p>
 
                             <h1 className="be-right-back-default__title">
-                                VOLVEMOS
-                                <span>EN BREVE</span>
+                                {t("app.beRightBackDefault.wellBE")}
+                                <span>{t("app.beRightBackDefault.backSOON")}</span>
                             </h1>
                         </div>
                     </div>
@@ -50,11 +52,11 @@ export default function BeRightBackDefault() {
                     </div>
 
                     <footer className="be-right-back-default__bottom">
-                        <p className="be-right-back-default__subtitle">Nos tomamos un pequeño descanso. ¡Ahora volvemos!</p>
+                        <p className="be-right-back-default__subtitle">{t("app.beRightBackDefault.wereTakingAShortBreakWell")}</p>
 
                         <div className="be-right-back-default__footer">
                             <span className="be-right-back-default__footer-mark" />
-                            <span>NO CAMBIES DE CANAL</span>
+                            <span>{t("app.beRightBackDefault.stayTUNED")}</span>
                             <span className="be-right-back-default__footer-mark" />
                         </div>
                     </footer>

@@ -1,5 +1,5 @@
 import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { useFontStyles } from "@/hooks/useFont";
 import type { SocialMediaItem, SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 

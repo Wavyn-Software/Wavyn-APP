@@ -2,6 +2,7 @@
 //! overlays: badges, emotes and the source channel are resolved in parallel, but the messages are sent in the order they
 //! arrived.
 
+use crate::i18n::tr_count;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -10,7 +11,7 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use super::cache::AsyncCache;
-use super::{KICK, TWITCH, WEB, YOUTUBE, db, http, js, msg, streamelements, ws};
+use super::{KICK, TWITCH, WEB, YOUTUBE, chat_cache, db, http, js, msg, streamelements, ws};
 
 type Pending = tokio::task::JoinHandle<Option<Value>>;
 
@@ -19,13 +20,24 @@ static QUEUE: LazyLock<mpsc::UnboundedSender<Pending>> = LazyLock::new(|| {
     let (sender, mut receiver) = mpsc::unbounded_channel::<Pending>();
     tokio::spawn(async move {
         while let Some(next) = receiver.recv().await {
-            if let Ok(Some(message)) = next.await {
+            if let Ok(Some(message)) = next.await
+                && !is_known(&message)
+            {
                 publish(message);
             }
         }
     });
     sender
 });
+
+/// If a message has already been in the chat (also if it was deleted).
+fn is_known(message: &Value) -> bool {
+    let text = |key: &str| message.get(key).and_then(Value::as_str);
+    match (text("platform"), text("id")) {
+        (Some(platform), Some(id)) => chat_cache::author_of(platform, id).is_some(),
+        _ => false,
+    }
+}
 
 pub fn process(platform: &'static str, data: Value) {
     let task = tokio::spawn(async move {
@@ -261,7 +273,7 @@ async fn twitch(data: &Value) -> Option<Value> {
             .unwrap_or_else(|| "undefined".into());
         message["event"] = json!({
             "kind": "bits",
-            "text": format!("{name} ha enviado {} bits", js::es_number(bits)),
+            "text": tr_count!("app.desktop.notice.bits", bits, name = name),
             "amount": js::json_number(bits),
         });
     }
@@ -275,6 +287,7 @@ async fn twitch(data: &Value) -> Option<Value> {
 
 const KICK_WEB_API: &str = "https://kick.com/api/v2";
 const KICK_EMOTES: &str = "https://files.kick.com/emotes";
+const KICK_WEB_EMOTES: &str = "https://kick.com/emotes";
 const KICK_BADGE_DATABASE: &str = "https://cpwemotes.co.uk/kick/kickBadges";
 /// The local SVGs (public/badges/kick), checked by the URL the browser will use.
 const LOCAL_BADGE_PATH: &str = "/badges/kick";
@@ -285,6 +298,11 @@ static KICK_CHANNELS: AsyncCache<Option<String>> = AsyncCache::new(Option::is_so
 static KICK_IDENTITIES: AsyncCache<Option<Value>> = AsyncCache::new(Option::is_some);
 /// Id of the badge → the local SVG if the app serves it, Some(None) if it doesn't exist; None (no answer) isn't kept.
 static KICK_LOCAL_BADGES: AsyncCache<Option<Option<String>>> = AsyncCache::new(Option::is_some);
+
+/// What the web of Kick says of a channel.
+pub async fn kick_channel(channel: &str) -> anyhow::Result<Value> {
+    get_json(&format!("{KICK_WEB_API}/channels/{}", encode(channel))).await
+}
 
 /// What the web of Kick says of a user in a channel.
 pub async fn kick_member(channel: &str, username: &str) -> anyhow::Result<Value> {
@@ -437,6 +455,36 @@ async fn kick_badges(slug: &str, user: &str, badges: &[Value]) -> Vec<Value> {
     resolved
 }
 
+/// The emotes that can be written in a channel. From the web of Kick: its API doesn't give them.
+pub async fn kick_emotes(channel: &str) -> anyhow::Result<Value> {
+    let url = format!("{KICK_WEB_EMOTES}/{}", encode(channel));
+    Ok(parse_kick_emotes(&get_json(&url).await?))
+}
+
+/// The groups of the web: the one of the channel has its number, and the ones for everyone (Global, Emojis) a name.
+fn parse_kick_emotes(groups: &Value) -> Value {
+    let list = |of_channel: bool| -> Vec<Value> {
+        groups
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|group| group["id"].is_number() == of_channel)
+            .filter_map(|group| group["emotes"].as_array())
+            .flatten()
+            .filter_map(|emote| {
+                let id = emote["id"].as_u64()?;
+                Some(json!({
+                    "id": id.to_string(),
+                    "name": emote["name"].as_str()?,
+                    "imageUrl": format!("{KICK_EMOTES}/{id}/fullsize"),
+                    "subscribersOnly": emote["subscribers_only"] == true,
+                }))
+            })
+            .collect()
+    };
+    json!({ "channel": list(true), "global": list(false) })
+}
+
 /// The text with `[emote:id:name]` split into text and emote fragments.
 fn kick_fragments(content: &str) -> Vec<Value> {
     let mut fragments = Vec::new();
@@ -473,6 +521,59 @@ fn kick_fragments(content: &str) -> Vec<Value> {
     fragments
 }
 
+/// How long StreamElements has to give back a message sent to Kick from Wavyn.
+const OWN_MESSAGE_WAIT: Duration = Duration::from_secs(3);
+
+/// StreamElements doesn't always give back the messages sent to Kick: the ones that don't come are shown all the same,
+/// as Kick has already accepted them. If it comes later, it isn't repeated (is_known).
+pub fn expect_own_kick_message(user_id: String, id: String, content: String) {
+    let sent_at = db::now_ms();
+    tokio::spawn(async move {
+        tokio::time::sleep(OWN_MESSAGE_WAIT).await;
+        if chat_cache::author_of(KICK, &id).is_some() {
+            return;
+        }
+        let user = streamelements::user(KICK);
+        let slug = text(&user, "login").unwrap_or_default();
+        let color = kick_identity(&slug, &user_id)
+            .await
+            .and_then(|identity| text(&identity, "color"));
+        tracing::info!(
+            "[Chat] StreamElements no ha devuelto un mensaje enviado a Kick: se muestra el enviado."
+        );
+        process(
+            KICK,
+            own_kick_message(&user, &user_id, &id, &content, color, sent_at),
+        );
+    });
+}
+
+/// A message of the streamer as Kick would notify it.
+fn own_kick_message(
+    user: &Value,
+    user_id: &str,
+    id: &str,
+    content: &str,
+    color: Option<String>,
+    sent_at: i64,
+) -> Value {
+    json!({
+        "message_id": id,
+        "content": content,
+        "timestamp": sent_at,
+        "sender": {
+            "user_id": user_id,
+            "username": user.get("displayName"),
+            "channel_slug": user.get("login"),
+            "identity": {
+                "username_color": color,
+                "profile_picture": user.get("profileImageUrl"),
+                "badges": [{ "type": "broadcaster", "text": "Broadcaster" }],
+            },
+        },
+    })
+}
+
 async fn kick(data: &Value) -> Option<Value> {
     let sender = data.get("sender")?;
     let identity = sender.get("identity");
@@ -490,6 +591,7 @@ async fn kick(data: &Value) -> Option<Value> {
         .and_then(Value::as_str)
         .filter(|at| !at.is_empty())
         .and_then(js::parse_date)
+        .or_else(|| data.get("timestamp").and_then(Value::as_i64))
         .unwrap_or_else(db::now_ms);
     Some(json!({
         "id": data.get("message_id"),
@@ -696,6 +798,60 @@ mod tests {
         assert!(!is_from_other(&data(json!("1"))));
         assert!(!is_from_other(&data(json!(""))));
         assert!(!is_from_other(&data(Value::Null)));
+    }
+
+    #[tokio::test]
+    async fn own_message_of_kick() {
+        // Without the channel, the web of Kick isn't asked for the badges
+        let data = own_kick_message(
+            &json!({ "login": "", "displayName": "Ana", "profileImageUrl": "https://a.b/c.png" }),
+            "7",
+            "own-message",
+            "hola 😀",
+            Some("#ff0000".into()),
+            1_000,
+        );
+        let sender = &data["sender"];
+        assert_eq!(sender["username"], "Ana");
+        assert_eq!(sender["identity"]["username_color"], "#ff0000");
+        assert_eq!(sender["identity"]["badges"][0]["type"], "broadcaster");
+
+        let message = json!({
+            "id": data["message_id"], "platform": KICK, "user": { "id": "7", "displayName": "Ana" },
+            "timestamp": 1_000, "fragments": kick_fragments("hola 😀"),
+        });
+        assert!(!is_known(&message));
+        chat_cache::add(message.clone());
+        assert!(is_known(&message));
+    }
+
+    #[test]
+    fn kick_emotes_of_the_picker() {
+        let emotes = parse_kick_emotes(&json!([
+            { "id": 668, "slug": "canal", "emotes": [
+                { "id": 1, "name": "canalHola", "subscribers_only": true },
+                { "id": null, "name": "roto" },
+            ] },
+            { "id": "Global", "name": "Global", "emotes": [{ "id": 2, "name": "KEKW", "subscribers_only": false }] },
+            { "id": "Emoji", "name": "Emojis", "emotes": [{ "id": 3, "name": "emojiAngel" }] },
+        ]));
+        assert_eq!(
+            emotes["channel"],
+            json!([{ "id": "1", "name": "canalHola", "imageUrl": "https://files.kick.com/emotes/1/fullsize", "subscribersOnly": true }])
+        );
+        assert_eq!(emotes["global"].as_array().unwrap().len(), 2);
+        assert_eq!(emotes["global"][1]["name"], "emojiAngel");
+        assert_eq!(parse_kick_emotes(&json!({}))["channel"], json!([]));
+    }
+
+    #[tokio::test]
+    #[ignore = "pregunta a la web de Kick"]
+    async fn kick_emotes_of_the_web() {
+        let emotes = super::kick_emotes("xqc").await.unwrap();
+        for scope in ["channel", "global"] {
+            println!("{scope}: {}", emotes[scope].as_array().unwrap().len());
+            assert!(!emotes[scope].as_array().unwrap().is_empty());
+        }
     }
 
     #[test]

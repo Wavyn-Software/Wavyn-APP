@@ -1,11 +1,12 @@
 // src/components/Layout/PlatformDisconnectListener.tsx
 
+import { t } from "@wavyn/core/i18n";
 import useEvent from "@/core/events/useEvent";
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import startLogin from "@/lib/startLogin";
 
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 /**
@@ -36,11 +37,13 @@ export default function PlatformDisconnectListener() {
         toast.error({
             // Id fijo: si se repite, se actualiza el mismo toast.
             id: `platform-disconnected-${platform}`,
-            title: `${label} se ha desconectado`,
-            message: reason ? `${reason} Vuelve a conectar la cuenta.` : "Vuelve a conectar la cuenta.",
+            title: t("app.platformDisconnectListener.hasBeenDisconnected", { label }),
+            message: reason
+                ? t("app.platformDisconnectListener.reconnectTheAccount", { reason })
+                : t("app.platformDisconnectListener.reconnectTheAccount2"),
             // No se cierra solo: hasta que se reconecte o se cierre.
             duration: 0,
-            actionLabel: "Volver a iniciar sesión",
+            actionLabel: t("app.platformDisconnectListener.signInAgain"),
             onClick: () => startLogin(platform)
         });
     });

@@ -2,16 +2,17 @@
 
 import { CalendarClock, X } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import AssetSelector from "@/components/Assets/AssetSelector";
-import { AlignmentField, PanelField, TextField, VisibilitySwitch } from "@/components/Panel/Fields";
+import { AlignmentField, PanelField, TextField, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import useEventCountdown from "@/hooks/useEventCountdown";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
-import useTooltip from "@/hooks/useTooltip";
+import useTooltip from "@wavyn/core/hooks/useTooltip";
 
 import AssetType from "@/shared/models/AssetType";
 import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
@@ -65,7 +66,7 @@ export default function EventPanel() {
     return (
         <PanelPage
             icon={CalendarClock}
-            title="Evento"
+            title={t("app.overlayRegistry.event")}
             saving={saving}
             loading={loading}
             actions={
@@ -90,8 +91,8 @@ export default function EventPanel() {
             </FontStyleField>
 
             <PanelSection
-                title="Imagen"
-                description="Imagen que aparecerá antes del título."
+                title={t("app.createAlertDefinition.image")}
+                description={t("app.event.imageThatWillAppearBeforeThe")}
                 muted={!settings.imageVisible}
                 actions={
                     <VisibilitySwitch
@@ -101,7 +102,7 @@ export default function EventPanel() {
                 }
             >
                 <PanelField
-                    label="URL de imagen"
+                    label={t("app.event.imageURL")}
                     className="panel-field--text"
                     reset={{
                         value: settings.imageUrl,
@@ -114,7 +115,7 @@ export default function EventPanel() {
                             className="panel-input panel-text"
                             type="url"
                             value={settings.imageUrl}
-                            placeholder="https://ejemplo.com/imagen.png"
+                            placeholder={t("app.event.imagePlaceholder")}
                             onChange={event => {
                                 change("imageUrl", event.target.value);
                                 change("image", "");
@@ -124,8 +125,8 @@ export default function EventPanel() {
                         {settings.imageUrl && (
                             <button
                                 type="button"
-                                title="Eliminar URL"
-                                aria-label="Eliminar URL"
+                                title={t("app.event.deleteURL")}
+                                aria-label={t("app.event.deleteURL")}
                                 onClick={() => change("imageUrl", "")}
                             >
                                 <X size={14} />
@@ -135,7 +136,7 @@ export default function EventPanel() {
                 </PanelField>
 
                 <PanelField
-                    label="Imagen de la biblioteca"
+                    label={t("app.event.libraryImage")}
                     reset={{
                         value: settings.image,
                         defaultValue: defaults.image,
@@ -156,42 +157,42 @@ export default function EventPanel() {
             </PanelSection>
 
             <FontStyleField
-                title="Título"
+                title={t("streamInfoSection.title")}
                 showAlign
                 {...styleProps("titleStyle")}
             >
                 <TextField
-                    placeholder="Título del evento"
+                    placeholder={t("app.event.eventTitle")}
                     {...bind("title")}
                 />
             </FontStyleField>
 
             <FontStyleField
-                title="Subtítulo"
+                title={t("app.createAlertDefinition.subtitle")}
                 showAlign
                 {...styleProps("subtitleStyle")}
             >
                 <TextField
-                    placeholder="Subtítulo"
+                    placeholder={t("app.createAlertDefinition.subtitle")}
                     {...bind("subtitle")}
                 />
             </FontStyleField>
 
             <FontStyleField
-                title="Fecha"
+                title={t("app.event.date")}
                 showAlign
                 {...styleProps("dateStyle")}
             >
                 <div className="panel-row">
                     <TextField
-                        label="Fecha"
+                        label={t("app.event.date")}
                         type="date"
                         {...bind("date")}
                     />
 
                     <TextField
-                        label="Formato"
-                        placeholder="{Ds}, {d} de {mmm} de {aaaa}"
+                        label={t("app.event.format")}
+                        placeholder={t("app.event.formatPlaceholder")}
                         {...bind("dateFormat")}
                     />
                 </div>
@@ -214,7 +215,7 @@ export default function EventPanel() {
             </FontStyleField>
 
             <FontStyleField
-                title="Hora"
+                title={t("app.event.time")}
                 showAlign
                 {...styleProps("timeStyle")}
             >
@@ -225,15 +226,15 @@ export default function EventPanel() {
             </FontStyleField>
 
             <FontStyleField
-                title="Tiempo restante"
+                title={t("app.event.timeLeft")}
                 showAlign
                 {...styleProps("countdownStyle")}
             >
                 <div className="panel-preview panel-preview--large">{countdownText}</div>
 
                 <TextField
-                    label="Texto al finalizar"
-                    placeholder="Ej.: ¡El evento ha comenzado!"
+                    label={t("app.event.textWhenItEnds")}
+                    placeholder={t("app.event.eGTheEventHasStarted")}
                     value={settings.countdownFinishedText ?? ""}
                     defaultValue={defaults.countdownFinishedText ?? ""}
                     onChange={value => change("countdownFinishedText", value)}

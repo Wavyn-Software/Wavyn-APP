@@ -42,23 +42,27 @@ export default function useAudioPreview() {
     }, []);
 
     const update = useCallback(() => {
-        const element = audio.current;
+        function frame() {
+            const element = audio.current;
 
-        if (!element || element.paused || element.ended) {
-            return;
+            if (!element || element.paused || element.ended) {
+                return;
+            }
+
+            const current = element.currentTime;
+
+            const total = durationRef.current;
+
+            setCurrentTime(current);
+
+            if (total > 0) {
+                setProgress(Math.min(100, (current / total) * 100));
+            }
+
+            animationFrame.current = requestAnimationFrame(frame);
         }
 
-        const current = element.currentTime;
-
-        const total = durationRef.current;
-
-        setCurrentTime(current);
-
-        if (total > 0) {
-            setProgress(Math.min(100, (current / total) * 100));
-        }
-
-        animationFrame.current = requestAnimationFrame(update);
+        frame();
     }, []);
 
     const stop = useCallback(() => {

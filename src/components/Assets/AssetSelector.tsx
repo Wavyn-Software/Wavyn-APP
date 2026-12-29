@@ -1,6 +1,7 @@
 // src/components/Assets/AssetSelector.tsx
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "@wavyn/core/i18n";
+import { useMemo, useRef, useState } from "react";
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Upload, X } from "lucide-react";
 
@@ -9,14 +10,14 @@ import AssetPreview from "@/components/Assets/AssetPreview";
 import AssetSearch from "@/components/Assets/AssetSearch";
 import UploadAsset, { type UploadAssetRef } from "@/components/Assets/UploadAsset";
 
-import ConfirmModal from "@/components/ui/ConfirmModal";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import RenameAssetModal from "@/components/Assets/RenameAssetModal";
-import Skeleton from "@/components/ui/Skeleton";
+import Skeleton from "@wavyn/core/components/ui/Skeleton";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import useAssets from "@/hooks/useAssets";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import useAudioPreview from "@/hooks/useAudioPreview";
 
 import type { Asset } from "@/shared/models/Asset";
@@ -41,7 +42,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
     const [search, setSearch] = useState("");
 
-    const [page, setPage] = useState(1);
+    const [requestedPage, setPage] = useState(1);
 
     const [deleteAsset, setDeleteAsset] = useState<Asset | null>(null);
 
@@ -63,22 +64,14 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
     }, [assets, search, type]);
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    // Al borrar archivos puede haber menos páginas que antes.
+    const page = Math.min(requestedPage, totalPages);
 
     const paginatedAssets = useMemo(() => {
         const start = (page - 1) * ITEMS_PER_PAGE;
 
         return filtered.slice(start, start + ITEMS_PER_PAGE);
     }, [filtered, page]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [search, type]);
-
-    useEffect(() => {
-        if (page > totalPages) {
-            setPage(totalPages);
-        }
-    }, [page, totalPages]);
 
     function goToPage(value: number) {
         setPage(Math.min(Math.max(1, value), totalPages));
@@ -95,7 +88,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
             await apiRequest(`/api/assets/rename/${renameAsset.id}`, {
                 method: "PATCH",
                 body: { name },
-                fallbackError: "No se pudo renombrar el archivo."
+                fallbackError: t("app.assetSelector.couldntRenameTheFile")
             });
 
             setRenameAsset(null);
@@ -104,7 +97,10 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
         } catch (error) {
             console.error("Error renombrando asset:", error);
 
-            toast.error({ title: "No se pudo renombrar el archivo", message: error instanceof Error ? error.message : undefined });
+            toast.error({
+                title: t("app.assetSelector.couldntRenameTheFile2"),
+                message: error instanceof Error ? error.message : undefined
+            });
         } finally {
             setRenaming(false);
         }
@@ -120,7 +116,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
         try {
             await apiRequest(`/api/assets/delete/${deleteAsset.id}`, {
                 method: "DELETE",
-                fallbackError: "No se pudo eliminar el archivo."
+                fallbackError: t("app.assetSelector.couldntDeleteTheFile")
             });
 
             if (value === deleteAsset.path) {
@@ -137,7 +133,10 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
         } catch (error) {
             console.error("Error eliminando asset:", error);
 
-            toast.error({ title: "No se pudo eliminar el archivo", message: error instanceof Error ? error.message : undefined });
+            toast.error({
+                title: t("app.assetSelector.couldntDeleteTheFile2"),
+                message: error instanceof Error ? error.message : undefined
+            });
         } finally {
             setDeleting(false);
         }
@@ -148,7 +147,10 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
             <div className="asset-selector-toolbar">
                 <AssetSearch
                     value={search}
-                    onChange={setSearch}
+                    onChange={value => {
+                        setSearch(value);
+                        setPage(1);
+                    }}
                 />
 
                 <button
@@ -157,18 +159,18 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                     onClick={() => upload.current?.open()}
                 >
                     <Upload size={14} />
-                    <span>Subir archivo</span>
+                    <span>{t("app.assetSelector.uploadFile")}</span>
                 </button>
             </div>
 
             {filtered.length > 0 && (
                 <div className="asset-selector-pagination">
-                    <span className="asset-selector-pagination-info">{filtered.length} archivos</span>
+                    <span className="asset-selector-pagination-info">{t("app.assets.files", { count: filtered.length })}</span>
 
                     <div className="asset-selector-pagination-controls">
                         <button
                             type="button"
-                            title="Primera página"
+                            title={t("pagination.first")}
                             disabled={page <= 1}
                             onClick={() => goToPage(1)}
                         >
@@ -177,7 +179,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
                         <button
                             type="button"
-                            title="Página anterior"
+                            title={t("pagination.previous")}
                             disabled={page <= 1}
                             onClick={() => goToPage(page - 1)}
                         >
@@ -190,7 +192,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
                         <button
                             type="button"
-                            title="Página siguiente"
+                            title={t("pagination.next")}
                             disabled={page >= totalPages}
                             onClick={() => goToPage(page + 1)}
                         >
@@ -199,7 +201,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
                         <button
                             type="button"
-                            title="Última página"
+                            title={t("pagination.last")}
                             disabled={page >= totalPages}
                             onClick={() => goToPage(totalPages)}
                         >
@@ -213,7 +215,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 <div
                     className="asset-grid"
                     role="status"
-                    aria-label="Cargando archivos"
+                    aria-label={t("app.assetSelector.loadingFiles")}
                 >
                     {Array.from({ length: 6 }, (_, index) => (
                         <Skeleton
@@ -234,7 +236,9 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                 onDelete={setDeleteAsset}
             />
 
-            {!loading && filtered.length === 0 && <div className="asset-selector-empty">No se encontraron archivos.</div>}
+            {!loading && filtered.length === 0 && (
+                <div className="asset-selector-empty">{t("app.assetSelector.noFilesFound")}</div>
+            )}
 
             {selected && (
                 <div className="asset-selector-selected">
@@ -250,7 +254,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                     <button
                         type="button"
                         className="asset-selector-clear"
-                        title="Quitar archivo seleccionado"
+                        title={t("app.assetSelector.removeSelectedFile")}
                         onClick={() => {
                             stop();
 
@@ -258,7 +262,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                         }}
                     >
                         <X size={13} />
-                        Quitar selección
+                        {t("app.assetSelector.clearSelection")}
                     </button>
                 </div>
             )}
@@ -283,11 +287,9 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
             <ConfirmModal
                 open={deleteAsset !== null}
-                title="Eliminar archivo"
-                message={
-                    deleteAsset ? `¿Seguro que quieres eliminar "${deleteAsset.name}"? Esta acción no se puede deshacer.` : ""
-                }
-                confirmText="Eliminar"
+                title={t("app.assetSelector.deleteFile")}
+                message={deleteAsset ? t("app.assetSelector.areYouSureYouWantTo", { name: deleteAsset.name }) : ""}
+                confirmText={t("common.delete")}
                 loading={deleting}
                 onCancel={() => {
                     if (!deleting) {

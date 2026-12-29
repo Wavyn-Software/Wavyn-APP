@@ -2,16 +2,17 @@
 
 import type { ReactNode } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Panel/FontSelector";
-import AlignmentButtons from "@/components/Panel/AlignmentButtons";
-import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
-import ResetButton from "@/components/Panel/ResetButton";
-import Select from "@/components/ui/Select";
+import AlignmentButtons from "@wavyn/core/components/Panel/AlignmentButtons";
+import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ResetButton from "@wavyn/core/components/Panel/ResetButton";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useFonts from "@/hooks/useFonts";
 
-import type { HorizontalAlignment } from "@/shared/models/Alignment";
+import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 const WEIGHT_NAMES: Record<number, string> = {
     100: "Thin",
     200: "Extra Light",
@@ -119,7 +120,7 @@ export default function FontStyleField<T extends FontStyle>({
 
             <div className="panel-font">
                 <PanelField
-                    label="Tipografía"
+                    label={t("app.multiChatTextSection.font")}
                     className="panel-font__family"
                 >
                     <FontSelector
@@ -130,7 +131,7 @@ export default function FontStyleField<T extends FontStyle>({
                 </PanelField>
 
                 <PanelField
-                    label="Tamaño"
+                    label={t("app.multiChatTextSection.size")}
                     className="panel-field--number"
                 >
                     <UnitNumberInput
@@ -143,14 +144,14 @@ export default function FontStyleField<T extends FontStyle>({
                 </PanelField>
 
                 <PanelField
-                    label="Peso"
+                    label={t("app.fontStyleField.weight")}
                     className="panel-field--select"
                 >
                     <Select
                         value={String(value.fontWeight)}
                         options={fontWeights.map(weight => ({
                             value: String(weight),
-                            label: `${weight} — ${WEIGHT_NAMES[weight] ?? `Peso ${weight}`}`
+                            label: `${weight} — ${WEIGHT_NAMES[weight] ?? t("app.fontStyleField.weight2", { weight })}`
                         }))}
                         onChange={fontWeight => onChange({ fontWeight: Number(fontWeight) } as Partial<T>)}
                     />
@@ -170,7 +171,7 @@ export default function FontStyleField<T extends FontStyle>({
 
                 {showAlign && value.align && (
                     <PanelField
-                        label="Alineación"
+                        label={t("fields.alignment")}
                         className="panel-field--align"
                     >
                         <AlignmentButtons

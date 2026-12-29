@@ -1,19 +1,20 @@
 // src/components/Alerts/Settings/AlertSettingsPanel.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { AlertTriangle, LoaderCircle, Play, Square } from "lucide-react";
 
 import TtsVoiceSelector from "@/components/Alerts/Settings/TtsVoiceSelector";
-import { OpacityField, PanelField, PercentRange, SwitchField } from "@/components/Panel/Fields";
-import { PanelGroup } from "@/components/Panel/PanelSection";
+import { OpacityField, PanelField, PercentRange, SwitchField } from "@wavyn/core/components/Panel/Fields";
+import { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import TtsPreviewService, { type TtsPreviewState } from "@/services/TtsPreviewService";
 
 import AlertSection from "@/components/Alerts/Settings/AlertSection";
 import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import useChannelRewards from "@/hooks/useChannelRewards";
 import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
@@ -21,7 +22,7 @@ import type { AlertVariantRule } from "@/shared/alerts/AlertVariantRule";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     platform: Platform;
@@ -81,7 +82,7 @@ export default function AlertSettingsPanel({
 
     const { voices, loading: voicesLoading } = useTtsVoices();
 
-    const [ttsPreviewText, setTtsPreviewText] = useState("Esta es una prueba de la voz seleccionada.");
+    const [ttsPreviewText, setTtsPreviewText] = useState(t("app.alertSettingsPanel.thisIsATestOfThe"));
 
     const [previewState, setPreviewState] = useState(TtsPreviewService.getState());
 
@@ -133,8 +134,8 @@ export default function AlertSettingsPanel({
             console.error("[TTS] Error probando voz:", error);
 
             errorToast({
-                title: "No se pudo reproducir la voz",
-                message: error instanceof Error ? error.message : "La petición de TTS ha fallado."
+                title: t("app.alertSettingsPanel.couldntPlayTheVoice"),
+                message: error instanceof Error ? error.message : t("app.alertSettingsPanel.theTTSRequestFailed")
             });
 
             if (previewSource === source && previewVoiceId === voiceId) {
@@ -176,7 +177,10 @@ export default function AlertSettingsPanel({
 
         const options = [
             ...rule.selector.options,
-            ...rewards.map(reward => ({ value: reward.id, label: `${reward.title} (${reward.cost.toLocaleString("es-ES")} puntos)` }))
+            ...rewards.map(reward => ({
+                value: reward.id,
+                label: t("app.rewards.withCost", { reward: reward.title, cost: reward.cost })
+            }))
         ];
 
         // Variantes de recompensas que ya no están en el canal (borradas, o sin poder cargar la lista).
@@ -184,15 +188,20 @@ export default function AlertSettingsPanel({
             const value = current.conditions?.[rule.selector.field];
 
             if (value && !options.some(option => option.value === value)) {
-                options.push({ value, label: rewardsLoading ? "Cargando recompensa..." : "Recompensa que ya no existe" });
+                options.push({
+                    value,
+                    label: rewardsLoading
+                        ? t("app.alertSettingsPanel.loadingReward")
+                        : t("app.alertSettingsPanel.rewardThatNoLongerExists")
+                });
             }
         }
 
         let description = rule.selector.description ?? "";
 
-        if (rewardsLoading) description += " Cargando las recompensas del canal...";
+        if (rewardsLoading) description += ` ${t("app.rewards.loading")}`;
         // Canal sin puntos (no es afiliado ni partner): se avisa debajo de la tarjeta de variantes, no aquí.
-        if (rewardsError && !rewardsUnavailable) description += ` No se pudieron cargar las recompensas: ${rewardsError}`;
+        if (rewardsError && !rewardsUnavailable) description += ` ${t("app.rewards.loadFailed", { error: rewardsError })}`;
 
         return { ...rule, selector: { ...rule.selector, options, description: description.trim() } };
     }, [alert.variantsRule, rewards, rewardsLoading, rewardsError, rewardsUnavailable, variants]);
@@ -220,7 +229,7 @@ export default function AlertSettingsPanel({
                     // Volumen del sonido de esta variante, dentro del campo "Sonido" (el del TTS, dentro del TTS).
                     sound: (
                         <PanelField
-                            label="Volumen"
+                            label={t("app.alertSettingsPanel.volume")}
                             className="setting-field-volume"
                             reset={{
                                 value: variant.soundVolume ?? 1,
@@ -229,7 +238,7 @@ export default function AlertSettingsPanel({
                             }}
                         >
                             <PercentRange
-                                label="Volumen del sonido"
+                                label={t("app.alertSettingsPanel.soundVolume")}
                                 value={variant.soundVolume ?? 1}
                                 onChange={soundVolume => onVariantChange?.({ soundVolume })}
                             />
@@ -276,8 +285,8 @@ export default function AlertSettingsPanel({
 
                                   if (value <= minimumThreshold) {
                                       warning({
-                                          title: "Threshold no válido",
-                                          message: `El valor permitido tiene que ser mayor que ${minimumThreshold}.`
+                                          title: t("app.alertSettingsPanel.invalidThreshold"),
+                                          message: t("app.alertSettingsPanel.theValueMustBeGreaterThan", { minimumThreshold })
                                       });
                                       return;
                                   }
@@ -298,8 +307,8 @@ export default function AlertSettingsPanel({
 
                                   if (thresholdExists) {
                                       warning({
-                                          title: "Threshold no válido",
-                                          message: "Ya existe otra variante con ese threshold."
+                                          title: t("app.alertSettingsPanel.invalidThreshold"),
+                                          message: t("app.alertSettingsPanel.anotherVariantAlreadyHasThatThreshold")
                                       });
                                       return;
                                   }
@@ -327,10 +336,15 @@ export default function AlertSettingsPanel({
 
                                   if (thresholdExists) {
                                       warning({
-                                          title: "Variante duplicada",
+                                          title: t("app.alertSettingsPanel.duplicateVariant"),
                                           message: withoutThreshold
-                                              ? `Ya existe una variante para esa ${selector.label.toLowerCase()}.`
-                                              : `Ya existe una variante para ese valor de ${selector.label.toLowerCase()} y ese mínimo de ${alert.variantsRule?.label.toLowerCase()}.`
+                                              ? t("app.alertSettingsPanel.thereIsAlreadyAVariantFor", {
+                                                    name: selector.label.toLowerCase()
+                                                })
+                                              : t("app.alertSettingsPanel.thereIsAlreadyAVariantFor2", {
+                                                    name: selector.label.toLowerCase(),
+                                                    threshold: alert.variantsRule?.label.toLowerCase() ?? ""
+                                                })
                                       });
                                       return;
                                   }
@@ -353,23 +367,27 @@ export default function AlertSettingsPanel({
             {/* Todo lo del TTS junto: activarlo, elegir la voz y probarla. */}
             {EventsWithMessage.includes(alert.id) && (
                 <PanelGroup
-                    title="Texto a voz (TTS)"
+                    title={t("app.alertSettingsPanel.textToSpeechTTS")}
                     className="alert-settings-tts"
                 >
                     <SwitchField
-                        label="Activar TTS"
+                        label={t("app.alertSettingsPanel.enableTTS")}
                         value={variant.tts?.enabled ?? false}
                         defaultValue={false}
-                        onChange={enabled => onVariantChange?.({ tts: { ...variant.tts, enabled, voice: variant.tts?.voice ?? undefined } })}
+                        onChange={enabled =>
+                            onVariantChange?.({ tts: { ...variant.tts, enabled, voice: variant.tts?.voice ?? undefined } })
+                        }
                     />
 
                     <PanelField
-                        label="Voz"
+                        label={t("app.alertSettingsPanel.voice")}
                         reset={{
                             value: variant.tts?.voice ?? "",
                             defaultValue: "",
                             onReset: () =>
-                                onVariantChange?.({ tts: { ...variant.tts, enabled: variant.tts?.enabled ?? false, voice: undefined } })
+                                onVariantChange?.({
+                                    tts: { ...variant.tts, enabled: variant.tts?.enabled ?? false, voice: undefined }
+                                })
                         }}
                     >
                         <TtsVoiceSelector
@@ -396,7 +414,7 @@ export default function AlertSettingsPanel({
                     </PanelField>
 
                     <OpacityField
-                        label="Volumen"
+                        label={t("app.alertSettingsPanel.volume")}
                         value={variant.tts?.volume ?? 1}
                         defaultValue={1}
                         onChange={volume =>
@@ -404,12 +422,12 @@ export default function AlertSettingsPanel({
                         }
                     />
 
-                    <PanelField label="Texto de prueba">
+                    <PanelField label={t("app.alertSettingsPanel.testText")}>
                         <div className="alert-settings-tts-test">
                             <input
                                 className="panel-input panel-text"
                                 type="text"
-                                placeholder="Escribe un texto para probar las voces..."
+                                placeholder={t("app.alertSettingsPanel.writeATextToTestThe")}
                                 value={ttsPreviewText}
                                 onChange={event => setTtsPreviewText(event.target.value)}
                             />
@@ -417,8 +435,8 @@ export default function AlertSettingsPanel({
                             <button
                                 type="button"
                                 className="panel-button panel-button--icon"
-                                aria-label="Probar voz"
-                                title="Probar voz"
+                                aria-label={t("app.alertSettingsPanel.testVoice")}
+                                title={t("app.alertSettingsPanel.testVoice")}
                                 disabled={
                                     !variant.tts?.voice ||
                                     !ttsPreviewText.trim() ||

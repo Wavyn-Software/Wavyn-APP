@@ -1,6 +1,7 @@
 // src/routes/(config)/config/alerts/page.tsx
 
 import { Code2, Radio } from "lucide-react";
+import { t } from "@wavyn/core/i18n";
 import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
 import { Link } from "react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -11,12 +12,12 @@ import AlertVisualEditor from "@/components/Alerts/VisualEditor/AlertVisualEdito
 import PendingAlerts from "@/components/Alerts/Queue/PendingAlerts";
 import PlayingAlert from "@/components/Alerts/Queue/PlayingAlert";
 import AlertTestActions from "@/components/Alerts/AlertTestActions";
-import { PanelField } from "@/components/Panel/Fields";
+import { PanelField } from "@wavyn/core/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
-import PanelSection from "@/components/Panel/PanelSection";
-import PlatformTabs from "@/components/Panel/PlatformTabs";
-import Skeleton, { SkeletonList } from "@/components/ui/Skeleton";
-import Select from "@/components/ui/Select";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
+import Skeleton, { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
+import Select from "@wavyn/core/components/ui/Select";
 
 import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
@@ -28,7 +29,7 @@ import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import { getAlertSettingsKey } from "@/shared/alerts/alertSettings";
 import type { Alert } from "@/shared/models/Alert";
 import type { UserData } from "@/shared/models/UserData";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 interface SubscriptionOptions {
@@ -65,18 +66,19 @@ interface AlertSchedulerStatus {
  * sonido, imagen y variantes), su editor visual y el estado de las alertas.
  */
 export default function AlertsConfigPage() {
-    const socket = useSocket();
+    const { connected, send } = useSocket();
 
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
-    const [selectedVariantId, setSelectedVariantId] = useState("default");
     const [selectedAlertType, setSelectedAlertType] = useState("follow");
     const [selectedActionPlatform, setSelectedActionPlatform] = useState<Platform>(Platform.Twitch);
     const [selectedEditPlatform, setSelectedEditPlatform] = useState<Platform>(Platform.Twitch);
 
-    useEffect(() => {
-        setSelectedVariantId("default");
-    }, [selectedAlertType, selectedEditPlatform]);
+    // La variante elegida es de una alerta de una plataforma: en cualquier otra, la de por defecto.
+    const variantOwner = `${selectedEditPlatform}:${selectedAlertType}`;
+    const [selectedVariant, setSelectedVariant] = useState({ owner: variantOwner, id: "default" });
+    const selectedVariantId = selectedVariant.owner === variantOwner ? selectedVariant.id : "default";
+    const setSelectedVariantId = useCallback((id: string) => setSelectedVariant({ owner: variantOwner, id }), [variantOwner]);
 
     // ---------------------------------------------------------------- estado de las alertas
 
@@ -94,19 +96,19 @@ export default function AlertsConfigPage() {
     });
 
     useEffect(() => {
-        if (!socket.connected) {
+        if (!connected) {
             return;
         }
 
-        socket.send({ type: MessageType.AlertSchedulerGetStatus, data: {} });
-        socket.send({ type: MessageType.AlertOverlayGetStatus, data: {} });
-    }, [socket.connected]);
+        send({ type: MessageType.AlertSchedulerGetStatus, data: {} });
+        send({ type: MessageType.AlertOverlayGetStatus, data: {} });
+    }, [connected, send]);
 
     const replayAlert = (alert: Alert) => void runAction(alert, "replay");
     const cancelAlert = (alert: Alert) => void runAction(alert, "cancel");
 
     function toggleScheduler() {
-        socket.send({
+        send({
             type: schedulerPaused ? MessageType.AlertSchedulerResume : MessageType.AlertSchedulerPause,
             data: {}
         });
@@ -115,14 +117,14 @@ export default function AlertsConfigPage() {
     // ---------------------------------------------------------------- simular eventos
 
     function follow(user: UserData) {
-        socket.send({
+        send({
             type: MessageType.DashboardFollow,
             data: { platform: selectedActionPlatform, user }
         });
     }
 
     function subscribe(user: UserData, options: SubscriptionOptions) {
-        socket.send({
+        send({
             type: MessageType.DashboardSubscribe,
             data: {
                 platform: selectedActionPlatform,
@@ -135,14 +137,14 @@ export default function AlertsConfigPage() {
     }
 
     function raid(user: UserData, options: RaidOptions) {
-        socket.send({
+        send({
             type: MessageType.DashboardRaid,
             data: { platform: selectedActionPlatform, user, viewers: options.viewers }
         });
     }
 
     function tip(user: UserData, options: TipOptions) {
-        socket.send({
+        send({
             type: MessageType.DashboardTip,
             data: {
                 platform: selectedActionPlatform,
@@ -155,21 +157,21 @@ export default function AlertsConfigPage() {
     }
 
     function cheer(user: UserData, options: CheerOptions) {
-        socket.send({
+        send({
             type: MessageType.DashboardCheer,
             data: { platform: selectedActionPlatform, user, bits: options.bits, message: options.message ?? "" }
         });
     }
 
     function subscribeGifted(user: UserData, options: SubscriptionGiftOptions) {
-        socket.send({
+        send({
             type: MessageType.DashboardSubscribeGifted,
             data: { platform: selectedActionPlatform, user, count: options.count }
         });
     }
 
     function subscribePrime(user: UserData, options: SubscriptionOptions) {
-        socket.send({
+        send({
             type: MessageType.DashboardSubscribePrime,
             data: { platform: selectedActionPlatform, user, months: options.months ?? 1 }
         });
@@ -177,7 +179,7 @@ export default function AlertsConfigPage() {
 
     // Puntos: recompensa de prueba ("test"), para las variantes generales; las de una recompensa concreta no aplican.
     function redemption(user: UserData, options: { reward: string; cost: number; message?: string }) {
-        socket.send({
+        send({
             type: MessageType.DashboardRedemption,
             data: {
                 platform: selectedActionPlatform,
@@ -191,7 +193,7 @@ export default function AlertsConfigPage() {
     }
 
     function kicks(user: UserData, options: { kicks: number; gift: string; message?: string }) {
-        socket.send({
+        send({
             type: MessageType.DashboardKicks,
             data: {
                 platform: selectedActionPlatform,
@@ -238,21 +240,21 @@ export default function AlertsConfigPage() {
 
     const handleCreateVariant = useCallback(() => {
         setSelectedVariantId(createVariant());
-    }, [createVariant]);
+    }, [createVariant, setSelectedVariantId]);
 
     const handleDuplicateVariant = useCallback(() => {
         setSelectedVariantId(duplicateVariant(selectedVariantId));
-    }, [duplicateVariant, selectedVariantId]);
+    }, [duplicateVariant, selectedVariantId, setSelectedVariantId]);
 
     const handleRemoveVariant = useCallback(() => {
         removeVariant(selectedVariantId);
         setSelectedVariantId("default");
-    }, [removeVariant, selectedVariantId]);
+    }, [removeVariant, selectedVariantId, setSelectedVariantId]);
 
     return (
         <PanelPage
             icon={Radio}
-            title="Alertas"
+            title={t("app.getMetadata.alerts")}
             saving={settingsSaving}
             className="panel--alerts-config"
             actions={
@@ -260,7 +262,7 @@ export default function AlertsConfigPage() {
                     to="/custom/alerts"
                     className="panel-button"
                 >
-                    <Code2 size={14} /> Código personalizado
+                    <Code2 size={14} /> {t("app.codeTabsEditor.customCode")}
                 </Link>
             }
         >
@@ -280,8 +282,8 @@ export default function AlertsConfigPage() {
 
             <div className="dashboard-workspace">
                 <PanelSection
-                    title="Editar alerta"
-                    description="Textos, sonido, imagen y variantes de cada alerta."
+                    title={t("app.alerts.editAlert")}
+                    description={t("app.alerts.textsSoundImageAndVariantsOf")}
                     className="dashboard-settings"
                 >
                     <PlatformTabs
@@ -290,7 +292,7 @@ export default function AlertsConfigPage() {
                         onChange={handleEditPlatformChange}
                     />
 
-                    <PanelField label="Tipo de alerta">
+                    <PanelField label={t("app.alerts.alertType")}>
                         <Select
                             value={selectedAlertType}
                             onChange={setSelectedAlertType}
@@ -303,7 +305,7 @@ export default function AlertsConfigPage() {
                                     label: alert.title,
                                     icon: eventTypeIcon(alert.id),
                                     iconColor: eventTypeColor(alert.id),
-                                    tag: settings[enabledKey] !== "false" ? "Activada" : "Desactivada"
+                                    tag: settings[enabledKey] !== "false" ? t("app.alerts.on") : t("app.alerts.off")
                                 };
                             })}
                         />
@@ -333,15 +335,15 @@ export default function AlertsConfigPage() {
                 </PanelSection>
 
                 <PanelSection
-                    title="Editor visual"
-                    description="Vista previa y estilo de la alerta seleccionada."
+                    title={t("app.alerts.visualEditor")}
+                    description={t("app.alerts.previewAndStyleOfTheSelected")}
                     className="dashboard-editor"
                 >
                     {settingsLoading ? (
                         <div
                             className="dashboard-editor-skeleton"
                             role="status"
-                            aria-label="Preparando el editor visual"
+                            aria-label={t("app.alerts.preparingTheVisualEditor")}
                         >
                             <Skeleton height={260} />
 
@@ -363,8 +365,8 @@ export default function AlertsConfigPage() {
             </div>
 
             <PanelSection
-                title="Estado de las alertas"
-                description="Alerta en reproducción, cola de pendientes e historial."
+                title={t("app.alerts.alertStatus")}
+                description={t("app.alerts.alertPlayingPendingQueueAndHistory")}
                 className="dashboard-activity"
             >
                 <div className="dashboard-alerts">

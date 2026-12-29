@@ -1,7 +1,7 @@
 // shared/models/Alert.ts
 
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 import type AlertStatus from "./AlertStatus";
 
 export interface Alert {

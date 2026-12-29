@@ -2,6 +2,7 @@
 //! (scripts/dist-new-version.mjs). The download and the installation are done by the server (the /update page): it
 //! asks this app to run the installer through the command channel (backend.rs).
 
+use crate::i18n::tr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -39,7 +40,10 @@ pub fn is_higher_version(remote: &str, local: &str) -> bool {
 pub async fn available_version(app: &App) -> anyhow::Result<Option<String>> {
     let response = app.http.get(VERSION_URL).send().await?;
     if !response.status().is_success() {
-        anyhow::bail!("bcknd respondió HTTP {}.", response.status().as_u16());
+        anyhow::bail!(tr!(
+            "desktop.app.bckndAnsweredHttp",
+            status = response.status().as_u16()
+        ));
     }
     let value: Value = response.json().await?;
     Ok(value

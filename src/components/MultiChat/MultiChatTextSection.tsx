@@ -1,9 +1,10 @@
 // src/components/MultiChat/MultiChatTextSection.tsx
 
+import { t } from "@wavyn/core/i18n";
 import FontSelector from "@/components/Panel/FontSelector";
-import { PanelField, UnitNumberInput } from "@/components/Panel/Fields";
-import PanelSection from "@/components/Panel/PanelSection";
-import ResetButton from "@/components/Panel/ResetButton";
+import { PanelField, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 
 import { DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS, type MultiChatSettings } from "@/shared/models/MultiChatSettings";
 
@@ -23,8 +24,8 @@ const DEFAULT_TEXT_STYLE = DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS.textStyle;
 export default function MultiChatTextSection({ value, onChange }: Readonly<Props>) {
     return (
         <PanelSection
-            title="Texto"
-            description="Tipografía y tamaño del nombre del autor y del mensaje."
+            title={t("app.multiChatTextSection.text")}
+            description={t("app.multiChatTextSection.fontAndSizeOfTheAuthor")}
             actions={
                 <ResetButton
                     value={value}
@@ -35,7 +36,7 @@ export default function MultiChatTextSection({ value, onChange }: Readonly<Props
         >
             <div className="panel-font multi-chat-panel__text-style">
                 <PanelField
-                    label="Tipografía"
+                    label={t("app.multiChatTextSection.font")}
                     className="panel-font__family"
                 >
                     <FontSelector
@@ -46,7 +47,7 @@ export default function MultiChatTextSection({ value, onChange }: Readonly<Props
                 </PanelField>
 
                 <PanelField
-                    label="Tamaño"
+                    label={t("app.multiChatTextSection.size")}
                     className="panel-field--number"
                 >
                     <UnitNumberInput

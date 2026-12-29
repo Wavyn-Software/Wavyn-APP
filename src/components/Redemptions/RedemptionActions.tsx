@@ -1,13 +1,14 @@
 // src/components/Redemptions/RedemptionActions.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { Check, CheckCircle2, Info, LoaderCircle, Undo2, XCircle } from "lucide-react";
 import { useState } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import { apiRequest } from "@wavyn/core/lib/api";
 
 import type { RedemptionAction, RedemptionInfo } from "@/shared/models/Redemption";
-import { PLATFORM_LABELS, type Platform } from "@/shared/platform/Platform";
+import { PLATFORM_LABELS, type Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     platform: Platform;
@@ -32,16 +33,22 @@ export default function RedemptionActions({ platform, redemption, className = ""
             await apiRequest("/api/redemptions", {
                 method: "POST",
                 body: { platform, id: redemption.id, action },
-                fallbackError: "No se pudo actualizar la recompensa."
+                fallbackError: t("app.redemptionActions.couldntUpdateTheReward")
             });
 
             toast.success({
-                title: action === "complete" ? "Recompensa completada" : "Recompensa rechazada",
-                message: action === "reject" ? `Se han devuelto ${redemption.cost.toLocaleString("es-ES")} puntos.` : undefined
+                title:
+                    action === "complete"
+                        ? t("app.redemptionActions.rewardCompleted")
+                        : t("app.redemptionActions.rewardRejected"),
+                message: action === "reject" ? t("app.rewards.refunded", { points: redemption.cost }) : undefined
             });
         } catch (error) {
             toast.error({
-                title: action === "complete" ? "No se pudo completar la recompensa" : "No se pudo rechazar la recompensa",
+                title:
+                    action === "complete"
+                        ? t("app.redemptionActions.couldntCompleteTheReward")
+                        : t("app.redemptionActions.couldntRejectTheReward"),
                 message: error instanceof Error ? error.message : undefined
             });
         } finally {
@@ -53,7 +60,7 @@ export default function RedemptionActions({ platform, redemption, className = ""
         return (
             <span className={`redemption-status redemption-status--fulfilled ${className}`}>
                 <CheckCircle2 size={12} />
-                Completado
+                {t("app.redemptionActions.completed")}
             </span>
         );
     }
@@ -62,7 +69,7 @@ export default function RedemptionActions({ platform, redemption, className = ""
         return (
             <span className={`redemption-status redemption-status--canceled ${className}`}>
                 <XCircle size={12} />
-                Rechazado · puntos devueltos
+                {t("app.redemptionActions.rejectedPointsRefunded")}
             </span>
         );
     }
@@ -71,10 +78,10 @@ export default function RedemptionActions({ platform, redemption, className = ""
         return (
             <span
                 className={`redemption-status redemption-status--external ${className}`}
-                title={`${label} solo deja completar o rechazar las recompensas creadas por Wavyn. Esta se gestiona desde el panel de ${label}.`}
+                title={t("app.redemptionActions.onlyLetsYouCompleteOrReject", { label, label2: label })}
             >
                 <Info size={12} />
-                Pendiente · se gestiona desde {label}
+                {t("app.rewards.managedFrom", { platform: label })}
             </span>
         );
     }
@@ -95,13 +102,13 @@ export default function RedemptionActions({ platform, redemption, className = ""
                 ) : (
                     <Check size={13} />
                 )}
-                Completar
+                {t("app.redemptionActions.complete")}
             </button>
 
             <button
                 type="button"
                 className="redemption-actions__button redemption-actions__button--reject"
-                title="Rechazar la recompensa y devolver los puntos"
+                title={t("app.redemptionActions.rejectTheRewardAndRefundThe")}
                 disabled={loading !== null}
                 onClick={() => void resolve("reject")}
             >
@@ -113,7 +120,7 @@ export default function RedemptionActions({ platform, redemption, className = ""
                 ) : (
                     <Undo2 size={13} />
                 )}
-                Rechazar
+                {t("app.redemptionActions.reject")}
             </button>
         </div>
     );

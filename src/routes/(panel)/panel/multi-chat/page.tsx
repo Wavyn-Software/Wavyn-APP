@@ -1,57 +1,43 @@
 // src/routes/(panel)/panel/multi-chat/page.tsx
 
-import { AnimatePresence, motion } from "framer-motion";
-import {
-    ArrowDown,
-    Check,
-    Gavel,
-    MessageSquareLock,
-    MessageSquareText,
-    Pause,
-    Pin,
-    PinOff,
-    Radio,
-    Wrench,
-    X
-} from "lucide-react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { t } from "@wavyn/core/i18n";
+import { Gavel, MessageSquareLock, MessageSquareText, Radio, Wrench } from "lucide-react";
+import { type CSSProperties, useState } from "react";
 
 import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import ChatComposer from "@/components/MultiChat/ChatComposer";
-import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
-import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
+import ReconnectButton from "@/components/Layout/ReconnectButton";
+import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
+import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
-import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
-import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
-import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
+import RedemptionActions from "@/components/Redemptions/RedemptionActions";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
-import ReplyBar from "@/components/MultiChat/ReplyBar";
-import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
-import PollsSection from "@/components/MultiChat/PollsSection";
-import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
-import UserCard from "@/components/MultiChat/UserCard";
-import { useAutoModQueue, useChatModeration, useChatReply, usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
-import useUserCard from "@/components/MultiChat/useUserCard";
-import useTooltip from "@/hooks/useTooltip";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
+import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
+import StreamInfoSection from "@wavyn/core/components/MultiChat/StreamInfoSection";
+import ChatView, { type ChatViewComposer } from "@wavyn/core/components/MultiChat/ChatView";
+import { CHAT_ACTIONS, useAutoModQueue, usePinnedMessage } from "@/components/MultiChat/multiChatActions";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
-import useChatScrollPause from "@/hooks/useChatScrollPause";
+import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
-import type { Chatter } from "@/lib/chat/chatSuggestions";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
-import { canModerate } from "@/services/ChatModerationService";
+import { runChatCommand } from "@/services/ChatCommandService";
+import { sendChatMessage } from "@/services/ChatSendService";
+import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import { apiRequest } from "@wavyn/core/lib/api";
+import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 /** Variables CSS con la tipografía y el tamaño del texto del chat. */
 function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textStyle"]): CSSProperties {
@@ -64,73 +50,23 @@ function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textSty
     } as CSSProperties;
 }
 
-function PausedStatus({
-    reason,
-    countdown,
-    animationKey
-}: Readonly<{ reason: string | null; countdown: number; animationKey: number }>) {
-    if (reason === "temporary_cursor") {
-        return (
-            <>
-                <span className="multi-chat-panel__cursor-count">
-                    <svg
-                        key={animationKey}
-                        className="multi-chat-panel__cursor-count-ring"
-                        viewBox="0 0 20 20"
-                        aria-hidden="true"
-                    >
-                        <circle
-                            className="multi-chat-panel__cursor-count-ring-bg"
-                            cx="10"
-                            cy="10"
-                            r="8"
-                        />
-                        <circle
-                            className="multi-chat-panel__cursor-count-ring-progress"
-                            cx="10"
-                            cy="10"
-                            r="8"
-                        />
-                    </svg>
-
-                    <span className="multi-chat-panel__cursor-count-value">{countdown}</span>
-                </span>
-
-                <span className="multi-chat-panel__scroll-paused-label">Chat pausado por el cursor del ratón</span>
-            </>
-        );
-    }
-
-    if (reason === "scroll" || reason === "cursor") {
-        return (
-            <>
-                <Pause
-                    size={12}
-                    fill="#a5b0c2"
-                />
-
-                <span className="multi-chat-panel__scroll-paused-label">
-                    {reason === "scroll" ? "Chat pausado por el desplazamiento" : "Chat pausado por el cursor del ratón"}
-                </span>
-            </>
-        );
-    }
-
-    return null;
-}
-
-/** Lo que se puede hacer con el autor de un mensaje. */
-const getUserActions = ({ platform, isBroadcaster }: ChatMessage) =>
-    isBroadcaster ? [] : (["warn", "timeout", "ban"] as const).filter(action => canModerate(platform, action));
-
 /** Lo que se ve sobre el chat: solo uno a la vez. */
-/** Las respuestas a comandos que se guardan en el chat. */
-const MAX_COMMAND_REPLIES = 20;
-
 type OpenSection = "configuration" | "modes" | "stream" | "moderation" | null;
 
+/** Los botones de un canje de recompensa, debajo de su aviso en el chat. */
+const renderRedemption = ({ platform, event }: ChatMessage) =>
+    event?.redemption && (
+        <RedemptionActions
+            platform={platform}
+            redemption={event.redemption}
+            className="multi-chat-panel__redemption-actions"
+        />
+    );
+
+const openLink = (url: string) => void openExternal(url);
+
 export default function MultiChatPanel() {
-    const tooltip = useTooltip();
+    const toast = useToast();
 
     const { settings, loading, saving, change } = useOverlaySettingsOf("multi-chat", { broadcast: true });
 
@@ -154,46 +90,43 @@ export default function MultiChatPanel() {
     const kickLink = kickPopoutChat(kickChannel);
     const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
 
-    const { pinned, pinModal, setPinModal, pinLoading, confirmPin, unpin } = usePinnedMessage(canPinTwitch);
+    const pin = usePinnedMessage(canPinTwitch);
+    const { heldMessages, resolveHeld } = useAutoModQueue();
 
-    const { replyTo, setReplyTo, replySending, sendReply } = useChatReply();
+    // Al limpiar el chat se empieza de cero: también se van las respuestas a los comandos.
+    const [chatKey, setChatKey] = useState(0);
 
-    const userCard = useUserCard();
+    /** Lo que se envía a los chats, con la cuenta conectada de cada plataforma. */
+    const composer: ChatViewComposer = {
+        sendMessage: sendChatMessage,
+        runCommand: runChatCommand,
+        openLink,
+        openPageAtOnce: true,
+        loadEmotes: platforms =>
+            loadChatEmotes({
+                channels: Object.fromEntries(
+                    platforms.map(platform => {
+                        const id = status?.streamElements[platform]?.user?.id;
 
-    const { heldAutoModMessages, resolvingAutoModId, resolveAutoModMessage } = useAutoModQueue();
+                        return [platform, id ? String(id) : null];
+                    })
+                ),
+                loadTwitch: () => apiRequest<PlatformEmotes>("/api/twitch/emotes"),
+                loadKick: () => apiRequest<PlatformEmotes>("/api/kick/emotes")
+            })
+    };
 
-    const { modal, modalLoading, handleModerate, confirmModal, closeModal } = useChatModeration({
-        remove,
-        removeByUserId,
-        onAction: () => tooltip.hide()
-    });
+    const scroll = useChatScrollPause(messages, heldMessages, openSection !== null);
 
-    // Las respuestas a los comandos del campo: solo se ven aquí, no en el chat del directo
-    const [commandReplies, setCommandReplies] = useState<CommandReplyEntry[]>([]);
+    /** YouTube no avisa por el socket de los mensajes borrados. */
+    function onDeleted({ platform }: ChatMessage) {
+        if (platform !== Platform.YouTube) return;
 
-    // Los mensajes y las respuestas a los comandos, en orden
-    const timeline = useMemo(
-        () =>
-            [
-                ...messages.map(message => ({ kind: "message" as const, message, timestamp: message.timestamp })),
-                ...commandReplies.map(entry => ({ kind: "command" as const, entry, timestamp: entry.timestamp }))
-            ].sort((a, b) => a.timestamp - b.timestamp),
-        [messages, commandReplies]
-    );
-
-    const scroll = useChatScrollPause(timeline, heldAutoModMessages, openSection !== null);
-
-    // Quienes han escrito en cada chat, el más reciente primero: se sugieren al escribir @ y en los comandos.
-    const chatters = useMemo(() => {
-        const found = new Map<string, Chatter>();
-        for (let index = messages.length - 1; index >= 0; index--) {
-            const { platform, user, system } = messages[index];
-            const key = `${platform}-${user?.username?.toLowerCase()}`;
-            if (system || !user?.username || found.has(key)) continue;
-            found.set(key, { name: user.username, platform, avatar: user.profileImageUrl || undefined });
-        }
-        return [...found.values()];
-    }, [messages]);
+        toast.success({
+            title: t("app.multiChatActions.messageDeleted"),
+            message: t("app.multiChatActions.theMessageWasDeletedFromThe")
+        });
+    }
 
     /** Abre esa parte (y cierra la otra) o la cierra si ya estaba abierta. */
     function toggleSection(section: Exclude<OpenSection, null>) {
@@ -213,25 +146,29 @@ export default function MultiChatPanel() {
                 <>
                     <HeaderToggle
                         active={showStream}
-                        activeLabel="Directo"
-                        inactiveLabel="Directo"
+                        activeLabel={t("app.multiChat.stream")}
+                        inactiveLabel={t("app.multiChat.stream")}
                         activeIcon={Radio}
                         inactiveIcon={Radio}
-                        title={showStream ? "Ocultar la información del directo" : "Cambiar el título y la categoría del directo"}
+                        title={
+                            showStream
+                                ? t("app.multiChat.hideTheStreamInformation")
+                                : t("app.multiChat.changeTheStreamTitleAndCategory")
+                        }
                         onToggle={() => toggleSection("stream")}
                     />
 
                     {canPinTwitch && (
                         <HeaderToggle
                             active={showModeration}
-                            activeLabel="Moderación"
-                            inactiveLabel="Moderación"
+                            activeLabel={t("app.chatConnectionSection.moderation")}
+                            inactiveLabel={t("app.chatConnectionSection.moderation")}
                             activeIcon={Gavel}
                             inactiveIcon={Gavel}
                             title={
                                 showModeration
-                                    ? "Ocultar la moderación del chat"
-                                    : "Solicitudes de desbaneo y términos bloqueados del chat"
+                                    ? t("app.multiChat.hideTheChatModeration")
+                                    : t("app.multiChat.unbanRequestsAndBlockedTermsOf")
                             }
                             onToggle={() => toggleSection("moderation")}
                         />
@@ -239,21 +176,21 @@ export default function MultiChatPanel() {
 
                     <HeaderToggle
                         active={showModes}
-                        activeLabel="Modos del chat"
-                        inactiveLabel="Modos del chat"
+                        activeLabel={t("app.multiChat.chatModes")}
+                        inactiveLabel={t("app.multiChat.chatModes")}
                         activeIcon={MessageSquareLock}
                         inactiveIcon={MessageSquareLock}
-                        title={showModes ? "Ocultar los modos del chat" : "Mostrar los modos del chat"}
+                        title={showModes ? t("app.multiChat.hideTheChatModes") : t("app.multiChat.showTheChatModes")}
                         onToggle={() => toggleSection("modes")}
                     />
 
                     <HeaderToggle
                         active={showConfiguration}
-                        activeLabel="Configuración"
-                        inactiveLabel="Configuración"
+                        activeLabel={t("app.getMetadata.settings")}
+                        inactiveLabel={t("app.getMetadata.settings")}
                         activeIcon={Wrench}
                         inactiveIcon={Wrench}
-                        title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
+                        title={showConfiguration ? t("app.multiChat.hideSettings") : t("app.multiChat.showSettings")}
                         onToggle={() => toggleSection("configuration")}
                     />
                 </>
@@ -275,7 +212,7 @@ export default function MultiChatPanel() {
 
                     <ClearChatButton
                         onClear={() => {
-                            setCommandReplies([]);
+                            setChatKey(current => current + 1);
                             return clear();
                         }}
                     />
@@ -284,17 +221,40 @@ export default function MultiChatPanel() {
 
             {showStream && (
                 <div className="panel__body panel__body--collapsible">
-                    <StreamInfoSection />
+                    <StreamInfoSection
+                        load={loadStreamInfo}
+                        save={saveStreamInfo}
+                        emptyText={t("app.multiChat.connectTwitchKickOrYouTubeOn")}
+                        reconnect={(platform, reload) => (
+                            <ReconnectButton
+                                platform={platform}
+                                onConnected={reload}
+                            />
+                        )}
+                        openLink={openLink}
+                    />
 
                     <PollsSection
                         kickLink={kickLink}
-                        openLink={url => void openExternal(url)}
+                        openLink={openLink}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
                     />
 
                     {status?.streamElements.kick.connected && (
                         <KickRewardsSection
                             twitchLink="https://dashboard.twitch.tv/viewer-rewards/channel-points/rewards"
-                            openLink={url => void openExternal(url)}
+                            openLink={openLink}
+                            reconnect={reload => (
+                                <ReconnectButton
+                                    platform={Platform.Kick}
+                                    onConnected={reload}
+                                />
+                            )}
                         />
                     )}
                 </div>
@@ -313,252 +273,47 @@ export default function MultiChatPanel() {
                 <div className="panel__body panel__body--collapsible">
                     <UnbanRequestsSection
                         kickLink={kickLink}
-                        openLink={url => void openExternal(url)}
+                        openLink={openLink}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
                     />
 
                     <BlockedTermsSection
                         kickLink={kickLink}
-                        openLink={url => void openExternal(url)}
+                        openLink={openLink}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
                     />
                 </div>
             )}
 
-            {pinned && (
-                <div
-                    className="multi-chat-panel__pinned"
-                    role="status"
-                >
-                    <Pin size={15} />
-
-                    <div className="multi-chat-panel__pinned-content">
-                        <span>
-                            <strong>{pinned.senderName}:</strong> {pinned.text}
-                        </span>
-
-                        <small>
-                            Fijado en Twitch ·{" "}
-                            {pinned.endsAt
-                                ? `hasta las ${new Date(pinned.endsAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
-                                : "hasta el final del directo"}
-                        </small>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => void unpin()}
-                    >
-                        <PinOff size={13} />
-                        Desfijar
-                    </button>
-                </div>
-            )}
-
-            <div
-                className="multi-chat-panel__chat-wrapper"
+            <ChatView
+                key={chatKey}
+                messages={messages}
+                heldMessages={heldMessages}
+                scroll={scroll}
+                pin={pin}
+                remove={remove}
+                removeByUserId={(_platform, userId) => removeByUserId(userId)}
+                resolveHeld={resolveHeld}
+                canReply={canReply}
+                canPin={canPinTwitch}
+                actions={CHAT_ACTIONS}
+                userReconnect={t("app.multiChat.reconnectTwitchOnTheWavynHome")}
+                composer={composer}
+                openLink={openLink}
+                renderExtra={renderRedemption}
+                onDeleted={onDeleted}
                 style={textStyleVariables(textStyle)}
-            >
-                <div
-                    ref={scroll.chatRef}
-                    className="multi-chat-panel__chat"
-                    onScroll={scroll.handleChatScroll}
-                >
-                    {timeline.length === 0 && heldAutoModMessages.length === 0 && (
-                        <div className="multi-chat-panel__empty">
-                            <MessageSquareText size={28} />
-                            <strong>Esperando mensajes</strong>
-                            <span>Los mensajes de las plataformas activas aparecerán aquí.</span>
-                        </div>
-                    )}
-
-                    <AnimatePresence initial={false}>
-                        {timeline.map(item => {
-                            if (item.kind === "command") {
-                                return (
-                                    <CommandReply
-                                        key={item.entry.id}
-                                        entry={item.entry}
-                                        onOpenLink={url => void openExternal(url)}
-                                    />
-                                );
-                            }
-
-                            const { message } = item;
-
-                            return (
-                                <MultiChatMessage
-                                    key={message.id}
-                                    message={message}
-                                    tooltip={tooltip.anchor}
-                                    onModerate={handleModerate}
-                                    onOpenUser={selected => {
-                                        tooltip.hide();
-                                        userCard.open(selected);
-                                    }}
-                                    onReply={
-                                        canReply(message.platform)
-                                            ? replyMessage => {
-                                                  tooltip.hide();
-                                                  setReplyTo(replyMessage);
-                                              }
-                                            : undefined
-                                    }
-                                    onPin={
-                                        canPinTwitch
-                                            ? pinnableMessage => {
-                                                  tooltip.hide();
-                                                  setPinModal({ message: pinnableMessage });
-                                              }
-                                            : undefined
-                                    }
-                                    onOpenLink={url => void openExternal(url)}
-                                    onMouseEnter={() => scroll.handleMessageMouseEnter(message.id)}
-                                    onMouseLeave={() => scroll.handleMessageMouseLeave(message.id)}
-                                />
-                            );
-                        })}
-
-                        {heldAutoModMessages.map(message => (
-                            <motion.div
-                                key={`automod-${message.id}`}
-                                layout="position"
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -8 }}
-                                className="multi-chat-panel__message multi-chat-panel__message--automod"
-                            >
-                                <div className="multi-chat-panel__message-content">
-                                    <div className="multi-chat-panel__author">
-                                        <PlatformBadge platform={Platform.Twitch} />
-                                        <strong className="multi-chat-panel__author-name">{message.user.displayName}:</strong>
-                                        <span className="multi-chat-panel__automod-label">Retenido por AutoMod</span>
-                                    </div>
-
-                                    <div className="multi-chat-panel__message-text">{message.message}</div>
-
-                                    <div className="multi-chat-panel__automod-actions">
-                                        <button
-                                            type="button"
-                                            onClick={() => void resolveAutoModMessage(message, "ALLOW")}
-                                            disabled={resolvingAutoModId !== null}
-                                        >
-                                            <Check size={14} /> Aprobar
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => void resolveAutoModMessage(message, "DENY")}
-                                            disabled={resolvingAutoModId !== null}
-                                        >
-                                            <X size={14} /> Denegar
-                                        </button>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </AnimatePresence>
-                </div>
-            </div>
-
-            {scroll.chatPaused && (
-                <button
-                    type="button"
-                    className="multi-chat-panel__scroll-paused"
-                    onClick={() => scroll.scrollToBottom(true)}
-                >
-                    <span className="multi-chat-panel__scroll-paused-status">
-                        <PausedStatus
-                            reason={scroll.pausedReason}
-                            countdown={scroll.cursorCountdown}
-                            animationKey={scroll.cursorAnimationKey}
-                        />
-
-                        {scroll.hasNewMessages && (
-                            <span className="multi-chat-panel__scroll-paused-count">
-                                {scroll.newMessagesCount} mensajes nuevos
-                            </span>
-                        )}
-                    </span>
-
-                    <span className="multi-chat-panel__scroll-paused-hover">
-                        <ArrowDown size={12} />
-                        <span>Desplazarse al final del chat</span>
-                    </span>
-                </button>
-            )}
-
-            {userCard.message && (
-                <UserCard
-                    message={userCard.message}
-                    card={userCard.card}
-                    actions={getUserActions(userCard.message)}
-                    onAction={action => {
-                        if (!userCard.message) return;
-
-                        handleModerate(action, userCard.message);
-                        userCard.close();
-                    }}
-                    onClose={userCard.close}
-                />
-            )}
-
-            {modal && (modal.action === "ban" || modal.action === "warn") && (
-                <ReasonModal
-                    kind={modal.action}
-                    message={modal.message}
-                    loading={modalLoading}
-                    onClose={closeModal}
-                    onConfirm={reason => void confirmModal(reason)}
-                />
-            )}
-
-            {modal?.action === "timeout" && (
-                <TimeoutModal
-                    message={modal.message}
-                    loading={modalLoading}
-                    onClose={closeModal}
-                    onConfirm={seconds => void confirmModal(seconds)}
-                />
-            )}
-
-            {replyTo ? (
-                <ReplyBar
-                    message={replyTo}
-                    sending={replySending}
-                    onSend={text => void sendReply(text)}
-                    onCancel={() => setReplyTo(null)}
-                />
-            ) : (
-                <ChatComposer
-                    isAvailable={canReply}
-                    chatters={chatters}
-                    onCommandResult={(command, results) =>
-                        setCommandReplies(current => [
-                            ...current.slice(-(MAX_COMMAND_REPLIES - 1)),
-                            { id: `command-${Date.now()}`, timestamp: Date.now(), command, results }
-                        ])
-                    }
-                    onPin={
-                        canPinTwitch
-                            ? text => {
-                                  tooltip.hide();
-                                  setPinModal({ text });
-                              }
-                            : undefined
-                    }
-                />
-            )}
-
-            {pinModal && (
-                <PinModal
-                    message={pinModal.message}
-                    initialText={pinModal.text}
-                    loading={pinLoading}
-                    onClose={() => setPinModal(null)}
-                    onConfirm={(durationSeconds, text) => void confirmPin(durationSeconds, text)}
-                />
-            )}
-
-            {tooltip.portal}
+            />
         </PanelPage>
     );
 }

@@ -1,6 +1,7 @@
 //! The API of the app (/api, in the router of web.rs): the same routes and answers the Node server had
 //! (server/http/api/**/route.ts).
 
+use crate::i18n::tr;
 use std::collections::HashSet;
 use std::time::Duration;
 
@@ -9,13 +10,13 @@ use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Multipart, Path, Query};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{any, delete, get, patch, post};
+use axum::routing::{any, delete, get, patch, post, put};
 use serde_json::{Value, json};
 
 use super::{
     BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, commands, db, host, http,
-    is_platform, js, kick, oauth, pages, redemptions, settings, status, storage, streamelements,
-    twitch, update, viewer, youtube,
+    is_platform, js, kick, oauth, pages, programs, redemptions, settings, status, storage,
+    streamelements, twitch, update, viewer, youtube,
 };
 
 type Params = Query<std::collections::HashMap<String, String>>;
@@ -40,6 +41,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/chat/command", post(chat_command))
         .route("/api/chat/user", get(chat_user))
         .route("/api/moderation-log", get(moderation_log))
+        .route("/api/kick/emotes", get(kick_emotes))
         .route("/api/kick/moderation", post(kick_moderation))
         .route(
             "/api/kick/rewards",
@@ -55,6 +57,9 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/open-url", post(open_url))
         .route("/api/platforms/check", post(platforms_check))
         .route("/api/platforms/reconnect", post(platforms_reconnect))
+        .route("/api/programs", get(programs_list))
+        .route("/api/programs/{id}", put(programs_put))
+        .route("/api/programs/{id}/icon", get(programs_icon))
         .route("/api/redemptions", post(redemption))
         .route("/api/rewards", get(rewards))
         .route("/api/settings", get(settings_list).put(settings_put))
@@ -73,6 +78,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         )
         .route("/api/tts", post(tts))
         .route("/api/tts/voices", get(tts_voices))
+        .route("/api/twitch/emotes", get(twitch_emotes))
         .route("/api/twitch/moderation", post(twitch_moderation))
         .route(
             "/api/twitch/oauth/callback",
@@ -191,12 +197,18 @@ fn overlay(id: &str) -> (String, Value) {
         serde_json::from_str(OVERLAYS).expect("generated/overlays.json")
     });
     let overlay = &ALL[id];
+    let mut defaults = overlay["defaults"].clone();
+    if id == "event" {
+        // The only defaults with text: in the language of the app
+        defaults["title"] = json!(tr!("app.event.defaultTitle"));
+        defaults["subtitle"] = json!(tr!("app.event.defaultSubtitle"));
+    }
     (
         overlay["settingsKey"]
             .as_str()
             .unwrap_or_default()
             .to_string(),
-        overlay["defaults"].clone(),
+        defaults,
     )
 }
 
@@ -402,7 +414,7 @@ async fn alert_cancel(Path(id): Path<String>) -> Response {
     } else {
         reply(
             StatusCode::NOT_FOUND,
-            json!({ "ok": false, "error": "La alerta no existe o ya no está pendiente." }),
+            json!({ "ok": false, "error": tr!("app.desktop.api.theAlertDoesntExistOrIsNo") }),
         )
     }
 }
@@ -413,7 +425,7 @@ async fn alert_replay(Path(id): Path<String>) -> Response {
     } else {
         reply(
             StatusCode::NOT_FOUND,
-            json!({ "ok": false, "error": "Alerta no encontrada." }),
+            json!({ "ok": false, "error": tr!("app.desktop.api.alertNotFound") }),
         )
     }
 }
@@ -432,7 +444,7 @@ async fn presence_post(body: Bytes) -> Response {
     let Some(id) = valid else {
         return no_store(reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Página no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPage") }),
         ));
     };
     pages::update(id, body.get("closed") == Some(&Value::Bool(true)));
@@ -575,13 +587,13 @@ async fn asset_upload(mut form: Multipart) -> Response {
     let (Some((name, mime, bytes)), Some(kind)) = (file, kind.filter(|k| !k.is_empty())) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "ok": false, "error": "Falta el archivo o el tipo." }),
+            json!({ "ok": false, "error": tr!("app.desktop.api.theFileOrTheTypeIsMissing") }),
         );
     };
     let result = async {
         // The type names the folder: only the known ones
         if !ASSET_TYPES.contains(&kind.as_str()) {
-            anyhow::bail!("Tipo de archivo no válido.");
+            anyhow::bail!(tr!("app.desktop.api.invalidFileType"));
         }
         let id = uuid::Uuid::new_v4().to_string();
         let extension = std::path::Path::new(&name)
@@ -634,7 +646,7 @@ async fn backend_json(url: &str) -> Result<Value, Response> {
     if !response.status().is_success() {
         return Err(reply(
             status_code(code),
-            json!({ "error": format!("Backend respondió con HTTP {code}") }),
+            json!({ "error": tr!("desktop.api.theBackendAnsweredWithHttp", code = code) }),
         ));
     }
     response.json::<Value>().await.map_err(|e| failure(&e))
@@ -660,7 +672,7 @@ async fn changelog_of(url: String) -> Response {
     match backend_json(&url).await {
         Ok(Value::Null) | Ok(Value::Bool(false)) => reply(
             StatusCode::BAD_GATEWAY,
-            json!({ "error": "El backend no devolvió un changelog válido." }),
+            json!({ "error": tr!("desktop.api.theBackendDidntReturnAValidChangelog") }),
         ),
         Ok(data) => json_ok(data),
         Err(response) => response,
@@ -673,7 +685,7 @@ async fn update_version() -> Response {
             Some(version) => json_ok(json!({ "version": version })),
             None => reply(
                 StatusCode::BAD_GATEWAY,
-                json!({ "error": "El backend no devolvió una versión válida." }),
+                json!({ "error": tr!("desktop.api.theBackendDidntReturnAValidVersion") }),
             ),
         },
         Err(response) => response,
@@ -723,13 +735,13 @@ fn error_text(error: &anyhow::Error) -> String {
 
 async fn chat_reply(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     let Some(reply_text) = filled(text(&body, "text")) else {
-        return bad_request("La respuesta no puede estar vacía.");
+        return bad_request(tr!("app.desktop.api.theReplyCantBeEmpty"));
     };
     let Some(message_id) = filled(text(&body, "messageId")) else {
-        return bad_request("El identificador del mensaje es obligatorio.");
+        return bad_request(tr!("desktop.api.theMessageIdentifierIsRequired"));
     };
     let result = match text(&body, "platform") {
         Some(TWITCH) => twitch::send_message(reply_text, Some(message_id))
@@ -743,7 +755,7 @@ async fn chat_reply(body: Bytes) -> Response {
             };
             youtube::send_message(&message, text(&body, "liveChatId")).await
         }
-        _ => return bad_request("La plataforma no es válida."),
+        _ => return bad_request(tr!("app.desktop.api.thePlatformIsNotValid")),
     };
     match result {
         Ok(()) => json_ok(json!({ "success": true })),
@@ -761,15 +773,20 @@ async fn chat_reply(body: Bytes) -> Response {
 /// success, message?, error?, link? }] }.
 async fn chat_command(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
-    let command = text(&body, "text").unwrap_or_default();
+    let Some(command) = body
+        .get("command")
+        .and_then(|command| serde_json::from_value::<commands::Command>(command.clone()).ok())
+    else {
+        return bad_request(tr!("desktop.api.theCommandIsNotValid"));
+    };
     let platforms: Vec<&str> = body
         .get("platforms")
         .and_then(Value::as_array)
         .map(|list| list.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
-    match commands::run(command, &platforms).await {
+    match commands::run(&command, &platforms).await {
         Ok(results) => json_ok(json!({ "results": results })),
         Err(error) => bad_request(&error),
     }
@@ -777,7 +794,7 @@ async fn chat_command(body: Bytes) -> Response {
 
 async fn chat_send(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     // Without line breaks: the chat ignores or rejects them
     let message = text(&body, "text")
@@ -799,7 +816,7 @@ async fn chat_send(body: Bytes) -> Response {
         })
         .unwrap_or_default();
     if message.is_empty() {
-        return bad_request("El mensaje no puede estar vacío.");
+        return bad_request(tr!("desktop.api.theMessageCantBeEmpty"));
     }
     let mut seen = HashSet::new();
     let platforms: Vec<&str> = body
@@ -813,7 +830,7 @@ async fn chat_send(body: Bytes) -> Response {
         })
         .unwrap_or_default();
     if platforms.is_empty() {
-        return bad_request("Selecciona al menos un chat (Twitch o Kick).");
+        return bad_request(tr!("desktop.api.selectAtLeastOneChatTwitchOr"));
     }
     let sends = platforms.iter().map(|platform| {
         let message = message.clone();
@@ -886,7 +903,7 @@ async fn chat_user(Query(params): Params) -> Response {
     let param = |key: &str| params.get(key).map(String::as_str).unwrap_or_default();
     let (platform, user_id) = (param("platform"), param("userId"));
     if !PLATFORMS.contains(&platform) || user_id.trim().is_empty() {
-        return bad_request("El usuario no es válido.");
+        return bad_request(tr!("desktop.api.theUserIsNotValid"));
     }
     no_store(json_ok(
         viewer::card(platform, user_id, param("username")).await,
@@ -938,7 +955,7 @@ fn record_moderation(platform: &str, body: &Value) {
 
 async fn twitch_moderation(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     let action = text(&body, "action");
     let message_id = filled(text(&body, "messageId"));
@@ -947,18 +964,18 @@ async fn twitch_moderation(body: Bytes) -> Response {
     let result: anyhow::Result<()> = match action {
         Some("deleteMessage") => {
             let Some(id) = message_id else {
-                return bad_request("El identificador del mensaje es obligatorio.");
+                return bad_request(tr!("desktop.api.theMessageIdentifierIsRequired"));
             };
             twitch::delete_message(id).await
         }
         Some("timeout") => {
             let Some(user) = user_id else {
-                return bad_request("El identificador del usuario es obligatorio.");
+                return bad_request(tr!("desktop.api.theUserIdentifierIsRequired"));
             };
             let Some(duration) =
                 integer(body.get("duration")).filter(|d| (1.0..=1_209_600.0).contains(d))
             else {
-                return bad_request("La duración debe estar entre 1 segundo y 14 días.");
+                return bad_request(tr!("app.desktop.api.theDurationMustBeBetween1Second"));
             };
             twitch::timeout_user(user, duration, reason)
                 .await
@@ -966,23 +983,25 @@ async fn twitch_moderation(body: Bytes) -> Response {
         }
         Some("ban") => {
             let Some(user) = user_id else {
-                return bad_request("El identificador del usuario es obligatorio.");
+                return bad_request(tr!("desktop.api.theUserIdentifierIsRequired"));
             };
             twitch::ban_user(user, reason).await.map(|_| ())
         }
         Some("warn") => {
             let Some(user) = user_id else {
-                return bad_request("El identificador del usuario es obligatorio.");
+                return bad_request(tr!("desktop.api.theUserIdentifierIsRequired"));
             };
             let Some(reason) = filled(reason) else {
-                return bad_request("Debes indicar el motivo de la advertencia.");
+                return bad_request(tr!("desktop.api.youMustEnterTheReasonForThe"));
             };
             twitch::warn_user(user, reason).await
         }
         Some("automod") => {
             let decision = text(&body, "decision").filter(|d| matches!(*d, "ALLOW" | "DENY"));
             let (Some(id), Some(decision)) = (message_id, decision) else {
-                return bad_request("El mensaje y la decisión de AutoMod son obligatorios.");
+                return bad_request(tr!(
+                    "app.desktop.api.theAutomodMessageAndDecisionAreRequired"
+                ));
             };
             let result = twitch::resolve_held_automod(id, decision).await;
             if result.is_ok()
@@ -1001,7 +1020,7 @@ async fn twitch_moderation(body: Bytes) -> Response {
             }
             result
         }
-        _ => return bad_request("La acción de moderación no es válida."),
+        _ => return bad_request(tr!("app.desktop.api.theModerationActionIsNotValid")),
     };
     match result {
         Ok(()) => {
@@ -1028,7 +1047,7 @@ fn duration_of(body: &Value) -> Option<f64> {
 async fn pin_put(body: Bytes) -> Response {
     let body = body_json(&body).unwrap_or_default();
     let Some(id) = filled(text(&body, "messageId")) else {
-        return bad_request("El identificador del mensaje es obligatorio.");
+        return bad_request(tr!("desktop.api.theMessageIdentifierIsRequired"));
     };
     match twitch::pin_message(id, duration_of(&body)).await {
         Ok(()) => json_ok(json!({ "success": true })),
@@ -1039,7 +1058,7 @@ async fn pin_put(body: Bytes) -> Response {
 async fn pin_post(body: Bytes) -> Response {
     let body = body_json(&body).unwrap_or_default();
     let Some(message) = filled(text(&body, "text")) else {
-        return bad_request("El mensaje no puede estar vacío.");
+        return bad_request(tr!("desktop.api.theMessageCantBeEmpty"));
     };
     match twitch::send_pinned_message(message, duration_of(&body)).await {
         Ok(()) => json_ok(json!({ "success": true })),
@@ -1050,7 +1069,7 @@ async fn pin_post(body: Bytes) -> Response {
 async fn pin_delete(body: Bytes) -> Response {
     let body = body_json(&body).unwrap_or_default();
     let Some(id) = filled(text(&body, "messageId")) else {
-        return bad_request("El identificador del mensaje es obligatorio.");
+        return bad_request(tr!("desktop.api.theMessageIdentifierIsRequired"));
     };
     match twitch::unpin_message(id).await {
         Ok(()) => json_ok(json!({ "success": true })),
@@ -1068,15 +1087,39 @@ async fn unban_requests_get() -> Response {
 /// `{ id, approve, resolution? }`: accepts or rejects an unban request.
 async fn unban_requests_put(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     let Some(approve) = body.get("approve").and_then(Value::as_bool) else {
-        return bad_request("Indica si se acepta o se rechaza.");
+        return bad_request(tr!("desktop.api.specifyWhetherItIsAcceptedOrRejected"));
     };
     let id = text(&body, "id").unwrap_or_default();
     match twitch::resolve_unban_request(id, approve, text(&body, "resolution")).await {
         Ok(()) => json_ok(json!({ "success": true })),
         Err(e) => twitch_error("[Twitch Unban Requests API]", e),
+    }
+}
+
+async fn twitch_emotes() -> Response {
+    match twitch::emotes().await {
+        Ok(emotes) => no_store(json_ok(emotes)),
+        Err(e) => twitch_error("[Twitch Emotes API]", e),
+    }
+}
+
+async fn kick_emotes() -> Response {
+    let channel = js::string_or(streamelements::user(KICK).get("login"), "");
+    if channel.is_empty() {
+        return no_store(json_ok(json!({ "channel": [], "global": [] })));
+    }
+    match chat::kick_emotes(&channel).await {
+        Ok(emotes) => no_store(json_ok(emotes)),
+        Err(e) => {
+            tracing::warn!("[Kick Emotes API] No se pudieron cargar los emotes: {e:#}");
+            reply(
+                StatusCode::BAD_GATEWAY,
+                json!({ "success": false, "error": e.to_string() }),
+            )
+        }
     }
 }
 
@@ -1125,7 +1168,7 @@ fn strings(body: &Value, key: &str) -> Vec<String> {
 /// Starts a poll (`kind: "poll"`) or a prediction (`kind: "prediction"`).
 async fn polls_post(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     let title = text(&body, "title").unwrap_or_default();
     let result = match text(&body, "kind") {
@@ -1138,7 +1181,7 @@ async fn polls_post(body: Bytes) -> Response {
             let window = body.get("window").and_then(Value::as_i64).unwrap_or(0);
             twitch::create_prediction(title, &strings(&body, "outcomes"), window).await
         }
-        _ => return bad_request("Indica si es una encuesta o una predicción."),
+        _ => return bad_request(tr!("desktop.api.specifyWhetherItIsAPollOr")),
     };
     match result {
         Ok(()) => json_ok(json!({ "success": true })),
@@ -1149,14 +1192,14 @@ async fn polls_post(body: Bytes) -> Response {
 /// Ends a poll or closes, resolves or cancels a prediction (`status`).
 async fn polls_patch(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     let id = text(&body, "id").unwrap_or_default();
     let status = text(&body, "status").unwrap_or_default();
     let result = match text(&body, "kind") {
         Some("poll") => twitch::end_poll(id, status).await,
         Some("prediction") => twitch::update_prediction(id, status, text(&body, "winner")).await,
-        _ => return bad_request("Indica si es una encuesta o una predicción."),
+        _ => return bad_request(tr!("desktop.api.specifyWhetherItIsAPollOr")),
     };
     match result {
         Ok(()) => json_ok(json!({ "success": true })),
@@ -1174,7 +1217,7 @@ async fn chat_modes_get() -> Response {
 /// `{ shield: true }` turns the shield mode on or off; the rest, the modes of the chat that change.
 async fn chat_modes_put(body: Bytes) -> Response {
     let Some(body) = body_json(&body).filter(Value::is_object) else {
-        return bad_request("El cuerpo de la petición no es JSON válido.");
+        return bad_request(tr!("app.desktop.api.theRequestBodyIsNotValidJson"));
     };
     if let Some(active) = body.get("shield").and_then(Value::as_bool) {
         return match twitch::set_shield_mode(active).await {
@@ -1293,17 +1336,18 @@ fn stream_tags(body: &Value, platform: &str) -> Result<Option<Vec<String>>, Stri
             continue;
         }
         if tag.chars().count() > 25 {
-            return Err(format!("La etiqueta «{tag}» pasa de 25 caracteres."));
+            return Err(tr!("desktop.api.theTagIsLongerThan25Characters", tag = tag));
         }
         if platform == TWITCH && !tag.chars().all(char::is_alphanumeric) {
-            return Err(format!(
-                "Las etiquetas de Twitch solo pueden tener letras y números: «{tag}»."
+            return Err(tr!(
+                "desktop.api.twitchTagsCanOnlyContainLettersAnd",
+                tag = tag
             ));
         }
         tags.push(tag.to_string());
     }
     if tags.len() > 10 {
-        return Err("Como mucho 10 etiquetas.".into());
+        return Err(tr!("desktop.api.10TagsAtMost").into());
     }
     Ok(Some(tags))
 }
@@ -1327,7 +1371,7 @@ fn stream_change(body: &Value) -> Result<StreamChange<'_>, String> {
     let (twitch_category, kick_category) = (category(TWITCH), category(KICK));
     let (twitch_tags, kick_tags) = (stream_tags(body, TWITCH)?, stream_tags(body, KICK)?);
     if title.is_some() && platforms.is_empty() {
-        return Err("Elige en qué plataformas cambiar el título.".into());
+        return Err(tr!("app.desktop.api.chooseThePlatformsWhereYouWantTo").into());
     }
     if title.is_none()
         && twitch_category.is_none()
@@ -1335,19 +1379,20 @@ fn stream_change(body: &Value) -> Result<StreamChange<'_>, String> {
         && twitch_tags.is_none()
         && kick_tags.is_none()
     {
-        return Err("No hay nada que cambiar.".into());
+        return Err(tr!("desktop.api.thereIsNothingToChange").into());
     }
     if let Some(title) = title {
         let length = title.chars().count();
         for (platform, max) in [(TWITCH, twitch::MAX_TITLE), (YOUTUBE, youtube::MAX_TITLE)] {
             if platforms.contains(&platform) && length > max {
-                return Err(format!(
-                    "El título de {} no puede pasar de {max} caracteres.",
-                    if platform == TWITCH {
+                return Err(tr!(
+                    "app.desktop.api.theTitleCantBeLongerThanCharacters",
+                    platform = if platform == TWITCH {
                         "Twitch"
                     } else {
                         "YouTube"
-                    }
+                    },
+                    max = max
                 ));
             }
         }
@@ -1442,7 +1487,7 @@ async fn stream_categories(Query(params): Params) -> Response {
     let result = match param("platform") {
         TWITCH => twitch::search_categories(text).await,
         KICK => kick::search_categories(text).await,
-        _ => return bad_request("Solo se buscan categorías de Twitch y Kick."),
+        _ => return bad_request(tr!("app.desktop.api.onlyTwitchAndKickCategoriesCanBe")),
     };
     match result {
         Ok(categories) => no_store(json_ok(json!(categories))),
@@ -1535,7 +1580,7 @@ async fn youtube_moderation(body: Bytes) -> Response {
     let (Some("deleteMessage"), Some(id)) = (text(&body, "action"), id) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "success": false, "error": "La acción o el identificador del mensaje no son válidos." }),
+            json!({ "success": false, "error": tr!("app.desktop.api.theActionOrTheMessageIdentifierIs") }),
         );
     };
     match youtube::delete_message(id).await {
@@ -1558,7 +1603,7 @@ async fn rewards(Query(params): Params) -> Response {
         _ => {
             return reply(
                 StatusCode::BAD_REQUEST,
-                json!({ "error": "Plataforma no válida." }),
+                json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
             );
         }
     };
@@ -1566,7 +1611,7 @@ async fn rewards(Query(params): Params) -> Response {
         Ok(rewards) => json_ok(json!({ "rewards": rewards })),
         // A Twitch channel without points: not an error, there are no rewards
         Err(e) if platform == Some(TWITCH) && twitch::is_not_affiliate_error(&e) => {
-            json_ok(json!({ "rewards": [], "unavailable": twitch::NOT_AFFILIATE_MESSAGE }))
+            json_ok(json!({ "rewards": [], "unavailable": twitch::not_affiliate_message() }))
         }
         Err(e) => reply(StatusCode::BAD_GATEWAY, json!({ "error": e.to_string() })),
     }
@@ -1576,7 +1621,7 @@ async fn redemption(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "El cuerpo de la petición no es JSON válido." }),
+            json!({ "error": tr!("app.desktop.api.theRequestBodyIsNotValidJson") }),
         );
     };
     let platform = text(&body, "platform").filter(|p| matches!(*p, TWITCH | KICK));
@@ -1584,13 +1629,13 @@ async fn redemption(body: Bytes) -> Response {
     let (Some(platform), Some(id)) = (platform, id) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Recompensa no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidReward") }),
         );
     };
     let Some(action) = text(&body, "action").filter(|a| matches!(*a, "complete" | "reject")) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Acción no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidAction") }),
         );
     };
     match redemptions::resolve(platform, id, action).await {
@@ -1612,7 +1657,7 @@ fn platform_of(body: &Bytes) -> Result<Option<String>, Response> {
         Some(Value::String(p)) if is_platform(p) => Ok(Some(p.clone())),
         _ => Err(reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Plataforma no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
         )),
     }
 }
@@ -1656,6 +1701,12 @@ async fn settings_put(body: Bytes) -> Response {
     let body = body_json(&body).unwrap_or_default();
     let key = js::string_or(body.get("key"), "undefined");
     let value = js::string_or(body.get("value"), "null");
+    if key == settings::LANGUAGE && !crate::i18n::change(&value) {
+        return reply(
+            StatusCode::BAD_REQUEST,
+            json!({ "error": tr!("desktop.api.thatLanguageIsNotAvailable") }),
+        );
+    }
     if let Err(e) = settings::set(&key, &value) {
         tracing::error!("[Settings] {e}");
         return reply(
@@ -1663,12 +1714,61 @@ async fn settings_put(body: Bytes) -> Response {
             json!({ "error": "Internal server error" }),
         );
     }
+    if key == settings::LANGUAGE {
+        super::ws::publish(super::msg::LANGUAGE_CHANGED, json!({ "language": value }));
+        if let Some(host) = host() {
+            host.language_changed();
+        }
+    }
     if key == settings::AUTO_START
         && let Some(host) = host()
     {
         host.apply_auto_start(value == "true");
     }
     json_ok(json!({ "ok": true }))
+}
+
+// ── Programs ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+async fn programs_list() -> Response {
+    match tokio::task::spawn_blocking(programs::list).await {
+        Ok(list) => no_store(json_ok(json!(list))),
+        Err(e) => reply(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "error": e.to_string() }),
+        ),
+    }
+}
+
+async fn programs_put(Path(id): Path<String>, body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let enabled = body.get("enabled").and_then(Value::as_bool);
+    let mode = serde_json::from_value(body.get("mode").cloned().unwrap_or_default());
+    let (Some(enabled), Ok(mode)) = (enabled, mode) else {
+        return reply(StatusCode::BAD_REQUEST, json!({ "error": "enabled, mode" }));
+    };
+    match tokio::task::spawn_blocking(move || programs::choose(&id, enabled, mode)).await {
+        Ok(Ok(())) => json_ok(json!({ "ok": true })),
+        Ok(Err(e)) => reply(StatusCode::BAD_REQUEST, json!({ "error": e.to_string() })),
+        Err(e) => reply(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "error": e.to_string() }),
+        ),
+    }
+}
+
+async fn programs_icon(Path(id): Path<String>) -> Response {
+    match tokio::task::spawn_blocking(move || programs::icon(&id)).await {
+        Ok(Ok(png)) => (
+            [
+                (header::CONTENT_TYPE, "image/png"),
+                (header::CACHE_CONTROL, "max-age=3600"),
+            ],
+            png,
+        )
+            .into_response(),
+        _ => reply(StatusCode::NOT_FOUND, json!({ "error": "icon" })),
+    }
 }
 
 // ── Storage ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1695,7 +1795,7 @@ async fn storage_export() -> Response {
             tracing::error!("[Storage] Error exportando almacenamiento: {detail}");
             reply(
                 StatusCode::INTERNAL_SERVER_ERROR,
-                json!({ "error": "No se ha podido exportar el almacenamiento." }),
+                json!({ "error": tr!("app.desktop.api.couldntExportTheStorage") }),
             )
         }
     }
@@ -1714,20 +1814,24 @@ async fn storage_import(mut form: Multipart) -> Response {
     let Some((name, bytes)) = file else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "No se ha recibido ningún archivo." }),
+            json!({ "error": tr!("app.desktop.api.noFileWasReceived") }),
         );
     };
     if !name.to_lowercase().ends_with(".zip") {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "El archivo debe ser un ZIP." }),
+            json!({ "error": tr!("app.desktop.api.theFileMustBeAZip") }),
         );
     }
     match tokio::task::spawn_blocking(move || storage::import(&bytes)).await {
-        Ok(Ok(())) => json_ok(json!({
-            "success": true,
-            "message": "El almacenamiento se ha importado correctamente.",
-        })),
+        Ok(Ok(())) => {
+            // The language is the one of this computer, not the one of the copy
+            settings::set_logged(settings::LANGUAGE, crate::i18n::language());
+            json_ok(json!({
+                "success": true,
+                "message": tr!("app.desktop.api.theStorageHasBeenImportedSuccessfully"),
+            }))
+        }
         Ok(Err(e)) => reply(
             StatusCode::INTERNAL_SERVER_ERROR,
             json!({ "error": e.to_string() }),
@@ -1750,13 +1854,13 @@ async fn se_test(body: Bytes) -> Response {
     let Some(jwt) = text(&body, "jwt").filter(|j| !j.is_empty()) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "JWT requerido." }),
+            json!({ "error": tr!("app.desktop.api.jwtRequired") }),
         );
     };
     let Some(platform) = platform_field(&body) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Plataforma no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
         );
     };
     match streamelements::test_connection(platform, jwt).await {
@@ -1770,19 +1874,19 @@ async fn se_connect(body: Bytes) -> Response {
     let Some(jwt) = text(&body, "jwt").filter(|j| !j.is_empty()) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "JWT requerido." }),
+            json!({ "error": tr!("app.desktop.api.jwtRequired") }),
         );
     };
     let Some(platform) = platform_field(&body) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Plataforma no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
         );
     };
     let Some(channel_id) = text(&body, "channelId").filter(|c| !c.is_empty()) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Canal requerido." }),
+            json!({ "error": tr!("app.desktop.api.channelRequired") }),
         );
     };
     let result = async {
@@ -1791,7 +1895,7 @@ async fn se_connect(body: Bytes) -> Response {
             .iter()
             .find(|c| text(c, "_id") == Some(channel_id))
             .ok_or_else(|| {
-                anyhow::anyhow!("El canal seleccionado no pertenece a esta plataforma.")
+                anyhow::anyhow!(tr!("app.desktop.api.theSelectedChannelDoesntBelongToThis"))
             })?;
         settings::set_logged(&settings::se_key(platform, "jwt"), jwt);
         streamelements::save_user(
@@ -1819,7 +1923,7 @@ async fn se_disconnect(body: Bytes) -> Response {
     let Some(platform) = platform_field(&body) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Plataforma no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
         );
     };
     settings::remove(&settings::se_key(platform, "jwt"));
@@ -1833,20 +1937,20 @@ async fn widget_moderation(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
         return reply(
             StatusCode::INTERNAL_SERVER_ERROR,
-            json!({ "error": "No se pudo guardar la URL." }),
+            json!({ "error": tr!("app.desktop.api.couldntSaveTheUrl") }),
         );
     };
     let Some(platform) = platform_field(&body) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Plataforma no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
         );
     };
     let url = text(&body, "url").map(str::trim).unwrap_or_default();
     if !url.is_empty() && !url.starts_with("https://") {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "La URL debe utilizar HTTPS." }),
+            json!({ "error": tr!("app.desktop.api.theUrlMustUseHttps") }),
         );
     }
     let key = settings::se_key(platform, "widget_moderation_url");
@@ -1864,13 +1968,13 @@ async fn widget_moderation_delete(body: Bytes) -> Response {
     let Some(body) = body_json(&body) else {
         return reply(
             StatusCode::INTERNAL_SERVER_ERROR,
-            json!({ "error": "No se pudo eliminar la URL del widget." }),
+            json!({ "error": tr!("app.desktop.api.couldntDeleteTheWidgetUrl") }),
         );
     };
     let Some(platform) = platform_field(&body) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "Plataforma no válida." }),
+            json!({ "error": tr!("app.desktop.api.invalidPlatform") }),
         );
     };
     settings::remove(&settings::se_key(platform, "widget_moderation_url"));
@@ -1886,13 +1990,17 @@ fn html(page: String) -> Response {
 const PAGE_STYLE: &str = "body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111; color: #fff; font-family: Arial, sans-serif; text-align: center; }";
 
 fn success_page(label: &str) -> Response {
+    let language = crate::i18n::language();
+    let title = tr!("app.desktop.login.connected", platform = label);
+    let message = tr!("app.desktop.login.connectedMessage", platform = label);
+    let closes = tr!("app.desktop.login.closes");
     html(format!(
         r#"<!DOCTYPE html>
-<html lang="es">
+<html lang="{language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{label} conectado</title>
+    <title>{title}</title>
     <style>
         {PAGE_STYLE}
         .container {{ padding: 32px; }}
@@ -1902,8 +2010,8 @@ fn success_page(label: &str) -> Response {
 </head>
 <body>
     <div class="container">
-        <h1>{label} conectado correctamente</h1>
-        <p>Esta ventana se cerrará automáticamente.</p>
+        <h1>{message}</h1>
+        <p>{closes}</p>
     </div>
     <script>
         window.setTimeout(() => window.close(), 3000);
@@ -1922,13 +2030,15 @@ fn escape_html(text: &str) -> String {
 
 /// The login window when the connection is rejected (missing permissions): it stays open to read the reason.
 fn rejected_page(label: &str, reason: &str) -> Response {
+    let language = crate::i18n::language();
+    let title = tr!("app.desktop.login.rejected", platform = label);
     html(format!(
         r#"<!DOCTYPE html>
-<html lang="es">
+<html lang="{language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{label} no se ha conectado</title>
+    <title>{title}</title>
     <style>
         {PAGE_STYLE}
         .container {{ max-width: 520px; padding: 32px; }}
@@ -1938,7 +2048,7 @@ fn rejected_page(label: &str, reason: &str) -> Response {
 </head>
 <body>
     <div class="container">
-        <h1>{label} no se ha conectado</h1>
+        <h1>{title}</h1>
         <p>{}</p>
     </div>
 </body>
@@ -1990,12 +2100,13 @@ async fn oauth_callback(
             Ok(missing) if missing.is_empty() => None,
             Ok(missing) => {
                 tracing::warn!("[Kick OAuth] {}", kick::missing_scopes_log(&missing));
-                Some(kick::MISSING_SCOPES_MESSAGE.to_string())
+                Some(kick::missing_scopes_message().to_string())
             }
             Err(e) => {
                 tracing::error!("[{label} OAuth] No se pudieron comprobar los permisos: {e:#}");
-                Some(format!(
-                    "No se ha podido comprobar la cuenta de {label}. Inténtalo de nuevo en unos minutos."
+                Some(tr!(
+                    "app.desktop.api.couldntCheckTheAccountTryAgainIn",
+                    label = label
                 ))
             }
         };
@@ -2106,7 +2217,7 @@ async fn synthesize(message: &str, voice: &str) -> anyhow::Result<Vec<u8>> {
             result
                 .get("error")
                 .and_then(Value::as_str)
-                .unwrap_or("TikTok no devolvió ningún audio.")
+                .unwrap_or(tr!("app.desktop.api.tiktokDidntReturnAnyAudio"))
         ),
     }
 }
@@ -2116,7 +2227,7 @@ async fn tts(body: Bytes) -> Response {
     let Some(message) = text(&body, "text").map(str::trim).filter(|t| !t.is_empty()) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "El texto es obligatorio." }),
+            json!({ "error": tr!("app.desktop.api.theTextIsRequired") }),
         );
     };
     let Some(voice) = text(&body, "voice")
@@ -2125,7 +2236,7 @@ async fn tts(body: Bytes) -> Response {
     else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "La voz es obligatoria." }),
+            json!({ "error": tr!("app.desktop.api.theVoiceIsRequired") }),
         );
     };
     let valid = voices()
@@ -2134,7 +2245,7 @@ async fn tts(body: Bytes) -> Response {
     if !valid {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "error": "La voz seleccionada no es válida." }),
+            json!({ "error": tr!("app.desktop.api.theSelectedVoiceIsNotValid") }),
         );
     }
     match synthesize(message, voice).await {
@@ -2168,13 +2279,13 @@ async fn open_url(body: Bytes) -> Response {
     let Ok(url) = reqwest::Url::parse(url) else {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "ok": false, "error": "URL no válida" }),
+            json!({ "ok": false, "error": tr!("app.desktop.api.invalidUrl") }),
         );
     };
     if url.scheme() != "http" && url.scheme() != "https" {
         return reply(
             StatusCode::BAD_REQUEST,
-            json!({ "ok": false, "error": "Solo se permiten URLs HTTP y HTTPS" }),
+            json!({ "ok": false, "error": tr!("app.desktop.api.onlyHttpAndHttpsUrlsAreAllowed") }),
         );
     }
     match crate::winsys::open_url(url.as_str()) {
@@ -2183,7 +2294,7 @@ async fn open_url(body: Bytes) -> Response {
             tracing::error!("[OpenURL] Error: {e}");
             reply(
                 StatusCode::INTERNAL_SERVER_ERROR,
-                json!({ "ok": false, "error": "No se pudo abrir la URL" }),
+                json!({ "ok": false, "error": tr!("app.desktop.api.couldntOpenTheUrl") }),
             )
         }
     }

@@ -1,8 +1,7 @@
-export interface CustomOverlaySettings {
+import type { CustomDesigns } from "./customDesigns";
+
+export interface CustomOverlaySettings extends CustomDesigns {
     isCustom: boolean;
-    html: string;
-    js: string;
-    css: string;
 }
 
 export const DEFAULT_CUSTOM_OVERLAY_SETTINGS: CustomOverlaySettings = {

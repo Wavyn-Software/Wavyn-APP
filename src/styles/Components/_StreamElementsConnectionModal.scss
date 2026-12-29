@@ -1,7 +1,7 @@
 // src/styles/Components/_StreamElementsConnectionModal.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .streamelements-modal {
   position: relative;

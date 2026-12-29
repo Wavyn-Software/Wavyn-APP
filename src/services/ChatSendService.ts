@@ -1,30 +1,16 @@
 // src/services/ChatSendService.ts
 
-import { Platform } from "@/shared/platform/Platform";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
+import type { SendPlatform, SendResult } from "@wavyn/core/lib/chat/send";
 
-/**
- * Enviar mensajes nuevos al chat con la cuenta conectada de cada plataforma.
- * Solo Twitch y Kick: YouTube necesita un chat en directo activo.
- */
-export const SEND_PLATFORMS = [Platform.Twitch, Platform.Kick] as const;
+import { t } from "@wavyn/core/i18n";
 
-export type SendPlatform = (typeof SEND_PLATFORMS)[number];
-
-/** Límite de caracteres de Twitch y Kick. */
-export const SEND_MAX_LENGTH = 500;
-
-export type SendResult = {
-    platform: Platform;
-    success: boolean;
-    error?: string;
-};
-
+/** Envía un mensaje nuevo al chat con la cuenta conectada de cada plataforma. */
 export async function sendChatMessage(platforms: SendPlatform[], text: string): Promise<SendResult[]> {
     const response = await apiRequest<{ results: SendResult[] }>("/api/chat/send", {
         method: "POST",
         body: { platforms, text },
-        fallbackError: "No se pudo enviar el mensaje."
+        fallbackError: t("app.chatSendService.couldntSendTheMessage")
     });
 
     return response.results;

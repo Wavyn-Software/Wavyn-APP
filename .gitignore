@@ -54,3 +54,10 @@ yarn-error.log*
 
 #release
 /release
+
+# agentes de IA
+.agent/
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md

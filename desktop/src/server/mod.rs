@@ -1,6 +1,8 @@
 //! The server of the app, in this process (it was server/, in Node): the database, the WebSocket of the overlays (5181),
 //! the API (/api, in the router of web.rs) and the connections to StreamElements, Twitch, Kick and YouTube.
 
+use crate::i18n::tr;
+
 pub mod alerts;
 pub mod api;
 pub mod cache;
@@ -14,6 +16,7 @@ pub mod kick;
 pub mod moderation;
 pub mod oauth;
 pub mod pages;
+pub mod programs;
 pub mod redemptions;
 pub mod settings;
 pub mod shared_log;
@@ -100,6 +103,7 @@ pub mod msg {
     pub const APPLICATION_GET_STATUS: &str = "application.get-status";
     pub const APPLICATION_STATUS: &str = "application.status";
     pub const APPLICATION_STATUS_UPDATED: &str = "application.status.updated";
+    pub const LANGUAGE_CHANGED: &str = "application.language-changed";
     pub const UPDATE_AVAILABLE: &str = "application.update-available";
     pub const PLATFORM_DISCONNECTED: &str = "application.platform-disconnected";
 
@@ -145,6 +149,8 @@ pub fn http() -> &'static reqwest::Client {
 
 /// What the server asks of the desktop app: applying the auto-start setting and running the downloaded installer.
 pub trait Host: Send + Sync {
+    /// The texts outside the page (the menu of the tray) are in another language.
+    fn language_changed(&self);
     fn apply_auto_start(&self, enabled: bool);
     fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()>;
     /// The folder of the logs (logs\ of the app).
@@ -216,6 +222,7 @@ pub fn bootstrap(host: Box<dyn Host>) -> anyhow::Result<()> {
         let _ = std::fs::remove_file(paths::database().join(format!("chat-cache.db{suffix}")));
     }
     settings::initialize_defaults()?;
+    settings::set_logged(settings::LANGUAGE, crate::i18n::language());
     Ok(())
 }
 
@@ -323,7 +330,7 @@ pub fn start_update() -> serde_json::Value {
 /// updater runs the installer.
 pub fn install_update(version: Option<&str>) -> anyhow::Result<PathBuf> {
     let installer = update::installer_path()
-        .ok_or_else(|| anyhow::anyhow!("No hay ningún instalador preparado."))?;
+        .ok_or_else(|| anyhow::anyhow!(tr!("desktop.mod.thereIsNoInstallerReady")))?;
     update::mark_installing()?;
     if let Some(host) = host()
         && let Err(e) = host.install_update(&installer, version)

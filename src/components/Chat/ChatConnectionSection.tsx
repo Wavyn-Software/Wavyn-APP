@@ -4,7 +4,8 @@ import { Link2, ShieldCheck } from "lucide-react";
 import { Link } from "react-router";
 import { useState } from "react";
 
-import PanelSection from "@/components/Panel/PanelSection";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import { t } from "@wavyn/core/i18n";
 import { usePanelVariant } from "@/components/Panel/PanelVariant";
 import PlatformConnectionList from "@/components/StreamElements/PlatformConnectionStatus";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
@@ -29,7 +30,7 @@ export default function ChatConnectionSection() {
     return (
         <>
             <PanelSection
-                title="Conexiones"
+                title={t("app.chatConnectionSection.connections")}
                 actions={
                     <>
                         <button
@@ -38,7 +39,7 @@ export default function ChatConnectionSection() {
                             onClick={() => setModerationOpen(true)}
                         >
                             <ShieldCheck size={14} />
-                            Moderación
+                            {t("app.chatConnectionSection.moderation")}
                         </button>
 
                         {/*
@@ -51,12 +52,12 @@ export default function ChatConnectionSection() {
                             className={`panel-button ${disconnected ? "panel-button--primary" : ""}`}
                             title={
                                 disconnected
-                                    ? "Hay plataformas desconectadas: configúralas en el dashboard"
-                                    : "Configurar las conexiones en el dashboard"
+                                    ? t("app.chatConnectionSection.somePlatformsAreDisconnectedSetThem")
+                                    : t("app.chatConnectionSection.setUpTheConnectionsOnThe")
                             }
                         >
                             <Link2 size={14} />
-                            Configurar conexiones
+                            {t("app.chatConnectionSection.setUpConnections")}
                         </Link>
                     </>
                 }

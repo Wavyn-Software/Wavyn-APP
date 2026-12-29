@@ -1,5 +1,6 @@
 // src/components/Alerts/VisualEditor/AlertPreviewPanel.tsx
 
+import { t } from "@wavyn/core/i18n";
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import Alert from "@/components/Alerts/Alert";
 
@@ -7,7 +8,7 @@ import type { AlertView } from "@/shared/models/AlertView";
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
 import { DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
-import { Platform } from "@/shared/platform/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     alertType: StreamElementsEventType;
@@ -64,7 +65,7 @@ export default function AlertPreviewPanel({
 
         payload: {
             message: ["subscribe", "subscribe-prime", "tip", "cheer"].includes(alertType)
-                ? "Este es un mensaje enviado por el usuario, y como se vería en la notificación."
+                ? t("app.alertTestActions.thisIsAMessageSentBy")
                 : undefined
         }
     };
@@ -72,7 +73,7 @@ export default function AlertPreviewPanel({
     return (
         <div className="alert-preview-panel">
             <div className="alert-preview-panel__header">
-                <span>Vista previa</span>
+                <span>{t("app.alertPreviewPanel.preview")}</span>
             </div>
 
             <div className="alert-preview-panel__content">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 /** Margen (px) a partir del cual un mensaje se considera fuera por arriba. */
 const EXIT_THRESHOLD = 10;

@@ -4,9 +4,8 @@ import SourceBadge from "@/components/Chat/SourceBadge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useFont from "@/hooks/useFont";
 import useOverlayChat from "@/hooks/useOverlayChat";
-import type { ChatMessage } from "@/shared/models/ChatMessage";
-import { Platform } from "@/shared/platform/Platform";
-import { getAuthorColor } from "@/lib/colors";
+import { Platform } from "@wavyn/core/shared/Platform";
+import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
 import { customChatData } from "@/lib/customChatData";
 
@@ -14,7 +13,6 @@ const LOCAL_KICK_BADGES = new Set(["bot", "broadcaster", "moderator", "verified"
 
 export default function VerticalChatOverlay() {
     const { messages, settings } = useOverlayChat("vertical-chat", { parseLinks: true });
-    const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
     const containerRef = useRef<HTMLDivElement>(null);
     const itemRefs = useRef(new Map<string, HTMLElement>());
 
@@ -29,17 +27,13 @@ export default function VerticalChatOverlay() {
         weight: settings.messageStyle.fontWeight
     });
 
-    const chronologicalMessages = useMemo(() => [...messages].sort((a, b) => a.timestamp - b.timestamp), [messages]);
+    // Los que ya han salido por el borde superior no vuelven, aunque sigan en la caché del chat.
+    const [goneIds, setGoneIds] = useState<ReadonlySet<string>>(() => new Set());
 
-    useEffect(() => {
-        setDisplayMessages(current => {
-            const currentIds = new Set(current.map(message => message.id));
-            const incoming = chronologicalMessages.filter(message => !currentIds.has(message.id));
-            const liveIds = new Set(chronologicalMessages.map(message => message.id));
-            const retained = current.filter(message => liveIds.has(message.id));
-            return incoming.length ? [...retained, ...incoming] : retained;
-        });
-    }, [chronologicalMessages]);
+    const displayMessages = useMemo(
+        () => messages.filter(message => !goneIds.has(message.id)).sort((a, b) => a.timestamp - b.timestamp),
+        [messages, goneIds]
+    );
 
     // Al empujar los mensajes nuevos, los que salen por el borde superior se retiran del overlay.
     useEffect(() => {
@@ -55,12 +49,17 @@ export default function VerticalChatOverlay() {
                     })
                     .map(message => message.id)
             );
-            if (expiredIds.size) setDisplayMessages(current => current.filter(message => !expiredIds.has(message.id)));
+            if (!expiredIds.size) return;
+
+            // De los que ya no están en la caché no hace falta acordarse.
+            setGoneIds(
+                current => new Set(messages.map(message => message.id).filter(id => current.has(id) || expiredIds.has(id)))
+            );
         };
         const interval = window.setInterval(removeMessagesAboveViewport, 100);
         removeMessagesAboveViewport();
         return () => window.clearInterval(interval);
-    }, [displayMessages]);
+    }, [displayMessages, messages]);
 
     return (
         <main className="overlay-root vertical-chat">

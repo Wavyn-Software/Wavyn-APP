@@ -1,10 +1,12 @@
 // src/components/Chat/ChatPlatformsSection.tsx
 
-import { CHAT_PLATFORMS, platformColorStyle } from "@/lib/chat/platforms";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import PanelSection from "@/components/Panel/PanelSection";
+import { CHAT_PLATFORMS, platformColorStyle } from "@wavyn/core/lib/chat/platforms";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
-import type { ChatPlatformKey } from "@/lib/chat/fragments";
+import type { ChatPlatformKey } from "@wavyn/core/lib/chat/fragments";
+
+import { t } from "@wavyn/core/i18n";
 
 interface Props {
     value: Record<ChatPlatformKey, boolean>;
@@ -14,8 +16,8 @@ interface Props {
 export default function ChatPlatformsSection({ value, onChange }: Readonly<Props>) {
     return (
         <PanelSection
-            title="Plataformas"
-            description="Selecciona las plataformas que aparecerán en el chat."
+            title={t("app.chatPlatformsSection.platforms")}
+            description={t("app.chatPlatformsSection.selectThePlatformsThatWillAppear")}
         >
             <div className="panel-platforms">
                 {CHAT_PLATFORMS.map(({ key, icon, color }) => (

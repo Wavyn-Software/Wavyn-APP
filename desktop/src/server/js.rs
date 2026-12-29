@@ -147,17 +147,19 @@ pub fn compact(mut value: Value) -> Value {
     value
 }
 
-/// `n.toLocaleString("es-ES")`: thousands with a dot from 10.000 (as Intl does for es), up to 3 decimals with a comma.
-pub fn es_number(n: f64) -> String {
+/// `n.toLocaleString()` in the language of the user, up to 3 decimals. In Spanish, thousands with a dot from 10.000 (as
+/// Intl does for es) and the decimals with a comma; in English, 1,000 and 0.5.
+pub fn local_number(n: f64) -> String {
     let whole = n.trunc() as i64;
     let digits = whole.unsigned_abs().to_string();
-    let grouped = if digits.len() <= 4 {
+    let english = crate::i18n::language() == "en";
+    let grouped = if digits.len() <= if english { 3 } else { 4 } {
         digits
     } else {
         let mut out = String::new();
         for (i, c) in digits.chars().enumerate() {
             if i > 0 && (digits.len() - i).is_multiple_of(3) {
-                out.push('.');
+                out.push(if english { ',' } else { '.' });
             }
             out.push(c);
         }
@@ -166,7 +168,7 @@ pub fn es_number(n: f64) -> String {
     let decimals = if n.fract() != 0.0 {
         let fraction = format!("{:.3}", n.fract().abs());
         let fraction = fraction.trim_start_matches('0').trim_end_matches('0');
-        fraction.replace('.', ",")
+        fraction.replace('.', if english { "." } else { "," })
     } else {
         String::new()
     };
@@ -182,11 +184,11 @@ mod tests {
 
     #[test]
     fn spanish_numbers() {
-        assert_eq!(es_number(100.0), "100");
-        assert_eq!(es_number(1000.0), "1000");
-        assert_eq!(es_number(10000.0), "10.000");
-        assert_eq!(es_number(1234567.0), "1.234.567");
-        assert_eq!(es_number(12.5), "12,5");
+        assert_eq!(local_number(100.0), "100");
+        assert_eq!(local_number(1000.0), "1000");
+        assert_eq!(local_number(10000.0), "10.000");
+        assert_eq!(local_number(1234567.0), "1.234.567");
+        assert_eq!(local_number(12.5), "12,5");
     }
     use serde_json::json;
 

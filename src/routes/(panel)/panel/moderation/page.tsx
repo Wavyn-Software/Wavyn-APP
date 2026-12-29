@@ -1,26 +1,29 @@
 // src/routes/(panel)/panel/moderation/page.tsx
 
+import { t } from "@wavyn/core/i18n";
 import { ShieldCheck, ShieldOff, UserCheck } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
-import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import ReconnectButton from "@/components/Layout/ReconnectButton";
+import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
+import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
-import Pagination from "@/components/ui/Pagination";
-import { SkeletonList } from "@/components/ui/Skeleton";
+import Pagination from "@wavyn/core/components/ui/Pagination";
+import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
-import { describeAction } from "@/lib/chat/moderationLog";
+import { toModerationEntry } from "@/lib/chat/moderationLog";
+import ModerationLogList from "@wavyn/core/components/Moderation/ModerationLogList";
 
-import type { ModerationLogEntry, ModerationLogKind, ModerationLogPage } from "@/shared/models/ModerationLogEntry";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
+import type { ModerationLogKind, ModerationLogPage } from "@/shared/models/ModerationLogEntry";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
 
 const PAGE_SIZE = 25;
@@ -32,87 +35,31 @@ const PLATFORM_ICONS: Record<Platform, { icon: SimpleIcon; color: string }> = {
 };
 
 const KINDS: { kind: ModerationLogKind; label: string }[] = [
-    { kind: "all", label: "Todo" },
-    { kind: "sanctions", label: "Sanciones" },
-    { kind: "messages", label: "Mensajes" },
-    { kind: "modes", label: "Modos del chat" }
+    {
+        kind: "all",
+        get label() {
+            return t("app.moderation.all");
+        }
+    },
+    {
+        kind: "sanctions",
+        get label() {
+            return t("userCard.sanctions");
+        }
+    },
+    {
+        kind: "messages",
+        get label() {
+            return t("userCard.messages");
+        }
+    },
+    {
+        kind: "channel",
+        get label() {
+            return t("app.moderation.settings");
+        }
+    }
 ];
-
-const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
-const fullFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "full", timeStyle: "medium" });
-const dayFormat = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
-function dayKey(timestamp: number) {
-    const date = new Date(timestamp);
-
-    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-function dayLabel(timestamp: number) {
-    const now = Date.now();
-
-    if (dayKey(timestamp) === dayKey(now)) return "Hoy";
-    if (dayKey(timestamp) === dayKey(now - 86_400_000)) return "Ayer";
-
-    const label = dayFormat.format(new Date(timestamp));
-
-    return label.charAt(0).toUpperCase() + label.slice(1);
-}
-
-function LogItem({ entry }: Readonly<{ entry: ModerationLogEntry }>) {
-    const { icon: Icon, color, label } = describeAction(entry);
-    const platform = PLATFORM_ICONS[entry.platform];
-    const date = new Date(entry.at);
-
-    // Lo que no es de un usuario (los modos, el modo escudo, vaciar el chat) es de todo el chat.
-    const who = entry.userId ? entry.userName || "Usuario desconocido" : "Todo el chat";
-
-    return (
-        <li
-            className="activity-feed__item"
-            style={{ "--event-color": color } as React.CSSProperties}
-        >
-            <div className="activity-feed__row">
-                <span
-                    className="activity-feed__platform"
-                    title={PLATFORM_LABELS[entry.platform] ?? entry.platform}
-                >
-                    {platform && (
-                        <SimpleIconComponent
-                            icon={platform.icon}
-                            color={platform.color}
-                            size={14}
-                        />
-                    )}
-                </span>
-
-                <div className="activity-feed__badges">
-                    <span className="activity-feed__type">
-                        <Icon size={12} />
-                        {label}
-                    </span>
-                </div>
-
-                <div className="activity-feed__who">
-                    <strong>{who}</strong>
-
-                    {entry.moderator && <span>por {entry.moderator}</span>}
-                </div>
-
-                <div className="activity-feed__meta">
-                    <time
-                        dateTime={date.toISOString()}
-                        title={fullFormat.format(date)}
-                    >
-                        {timeFormat.format(date)}
-                    </time>
-                </div>
-            </div>
-
-            {entry.detail && <p className="activity-feed__message">{entry.detail}</p>}
-        </li>
-    );
-}
 
 /** Quién ha hecho qué en el canal: sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo. */
 export default function ModerationPanel() {
@@ -152,25 +99,15 @@ export default function ModerationPanel() {
     }, [kind, platform, page]);
 
     useEffect(() => {
+        // Carga del servidor: el estado cambia al llegar la respuesta.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void load();
     }, [load]);
 
     // Una acción nueva: se vuelve a leer la página que se está viendo.
     useEvent(MessageType.ModerationLogUpdated, () => void load());
 
-    const groups = useMemo(() => {
-        const result: { key: string; label: string; items: ModerationLogEntry[] }[] = [];
-
-        for (const entry of data?.items ?? []) {
-            const key = dayKey(entry.at);
-            const last = result.at(-1);
-
-            if (last?.key === key) last.items.push(entry);
-            else result.push({ key, label: dayLabel(entry.at), items: [entry] });
-        }
-
-        return result;
-    }, [data]);
+    const entries = useMemo(() => (data?.items ?? []).flatMap(toModerationEntry), [data]);
 
     function filter(change: () => void) {
         change();
@@ -182,7 +119,7 @@ export default function ModerationPanel() {
             <div
                 className="activity-feed__filters"
                 role="group"
-                aria-label="Filtrar por plataforma"
+                aria-label={t("app.activityFeed.filterByPlatform")}
             >
                 <button
                     type="button"
@@ -190,7 +127,7 @@ export default function ModerationPanel() {
                     aria-pressed={platform === null}
                     onClick={() => filter(() => setPlatform(null))}
                 >
-                    Todas
+                    {t("app.moderation.all2")}
                 </button>
 
                 {Object.values(Platform).map(value => (
@@ -214,7 +151,7 @@ export default function ModerationPanel() {
             <div
                 className="activity-feed__filters activity-feed__filters--types"
                 role="group"
-                aria-label="Filtrar por tipo de acción"
+                aria-label={t("app.moderation.filterByActionType")}
             >
                 {KINDS.map(option => (
                     <button
@@ -234,7 +171,7 @@ export default function ModerationPanel() {
     return (
         <PanelPage
             icon={ShieldCheck}
-            title="Moderación"
+            title={t("app.chatConnectionSection.moderation")}
             className="activity-feed moderation-log"
             toolbar={toolbar}
             actions={
@@ -243,25 +180,25 @@ export default function ModerationPanel() {
                         <>
                             <HeaderToggle
                                 active={tool === "unban"}
-                                activeLabel="Desbaneos"
-                                inactiveLabel="Desbaneos"
+                                activeLabel={t("app.moderation.unbans")}
+                                inactiveLabel={t("app.moderation.unbans")}
                                 activeIcon={UserCheck}
                                 inactiveIcon={UserCheck}
-                                title="Solicitudes de desbaneo de Twitch"
+                                title={t("app.moderation.twitchUnbanRequests")}
                                 onToggle={() => toggleTool("unban")}
                             />
                             <HeaderToggle
                                 active={tool === "terms"}
-                                activeLabel="Términos bloqueados"
-                                inactiveLabel="Términos bloqueados"
+                                activeLabel={t("blockedTermsSection.blockedTerms")}
+                                inactiveLabel={t("blockedTermsSection.blockedTerms")}
                                 activeIcon={ShieldOff}
                                 inactiveIcon={ShieldOff}
-                                title="Términos bloqueados del chat de Twitch"
+                                title={t("app.moderation.blockedTermsOfTheTwitchChat")}
                                 onToggle={() => toggleTool("terms")}
                             />
                         </>
                     )}
-                    {data && <span className="panel-pill">{data.total.toLocaleString("es-ES")} acciones</span>}
+                    {data && <span className="panel-pill">{t("app.moderationPanel.actions", { count: data.total })}</span>}
                 </>
             }
         >
@@ -271,11 +208,23 @@ export default function ModerationPanel() {
                         <UnbanRequestsSection
                             kickLink={kickLink}
                             openLink={url => void openExternal(url)}
+                            reconnect={reload => (
+                                <ReconnectButton
+                                    platform={Platform.Twitch}
+                                    onConnected={reload}
+                                />
+                            )}
                         />
                     ) : (
                         <BlockedTermsSection
                             kickLink={kickLink}
                             openLink={url => void openExternal(url)}
+                            reconnect={reload => (
+                                <ReconnectButton
+                                    platform={Platform.Twitch}
+                                    onConnected={reload}
+                                />
+                            )}
                         />
                     )}
                 </div>
@@ -284,34 +233,19 @@ export default function ModerationPanel() {
             {!data && !error ? (
                 <SkeletonList count={8} />
             ) : error && !data?.items.length ? (
-                <p className="panel-empty">No se pudo cargar el historial de moderación.</p>
+                <p className="panel-empty">{t("app.moderation.couldntLoadTheModerationHistory")}</p>
             ) : !data?.items.length ? (
                 <div className="activity-feed__empty">
                     <ShieldCheck size={22} />
                     <span>
                         {kind === "all" && platform === null
-                            ? "Todavía no hay acciones de moderación."
-                            : "Ninguna acción coincide con los filtros."}
+                            ? t("app.moderation.thereAreNoModerationActionsYet")
+                            : t("app.moderation.noActionMatchesTheFilters")}
                     </span>
                 </div>
             ) : (
                 <>
-                    {groups.map(group => (
-                        <Fragment key={group.key}>
-                            <h2 className="activity-feed__day">
-                                <span>{group.label}</span>
-                            </h2>
-
-                            <ul className="activity-feed__list">
-                                {group.items.map(entry => (
-                                    <LogItem
-                                        key={entry.id}
-                                        entry={entry}
-                                    />
-                                ))}
-                            </ul>
-                        </Fragment>
-                    ))}
+                    <ModerationLogList entries={entries} />
 
                     {data.totalPages > 1 && (
                         <div className="activity-feed__pagination">

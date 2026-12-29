@@ -1,6 +1,6 @@
 // src/lib/customChatData.ts
 
-import type { ChatMessage } from "@/shared/models/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 function escapeHtml(value: string) {
     return value

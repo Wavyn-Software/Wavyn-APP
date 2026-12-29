@@ -1,6 +1,6 @@
 // src/hooks/useAutosaveStatus.ts
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export type AutosaveStatusType = "idle" | "saving" | "saved";
 
@@ -13,33 +13,20 @@ export default function useAutosaveStatus(saving: boolean, options: Options = {}
 
     const [status, setStatus] = useState<AutosaveStatusType>("idle");
 
-    const hasSaved = useRef(false);
+    const [previousSaving, setPreviousSaving] = useState(false);
+
+    if (saving !== previousSaving) {
+        setPreviousSaving(saving);
+        setStatus(saving ? "saving" : "saved");
+    }
 
     useEffect(() => {
-        if (saving) {
-            hasSaved.current = true;
+        if (status !== "saved") return;
 
-            setStatus("saving");
+        const timeout = window.setTimeout(() => setStatus("idle"), savedDuration);
 
-            return;
-        }
-
-        if (!hasSaved.current) {
-            return;
-        }
-
-        setStatus("saved");
-
-        const timeout = window.setTimeout(() => {
-            setStatus("idle");
-
-            hasSaved.current = false;
-        }, savedDuration);
-
-        return () => {
-            window.clearTimeout(timeout);
-        };
-    }, [saving, savedDuration]);
+        return () => window.clearTimeout(timeout);
+    }, [status, savedDuration]);
 
     return status;
 }

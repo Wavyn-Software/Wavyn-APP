@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
+
+import { t } from "@wavyn/core/i18n";
 
 export default function useSettings() {
     const [settings, setSettings] = useState<Record<string, string>>({});
@@ -73,7 +75,7 @@ export default function useSettings() {
                     });
 
                     if (!response.ok) {
-                        throw new Error(`No se pudo guardar ${key}`);
+                        throw new Error(t("app.settings.couldntSave", { key }));
                     }
                 })
             );

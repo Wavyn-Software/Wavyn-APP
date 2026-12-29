@@ -2,6 +2,7 @@
 //! (table alerts, type "redemption") and shown in the Multi Chat, where they can be completed or rejected (giving the
 //! points back) if the reward was created by the app of Wavyn.
 
+use crate::i18n::tr;
 use std::collections::HashSet;
 use std::sync::{LazyLock, Mutex};
 
@@ -18,14 +19,6 @@ pub fn register_resolver(platform: &'static str) {
 
 pub fn alert_id(platform: &str, id: &str) -> String {
     format!("redemption:{platform}:{id}")
-}
-
-fn points_label(platform: &str) -> &'static str {
-    if platform == KICK {
-        "puntos"
-    } else {
-        "puntos del canal"
-    }
 }
 
 /// A new redemption.
@@ -94,11 +87,11 @@ pub fn record(platform: &str, event: Event) {
         "timestamp": event.redeemed_at,
         "event": {
             "kind": "redemption",
-            "text": format!(
-                "{display_name} ha reclamado {title} ({} {})",
-                js::es_number(cost),
-                points_label(platform)
-            ),
+            "text": if platform == KICK {
+                tr!("app.desktop.notice.redemption", name = display_name, reward = title, cost = js::local_number(cost))
+            } else {
+                tr!("app.desktop.notice.redemptionTwitch", name = display_name, reward = title, cost = js::local_number(cost))
+            },
             "amount": event.redemption.get("cost"),
             "redemption": event.redemption,
         },
@@ -143,7 +136,12 @@ pub fn update_status(platform: &str, redemption_id: &str, status: &str) {
 pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyhow::Result<()> {
     let alert = alerts::repository::get(&alert_id(platform, redemption_id))
         .filter(|alert| alert.kind == "redemption")
-        .ok_or_else(|| user_error(400, "No se ha encontrado la recompensa reclamada."))?;
+        .ok_or_else(|| {
+            user_error(
+                400,
+                tr!("app.desktop.redemptions.theRedeemedRewardWasNotFound"),
+            )
+        })?;
     let redemption = alert.payload.get("redemption").cloned().unwrap_or_default();
     let status = redemption
         .get("status")
@@ -153,9 +151,9 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
         return Err(user_error(
             400,
             if status == "fulfilled" {
-                "La recompensa reclamada ya está completada."
+                tr!("app.desktop.redemptions.theRedeemedRewardIsAlreadyCompleted")
             } else {
-                "La recompensa reclamada ya está rechazada."
+                tr!("app.desktop.redemptions.theRedeemedRewardIsAlreadyRejected")
             },
         ));
     }
@@ -163,13 +161,17 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
     if redemption.get("manageable").and_then(Value::as_bool) != Some(true) {
         return Err(user_error(
             400,
-            format!(
-                "Esta recompensa no la ha creado Wavyn: {label} solo deja gestionarla desde su propio panel."
+            tr!(
+                "app.desktop.redemptions.thisRewardWasntCreatedByWavynOnly",
+                label = label
             ),
         ));
     }
     if !RESOLVERS.lock().unwrap().contains(platform) {
-        return Err(user_error(400, format!("{label} no está conectado.")));
+        return Err(user_error(
+            400,
+            tr!("app.desktop.redemptions.isNotConnected", label = label),
+        ));
     }
     let complete = action == "complete";
     let reward = js::string_or(redemption.get("rewardId"), "");
@@ -184,7 +186,10 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
             .await
         }
         KICK => super::kick::resolve_redemption(&id, complete).await,
-        _ => Err(user_error(400, format!("{label} no está conectado."))),
+        _ => Err(user_error(
+            400,
+            tr!("app.desktop.redemptions.isNotConnected", label = label),
+        )),
     };
     if let Err(error) = result {
         let verb = if complete { "completar" } else { "rechazar" };
@@ -199,9 +204,11 @@ pub async fn resolve(platform: &str, redemption_id: &str, action: &str) -> anyho
         }
         return Err(user_error(
             400,
-            format!(
-                "No se ha podido {verb} la recompensa reclamada en {label}. Inténtalo de nuevo en unos segundos."
-            ),
+            if complete {
+                tr!("app.desktop.redemptions.completeFailed", platform = label)
+            } else {
+                tr!("app.desktop.redemptions.rejectFailed", platform = label)
+            },
         ));
     }
     update_status(

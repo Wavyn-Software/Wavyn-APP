@@ -1,8 +1,9 @@
 // src/components/Assets/UploadAsset.tsx
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
-import { useToast } from "@/core/toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
+import { t } from "@wavyn/core/i18n";
 import AssetType from "@/shared/models/AssetType";
 
 export interface UploadAssetRef {
@@ -43,14 +44,17 @@ const UploadAsset = forwardRef<UploadAssetRef, Props>(({ type, onUploaded }, ref
             if (!response.ok) {
                 const data = (await response.json().catch(() => null)) as { error?: string } | null;
 
-                throw new Error(data?.error ?? "No se pudo subir el archivo.");
+                throw new Error(data?.error ?? t("app.uploadAsset.couldntUploadTheFile"));
             }
 
             onUploaded();
         } catch (error) {
             console.error("Error subiendo asset:", error);
 
-            toast.error({ title: "No se pudo subir el archivo", message: error instanceof Error ? error.message : undefined });
+            toast.error({
+                title: t("app.uploadAsset.couldntUploadTheFile2"),
+                message: error instanceof Error ? error.message : undefined
+            });
         }
     }
 

@@ -29,7 +29,7 @@
     "[prpto]": {
         "editor.defaultFormatter": "plex.vscode-protolint"
     },
-    "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+    "js/ts.tsdk.path": "node_modules\\@typescript\\native\\lib",
     "tailwindCSS.experimental.classRegex": [["clsx\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]],
     "cSpell.enabled": false,
     "findUnusedExports.detectCircularImports": true,

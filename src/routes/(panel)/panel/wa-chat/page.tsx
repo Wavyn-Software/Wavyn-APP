@@ -2,9 +2,10 @@
 
 import { MessagesSquare } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import ChatOverlayPanel from "@/components/Chat/ChatOverlayPanel";
-import { ColorField, NumberField, OpacityField } from "@/components/Panel/Fields";
-import PanelSection, { PanelGroup } from "@/components/Panel/PanelSection";
+import { ColorField, NumberField, OpacityField } from "@wavyn/core/components/Panel/Fields";
+import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
@@ -20,31 +21,31 @@ export default function WaChatPanel() {
             overlay="wa-chat"
             appearance={
                 <PanelSection
-                    title="Burbujas"
-                    description="Configuración de las burbujas del chat."
+                    title={t("app.chat.bubbles")}
+                    description={t("app.chat.settingsOfTheChatBubbles")}
                 >
                     <div className="panel-grid panel-grid--3">
-                        <PanelGroup title="Burbuja del broadcaster">
+                        <PanelGroup title={t("app.chat.broadcasterBubble")}>
                             <OpacityField {...bind("broadcasterBubbleOpacity")} />
 
                             <ColorField
-                                label="Color del broadcaster"
+                                label={t("app.waChat.broadcasterColor")}
                                 {...bind("broadcasterBubbleColor")}
                             />
                         </PanelGroup>
 
-                        <PanelGroup title="Burbuja de los usuarios">
+                        <PanelGroup title={t("app.chat.userBubble")}>
                             <OpacityField {...bind("viewerBubbleOpacity")} />
 
                             <ColorField
-                                label="Color de usuarios"
+                                label={t("app.waChat.userColor")}
                                 {...bind("viewerBubbleColor")}
                             />
                         </PanelGroup>
 
-                        <PanelGroup title="Mensajes">
+                        <PanelGroup title={t("userCard.messages")}>
                             <ColorField
-                                label="Color del texto de los mensajes"
+                                label={t("app.waChat.messageTextColor")}
                                 {...bind("messageStyle", "fontColor")}
                             />
                         </PanelGroup>
@@ -54,14 +55,14 @@ export default function WaChatPanel() {
             emoteFields={
                 <>
                     <NumberField
-                        label="Altura de los emotes en el mensaje"
+                        label={t("app.chat.emoteHeightInTheMessage")}
                         unit="px"
                         min={1}
                         {...bind("imageHeight")}
                     />
 
                     <NumberField
-                        label="Altura de los emotes de solo emote"
+                        label={t("app.chat.emoteHeightForEmoteOnlyMessages")}
                         unit="px"
                         min={1}
                         {...bind("emoteTypeImageHeight")}
@@ -71,14 +72,14 @@ export default function WaChatPanel() {
             badgeFields={
                 <>
                     <NumberField
-                        label="Altura de los badges del broadcaster"
+                        label={t("app.chat.broadcasterBadgeHeight")}
                         unit="px"
                         min={1}
                         {...bind("broadcasterBadgeHeight")}
                     />
 
                     <NumberField
-                        label="Altura de los badges de los usuarios"
+                        label={t("app.chat.userBadgeHeight")}
                         unit="px"
                         min={1}
                         {...bind("viewerBadgeHeight")}

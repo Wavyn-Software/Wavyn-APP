@@ -6,27 +6,48 @@ import "@/styles/main.scss";
 
 import * as Sentry from "@sentry/react";
 import { type PropsWithChildren, useEffect } from "react";
-import { isRouteErrorResponse, Links, type LinksFunction, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
+import {
+    isRouteErrorResponse,
+    Links,
+    type LinksFunction,
+    Meta,
+    Outlet,
+    Scripts,
+    ScrollRestoration,
+    useLocation
+} from "react-router";
 
+import { resolveLocale, setLocale, t } from "@wavyn/core/i18n";
 import AppReloadListener from "@/components/Layout/AppReloadListener";
-import AppTooltip from "@/components/Layout/AppTooltip";
+import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
 import PagePresence from "@/components/Layout/PagePresence";
 import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectListener";
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
-import { ToastProvider } from "@/core/toast/ToastContext";
+import { ToastProvider } from "@wavyn/core/toast/ToastContext";
 import getMetadata from "@/lib/getMetadata";
+import useEvent from "@/core/events/useEvent";
+import { MessageType } from "@/shared/socket/MessageType";
+import useTranslation from "@wavyn/core/i18n/useTranslation";
 
 export const links: LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 
 /** El documento de todas las páginas (también el que se genera en el build: la aplicación es una SPA). */
 export function Layout({ children }: Readonly<PropsWithChildren>) {
+    const { locale } = useTranslation();
+
     return (
-        <html lang="es" className="h-full antialiased">
+        <html
+            lang={locale}
+            className="h-full antialiased"
+        >
             <head>
                 <meta charSet="utf-8" />
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <meta
+                    name="viewport"
+                    content="width=device-width, initial-scale=1"
+                />
                 <title>Wavyn - APP</title>
                 <Meta />
                 <Links />
@@ -42,6 +63,7 @@ export function Layout({ children }: Readonly<PropsWithChildren>) {
 
 /** El título y la descripción de cada ruta (src/lib/getMetadata.ts). */
 function useRouteMetadata() {
+    const { locale } = useTranslation();
     const { pathname } = useLocation();
 
     useEffect(() => {
@@ -60,10 +82,19 @@ function useRouteMetadata() {
         }
 
         description.setAttribute("content", appMetadata.description);
-    }, [pathname]);
+    }, [pathname, locale]);
+}
+
+/** El idioma se puede cambiar desde otra ventana: los overlays de OBS también lo reciben. */
+function LanguageListener() {
+    useEvent<{ language: string }>(MessageType.LanguageChanged, ({ language }) => setLocale(resolveLocale(language)));
+
+    return null;
 }
 
 export default function App() {
+    const { locale } = useTranslation();
+
     useRouteMetadata();
 
     return (
@@ -77,8 +108,10 @@ export default function App() {
             <AlertProvider>
                 <SocketProvider>
                     <ToastProvider>
+                        <LanguageListener />
                         <PlatformDisconnectListener />
-                        <Outlet />
+                        {/* Al cambiar de idioma se vuelve a montar la página: sus textos se piden al pintarla. */}
+                        <Outlet key={locale} />
                     </ToastProvider>
                 </SocketProvider>
             </AlertProvider>
@@ -101,9 +134,13 @@ export function ErrorBoundary({ error }: Readonly<{ error: unknown }>) {
 
     return (
         <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-            <h1 className="text-xl font-semibold">Ha ocurrido un error inesperado</h1>
-            <button type="button" className="underline" onClick={() => window.location.reload()}>
-                Recargar la página
+            <h1 className="text-xl font-semibold">{t("app.error.title")}</h1>
+            <button
+                type="button"
+                className="underline"
+                onClick={() => window.location.reload()}
+            >
+                {t("app.error.reload")}
             </button>
         </main>
     );

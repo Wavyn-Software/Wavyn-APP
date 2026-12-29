@@ -1,10 +1,11 @@
 // src/services/ChatModerationService.ts
 
-import type { AutoModMessage } from "@/shared/models/AutoModMessage";
-import { PLATFORM_LABELS, Platform } from "@/shared/platform/Platform";
-import { apiRequest } from "@/lib/api";
+import type { ModerationRequest as CoreModerationRequest } from "@wavyn/core/components/MultiChat/useMultiChatActions";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
+import { apiRequest } from "@wavyn/core/lib/api";
 
-export type ModerationAction = "ban" | "timeout" | "warn" | "deleteMessage";
+import { t } from "@wavyn/core/i18n";
 
 const ENDPOINTS: Partial<Record<Platform, string>> = {
     [Platform.Twitch]: "/api/twitch/moderation",
@@ -12,25 +13,8 @@ const ENDPOINTS: Partial<Record<Platform, string>> = {
     [Platform.YouTube]: "/api/youtube/moderation"
 };
 
-/**
- * Acciones de moderación disponibles en cada plataforma.
- */
-const CAPABILITIES: Partial<Record<Platform, readonly ModerationAction[]>> = {
-    [Platform.Twitch]: ["ban", "timeout", "warn", "deleteMessage"],
-    [Platform.Kick]: ["ban", "timeout", "deleteMessage"],
-    [Platform.YouTube]: ["deleteMessage"]
-};
-
 type ModerationRequest =
-    | { action: "ban"; userId: string; reason?: string }
-    | { action: "timeout"; userId: string; duration: number; reason?: string }
-    | { action: "warn"; userId: string; reason: string }
-    | { action: "deleteMessage"; messageId: string }
-    | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY"; heldMessage: AutoModMessage };
-
-export function canModerate(platform: Platform, action: ModerationAction) {
-    return CAPABILITIES[platform]?.includes(action) ?? false;
-}
+    CoreModerationRequest | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY"; heldMessage: AutoModMessage };
 
 /**
  * Envía una acción de moderación a la API de la plataforma.
@@ -40,12 +24,12 @@ export async function moderate(platform: Platform, request: ModerationRequest): 
     const endpoint = ENDPOINTS[platform];
 
     if (!endpoint) {
-        throw new Error(`La moderación no está disponible en ${platform}.`);
+        throw new Error(t("app.chatModerationService.moderationIsNotAvailableOn", { platform }));
     }
 
     await apiRequest(endpoint, {
         method: "POST",
         body: request,
-        fallbackError: `No se pudo completar la acción en ${PLATFORM_LABELS[platform]}.`
+        fallbackError: t("app.chatModerationService.theActionCouldNotBeCompleted", { value: PLATFORM_LABELS[platform] })
     });
 }

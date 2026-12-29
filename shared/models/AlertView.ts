@@ -3,7 +3,7 @@ import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventTyp
 import type { AlertVisualSettings } from "@/shared/models/AlertVisualSettings";
 import type { AlertTtsSettings } from "./AlertTtsSettings";
 import type { CustomOverlaySettings } from "./CustomOverlaySettings";
-import type { Platform } from "@/shared/platform/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export interface AlertView {
     id: string;
@@ -35,5 +35,6 @@ export interface AlertView {
 
     custom: CustomOverlaySettings;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cada tipo de alerta tiene el suyo
     payload: any;
 }

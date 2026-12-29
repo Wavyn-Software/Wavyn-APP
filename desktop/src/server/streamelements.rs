@@ -1,6 +1,7 @@
 //! StreamElements of each platform: the account (JWT, channel, user), its API, the realtime (astro) with the activities
 //! (alerts) and the chat, and the recovery of the activities missed while the app was closed or the realtime was down.
 
+use crate::i18n::tr;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
@@ -107,8 +108,12 @@ fn initialize_sync_point(platform: &str) {
 async fn request(endpoint: &str, platform: &str, token: Option<&str>) -> anyhow::Result<Value> {
     let token = match token {
         Some(token) => token.to_string(),
-        None => jwt(platform)
-            .ok_or_else(|| anyhow::anyhow!("StreamElements JWT de {platform} no configurado."))?,
+        None => jwt(platform).ok_or_else(|| {
+            anyhow::anyhow!(tr!(
+                "app.desktop.streamelements.jwtNotSet",
+                platform = platform
+            ))
+        })?,
     };
     let response = http()
         .get(format!("{API}{endpoint}"))
@@ -192,7 +197,10 @@ pub async fn test_connection(platform: &str, token: &str) -> anyhow::Result<(Val
         channels.len()
     );
     if channels.is_empty() {
-        anyhow::bail!("Este JWT no tiene ningún canal de {platform}.");
+        anyhow::bail!(tr!(
+            "app.desktop.streamelements.thisJwtDoesntHaveAnyChannel",
+            platform = platform
+        ));
     }
     Ok((user, channels))
 }
@@ -573,7 +581,7 @@ async fn run(platform: &'static str, socket: u64, jwt: String, channel: String) 
             connection.recover_on_connect = true;
         }
         connection.error.get_or_insert_with(|| {
-            "Se ha perdido la conexión con StreamElements. Se volverá a intentar automáticamente.".into()
+            tr!("app.desktop.streamelements.theConnectionToStreamelementsWasLostIt").into()
         });
         reset_socket(connection);
         schedule_reconnect(platform, connection);
@@ -600,8 +608,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
             tracing::warn!("[SE:{platform}] Conexión perdida ({e}): se reconecta.");
             with_current(platform, socket, |c| {
                 c.error = Some(
-                    "No se puede conectar con StreamElements. Se volverá a intentar automáticamente."
-                        .into(),
+                    tr!("app.desktop.streamelements.cantConnectToStreamelementsItWillBe").into(),
                 )
             });
             return;
@@ -646,7 +653,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
                     Some(Err(e)) => {
                         tracing::warn!("[SE:{platform}] Conexión perdida ({e}): se reconecta.");
                         with_current(platform, socket, |c| {
-                            c.error = Some("No se puede conectar con StreamElements. Se volverá a intentar automáticamente.".into())
+                            c.error = Some(tr!("app.desktop.streamelements.cantConnectToStreamelementsItWillBe").into())
                         });
                         return;
                     }
@@ -675,7 +682,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
                             tracing::error!("[SE:{platform}] {error} {data}");
                             // The technical detail stays in the log; the users see the dashboard
                             with_current(platform, socket, |c| {
-                                c.error = Some("StreamElements ha rechazado la conexión. Vuelve a conectar la cuenta de StreamElements.".into())
+                                c.error = Some(tr!("app.desktop.streamelements.streamelementsRejectedTheConnectionReconnectTheStreamelements").into())
                             });
                             status::notify_changed();
                             continue;
@@ -704,7 +711,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
                 if awaiting_pong {
                     tracing::warn!("[SE:{platform}] Sin respuesta al ping: se reconecta.");
                     with_current(platform, socket, |c| {
-                        c.error = Some("StreamElements ha dejado de responder. Se volverá a intentar automáticamente.".into())
+                        c.error = Some(tr!("app.desktop.streamelements.streamelementsStoppedRespondingItWillBeRetried").into())
                     });
                     return;
                 }
@@ -715,7 +722,7 @@ async fn session(platform: &'static str, socket: u64, jwt: &str, channel: &str) 
             }
             _ = &mut auth_deadline, if !authenticated => {
                 with_current(platform, socket, |c| {
-                    c.error = Some("StreamElements no responde. Se volverá a intentar automáticamente.".into())
+                    c.error = Some(tr!("app.desktop.streamelements.streamelementsIsNotRespondingItWillBe").into())
                 });
                 return;
             }

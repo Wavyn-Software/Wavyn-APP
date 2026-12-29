@@ -1,6 +1,7 @@
 // shared/models/ModerationLogEntry.ts
 
-import type { Platform } from "@/shared/platform/Platform";
+import type { ModerationCategory } from "@wavyn/core/shared/ModerationLog";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 /** Una acción del historial de moderación del canal (desktop/src/server/viewer.rs). */
 export interface ModerationLogEntry {
@@ -20,8 +21,8 @@ export interface ModerationLogEntry {
     at: number;
 }
 
-/** Los grupos de acciones por los que se filtra el historial. */
-export type ModerationLogKind = "all" | "sanctions" | "messages" | "modes";
+/** Los grupos de acciones por los que se filtra el historial (las categorías de Wavyn-Core), o todas. */
+export type ModerationLogKind = "all" | Exclude<ModerationCategory, "rewards">;
 
 export interface ModerationLogPage {
     items: ModerationLogEntry[];

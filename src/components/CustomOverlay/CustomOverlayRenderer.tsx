@@ -75,7 +75,11 @@ export default function CustomOverlayRenderer({ type, settings, data, live = fal
     const containerRef = useRef<HTMLDivElement | null>(null);
     const serializedData = JSON.stringify(data) ?? "{}";
     const latestData = useRef(serializedData);
-    latestData.current = serializedData;
+
+    // Antes que el efecto que monta el código, que lee este valor.
+    useEffect(() => {
+        latestData.current = serializedData;
+    }, [serializedData]);
 
     // En el modo en directo, los datos no vuelven a montar el código: se leen del último valor al montarlo
     const mountKey = live ? "" : serializedData;
