@@ -14,6 +14,9 @@ export const AppConfig = {
 
     websocket: "ws://localhost:5181",
 
+    /** La descarga de Wavyn - Moderation, que el streamer pasa a sus moderadores. */
+    moderationDownload: "https://bcknd.xtomanuel.dev/wavyn-moderation/download",
+
     overlay: {
         width: 1920,
         height: 1080

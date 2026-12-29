@@ -184,6 +184,51 @@
     }
   }
 
+  // El enlace de Wavyn - Moderation para los moderadores
+  &-share {
+    @include card;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+
+    &-icon {
+      @include icon-tile(34px);
+    }
+
+    &-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    p {
+      margin: 2px 0 0;
+      color: $text-muted;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .copy-button {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      flex-wrap: wrap;
+
+      .copy-button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+
   // ================================================================
   // Componentes
   // ================================================================

@@ -20,6 +20,8 @@ import ChatView, { type ChatViewComposer } from "@wavyn/core/components/MultiCha
 import { CHAT_ACTIONS, useAutoModQueue, usePinnedMessage } from "@/components/MultiChat/multiChatActions";
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
+import CopyButton from "@wavyn/core/components/ui/CopyButton";
+import { AppConfig } from "@/config/app";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
@@ -146,6 +148,14 @@ export default function MultiChatPanel() {
             fluid
             actions={
                 <>
+                    <CopyButton
+                        value={AppConfig.moderationDownload}
+                        label={t("app.moderationLink.label")}
+                        className="multi-chat-panel__share"
+                    >
+                        {t("app.moderationLink.short")}
+                    </CopyButton>
+
                     <HeaderToggle
                         active={showStream}
                         activeLabel={t("app.multiChat.stream")}
