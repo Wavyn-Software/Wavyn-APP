@@ -1,0 +1,145 @@
+<div align="center">
+
+<a href="../../README.md"><img src="flags/en.svg" height="16" alt=""> English</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.es.md"><img src="flags/es.svg" height="16" alt=""> Español</a>
+
+<img src="../../public/icon.png" alt="Logo de Wavyn - APP" width="112">
+
+# Wavyn - APP
+
+Overlays para OBS, alertas y un solo chat para tus directos de Twitch, Kick y YouTube.
+
+[![version](https://img.shields.io/badge/version-1.9.1-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](../../LICENSE)
+
+**[Descargar para Windows](https://bcknd.xtomanuel.dev/wavyn-app/download)** · [Cambios de cada versión](../../CHANGELOG.json) · [Informar de un problema](https://github.com/Wavyn-Software/Wavyn-APP/issues)
+
+</div>
+
+## Qué hace
+
+Wavyn - APP es una aplicación de escritorio para quien emite. Se queda en la bandeja de Windows y sirve los overlays en tu
+propio equipo; en OBS se añaden como fuentes de navegador y sus paneles, como docks.
+
+| Para el directo | Qué muestra |
+| --- | --- |
+| **Alertas** | Los avisos del directo, con imágenes, sonido y texto a voz. |
+| **Chats** | Cuatro formatos: normal, vertical, en una línea y con aspecto de WhatsApp. |
+| **Encuestas y predicciones** | Las de Twitch en curso, con los votos o lo apostado y el resultado. |
+| **Pantallas** | Starting Soon, Be Right Back y Ending. |
+| **Eventos y redes sociales** | Un evento destacado y tus redes, que van rotando. |
+
+| Para ti | Qué puedes hacer |
+| --- | --- |
+| **Multi Chat** | Leer y moderar los chats de las tres plataformas desde un solo sitio. |
+| **Feed de actividad** | Ver todos los eventos, con filtros y búsqueda. |
+| **Moderación** | Consultar quién ha hecho qué: sanciones, mensajes borrados, AutoMod y modos del chat. |
+
+Cada overlay se configura desde la aplicación y los cambios se ven al momento en OBS. Si necesitas más, algunos admiten
+código propio, con un editor incluido y tantos diseños guardados como quieras.
+
+> Lo que se puede hacer en cada plataforma depende de su API. Por ejemplo, las encuestas y las predicciones son solo de Twitch.
+
+## Empezar
+
+1. [Descarga el instalador](https://bcknd.xtomanuel.dev/wavyn-app/download) y ábrelo.
+2. En el **Dashboard**, conecta tus cuentas. Las alertas y el chat llegan a través de StreamElements.
+3. En OBS, añade una fuente de **navegador** con la dirección del overlay:
+
+    | Overlay | Dirección |
+    | --- | --- |
+    | Alertas | `http://localhost:5180/alerts` |
+    | Chat | `http://localhost:5180/chat` |
+    | Chat vertical | `http://localhost:5180/vertical-chat` |
+    | Chat en una línea | `http://localhost:5180/lineal-chat` |
+    | Chat de WhatsApp | `http://localhost:5180/wa-chat` |
+    | Encuestas | `http://localhost:5180/polls` |
+    | Predicciones | `http://localhost:5180/predictions` |
+    | Redes sociales | `http://localhost:5180/social-media` |
+    | Evento | `http://localhost:5180/event` |
+    | Pantallas | `http://localhost:5180/starting-soon`, `/be-right-back` y `/ending` |
+
+4. Para tener un panel dentro de OBS, añade un **dock de navegador** con `http://localhost:5180/panel/` y el nombre de la
+   sección; por ejemplo, `http://localhost:5180/panel/multi-chat`.
+
+En los ajustes puedes elegir qué programas se abren con Wavyn (OBS, Streamer.bot, Discord...) y cómo: en una ventana,
+maximizados, minimizados o en la barra de notificaciones, si el programa lo permite. Los que ya estén abiertos no se tocan.
+
+La aplicación tiene que estar abierta para que funcionen los overlays. Avisa cuando hay una versión nueva y se actualiza
+desde la página **Actualización**, sin perder los datos.
+
+## Tus datos
+
+Los ajustes, el historial y las cuentas se guardan en tu equipo, en `%APPDATA%\Wavyn-APP`. Los registros están en
+`%APPDATA%\Wavyn - APP\logs`.
+
+La aplicación usa además el servidor de Wavyn (`bcknd.xtomanuel.dev`), cuyo código no es público, para conectar las cuentas,
+recibir los eventos de Kick, buscar actualizaciones y compartir el historial de moderación con los moderadores de tu canal.
+Esto último se puede desactivar en los ajustes.
+
+Si la aplicación falla, envía el error a [Sentry](https://sentry.io/), con su versión y la de Windows, para poder corregirlo.
+
+## Desarrollo
+
+Necesitas Windows, [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/), [Rust](https://rustup.rs/) y las Visual Studio
+Build Tools.
+
+```bash
+git clone -b dev https://github.com/Wavyn-Software/Wavyn-APP.git
+cd Wavyn-APP
+pnpm install
+pnpm desktop:dev
+```
+
+`pnpm desktop:dev` abre la aplicación sin instalarla. La interfaz se recarga al cambiarla y la parte de Rust se vuelve a
+compilar sola.
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm typecheck` | Comprueba los tipos de la interfaz. |
+| `pnpm build` | Compila la interfaz en `build/client`. |
+| `pnpm server-data` | Pasa al servidor los ajustes por defecto y las voces. Hay que ejecutarlo al cambiarlos en `shared/`. |
+| `cargo test` (en `desktop/`) | Ejecuta los tests de la aplicación de escritorio. |
+| `pnpm desktop:package` | Crea el instalador en `release/`. Necesita NSIS: `winget install NSIS.NSIS`. |
+
+### Cómo está hecha
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/` | La interfaz: una SPA de React Router, con los overlays, los paneles y la configuración. |
+| `desktop/` | La aplicación, en Rust: la ventana, la bandeja y las actualizaciones. |
+| `desktop/src/server/` | El servidor, dentro del mismo exe: las conexiones con las plataformas, la base de datos SQLite, la API (`/api`, puerto 5180) y el WebSocket de los overlays (puerto 5181). |
+| `desktop/src/server/programs/` | Los programas que se abren con Wavyn. Para añadir uno, `catalog.rs`. |
+| `shared/` | Los modelos y los ajustes por defecto de los overlays. |
+| `installer/` | El instalador de NSIS. |
+
+Los componentes comunes con las demás aplicaciones están en [Wavyn - Core](https://github.com/Wavyn-Software/Wavyn-Core).
+
+## Colaborar
+
+Los errores y las ideas, en [issues](https://github.com/Wavyn-Software/Wavyn-APP/issues). Para un cambio de código, abre un
+pull request hacia `dev` después de pasar `pnpm typecheck` y `pnpm build`; si tocas `desktop/`, también `cargo fmt`,
+`cargo clippy` y `cargo test`.
+
+<details>
+<summary>Publicar una versión (mantenedores)</summary>
+
+Cada push a `dev` sube la versión con GitHub Actions según los mensajes de los commits, y crea la etiqueta y la release. Con
+`[skip ci]` en el mensaje no lo hace.
+
+El changelog sale en todos los idiomas: en español, el asunto del commit; en inglés, una línea al final del mensaje:
+
+```text
+feat(chat): emotes de 7TV en el Multi Chat
+
+Changelog-en: feat(chat): 7TV emotes in the Multi Chat
+```
+
+`pnpm desktop:dist` integra `dev` en `main`, crea el instalador, lo sube y avisa a las aplicaciones abiertas. Usa estas
+variables de `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `REDIS_WS_URL` y `REDIS_TOKEN`.
+
+</details>
+
+## Licencia
+
+[GPL-3.0](../../LICENSE). El nombre y el logo de Wavyn, y las imágenes y marcas de otras plataformas (los bits de Twitch y las
+insignias de Kick, por ejemplo), no están incluidos: son de sus dueños.
