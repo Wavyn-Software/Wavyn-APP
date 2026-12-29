@@ -16,6 +16,7 @@ pub mod kick;
 pub mod moderation;
 pub mod oauth;
 pub mod pages;
+pub mod programs;
 pub mod redemptions;
 pub mod settings;
 pub mod shared_log;

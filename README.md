@@ -59,6 +59,9 @@ código propio, con un editor incluido y tantos diseños guardados como quieras.
 4. Para tener un panel dentro de OBS, añade un **dock de navegador** con `http://localhost:5180/panel/` y el nombre de la
    sección; por ejemplo, `http://localhost:5180/panel/multi-chat`.
 
+En los ajustes puedes elegir qué programas se abren con Wavyn (OBS, Streamer.bot, Discord...) y cómo: en una ventana,
+maximizados, minimizados o en la barra de notificaciones, si el programa lo permite. Los que ya estén abiertos no se tocan.
+
 La aplicación tiene que estar abierta para que funcionen los overlays. Avisa cuando hay una versión nueva y se actualiza
 desde la página **Actualización**, sin perder los datos.
 
@@ -103,6 +106,7 @@ compilar sola.
 | `src/` | La interfaz: una SPA de React Router, con los overlays, los paneles y la configuración. |
 | `desktop/` | La aplicación, en Rust: la ventana, la bandeja y las actualizaciones. |
 | `desktop/src/server/` | El servidor, dentro del mismo exe: las conexiones con las plataformas, la base de datos SQLite, la API (`/api`, puerto 5180) y el WebSocket de los overlays (puerto 5181). |
+| `desktop/src/server/programs/` | Los programas que se abren con Wavyn. Para añadir uno, `catalog.rs`. |
 | `shared/` | Los modelos y los ajustes por defecto de los overlays. |
 | `installer/` | El instalador de NSIS. |
 

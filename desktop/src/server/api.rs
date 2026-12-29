@@ -10,13 +10,13 @@ use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Multipart, Path, Query};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{any, delete, get, patch, post};
+use axum::routing::{any, delete, get, patch, post, put};
 use serde_json::{Value, json};
 
 use super::{
     BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, commands, db, host, http,
-    is_platform, js, kick, oauth, pages, redemptions, settings, status, storage, streamelements,
-    twitch, update, viewer, youtube,
+    is_platform, js, kick, oauth, pages, programs, redemptions, settings, status, storage,
+    streamelements, twitch, update, viewer, youtube,
 };
 
 type Params = Query<std::collections::HashMap<String, String>>;
@@ -56,6 +56,9 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/open-url", post(open_url))
         .route("/api/platforms/check", post(platforms_check))
         .route("/api/platforms/reconnect", post(platforms_reconnect))
+        .route("/api/programs", get(programs_list))
+        .route("/api/programs/{id}", put(programs_put))
+        .route("/api/programs/{id}/icon", get(programs_icon))
         .route("/api/redemptions", post(redemption))
         .route("/api/rewards", get(rewards))
         .route("/api/settings", get(settings_list).put(settings_put))
@@ -1705,6 +1708,49 @@ async fn settings_put(body: Bytes) -> Response {
         host.apply_auto_start(value == "true");
     }
     json_ok(json!({ "ok": true }))
+}
+
+// ── Programs ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+async fn programs_list() -> Response {
+    match tokio::task::spawn_blocking(programs::list).await {
+        Ok(list) => no_store(json_ok(json!(list))),
+        Err(e) => reply(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "error": e.to_string() }),
+        ),
+    }
+}
+
+async fn programs_put(Path(id): Path<String>, body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let enabled = body.get("enabled").and_then(Value::as_bool);
+    let mode = serde_json::from_value(body.get("mode").cloned().unwrap_or_default());
+    let (Some(enabled), Ok(mode)) = (enabled, mode) else {
+        return reply(StatusCode::BAD_REQUEST, json!({ "error": "enabled, mode" }));
+    };
+    match tokio::task::spawn_blocking(move || programs::choose(&id, enabled, mode)).await {
+        Ok(Ok(())) => json_ok(json!({ "ok": true })),
+        Ok(Err(e)) => reply(StatusCode::BAD_REQUEST, json!({ "error": e.to_string() })),
+        Err(e) => reply(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "error": e.to_string() }),
+        ),
+    }
+}
+
+async fn programs_icon(Path(id): Path<String>) -> Response {
+    match tokio::task::spawn_blocking(move || programs::icon(&id)).await {
+        Ok(Ok(png)) => (
+            [
+                (header::CONTENT_TYPE, "image/png"),
+                (header::CACHE_CONTROL, "max-age=3600"),
+            ],
+            png,
+        )
+            .into_response(),
+        _ => reply(StatusCode::NOT_FOUND, json!({ "error": "icon" })),
+    }
 }
 
 // ── Storage ──────────────────────────────────────────────────────────────────────────────────────────────────────────

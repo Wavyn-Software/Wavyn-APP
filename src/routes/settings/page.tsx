@@ -1,18 +1,19 @@
 // src/routes/settings/page.tsx
 
-import { Download, Upload } from "lucide-react";
-import { type ReactNode, useCallback, useRef, useState } from "react";
-
-import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
-import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import { Switch, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
+
+import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
 import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
-import { useToast } from "@wavyn/core/toast/ToastContext";
-
 import { t } from "@wavyn/core/i18n";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import { Download, Upload } from "lucide-react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
+import { AppConfig } from "@/config/app";
+import ProgramsList from "@/components/Settings/ProgramsList";
 import useSettings from "@/hooks/useSettings";
-
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 const TOGGLES = [
@@ -251,109 +252,127 @@ export default function SettingsPage() {
             />
 
             <div className="settings-page-workspace">
-                <SettingsSection
-                    eyebrow={t("app.connectionsOverview.application")}
-                    title={t("app.settings.generalSettings")}
-                >
-                    {settingsLoading ? (
-                        <SkeletonList
-                            count={TOGGLES.length}
-                            height={60}
-                        />
-                    ) : (
-                        TOGGLES.map(toggle => (
-                            <SettingsOption
-                                key={toggle.key}
-                                title={toggle.title}
-                                description={toggle.description}
-                            >
-                                <Switch
-                                    checked={settings[toggle.key] === "true"}
-                                    disabled={settingsSaving}
-                                    onChange={checked => changeSetting(toggle.key, String(checked))}
-                                />
-                            </SettingsOption>
-                        ))
-                    )}
-
-                    <SettingsOption
-                        title={t("app.settings.language")}
-                        description={t("app.settings.languageDescription")}
+                <div className="settings-page-column">
+                    <SettingsSection
+                        eyebrow={t("app.connectionsOverview.application")}
+                        title={t("app.settings.generalSettings")}
                     >
-                        <LanguageSelect />
-                    </SettingsOption>
-                </SettingsSection>
-
-                <SettingsSection
-                    eyebrow={t("app.getMetadata.alerts")}
-                    title={t("app.settings.playback")}
-                >
-                    <SettingsOption
-                        title={t("app.settings.resumeWhenTheStreamStarts")}
-                        description={t("app.settings.secondsOfStreamOnTwitchOr")}
-                    >
-                        <div className="settings-option-number">
-                            <UnitNumberInput
-                                unit="s"
-                                min={0}
-                                step={30}
-                                value={Number(settings[SettingsKey.ALERTS_AUTO_RESUME_SECONDS]) || 0}
-                                disabled={settingsLoading}
-                                onChange={seconds =>
-                                    changeSetting(
-                                        SettingsKey.ALERTS_AUTO_RESUME_SECONDS,
-                                        String(Math.max(0, Math.round(seconds) || 0))
-                                    )
-                                }
+                        {settingsLoading ? (
+                            <SkeletonList
+                                count={TOGGLES.length}
+                                height={60}
                             />
-                        </div>
-                    </SettingsOption>
-                </SettingsSection>
+                        ) : (
+                            TOGGLES.map(toggle => (
+                                <SettingsOption
+                                    key={toggle.key}
+                                    title={toggle.title}
+                                    description={toggle.description}
+                                >
+                                    <Switch
+                                        checked={settings[toggle.key] === "true"}
+                                        disabled={settingsSaving}
+                                        onChange={checked => changeSetting(toggle.key, String(checked))}
+                                    />
+                                </SettingsOption>
+                            ))
+                        )}
 
-                <SettingsSection
-                    eyebrow={t("app.settings.data")}
-                    title={t("app.settings.storage")}
-                >
-                    <SettingsOption
-                        title={t("app.settings.exportStorage")}
-                        description={t("app.settings.exportsTheWavynAPPDataFolder")}
-                    >
-                        <button
-                            type="button"
-                            className="panel-button"
-                            disabled={storageExporting || storageImporting}
-                            onClick={exportStorage}
+                        <SettingsOption
+                            title={t("app.settings.language")}
+                            description={t("app.settings.languageDescription")}
                         >
-                            <Download size={14} />
+                            <LanguageSelect />
+                        </SettingsOption>
+                    </SettingsSection>
 
-                            {storageExporting ? t("app.settings.exporting") : t("app.settings.export")}
-                        </button>
-                    </SettingsOption>
-
-                    <SettingsOption
-                        title={t("app.settings.importStorage")}
-                        description={t("app.settings.restoresAWavynAPPZIPBackup")}
+                    <SettingsSection
+                        eyebrow={t("app.getMetadata.alerts")}
+                        title={t("app.settings.playback")}
                     >
-                        <button
-                            type="button"
-                            className="panel-button"
-                            disabled={storageExporting || storageImporting}
-                            onClick={selectImportFile}
+                        <SettingsOption
+                            title={t("app.settings.resumeWhenTheStreamStarts")}
+                            description={t("app.settings.secondsOfStreamOnTwitchOr")}
                         >
-                            <Upload size={14} />
+                            <div className="settings-option-number">
+                                <UnitNumberInput
+                                    unit="s"
+                                    min={0}
+                                    step={30}
+                                    value={Number(settings[SettingsKey.ALERTS_AUTO_RESUME_SECONDS]) || 0}
+                                    disabled={settingsLoading}
+                                    onChange={seconds =>
+                                        changeSetting(
+                                            SettingsKey.ALERTS_AUTO_RESUME_SECONDS,
+                                            String(Math.max(0, Math.round(seconds) || 0))
+                                        )
+                                    }
+                                />
+                            </div>
+                        </SettingsOption>
+                    </SettingsSection>
 
-                            {storageImporting ? t("app.settings.importing") : t("app.settings.import")}
-                        </button>
+                    <SettingsSection
+                        eyebrow={t("app.settings.data")}
+                        title={t("app.settings.storage")}
+                    >
+                        <SettingsOption
+                            title={t("app.settings.exportStorage")}
+                            description={t("app.settings.exportsTheWavynAPPDataFolder")}
+                        >
+                            <button
+                                type="button"
+                                className="panel-button"
+                                disabled={storageExporting || storageImporting}
+                                onClick={exportStorage}
+                            >
+                                <Download size={14} />
 
-                        <input
-                            ref={importInputRef}
-                            type="file"
-                            accept=".zip,application/zip"
-                            hidden
-                            onChange={handleImportFile}
-                        />
-                    </SettingsOption>
-                </SettingsSection>
+                                {storageExporting ? t("app.settings.exporting") : t("app.settings.export")}
+                            </button>
+                        </SettingsOption>
+
+                        <SettingsOption
+                            title={t("app.settings.importStorage")}
+                            description={t("app.settings.restoresAWavynAPPZIPBackup")}
+                        >
+                            <button
+                                type="button"
+                                className="panel-button"
+                                disabled={storageExporting || storageImporting}
+                                onClick={selectImportFile}
+                            >
+                                <Upload size={14} />
+
+                                {storageImporting ? t("app.settings.importing") : t("app.settings.import")}
+                            </button>
+
+                            <input
+                                ref={importInputRef}
+                                type="file"
+                                accept=".zip,application/zip"
+                                hidden
+                                onChange={handleImportFile}
+                            />
+                        </SettingsOption>
+                    </SettingsSection>
+                </div>
+
+                <div className="settings-page-column">
+                    <SettingsSection
+                        eyebrow="Streaming"
+                        title={t("app.programs.title")}
+                    >
+                        <ProgramsList />
+                    </SettingsSection>
+
+                    <SettingsSection
+                        eyebrow={t("app.connectionsOverview.application")}
+                        title={t("app.settings.version")}
+                    >
+                        <UpdateLinks version={AppConfig.version} />
+                    </SettingsSection>
+                </div>
             </div>
 
             <ConfirmModal
