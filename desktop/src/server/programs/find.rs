@@ -1,12 +1,13 @@
 //! Which programs of the catalog are in this computer: in the list of installed programs of Windows, in the shortcuts of
-//! the start menu and the desktop, in the Microsoft Store, or running right now (the ones that aren't installed: a
-//! folder anywhere).
+//! the start menu and the desktop, in the Microsoft Store, running right now, or among the ones Windows remembers having
+//! run (the ones that aren't installed, as Streamer.bot: a folder anywhere).
 
 use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-use windows::Win32::Foundation::CloseHandle;
+use windows::Win32::Foundation::{CloseHandle, FILETIME};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, IPersistFile,
     STGM_READ,
@@ -14,10 +15,13 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
+use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
 use windows::Win32::System::Threading::{
-    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    GetProcessTimes, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    QueryFullProcessImageNameW,
 };
 use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+use windows::Win32::UI::WindowsAndMessaging::{GetShellWindow, GetWindowThreadProcessId};
 use windows::core::{HSTRING, Interface, PWSTR};
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
@@ -94,6 +98,27 @@ fn process_path(id: u32) -> Option<PathBuf> {
     Some(PathBuf::from(wide(&path[..length as usize])))
 }
 
+/// How long ago the desktop of this session started. Not the computer: with the fast startup of Windows, turning it off
+/// doesn't reset that count.
+pub fn session_age() -> Option<Duration> {
+    let ticks =
+        |time: FILETIME| u64::from(time.dwHighDateTime) << 32 | u64::from(time.dwLowDateTime);
+    let mut started = FILETIME::default();
+    let (mut exit, mut kernel, mut user) = Default::default();
+    let now = unsafe {
+        let mut id = 0;
+        GetWindowThreadProcessId(GetShellWindow(), Some(&mut id));
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id).ok()?;
+        let result = GetProcessTimes(process, &mut started, &mut exit, &mut kernel, &mut user);
+        let _ = CloseHandle(process);
+        result.ok()?;
+        GetSystemTimeAsFileTime()
+    };
+    // In units of 100 ns
+    let age = ticks(now).saturating_sub(ticks(started));
+    Some(Duration::from_micros(age / 10))
+}
+
 /// `"C:\Folder\app.exe",0`, as the registry has it.
 fn clean(value: &str) -> &str {
     let value = value.trim();
@@ -141,7 +166,7 @@ fn installed_folders() -> Vec<PathBuf> {
     folders
 }
 
-fn shortcuts(folder: &Path, depth: u8, found: &mut Vec<PathBuf>) {
+pub fn shortcuts(folder: &Path, depth: u8, found: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
         let path = entry.path();
         if path.is_dir() {
@@ -182,7 +207,7 @@ fn shortcut_targets() -> Vec<PathBuf> {
     links.iter().filter_map(|link| target(link).ok()).collect()
 }
 
-fn target(link: &Path) -> windows::core::Result<PathBuf> {
+pub fn target(link: &Path) -> windows::core::Result<PathBuf> {
     let mut path = [0u16; 1024];
     unsafe {
         let shell: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
@@ -229,6 +254,55 @@ fn files_in(folders: &[PathBuf]) -> HashMap<String, PathBuf> {
     found
 }
 
+/// The programs Windows remembers having run, wherever they are: the names it shows for them, and the ones its
+/// compatibility assistant has seen.
+fn remembered() -> Vec<PathBuf> {
+    const NAMES: &str =
+        r"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache";
+    const SEEN: &str = r"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant\Store";
+    [NAMES, SEEN]
+        .into_iter()
+        .filter_map(|key| RegKey::predef(HKEY_CURRENT_USER).open_subkey(key).ok())
+        .flat_map(|key| {
+            let values: Vec<_> = key.enum_values().flatten().collect();
+            values
+        })
+        .filter_map(|(name, _)| remembered_path(&name))
+        .collect()
+}
+
+/// `E:\Folder\app.exe.FriendlyAppName`, or without the ending. None for the ones that can't be opened from there: the
+/// packages of the Microsoft Store, what was run inside a zip, and the network, that can take long to answer.
+fn remembered_path(value: &str) -> Option<PathBuf> {
+    let path = value
+        .strip_suffix(".FriendlyAppName")
+        .or_else(|| value.strip_suffix(".ApplicationCompany"))
+        .unwrap_or(value);
+    let lower = path.to_lowercase();
+    let usable = lower.ends_with(".exe")
+        && !lower.starts_with(r"\\")
+        && !lower.contains(r"\windowsapps\")
+        && !lower.contains(r"\appdata\local\temp\");
+    usable.then(|| PathBuf::from(path))
+}
+
+/// The one of a program among the remembered. If there are several copies, the newest.
+fn remembered_file(program: &Program, remembered: &[PathBuf]) -> Option<PathBuf> {
+    remembered
+        .iter()
+        .filter(|path| {
+            path.file_name().is_some_and(|name| {
+                program
+                    .files
+                    .iter()
+                    .any(|file| name.eq_ignore_ascii_case(file))
+            })
+        })
+        .filter(|path| path.is_file())
+        .max_by_key(|path| path.metadata().and_then(|data| data.modified()).ok())
+        .cloned()
+}
+
 /// The executable of a program with an updater: in a folder for each version, `app-1.2.3`.
 pub fn newest(folder: &Path, file: &str) -> Option<PathBuf> {
     std::fs::read_dir(folder)
@@ -256,6 +330,7 @@ pub fn all() -> HashMap<&'static str, Place> {
         }
     }
     let packages = store_packages();
+    let remembered = remembered();
     let running = processes();
     let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
 
@@ -283,6 +358,7 @@ pub fn all() -> HashMap<&'static str, Place> {
             .iter()
             .filter(|process| program.is(process))
             .find_map(|process| process_path(process.id))
+            .or_else(|| remembered_file(program, &remembered))
             .map(Place::File)
     };
     CATALOG
@@ -315,11 +391,54 @@ mod tests {
     }
 
     #[test]
+    fn the_ones_windows_remembers() {
+        let bot = PathBuf::from(r"E:\Streamer.bot\Streamer.bot.exe");
+        for value in [
+            r"E:\Streamer.bot\Streamer.bot.exe",
+            r"E:\Streamer.bot\Streamer.bot.exe.FriendlyAppName",
+            r"E:\Streamer.bot\Streamer.bot.exe.ApplicationCompany",
+        ] {
+            assert_eq!(remembered_path(value).as_ref(), Some(&bot));
+        }
+        for value in [
+            "LangID",
+            r"\\nas\Streamer.bot.exe",
+            r"C:\Program Files\WindowsApps\SpotifyAB\Spotify.exe",
+            r"C:\Users\a\AppData\Local\Temp\Temp1_bot.zip\Streamer.bot.exe",
+        ] {
+            assert_eq!(remembered_path(value), None, "{value}");
+        }
+    }
+
+    #[test]
+    fn the_newest_copy_that_exists() {
+        let root = std::env::temp_dir().join(format!("wavyn-remembered-{}", std::process::id()));
+        let copy = |folder: &str| root.join(folder).join("streamer.bot.EXE");
+        let now = std::time::SystemTime::now();
+        for (folder, age) in [("old", 100), ("new", 1)] {
+            std::fs::create_dir_all(root.join(folder)).unwrap();
+            let file = std::fs::File::create(copy(folder)).unwrap();
+            file.set_modified(now - Duration::from_secs(age)).unwrap();
+        }
+        let program = super::super::catalog::find("streamerbot").unwrap();
+        let list = [
+            copy("new"),
+            copy("old"),
+            copy("deleted"),
+            root.join("x.exe"),
+        ];
+        let found = remembered_file(program, &list);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(found, Some(copy("new")));
+    }
+
+    #[test]
     #[ignore = "muestra los de este equipo"]
     fn the_ones_here() {
         let started = std::time::Instant::now();
         let mut found: Vec<_> = all().into_iter().collect();
         found.sort_by_key(|(id, _)| *id);
         println!("{found:#?}\n{:?}", started.elapsed());
+        println!("Sesión iniciada hace {:?}", session_age());
     }
 }

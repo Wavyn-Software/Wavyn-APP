@@ -2,12 +2,14 @@
 //!
 //! - `catalog`: the programs, and what each one accepts.
 //! - `find`: which ones are in this computer, and which are running.
+//! - `startup`: which ones Windows opens by itself.
 //! - `window`: their window while they open.
 //! - `icon`: their icon, for the page.
 
 mod catalog;
 mod find;
 mod icon;
+mod startup;
 mod window;
 
 use std::collections::BTreeMap;
@@ -16,7 +18,6 @@ use std::time::Duration;
 
 use anyhow::Context;
 use serde::{Deserialize, Serialize};
-use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     SHOW_WINDOW_CMD, SW_SHOWMAXIMIZED, SW_SHOWMINNOACTIVE, SW_SHOWNORMAL,
@@ -29,9 +30,8 @@ use super::settings;
 
 /// The programs chosen, in JSON: their identifier and how they open.
 const SETTING: &str = "application.programs";
-/// Windows opens its own programs during this time.
+/// Windows opens its own programs during this time, from the start of the session.
 const STARTING: Duration = Duration::from_secs(180);
-const WAIT: Duration = Duration::from_secs(20);
 /// What the next one waits for each program to finish opening, at most.
 const TURN: Duration = Duration::from_secs(10);
 
@@ -39,7 +39,7 @@ const TURN: Duration = Duration::from_secs(10);
 struct Choice {
     enabled: bool,
     mode: Mode,
-    /// Where it was: the ones that aren't installed are only found while they run.
+    /// Where it was: Windows can forget the ones that aren't installed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     file: Option<PathBuf>,
 }
@@ -123,6 +123,15 @@ pub fn icon(id: &str) -> anyhow::Result<Vec<u8>> {
     icon::png(&place.with_context(|| id.to_string())?, program.files[0])
 }
 
+fn is_open(program: &Program) -> bool {
+    find::processes().iter().any(|process| program.is(process))
+}
+
+/// Whether the session has just started, and Windows is still opening its programs.
+fn starting() -> bool {
+    find::session_age().is_some_and(|age| age < STARTING)
+}
+
 /// Opens the chosen programs that aren't open yet. The others stay as they are.
 pub async fn open_chosen() {
     let mut chosen = choices();
@@ -130,19 +139,27 @@ pub async fn open_chosen() {
     if chosen.is_empty() {
         return;
     }
-    // Windows may be about to open some of them by itself: twice, some show their window
-    if Duration::from_millis(unsafe { GetTickCount64() }) < STARTING {
-        tokio::time::sleep(WAIT).await;
-    }
-    let Ok(mut places) = tokio::task::spawn_blocking(find::all).await else {
+    let Ok((mut places, startup)) =
+        tokio::task::spawn_blocking(|| (find::all(), startup::read())).await
+    else {
         return;
     };
-    let running = find::processes();
-    for (id, choice) in chosen {
-        let Some(program) = catalog::find(&id) else {
-            continue;
-        };
-        if running.iter().any(|process| program.is(process)) {
+    let mut chosen: Vec<_> = chosen
+        .into_iter()
+        .filter_map(|(id, choice)| {
+            let program = catalog::find(&id)?;
+            Some((startup.opens(program), program, choice))
+        })
+        .collect();
+    // The ones Windows opens by itself, at the end: they have to wait
+    chosen.sort_by_key(|(by_windows, ..)| *by_windows);
+    for (by_windows, program, choice) in chosen {
+        // Opened by both, they would be twice
+        while by_windows && !is_open(program) && starting() {
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+        // Now, not before the first one: the others take their time, and it may have been opened meanwhile
+        if is_open(program) {
             tracing::info!("[Programs] {} ya está abierto.", program.name);
             continue;
         }
