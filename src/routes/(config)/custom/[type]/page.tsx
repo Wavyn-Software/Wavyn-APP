@@ -7,7 +7,6 @@ import { type ReactNode, useState } from "react";
 
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomDesignField from "@/components/CustomOverlay/CustomDesignField";
-import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
 import { PanelField } from "@wavyn/core/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -76,26 +75,24 @@ function CustomEditor({
                 </div>
             </div>
 
-            <CustomModeSwitch
-                checked={custom.isCustom}
-                onChange={isCustom => onChange({ ...custom, isCustom })}
-            />
-
             <CustomDesignField
                 custom={custom}
-                onChange={change => onChange({ ...custom, ...change })}
+                enabled={custom.isCustom}
+                onChange={(change, isCustom) => onChange({ ...custom, ...change, isCustom })}
             />
 
-            <CodeTabsEditor
-                key={`${editorKey ?? ""}:${getDesigns(custom).current.id}`}
-                sources={custom}
-                onSave={(sources: CodeSources) => onChange({ ...custom, ...saveDesignCode(custom, sources) })}
-            />
+            {custom.isCustom && (
+                <CodeTabsEditor
+                    key={`${editorKey ?? ""}:${getDesigns(custom).current.id}`}
+                    sources={custom}
+                    onSave={(sources: CodeSources) => onChange({ ...custom, ...saveDesignCode(custom, sources) })}
+                />
+            )}
 
             <div className="panel-callout panel-callout--muted">
                 <Palette size={16} />
 
-                <span>{t("app.type.theCodeIsSavedWithThe")}</span>
+                <span>{custom.isCustom ? t("app.type.theCodeIsSavedWithThe") : t("app.customDesigns.standardInUse")}</span>
             </div>
         </PanelPage>
     );
