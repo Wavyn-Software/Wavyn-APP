@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.9.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(chat): los mensajes enviados a Kick se ven en el Multi Chat aunque StreamElements no los devuelva; la ficha del dueño del canal muestra sus seguidores",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.9.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- Messages sent to Kick show in the Multi Chat even if StreamElements doesn't return them; the channel owner's card shows their followers"
+    }
+  },
+  {
     "version": "1.9.0",
     "type": "minor",
     "description": "# ✨ MINOR: versión 1.9.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat: los programas que se abren al iniciar Wavyn se eligen en los ajustes, con su modo de ventana; versión y changelog en los ajustes; idiomas con bandera",
