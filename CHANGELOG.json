@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.9.2\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(programas): los que ya están abiertos, o abre Windows al iniciar sesión, no se abren dos veces; se encuentran también los que no se instalan, como Streamer.bot y Speaker.bot",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.9.2\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- Programs that are already open, or that Windows opens when you sign in, no longer open twice; the ones that aren't installed, such as Streamer.bot and Speaker.bot, are found too"
+    }
+  },
+  {
     "version": "1.9.1",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.9.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(chat): los mensajes enviados a Kick se ven en el Multi Chat aunque StreamElements no los devuelva; la ficha del dueño del canal muestra sus seguidores",
