@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.8.4",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.8.4\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(sentry): los source maps se vuelven a subir a Sentry al compilar",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.8.4\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(sentry): the source maps are uploaded to Sentry again when building"
+    }
+  },
+  {
     "version": "1.8.3",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.8.3\n2 cambios: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(overlays): el chat vertical ya no se queda parado al llenarse (los mensajes nuevos quedaban ocultos por debajo y los antiguos volvían a salir); en el vertical y el lineal, los mensajes que ya se ven también muestran los emotes de 7TV y el estado de las recompensas cuando llegan después\n\n🔧 Mantenimiento:\n- chore(lint): revisados los 56 avisos de pnpm lint, que vuelve a tratar como errores las reglas de React",
