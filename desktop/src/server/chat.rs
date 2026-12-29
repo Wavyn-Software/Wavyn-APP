@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use super::cache::AsyncCache;
-use super::{KICK, TWITCH, WEB, YOUTUBE, db, http, js, msg, streamelements, ws};
+use super::{KICK, TWITCH, WEB, YOUTUBE, chat_cache, db, http, js, msg, streamelements, ws};
 
 type Pending = tokio::task::JoinHandle<Option<Value>>;
 
@@ -20,13 +20,24 @@ static QUEUE: LazyLock<mpsc::UnboundedSender<Pending>> = LazyLock::new(|| {
     let (sender, mut receiver) = mpsc::unbounded_channel::<Pending>();
     tokio::spawn(async move {
         while let Some(next) = receiver.recv().await {
-            if let Ok(Some(message)) = next.await {
+            if let Ok(Some(message)) = next.await
+                && !is_known(&message)
+            {
                 publish(message);
             }
         }
     });
     sender
 });
+
+/// If a message has already been in the chat (also if it was deleted).
+fn is_known(message: &Value) -> bool {
+    let text = |key: &str| message.get(key).and_then(Value::as_str);
+    match (text("platform"), text("id")) {
+        (Some(platform), Some(id)) => chat_cache::author_of(platform, id).is_some(),
+        _ => false,
+    }
+}
 
 pub fn process(platform: &'static str, data: Value) {
     let task = tokio::spawn(async move {
@@ -287,6 +298,11 @@ static KICK_IDENTITIES: AsyncCache<Option<Value>> = AsyncCache::new(Option::is_s
 /// Id of the badge → the local SVG if the app serves it, Some(None) if it doesn't exist; None (no answer) isn't kept.
 static KICK_LOCAL_BADGES: AsyncCache<Option<Option<String>>> = AsyncCache::new(Option::is_some);
 
+/// What the web of Kick says of a channel.
+pub async fn kick_channel(channel: &str) -> anyhow::Result<Value> {
+    get_json(&format!("{KICK_WEB_API}/channels/{}", encode(channel))).await
+}
+
 /// What the web of Kick says of a user in a channel.
 pub async fn kick_member(channel: &str, username: &str) -> anyhow::Result<Value> {
     get_json(&format!(
@@ -474,6 +490,59 @@ fn kick_fragments(content: &str) -> Vec<Value> {
     fragments
 }
 
+/// How long StreamElements has to give back a message sent to Kick from Wavyn.
+const OWN_MESSAGE_WAIT: Duration = Duration::from_secs(3);
+
+/// StreamElements doesn't always give back the messages sent to Kick: the ones that don't come are shown all the same,
+/// as Kick has already accepted them. If it comes later, it isn't repeated (is_known).
+pub fn expect_own_kick_message(user_id: String, id: String, content: String) {
+    let sent_at = db::now_ms();
+    tokio::spawn(async move {
+        tokio::time::sleep(OWN_MESSAGE_WAIT).await;
+        if chat_cache::author_of(KICK, &id).is_some() {
+            return;
+        }
+        let user = streamelements::user(KICK);
+        let slug = text(&user, "login").unwrap_or_default();
+        let color = kick_identity(&slug, &user_id)
+            .await
+            .and_then(|identity| text(&identity, "color"));
+        tracing::info!(
+            "[Chat] StreamElements no ha devuelto un mensaje enviado a Kick: se muestra el enviado."
+        );
+        process(
+            KICK,
+            own_kick_message(&user, &user_id, &id, &content, color, sent_at),
+        );
+    });
+}
+
+/// A message of the streamer as Kick would notify it.
+fn own_kick_message(
+    user: &Value,
+    user_id: &str,
+    id: &str,
+    content: &str,
+    color: Option<String>,
+    sent_at: i64,
+) -> Value {
+    json!({
+        "message_id": id,
+        "content": content,
+        "timestamp": sent_at,
+        "sender": {
+            "user_id": user_id,
+            "username": user.get("displayName"),
+            "channel_slug": user.get("login"),
+            "identity": {
+                "username_color": color,
+                "profile_picture": user.get("profileImageUrl"),
+                "badges": [{ "type": "broadcaster", "text": "Broadcaster" }],
+            },
+        },
+    })
+}
+
 async fn kick(data: &Value) -> Option<Value> {
     let sender = data.get("sender")?;
     let identity = sender.get("identity");
@@ -491,6 +560,7 @@ async fn kick(data: &Value) -> Option<Value> {
         .and_then(Value::as_str)
         .filter(|at| !at.is_empty())
         .and_then(js::parse_date)
+        .or_else(|| data.get("timestamp").and_then(Value::as_i64))
         .unwrap_or_else(db::now_ms);
     Some(json!({
         "id": data.get("message_id"),
@@ -697,6 +767,31 @@ mod tests {
         assert!(!is_from_other(&data(json!("1"))));
         assert!(!is_from_other(&data(json!(""))));
         assert!(!is_from_other(&data(Value::Null)));
+    }
+
+    #[tokio::test]
+    async fn own_message_of_kick() {
+        // Without the channel, the web of Kick isn't asked for the badges
+        let data = own_kick_message(
+            &json!({ "login": "", "displayName": "Ana", "profileImageUrl": "https://a.b/c.png" }),
+            "7",
+            "own-message",
+            "hola 😀",
+            Some("#ff0000".into()),
+            1_000,
+        );
+        let sender = &data["sender"];
+        assert_eq!(sender["username"], "Ana");
+        assert_eq!(sender["identity"]["username_color"], "#ff0000");
+        assert_eq!(sender["identity"]["badges"][0]["type"], "broadcaster");
+
+        let message = json!({
+            "id": data["message_id"], "platform": KICK, "user": { "id": "7", "displayName": "Ana" },
+            "timestamp": 1_000, "fragments": kick_fragments("hola 😀"),
+        });
+        assert!(!is_known(&message));
+        chat_cache::add(message.clone());
+        assert!(is_known(&message));
     }
 
     #[test]

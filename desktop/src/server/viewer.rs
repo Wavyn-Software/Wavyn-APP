@@ -322,6 +322,22 @@ fn parse_kick_member(member: &Value) -> Map<String, Value> {
     info
 }
 
+/// The card of the streamer, from their channel in the web of Kick.
+fn parse_kick_channel(channel: &Value) -> Map<String, Value> {
+    let mut info = Map::new();
+    if let Some(avatar) = channel
+        .pointer("/user/profile_pic")
+        .and_then(Value::as_str)
+        .filter(|a| !a.is_empty())
+    {
+        info.insert("avatarUrl".into(), json!(avatar));
+    }
+    if let Some(followers) = channel.get("followers_count").and_then(Value::as_i64) {
+        info.insert("followers".into(), json!(followers));
+    }
+    info
+}
+
 async fn platform_info(
     platform: &str,
     user_id: &str,
@@ -333,6 +349,10 @@ async fn platform_info(
             let channel = js::string_or(streamelements::user(KICK).get("login"), "");
             if channel.is_empty() || username.is_empty() {
                 return Ok(Map::new());
+            }
+            // Nobody can follow their own channel: its followers instead
+            if channel.eq_ignore_ascii_case(username) {
+                return Ok(parse_kick_channel(&chat::kick_channel(&channel).await?));
             }
             Ok(parse_kick_member(
                 &chat::kick_member(&channel, username).await?,
@@ -383,5 +403,16 @@ mod tests {
 
         // Without the field it isn't known
         assert!(parse_kick_member(&json!({})).is_empty());
+    }
+
+    #[test]
+    fn kick_channel() {
+        let info = parse_kick_channel(
+            &json!({ "followers_count": 12, "user": { "profile_pic": "https://a.b/c.webp" } }),
+        );
+        assert_eq!(info.get("followers"), Some(&json!(12)));
+        assert_eq!(info.get("avatarUrl"), Some(&json!("https://a.b/c.webp")));
+        assert!(!info.contains_key("followedAt"));
+        assert!(parse_kick_channel(&json!({})).is_empty());
     }
 }

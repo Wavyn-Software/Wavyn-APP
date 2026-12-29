@@ -329,6 +329,9 @@ pub async fn send_message(text: &str, reply_to: Option<&str>) -> anyhow::Result<
     if result.pointer("/data/is_sent") == Some(&Value::Bool(false)) {
         anyhow::bail!(tr!("desktop.kick.kickDidntSendTheMessage"));
     }
+    if let Some(id) = result.pointer("/data/message_id").and_then(Value::as_str) {
+        chat::expect_own_kick_message(js::string(&user.user_id), id.into(), content.into());
+    }
     Ok(())
 }
 

@@ -352,6 +352,22 @@ pub async fn viewer(user_id: &str) -> anyhow::Result<Map<String, Value>> {
             info.insert("createdAt".into(), json!(at));
         }
     }
+    // Nobody can follow their own channel: its followers instead
+    if user_id == channel.id {
+        let endpoint = format!(
+            "/channels/followers?{}",
+            query(&[("broadcaster_id", &channel.id), ("first", "1")])
+        );
+        match request(Method::GET, &endpoint, None).await {
+            Ok(followers) => {
+                if let Some(total) = followers.get("total").and_then(Value::as_i64) {
+                    info.insert("followers".into(), json!(total));
+                }
+            }
+            Err(e) => tracing::warn!("[Twitch] No se pudieron saber los seguidores: {e:#}"),
+        }
+        return Ok(info);
+    }
     // Without the permission Twitch doesn't fail: it answers as if they didn't follow the channel
     match granted_scopes().await {
         Ok(scopes) if scopes.iter().any(|s| s == "moderator:read:followers") => {
