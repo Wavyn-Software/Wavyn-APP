@@ -312,6 +312,7 @@ impl App {
         }
 
         self.start_sentry();
+        self.spawn_task(server::programs::watch());
         self.spawn_task(server::programs::open_chosen());
         let app = self.clone();
         self.spawn_task(async move { app.check_for_updates(false).await });

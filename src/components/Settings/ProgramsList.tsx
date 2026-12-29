@@ -1,84 +1,18 @@
 // src/components/Settings/ProgramsList.tsx
 
 import { RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
 import { Switch } from "@wavyn/core/components/Panel/Fields";
 import Select from "@wavyn/core/components/ui/Select";
 import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
-import { apiRequest } from "@wavyn/core/lib/api";
-import { useToast } from "@wavyn/core/toast/ToastContext";
+import type usePrograms from "@/hooks/usePrograms";
+import { modeOptions } from "@/hooks/usePrograms";
 
-type Mode = "window" | "maximized" | "minimized" | "tray";
-
-/** Un programa de streaming que está en este equipo (desktop/src/server/programs). */
-interface Program {
-    id: string;
-    name: string;
-    /** Si se abre con Wavyn. */
-    enabled: boolean;
-    mode: Mode;
-    /** Los que admite: no todos pueden abrirse en la barra de notificaciones, y algunos tienen un tamaño fijo. */
-    modes: Mode[];
-    running: boolean;
-}
-
-const MODES: Record<Mode, () => string> = {
-    window: () => t("app.programs.window"),
-    maximized: () => t("app.programs.maximized"),
-    minimized: () => t("app.programs.minimized"),
-    tray: () => t("app.programs.tray")
-};
+type Props = Pick<ReturnType<typeof usePrograms>, "programs" | "searching" | "search" | "change">;
 
 /** Los programas que se abren al iniciar Wavyn, y cómo se abre la ventana de cada uno. */
-export default function ProgramsList() {
-    const { error } = useToast();
-
-    const [programs, setPrograms] = useState<Program[] | null>(null);
-    const [searching, setSearching] = useState(true);
-
-    const search = useCallback(
-        () =>
-            apiRequest<Program[]>("/api/programs")
-                .then(setPrograms)
-                .catch((exception: unknown) => {
-                    setPrograms(current => current ?? []);
-                    error({
-                        title: t("app.programs.loadFailed"),
-                        message: exception instanceof Error ? exception.message : undefined
-                    });
-                })
-                .finally(() => setSearching(false)),
-        [error]
-    );
-
-    useEffect(() => {
-        void search();
-    }, [search]);
-
-    /** Se ve al momento; si no se puede guardar, vuelve a como estaba. */
-    async function change(program: Program, changes: Partial<Pick<Program, "enabled" | "mode">>) {
-        const next = { ...program, ...changes };
-        const put = (value: Program) =>
-            setPrograms(current => current?.map(other => (other.id === value.id ? value : other)) ?? null);
-
-        put(next);
-
-        try {
-            await apiRequest(`/api/programs/${program.id}`, {
-                method: "PUT",
-                body: { enabled: next.enabled, mode: next.mode }
-            });
-        } catch (exception) {
-            put(program);
-            error({
-                title: t("app.programs.saveFailed"),
-                message: exception instanceof Error ? exception.message : undefined
-            });
-        }
-    }
-
+export default function ProgramsList({ programs, searching, search, change }: Readonly<Props>) {
     if (!programs) {
         return (
             <SkeletonList
@@ -114,7 +48,7 @@ export default function ProgramsList() {
                             label={t("app.programs.modeOf", { name: program.name })}
                             size="sm"
                             value={program.mode}
-                            options={program.modes.map(value => ({ value, label: MODES[value]() }))}
+                            options={modeOptions(program)}
                             onChange={mode => void change(program, { mode })}
                         />
                     )}
@@ -140,10 +74,7 @@ export default function ProgramsList() {
                     type="button"
                     className="panel-button"
                     disabled={searching}
-                    onClick={() => {
-                        setSearching(true);
-                        void search();
-                    }}
+                    onClick={search}
                 >
                     <RefreshCw size={14} />
 

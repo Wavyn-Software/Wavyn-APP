@@ -1,7 +1,9 @@
-//! The other programs for streaming (OBS, Streamer.bot...) that open with Wavyn, and how their window does.
+//! The other programs for streaming (OBS, Streamer.bot...) that open with Wavyn or with another one, and how their window
+//! does.
 //!
 //! - `catalog`: the programs, and what each one accepts.
 //! - `find`: which ones are in this computer, and which are running.
+//! - `linked`: the ones that open when another one does.
 //! - `startup`: which ones Windows opens by itself.
 //! - `window`: their window while they open.
 //! - `icon`: their icon, for the page.
@@ -9,11 +11,12 @@
 mod catalog;
 mod find;
 mod icon;
+mod linked;
 mod startup;
 mod window;
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::Context;
@@ -26,12 +29,15 @@ use windows::core::{HSTRING, w};
 
 use self::catalog::{CATALOG, Mode, Program};
 use self::find::Place;
+pub use self::linked::{link, watch};
 use super::settings;
 
 /// The programs chosen, in JSON: their identifier and how they open.
 const SETTING: &str = "application.programs";
 /// Windows opens its own programs during this time, from the start of the session.
 const STARTING: Duration = Duration::from_secs(180);
+/// Two lists can open at once: one program after another, and each one only once.
+static OPENING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 /// What the next one waits for each program to finish opening, at most.
 const TURN: Duration = Duration::from_secs(10);
 
@@ -51,11 +57,38 @@ fn choices() -> BTreeMap<String, Choice> {
 }
 
 /// Where a program is now, or was when it was chosen.
-fn place_of(found: Option<Place>, choice: Option<&Choice>) -> Option<Place> {
+fn place_of(found: Option<Place>, known: Option<impl AsRef<Path>>) -> Option<Place> {
     found.or_else(|| {
-        let file = choice?.file.clone()?;
+        let file = known?.as_ref().to_path_buf();
         file.is_file().then_some(Place::File(file))
     })
+}
+
+/// Where each program was when it was chosen, for whatever it was.
+fn known_files() -> BTreeMap<String, PathBuf> {
+    let mut files = BTreeMap::new();
+    let mut add = |id: String, file: Option<PathBuf>| {
+        if let Some(file) = file {
+            files.insert(id, file);
+        }
+    };
+    for (id, link) in linked::links() {
+        add(id, link.file);
+        for (id, choice) in link.opens {
+            add(id, choice.file);
+        }
+    }
+    for (id, choice) in choices() {
+        add(id, choice.file);
+    }
+    files
+}
+
+/// One that opens when another one does.
+#[derive(Serialize)]
+struct Opened {
+    id: String,
+    mode: Mode,
 }
 
 #[derive(Serialize)]
@@ -67,18 +100,22 @@ pub struct Listed {
     mode: Mode,
     modes: Vec<Mode>,
     running: bool,
+    /// The ones that open when this one does.
+    opens: Vec<Opened>,
 }
 
 /// The programs in this computer. It reads the disk: not in a task of the runtime.
 pub fn list() -> Vec<Listed> {
     let mut places = find::all();
     let choices = choices();
+    let known = known_files();
+    let mut links = linked::links();
     let running = find::processes();
     CATALOG
         .iter()
         .filter_map(|program| {
             let choice = choices.get(program.id);
-            place_of(places.remove(program.id), choice)?;
+            place_of(places.remove(program.id), known.get(program.id))?;
             let modes = program.modes();
             Some(Listed {
                 id: program.id,
@@ -90,6 +127,16 @@ pub fn list() -> Vec<Listed> {
                     .unwrap_or(Mode::Window),
                 modes,
                 running: running.iter().any(|process| program.is(process)),
+                opens: links
+                    .remove(program.id)
+                    .unwrap_or_default()
+                    .opens
+                    .into_iter()
+                    .map(|(id, choice)| Opened {
+                        id,
+                        mode: choice.mode,
+                    })
+                    .collect(),
             })
         })
         .collect()
@@ -100,7 +147,7 @@ pub fn choose(id: &str, enabled: bool, mode: Mode) -> anyhow::Result<()> {
     let program = catalog::find(id).with_context(|| id.to_string())?;
     anyhow::ensure!(program.modes().contains(&mode), "{id}: {mode:?}");
     let mut choices = choices();
-    let file = match place_of(find::all().remove(program.id), choices.get(id)) {
+    let file = match place_of(find::all().remove(program.id), known_files().get(id)) {
         Some(Place::File(file)) => Some(file),
         _ => None,
     };
@@ -119,7 +166,7 @@ pub fn choose(id: &str, enabled: bool, mode: Mode) -> anyhow::Result<()> {
 /// The icon of a program, in PNG. It reads the disk: not in a task of the runtime.
 pub fn icon(id: &str) -> anyhow::Result<Vec<u8>> {
     let program = catalog::find(id).with_context(|| id.to_string())?;
-    let place = place_of(find::all().remove(program.id), choices().get(id));
+    let place = place_of(find::all().remove(program.id), known_files().get(id));
     icon::png(&place.with_context(|| id.to_string())?, program.files[0])
 }
 
@@ -132,9 +179,13 @@ fn starting() -> bool {
     find::session_age().is_some_and(|age| age < STARTING)
 }
 
-/// Opens the chosen programs that aren't open yet. The others stay as they are.
+/// Opens the programs chosen to open with Wavyn.
 pub async fn open_chosen() {
-    let mut chosen = choices();
+    open_all(choices()).await;
+}
+
+/// Opens the chosen programs that aren't open yet. The others stay as they are.
+async fn open_all(mut chosen: BTreeMap<String, Choice>) {
     chosen.retain(|_, choice| choice.enabled);
     if chosen.is_empty() {
         return;
@@ -158,12 +209,13 @@ pub async fn open_chosen() {
         while by_windows && !is_open(program) && starting() {
             tokio::time::sleep(Duration::from_secs(2)).await;
         }
+        let _turn = OPENING.lock().await;
         // Now, not before the first one: the others take their time, and it may have been opened meanwhile
         if is_open(program) {
             tracing::info!("[Programs] {} ya está abierto.", program.name);
             continue;
         }
-        let Some(place) = place_of(places.remove(program.id), Some(&choice)) else {
+        let Some(place) = place_of(places.remove(program.id), choice.file.as_ref()) else {
             tracing::warn!("[Programs] {} ya no está en este equipo.", program.name);
             continue;
         };

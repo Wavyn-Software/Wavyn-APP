@@ -62,7 +62,8 @@ with a built-in editor and as many saved designs as you want.
    example, `http://localhost:5180/panel/multi-chat`.
 
 In the settings you can choose which programs open with Wavyn (OBS, Streamer.bot, Discord...) and how: in a window, maximized,
-minimized or in the notification area, if the program allows it. The ones already open are left alone.
+minimized or in the notification area, if the program allows it. The ones already open are left alone. You
+can also choose which ones open when you open another program: with OBS, for example, Streamer.bot and Discord.
 
 The overlays only work while the app is open. It tells you when there is a new version, and you can install it from the
 **Update** page without losing your data.
@@ -109,7 +110,7 @@ automatically.
 | `src/` | The interface: a React Router SPA with the overlays, the panels and the settings. |
 | `desktop/` | The app, in Rust: the window, the tray icon and the updates. |
 | `desktop/src/server/` | The server, inside the same exe: the connections to the platforms, the SQLite database, the API (`/api`, port 5180) and the WebSocket of the overlays (port 5181). |
-| `desktop/src/server/programs/` | The programs that open with Wavyn. To add one, edit `catalog.rs`. |
+| `desktop/src/server/programs/` | The programs that open with Wavyn or with another program. To add one, edit `catalog.rs`. |
 | `shared/` | The models and the default settings of the overlays. |
 | `installer/` | The NSIS installer. |
 
