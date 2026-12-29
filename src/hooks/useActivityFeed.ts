@@ -1,7 +1,8 @@
 // src/hooks/useActivityFeed.ts
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import useSavedState from "@wavyn/core/hooks/useSavedState";
 import useEvent from "@/core/events/useEvent";
 
 import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
@@ -27,7 +28,15 @@ interface ActivityFeedResponse {
     totalPages: number;
 }
 
-export const EMPTY_FILTERS: ActivityFeedFilters = { hiddenPlatforms: [], hiddenTypes: [], search: "" };
+type HiddenFilters = Omit<ActivityFeedFilters, "search">;
+
+const NOTHING_HIDDEN: HiddenFilters = { hiddenPlatforms: [], hiddenTypes: [] };
+
+function isHidden(value: unknown): value is HiddenFilters {
+    const { hiddenPlatforms, hiddenTypes } = (value ?? {}) as Partial<HiddenFilters>;
+
+    return Array.isArray(hiddenPlatforms) && Array.isArray(hiddenTypes);
+}
 
 const PAGE_SIZE = 25;
 const SEARCH_DELAY = 250;
@@ -38,8 +47,11 @@ const SEARCH_DELAY = 250;
  * @param filterTypes tipos que se pueden filtrar; al desactivar alguno se piden solo los demás.
  */
 export default function useActivityFeed(filterTypes: readonly StreamElementsEventType[]) {
-    const [filters, setFiltersState] = useState<ActivityFeedFilters>(EMPTY_FILTERS);
+    // Lo oculto sigue oculto al volver a abrir la aplicación; la búsqueda, no
+    const [hidden, setHidden] = useSavedState<HiddenFilters>("wavyn.activityFeed.hidden", NOTHING_HIDDEN, isHidden);
     const [search, setSearch] = useState("");
+    const [appliedSearch, setAppliedSearch] = useState("");
+    const filters = useMemo<ActivityFeedFilters>(() => ({ ...hidden, search: appliedSearch }), [hidden, appliedSearch]);
     const [page, setPage] = useState(1);
 
     const [data, setData] = useState<ActivityFeedResponse | null>(null);
@@ -52,7 +64,7 @@ export default function useActivityFeed(filterTypes: readonly StreamElementsEven
     // La búsqueda se aplica tras una pausa al escribir.
     useEffect(() => {
         const timeout = setTimeout(() => {
-            setFiltersState(current => (current.search === search ? current : { ...current, search }));
+            setAppliedSearch(search);
             setPage(1);
         }, SEARCH_DELAY);
 
@@ -114,17 +126,21 @@ export default function useActivityFeed(filterTypes: readonly StreamElementsEven
     });
 
     /** Cambia los filtros (salvo la búsqueda) y vuelve a la primera página. */
-    const setFilters = useCallback((update: (current: ActivityFeedFilters) => ActivityFeedFilters) => {
-        setFiltersState(update);
-        setPage(1);
-    }, []);
+    const setFilters = useCallback(
+        (update: (current: HiddenFilters) => HiddenFilters) => {
+            setHidden(update);
+            setPage(1);
+        },
+        [setHidden]
+    );
 
     /** Vuelve a mostrarlo todo. */
     const clearFilters = useCallback(() => {
         setSearch("");
-        setFiltersState(EMPTY_FILTERS);
+        setAppliedSearch("");
+        setHidden(NOTHING_HIDDEN);
         setPage(1);
-    }, []);
+    }, [setHidden]);
 
     return {
         items: data?.items ?? [],
