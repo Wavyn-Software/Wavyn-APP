@@ -22,6 +22,7 @@ export default function LinealChatPanel() {
             appearance={
                 <PanelSection
                     title={t("app.pollsOverlayPanel.colors")}
+                    tutorial="appearance"
                     description={t("app.linealChat.settingsOfTheChatColors")}
                 >
                     <div className="panel-grid panel-grid--3">

@@ -33,6 +33,13 @@ import useTranslation from "@wavyn/core/i18n/useTranslation";
 
 export const links: LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 
+/**
+ * El fondo oscuro ($bg) desde el primer momento, antes de que arranque la aplicación: sin él, la página se ve en blanco
+ * mientras carga. Solo en las páginas de la aplicación y en los paneles; los overlays de OBS son transparentes.
+ */
+const BACKGROUND_SCRIPT = `if (/^\\/($|(dashboard|settings|update|changelog|panel|config|custom)(\\/|$))/.test(location.pathname))
+    document.documentElement.style.background = "#080d16";`;
+
 /** El documento de todas las páginas (también el que se genera en el build: la aplicación es una SPA). */
 export function Layout({ children }: Readonly<PropsWithChildren>) {
     const { locale } = useTranslation();
@@ -41,6 +48,8 @@ export function Layout({ children }: Readonly<PropsWithChildren>) {
         <html
             lang={locale}
             className="h-full antialiased"
+            // El estilo que pone BACKGROUND_SCRIPT no está en el documento generado
+            suppressHydrationWarning
         >
             <head>
                 <meta charSet="utf-8" />
@@ -48,6 +57,7 @@ export function Layout({ children }: Readonly<PropsWithChildren>) {
                     name="viewport"
                     content="width=device-width, initial-scale=1"
                 />
+                <script dangerouslySetInnerHTML={{ __html: BACKGROUND_SCRIPT }} />
                 <title>Wavyn - APP</title>
                 <Meta />
                 <Links />

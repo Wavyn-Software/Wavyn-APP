@@ -60,6 +60,10 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/programs", get(programs_list))
         .route("/api/programs/{id}", put(programs_put))
         .route("/api/programs/{id}/icon", get(programs_icon))
+        .route(
+            "/api/programs/{id}/opens/{other}",
+            put(programs_link).delete(programs_unlink),
+        )
         .route("/api/redemptions", post(redemption))
         .route("/api/rewards", get(rewards))
         .route("/api/settings", get(settings_list).put(settings_put))
@@ -1747,7 +1751,24 @@ async fn programs_put(Path(id): Path<String>, body: Bytes) -> Response {
     let (Some(enabled), Ok(mode)) = (enabled, mode) else {
         return reply(StatusCode::BAD_REQUEST, json!({ "error": "enabled, mode" }));
     };
-    match tokio::task::spawn_blocking(move || programs::choose(&id, enabled, mode)).await {
+    save_program(move || programs::choose(&id, enabled, mode)).await
+}
+
+/// `other` opens when `id` does.
+async fn programs_link(Path((id, other)): Path<(String, String)>, body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let Ok(mode) = serde_json::from_value(body.get("mode").cloned().unwrap_or_default()) else {
+        return reply(StatusCode::BAD_REQUEST, json!({ "error": "mode" }));
+    };
+    save_program(move || programs::link(&id, &other, Some(mode))).await
+}
+
+async fn programs_unlink(Path((id, other)): Path<(String, String)>) -> Response {
+    save_program(move || programs::link(&id, &other, None)).await
+}
+
+async fn save_program(save: impl FnOnce() -> anyhow::Result<()> + Send + 'static) -> Response {
+    match tokio::task::spawn_blocking(save).await {
         Ok(Ok(())) => json_ok(json!({ "ok": true })),
         Ok(Err(e)) => reply(StatusCode::BAD_REQUEST, json!({ "error": e.to_string() })),
         Err(e) => reply(

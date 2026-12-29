@@ -6,6 +6,7 @@ import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import WidgetModerationModal from "@/components/StreamElements/WidgetModerationModal";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
+import { TUTORIALS } from "@/lib/tutorials";
 
 /**
  * Dashboard: estado de las conexiones y moderación de cada plataforma.
@@ -19,6 +20,7 @@ export default function Dashboard() {
             <PageHeader
                 title="Dashboard"
                 subtitle={t("app.dashboard.monitorTheConnectionsAndModerationOf")}
+                tutorial={TUTORIALS.dashboard}
             />
 
             <PanelSection

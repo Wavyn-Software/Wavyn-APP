@@ -18,6 +18,7 @@ import useChatPersistent from "@/hooks/useChatPersistent";
 import type { FilterableChatSettings } from "@/hooks/useOverlayChat";
 import type { OverlaySettingsState } from "@/hooks/useOverlaySettings";
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
+import { TUTORIALS } from "@/lib/tutorials";
 
 export interface ChatPanelSettings extends FilterableChatSettings {
     authorStyle: FontStyle;
@@ -62,6 +63,7 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
             saving={saving}
             loading={loading}
             actions={<CustomCodeLink overlay={overlay} />}
+            tutorial={TUTORIALS.chat}
         >
             <ChatConnectionSection />
 

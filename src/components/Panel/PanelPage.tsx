@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import type { TutorialDefinition } from "@wavyn/core/components/Tutorial/steps";
 import Loading from "@wavyn/core/components/ui/Loading";
 import { usePanelVariant } from "@/components/Panel/PanelVariant";
 import { PanelSkeleton } from "@wavyn/core/components/ui/Skeleton";
@@ -28,6 +29,8 @@ interface Props {
     toolbar?: ReactNode;
     /** Sin área desplazable ni ancho máximo: el contenido ocupa todo el panel. */
     fluid?: boolean;
+    /** Solo en las páginas de configuración: en un panel de OBS estorbaría. */
+    tutorial?: TutorialDefinition;
     className?: string;
     children?: ReactNode;
 }
@@ -48,6 +51,7 @@ export default function PanelPage({
     actions,
     toolbar,
     fluid = false,
+    tutorial,
     className,
     children
 }: Readonly<Props>) {
@@ -71,6 +75,8 @@ export default function PanelPage({
                     <PageHeader
                         title={title}
                         actions={headerActions}
+                        tutorial={tutorial}
+                        tutorialReady={!loading}
                     />
                 </div>
             ) : (

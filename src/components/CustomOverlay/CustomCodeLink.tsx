@@ -11,6 +11,7 @@ export default function CustomCodeLink({ overlay }: Readonly<{ overlay: string }
         <Link
             to={`/custom/${overlay}`}
             className="panel-button"
+            data-tutorial="code"
         >
             <Code2 size={14} />
             {t("app.customCodeLink.code")}

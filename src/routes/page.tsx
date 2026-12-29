@@ -1,13 +1,15 @@
 // src/routes/page.tsx
 
 import { t } from "@wavyn/core/i18n";
-import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, SlidersHorizontal } from "lucide-react";
+import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, ShieldCheck, SlidersHorizontal } from "lucide-react";
 
 import { Link } from "react-router";
 
+import Tutorial from "@wavyn/core/components/Tutorial/Tutorial";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import { AppConfig } from "@/config/app";
 import { useCallback, useEffect, useState } from "react";
+import { TUTORIALS } from "@/lib/tutorials";
 import { compareVersions } from "@wavyn/core/lib/compareVersions";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -339,6 +341,8 @@ export default function HomePage() {
                 </div>
 
                 <div className="home-header-actions">
+                    <Tutorial tutorial={TUTORIALS.home} />
+
                     {/* De package.json (como /update). */}
                     <div className="home-header-version">v{AppConfig.version}</div>
 
@@ -396,6 +400,25 @@ export default function HomePage() {
                         <span className="home-subcard-link">{t("chatComposer.open")}</span>
                     </Link>
                 ))}
+            </section>
+
+            <section className="home-share">
+                <div className="home-share-icon">
+                    <ShieldCheck size={17} />
+                </div>
+
+                <div className="home-share-text">
+                    <h2>{t("app.moderationLink.title")}</h2>
+
+                    <p>{t("app.moderationLink.description")}</p>
+                </div>
+
+                <CopyButton
+                    value={AppConfig.moderationDownload}
+                    label={t("app.moderationLink.label")}
+                >
+                    {t("app.moderationLink.copy")}
+                </CopyButton>
             </section>
 
             <section className="home-pages">

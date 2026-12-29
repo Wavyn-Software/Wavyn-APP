@@ -17,6 +17,7 @@ export default function ChatPlatformsSection({ value, onChange }: Readonly<Props
     return (
         <PanelSection
             title={t("app.chatPlatformsSection.platforms")}
+            tutorial="platforms"
             description={t("app.chatPlatformsSection.selectThePlatformsThatWillAppear")}
         >
             <div className="panel-platforms">

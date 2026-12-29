@@ -21,6 +21,7 @@ import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventTyp
 import { getDesigns, saveDesignCode } from "@/shared/models/customDesigns";
 import { getAlerts } from "@/shared/alerts/AlertRegistry";
 import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
+import { TUTORIALS } from "@/lib/tutorials";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 const PLATFORMS = [Platform.Twitch, Platform.Kick, Platform.YouTube];
@@ -57,10 +58,14 @@ function CustomEditor({
             loading={loading}
             loadingMessage={t("app.customOverlayCodePanel.loadingTheEditor")}
             className="panel--editor"
+            tutorial={TUTORIALS.code}
         >
             {selectors && <div className="panel-row">{selectors}</div>}
 
-            <div className="panel-callout">
+            <div
+                className="panel-callout"
+                data-tutorial="data"
+            >
                 <span className="panel-callout__icon">
                     <Code2 size={18} />
                 </span>

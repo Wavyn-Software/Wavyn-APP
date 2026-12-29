@@ -31,6 +31,7 @@ export default function ChatConnectionSection() {
         <>
             <PanelSection
                 title={t("app.chatConnectionSection.connections")}
+                tutorial="connections"
                 actions={
                     <>
                         <button

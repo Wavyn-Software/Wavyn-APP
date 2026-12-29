@@ -20,6 +20,8 @@ import ChatView, { type ChatViewComposer } from "@wavyn/core/components/MultiCha
 import { CHAT_ACTIONS, useAutoModQueue, usePinnedMessage } from "@/components/MultiChat/multiChatActions";
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
+import CopyButton from "@wavyn/core/components/ui/CopyButton";
+import { AppConfig } from "@/config/app";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
@@ -37,6 +39,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
+import { TUTORIALS } from "@/lib/tutorials";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 /** Variables CSS con la tipografía y el tamaño del texto del chat. */
@@ -141,9 +144,18 @@ export default function MultiChatPanel() {
             saving={saving}
             loading={loading}
             className="multi-chat-panel"
+            tutorial={TUTORIALS.multiChat}
             fluid
             actions={
                 <>
+                    <CopyButton
+                        value={AppConfig.moderationDownload}
+                        label={t("app.moderationLink.label")}
+                        className="multi-chat-panel__share"
+                    >
+                        {t("app.moderationLink.short")}
+                    </CopyButton>
+
                     <HeaderToggle
                         active={showStream}
                         activeLabel={t("app.multiChat.stream")}

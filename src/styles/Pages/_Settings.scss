@@ -73,6 +73,20 @@
   }
 }
 
+// Un programa y, debajo y más adentro, los que se abren con él
+.settings-linked {
+  border-bottom: 1px solid $border-soft;
+}
+
+.settings-option.settings-linked-program {
+  padding-left: 42px;
+}
+
+// Al lado de un texto largo, el desplegable no se encoge
+.settings-option > .form-select {
+  flex: 0 0 auto;
+}
+
 .settings-programs-switch {
   display: flex;
 }

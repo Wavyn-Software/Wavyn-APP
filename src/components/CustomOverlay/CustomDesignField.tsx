@@ -53,7 +53,10 @@ export default function CustomDesignField({ custom, enabled, onChange }: Readonl
     }
 
     return (
-        <div className="panel-row">
+        <div
+            className="panel-row"
+            data-tutorial="design"
+        >
             <PanelField label={t("app.customDesigns.designInUse")}>
                 <Select
                     label={t("app.customDesigns.designInUse")}
