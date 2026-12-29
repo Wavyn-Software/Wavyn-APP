@@ -34,7 +34,7 @@ import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@wavyn/core/lib/api";
-import { loadChatEmotes, type TwitchEmotes } from "@wavyn/core/lib/chat/emotes";
+import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { Platform } from "@wavyn/core/shared/Platform";
@@ -111,7 +111,8 @@ export default function MultiChatPanel() {
                         return [platform, id ? String(id) : null];
                     })
                 ),
-                loadTwitch: () => apiRequest<TwitchEmotes>("/api/twitch/emotes")
+                loadTwitch: () => apiRequest<PlatformEmotes>("/api/twitch/emotes"),
+                loadKick: () => apiRequest<PlatformEmotes>("/api/kick/emotes")
             })
     };
 

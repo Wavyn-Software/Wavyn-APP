@@ -41,6 +41,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/chat/command", post(chat_command))
         .route("/api/chat/user", get(chat_user))
         .route("/api/moderation-log", get(moderation_log))
+        .route("/api/kick/emotes", get(kick_emotes))
         .route("/api/kick/moderation", post(kick_moderation))
         .route(
             "/api/kick/rewards",
@@ -1102,6 +1103,23 @@ async fn twitch_emotes() -> Response {
     match twitch::emotes().await {
         Ok(emotes) => no_store(json_ok(emotes)),
         Err(e) => twitch_error("[Twitch Emotes API]", e),
+    }
+}
+
+async fn kick_emotes() -> Response {
+    let channel = js::string_or(streamelements::user(KICK).get("login"), "");
+    if channel.is_empty() {
+        return no_store(json_ok(json!({ "channel": [], "global": [] })));
+    }
+    match chat::kick_emotes(&channel).await {
+        Ok(emotes) => no_store(json_ok(emotes)),
+        Err(e) => {
+            tracing::warn!("[Kick Emotes API] No se pudieron cargar los emotes: {e:#}");
+            reply(
+                StatusCode::BAD_GATEWAY,
+                json!({ "success": false, "error": e.to_string() }),
+            )
+        }
     }
 }
 
