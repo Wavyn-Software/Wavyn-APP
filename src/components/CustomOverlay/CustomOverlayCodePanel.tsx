@@ -1,11 +1,10 @@
 // src/components/CustomOverlay/CustomOverlayCodePanel.tsx
 
-import type { LucideIcon } from "lucide-react";
+import { type LucideIcon, Palette } from "lucide-react";
 
 import { t } from "@wavyn/core/i18n";
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomDesignField from "@/components/CustomOverlay/CustomDesignField";
-import CustomModeSwitch from "@/components/CustomOverlay/CustomModeSwitch";
 import PanelPage from "@/components/Panel/PanelPage";
 
 import type { OverlaySettingsState } from "@/hooks/useOverlaySettings";
@@ -26,9 +25,10 @@ interface Props {
  * de guardar o con Ctrl+S (ver `CodeTabsEditor`).
  */
 export default function CustomOverlayCodePanel({ title, icon, source }: Readonly<Props>) {
-    const { settings, loading, saving, change, setSettings } = source;
+    const { settings, loading, saving, setSettings } = source;
 
-    const apply = (values: CustomDesignsChange) => setSettings(current => ({ ...current, ...values }));
+    const apply = (values: CustomDesignsChange, customOverlay: boolean) =>
+        setSettings(current => ({ ...current, ...values, customOverlay }));
 
     return (
         <PanelPage
@@ -39,22 +39,26 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             loadingMessage={t("app.customOverlayCodePanel.loadingTheEditor")}
             className="panel--editor"
         >
-            <CustomModeSwitch
-                checked={settings.customOverlay}
-                onChange={enabled => change("customOverlay", enabled)}
-            />
-
             <CustomDesignField
                 custom={settings}
+                enabled={settings.customOverlay}
                 onChange={apply}
             />
 
-            <CodeTabsEditor
-                key={getDesigns(settings).current.id}
-                label={t("app.customOverlayCodePanel.code", { title })}
-                sources={{ html: settings.html, css: settings.css, js: settings.js }}
-                onSave={(sources: CodeSources) => apply(saveDesignCode(settings, sources))}
-            />
+            {settings.customOverlay ? (
+                <CodeTabsEditor
+                    key={getDesigns(settings).current.id}
+                    label={t("app.customOverlayCodePanel.code", { title })}
+                    sources={{ html: settings.html, css: settings.css, js: settings.js }}
+                    onSave={(sources: CodeSources) => apply(saveDesignCode(settings, sources), true)}
+                />
+            ) : (
+                <div className="panel-callout panel-callout--muted">
+                    <Palette size={16} />
+
+                    <span>{t("app.customDesigns.standardInUse")}</span>
+                </div>
+            )}
         </PanelPage>
     );
 }

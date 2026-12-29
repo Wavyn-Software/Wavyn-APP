@@ -223,7 +223,7 @@ importers:
         version: 11.29.0(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@wavyn/core':
         specifier: github:Wavyn-Software/Wavyn-Core
-        version: https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/423ded488349ffe02a89d3b79c679762553f18a0(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)
+        version: https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/de49c0db7d061050f41fe0d3baa957864b046d0c(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)
       acorn:
         specifier: ^8.19.2
         version: 8.19.2
@@ -1597,8 +1597,8 @@ packages:
     resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
     hasBin: true
 
-  '@wavyn/core@https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/423ded488349ffe02a89d3b79c679762553f18a0':
-    resolution: {gitHosted: true, integrity: sha512-4OeC1PfR+9ockt/bjJqQ5WYfVL6XWnRaM41HJg+gkPVhLVCZj9kysQpYIroyx4sOSPwjEJofPQNM41xUzS9hTA==, tarball: https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/423ded488349ffe02a89d3b79c679762553f18a0}
+  '@wavyn/core@https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/de49c0db7d061050f41fe0d3baa957864b046d0c':
+    resolution: {gitHosted: true, integrity: sha512-aU7yhZRVfSo2kg/GSRygLn6W63hFBJ0Tmq3FDqHGQZftI9O1zwSZjsfKf2prlZGpzNs6J2ZfALCCpYfV7j1wIw==, tarball: https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/de49c0db7d061050f41fe0d3baa957864b046d0c}
     version: 0.1.0
     peerDependencies:
       framer-motion: ^15.0.3
@@ -3840,7 +3840,7 @@ snapshots:
     dependencies:
       '@typescript/old': typescript@6.0.3
 
-  '@wavyn/core@https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/423ded488349ffe02a89d3b79c679762553f18a0(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)':
+  '@wavyn/core@https://codeload.github.com/Wavyn-Software/Wavyn-Core/tar.gz/de49c0db7d061050f41fe0d3baa957864b046d0c(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)':
     dependencies:
       framer-motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 1.96.0(@types/react@19.3.4)(react@19.3.1)

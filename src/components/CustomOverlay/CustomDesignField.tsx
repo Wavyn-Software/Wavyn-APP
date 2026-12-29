@@ -21,13 +21,18 @@ import {
 
 interface Props {
     custom: CustomDesigns;
-    onChange: (change: CustomDesignsChange) => void;
+    /** Si se usa un diseño personalizado; si no, el predeterminado. */
+    enabled: boolean;
+    onChange: (change: CustomDesignsChange, enabled: boolean) => void;
 }
+
+/** El diseño predeterminado en el selector: no puede coincidir con el id de un diseño guardado. */
+const STANDARD = "@standard";
 
 const MAX_NAME = 60;
 
-/** Los diseños guardados de un código personalizado: elegir el que se usa, crear, duplicar, cambiar el nombre y borrar. */
-export default function CustomDesignField({ custom, onChange }: Readonly<Props>) {
+/** El diseño en uso, el predeterminado o uno personalizado: elegirlo, crear, duplicar, cambiar el nombre y borrar. */
+export default function CustomDesignField({ custom, enabled, onChange }: Readonly<Props>) {
     const [removing, setRemoving] = useState(false);
 
     const { designs, current } = getDesigns(custom);
@@ -36,16 +41,28 @@ export default function CustomDesignField({ custom, onChange }: Readonly<Props>)
         design.name.trim() || t("app.customDesigns.design", { number: designs.findIndex(({ id }) => id === design.id) + 1 });
 
     function add(design: Omit<CustomDesign, "id">) {
-        onChange(addDesign(custom, { ...design, id: crypto.randomUUID() }));
+        onChange(addDesign(custom, { ...design, id: crypto.randomUUID() }), true);
+    }
+
+    function create() {
+        const { name, html, css, js } = current;
+
+        // El primer diseño aún está vacío: se empieza por él, en vez de dejarlo sin usar.
+        if (!enabled && designs.length === 1 && !(name || html || css || js)) onChange({}, true);
+        else add({ name: "", html: "", css: "", js: "" });
     }
 
     return (
         <div className="panel-row">
             <PanelField label={t("app.customDesigns.designInUse")}>
                 <Select
-                    value={current.id}
-                    options={designs.map(design => ({ value: design.id, label: label(design) }))}
-                    onChange={id => onChange(selectDesign(custom, id))}
+                    label={t("app.customDesigns.designInUse")}
+                    value={enabled ? current.id : STANDARD}
+                    options={[
+                        { value: STANDARD, label: t("app.customDesigns.standard") },
+                        ...designs.map(design => ({ value: design.id, label: label(design) }))
+                    ]}
+                    onChange={id => (id === STANDARD ? onChange({}, false) : onChange(selectDesign(custom, id), true))}
                 />
             </PanelField>
 
@@ -53,10 +70,11 @@ export default function CustomDesignField({ custom, onChange }: Readonly<Props>)
                 <input
                     className="panel-input"
                     type="text"
-                    value={current.name}
+                    value={enabled ? current.name : ""}
                     maxLength={MAX_NAME}
-                    placeholder={label({ ...current, name: "" })}
-                    onChange={event => onChange(renameDesign(custom, event.target.value))}
+                    placeholder={enabled ? label({ ...current, name: "" }) : t("app.customDesigns.standard")}
+                    disabled={!enabled}
+                    onChange={event => onChange(renameDesign(custom, event.target.value), true)}
                 />
             </PanelField>
 
@@ -64,7 +82,7 @@ export default function CustomDesignField({ custom, onChange }: Readonly<Props>)
                 <button
                     type="button"
                     className="panel-button"
-                    onClick={() => add({ name: "", html: "", css: "", js: "" })}
+                    onClick={create}
                 >
                     <Plus size={16} />
                     <span>{t("app.customDesigns.new")}</span>
@@ -73,6 +91,7 @@ export default function CustomDesignField({ custom, onChange }: Readonly<Props>)
                 <button
                     type="button"
                     className="panel-button"
+                    disabled={!enabled}
                     onClick={() =>
                         add({ ...current, name: t("app.customDesigns.copyOf", { name: label(current) }).slice(0, MAX_NAME) })
                     }
@@ -84,7 +103,7 @@ export default function CustomDesignField({ custom, onChange }: Readonly<Props>)
                 <button
                     type="button"
                     className="panel-button panel-button--danger"
-                    disabled={designs.length === 1}
+                    disabled={!enabled || designs.length === 1}
                     onClick={() => setRemoving(true)}
                 >
                     <Trash2 size={16} />
@@ -98,7 +117,7 @@ export default function CustomDesignField({ custom, onChange }: Readonly<Props>)
                 message={t("app.customDesigns.deleteQuestion", { name: label(current) })}
                 onConfirm={() => {
                     setRemoving(false);
-                    onChange(removeDesign(custom));
+                    onChange(removeDesign(custom), true);
                 }}
                 onCancel={() => setRemoving(false)}
             />
