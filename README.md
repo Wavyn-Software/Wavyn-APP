@@ -71,6 +71,8 @@ La aplicación usa además el servidor de Wavyn (`bcknd.xtomanuel.dev`), cuyo c�
 recibir los eventos de Kick, buscar actualizaciones y compartir el historial de moderación con los moderadores de tu canal.
 Esto último se puede desactivar en los ajustes.
 
+Si la aplicación falla, envía el error a [Sentry](https://sentry.io/), con su versión y la de Windows, para poder corregirlo.
+
 ## Desarrollo
 
 Necesitas Windows, [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/), [Rust](https://rustup.rs/) y las Visual Studio
