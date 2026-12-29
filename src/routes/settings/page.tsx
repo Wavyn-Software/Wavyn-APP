@@ -12,8 +12,11 @@ import { useToast } from "@wavyn/core/toast/ToastContext";
 import { Download, Upload } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { AppConfig } from "@/config/app";
+import LinkedPrograms from "@/components/Settings/LinkedPrograms";
 import ProgramsList from "@/components/Settings/ProgramsList";
+import usePrograms from "@/hooks/usePrograms";
 import useSettings from "@/hooks/useSettings";
+import { TUTORIALS } from "@/lib/tutorials";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
 
 const TOGGLES = [
@@ -46,9 +49,20 @@ const TOGGLES = [
     }
 ];
 
-function SettingsSection({ eyebrow, title, children }: Readonly<{ eyebrow: string; title: string; children: ReactNode }>) {
+interface SettingsSectionProps {
+    eyebrow: string;
+    title: string;
+    /** Cómo la encuentran los pasos del tutorial. */
+    tutorial?: string;
+    children: ReactNode;
+}
+
+function SettingsSection({ eyebrow, title, tutorial, children }: Readonly<SettingsSectionProps>) {
     return (
-        <section className="settings-page-settings">
+        <section
+            className="settings-page-settings"
+            data-tutorial={tutorial}
+        >
             <div className="settings-page-sectionHeader">
                 <div>
                     <span className="settings-page-sectionEyebrow">{eyebrow}</span>
@@ -79,6 +93,7 @@ function SettingsOption({ title, description, children }: Readonly<{ title: stri
 export default function SettingsPage() {
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
+    const programs = usePrograms();
     const [storageExporting, setStorageExporting] = useState(false);
     const [storageImporting, setStorageImporting] = useState(false);
 
@@ -249,6 +264,8 @@ export default function SettingsPage() {
             <PageHeader
                 title={t("app.getMetadata.settings")}
                 subtitle={t("app.getMetadata.setHowTheApplicationBehaves")}
+                tutorial={TUTORIALS.settings}
+                tutorialReady={!settingsLoading}
             />
 
             <div className="settings-page-workspace">
@@ -256,6 +273,7 @@ export default function SettingsPage() {
                     <SettingsSection
                         eyebrow={t("app.connectionsOverview.application")}
                         title={t("app.settings.generalSettings")}
+                        tutorial="general"
                     >
                         {settingsLoading ? (
                             <SkeletonList
@@ -315,6 +333,7 @@ export default function SettingsPage() {
                     <SettingsSection
                         eyebrow={t("app.settings.data")}
                         title={t("app.settings.storage")}
+                        tutorial="storage"
                     >
                         <SettingsOption
                             title={t("app.settings.exportStorage")}
@@ -362,8 +381,17 @@ export default function SettingsPage() {
                     <SettingsSection
                         eyebrow="Streaming"
                         title={t("app.programs.title")}
+                        tutorial="programs"
                     >
-                        <ProgramsList />
+                        <ProgramsList {...programs} />
+                    </SettingsSection>
+
+                    <SettingsSection
+                        eyebrow="Streaming"
+                        title={t("app.programs.linkedTitle")}
+                        tutorial="linked"
+                    >
+                        <LinkedPrograms {...programs} />
                     </SettingsSection>
 
                     <SettingsSection

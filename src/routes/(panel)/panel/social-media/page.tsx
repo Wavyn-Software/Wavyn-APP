@@ -16,6 +16,7 @@ import SocialMediaPreview from "@/components/SocialMedia/SocialMediaPreview";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import type { SocialMediaItem } from "@/shared/models/SocialMediaSettings";
+import { TUTORIALS } from "@/lib/tutorials";
 
 export default function SocialMediaPanel() {
     const { settings, defaults, loading, saving, change, patch, bind, setSettings } = useOverlaySettingsOf("social-media", {
@@ -79,6 +80,7 @@ export default function SocialMediaPanel() {
             title={t("app.overlayRegistry.socialMedia")}
             saving={saving}
             loading={loading}
+            tutorial={TUTORIALS.social}
             actions={
                 <>
                     <Link
@@ -111,6 +113,7 @@ export default function SocialMediaPanel() {
 
             <PanelSection
                 title={t("app.socialMedia.waitingTimes")}
+                tutorial="times"
                 description={t("app.socialMedia.eachSocialNetworkIsShownFor")}
             >
                 <div className="panel-row">
@@ -226,6 +229,7 @@ export default function SocialMediaPanel() {
             <PanelSection
                 title={t("app.overlayRegistry.socialMedia")}
                 description={t("app.socialMedia.theyAreShownInThisOrder")}
+                tutorial="list"
             >
                 <ul className="panel-list">
                     {settings.list.map((item, index) => (

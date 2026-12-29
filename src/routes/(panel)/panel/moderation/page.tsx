@@ -16,7 +16,9 @@ import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 
 import useEvent from "@/core/events/useEvent";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
+import useSavedState from "@wavyn/core/hooks/useSavedState";
 import { apiRequest } from "@wavyn/core/lib/api";
+import { isOneOf } from "@wavyn/core/lib/savedState";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { toModerationEntry } from "@/lib/chat/moderationLog";
@@ -25,6 +27,7 @@ import ModerationLogList from "@wavyn/core/components/Moderation/ModerationLogLi
 import type { ModerationLogKind, ModerationLogPage } from "@/shared/models/ModerationLogEntry";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
+import { TUTORIALS } from "@/lib/tutorials";
 
 const PAGE_SIZE = 25;
 
@@ -61,6 +64,9 @@ const KINDS: { kind: ModerationLogKind; label: string }[] = [
     }
 ];
 
+const isKind = isOneOf(KINDS.map(({ kind }) => kind));
+const isPlatformFilter = isOneOf([null, ...Object.values(Platform)]);
+
 /** Quién ha hecho qué en el canal: sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo. */
 export default function ModerationPanel() {
     const { status } = useApplicationStatus();
@@ -70,8 +76,8 @@ export default function ModerationPanel() {
     const [tool, setTool] = useState<"unban" | "terms" | null>(null);
     const toggleTool = (value: "unban" | "terms") => setTool(current => (current === value ? null : value));
 
-    const [kind, setKind] = useState<ModerationLogKind>("all");
-    const [platform, setPlatform] = useState<Platform | null>(null);
+    const [kind, setKind] = useSavedState<ModerationLogKind>("wavyn.moderationLog.kind", "all", isKind);
+    const [platform, setPlatform] = useSavedState<Platform | null>("wavyn.moderationLog.platform", null, isPlatformFilter);
     const [page, setPage] = useState(1);
 
     const [data, setData] = useState<ModerationLogPage | null>(null);
@@ -173,6 +179,7 @@ export default function ModerationPanel() {
             icon={ShieldCheck}
             title={t("app.chatConnectionSection.moderation")}
             className="activity-feed moderation-log"
+            tutorial={TUTORIALS.moderation}
             toolbar={toolbar}
             actions={
                 <>

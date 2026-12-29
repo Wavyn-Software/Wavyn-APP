@@ -11,6 +11,7 @@ import type { OverlaySettingsState } from "@/hooks/useOverlaySettings";
 
 import { type CustomDesignsChange, getDesigns, saveDesignCode } from "@/shared/models/customDesigns";
 import type { CustomCodeOverlaySettings } from "@/shared/models/CustomCodeOverlaySettings";
+import { TUTORIALS } from "@/lib/tutorials";
 
 interface Props {
     title: string;
@@ -38,6 +39,7 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             loading={loading}
             loadingMessage={t("app.customOverlayCodePanel.loadingTheEditor")}
             className="panel--editor"
+            tutorial={TUTORIALS.code}
         >
             <CustomDesignField
                 custom={settings}

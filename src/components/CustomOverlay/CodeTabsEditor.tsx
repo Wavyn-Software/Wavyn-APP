@@ -67,7 +67,10 @@ export default function CodeTabsEditor({ sources, onSave, label = t("app.codeTab
     }
 
     return (
-        <div className={`code-tabs ${dirty ? "code-tabs--dirty" : ""}`}>
+        <div
+            className={`code-tabs ${dirty ? "code-tabs--dirty" : ""}`}
+            data-tutorial="editor"
+        >
             <div className="code-tabs__header">
                 <div
                     className="code-tabs__list"

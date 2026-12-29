@@ -37,6 +37,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
+import { TUTORIALS } from "@/lib/tutorials";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 /** Variables CSS con la tipografía y el tamaño del texto del chat. */
@@ -141,6 +142,7 @@ export default function MultiChatPanel() {
             saving={saving}
             loading={loading}
             className="multi-chat-panel"
+            tutorial={TUTORIALS.multiChat}
             fluid
             actions={
                 <>

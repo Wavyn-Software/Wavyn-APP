@@ -115,6 +115,7 @@ export default function ChatMessageFiltersSection({
     return (
         <PanelSection
             title={t("userCard.messages")}
+            tutorial="filters"
             description={t("app.chatMessageFiltersSection.setWhichMessagesAreShownOn")}
         >
             <SwitchField

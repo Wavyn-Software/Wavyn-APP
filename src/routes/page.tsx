@@ -5,9 +5,11 @@ import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, Sliders
 
 import { Link } from "react-router";
 
+import Tutorial from "@wavyn/core/components/Tutorial/Tutorial";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import { AppConfig } from "@/config/app";
 import { useCallback, useEffect, useState } from "react";
+import { TUTORIALS } from "@/lib/tutorials";
 import { compareVersions } from "@wavyn/core/lib/compareVersions";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -339,6 +341,8 @@ export default function HomePage() {
                 </div>
 
                 <div className="home-header-actions">
+                    <Tutorial tutorial={TUTORIALS.home} />
+
                     {/* De package.json (como /update). */}
                     <div className="home-header-version">v{AppConfig.version}</div>
 

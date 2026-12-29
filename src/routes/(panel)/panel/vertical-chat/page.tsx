@@ -16,6 +16,7 @@ import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSect
 import useChatPersistent from "@/hooks/useChatPersistent";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
+import { TUTORIALS } from "@/lib/tutorials";
 
 export default function VerticalChatPanel() {
     const { settings, defaults, loading, saving, bind, change, patch } = useOverlaySettingsOf("vertical-chat", {
@@ -32,6 +33,7 @@ export default function VerticalChatPanel() {
             saving={saving}
             loading={loading}
             actions={<CustomCodeLink overlay="vertical-chat" />}
+            tutorial={TUTORIALS.chat}
         >
             <ChatConnectionSection />
 
@@ -65,6 +67,7 @@ export default function VerticalChatPanel() {
             </PanelSection>
 
             <FontStyleField
+                tutorial="appearance"
                 title={t("app.verticalChat.authorName")}
                 value={settings.authorStyle}
                 defaultValue={defaults.authorStyle}

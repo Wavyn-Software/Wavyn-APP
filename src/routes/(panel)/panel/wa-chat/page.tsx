@@ -22,6 +22,7 @@ export default function WaChatPanel() {
             appearance={
                 <PanelSection
                     title={t("app.chat.bubbles")}
+                    tutorial="appearance"
                     description={t("app.chat.settingsOfTheChatBubbles")}
                 >
                     <div className="panel-grid panel-grid--3">

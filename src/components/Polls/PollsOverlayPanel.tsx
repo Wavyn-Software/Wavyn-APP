@@ -19,6 +19,7 @@ import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 
 import type { PollsOrder, PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
+import { TUTORIALS } from "@/lib/tutorials";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 type StyleKey = "titleStyle" | "optionStyle";
@@ -128,6 +129,7 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
             title={texts.title}
             saving={saving}
             loading={loading}
+            tutorial={TUTORIALS.polls}
             actions={
                 <>
                     <CustomCodeLink overlay={overlay} />
@@ -153,6 +155,7 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
 
             <PanelSection
                 title="Overlay"
+                tutorial="overlay"
                 description={texts.overlayDescription}
             >
                 <div className="panel-row">

@@ -31,6 +31,7 @@ import type { Alert } from "@/shared/models/Alert";
 import type { UserData } from "@/shared/models/UserData";
 import { Platform } from "@wavyn/core/shared/Platform";
 import { MessageType } from "@/shared/socket/MessageType";
+import { TUTORIALS } from "@/lib/tutorials";
 
 interface SubscriptionOptions {
     tier?: "1" | "2" | "3" | "prime";
@@ -257,6 +258,7 @@ export default function AlertsConfigPage() {
             title={t("app.getMetadata.alerts")}
             saving={settingsSaving}
             className="panel--alerts-config"
+            tutorial={TUTORIALS.alerts}
             actions={
                 <Link
                     to="/custom/alerts"

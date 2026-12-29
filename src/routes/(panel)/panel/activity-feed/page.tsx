@@ -23,6 +23,7 @@ import type { Alert } from "@/shared/models/Alert";
 import AlertStatus from "@/shared/models/AlertStatus";
 import type { RedemptionInfo } from "@/shared/models/Redemption";
 import type { UserData } from "@/shared/models/UserData";
+import { TUTORIALS } from "@/lib/tutorials";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 // ================================================================
@@ -448,6 +449,7 @@ export default function ActivityFeedPanel() {
             icon={Activity}
             title={t("app.getMetadata.activityFeed")}
             className="activity-feed"
+            tutorial={TUTORIALS.activity}
             toolbar={toolbar}
             actions={
                 <>

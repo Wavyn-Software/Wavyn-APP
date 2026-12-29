@@ -19,6 +19,7 @@ import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings"
 
 import { formatEventDate } from "@/lib/eventFormatters";
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
+import { TUTORIALS } from "@/lib/tutorials";
 
 type StyleKey = "titleStyle" | "subtitleStyle" | "dateStyle" | "timeStyle" | "countdownStyle" | "hashtagStyle";
 
@@ -69,6 +70,7 @@ export default function EventPanel() {
             title={t("app.overlayRegistry.event")}
             saving={saving}
             loading={loading}
+            tutorial={TUTORIALS.event}
             actions={
                 <>
                     <CustomCodeLink overlay="event" />
@@ -82,6 +84,7 @@ export default function EventPanel() {
         >
             <FontStyleField
                 title="Hashtag"
+                tutorial="content"
                 {...styleProps("hashtagStyle")}
             >
                 <TextField
@@ -227,6 +230,7 @@ export default function EventPanel() {
 
             <FontStyleField
                 title={t("app.event.timeLeft")}
+                tutorial="countdown"
                 showAlign
                 {...styleProps("countdownStyle")}
             >

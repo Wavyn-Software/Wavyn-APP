@@ -49,6 +49,8 @@ interface Props<T extends FontStyle> {
     /** Muestra el interruptor de visibilidad en la cabecera. */
     showVisibility?: boolean;
     /** Contenido adicional (p. ej. el texto a mostrar) encima de las opciones. */
+    /** Como en `PanelSection`. */
+    tutorial?: string;
     children?: ReactNode;
 }
 
@@ -71,6 +73,7 @@ export default function FontStyleField<T extends FontStyle>({
     colorKey,
     showAlign = false,
     showVisibility = false,
+    tutorial,
     children
 }: Readonly<Props<T>>) {
     const { fonts } = useFonts();
@@ -97,6 +100,7 @@ export default function FontStyleField<T extends FontStyle>({
     return (
         <PanelSection
             title={title}
+            tutorial={tutorial}
             description={description}
             muted={showVisibility && !visible}
             actions={
