@@ -3,6 +3,7 @@
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import { Switch, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
 
+import ProjectLinks from "@wavyn/core/components/Update/ProjectLinks";
 import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
@@ -12,9 +13,7 @@ import { useToast } from "@wavyn/core/toast/ToastContext";
 import { Download, Upload } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { AppConfig } from "@/config/app";
-import LinkedPrograms from "@/components/Settings/LinkedPrograms";
 import ProgramsList from "@/components/Settings/ProgramsList";
-import usePrograms from "@/hooks/usePrograms";
 import useSettings from "@/hooks/useSettings";
 import { TUTORIALS } from "@/lib/tutorials";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
@@ -93,7 +92,6 @@ function SettingsOption({ title, description, children }: Readonly<{ title: stri
 export default function SettingsPage() {
     const { settings, setSettings, loading: settingsLoading, saving: settingsSaving } = useSettings();
 
-    const programs = usePrograms();
     const [storageExporting, setStorageExporting] = useState(false);
     const [storageImporting, setStorageImporting] = useState(false);
 
@@ -383,15 +381,7 @@ export default function SettingsPage() {
                         title={t("app.programs.title")}
                         tutorial="programs"
                     >
-                        <ProgramsList {...programs} />
-                    </SettingsSection>
-
-                    <SettingsSection
-                        eyebrow="Streaming"
-                        title={t("app.programs.linkedTitle")}
-                        tutorial="linked"
-                    >
-                        <LinkedPrograms {...programs} />
+                        <ProgramsList />
                     </SettingsSection>
 
                     <SettingsSection
@@ -399,6 +389,16 @@ export default function SettingsPage() {
                         title={t("app.settings.version")}
                     >
                         <UpdateLinks version={AppConfig.version} />
+                    </SettingsSection>
+
+                    <SettingsSection
+                        eyebrow="GitHub"
+                        title={t("project.title")}
+                    >
+                        <ProjectLinks
+                            repository="Wavyn-APP"
+                            version={AppConfig.version}
+                        />
                     </SettingsSection>
                 </div>
             </div>

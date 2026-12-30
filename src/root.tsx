@@ -26,6 +26,8 @@ import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectLi
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
 import { ToastProvider } from "@wavyn/core/toast/ToastContext";
+import { issueUrl } from "@wavyn/core/lib/project";
+import { AppConfig } from "@/config/app";
 import getMetadata from "@/lib/getMetadata";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -152,6 +154,14 @@ export function ErrorBoundary({ error }: Readonly<{ error: unknown }>) {
             >
                 {t("app.error.reload")}
             </button>
+            <a
+                className="underline"
+                href={issueUrl("Wavyn-APP", "bug", AppConfig.version)}
+                target="_blank"
+                rel="noreferrer"
+            >
+                {t("project.reportBug")}
+            </a>
         </main>
     );
 }

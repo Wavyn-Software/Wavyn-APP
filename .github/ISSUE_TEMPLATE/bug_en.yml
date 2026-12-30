@@ -1,0 +1,89 @@
+name: "🐛 Report a bug (English)"
+description: "Something doesn't work in Wavyn - APP"
+labels: ["bug"]
+body:
+    - type: markdown
+      attributes:
+          value: "Thanks for letting us know. First, check if [someone has already reported it](https://github.com/Wavyn-Software/Wavyn-APP/issues?q=is%3Aissue). This page is public: don't include passwords, tokens or personal data."
+    - type: textarea
+      id: what
+      attributes:
+          label: "What happened?"
+          placeholder: "When I open..., the app..."
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: "What did you expect to happen?"
+    - type: textarea
+      id: steps
+      attributes:
+          label: "How can it be repeated?"
+          placeholder: |-
+              1. I open...
+              2. I click...
+              3. Then...
+      validations:
+          required: true
+    - type: dropdown
+      id: frequency
+      attributes:
+          label: "How often does it happen?"
+          options:
+              - "Always"
+              - "Sometimes"
+              - "Only once"
+    - type: dropdown
+      id: area
+      attributes:
+          label: "Which part?"
+          options:
+              - "Alerts"
+              - "Chat and Multi Chat"
+              - "Polls and predictions"
+              - "Screens (starting, break and ending)"
+              - "Event and social media"
+              - "Activity or moderation"
+              - "Accounts and connections"
+              - "Settings or programs"
+              - "Installation or update"
+              - "Other"
+      validations:
+          required: true
+    - type: dropdown
+      id: platforms
+      attributes:
+          label: "Platforms"
+          multiple: true
+          options:
+              - "Twitch"
+              - "Kick"
+              - "YouTube"
+    - type: input
+      id: version
+      attributes:
+          label: "Version of Wavyn - APP"
+          description: "It is in the settings."
+      validations:
+          required: true
+    - type: dropdown
+      id: windows
+      attributes:
+          label: "Windows version"
+          options:
+              - "Windows 11"
+              - "Windows 10"
+      validations:
+          required: true
+    - type: textarea
+      id: screenshots
+      attributes:
+          label: "Screenshots or video"
+          description: "Drag them here."
+    - type: textarea
+      id: logs
+      attributes:
+          label: "Logs"
+          description: "They are in `%APPDATA%\\Wavyn - APP\\logs`. Copy only the last lines."
+          render: text
