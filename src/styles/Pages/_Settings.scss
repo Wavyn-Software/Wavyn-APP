@@ -79,55 +79,19 @@
   }
 }
 
-// La app principal: lo de debajo depende de ella
-.settings-programs-main {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px;
-  border-bottom: 1px solid $border-soft;
-  background: linear-gradient(90deg, rgba($primary, 0.12), rgba($primary, 0.03));
-
-  .settings-programs-icon {
-    width: 44px;
-    height: 44px;
-    flex-basis: 44px;
-  }
-
-  .settings-option-content strong {
-    font-size: 16px;
-  }
-
-  > .form-select {
-    flex: 0 0 auto;
-  }
-}
-
-.settings-programs-label {
-  @include eyebrow;
-
-  color: $primary-hover;
-}
-
-.settings-programs-configured {
+// Una pestaña por app principal: si no caben, siguen debajo
+.settings-programs-tabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
-  padding: 10px 18px;
+  padding: 12px 18px;
   border-bottom: 1px solid $border-soft;
 
-  span {
-    margin-right: 4px;
-    color: $text-muted;
-    font-size: 11px;
-  }
-
   button {
-    @include button(28px);
+    @include button(34px);
 
-    padding: 0 8px;
-    font-size: 11px;
+    padding: 0 10px;
+    font-size: 12px;
 
     &[aria-pressed="true"] {
       border-color: rgba($primary, 0.55);
@@ -137,24 +101,90 @@
   }
 
   .settings-programs-icon {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
   }
 
   em {
-    color: $text-muted;
+    min-width: 18px;
+    padding: 1px 5px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    background: rgba($primary, 0.2);
+    color: $primary-hover;
+    font-size: 10px;
     font-style: normal;
     font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .settings-programs-add {
+    border-style: dashed;
+    background: none;
   }
 }
 
-.settings-programs-lead {
-  margin: 0;
-  padding: 14px 18px 6px;
-  color: $text-secondary;
-  font-size: 12px;
-  font-weight: 650;
+// La app de la pestaña: lo de debajo depende de ella
+.settings-programs-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid $border-soft;
+  background: linear-gradient(90deg, rgba($primary, 0.12), rgba($primary, 0.03));
+
+  .settings-programs-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .settings-option-content strong {
+    font-size: 15px;
+  }
+}
+
+.settings-programs-remove {
+  @include button(30px);
+
+  width: 30px;
+  flex: 0 0 30px;
+  padding: 0;
+
+  &:hover:not(:disabled) {
+    @include button-danger;
+  }
+}
+
+.settings-programs-choose {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  padding: 16px 18px 18px;
+  border-bottom: 1px solid $border-soft;
+
+  p {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    color: $text-secondary;
+    font-size: 12px;
+  }
+
+  button {
+    @include button(48px);
+
+    justify-content: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .settings-programs-icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
 }
 
 // Al lado de un texto largo, el desplegable no se encoge

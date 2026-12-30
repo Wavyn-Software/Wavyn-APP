@@ -1768,6 +1768,9 @@ async fn programs_unlink(Path((id, other)): Path<(String, String)>) -> Response 
 }
 
 async fn save_program(save: impl FnOnce() -> anyhow::Result<()> + Send + 'static) -> Response {
+    // Each one reads what is saved and writes it again: two at once would lose one
+    static SAVING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _saving = SAVING.lock().await;
     match tokio::task::spawn_blocking(save).await {
         Ok(Ok(())) => json_ok(json!({ "ok": true })),
         Ok(Err(e)) => reply(StatusCode::BAD_REQUEST, json!({ "error": e.to_string() })),

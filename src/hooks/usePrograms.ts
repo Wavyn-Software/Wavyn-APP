@@ -105,5 +105,14 @@ export default function usePrograms() {
         );
     }
 
-    return { programs, searching, search, change, link };
+    /** Que `program` ya no abra ninguno. */
+    function unlink(program: Program) {
+        return save(program, { ...program, opens: [] }, async () => {
+            for (const { id } of program.opens) {
+                await apiRequest(`/api/programs/${program.id}/opens/${id}`, { method: "DELETE" });
+            }
+        });
+    }
+
+    return { programs, searching, search, change, link, unlink };
 }
