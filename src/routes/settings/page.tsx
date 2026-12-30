@@ -3,6 +3,7 @@
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import { Switch, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
 
+import ProjectLinks from "@wavyn/core/components/Update/ProjectLinks";
 import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
@@ -388,6 +389,16 @@ export default function SettingsPage() {
                         title={t("app.settings.version")}
                     >
                         <UpdateLinks version={AppConfig.version} />
+                    </SettingsSection>
+
+                    <SettingsSection
+                        eyebrow="GitHub"
+                        title={t("project.title")}
+                    >
+                        <ProjectLinks
+                            repository="Wavyn-APP"
+                            version={AppConfig.version}
+                        />
                     </SettingsSection>
                 </div>
             </div>
