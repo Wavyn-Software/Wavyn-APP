@@ -18,8 +18,6 @@ const SERVER_PORTS: [u16; 1] = [server::ws::PORT];
 const ALL_PORTS: [u16; 2] = [PORT, server::ws::PORT];
 pub const LOCAL_URL: &str = "http://localhost:5180";
 pub const UPDATE_PAGE_URL: &str = "http://localhost:5180/update";
-/// The page of the last installation (updater.rs): after an update that failed, with what went wrong.
-const INSTALL_PAGE_URL: &str = "http://localhost:5180/install";
 /// The installer the server downloads (server/services/UpdateService.ts), in the temporary folder.
 const INSTALLER_NAME: &str = "Wavyn-APP-update.exe";
 /// The mark of an update older than this (an installation that failed, the app opened by hand later) doesn't count.
@@ -298,7 +296,7 @@ impl App {
                 // the version installed, or on the one of the installation if it failed
                 tracing::info!("Arranque tras una actualización: se abre la ventana.");
                 let url = if crate::updater::last_install_failed() {
-                    INSTALL_PAGE_URL.to_string()
+                    UPDATE_PAGE_URL.to_string()
                 } else {
                     format!("{UPDATE_PAGE_URL}?updated={}", self.version)
                 };
@@ -589,7 +587,7 @@ impl App {
     }
 
     /// Installs the update the server downloaded (only that one: %TEMP%\Wavyn-APP-update\Wavyn-APP-update.exe) and
-    /// closes the app once the updater (updater.rs) shows the page of its progress (/install) in a window: it then runs
+    /// closes the app once the updater (updater.rs) shows its progress in a window: it then runs
     /// the installer silently and opens the installed app.
     pub fn run_installer(
         self: &Arc<Self>,
