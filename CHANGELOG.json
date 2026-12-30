@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.12",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.9.12\n2 cambios: novedades, documentación\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(programas): una pestaña por app principal, con las que quieras añadir, en vez del desplegable\n\n📚 Documentación:\n- docs(todo): descartados la expulsión y el baneo en YouTube",
+    "date": "2026-12-30",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.9.12\n2 changes: new features, documentation\n\nChanges in this version:\n\n✨ New features:\n- Programs: a tab for each main app, with the ones you want to add, instead of the dropdown\n\n📚 Documentation:\n- docs(todo): descartados la expulsión y el baneo en YouTube"
+    }
+  },
+  {
     "version": "1.9.11",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.9.11\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ayuda): informa de un error o sugiere una mejora en GitHub desde los ajustes, en español o en inglés",
