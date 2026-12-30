@@ -62,11 +62,6 @@ export const TUTORIALS = {
                 target: '[data-tutorial="programs"]'
             },
             {
-                title: "app.tutorial.settings.linked",
-                text: "app.tutorial.settings.linkedText",
-                target: '[data-tutorial="linked"]'
-            },
-            {
                 title: "app.tutorial.settings.storage",
                 text: "app.tutorial.settings.storageText",
                 target: '[data-tutorial="storage"]'
