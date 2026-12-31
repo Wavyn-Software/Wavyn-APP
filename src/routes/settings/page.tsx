@@ -401,24 +401,24 @@ export default function SettingsPage() {
                     >
                         <ProgramsList />
                     </SettingsSection>
-
-                    <SettingsSection
-                        eyebrow={t("app.connectionsOverview.application")}
-                        title={t("app.settings.version")}
-                    >
-                        <UpdateLinks version={AppConfig.version} />
-                    </SettingsSection>
-
-                    <SettingsSection
-                        eyebrow="GitHub"
-                        title={t("project.title")}
-                    >
-                        <ProjectLinks
-                            repository="Wavyn-APP"
-                            version={AppConfig.version}
-                        />
-                    </SettingsSection>
                 </div>
+
+                <SettingsSection
+                    eyebrow={t("app.connectionsOverview.application")}
+                    title={t("app.settings.version")}
+                >
+                    <UpdateLinks version={AppConfig.version} />
+                </SettingsSection>
+
+                <SettingsSection
+                    eyebrow="GitHub"
+                    title={t("project.title")}
+                >
+                    <ProjectLinks
+                        repository="Wavyn-APP"
+                        version={AppConfig.version}
+                    />
+                </SettingsSection>
             </div>
 
             <ConfirmModal
