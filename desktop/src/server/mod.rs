@@ -163,7 +163,8 @@ pub fn host() -> Option<&'static dyn Host> {
     HOST.get().map(|host| host.as_ref())
 }
 
-/// An error of a provider written to logs\crash-<time>.txt, with the payload that caused it.
+/// An error of a provider, with the payload that caused it: written to logs\crash-<time>.txt and sent to Sentry with
+/// everything needed to fix it, without asking the user for the file.
 pub fn crash_log(
     provider: &str,
     platform: &str,
@@ -171,22 +172,40 @@ pub fn crash_log(
     error: &str,
     payload: &serde_json::Value,
 ) {
-    let Some(directory) = host().map(Host::logs) else {
-        return;
-    };
-    let now = chrono::Utc::now();
-    let iso = now.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-    let name = iso.replace('T', "_").replace(':', "-").replace('Z', "");
-    let file = directory.join(format!("crash-{name}.txt"));
-    let content = format!(
-        "[{iso}]\n\nProvider: {provider}\nPlatform: {platform}\nEvent type: {kind}\n\nError:\n{error}\n\nStreamElements payload:\n{}\n",
-        serde_json::to_string_pretty(payload).unwrap_or_default()
-    );
-    let _ = std::fs::create_dir_all(&directory);
-    match std::fs::write(&file, content) {
-        Ok(()) => tracing::error!("[CrashLog] {}", file.display()),
-        Err(e) => tracing::error!("[CrashLog] No se pudo crear el crash log: {e}"),
+    if let Some(directory) = host().map(Host::logs) {
+        let now = chrono::Utc::now();
+        let iso = now.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+        let name = iso.replace('T', "_").replace(':', "-").replace('Z', "");
+        let file = directory.join(format!("crash-{name}.txt"));
+        let content = format!(
+            "[{iso}]\n\nProvider: {provider}\nPlatform: {platform}\nEvent type: {kind}\n\nError:\n{error}\n\nStreamElements payload:\n{}\n",
+            serde_json::to_string_pretty(payload).unwrap_or_default()
+        );
+        let _ = std::fs::create_dir_all(&directory);
+        if let Err(e) = std::fs::write(&file, content) {
+            tracing::warn!("[CrashLog] No se pudo crear {}: {e}", file.display());
+        }
     }
+    report_crash(provider, platform, kind, error, payload);
+}
+
+/// The message has no data that changes (one issue per provider, platform and type); the rest goes in the fields.
+fn report_crash(
+    provider: &str,
+    platform: &str,
+    kind: &str,
+    error: &str,
+    payload: &serde_json::Value,
+) {
+    let payload = payload.to_string();
+    tracing::error!(
+        tags.provider = provider,
+        tags.platform = platform,
+        tags.event_type = kind,
+        detail = error,
+        payload,
+        "[CrashLog] {provider} ({platform}): evento \"{kind}\""
+    );
 }
 
 // ── The application (server/services/ApplicationService.ts) ─────────────────────────────────────────────────────────
@@ -404,4 +423,27 @@ pub async fn platform_check(platform: Option<&str>) {
         platforms.await;
     }
     status::notify_changed();
+}
+
+#[cfg(test)]
+mod crash_tests {
+    use tracing_subscriber::prelude::*;
+
+    #[test]
+    fn sentry_gets_the_whole_error() {
+        let payload = serde_json::json!({ "type": "new", "data": { "amount": 5 } });
+        let events = sentry::test::with_captured_events(|| {
+            let layer = sentry::integrations::tracing::ErrorLayer::new();
+            tracing::subscriber::with_default(tracing_subscriber::registry().with(layer), || {
+                super::report_crash("streamelements", "twitch", "new", "Sin alerta", &payload);
+            });
+        });
+        assert_eq!(events.len(), 1);
+        let event = serde_json::to_value(&events[0]).unwrap();
+        assert_eq!(event["tags"]["platform"], "twitch");
+        assert_eq!(event["tags"]["event_type"], "new");
+        let fields = &event["contexts"]["Rust Tracing Fields"];
+        assert_eq!(fields["detail"], "Sin alerta");
+        assert_eq!(fields["payload"], payload.to_string());
+    }
 }

@@ -8,7 +8,7 @@
 
 OBS overlays, alerts and a single chat for your Twitch, Kick and YouTube streams.
 
-[![version](https://img.shields.io/badge/version-1.9.13-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![version](https://img.shields.io/badge/version-1.9.14-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
 **[Download for Windows](https://bcknd.xtomanuel.dev/wavyn-app/download)** · [Changes in each version](CHANGELOG.json) · [Report a problem](https://github.com/Wavyn-Software/Wavyn-APP/issues)
@@ -77,8 +77,8 @@ The app also uses the Wavyn server (`bcknd.xtomanuel.dev`), whose code is not pu
 events from Kick, look for updates and share the moderation history with the moderators of your channel. You can turn off that
 sharing in the settings.
 
-If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version and the Windows version, so it can be
-fixed.
+If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version, the Windows version and the
+data that caused it (for example, the StreamElements event, with the name and message of the viewer), so it can be fixed.
 
 ## Development
 

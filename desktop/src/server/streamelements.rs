@@ -138,6 +138,9 @@ const RECOVERY_TYPES: [&str; 8] = [
     "superchat",
 ];
 
+/// The activities that StreamElements also sends and have no alert in the app: they are skipped, it isn't an error.
+const TYPES_WITHOUT_ALERT: [&str; 3] = ["redemption", "merch", "host"];
+
 async fn activities(
     platform: &str,
     channel: &str,
@@ -298,6 +301,10 @@ pub fn record_external_event(provider: &str, platform: &str, kind: &str, id: &st
 fn process_activity(platform: &str, activity: &Value, recovered: bool) -> bool {
     let kind = js::string_or(activity.get("type"), "");
     let Some((alert_kind, payload)) = map_activity(platform, activity) else {
+        if TYPES_WITHOUT_ALERT.contains(&kind.as_str()) {
+            tracing::info!("[SE:{platform}] Actividad sin alerta: {kind}.");
+            return false;
+        }
         super::crash_log(
             "streamelements",
             platform,
@@ -852,4 +859,33 @@ pub async fn initialize() {
 
 pub fn shutdown() {
     disconnect(None);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_recovered_types_have_an_alert() {
+        for kind in RECOVERY_TYPES {
+            let activity = json!({ "type": kind });
+            assert!(
+                PLATFORMS
+                    .iter()
+                    .any(|platform| map_activity(platform, &activity).is_some()),
+                "{kind}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_types_without_alert_are_not_mapped() {
+        for kind in TYPES_WITHOUT_ALERT {
+            let activity = json!({ "type": kind });
+            for platform in PLATFORMS {
+                assert!(map_activity(platform, &activity).is_none(), "{kind}");
+                assert!(!process_activity(platform, &activity, false), "{kind}");
+            }
+        }
+    }
 }
