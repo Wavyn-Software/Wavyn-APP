@@ -77,8 +77,8 @@ The app also uses the Wavyn server (`bcknd.xtomanuel.dev`), whose code is not pu
 events from Kick, look for updates and share the moderation history with the moderators of your channel. You can turn off that
 sharing in the settings.
 
-If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version and the Windows version, so it can be
-fixed.
+If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version, the Windows version and the
+data that caused it (for example, the StreamElements event, with the name and message of the viewer), so it can be fixed.
 
 ## Development
 
