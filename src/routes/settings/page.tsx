@@ -38,6 +38,24 @@ const TOGGLES = [
         }
     },
     {
+        key: SettingsKey.AUTO_DOWNLOAD_UPDATES,
+        get title() {
+            return t("update.autoDownload");
+        },
+        get description() {
+            return t("update.autoDownloadDescription");
+        }
+    },
+    {
+        key: SettingsKey.UPDATE_ON_START,
+        get title() {
+            return t("update.updateOnStart");
+        },
+        get description() {
+            return t("update.updateOnStartDescription");
+        }
+    },
+    {
         key: SettingsKey.SHARE_MODERATION_LOG,
         get title() {
             return t("app.settings.shareTheModerationHistory");

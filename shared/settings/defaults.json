@@ -145,5 +145,7 @@
 
     "application.auto_start": "false",
     "application.auto_open_browser": "false",
+    "application.auto_download_updates": "false",
+    "application.update_on_start": "false",
     "application.share_moderation_log": "true"
 }

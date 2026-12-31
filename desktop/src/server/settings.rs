@@ -27,6 +27,10 @@ pub const AUTO_START: &str = "application.auto_start";
 /// The language, for the page: the one that counts is the one of the registry (i18n.rs).
 pub const LANGUAGE: &str = "application.language";
 pub const AUTO_OPEN_BROWSER: &str = "application.auto_open_browser";
+/// Downloads the new versions as soon as they are announced; installing them is still up to the user.
+pub const AUTO_DOWNLOAD_UPDATES: &str = "application.auto_download_updates";
+/// Downloads and installs the new version, if there is one, when the app starts.
+pub const UPDATE_ON_START: &str = "application.update_on_start";
 /// The history of moderation also goes to server-backend, for the moderators (Wavyn - Moderation).
 pub const SHARE_MODERATION_LOG: &str = "application.share_moderation_log";
 /// Seconds of stream after which the paused alerts start playing by themselves; 0 (the default), never.

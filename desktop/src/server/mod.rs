@@ -340,9 +340,9 @@ pub async fn restart() -> anyhow::Result<()> {
 }
 
 /// Downloads the update (the state goes to "updating").
-pub fn start_update() -> serde_json::Value {
+pub fn start_update(version: Option<&str>) -> serde_json::Value {
     set_state("updating");
-    update::start()
+    update::start(version)
 }
 
 /// Installs the downloaded update (`version`, the one the page shows): the desktop app closes everything and its

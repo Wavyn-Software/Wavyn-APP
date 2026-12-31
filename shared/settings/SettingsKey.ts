@@ -55,6 +55,8 @@ export const SettingsKey = {
     // Application
     AUTO_START: "application.auto_start",
     AUTO_OPEN_BROWSER: "application.auto_open_browser",
+    AUTO_DOWNLOAD_UPDATES: "application.auto_download_updates",
+    UPDATE_ON_START: "application.update_on_start",
     SHARE_MODERATION_LOG: "application.share_moderation_log",
     START_MINIMIZED: "application.start_minimized",
     CHECK_UPDATES: "application.check_updates",

@@ -705,8 +705,10 @@ fn update_error(error: impl std::fmt::Display) -> Response {
     )
 }
 
-async fn update_start() -> Response {
-    json_ok(super::start_update())
+async fn update_start(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let version = body.get("version").and_then(Value::as_str);
+    json_ok(super::start_update(version))
 }
 
 async fn update_status() -> Response {
