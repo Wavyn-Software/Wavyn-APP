@@ -1,7 +1,7 @@
 // src/components/Alerts/Settings/SettingVariantField.tsx
 
 import { t } from "@wavyn/core/i18n";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { Award, BellOff, Copy, Layers, Plus, Split, Star, Trash2 } from "lucide-react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";
 import { PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
@@ -55,7 +55,11 @@ export default function SettingVariantField({
             <PanelField description={t("app.settingVariantField.selectTheVariantYouWantTo")}>
                 <Select
                     value={selectedVariantId}
-                    options={variants.map(variant => ({ value: variant.id, label: variantLabel(variant) }))}
+                    options={variants.map(variant => ({
+                        value: variant.id,
+                        label: variantLabel(variant),
+                        icon: variant.id === "default" ? Layers : variant.enabled === false ? BellOff : Split
+                    }))}
                     onChange={onVariantChange}
                 />
             </PanelField>
@@ -65,7 +69,10 @@ export default function SettingVariantField({
                     label={t("app.settingVariantField.applyTo", { name: rule.selector.label.toLowerCase() })}
                     description={rule.selector.description}
                     type="select"
-                    options={rule.selector.options}
+                    options={rule.selector.options.map(option => ({
+                        ...option,
+                        icon: option.value === "all" ? Layers : rule.selector?.source === "rewards" ? Award : Star
+                    }))}
                     disabled={selectedVariantId === "default"}
                     value={condition}
                     onChange={onConditionChange}

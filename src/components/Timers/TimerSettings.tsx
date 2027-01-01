@@ -1,6 +1,6 @@
 // src/components/Timers/TimerSettings.tsx
 
-import { Plus, TriangleAlert, X } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Minus, Plus, Repeat, TriangleAlert, X } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
@@ -47,6 +47,7 @@ import {
 import { getDesignName, getDesigns } from "@/shared/models/customDesigns";
 
 import { canRun, CLOCK_VARIABLES, countsDown, DURATION_VARIABLES, formatClock, MAX_SECONDS } from "@/lib/timers";
+import { DESIGN_ICONS, TIMER_ICONS } from "@/lib/selectIcons";
 import { getTimeZoneOptions } from "@/lib/timeZones";
 
 const DATE_VARIABLES = ["{Ds}", "{d}", "{dd}", "{mm}", "{mmm}", "{aa}", "{aaaa}"];
@@ -185,8 +186,8 @@ function TimeUrl({ slug }: Readonly<{ slug: string }>) {
                     label={t("app.timers.timeUrl")}
                     value={action}
                     options={[
-                        { value: "add", label: t("app.timers.addTime") },
-                        { value: "subtract", label: t("app.timers.subtractTime") }
+                        { value: "add", label: t("app.timers.addTime"), icon: Plus },
+                        { value: "subtract", label: t("app.timers.subtractTime"), icon: Minus }
                     ]}
                     onChange={setAction}
                 />
@@ -311,8 +312,8 @@ function AmountTimes({
                 <Select<TimerAmountMode>
                     value={mode}
                     options={[
-                        { value: "each", label: t("app.timers.amountEach") },
-                        { value: "range", label: t("app.timers.amountRange") }
+                        { value: "each", label: t("app.timers.amountEach"), icon: Repeat },
+                        { value: "range", label: t("app.timers.amountRange"), icon: ChartNoAxesColumnIncreasing }
                     ]}
                     onChange={next => onChange({ ...value, mode: next })}
                 />
@@ -597,10 +598,15 @@ function DesignField({
                         value: "",
                         label: t("app.timers.designOfType", {
                             name: custom.isCustom ? getDesignName(current, designs) : standard
-                        })
+                        }),
+                        icon: custom.isCustom ? DESIGN_ICONS.custom : DESIGN_ICONS.standard
                     },
-                    { value: STANDARD_DESIGN, label: standard },
-                    ...designs.map(design => ({ value: design.id, label: getDesignName(design, designs) }))
+                    { value: STANDARD_DESIGN, label: standard, icon: DESIGN_ICONS.standard },
+                    ...designs.map(design => ({
+                        value: design.id,
+                        label: getDesignName(design, designs),
+                        icon: DESIGN_ICONS.custom
+                    }))
                 ]}
                 onChange={onChange}
             />
@@ -643,7 +649,11 @@ export default function TimerSettings({ timer, others, settings, onChange }: Rea
                     >
                         <Select
                             value={timer.kind}
-                            options={TIMER_KINDS.map(kind => ({ value: kind, label: getTimerKindName(kind) }))}
+                            options={TIMER_KINDS.map(kind => ({
+                                value: kind,
+                                label: getTimerKindName(kind),
+                                icon: TIMER_ICONS[kind]
+                            }))}
                             onChange={kind => onChange({ kind, design: "" })}
                         />
                     </PanelField>

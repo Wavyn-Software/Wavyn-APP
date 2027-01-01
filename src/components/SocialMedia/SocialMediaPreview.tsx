@@ -5,7 +5,7 @@ import { t } from "@wavyn/core/i18n";
 import SocialMediaCard from "@/components/SocialMedia/SocialMediaCard";
 import type { SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
-import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
+import { customSocialData } from "@/lib/customSocialData";
 
 const FALLBACK_ITEM = {
     icon: "twitch" as const,
@@ -35,7 +35,6 @@ export default function SocialMediaPreview({ settings }: Readonly<{ settings: So
 
     const current = count > 0 ? index % count : 0;
     const item = settings.list[current] ?? FALLBACK_ITEM;
-    const title = ICON_OPTIONS.find(option => option.id === item.icon)?.name ?? item.icon;
 
     return (
         <section className="socialmedia-preview">
@@ -60,7 +59,7 @@ export default function SocialMediaPreview({ settings }: Readonly<{ settings: So
                             <CustomOverlayRenderer
                                 type="social-media"
                                 settings={settings.custom}
-                                data={{ ...item, title }}
+                                data={customSocialData(item, settings, current)}
                             />
                         ) : (
                             <SocialMediaCard

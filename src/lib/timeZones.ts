@@ -1,5 +1,7 @@
 // src/lib/timeZones.ts
 
+import { Globe, Monitor } from "lucide-react";
+
 import type { SelectOption } from "@wavyn/core/components/ui/Select";
 import { t } from "@wavyn/core/i18n";
 
@@ -18,7 +20,7 @@ function offsetOf(timeZone: string) {
     }
 }
 
-const option = (zone: string): SelectOption => ({ value: zone, label: nameOf(zone), tag: offsetOf(zone) });
+const option = (zone: string): SelectOption => ({ value: zone, label: nameOf(zone), tag: offsetOf(zone), icon: Globe });
 
 /** Las zonas horarias para elegir una: primero la de este PC (vacía), y también la elegida si no está en la lista. */
 export function getTimeZoneOptions(selected: string): SelectOption[] {
@@ -28,7 +30,7 @@ export function getTimeZoneOptions(selected: string): SelectOption[] {
     if (selected && !zones.includes(selected)) zones.unshift(selected);
 
     return [
-        { value: "", label: t("app.timers.timeZoneOfThisPc", { zone: nameOf(own) }), tag: offsetOf(own) },
+        { value: "", label: t("app.timers.timeZoneOfThisPc", { zone: nameOf(own) }), tag: offsetOf(own), icon: Monitor },
         ...zones.map(option)
     ];
 }

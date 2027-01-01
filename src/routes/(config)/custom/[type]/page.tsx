@@ -1,14 +1,17 @@
 ﻿// src/routes/(config)/custom/[type]/page.tsx
 
 import { t } from "@wavyn/core/i18n";
-import { Code2, Palette } from "lucide-react";
+import { Code2, Layers, Palette, Split } from "lucide-react";
 import { useParams, useSearchParams } from "react-router";
-import { type ReactNode, useState } from "react";
+import { siKick, siTwitch, siYoutube } from "simple-icons";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
+import CodePrompt from "@/components/CustomOverlay/CodePrompt";
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomDesignField from "@/components/CustomOverlay/CustomDesignField";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
 import { PanelField } from "@wavyn/core/components/Panel/Fields";
+import { PlatformIcon } from "@wavyn/core/components/Panel/PlatformTitle";
 import PanelPage from "@/components/Panel/PanelPage";
 import Select from "@wavyn/core/components/ui/Select";
 
@@ -28,17 +31,41 @@ import {
     TIMER_DESIGN_TYPES,
     type TimerDesignType
 } from "@/shared/models/TimersSettings";
+import { getAlertPrompt, getChatPrompt, getLivePrompt, getSocialMediaPrompt, getTimerPrompt } from "@/lib/customCodePrompt";
+import { eventTypeColor, eventTypeIcon } from "@/lib/eventIcons";
+import { TIMER_ICONS } from "@/lib/selectIcons";
 import { TUTORIALS } from "@/lib/tutorials";
-import { Platform } from "@wavyn/core/shared/Platform";
+import { Platform, PLATFORM_LABELS } from "@wavyn/core/shared/Platform";
 
-const PLATFORMS = [Platform.Twitch, Platform.Kick, Platform.YouTube];
+/** Cada plataforma con su icono, de su color, y su nombre. */
+const PLATFORM_OPTIONS = [
+    { platform: Platform.Twitch, color: siTwitch.hex },
+    { platform: Platform.Kick, color: siKick.hex },
+    { platform: Platform.YouTube, color: siYoutube.hex }
+].map(({ platform, color }) => ({
+    value: platform,
+    label: PLATFORM_LABELS[platform],
+    icon: ({ size, className, style }: { size?: number; className?: string; style?: CSSProperties }) => (
+        <span
+            className={className}
+            style={{ display: "inline-flex", ...style }}
+        >
+            <PlatformIcon
+                platform={platform}
+                size={size}
+            />
+        </span>
+    ),
+    iconColor: `#${color}`
+}));
 
 interface EditorProps {
     title: string;
     saving: boolean;
     loading: boolean;
     description: string;
-    dataHelp: string;
+    /** Lo que se le explica a una IA para que escriba el código (src/lib/customCodePrompt.ts). */
+    prompt: string;
     custom: CustomOverlaySettings;
     onChange: (custom: CustomOverlaySettings) => void;
     /** Identifica el código que se edita: al cambiar, se descarta el borrador sin guardar. */
@@ -51,7 +78,7 @@ function CustomEditor({
     saving,
     loading,
     description,
-    dataHelp,
+    prompt,
     custom,
     onChange,
     editorKey,
@@ -69,23 +96,10 @@ function CustomEditor({
         >
             {selectors && <div className="panel-row">{selectors}</div>}
 
-            <div
-                className="panel-callout"
-                data-tutorial="data"
-            >
-                <span className="panel-callout__icon">
-                    <Code2 size={18} />
-                </span>
-
-                <div>
-                    <strong>{description}</strong>
-                    <span>
-                        {t("app.customEditor.htmlAccepts")} <code>{"{{title}}"}</code> {t("app.customEditor.and")}{" "}
-                        <code>{"{{user.displayName}}"}</code>. {t("app.customEditor.jsReceives")} <code>container</code>{" "}
-                        {t("app.customEditor.and")} <code>data</code>. {dataHelp}
-                    </span>
-                </div>
-            </div>
+            <CodePrompt
+                prompt={prompt}
+                description={description}
+            />
 
             <CustomDesignField
                 custom={custom}
@@ -139,8 +153,11 @@ function AlertsCustomEditor() {
             title={t("app.type.customCodeAlerts")}
             saving={saving}
             loading={loading}
-            description={t("app.type.customDesignForOn", { value: selectedAlert?.title ?? "", platform })}
-            dataHelp={t("app.type.theEventDataIsAvailableAs")}
+            description={t("app.type.customDesignForOn", {
+                value: selectedAlert?.title ?? "",
+                platform: PLATFORM_LABELS[platform]
+            })}
+            prompt={getAlertPrompt(platform, selectedAlert?.id ?? "follow", selectedAlert?.title ?? "")}
             custom={variant.custom}
             onChange={custom => update({ custom })}
             editorKey={`${platform}:${selectedAlert?.id}:${variantId}`}
@@ -149,15 +166,20 @@ function AlertsCustomEditor() {
                     <PanelField label={t("moderationModals.platform")}>
                         <Select
                             value={platform}
-                            options={PLATFORMS.map(item => ({ value: item, label: item }))}
-                            onChange={value => changePlatform(value as Platform)}
+                            options={PLATFORM_OPTIONS}
+                            onChange={changePlatform}
                         />
                     </PanelField>
 
                     <PanelField label={t("app.alerts.alertType")}>
                         <Select
                             value={selectedAlert?.id ?? ""}
-                            options={alerts.map(alert => ({ value: alert.id, label: alert.title }))}
+                            options={alerts.map(alert => ({
+                                value: alert.id,
+                                label: alert.title,
+                                icon: eventTypeIcon(alert.id),
+                                iconColor: eventTypeColor(alert.id)
+                            }))}
                             onChange={value => {
                                 setAlertId(value);
                                 setVariantId("default");
@@ -170,7 +192,8 @@ function AlertsCustomEditor() {
                             value={variantId}
                             options={variants.map(item => ({
                                 value: item.id,
-                                label: item.id === "default" ? t("app.settingVariantField.default") : item.id
+                                label: item.id === "default" ? t("app.settingVariantField.default") : item.id,
+                                icon: item.id === "default" ? Layers : Split
                             }))}
                             onChange={setVariantId}
                         />
@@ -190,7 +213,7 @@ function SocialMediaCustomEditor() {
             saving={saving}
             loading={loading}
             description={t("app.type.customDesignForTheSocialMedia")}
-            dataHelp={t("app.type.dataContainsTitleSubtitleAndIcon")}
+            prompt={getSocialMediaPrompt()}
             custom={settings.custom}
             onChange={custom => patch("custom", custom)}
         />
@@ -217,7 +240,7 @@ function TimersCustomEditor() {
             saving={saving}
             loading={loading}
             description={t("app.type.customDesignForTheTimers", { kind: getName(type) })}
-            dataHelp={t("app.type.dataContainsNameKindText")}
+            prompt={getTimerPrompt(type, getName(type))}
             custom={getTimerCustom(readTimersSettings(settings), type)}
             onChange={custom =>
                 setSettings(saved => {
@@ -232,7 +255,11 @@ function TimersCustomEditor() {
                     <Select
                         label={t("app.type.timerKind")}
                         value={type}
-                        options={TIMER_DESIGN_TYPES.map(item => ({ value: item, label: getName(item) }))}
+                        options={TIMER_DESIGN_TYPES.map(item => ({
+                            value: item,
+                            label: getName(item),
+                            icon: TIMER_ICONS[item]
+                        }))}
                         onChange={value => setParams({ type: value }, { replace: true })}
                     />
                 </PanelField>
@@ -241,55 +268,41 @@ function TimersCustomEditor() {
     );
 }
 
-/** Overlays con el código en sus ajustes (`custom`): el editor de cada uno y qué datos recibe. */
+/** Overlays con el código en sus ajustes (`custom`): el editor de cada uno y su prompt. */
 const OVERLAY_EDITORS = {
     event: {
         get title() {
             return t("app.overlayRegistry.event");
         },
-        get dataHelp() {
-            return t("app.type.dataContainsTitleSubtitleHashtagImageUrl");
-        }
+        getPrompt: () => getLivePrompt("event")
     },
     polls: {
         get title() {
             return t("pollsSection.polls");
         },
-        get dataHelp() {
-            return t("app.type.dataPollContainsTitlePhaseLive");
-        }
+        getPrompt: () => getLivePrompt("polls")
     },
     predictions: {
         get title() {
             return t("pollsSection.predictions");
         },
-        get dataHelp() {
-            return t("app.type.dataPredictionContainsTitlePhaseLive");
-        }
+        getPrompt: () => getLivePrompt("predictions")
     },
     chat: {
         title: "Chat",
-        get dataHelp() {
-            return t("app.type.eachMessageIsACopyOf");
-        }
+        getPrompt: () => getChatPrompt("chat")
     },
     "wa-chat": {
         title: "WA Chat",
-        get dataHelp() {
-            return t("app.type.eachMessageIsACopyOf");
-        }
+        getPrompt: () => getChatPrompt("wa-chat")
     },
     "lineal-chat": {
         title: "Lineal Chat",
-        get dataHelp() {
-            return t("app.type.eachMessageIsACopyOf");
-        }
+        getPrompt: () => getChatPrompt("lineal-chat")
     },
     "vertical-chat": {
         title: "Chat (Vertical)",
-        get dataHelp() {
-            return t("app.type.eachMessageIsACopyOf");
-        }
+        getPrompt: () => getChatPrompt("vertical-chat")
     }
 } as const;
 
@@ -297,7 +310,7 @@ type OverlayEditorId = keyof typeof OVERLAY_EDITORS;
 
 function OverlayCustomEditor({ overlay }: Readonly<{ overlay: OverlayEditorId }>) {
     const { settings, loading, saving, patch } = useOverlaySettingsOf(overlay, { broadcast: true });
-    const { title, dataHelp } = OVERLAY_EDITORS[overlay];
+    const { title, getPrompt } = OVERLAY_EDITORS[overlay];
 
     return (
         <CustomEditor
@@ -305,7 +318,7 @@ function OverlayCustomEditor({ overlay }: Readonly<{ overlay: OverlayEditorId }>
             saving={saving}
             loading={loading}
             description={t("app.type.customDesignForTheOverlay", { title })}
-            dataHelp={dataHelp}
+            prompt={getPrompt()}
             custom={settings.custom}
             onChange={custom => patch("custom", custom)}
         />

@@ -7,7 +7,7 @@ import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import type { SocialMediaSettings } from "@/shared/models/SocialMediaSettings";
 import { MessageType } from "@/shared/socket/MessageType";
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
-import { ICON_OPTIONS } from "@/components/Icons/IconPicker";
+import { customSocialData } from "@/lib/customSocialData";
 
 export default function SocialMediaOverlay() {
     const { settings, loading, updateFromServer } = useOverlaySettingsOf("social-media");
@@ -58,8 +58,8 @@ export default function SocialMediaOverlay() {
     }, [index, waiting, loading, settings.list.length, settings.visible, settings.viewTime, settings.waitTime]);
 
     if (loading || !settings.visible || settings.list.length === 0) return null;
-    const item = settings.list[Math.min(index, settings.list.length - 1)];
-    const title = ICON_OPTIONS.find(option => option.id === item.icon)?.name ?? item.icon;
+    const current = Math.min(index, settings.list.length - 1);
+    const item = settings.list[current];
 
     return (
         <main className="socialmedia-overlay">
@@ -76,7 +76,7 @@ export default function SocialMediaOverlay() {
                             <CustomOverlayRenderer
                                 type="social-media"
                                 settings={settings.custom}
-                                data={{ ...item, title }}
+                                data={customSocialData(item, settings, current)}
                             />
                         ) : (
                             <SocialMediaCard

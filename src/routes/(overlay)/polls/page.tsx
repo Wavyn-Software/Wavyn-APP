@@ -23,6 +23,8 @@ import useEvent from "@/core/events/useEvent";
 import { useFontStyles } from "@/hooks/useFont";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
+import { commonPollData, numbered } from "@/lib/customPollsData";
+
 import type { Poll } from "@wavyn/core/shared/Polls";
 import type { PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -122,6 +124,20 @@ function customPoll(poll: Poll, now: number, phase: Phase, settings: PollsOverla
     };
 }
 
+/** Con los nombres cortos de las variables: {{question}}, {{option1}}, {{percentage1}}... */
+function customPollData(poll: ReturnType<typeof customPoll> | null) {
+    if (!poll) return { poll };
+
+    return {
+        ...commonPollData(poll.choices, poll, choice => choice.votes),
+        time_left: poll.timeText,
+        total_votes: poll.total ?? "",
+        winner_votes: poll.choices.find(choice => choice.winner)?.votes ?? "",
+        ...numbered(poll.choices, { votes: choice => choice.votes }),
+        poll
+    };
+}
+
 /** La encuesta de Twitch en curso; al terminar, el resultado unos segundos y desaparece. */
 export default function PollsOverlay() {
     const { settings, loading, updateFromServer } = useOverlaySettingsOf("polls");
@@ -145,7 +161,7 @@ export default function PollsOverlay() {
                     type="polls"
                     settings={settings.custom}
                     live
-                    data={{ poll: phase && poll ? customPoll(poll, now, phase, settings) : null }}
+                    data={customPollData(phase && poll ? customPoll(poll, now, phase, settings) : null)}
                 />
             </main>
         );

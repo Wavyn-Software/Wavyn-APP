@@ -20,6 +20,8 @@ import {
     selectDesign
 } from "@/shared/models/customDesigns";
 
+import { DESIGN_ICONS } from "@/lib/selectIcons";
+
 interface Props {
     custom: CustomDesigns;
     /** Si se usa un diseño personalizado; si no, el predeterminado. */
@@ -62,8 +64,8 @@ export default function CustomDesignField({ custom, enabled, onChange }: Readonl
                     label={t("app.customDesigns.designInUse")}
                     value={enabled ? current.id : STANDARD}
                     options={[
-                        { value: STANDARD, label: t("app.customDesigns.standard") },
-                        ...designs.map(design => ({ value: design.id, label: label(design) }))
+                        { value: STANDARD, label: t("app.customDesigns.standard"), icon: DESIGN_ICONS.standard },
+                        ...designs.map(design => ({ value: design.id, label: label(design), icon: DESIGN_ICONS.custom }))
                     ]}
                     onChange={id => (id === STANDARD ? onChange({}, false) : onChange(selectDesign(custom, id), true))}
                 />

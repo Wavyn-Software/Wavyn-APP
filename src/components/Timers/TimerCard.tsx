@@ -1,19 +1,6 @@
 // src/components/Timers/TimerCard.tsx
 
-import {
-    AlarmClock,
-    CalendarClock,
-    Clock,
-    Hourglass,
-    Minus,
-    Pause,
-    Play,
-    Plus,
-    RotateCcw,
-    Settings2,
-    Timer as StopwatchIcon,
-    Trash2
-} from "lucide-react";
+import { Minus, Pause, Play, Plus, RotateCcw, Settings2, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
@@ -29,18 +16,11 @@ import { useToast } from "@wavyn/core/toast/ToastContext";
 import { AppConfig } from "@/config/app";
 import { useNow } from "@/hooks/useTimers";
 
-import { getTimerKindName, type Timer, type TimerKind } from "@/shared/models/TimersSettings";
+import { getTimerKindName, type Timer } from "@/shared/models/TimersSettings";
 import type { TimerRun, TimerStatus } from "@/shared/models/TimersState";
 
+import { TIMER_ICONS } from "@/lib/selectIcons";
 import { canRun, formatAdded, formatDuration, getTick, getTimerText, getTimerTime, MAX_SECONDS } from "@/lib/timers";
-
-export const TIMER_ICONS: Record<TimerKind, typeof Clock> = {
-    stopwatch: StopwatchIcon,
-    countdown: Hourglass,
-    until: CalendarClock,
-    clock: Clock,
-    extensible: AlarmClock
-};
 
 export const getTimerUrl = (timer: Timer) => `${AppConfig.web}/timers?id=${timer.slug}`;
 

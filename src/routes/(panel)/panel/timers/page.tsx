@@ -8,7 +8,8 @@ import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
 
 import PanelPage from "@/components/Panel/PanelPage";
-import TimerCard, { TIMER_ICONS } from "@/components/Timers/TimerCard";
+import TimerCard from "@/components/Timers/TimerCard";
+import { TIMER_ICONS } from "@/lib/selectIcons";
 import TimerSettings from "@/components/Timers/TimerSettings";
 
 import { AppConfig } from "@/config/app";
