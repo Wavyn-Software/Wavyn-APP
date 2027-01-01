@@ -7,6 +7,7 @@ import { Link } from "react-router";
 
 import Tutorial from "@wavyn/core/components/Tutorial/Tutorial";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
+import VersionBadge from "@wavyn/core/components/Update/VersionBadge";
 import { AppConfig } from "@/config/app";
 import { useCallback, useEffect, useState } from "react";
 import { TUTORIALS } from "@/lib/tutorials";
@@ -372,17 +373,10 @@ export default function HomePage() {
                     <Tutorial tutorial={TUTORIALS.home} />
 
                     {/* De package.json (como /update). */}
-                    <div className="home-header-version">v{AppConfig.version}</div>
-
-                    {lastVersion && (
-                        <Link
-                            className="home-header-version home-header-version--update"
-                            to={`/update`}
-                        >
-                            <RotateCwClock size={13} />
-                            {t("app.home.updateTo", { version: lastVersion })}
-                        </Link>
-                    )}
+                    <VersionBadge
+                        version={AppConfig.version}
+                        available={lastVersion}
+                    />
                 </div>
             </header>
 
