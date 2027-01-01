@@ -8,6 +8,7 @@ import { PanelField, SwitchField, TextField, TimeField } from "@wavyn/core/compo
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import VariableChips from "@wavyn/core/components/Panel/VariableChips";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
+import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import Select from "@wavyn/core/components/ui/Select";
 import TimeInput from "@wavyn/core/components/ui/TimeInput";
 import { showTime, writeTime } from "@wavyn/core/lib/time";
@@ -26,9 +27,14 @@ import {
     getTimerDefaults,
     getTimerKindName,
     isSlugTaken,
+    MAX_TIMER_AMOUNT_RULES,
     MAX_TIMER_STEPS,
+    sortAmountRules,
     TIMER_KINDS,
     type Timer,
+    type TimerAmount,
+    type TimerAmountMode,
+    type TimerAmountRule,
     type TimerEvents,
     type TimerReward,
     type TimerView
@@ -243,19 +249,168 @@ function RewardTimes({
     );
 }
 
+/** El tiempo que añaden los bits o los KICKs, por cada cantidad o por rangos. */
+function AmountTimes({
+    title,
+    unit,
+    value,
+    defaultValue,
+    onChange
+}: Readonly<{
+    title: string;
+    unit: string;
+    value: TimerAmount;
+    defaultValue: TimerAmount;
+    onChange: (value: TimerAmount) => void;
+}>) {
+    const { mode } = value;
+    const rules = value[mode];
+
+    const columns = [
+        `${t("app.timers.amountFrom")} (${unit})`,
+        ...(mode === "each" ? [`${t("app.timers.amountForEach")} (${unit})`] : []),
+        t("app.timers.amountAdds")
+    ];
+
+    const save = (next: TimerAmountRule[]) => onChange({ ...value, [mode]: next });
+    const update = (index: number, values: Partial<TimerAmountRule>) =>
+        save(rules.map((rule, item) => (item === index ? { ...rule, ...values } : rule)));
+
+    function add() {
+        const sorted = sortAmountRules(rules);
+        const last = sorted.at(-1) ?? { from: 0, each: 100, seconds: 60 };
+
+        save([...sorted, { ...last, from: last.from + 1 }]);
+    }
+
+    /** Al salir de la lista y no al escribir, para que las filas no cambien de sitio con cada cifra. */
+    function sort() {
+        const sorted = sortAmountRules(rules);
+
+        if (JSON.stringify(sorted) !== JSON.stringify(rules)) save(sorted);
+    }
+
+    return (
+        <PanelSection title={title}>
+            <PanelField
+                label={t("app.timers.amountMode")}
+                description={mode === "each" ? t("app.timers.amountEachText") : t("app.timers.amountRangeText")}
+                className="panel-field--select"
+                reset={{
+                    value: JSON.stringify(value),
+                    defaultValue: JSON.stringify(defaultValue),
+                    onReset: () => onChange(defaultValue)
+                }}
+            >
+                <Select<TimerAmountMode>
+                    value={mode}
+                    options={[
+                        { value: "each", label: t("app.timers.amountEach") },
+                        { value: "range", label: t("app.timers.amountRange") }
+                    ]}
+                    onChange={next => onChange({ ...value, mode: next })}
+                />
+            </PanelField>
+
+            <div
+                className="timer-amounts"
+                onBlur={event => !event.currentTarget.contains(event.relatedTarget) && sort()}
+            >
+                <table className="timer-amounts__table">
+                    <thead>
+                        <tr>
+                            {columns.map(column => (
+                                <th
+                                    key={column}
+                                    scope="col"
+                                >
+                                    {column}
+                                </th>
+                            ))}
+                            <td />
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {rules.map((rule, index) => (
+                            // Sin id: la posición es lo único fijo mientras se escribe
+                            <tr key={index}>
+                                <td>
+                                    <div className="panel-input panel-number">
+                                        <NumberInput
+                                            value={rule.from}
+                                            min={1}
+                                            aria-label={columns[0]}
+                                            onChange={event => update(index, { from: Number(event.target.value) })}
+                                        />
+                                    </div>
+                                </td>
+
+                                {mode === "each" && (
+                                    <td>
+                                        <div className="panel-input panel-number">
+                                            <NumberInput
+                                                value={rule.each}
+                                                min={1}
+                                                aria-label={columns[1]}
+                                                onChange={event => update(index, { each: Number(event.target.value) })}
+                                            />
+                                        </div>
+                                    </td>
+                                )}
+
+                                <td>
+                                    <TimeInput
+                                        value={rule.seconds}
+                                        max={MAX_SECONDS}
+                                        label={t("app.timers.amountAdds")}
+                                        onChange={seconds => update(index, { seconds: seconds ?? 0 })}
+                                    />
+                                </td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        className="panel-button"
+                                        disabled={rules.length === 1}
+                                        aria-label={t("app.timers.removeAmount", { from: rule.from, unit })}
+                                        title={t("app.timers.removeAmount", { from: rule.from, unit })}
+                                        onClick={() => save(rules.filter((_, item) => item !== index))}
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                {rules.length < MAX_TIMER_AMOUNT_RULES && (
+                    <button
+                        type="button"
+                        className="panel-button timer-amounts__add"
+                        onClick={add}
+                    >
+                        <Plus size={14} />
+                        {t("app.timers.addAmount")}
+                    </button>
+                )}
+            </div>
+        </PanelSection>
+    );
+}
+
 function EventTimes({ timer, onChange }: Readonly<Props>) {
     const defaults = getTimerDefaults(timer.kind);
     const change = (values: Partial<TimerEvents>) => onChange({ events: { ...timer.events, ...values } });
 
-    const events: [key: Exclude<keyof TimerEvents, "rewards">, label: string][] = [
+    const events: [key: Exclude<keyof TimerEvents, "rewards" | "bits" | "kicks">, label: string][] = [
         ["subscribe", t("app.timers.subscribe")],
         ["subscribePrime", t("app.timers.subscribePrime")],
         ["subscribeTier2", t("app.timers.subscribeTier2")],
         ["subscribeTier3", t("app.timers.subscribeTier3")],
         ["subscribeGifted", t("app.timers.subscribeGifted")],
         ["tip", t("app.timers.tip")],
-        ["bits", t("app.timers.bits")],
-        ["kicks", t("app.timers.kicks")],
         ["follow", t("app.timers.follow")],
         ["raid", t("app.timers.raid")]
     ];
@@ -300,6 +455,24 @@ function EventTimes({ timer, onChange }: Readonly<Props>) {
                     onChange={addWhileIdle => onChange({ addWhileIdle })}
                 />
             </PanelSection>
+
+            <div className="timer-amounts-pair">
+                <AmountTimes
+                    title="Bits"
+                    unit="bits"
+                    value={timer.events.bits}
+                    defaultValue={defaults.events.bits}
+                    onChange={bits => change({ bits })}
+                />
+
+                <AmountTimes
+                    title="KICKs"
+                    unit="KICKs"
+                    value={timer.events.kicks}
+                    defaultValue={defaults.events.kicks}
+                    onChange={kicks => change({ kicks })}
+                />
+            </div>
 
             {[Platform.Twitch, Platform.Kick].map(platform => (
                 <RewardTimes

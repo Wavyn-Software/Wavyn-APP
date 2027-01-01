@@ -236,6 +236,65 @@
 }
 
 // Un tiempo, en línea con los botones
+// Los tramos de bits y de KICKs, uno al lado del otro si caben
+.timer-amounts-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.timer-amounts {
+  border: 1px solid $border-soft;
+  border-radius: 10px;
+  overflow: hidden;
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    th,
+    td {
+      padding: 6px 4px;
+
+      &:first-child {
+        padding-left: 10px;
+      }
+
+      // El botón de quitar
+      &:last-child {
+        width: 52px;
+        padding-right: 10px;
+        text-align: right;
+      }
+    }
+
+    th {
+      padding-left: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+
+      &:first-child {
+        padding-left: 14px;
+      }
+    }
+
+    tr {
+      border-bottom: 1px solid $border-soft;
+    }
+
+    .panel-button {
+      padding: 8px;
+    }
+  }
+
+  &__add {
+    margin: 8px 10px;
+  }
+}
+
 .timer-card__custom,
 .timer-steps,
 .timer-urls {

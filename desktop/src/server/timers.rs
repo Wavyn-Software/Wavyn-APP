@@ -457,6 +457,38 @@ pub fn on_event(platform: &str, kind: &str, payload: &Value, created_at: i64) {
     }
 }
 
+/// To the second: with decimals, the seconds of the overlay would change at odd times.
+fn times(ms: i64, times: f64) -> i64 {
+    ((ms as f64 * times / 1000.0).round() as i64).clamp(0, MAX_MS) * 1000
+}
+
+/// The time some bits or KICKs add (TimerAmount): the one of the highest rule they reach, for each so many of them or
+/// fixed (`range`). Until 1.14.0 it was only the seconds of every 100.
+fn amount_time(setting: Option<&Value>, amount: f64) -> i64 {
+    let Some(Value::Object(setting)) = setting else {
+        return times(milliseconds(setting), amount / 100.0);
+    };
+    let range = setting.get("mode").and_then(Value::as_str) == Some("range");
+    let number =
+        |rule: &Value, key: &str| rule.get(key).and_then(js::number).unwrap_or(1.0).max(1.0);
+    setting
+        .get(if range { "range" } else { "each" })
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|rule| (number(rule, "from"), rule))
+        .filter(|(from, _)| *from <= amount)
+        .max_by(|(a, _), (b, _)| a.total_cmp(b))
+        .map_or(0, |(_, rule)| {
+            let ms = milliseconds(rule.get("seconds"));
+            if range {
+                ms
+            } else {
+                times(ms, amount / number(rule, "each"))
+            }
+        })
+}
+
 /// The time an event adds.
 fn event_time(events: &Value, platform: &str, kind: &str, payload: &Value) -> i64 {
     let seconds = |key: &str| milliseconds(events.get(key));
@@ -467,9 +499,6 @@ fn event_time(events: &Value, platform: &str, kind: &str, payload: &Value) -> i6
             .filter(|n| n.is_finite() && *n > 0.0)
             .unwrap_or(0.0)
     };
-    // To the second: with decimals, the seconds of the overlay would change at odd times
-    let times =
-        |ms: i64, times: f64| ((ms as f64 * times / 1000.0).round() as i64).clamp(0, MAX_MS) * 1000;
     match kind {
         "follow" => seconds("follow"),
         "subscribe" => match payload.get("tier").and_then(Value::as_str) {
@@ -479,8 +508,8 @@ fn event_time(events: &Value, platform: &str, kind: &str, payload: &Value) -> i6
         },
         "subscribe-prime" => seconds("subscribePrime"),
         "subscribe-gifted" => times(seconds("subscribeGifted"), amount("count")),
-        "cheer" => times(seconds("bits"), amount("bits") / 100.0),
-        "kicks" => times(seconds("kicks"), amount("kicks") / 100.0),
+        "cheer" => amount_time(events.get("bits"), amount("bits")),
+        "kicks" => amount_time(events.get("kicks"), amount("kicks")),
         "tip" => times(seconds("tip"), amount("amount")),
         "raid" => seconds("raid"),
         "redemption" => events
@@ -635,6 +664,38 @@ mod tests {
         assert_eq!(
             event_time(&events, "kick", "redemption", &json!({ "rewardId": "r1" })),
             0
+        );
+    }
+
+    #[test]
+    fn bits_and_kicks_by_their_highest_rule() {
+        let rules = json!([
+            { "from": 1, "each": 100, "seconds": 60 },
+            { "from": 500, "each": 50, "seconds": 60 }
+        ]);
+        let each = json!({ "mode": "each", "each": rules, "range": [] });
+        let time = |setting: &Value, amount: f64| amount_time(Some(setting), amount);
+        assert_eq!(time(&each, 50.0), 30_000);
+        assert_eq!(time(&each, 499.0), 299_000);
+        assert_eq!(time(&each, 500.0), 600_000);
+        // In any order, and only once
+        let range = json!({ "mode": "range", "each": rules, "range": [
+            { "from": 50, "seconds": 300 },
+            { "from": 10, "seconds": 60 }
+        ] });
+        assert_eq!(time(&range, 9.0), 0);
+        assert_eq!(time(&range, 10.0), 60_000);
+        assert_eq!(time(&range, 5000.0), 300_000);
+        // The one of 1.14.0, and none
+        assert_eq!(time(&json!(60), 250.0), 150_000);
+        assert_eq!(amount_time(None, 100.0), 0);
+        // While it is being written
+        let empty = json!({ "mode": "each", "each": [{ "from": 0, "each": 0, "seconds": 1 }] });
+        assert_eq!(time(&empty, 3.0), 3000);
+        let events = json!({ "kicks": range });
+        assert_eq!(
+            event_time(&events, "kick", "kicks", &json!({ "kicks": 60 })),
+            300_000
         );
     }
 

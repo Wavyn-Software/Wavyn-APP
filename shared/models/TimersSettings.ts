@@ -15,6 +15,23 @@ export interface TimerReward {
     seconds: number;
 }
 
+/** `each`: por cada cantidad. `range`: un tiempo fijo, según hasta dónde llega. */
+export type TimerAmountMode = "each" | "range";
+
+/** Desde qué cantidad vale, por cada cuánto (solo en `each`) y los segundos que añade. */
+export interface TimerAmountRule {
+    from: number;
+    each: number;
+    seconds: number;
+}
+
+/** El tiempo que añaden unos bits o unos KICKs: cuenta solo la regla más alta a la que llegan. */
+export interface TimerAmount {
+    mode: TimerAmountMode;
+    each: TimerAmountRule[];
+    range: TimerAmountRule[];
+}
+
 /** Los segundos que añade cada evento a un temporizador extensible (los suma desktop/src/server/timers.rs). */
 export interface TimerEvents {
     subscribe: number;
@@ -23,10 +40,8 @@ export interface TimerEvents {
     subscribePrime: number;
     /** Por cada suscripción regalada. */
     subscribeGifted: number;
-    /** Por cada 100. */
-    bits: number;
-    /** Por cada 100. */
-    kicks: number;
+    bits: TimerAmount;
+    kicks: TimerAmount;
     /** Por cada unidad de la moneda. */
     tip: number;
     follow: number;
@@ -93,8 +108,19 @@ export interface TimersSettings {
 }
 
 export const MAX_TIMER_STEPS = 6;
+export const MAX_TIMER_AMOUNT_RULES = 10;
 
 export const DEFAULT_TIMERS_SETTINGS: TimersSettings = { timers: [] };
+
+const DEFAULT_AMOUNT: TimerAmount = {
+    mode: "each",
+    each: [{ from: 1, each: 100, seconds: 60 }],
+    range: [
+        { from: 100, each: 1, seconds: 60 },
+        { from: 500, each: 1, seconds: 300 },
+        { from: 1000, each: 1, seconds: 600 }
+    ]
+};
 
 const DEFAULT_VIEW: TimerView = {
     format: "[{d}d ][{h}:]{min}:{seg}",
@@ -124,8 +150,8 @@ export const DEFAULT_TIMER: Omit<Timer, "id" | "slug" | "name" | "kind"> = {
         subscribeTier3: 1500,
         subscribePrime: 300,
         subscribeGifted: 300,
-        bits: 60,
-        kicks: 60,
+        bits: DEFAULT_AMOUNT,
+        kicks: DEFAULT_AMOUNT,
         tip: 60,
         follow: 0,
         raid: 0,
@@ -172,6 +198,26 @@ function readFormat(format: string, decimals: number | undefined) {
     return OLD_FORMATS[format] + (decimals === 3 ? ".{mil}" : decimals === 1 ? ".{dec}" : "");
 }
 
+/** Hasta la 1.14.0 eran solo los segundos por cada 100. */
+const readAmount = (saved: TimerAmount | number | undefined): TimerAmount =>
+    typeof saved === "number"
+        ? { ...DEFAULT_AMOUNT, each: [{ from: 1, each: 100, seconds: saved }] }
+        : { ...DEFAULT_AMOUNT, ...saved };
+
+/** Las reglas de menor a mayor, sin dos que empiecen en la misma cantidad. */
+export function sortAmountRules(rules: readonly TimerAmountRule[]) {
+    let next = 1;
+
+    return [...rules]
+        .sort((a, b) => a.from - b.from)
+        .map(rule => {
+            const from = Math.max(next, Math.floor(rule.from) || 1);
+            next = from + 1;
+
+            return { ...rule, from, each: Math.max(1, Math.floor(rule.each) || 1) };
+        });
+}
+
 /** Un temporizador guardado, con los valores que le falten (los de una versión anterior). */
 export function readTimer(saved: Timer & { decimals?: number }): Timer {
     const { decimals, ...timer } = saved;
@@ -183,7 +229,12 @@ export function readTimer(saved: Timer & { decimals?: number }): Timer {
         ...timer,
         format,
         slug: timer.slug || timer.id,
-        events: { ...defaults.events, ...timer.events },
+        events: {
+            ...defaults.events,
+            ...timer.events,
+            bits: readAmount(timer.events?.bits),
+            kicks: readAmount(timer.events?.kicks)
+        },
         style: { ...defaults.style, ...timer.style },
         custom: { ...defaults.custom, ...timer.custom },
         // Sin los suyos, los del otro: hasta la 1.12.0 los compartían
