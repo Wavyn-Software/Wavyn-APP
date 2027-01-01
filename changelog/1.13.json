@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.13.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.13.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(temporizadores): formatos con variables, dos overlays en los extensibles y calendario y reloj propios",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.13.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- Timers: write the format with variables, separate overlays for the time left and the elapsed time of extensible timers, and our own calendar and clock"
+    }
+  }
+]
