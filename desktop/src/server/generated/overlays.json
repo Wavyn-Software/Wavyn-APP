@@ -418,7 +418,9 @@
             "volume": 1,
             "sayAuthor": false,
             "command": "!tts",
-            "permission": "vips-mods"
+            "permission": "vips-mods",
+            "excluded": [],
+            "allowed": []
         }
     },
     "social-media": {

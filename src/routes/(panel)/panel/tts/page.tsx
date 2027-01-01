@@ -1,6 +1,18 @@
 // src/routes/(panel)/panel/tts/page.tsx
 
-import { AudioLines, Ban, Gem, type LucideIcon, Shield, ShieldCheck, Users, Volume2, VolumeX } from "lucide-react";
+import {
+    AudioLines,
+    Ban,
+    Gem,
+    type LucideIcon,
+    Shield,
+    ShieldCheck,
+    UserCheck,
+    Users,
+    UserX,
+    Volume2,
+    VolumeX
+} from "lucide-react";
 
 import { t } from "@wavyn/core/i18n";
 import { OpacityField, PanelField, SwitchField, TextField } from "@wavyn/core/components/Panel/Fields";
@@ -11,6 +23,7 @@ import Select from "@wavyn/core/components/ui/Select";
 
 import PanelPage from "@/components/Panel/PanelPage";
 import TtsVoiceField from "@/components/Tts/TtsVoiceField";
+import UserListField from "@/components/Tts/UserListField";
 
 import { AppConfig } from "@/config/app";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
@@ -20,9 +33,11 @@ import { toCommand, TTS_PERMISSIONS, type TtsPermission } from "@/shared/models/
 
 const PERMISSION_ICONS: Record<TtsPermission, LucideIcon> = {
     everyone: Users,
+    "everyone-except": UserX,
     vips: Gem,
     "vips-mods": ShieldCheck,
     mods: Shield,
+    only: UserCheck,
     nobody: Ban
 };
 
@@ -32,13 +47,22 @@ export default function TtsPanel() {
 
     const { enabled, permission } = settings;
     const command = toCommand(settings.command);
-    const forMods = permission !== "nobody" && permission !== "vips";
+
+    /** La lista del nivel elegido: quiénes no pueden, o los únicos que pueden. */
+    const list = permission === "everyone-except" ? "excluded" : permission === "only" ? "allowed" : null;
+    const sayText = list
+        ? t("app.tts.sayList")
+        : permission === "nobody" || permission === "vips"
+          ? t("app.tts.sayOwner")
+          : t("app.tts.sayMods");
 
     const permissions: Record<TtsPermission, string> = {
         everyone: t("app.tts.everyone"),
+        "everyone-except": t("app.tts.everyoneExcept"),
         vips: t("app.tts.vips"),
         "vips-mods": t("app.tts.vipsMods"),
         mods: t("app.tts.mods"),
+        only: t("app.tts.only"),
         nobody: t("app.tts.nobody")
     };
 
@@ -128,7 +152,17 @@ export default function TtsPanel() {
                     </PanelField>
                 </div>
 
-                <small className="panel-field__description">{forMods ? t("app.tts.sayMods") : t("app.tts.sayOwner")}</small>
+                {list && (
+                    <UserListField
+                        key={list}
+                        label={list === "excluded" ? t("app.tts.excluded") : t("app.tts.allowed")}
+                        emptyText={list === "excluded" ? t("app.tts.noExcluded") : t("app.tts.noAllowed")}
+                        value={settings[list]}
+                        onChange={value => change(list, value)}
+                    />
+                )}
+
+                <small className="panel-field__description">{sayText}</small>
             </PanelSection>
         </PanelPage>
     );

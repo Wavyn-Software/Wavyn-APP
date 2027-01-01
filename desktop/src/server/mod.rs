@@ -14,6 +14,7 @@ pub mod health;
 pub mod js;
 pub mod kick;
 pub mod moderation;
+pub mod moderators;
 pub mod oauth;
 pub mod pages;
 pub mod programs;
@@ -99,6 +100,7 @@ pub mod msg {
     pub const CHAT_CACHE_REMOVE_BY_USER: &str = "chat.cache.remove-by-user";
     pub const CHAT_CACHE_CLEAR: &str = "chat.cache.clear";
     pub const CHAT_MESSAGE: &str = "chat.message";
+    pub const CHAT_COMMANDS: &str = "chat.commands";
     pub const AUTOMOD_HELD: &str = "chat.automod.held";
     pub const REDEMPTION_UPDATED: &str = "chat.redemption.updated";
 
@@ -273,11 +275,13 @@ async fn initialize_modules() -> anyhow::Result<()> {
     kick::initialize().await;
     youtube::initialize().await;
     tts::initialize();
+    moderators::initialize();
     Ok(())
 }
 
 /// Closes the modules in the reverse order.
 async fn shutdown_modules() {
+    moderators::shutdown();
     tts::shutdown();
     youtube::shutdown().await;
     kick::shutdown().await;

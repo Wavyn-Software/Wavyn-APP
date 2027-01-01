@@ -1,19 +1,17 @@
 //! Text to speech: what is written with the command of the chat (`!tts hello`) or with /say in the Multi Chat is read by
 //! its overlay. The moderators can also use /say from Wavyn - Moderation: the server of Wavyn is told whether they can
-//! (only while the overlay is open) and sends here what they write, through Redis.
+//! (only while the overlay is open) and sends here what they write (moderators.rs).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-use futures_util::{SinkExt, StreamExt};
 use reqwest::Method;
 use serde_json::{Value, json};
 use tokio::sync::watch;
-use tokio_tungstenite::tungstenite::Message;
 
 use super::{
-    KICK, TWITCH, api, chat, commands, js, kick, msg, oauth, shared_log, streamelements, twitch, ws,
+    KICK, TWITCH, api, kick, moderators, msg, oauth, shared_log, streamelements, twitch, ws,
 };
 use crate::i18n::tr;
 
@@ -25,7 +23,6 @@ const MAX_TEXT: usize = 300;
 const CHECK_INTERVAL: Duration = Duration::from_secs(30);
 /// The server forgets the channel 5 minutes after the last notice.
 const SHARE_INTERVAL: Duration = Duration::from_secs(2 * 60);
-const RETRY_DELAY: Duration = Duration::from_secs(10);
 const MAX_SEEN: usize = 50;
 
 static TASKS: Mutex<Vec<tokio::task::JoinHandle<()>>> = Mutex::new(Vec::new());
@@ -42,10 +39,34 @@ struct Roles {
     vip: bool,
 }
 
-fn allows(permission: &str, roles: Roles) -> bool {
+/// The users of a list of the settings, as they are compared.
+fn names(settings: &Value, key: &str) -> Vec<String> {
+    settings[key]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(name_key)
+        .filter(|name| !name.is_empty())
+        .collect()
+}
+
+fn name_key(name: &str) -> String {
+    name.trim().trim_start_matches('@').to_lowercase()
+}
+
+/// `user`, the names of who writes: the one of the address of the channel and the one that is shown.
+fn allows(settings: &Value, roles: Roles, user: [&str; 2]) -> bool {
+    let listed = |key: &str| {
+        names(settings, key)
+            .iter()
+            .any(|name| user.iter().any(|user| name_key(user) == *name))
+    };
     roles.owner
-        || match permission {
+        || match text(settings, "permission") {
             "everyone" => true,
+            "everyone-except" => !listed("excluded"),
+            "only" => listed("allowed"),
             "vips" => roles.vip,
             "vips-mods" => roles.vip || roles.moderator,
             "mods" => roles.moderator,
@@ -132,14 +153,16 @@ pub fn from_chat(message: &Value) {
     if settings["enabled"] != json!(true) {
         return;
     }
-    if let Some(written) = after_command(message, text(&settings, "command"))
-        && allows(text(&settings, "permission"), roles_of(message))
-    {
-        let author = message
-            .pointer("/user/displayName")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        speak(&settings, author, &written);
+    if let Some(written) = after_command(message, text(&settings, "command")) {
+        let user = &message["user"];
+        let author = text(user, "displayName");
+        if allows(
+            &settings,
+            roles_of(message),
+            [text(user, "username"), author],
+        ) {
+            speak(&settings, author, &written);
+        }
     }
 }
 
@@ -199,23 +222,25 @@ pub fn changed() {
 
 // ── With Wavyn - Moderation ──────────────────────────────────────────────────────────────────────────────────────────
 
-/// If it can be used now, and if the moderators can.
-fn state() -> (bool, bool) {
+/// If it can be used now, and who of the moderators can, as the server takes it.
+fn state() -> (bool, Value) {
     let settings = api::overlay_read(OVERLAY);
     (
         check(&settings, ws::has_tts_overlay()).is_none(),
-        allows(
-            text(&settings, "permission"),
-            Roles {
-                moderator: true,
-                ..Roles::default()
-            },
-        ),
+        for_moderators(&settings),
     )
 }
 
+fn for_moderators(settings: &Value) -> Value {
+    match text(settings, "permission") {
+        "everyone-except" => json!({ "mods": true, "except": names(settings, "excluded") }),
+        "only" => json!({ "mods": false, "only": names(settings, "allowed") }),
+        permission => json!({ "mods": matches!(permission, "everyone" | "vips-mods" | "mods") }),
+    }
+}
+
 /// The channels of the accounts connected.
-async fn channels() -> Vec<(&'static str, String)> {
+pub async fn channels() -> Vec<(&'static str, String)> {
     let mut list = Vec::new();
     for platform in [TWITCH, KICK] {
         if !matches!(oauth::access_token(platform).await, Ok(Some(_))) {
@@ -238,7 +263,6 @@ pub fn initialize() {
     let mut tasks = TASKS.lock().unwrap();
     if tasks.is_empty() {
         tasks.push(tokio::spawn(share()));
-        tasks.push(tokio::spawn(listen()));
     }
 }
 
@@ -256,10 +280,10 @@ async fn wait(changes: &mut watch::Receiver<u64>, time: Duration) {
 /// Tells the server whether the moderators can use it: on every change and every 2 minutes while it can be used.
 async fn share() {
     let mut changes = CHANGED.subscribe();
-    let mut sent: HashMap<String, ((bool, bool), Instant)> = HashMap::new();
+    let mut sent: HashMap<String, ((bool, Value), Instant)> = HashMap::new();
     loop {
         let now = state();
-        let (enabled, mods) = now;
+        let enabled = now.0;
         if enabled || !sent.is_empty() {
             for (platform, id) in channels().await {
                 let key = format!("{platform}:{id}");
@@ -269,10 +293,13 @@ async fn share() {
                 {
                     continue;
                 }
-                let body = json!({ "platform": platform, "channelId": id, "enabled": enabled, "mods": mods });
+                let mut body = now.1.clone();
+                body["platform"] = json!(platform);
+                body["channelId"] = json!(id);
+                body["enabled"] = json!(enabled);
                 match shared_log::request(platform, Method::PUT, "/tts", &body).await {
                     Ok(()) => {
-                        sent.insert(key, (now, Instant::now()));
+                        sent.insert(key, (now.clone(), Instant::now()));
                     }
                     Err(e) => tracing::warn!("[TTS] No se pudo avisar al servidor: {e:#}"),
                 }
@@ -280,84 +307,6 @@ async fn share() {
         }
         wait(&mut changes, CHECK_INTERVAL).await;
     }
-}
-
-/// Receives what the moderators write, while it can be used.
-async fn listen() {
-    let mut changes = CHANGED.subscribe();
-    loop {
-        let list = if state().0 {
-            channels().await
-        } else {
-            Vec::new()
-        };
-        if list.is_empty() {
-            wait(&mut changes, CHECK_INTERVAL).await;
-            continue;
-        }
-        if let Err(e) = session(&list).await {
-            tracing::warn!("[TTS] Conexión con Redis perdida ({e}): se reconecta.");
-            tokio::time::sleep(RETRY_DELAY).await;
-        }
-    }
-}
-
-fn redis_channel(platform: &str, id: &str) -> String {
-    format!("wavyn-app:tts:{platform}:{id}")
-}
-
-/// Ends without an error when it can't be used any more or the accounts are others.
-async fn session(list: &[(&'static str, String)]) -> anyhow::Result<()> {
-    let names: Vec<String> = list
-        .iter()
-        .map(|(platform, id)| redis_channel(platform, id))
-        .collect();
-    let url = format!(
-        "wss://redis.xtomanuel.dev/?mode=sub&channel={}",
-        percent_encoding::utf8_percent_encode(&names.join(","), percent_encoding::NON_ALPHANUMERIC)
-    );
-    let (stream, _) = tokio_tungstenite::connect_async(url).await?;
-    let (mut sink, mut source) = stream.split();
-    let start = tokio::time::Instant::now() + CHECK_INTERVAL;
-    let mut check = tokio::time::interval_at(start, CHECK_INTERVAL);
-    let mut awaiting_pong = false;
-    loop {
-        tokio::select! {
-            message = source.next() => match message {
-                Some(Ok(Message::Text(raw))) => {
-                    let Some((platform, id, message)) = read(&raw, list) else {
-                        continue;
-                    };
-                    tokio::spawn(async move { from_moderator(platform, &id, &message).await });
-                }
-                Some(Ok(Message::Pong(_))) => awaiting_pong = false,
-                Some(Ok(Message::Close(_))) | None => anyhow::bail!("cerrada"),
-                Some(Ok(_)) => {}
-                Some(Err(e)) => return Err(e.into()),
-            },
-            _ = check.tick() => {
-                if !state().0 || channels().await != list {
-                    return Ok(());
-                }
-                if awaiting_pong {
-                    anyhow::bail!("no responde");
-                }
-                awaiting_pong = true;
-                sink.send(Message::Ping(Default::default())).await?;
-            }
-        }
-    }
-}
-
-/// The channel and the message of a packet of Redis: `{ channel, message }`, with the message as text.
-fn read(raw: &str, list: &[(&'static str, String)]) -> Option<(&'static str, String, Value)> {
-    let packet: Value = serde_json::from_str(raw).ok()?;
-    let channel = text(&packet, "channel");
-    let (platform, id) = list
-        .iter()
-        .find(|(platform, id)| redis_channel(platform, id) == channel)?;
-    let message = serde_json::from_str(text(&packet, "message")).ok()?;
-    Some((platform, id.clone(), message))
 }
 
 /// The first time that id comes.
@@ -373,27 +322,8 @@ fn is_new(id: &str) -> bool {
     true
 }
 
-/// The server checks who moderates on Twitch. The API of Kick doesn't say it, so its web is asked from here.
-async fn moderates(platform: &str, user: &Value) -> bool {
-    if platform != KICK {
-        return true;
-    }
-    let Some(slug) = commands::own_kick_slug() else {
-        return false;
-    };
-    match chat::kick_member(&slug, text(user, "name")).await {
-        Ok(member) => {
-            member["is_moderator"] == json!(true)
-                && js::string_or(member.get("id"), "") == text(user, "id")
-        }
-        Err(e) => {
-            tracing::warn!("[TTS] No se pudo comprobar en Kick quién modera: {e:#}");
-            false
-        }
-    }
-}
-
-async fn from_moderator(platform: &str, channel_id: &str, message: &Value) {
+/// /say of a moderator, from Wavyn - Moderation (moderators.rs).
+pub async fn from_moderator(platform: &str, channel_id: &str, message: &Value) {
     let settings = api::overlay_read(OVERLAY);
     let user = &message["user"];
     let owner = text(user, "id") == channel_id;
@@ -402,10 +332,11 @@ async fn from_moderator(platform: &str, channel_id: &str, message: &Value) {
         moderator: !owner,
         vip: false,
     };
-    if settings["enabled"] != json!(true) || !allows(text(&settings, "permission"), roles) {
+    let names = [text(user, "login"), text(user, "name")];
+    if check(&settings, ws::has_tts_overlay()).is_some() || !allows(&settings, roles, names) {
         return;
     }
-    if !owner && !moderates(platform, user).await {
+    if !owner && !moderators::moderates(platform, user).await {
         tracing::warn!("[TTS] Descartado un mensaje de quien no modera el canal de {platform}.");
         return;
     }
@@ -442,7 +373,10 @@ mod tests {
 
     #[test]
     fn who_can_use_it() {
-        let can = |permission: &str, badge: &str| allows(permission, roles_of(&message("", badge)));
+        let can = |permission: &str, badge: &str| {
+            let settings = json!({ "permission": permission });
+            allows(&settings, roles_of(&message("", badge)), ["pepe", "Pepe"])
+        };
         // Twitch and Kick
         for (moderator, vip) in [("moderator:1", "vip:1"), ("moderator", "vip")] {
             for (permission, mods, vips, others) in [
@@ -458,12 +392,36 @@ mod tests {
             }
         }
         // YouTube
-        assert!(allows("mods", roles_of(&json!({ "isModerator": true }))));
-        // The streamer, always
+        let mods = json!({ "permission": "mods" });
         assert!(allows(
-            "nobody",
-            roles_of(&json!({ "isBroadcaster": true }))
+            &mods,
+            roles_of(&json!({ "isModerator": true })),
+            ["", ""]
         ));
+        // The streamer, always
+        let owner = roles_of(&json!({ "isBroadcaster": true }));
+        assert!(allows(&json!({ "permission": "nobody" }), owner, ["", ""]));
+    }
+
+    #[test]
+    fn the_lists_of_users() {
+        let settings = |permission: &str| json!({ "permission": permission, "excluded": ["@Pesado"], "allowed": ["Ana"] });
+        let can = |permission: &str, user: [&str; 2]| {
+            allows(&settings(permission), Roles::default(), user)
+        };
+        assert!(!can("everyone-except", ["pesado", "Pesado"]));
+        assert!(can("everyone-except", ["ana", "Ana"]));
+        assert!(can("only", ["ana_22", "ana"]));
+        assert!(!can("only", ["pesado", "Pesado"]));
+        assert_eq!(
+            for_moderators(&settings("everyone-except")),
+            json!({ "mods": true, "except": ["pesado"] })
+        );
+        assert_eq!(
+            for_moderators(&settings("only")),
+            json!({ "mods": false, "only": ["ana"] })
+        );
+        assert_eq!(for_moderators(&settings("vips")), json!({ "mods": false }));
     }
 
     #[test]
@@ -493,16 +451,7 @@ mod tests {
     }
 
     #[test]
-    fn packets_of_redis() {
-        let list = [(TWITCH, "1".to_string())];
-        let packet = |channel: &str| {
-            json!({ "channel": channel, "message": json!({ "id": "a", "text": "hola" }).to_string() })
-                .to_string()
-        };
-        let (platform, id, message) = read(&packet("wavyn-app:tts:twitch:1"), &list).unwrap();
-        assert_eq!((platform, id.as_str()), (TWITCH, "1"));
-        assert_eq!(message["text"], "hola");
-        assert!(read(&packet("wavyn-app:tts:twitch:2"), &list).is_none());
+    fn read_once() {
         assert!(is_new("tts-test"));
         assert!(!is_new("tts-test"));
     }
