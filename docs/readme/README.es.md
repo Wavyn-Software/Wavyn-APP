@@ -156,6 +156,10 @@ variables de `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `REDIS_WS_URL
 
 </details>
 
+## Uso de IA
+
+El código inicial de Wavyn se escribió a mano. Después se ha refactorizado, mejorado y optimizado usando IA.
+
 ## Licencia
 
 [GPL-3.0](../../LICENSE). El nombre y el logo de Wavyn, y las imágenes y marcas de otras plataformas (los bits de Twitch y las
