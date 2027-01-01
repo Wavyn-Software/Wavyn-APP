@@ -11,7 +11,7 @@ use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
-use super::{KICK, TWITCH, chat, commands, js, msg, shared_log, tts, ws};
+use super::{KICK, chat, commands, js, msg, shared_log, tts, ws};
 
 /// How often it is checked whether the accounts are still the same.
 const CHECK_INTERVAL: Duration = Duration::from_secs(30);
@@ -286,6 +286,7 @@ pub async fn moderates(platform: &str, user: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::server::TWITCH;
 
     #[test]
     fn packets_of_redis() {
