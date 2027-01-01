@@ -1902,11 +1902,80 @@ pub async fn viewers() -> anyhow::Result<super::viewers::Live> {
 /// To see who is in the chat, asked since 1.15.0.
 const CHATTERS_SCOPE: &str = "moderator:read:chatters";
 
-/// Who is in the chat of the channel, also without writing, or `needsReconnect` without the permission.
+/// The ids of a list of users of the channel (its moderators or its VIPs). Empty if it can't be known: the list of who is
+/// in the chat is still worth it.
+async fn members(path: &str, scope: &str) -> HashSet<String> {
+    let load = async {
+        let mut ids = HashSet::new();
+        if !has_scope(scope).await? {
+            return Ok(ids);
+        }
+        let base = format!(
+            "{path}?{}&first=100",
+            query(&[("broadcaster_id", &authenticated_user().await?.id)])
+        );
+        let mut after: Option<String> = None;
+        for _ in 0..10 {
+            let endpoint = match &after {
+                Some(cursor) => format!("{base}&{}", query(&[("after", cursor)])),
+                None => base.clone(),
+            };
+            let response = request(Method::GET, &endpoint, None).await?;
+            ids.extend(
+                response
+                    .get("data")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .map(|user| js::string_or(user.get("user_id"), "")),
+            );
+            after = response
+                .pointer("/pagination/cursor")
+                .and_then(Value::as_str)
+                .filter(|c| !c.is_empty())
+                .map(String::from);
+            if after.is_none() {
+                break;
+            }
+        }
+        anyhow::Ok(ids)
+    };
+    load.await.unwrap_or_else(|e| {
+        tracing::warn!("[Viewers] {path}: {e:#}");
+        HashSet::new()
+    })
+}
+
+/// Who is in the chat of the channel, also without writing, and what they are in it, or `needsReconnect` without the
+/// permission.
 pub async fn chatters() -> anyhow::Result<Value> {
     if !has_scope(CHATTERS_SCOPE).await? {
         return Ok(json!({ "needsReconnect": true }));
     }
+    let own = authenticated_user().await?.id;
+    let (chatters, moderators, vips) = tokio::join!(
+        load_chatters(),
+        members("/moderation/moderators", "channel:manage:moderators"),
+        members("/channels/vips", "channel:manage:vips"),
+    );
+    let (mut users, total) = chatters?;
+    for user in &mut users {
+        let id = user["id"].as_str().unwrap_or_default();
+        let role = if id == own {
+            "broadcaster"
+        } else if moderators.contains(id) {
+            "moderator"
+        } else if vips.contains(id) {
+            "vip"
+        } else {
+            continue;
+        };
+        user["role"] = json!(role);
+    }
+    Ok(json!({ "users": users, "total": total }))
+}
+
+async fn load_chatters() -> anyhow::Result<(Vec<Value>, i64)> {
     let base = format!("/chat/chatters?{}&first=1000", own_moderation().await?);
     let mut users = Vec::new();
     let mut total = 0;
@@ -1945,7 +2014,7 @@ pub async fn chatters() -> anyhow::Result<Value> {
             break;
         }
     }
-    Ok(json!({ "users": users, "total": total }))
+    Ok((users, total))
 }
 
 /// Changes the title, the category (the id of a category of search_categories) and/or the tags (an empty list removes

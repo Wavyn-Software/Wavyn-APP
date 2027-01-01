@@ -90,6 +90,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             get(timers_action).post(timers_action),
         )
         .route("/api/tts", post(tts))
+        .route("/api/tts/status", get(tts_status))
         .route("/api/tts/voices", get(tts_voices))
         .route("/api/twitch/emotes", get(twitch_emotes))
         .route("/api/twitch/moderation", post(twitch_moderation))
@@ -2308,6 +2309,12 @@ fn voices() -> &'static Value {
         serde_json::from_str(TTS_VOICES).expect("generated/tts-voices.json")
     });
     &VOICES
+}
+
+/// Why /say can't be used now, for the Multi Chat; null if it can.
+async fn tts_status() -> Response {
+    let reason = super::tts::unavailable().map(super::tts::Unavailable::code);
+    no_store(json_ok(json!({ "unavailable": reason })))
 }
 
 async fn tts_voices() -> Response {

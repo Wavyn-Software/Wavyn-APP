@@ -143,14 +143,46 @@ pub fn from_chat(message: &Value) {
     }
 }
 
+/// Why nothing can be read aloud now.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Unavailable {
+    Disabled,
+    OverlayClosed,
+}
+
+impl Unavailable {
+    /// For the page (src/hooks/useSayUnavailable.ts).
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Disabled => "disabled",
+            Self::OverlayClosed => "overlayClosed",
+        }
+    }
+}
+
+fn check(settings: &Value, overlay_open: bool) -> Option<Unavailable> {
+    if settings["enabled"] != json!(true) {
+        Some(Unavailable::Disabled)
+    } else if !overlay_open {
+        Some(Unavailable::OverlayClosed)
+    } else {
+        None
+    }
+}
+
+pub fn unavailable() -> Option<Unavailable> {
+    check(&api::overlay_read(OVERLAY), ws::has_tts_overlay())
+}
+
 /// /say of the Multi Chat: of the streamer, who can always use it.
 pub fn say(platform: &str, written: &str) -> Result<(), String> {
     let settings = api::overlay_read(OVERLAY);
-    if settings["enabled"] != json!(true) {
-        return Err(tr!("app.desktop.tts.disabled").into());
-    }
-    if !ws::has_tts_overlay() {
-        return Err(tr!("app.desktop.tts.overlayClosed").into());
+    match check(&settings, ws::has_tts_overlay()) {
+        Some(Unavailable::Disabled) => return Err(tr!("app.desktop.tts.disabled").into()),
+        Some(Unavailable::OverlayClosed) => {
+            return Err(tr!("app.desktop.tts.overlayClosed").into());
+        }
+        None => {}
     }
     let written = readable(written);
     if written.is_empty() {
@@ -171,7 +203,7 @@ pub fn changed() {
 fn state() -> (bool, bool) {
     let settings = api::overlay_read(OVERLAY);
     (
-        settings["enabled"] == json!(true) && ws::has_tts_overlay(),
+        check(&settings, ws::has_tts_overlay()).is_none(),
         allows(
             text(&settings, "permission"),
             Roles {
@@ -432,6 +464,17 @@ mod tests {
             "nobody",
             roles_of(&json!({ "isBroadcaster": true }))
         ));
+    }
+
+    #[test]
+    fn when_it_can_be_used() {
+        let on = json!({ "enabled": true });
+        assert_eq!(check(&on, true), None);
+        assert_eq!(check(&on, false), Some(Unavailable::OverlayClosed));
+        assert_eq!(
+            check(&json!({ "enabled": false }), true),
+            Some(Unavailable::Disabled)
+        );
     }
 
     #[test]

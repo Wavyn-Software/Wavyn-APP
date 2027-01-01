@@ -29,6 +29,7 @@ import useApplicationStatus from "@/hooks/useApplicationStatus";
 import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
+import useSayUnavailable from "@/hooks/useSayUnavailable";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import useViewers from "@wavyn/core/hooks/useViewers";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
@@ -106,9 +107,12 @@ export default function MultiChatPanel() {
     const [chatKey, setChatKey] = useState(0);
 
     /** Lo que se envía a los chats, con la cuenta conectada de cada plataforma. */
+    const sayUnavailable = useSayUnavailable();
+
     const composer: ChatViewComposer = {
         sendMessage: sendChatMessage,
         runCommand: runChatCommand,
+        disabledCommands: () => ({ say: sayUnavailable }),
         openLink,
         openPageAtOnce: true,
         loadEmotes: platforms =>
