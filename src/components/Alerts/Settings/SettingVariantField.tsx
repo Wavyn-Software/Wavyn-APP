@@ -21,6 +21,7 @@ export default function SettingVariantField({
     onThresholdChange,
     onConditionChange,
     onEnabledChange,
+    canCreate,
     onCreate,
     onDuplicate,
     onRemove
@@ -30,7 +31,9 @@ export default function SettingVariantField({
     /** "Tier 1 · 3 Meses+", "Hidratarse (500 puntos) · 0 Puntos+", "... (sin alerta)". */
     const variantLabel = (variant: SettingVariantFieldProps["variants"][number]) => {
         if (variant.id === "default") {
-            return t("app.settingVariantField.default");
+            return rule.selector?.source === "rewards"
+                ? t("app.settingVariantField.general")
+                : t("app.settingVariantField.default");
         }
 
         const condition = selector
@@ -57,7 +60,7 @@ export default function SettingVariantField({
                 />
             </PanelField>
 
-            {rule.selector && (
+            {rule.selector && !(rule.selector.source === "rewards" && selectedVariantId === "default") && (
                 <SettingField
                     label={t("app.settingVariantField.applyTo", { name: rule.selector.label.toLowerCase() })}
                     description={rule.selector.description}
@@ -96,6 +99,7 @@ export default function SettingVariantField({
                 <button
                     type="button"
                     className="panel-button"
+                    disabled={!canCreate}
                     onClick={onCreate}
                 >
                     <Plus size={16} />
@@ -105,6 +109,7 @@ export default function SettingVariantField({
                 <button
                     type="button"
                     className="panel-button"
+                    disabled={!canCreate}
                     onClick={onDuplicate}
                 >
                     <Copy size={16} />

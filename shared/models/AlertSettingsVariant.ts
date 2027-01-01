@@ -17,6 +17,9 @@ export interface AlertSettingsVariant {
      */
     enabled?: boolean;
 
+    /** Solo en la general de los puntos: las recompensas (sus id) que no muestran alerta, tengan o no su variante. */
+    mutedRewards?: string[];
+
     title: string;
     subtitle: string;
 

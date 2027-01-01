@@ -27,6 +27,9 @@ export interface SettingVariantFieldProps {
 
     onEnabledChange(enabled: boolean): void;
 
+    /** False: cada recompensa ya tiene su variante. */
+    canCreate: boolean;
+
     onCreate(): void;
 
     onDuplicate(): void;

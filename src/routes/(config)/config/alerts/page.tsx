@@ -23,6 +23,7 @@ import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
 import useAlerts from "@/hooks/useAlerts";
 import useAlertVariant from "@/hooks/useAlertVariant";
+import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import useSettings from "@/hooks/useSettings";
 
 import { getAlerts } from "@/shared/alerts/AlertRegistry";
@@ -230,7 +231,8 @@ export default function AlertsConfigPage() {
         update: updateVariant,
         create: createVariant,
         duplicate: duplicateVariant,
-        remove: removeVariant
+        remove: removeVariant,
+        changeRewardAlerts
     } = useAlertVariant({
         platform: selectedEditPlatform,
         alertType: selectedAlert.id,
@@ -239,13 +241,19 @@ export default function AlertsConfigPage() {
         setSettings
     });
 
-    const handleCreateVariant = useCallback(() => {
-        setSelectedVariantId(createVariant());
-    }, [createVariant, setSelectedVariantId]);
+    const handleCreateVariant = useCallback(
+        (conditions?: AlertSettingsVariant["conditions"]) => {
+            setSelectedVariantId(createVariant(conditions));
+        },
+        [createVariant, setSelectedVariantId]
+    );
 
-    const handleDuplicateVariant = useCallback(() => {
-        setSelectedVariantId(duplicateVariant(selectedVariantId));
-    }, [duplicateVariant, selectedVariantId, setSelectedVariantId]);
+    const handleDuplicateVariant = useCallback(
+        (conditions?: AlertSettingsVariant["conditions"]) => {
+            setSelectedVariantId(duplicateVariant(selectedVariantId, conditions));
+        },
+        [duplicateVariant, selectedVariantId, setSelectedVariantId]
+    );
 
     const handleRemoveVariant = useCallback(() => {
         removeVariant(selectedVariantId);
@@ -330,6 +338,7 @@ export default function AlertsConfigPage() {
                             onCreateVariant={handleCreateVariant}
                             onDuplicateVariant={handleDuplicateVariant}
                             onRemoveVariant={handleRemoveVariant}
+                            onRewardAlertsChange={changeRewardAlerts}
                             onSettingChange={changeSetting}
                             onVariantChange={updateVariant}
                         />
