@@ -2,6 +2,7 @@
 
 import { t } from "@wavyn/core/i18n";
 import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
+import { type CustomDesign, getDesigns } from "@/shared/models/customDesigns";
 import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
 /** `until`: hasta una fecha. `extensible`: una cuenta atrás que se alarga con los eventos del directo. */
@@ -64,8 +65,8 @@ export interface TimerView {
     format: string;
     style: TimerStyle;
 
-    /** Diseño propio con HTML, CSS y JavaScript (/custom/timers). */
-    custom: CustomOverlaySettings;
+    /** Uno de los diseños de su tipo, `STANDARD_DESIGN` (el de sus ajustes) o vacío, el que esté en uso en su tipo. */
+    design: string;
 }
 
 export interface Timer extends TimerView {
@@ -103,14 +104,23 @@ export interface Timer extends TimerView {
     elapsed: TimerView;
 }
 
+/** De qué son los diseños: de un tipo de temporizador o del segundo overlay de los extensibles. */
+export const TIMER_DESIGN_TYPES = [...TIMER_KINDS, "elapsed"] as const;
+
+export type TimerDesignType = (typeof TIMER_DESIGN_TYPES)[number];
+
 export interface TimersSettings {
+    /** Los diseños con HTML, CSS y JavaScript de cada tipo (/custom/timers): no se borran con los temporizadores. */
+    custom: Partial<Record<TimerDesignType, CustomOverlaySettings>>;
     timers: Timer[];
 }
+
+export const STANDARD_DESIGN = "@standard";
 
 export const MAX_TIMER_STEPS = 6;
 export const MAX_TIMER_AMOUNT_RULES = 10;
 
-export const DEFAULT_TIMERS_SETTINGS: TimersSettings = { timers: [] };
+export const DEFAULT_TIMERS_SETTINGS: TimersSettings = { custom: {}, timers: [] };
 
 const DEFAULT_AMOUNT: TimerAmount = {
     mode: "each",
@@ -132,7 +142,7 @@ const DEFAULT_VIEW: TimerView = {
         color: "#ffffff",
         align: "center"
     },
-    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
+    design: ""
 };
 
 export const DEFAULT_TIMER: Omit<Timer, "id" | "slug" | "name" | "kind"> = {
@@ -218,9 +228,13 @@ export function sortAmountRules(rules: readonly TimerAmountRule[]) {
         });
 }
 
+/** Hasta la 1.14.0, cada temporizador tenía sus propios diseños. */
+type SavedView = TimerView & { custom?: CustomOverlaySettings };
+type SavedTimer = Timer & SavedView & { decimals?: number; elapsed?: SavedView };
+
 /** Un temporizador guardado, con los valores que le falten (los de una versión anterior). */
-export function readTimer(saved: Timer & { decimals?: number }): Timer {
-    const { decimals, ...timer } = saved;
+function readTimer(saved: SavedTimer): Timer {
+    const { decimals, custom: _custom, ...timer } = saved;
     const defaults = getTimerDefaults(timer.kind);
     const format = readFormat(timer.format ?? defaults.format, decimals);
 
@@ -236,14 +250,88 @@ export function readTimer(saved: Timer & { decimals?: number }): Timer {
             kicks: readAmount(timer.events?.kicks)
         },
         style: { ...defaults.style, ...timer.style },
-        custom: { ...defaults.custom, ...timer.custom },
         // Sin los suyos, los del otro: hasta la 1.12.0 los compartían
         elapsed: {
             format: timer.elapsed?.format ?? format,
             style: { ...defaults.elapsed.style, ...(timer.elapsed?.style ?? timer.style) },
-            custom: { ...defaults.elapsed.custom, ...(timer.elapsed?.custom ?? timer.custom) }
+            design: timer.elapsed?.design ?? ""
         }
     };
+}
+
+/** Pasa a cada tipo los diseños que tenían sus temporizadores. Cada uno sigue viéndose igual. */
+function moveDesigns(type: TimerDesignType, views: { timer: Timer; view: TimerView; custom?: CustomOverlaySettings }[]) {
+    const designs: CustomDesign[] = [];
+
+    for (const { timer, view, custom } of views) {
+        view.design = STANDARD_DESIGN;
+        if (!custom) continue;
+
+        const own = getDesigns({ ...DEFAULT_CUSTOM_OVERLAY_SETTINGS, ...custom });
+
+        for (const { id, name, html, css, js } of own.designs) {
+            const used = custom.isCustom && id === own.current.id;
+            if (!used && !html && !css && !js) continue;
+
+            let design = designs.find(other => other.html === html && other.css === css && other.js === js);
+            if (!design) {
+                design = { id: `${type}-${timer.id}-${id}`, name: name || timer.name, html, css, js };
+                designs.push(design);
+            }
+            if (used) view.design = design.id;
+        }
+    }
+
+    if (designs.length === 0) {
+        for (const { view } of views) view.design = "";
+
+        return undefined;
+    }
+
+    // En uso en su tipo, el del primero; los que tienen otro, lo conservan
+    const first = views[0].view.design;
+    const { id, html, css, js } = designs.find(design => design.id === first) ?? designs[0];
+
+    for (const { view } of views) if (view.design === first) view.design = "";
+
+    return { isCustom: first !== STANDARD_DESIGN, html, css, js, designs, designId: id };
+}
+
+/** Los ajustes guardados, con los valores que les falten y los diseños en su tipo. */
+export function readTimersSettings(saved: TimersSettings): TimersSettings {
+    const items = saved.timers.map((old: SavedTimer) => ({ old, timer: readTimer(old) }));
+    const custom = { ...saved.custom };
+
+    for (const type of TIMER_DESIGN_TYPES) {
+        const views = items
+            .filter(({ old, timer }) => old.design === undefined && timer.kind === (type === "elapsed" ? "extensible" : type))
+            .map(({ old, timer }) =>
+                type === "elapsed"
+                    ? { timer, view: timer.elapsed, custom: old.elapsed?.custom ?? old.custom }
+                    : { timer, view: timer, custom: old.custom }
+            );
+
+        custom[type] ??= moveDesigns(type, views);
+        if (!custom[type]) delete custom[type];
+    }
+
+    return { custom, timers: items.map(({ timer }) => timer) };
+}
+
+export const getTimerCustom = ({ custom }: TimersSettings, type: TimerDesignType): CustomOverlaySettings => ({
+    ...DEFAULT_CUSTOM_OVERLAY_SETTINGS,
+    ...custom[type]
+});
+
+/** El código con el que se ve un temporizador, el de su diseño. */
+export function getTimerCode(settings: TimersSettings, type: TimerDesignType, { design }: TimerView): CustomOverlaySettings {
+    const custom = getTimerCustom(settings, type);
+    if (design === STANDARD_DESIGN) return { ...custom, isCustom: false };
+
+    // Si ya no existe, el que esté en uso en su tipo
+    const own = design && getDesigns(custom).designs.find(({ id }) => id === design);
+
+    return own ? { isCustom: true, html: own.html, css: own.css, js: own.js } : custom;
 }
 
 const SLUGS: Record<TimerKind, string> = {

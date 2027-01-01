@@ -20,8 +20,14 @@ import type StreamElementsEventType from "@/shared/alerts/StreamElementsEventTyp
 
 import { getDesigns, saveDesignCode } from "@/shared/models/customDesigns";
 import { getAlerts } from "@/shared/alerts/AlertRegistry";
-import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
-import { readTimer, type Timer } from "@/shared/models/TimersSettings";
+import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
+import {
+    getTimerCustom,
+    getTimerKindName,
+    readTimersSettings,
+    TIMER_DESIGN_TYPES,
+    type TimerDesignType
+} from "@/shared/models/TimersSettings";
 import { TUTORIALS } from "@/lib/tutorials";
 import { Platform } from "@wavyn/core/shared/Platform";
 
@@ -191,60 +197,45 @@ function SocialMediaCustomEditor() {
     );
 }
 
-/** Cada temporizador tiene su diseño (los extensibles, dos); `?id=` y `&view=elapsed`, el que se abre desde su panel. */
+/** Los diseños son de cada tipo de temporizador (los extensibles tienen dos overlays); `?type=`, el que se abre. */
 function TimersCustomEditor() {
     const { settings, loading, saving, setSettings } = useOverlaySettingsOf("timers", { broadcast: true });
     const [params, setParams] = useSearchParams();
 
-    const timers = settings.timers.map(readTimer);
-    const timer = timers.find(item => item.id === params.get("id")) ?? timers[0];
-    const elapsed = timer?.kind === "extensible" && params.get("view") === "elapsed";
-    const view = elapsed ? timer.elapsed : timer;
-    const title = t("app.overlayRegistry.timers");
+    const type = TIMER_DESIGN_TYPES.find(item => item === params.get("type")) ?? TIMER_DESIGN_TYPES[0];
 
-    const options = timers.flatMap(({ id, kind, name }) =>
-        kind === "extensible"
-            ? [
-                  { value: id, label: `${name} · ${t("app.timers.remainingTime")}` },
-                  { value: `${id}&view=elapsed`, label: `${name} · ${t("app.timers.elapsedTime")}` }
-              ]
-            : [{ value: id, label: name }]
-    );
-    const selected = timer && (elapsed ? `${timer.id}&view=elapsed` : timer.id);
+    function getName(item: TimerDesignType) {
+        if (item === "elapsed") return `${getTimerKindName("extensible")} · ${t("app.timers.elapsedTime")}`;
+        if (item === "extensible") return `${getTimerKindName(item)} · ${t("app.timers.remainingTime")}`;
 
-    function change(item: Timer, custom: CustomOverlaySettings): Timer {
-        if (item.id !== timer?.id) return item;
-
-        const current = readTimer(item);
-
-        return elapsed ? { ...current, elapsed: { ...current.elapsed, custom } } : { ...current, custom };
+        return getTimerKindName(item);
     }
 
     return (
         <CustomEditor
-            title={t("app.type.customCode", { title })}
+            title={t("app.type.customCode", { title: t("app.overlayRegistry.timers") })}
             saving={saving}
             loading={loading}
-            description={timer ? t("app.type.customDesignForTheOverlay", { title: timer.name }) : t("app.type.addATimerFirst")}
+            description={t("app.type.customDesignForTheTimers", { kind: getName(type) })}
             dataHelp={t("app.type.dataContainsNameKindText")}
-            custom={view?.custom ?? DEFAULT_CUSTOM_OVERLAY_SETTINGS}
+            custom={getTimerCustom(readTimersSettings(settings), type)}
             onChange={custom =>
-                setSettings(current => ({
-                    ...current,
-                    timers: current.timers.map(item => change(item, custom))
-                }))
+                setSettings(saved => {
+                    const current = readTimersSettings(saved);
+
+                    return { ...current, custom: { ...current.custom, [type]: custom } };
+                })
             }
-            editorKey={selected}
+            editorKey={type}
             selectors={
-                selected && (
-                    <PanelField label={t("app.type.timer")}>
-                        <Select
-                            value={selected}
-                            options={options}
-                            onChange={value => setParams(`id=${value}`, { replace: true })}
-                        />
-                    </PanelField>
-                )
+                <PanelField label={t("app.type.timerKind")}>
+                    <Select
+                        label={t("app.type.timerKind")}
+                        value={type}
+                        options={TIMER_DESIGN_TYPES.map(item => ({ value: item, label: getName(item) }))}
+                        onChange={value => setParams({ type: value }, { replace: true })}
+                    />
+                </PanelField>
             }
         />
     );

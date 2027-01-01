@@ -10,7 +10,14 @@ import useTimers, { useNow } from "@/hooks/useTimers";
 
 import useEvent from "@/core/events/useEvent";
 
-import { readTimer, type Timer, type TimersSettings, type TimerView } from "@/shared/models/TimersSettings";
+import {
+    getTimerCode,
+    readTimersSettings,
+    type Timer,
+    type TimersSettings,
+    type TimerView
+} from "@/shared/models/TimersSettings";
+import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySettings";
 import type { TimerRun } from "@/shared/models/TimersState";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -24,9 +31,10 @@ interface TimerProps {
     since: number;
     /** El tiempo que lleva, en lugar del que falta (`?view=elapsed`). */
     elapsed: boolean;
+    custom: CustomOverlaySettings;
 }
 
-function OverlayTimer({ timer, run, offset, since, elapsed }: Readonly<TimerProps>) {
+function OverlayTimer({ timer, run, offset, since, elapsed, custom }: Readonly<TimerProps>) {
     const view: TimerView = elapsed ? timer.elapsed : timer;
     const now = useNow(offset, getTick(view.format));
     const time = getTimerTime(timer, run, now);
@@ -34,7 +42,7 @@ function OverlayTimer({ timer, run, offset, since, elapsed }: Readonly<TimerProp
     const text = elapsed ? elapsedText : getTimerText(timer, run, now);
     const added = run?.last && run.last.at > since ? run.last : null;
 
-    if (view.custom.isCustom) {
+    if (custom.isCustom) {
         const { days, hours, minutes, seconds } = splitTime(
             elapsed ? time.elapsed : time.ms,
             !elapsed && timer.kind !== "stopwatch"
@@ -43,7 +51,7 @@ function OverlayTimer({ timer, run, offset, since, elapsed }: Readonly<TimerProp
         return (
             <CustomOverlayRenderer
                 type="timers"
-                settings={view.custom}
+                settings={custom}
                 live
                 data={{
                     id: timer.slug,
@@ -95,7 +103,8 @@ export default function TimersOverlay() {
     useEvent<TimersSettings>(MessageType.TimersSettingsUpdated, updateFromServer);
 
     const id = params.get("id");
-    const timers = settings.timers.map(readTimer).filter(timer => timer.visible && (!id || timer.slug === id || timer.id === id));
+    const current = readTimersSettings(settings);
+    const timers = current.timers.filter(timer => timer.visible && (!id || timer.slug === id || timer.id === id));
 
     const elapsed = params.get("view") === "elapsed";
 
@@ -113,6 +122,7 @@ export default function TimersOverlay() {
                     offset={state.offset}
                     since={state.since}
                     elapsed={elapsed}
+                    custom={getTimerCode(current, elapsed ? "elapsed" : timer.kind, elapsed ? timer.elapsed : timer)}
                 />
             ))}
         </main>

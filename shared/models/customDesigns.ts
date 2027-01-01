@@ -1,5 +1,7 @@
 // shared/models/customDesigns.ts
 
+import { t } from "@wavyn/core/i18n";
+
 export interface CustomCode {
     html: string;
     css: string;
@@ -49,6 +51,10 @@ export function getDesigns(custom: CustomDesigns): { designs: CustomDesign[]; cu
 
     return { designs, current: designs.find(design => design.id === id) ?? designs[0] };
 }
+
+/** El nombre de un diseño o, sin él, su número. */
+export const getDesignName = (design: CustomDesign, designs: readonly CustomDesign[]) =>
+    design.name.trim() || t("app.customDesigns.design", { number: designs.findIndex(({ id }) => id === design.id) + 1 });
 
 export function selectDesign(custom: CustomDesigns, id: string): CustomDesignsChange {
     const { designs, current } = getDesigns(custom);

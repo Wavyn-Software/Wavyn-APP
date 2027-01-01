@@ -18,7 +18,7 @@ import useTimers from "@/hooks/useTimers";
 import {
     createTimer,
     getTimerKindName,
-    readTimer,
+    readTimersSettings,
     TIMER_KINDS,
     type Timer,
     type TimerKind
@@ -30,7 +30,8 @@ export default function TimersPanel() {
     const state = useTimers();
     const [open, setOpen] = useState<string | null>(null);
 
-    const timers = settings.timers.map(readTimer);
+    const current = readTimersSettings(settings);
+    const { timers } = current;
 
     const texts: Record<TimerKind, string> = {
         stopwatch: t("app.timers.stopwatchText"),
@@ -41,11 +42,15 @@ export default function TimersPanel() {
     };
 
     function updateList(update: (timers: Timer[]) => Timer[]) {
-        setSettings(current => ({ ...current, timers: update(current.timers) }));
+        setSettings(saved => {
+            const current = readTimersSettings(saved);
+
+            return { ...current, timers: update(current.timers) };
+        });
     }
 
     const update = (id: string, values: Partial<Timer>) =>
-        updateList(list => list.map(timer => (timer.id === id ? { ...readTimer(timer), ...values } : timer)));
+        updateList(list => list.map(timer => (timer.id === id ? { ...timer, ...values } : timer)));
 
     function add(kind: TimerKind) {
         const timer = createTimer(kind, timers);
@@ -86,6 +91,7 @@ export default function TimersPanel() {
                                 <TimerSettings
                                     timer={timer}
                                     others={timers.filter(item => item.id !== timer.id)}
+                                    settings={current}
                                     onChange={values => update(timer.id, values)}
                                 />
                             </TimerCard>

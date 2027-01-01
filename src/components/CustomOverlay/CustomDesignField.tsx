@@ -13,6 +13,7 @@ import {
     type CustomDesign,
     type CustomDesigns,
     type CustomDesignsChange,
+    getDesignName,
     getDesigns,
     removeDesign,
     renameDesign,
@@ -37,8 +38,7 @@ export default function CustomDesignField({ custom, enabled, onChange }: Readonl
 
     const { designs, current } = getDesigns(custom);
 
-    const label = (design: CustomDesign) =>
-        design.name.trim() || t("app.customDesigns.design", { number: designs.findIndex(({ id }) => id === design.id) + 1 });
+    const label = (design: CustomDesign) => getDesignName(design, designs);
 
     function add(design: Omit<CustomDesign, "id">) {
         onChange(addDesign(custom, { ...design, id: crypto.randomUUID() }), true);

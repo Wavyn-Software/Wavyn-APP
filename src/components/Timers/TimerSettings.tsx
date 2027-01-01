@@ -24,21 +24,27 @@ import { useNow } from "@/hooks/useTimers";
 import {
     cleanSlug,
     getDefaultSlug,
+    getTimerCustom,
     getTimerDefaults,
     getTimerKindName,
     isSlugTaken,
     MAX_TIMER_AMOUNT_RULES,
     MAX_TIMER_STEPS,
     sortAmountRules,
+    STANDARD_DESIGN,
     TIMER_KINDS,
     type Timer,
     type TimerAmount,
     type TimerAmountMode,
     type TimerAmountRule,
+    type TimerDesignType,
     type TimerEvents,
     type TimerReward,
+    type TimersSettings,
     type TimerView
 } from "@/shared/models/TimersSettings";
+
+import { getDesignName, getDesigns } from "@/shared/models/customDesigns";
 
 import { canRun, CLOCK_VARIABLES, countsDown, DURATION_VARIABLES, formatClock, MAX_SECONDS } from "@/lib/timers";
 import { getTimeZoneOptions } from "@/lib/timeZones";
@@ -565,7 +571,49 @@ function DurationFormat({
     );
 }
 
-export default function TimerSettings({ timer, others, onChange }: Readonly<Props & { others: Timer[] }>) {
+/** Uno de los diseños de su tipo, si se ha guardado alguno: se crean en /custom/timers. */
+function DesignField({
+    type,
+    value,
+    settings,
+    onChange
+}: Readonly<{ type: TimerDesignType; value: string; settings: TimersSettings; onChange: (design: string) => void }>) {
+    const custom = getTimerCustom(settings, type);
+    if (!settings.custom[type]) return null;
+
+    const { designs, current } = getDesigns(custom);
+    const standard = t("app.customDesigns.standard");
+
+    return (
+        <PanelField
+            label={t("app.timers.design")}
+            className="panel-field--select"
+        >
+            <Select
+                label={t("app.timers.design")}
+                value={value === STANDARD_DESIGN || designs.some(({ id }) => id === value) ? value : ""}
+                options={[
+                    {
+                        value: "",
+                        label: t("app.timers.designOfType", {
+                            name: custom.isCustom ? getDesignName(current, designs) : standard
+                        })
+                    },
+                    { value: STANDARD_DESIGN, label: standard },
+                    ...designs.map(design => ({ value: design.id, label: getDesignName(design, designs) }))
+                ]}
+                onChange={onChange}
+            />
+        </PanelField>
+    );
+}
+
+interface SettingsProps extends Props {
+    others: Timer[];
+    settings: TimersSettings;
+}
+
+export default function TimerSettings({ timer, others, settings, onChange }: Readonly<SettingsProps>) {
     const zones = useMemo(() => getTimeZoneOptions(timer.timeZone), [timer.timeZone]);
     const defaults = getTimerDefaults(timer.kind);
     const control = `${AppConfig.web}/api/timers/${timer.slug}`;
@@ -580,7 +628,7 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
         <>
             <PanelSection
                 title={t("app.timers.general")}
-                actions={!extensible && <CustomCodeLink overlay={`timers?id=${timer.id}`} />}
+                actions={!extensible && <CustomCodeLink overlay={`timers?type=${timer.kind}`} />}
             >
                 <div className="panel-row">
                     <TextField
@@ -596,7 +644,7 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                         <Select
                             value={timer.kind}
                             options={TIMER_KINDS.map(kind => ({ value: kind, label: getTimerKindName(kind) }))}
-                            onChange={kind => onChange({ kind })}
+                            onChange={kind => onChange({ kind, design: "" })}
                         />
                     </PanelField>
                 </div>
@@ -676,13 +724,20 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
 
             <FontStyleField
                 title={extensible ? t("app.timers.remainingTime") : t("app.timers.textStyle")}
-                actions={extensible && <CustomCodeLink overlay={`timers?id=${timer.id}`} />}
+                actions={extensible && <CustomCodeLink overlay="timers?type=extensible" />}
                 value={timer.style}
                 defaultValue={defaults.style}
                 onChange={values => onChange({ style: { ...timer.style, ...values } })}
                 colorKey="color"
                 showAlign
             >
+                <DesignField
+                    type={timer.kind}
+                    value={timer.design}
+                    settings={settings}
+                    onChange={design => onChange({ design })}
+                />
+
                 {timer.kind === "clock" ? (
                     <ClockFormat
                         timer={timer}
@@ -718,13 +773,20 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
             {extensible && (
                 <FontStyleField
                     title={t("app.timers.elapsedTime")}
-                    actions={<CustomCodeLink overlay={`timers?id=${timer.id}&view=elapsed`} />}
+                    actions={<CustomCodeLink overlay="timers?type=elapsed" />}
                     value={timer.elapsed.style}
                     defaultValue={defaults.elapsed.style}
                     onChange={values => changeElapsed({ style: { ...timer.elapsed.style, ...values } })}
                     colorKey="color"
                     showAlign
                 >
+                    <DesignField
+                        type="elapsed"
+                        value={timer.elapsed.design}
+                        settings={settings}
+                        onChange={design => changeElapsed({ design })}
+                    />
+
                     <DurationFormat
                         value={timer.elapsed.format}
                         defaultValue={defaults.elapsed.format}
