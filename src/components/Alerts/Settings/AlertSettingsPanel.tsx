@@ -135,7 +135,7 @@ export default function AlertSettingsPanel({
         setPreviewVoiceId(voiceId);
 
         try {
-            await TtsPreviewService.play(text, voiceId);
+            await TtsPreviewService.play(text, voiceId, variant.tts?.volume);
         } catch (error) {
             console.error("[TTS] Error probando voz:", error);
 

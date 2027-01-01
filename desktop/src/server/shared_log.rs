@@ -122,30 +122,40 @@ async fn flush() {
 }
 
 async fn send(platform: &str, entries: &[Value]) -> anyhow::Result<()> {
+    if oauth::access_token(platform).await?.is_none() {
+        return Ok(());
+    }
+    let body = json!({ "platform": platform, "channelId": channel_id(platform).await?, "entries": entries });
+    request(platform, Method::POST, "/moderation-log", &body).await
+}
+
+/// A request to the server with the account of the platform, if there is one.
+pub async fn request(
+    platform: &str,
+    method: Method,
+    path: &str,
+    body: &Value,
+) -> anyhow::Result<()> {
     let Some(token) = oauth::access_token(platform).await? else {
         return Ok(());
     };
-    let body = json!({ "platform": platform, "channelId": channel_id(platform).await?, "entries": entries });
     let header = if platform == TWITCH {
         "X-Twitch-Token"
     } else {
         "X-Kick-Token"
     };
-    let post = |token: String| {
+    let send = |token: String| {
         http()
-            .request(
-                Method::POST,
-                format!("{BACKEND}/wavyn-moderation/moderation-log"),
-            )
+            .request(method.clone(), format!("{BACKEND}/wavyn-moderation{path}"))
             .header(header, token)
-            .json(&body)
+            .json(body)
             .timeout(Duration::from_secs(20))
             .send()
     };
-    let mut response = post(token.clone()).await?;
+    let mut response = send(token.clone()).await?;
     // The server didn't accept the token: renewed, once.
     if response.status().as_u16() == 401 {
-        response = post(oauth::refresh(platform, Some(&token)).await?).await?;
+        response = send(oauth::refresh(platform, Some(&token)).await?).await?;
     }
     if !response.status().is_success() {
         anyhow::bail!(

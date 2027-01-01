@@ -251,6 +251,26 @@ export const TUTORIALS = {
             }
         ]
     },
+    tts: {
+        id: "app.tts",
+        steps: [
+            {
+                title: "app.tutorial.tts.voice",
+                text: "app.tutorial.tts.voiceText",
+                target: '[data-tutorial="voice"]'
+            },
+            {
+                title: "app.tutorial.tts.chat",
+                text: "app.tutorial.tts.chatText",
+                target: '[data-tutorial="chat"]'
+            },
+            {
+                title: "app.tutorial.tts.obs",
+                text: "app.tutorial.tts.obsText",
+                target: '[data-tutorial="obs"]'
+            }
+        ]
+    },
     social: {
         id: "app.social",
         steps: [

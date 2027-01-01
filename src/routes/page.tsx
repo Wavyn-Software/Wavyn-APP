@@ -175,6 +175,20 @@ const pages = [
     },
     {
         get name() {
+            return t("app.overlayRegistry.tts");
+        },
+        isInDevelopment: false,
+        get description() {
+            return t("app.getMetadata.ttsOverlayForTheStream");
+        },
+        routes: {
+            overlay: "/tts",
+            panel: "/panel/tts",
+            config: "/config/tts"
+        }
+    },
+    {
+        get name() {
             return t("pollsSection.polls");
         },
         isInDevelopment: false,

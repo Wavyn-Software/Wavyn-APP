@@ -24,6 +24,7 @@ pub mod status;
 pub mod storage;
 pub mod streamelements;
 pub mod timers;
+pub mod tts;
 pub mod twitch;
 pub mod update;
 pub mod viewer;
@@ -110,6 +111,11 @@ pub mod msg {
 
     /// How the timers are going (timers.rs).
     pub const TIMERS_STATE: &str = "timers.state";
+
+    /// The overlay of the text to speech (tts.rs).
+    pub const TTS_SPEAK: &str = "tts.speak";
+    pub const TTS_OVERLAY_CONNECT: &str = "tts.overlay.connect";
+    pub const TTS_OVERLAY_DISCONNECT: &str = "tts.overlay.disconnect";
 
     pub const STREAMELEMENTS_MODERATION: &str = "streamelements.moderation";
 
@@ -266,11 +272,13 @@ async fn initialize_modules() -> anyhow::Result<()> {
     twitch::initialize().await;
     kick::initialize().await;
     youtube::initialize().await;
+    tts::initialize();
     Ok(())
 }
 
 /// Closes the modules in the reverse order.
 async fn shutdown_modules() {
+    tts::shutdown();
     youtube::shutdown().await;
     kick::shutdown().await;
     twitch::shutdown().await;

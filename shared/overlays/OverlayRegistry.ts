@@ -9,6 +9,7 @@ import { DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS } from "@/shared/models/MultiChatSe
 import { DEFAULT_POLLS_OVERLAY_SETTINGS, DEFAULT_PREDICTIONS_OVERLAY_SETTINGS } from "@/shared/models/PollsOverlaySettings";
 import { DEFAULT_SOCIAL_MEDIA_SETTINGS } from "@/shared/models/SocialMediaSettings";
 import { DEFAULT_TIMERS_SETTINGS } from "@/shared/models/TimersSettings";
+import { DEFAULT_TTS_SETTINGS } from "@/shared/models/TtsSettings";
 import { DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/VerticalChatOverlaySettings";
 import { DEFAULT_WACHAT_OVERLAY_SETTINGS } from "@/shared/models/WaChatOverlaySettings";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
@@ -93,6 +94,16 @@ export const OVERLAYS = {
             return t("app.overlayRegistry.timers");
         },
         updatedMessage: MessageType.TimersSettingsUpdated
+    },
+
+    tts: {
+        settingsKey: SettingsKey.TTS_OVERLAY,
+        defaults: DEFAULT_TTS_SETTINGS,
+        endpoint: "/api/tts/settings",
+        get label() {
+            return t("app.overlayRegistry.tts");
+        },
+        updatedMessage: MessageType.TtsSettingsUpdated
     },
 
     "social-media": {

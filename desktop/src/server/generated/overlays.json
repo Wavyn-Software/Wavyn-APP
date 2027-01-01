@@ -410,6 +410,17 @@
             "timers": []
         }
     },
+    "tts": {
+        "settingsKey": "tts.overlay",
+        "defaults": {
+            "enabled": true,
+            "voice": "es_002",
+            "volume": 1,
+            "sayAuthor": false,
+            "command": "!tts",
+            "permission": "vips-mods"
+        }
+    },
     "social-media": {
         "settingsKey": "social-media.overlay",
         "defaults": {

@@ -15,6 +15,7 @@ const OVERLAYS = [
     "social-media",
     "starting-soon",
     "timers",
+    "tts",
     "vertical-chat",
     "wa-chat"
 ];

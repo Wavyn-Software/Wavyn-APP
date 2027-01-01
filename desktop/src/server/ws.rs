@@ -12,19 +12,21 @@ use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
-use super::{alerts, chat_cache, msg, status};
+use super::{alerts, chat_cache, msg, status, tts};
 
 pub const PORT: u16 = 5181;
 
 struct Clients {
     senders: HashMap<String, mpsc::UnboundedSender<String>>,
     alert_overlays: HashSet<String>,
+    tts_overlays: HashSet<String>,
 }
 
 static CLIENTS: LazyLock<Mutex<Clients>> = LazyLock::new(|| {
     Mutex::new(Clients {
         senders: HashMap::new(),
         alert_overlays: HashSet::new(),
+        tts_overlays: HashSet::new(),
     })
 });
 
@@ -65,6 +67,22 @@ pub fn publish(kind: &str, data: Value) {
 
 pub fn has_alert_overlay_client() -> bool {
     !CLIENTS.lock().unwrap().alert_overlays.is_empty()
+}
+
+pub fn has_tts_overlay() -> bool {
+    !CLIENTS.lock().unwrap().tts_overlays.is_empty()
+}
+
+fn set_tts_overlay_connected(client: &str, connected: bool) {
+    {
+        let mut clients = CLIENTS.lock().unwrap();
+        if connected && clients.senders.contains_key(client) {
+            clients.tts_overlays.insert(client.to_string());
+        } else {
+            clients.tts_overlays.remove(client);
+        }
+    }
+    tts::changed();
 }
 
 fn broadcast_alert_overlay_status() {
@@ -127,6 +145,7 @@ const RELAYED: &[&str] = &[
     "vertical-chat.settings.updated",
     "event.settings.updated",
     "timers.settings.updated",
+    "tts.settings.updated",
     "social-media.settings.updated",
     "polls.settings.updated",
     "predictions.settings.updated",
@@ -154,6 +173,8 @@ fn handle(kind: &str, data: Value, client: &str, reply: &mpsc::UnboundedSender<S
             alerts::SCHEDULER.notify();
         }
         msg::ALERT_OVERLAY_DISCONNECT => set_alert_overlay_connected(client, false),
+        msg::TTS_OVERLAY_CONNECT => set_tts_overlay_connected(client, true),
+        msg::TTS_OVERLAY_DISCONNECT => set_tts_overlay_connected(client, false),
         msg::ALERT_OVERLAY_GET_STATUS => send(
             msg::ALERT_OVERLAY_STATUS,
             json!({ "connected": has_alert_overlay_client() }),
@@ -237,14 +258,20 @@ async fn connection(socket: WebSocket) {
             tracing::error!("[WebSocket] Error procesando \"{kind}\".");
         }
     }
-    let was_overlay = {
+    let (was_overlay, was_tts) = {
         let mut clients = CLIENTS.lock().unwrap();
         clients.senders.remove(&id);
-        clients.alert_overlays.remove(&id)
+        (
+            clients.alert_overlays.remove(&id),
+            clients.tts_overlays.remove(&id),
+        )
     };
     writer.abort();
     if was_overlay {
         broadcast_alert_overlay_status();
+    }
+    if was_tts {
+        tts::changed();
     }
     tracing::debug!("[WebSocket] Cliente desconectado.");
 }

@@ -61,7 +61,12 @@ class TtsPreviewService {
         this.cleanup();
     }
 
-    async play(text: string, voice: TikTokVoice) {
+    /** El volumen de la prueba que suena, de 0 a 1. */
+    setVolume(volume: number) {
+        if (this.audio) this.audio.volume = Math.min(1, Math.max(0, volume));
+    }
+
+    async play(text: string, voice: TikTokVoice, volume = 1) {
         this.stop();
 
         this.voiceId = voice;
@@ -93,6 +98,7 @@ class TtsPreviewService {
             this.url = URL.createObjectURL(blob);
 
             this.audio = new Audio(this.url);
+            this.setVolume(volume);
 
             this.audio.addEventListener("ended", () => this.cleanup(), {
                 once: true

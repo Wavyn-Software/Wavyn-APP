@@ -35,6 +35,7 @@ const getSectionNames = (): Record<string, string> => ({
     predictions: t("pollsSection.predictions"),
     event: t("app.connectionsOverview.events"),
     timers: t("app.overlayRegistry.timers"),
+    tts: t("app.overlayRegistry.tts"),
     "starting-soon": "Starting Soon",
     "be-right-back": "Be Right Back",
     ending: "Ending"
@@ -60,6 +61,7 @@ const getPages = (): Record<string, [title: string, description: string]> => ({
     "/predictions": [t("pollsSection.predictions"), t("app.getMetadata.theCurrentTwitchPrediction")],
     "/event": [t("app.connectionsOverview.events"), t("app.getMetadata.eventsToShowOnTheStream")],
     "/timers": [t("app.overlayRegistry.timers"), t("app.getMetadata.timersOverlayForTheStream")],
+    "/tts": [t("app.overlayRegistry.tts"), t("app.getMetadata.ttsOverlayForTheStream")],
     "/starting-soon": ["Starting Soon", t("app.getMetadata.startingSoonOverlayForTheStream")],
     "/be-right-back": ["Be Right Back", t("app.getMetadata.beRightBackOverlayForThe")],
     "/ending": ["Ending", t("app.getMetadata.endingOverlayForTheStream")],

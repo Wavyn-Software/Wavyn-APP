@@ -36,6 +36,13 @@ export enum MessageType {
     /** Cómo van: al iniciar, pausar o alargar alguno. */
     TimersState = "timers.state",
 
+    // Texto a voz
+    TtsSettingsUpdated = "tts.settings.updated",
+    /** Un texto que tiene que leer el overlay. */
+    TtsSpeak = "tts.speak",
+    TtsOverlayConnect = "tts.overlay.connect",
+    TtsOverlayDisconnect = "tts.overlay.disconnect",
+
     // Social Media
     SocialMediaSettingsUpdated = "social-media.settings.updated",
     PollsSettingsUpdated = "polls.settings.updated",
