@@ -76,7 +76,7 @@ The overlays only work while the app is open. It tells you when there is a new v
 The settings, the history and the accounts are stored on your PC, in `%APPDATA%\Wavyn-APP`. The logs are in
 `%APPDATA%\Wavyn - APP\logs`.
 
-The app also uses the Wavyn server (`bcknd.xtomanuel.dev`), whose code is not public, to connect the accounts, receive the
+The app also uses the Wavyn server, whose code is not public, to connect the accounts, receive the
 events from Kick, look for updates and share the moderation history with the moderators of your channel. You can turn off that
 sharing in the settings.
 
