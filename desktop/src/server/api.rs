@@ -1900,7 +1900,10 @@ async fn storage_import(mut form: Multipart) -> Response {
         Ok(Ok(())) => {
             // The language is the one of this computer, not the one of the copy
             settings::set_logged(settings::LANGUAGE, crate::i18n::language());
-            settings::set_logged(crate::errors::SETTING, &crate::errors::allowed().to_string());
+            settings::set_logged(
+                crate::errors::SETTING,
+                &crate::errors::allowed().to_string(),
+            );
             json_ok(json!({
                 "success": true,
                 "message": tr!("app.desktop.api.theStorageHasBeenImportedSuccessfully"),
