@@ -58,6 +58,7 @@ export const SettingsKey = {
     AUTO_DOWNLOAD_UPDATES: "application.auto_download_updates",
     UPDATE_ON_START: "application.update_on_start",
     SHARE_MODERATION_LOG: "application.share_moderation_log",
+    SEND_ERRORS: "application.send_errors",
     START_MINIMIZED: "application.start_minimized",
     CHECK_UPDATES: "application.check_updates",
 
