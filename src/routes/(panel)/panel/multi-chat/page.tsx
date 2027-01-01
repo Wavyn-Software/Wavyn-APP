@@ -50,7 +50,7 @@ function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textSty
     const size = Math.min(32, Math.max(10, fontSize || 15));
 
     return {
-        "--multi-chat-font-family": `"${fontFamily}", Inter, system-ui, sans-serif`,
+        "--multi-chat-font-family": `"${fontFamily.replaceAll('"', "")}", Inter, system-ui, sans-serif`,
         "--multi-chat-font-size": `${size}px`,
         "--multi-chat-line": `${size + 5}px`
     } as CSSProperties;

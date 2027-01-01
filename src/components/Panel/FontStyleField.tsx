@@ -3,13 +3,14 @@
 import type { ReactNode } from "react";
 
 import { t } from "@wavyn/core/i18n";
-import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Panel/FontSelector";
+import FontSelector, { getFontSpacing, getSystemFontWeights, isSystemFont } from "@/components/Panel/FontSelector";
 import AlignmentButtons from "@wavyn/core/components/Panel/AlignmentButtons";
 import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 import Select from "@wavyn/core/components/ui/Select";
 
+import { getWeightIcon } from "@/lib/selectIcons";
 import useFonts from "@/hooks/useFonts";
 
 import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
@@ -34,6 +35,8 @@ export interface FontStyle {
     fontColor?: string;
     align?: HorizontalAlignment;
     visible?: boolean;
+    /** En % del tamaño. Solo se puede cambiar en los textos que la tienen. */
+    letterSpacing?: number;
 }
 
 interface Props<T extends FontStyle> {
@@ -82,13 +85,14 @@ export default function FontStyleField<T extends FontStyle>({
     const { fonts } = useFonts();
 
     const fontWeights = isSystemFont(value.fontId)
-        ? SYSTEM_FONT_WEIGHTS
+        ? getSystemFontWeights(value.fontFamily)
         : (fonts.find(font => font.id === value.fontId)?.weights ?? [400]);
 
     const editedKeys: (keyof T)[] = ["fontId", "fontFamily", "fontSize", "fontWeight"];
 
     if (colorKey) editedKeys.push(colorKey);
     if (showAlign) editedKeys.push("align");
+    if (value.letterSpacing !== undefined) editedKeys.push("letterSpacing");
     if (showVisibility) editedKeys.push("visible");
 
     const visible = value.visible ?? true;
@@ -97,7 +101,10 @@ export default function FontStyleField<T extends FontStyle>({
     function changeFont(fontId: string, fontFamily: string, weights: number[]) {
         const fontWeight = weights.includes(value.fontWeight) ? value.fontWeight : (weights[0] ?? 400);
 
-        onChange({ fontId, fontFamily, fontWeight } as Partial<T>);
+        // La de la fuente nueva, salvo que se haya cambiado a mano
+        const spacing = value.letterSpacing === getFontSpacing(value.fontId) && { letterSpacing: getFontSpacing(fontId) };
+
+        onChange({ fontId, fontFamily, fontWeight, ...spacing } as Partial<T>);
     }
 
     return (
@@ -160,11 +167,27 @@ export default function FontStyleField<T extends FontStyle>({
                         value={String(value.fontWeight)}
                         options={fontWeights.map(weight => ({
                             value: String(weight),
-                            label: `${weight} — ${WEIGHT_NAMES[weight] ?? t("app.fontStyleField.weight2", { weight })}`
+                            label: `${weight} — ${WEIGHT_NAMES[weight] ?? t("app.fontStyleField.weight2", { weight })}`,
+                            icon: getWeightIcon(weight)
                         }))}
                         onChange={fontWeight => onChange({ fontWeight: Number(fontWeight) } as Partial<T>)}
                     />
                 </PanelField>
+
+                {value.letterSpacing !== undefined && (
+                    <PanelField
+                        label={t("app.fontStyleField.letterSpacing")}
+                        className="panel-field--number"
+                    >
+                        <UnitNumberInput
+                            value={value.letterSpacing}
+                            min={-30}
+                            max={100}
+                            unit="%"
+                            onChange={letterSpacing => onChange({ letterSpacing } as Partial<T>)}
+                        />
+                    </PanelField>
+                )}
 
                 {colorKey && color !== null && (
                     <PanelField

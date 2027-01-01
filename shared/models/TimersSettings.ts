@@ -57,6 +57,8 @@ export interface TimerStyle {
     fontWeight: number;
     color: string;
     align: HorizontalAlignment;
+    /** Entre los caracteres, en % del tamaño: en negativo, más juntos. */
+    letterSpacing: number;
 }
 
 /** Cómo se ve un tiempo en su overlay. */
@@ -140,7 +142,8 @@ const DEFAULT_VIEW: TimerView = {
         fontSize: 72,
         fontWeight: 700,
         color: "#ffffff",
-        align: "center"
+        align: "center",
+        letterSpacing: 0
     },
     design: ""
 };

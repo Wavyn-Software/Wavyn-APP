@@ -21,7 +21,8 @@ import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySetting
 import type { TimerRun } from "@/shared/models/TimersState";
 import { MessageType } from "@/shared/socket/MessageType";
 
-import { formatAdded, formatDuration, getTick, getTimerText, getTimerTime, splitTime } from "@/lib/timers";
+import { customTimerData } from "@/lib/customTimerData";
+import { formatAdded, formatDuration, getTick, getTimerText, getTimerTime } from "@/lib/timers";
 
 interface TimerProps {
     timer: Timer;
@@ -34,59 +35,60 @@ interface TimerProps {
     custom: CustomOverlaySettings;
 }
 
+/** Un tiempo con los caracteres más juntos, menos los «:» y los «.», que conservan su hueco: si no, tocan las cifras. */
+function spaceTime(text: string, letterSpacing: number) {
+    if (letterSpacing >= 0) return text;
+
+    return text.split(/([:.])/).map((part, index) =>
+        index % 2 ? (
+            <span
+                key={index}
+                style={{ marginInline: `${-letterSpacing / 100}em` }}
+            >
+                {part}
+            </span>
+        ) : (
+            part
+        )
+    );
+}
+
 function OverlayTimer({ timer, run, offset, since, elapsed, custom }: Readonly<TimerProps>) {
     const view: TimerView = elapsed ? timer.elapsed : timer;
     const now = useNow(offset, getTick(view.format));
-    const time = getTimerTime(timer, run, now);
-    const elapsedText = formatDuration(time.elapsed, timer.elapsed.format);
-    const text = elapsed ? elapsedText : getTimerText(timer, run, now);
     const added = run?.last && run.last.at > since ? run.last : null;
 
     if (custom.isCustom) {
-        const { days, hours, minutes, seconds } = splitTime(
-            elapsed ? time.elapsed : time.ms,
-            !elapsed && timer.kind !== "stopwatch"
-        );
-
         return (
             <CustomOverlayRenderer
                 type="timers"
                 settings={custom}
                 live
-                data={{
-                    id: timer.slug,
-                    name: timer.name,
-                    kind: timer.kind,
-                    status: run?.status ?? "idle",
-                    text,
-                    finished: time.finished,
-                    days,
-                    hours,
-                    minutes,
-                    seconds,
-                    elapsedText,
-                    added
-                }}
+                data={customTimerData(timer, run, now, added, elapsed)}
             />
         );
     }
 
+    const text = elapsed ? formatDuration(getTimerTime(timer, run, now).elapsed, view.format) : getTimerText(timer, run, now);
     const { align, color, fontFamily, fontSize, fontWeight } = view.style;
+    const letterSpacing = `${view.style.letterSpacing / 100}em`;
 
     return (
         <div
             className={`timers-overlay__timer timers-overlay__timer--${align}`}
-            style={{ color, fontFamily, fontSize, fontWeight }}
+            style={{ color, fontFamily, fontSize, fontWeight, letterSpacing }}
         >
             <span className="timers-overlay__value">
-                {text}
+                {spaceTime(text, view.style.letterSpacing)}
 
                 {timer.showAdded && added && !elapsed && (
                     <span
                         key={added.at}
                         className="timers-overlay__added"
+                        // Con su propio tamaño: si no, hereda los píxeles del tiempo
+                        style={{ letterSpacing }}
                     >
-                        {formatAdded(added.ms)}
+                        {spaceTime(formatAdded(added.ms), view.style.letterSpacing)}
                     </span>
                 )}
             </span>
