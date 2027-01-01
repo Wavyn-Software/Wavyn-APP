@@ -12,6 +12,8 @@ import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsS
 import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatModesSection from "@/components/MultiChat/ChatModesSection";
 import RedemptionActions from "@/components/Redemptions/RedemptionActions";
+import ViewersButton from "@wavyn/core/components/MultiChat/ViewersButton";
+import ViewersSection from "@wavyn/core/components/MultiChat/ViewersSection";
 import MultiChatTextSection from "@/components/MultiChat/MultiChatTextSection";
 import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
 import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
@@ -28,6 +30,7 @@ import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
+import useViewers from "@wavyn/core/hooks/useViewers";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
 import openExternal from "@/lib/openExternal";
 import { runChatCommand } from "@/services/ChatCommandService";
@@ -54,7 +57,7 @@ function textStyleVariables({ fontFamily, fontSize }: MultiChatSettings["textSty
 }
 
 /** Lo que se ve sobre el chat: solo uno a la vez. */
-type OpenSection = "configuration" | "modes" | "stream" | "moderation" | null;
+type OpenSection = "configuration" | "modes" | "stream" | "moderation" | "viewers" | null;
 
 /** Los botones de un canje de recompensa, debajo de su aviso en el chat. */
 const renderRedemption = ({ platform, event }: ChatMessage) =>
@@ -80,6 +83,9 @@ export default function MultiChatPanel() {
     const showModes = openSection === "modes";
     const showStream = openSection === "stream";
     const showModeration = openSection === "moderation";
+    const showViewers = openSection === "viewers";
+
+    const viewers = useViewers();
 
     // Autor en negrita y mensaje en peso normal: se cargan los dos pesos.
     const { textStyle } = settings;
@@ -146,6 +152,13 @@ export default function MultiChatPanel() {
             className="multi-chat-panel"
             tutorial={TUTORIALS.multiChat}
             fluid
+            titleExtra={
+                <ViewersButton
+                    viewers={viewers}
+                    active={showViewers}
+                    onToggle={() => toggleSection("viewers")}
+                />
+            }
             actions={
                 <>
                     <CopyButton
@@ -227,6 +240,23 @@ export default function MultiChatPanel() {
                             setChatKey(current => current + 1);
                             return clear();
                         }}
+                    />
+                </div>
+            )}
+
+            {showViewers && (
+                <div className="panel__body panel__body--collapsible">
+                    <ViewersSection
+                        viewers={viewers}
+                        messages={messages}
+                        emptyText={t("app.multiChat.connectToSeeTheViewers")}
+                        reconnect={reload => (
+                            <ReconnectButton
+                                platform={Platform.Twitch}
+                                onConnected={reload}
+                            />
+                        )}
+                        openLink={openLink}
                     />
                 </div>
             )}

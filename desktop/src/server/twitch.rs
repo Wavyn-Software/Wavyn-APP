@@ -1886,6 +1886,68 @@ pub async fn stream_started_at() -> anyhow::Result<Option<i64>> {
         .and_then(js::parse_date))
 }
 
+/// How many are watching the stream of the connected channel, or None if it isn't live.
+pub async fn viewers() -> anyhow::Result<super::viewers::Live> {
+    let user = authenticated_user().await?;
+    let streams = request(
+        Method::GET,
+        &format!("/streams?{}", query(&[("user_id", &user.id)])),
+        None,
+    )
+    .await?;
+    Ok(first(&streams)
+        .map(|stream| super::viewers::Viewers(stream.get("viewer_count").and_then(Value::as_i64))))
+}
+
+/// To see who is in the chat, asked since 1.15.0.
+const CHATTERS_SCOPE: &str = "moderator:read:chatters";
+
+/// Who is in the chat of the channel, also without writing, or `needsReconnect` without the permission.
+pub async fn chatters() -> anyhow::Result<Value> {
+    if !has_scope(CHATTERS_SCOPE).await? {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let base = format!("/chat/chatters?{}&first=1000", own_moderation().await?);
+    let mut users = Vec::new();
+    let mut total = 0;
+    let mut after: Option<String> = None;
+    // At most 5000: nobody reads a longer list
+    for _ in 0..5 {
+        let endpoint = match &after {
+            Some(cursor) => format!("{base}&{}", query(&[("after", cursor)])),
+            None => base.clone(),
+        };
+        let response = request(Method::GET, &endpoint, None).await?;
+        total = response
+            .get("total")
+            .and_then(Value::as_i64)
+            .unwrap_or(total);
+        users.extend(
+            response
+                .get("data")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .map(|user| {
+                    json!({
+                        "id": js::string_or(user.get("user_id"), ""),
+                        "username": js::string_or(user.get("user_login"), ""),
+                        "displayName": js::string_or(user.get("user_name"), ""),
+                    })
+                }),
+        );
+        after = response
+            .pointer("/pagination/cursor")
+            .and_then(Value::as_str)
+            .filter(|c| !c.is_empty())
+            .map(String::from);
+        if after.is_none() {
+            break;
+        }
+    }
+    Ok(json!({ "users": users, "total": total }))
+}
+
 /// Changes the title, the category (the id of a category of search_categories) and/or the tags (an empty list removes
 /// them).
 pub async fn update_stream_info(

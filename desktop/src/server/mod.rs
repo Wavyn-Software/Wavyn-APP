@@ -27,6 +27,7 @@ pub mod timers;
 pub mod twitch;
 pub mod update;
 pub mod viewer;
+pub mod viewers;
 pub mod ws;
 pub mod youtube;
 
@@ -361,6 +362,7 @@ pub async fn platform_account_changed(platform: &str, disconnect_reason: Option<
             serde_json::json!({ "platform": platform, "reason": reason }),
         );
     }
+    viewers::forget(platform).await;
     Box::pin(restart_events(platform)).await;
 }
 

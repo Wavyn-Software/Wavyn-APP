@@ -102,6 +102,17 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             get(unban_requests_get).put(unban_requests_put),
         )
         .route(
+            "/api/twitch/chatters",
+            get(async || match twitch::chatters().await {
+                Ok(chatters) => no_store(json_ok(chatters)),
+                Err(e) => twitch_error("[Twitch Chatters API]", e),
+            }),
+        )
+        .route(
+            "/api/viewers",
+            get(async || no_store(json_ok(super::viewers::count().await))),
+        )
+        .route(
             "/api/twitch/blocked-terms",
             get(blocked_terms_get)
                 .post(blocked_terms_post)
