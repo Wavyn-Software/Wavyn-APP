@@ -244,6 +244,7 @@ pub fn bootstrap(host: Box<dyn Host>) -> anyhow::Result<()> {
     }
     settings::initialize_defaults()?;
     settings::set_logged(settings::LANGUAGE, crate::i18n::language());
+    settings::set_logged(crate::errors::SETTING, &crate::errors::allowed().to_string());
     Ok(())
 }
 

@@ -8,7 +8,7 @@
 
 OBS overlays, alerts and a single chat for your Twitch, Kick and YouTube streams.
 
-[![version](https://img.shields.io/badge/version-1.10.0-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![version](https://img.shields.io/badge/version-1.11.0-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-3978f6?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nI2ZmZic%2BPHBhdGggZD0nTTAgMGgxMXYxMUgwek0xMyAwaDExdjExSDEzek0wIDEzaDExdjExSDB6TTEzIDEzaDExdjExSDEzeicvPjwvc3ZnPg%3D%3D&logoColor=white)](https://bcknd.xtomanuel.dev/wavyn-app/download)
@@ -82,6 +82,18 @@ sharing in the settings.
 
 If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version, the Windows version and the
 data that caused it (for example, the StreamElements event, with the name and message of the viewer), so it can be fixed.
+You can turn this off when installing it or in the settings.
+
+## Code signing policy
+
+The installers are not signed yet, so Windows may show a warning when you open them. We are preparing it: free code signing
+provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Only what [GitHub Actions](.github/workflows/installer.yml) builds from the code of this repository is signed.
+- Committers and reviewers: [members of Wavyn Software](https://github.com/orgs/Wavyn-Software/people).
+- Approvers: [owners of Wavyn Software](https://github.com/orgs/Wavyn-Software/people?query=role%3Aowner). They approve each
+  version by hand.
+- Privacy: what the app stores and sends is in [Your data](#your-data).
 
 ## Development
 

@@ -116,6 +116,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             "/api/twitch/pin",
             get(pin_get).put(pin_put).post(pin_post).delete(pin_delete),
         )
+        .route("/api/error-reports", get(error_reports))
         .route("/api/update", post(update_start))
         .route("/api/update/current", get(update_current))
         .route("/api/update/install", post(update_install))
@@ -1741,6 +1742,11 @@ async fn settings_list() -> Response {
     json_ok(json!(list))
 }
 
+/// Whether the page can send its errors (lib/errorReports.ts of Wavyn-Core).
+async fn error_reports() -> Response {
+    no_store(json_ok(json!({ "sending": crate::errors::sending() })))
+}
+
 async fn settings_put(body: Bytes) -> Response {
     let body = body_json(&body).unwrap_or_default();
     let key = js::string_or(body.get("key"), "undefined");
@@ -1763,6 +1769,9 @@ async fn settings_put(body: Bytes) -> Response {
         if let Some(host) = host() {
             host.language_changed();
         }
+    }
+    if key == crate::errors::SETTING {
+        crate::errors::change(value == "true");
     }
     if key == settings::AUTO_START
         && let Some(host) = host()
@@ -1891,6 +1900,7 @@ async fn storage_import(mut form: Multipart) -> Response {
         Ok(Ok(())) => {
             // The language is the one of this computer, not the one of the copy
             settings::set_logged(settings::LANGUAGE, crate::i18n::language());
+            settings::set_logged(crate::errors::SETTING, &crate::errors::allowed().to_string());
             json_ok(json!({
                 "success": true,
                 "message": tr!("app.desktop.api.theStorageHasBeenImportedSuccessfully"),

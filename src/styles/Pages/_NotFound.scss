@@ -10,6 +10,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  // Todo va en el centro: los dos lados, iguales
+  padding-inline: 20px;
   // safe: si no cabe, se desplaza desde arriba en vez de cortarse.
   justify-content: safe center;
   text-align: center;

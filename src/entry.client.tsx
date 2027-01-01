@@ -1,3 +1,4 @@
+import { onlyIfAllowed, withoutSessions } from "@wavyn/core/lib/errorReports";
 import * as Sentry from "@sentry/react";
 import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -12,7 +13,11 @@ if (SENTRY_DSN) {
         release: SENTRY_RELEASE,
         environment: SENTRY_ENVIRONMENT,
         tracesSampleRate: TRACES_SAMPLE_RATE,
-        integrations: [Sentry.browserTracingIntegration()],
+        integrations: defaults => [...withoutSessions(defaults), Sentry.browserTracingIntegration()],
+        beforeSend: onlyIfAllowed,
+        // Ni siquiera cuántos no se han enviado
+        sendClientReports: false,
+        beforeSendTransaction: onlyIfAllowed,
         initialScope: { tags: { process: "page" } }
     });
 }

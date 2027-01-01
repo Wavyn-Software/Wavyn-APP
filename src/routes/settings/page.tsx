@@ -65,6 +65,15 @@ const TOGGLES = [
         get description() {
             return t("app.settings.whatHappensOnYourChannelAlso");
         }
+    },
+    {
+        key: SettingsKey.SEND_ERRORS,
+        get title() {
+            return t("settings.sendErrors");
+        },
+        get description() {
+            return t("settings.sendErrorsDescription");
+        }
     }
 ];
 
