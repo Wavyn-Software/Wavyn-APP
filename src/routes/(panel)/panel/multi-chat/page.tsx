@@ -26,6 +26,7 @@ import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import { AppConfig } from "@/config/app";
 
 import useApplicationStatus from "@/hooks/useApplicationStatus";
+import useChannelCommands from "@/hooks/useChannelCommands";
 import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useFont from "@/hooks/useFont";
 import useMultiChat from "@/hooks/useMultiChat";
@@ -129,7 +130,8 @@ export default function MultiChatPanel() {
             })
     };
 
-    const scroll = useChatScrollPause(messages, heldMessages, openSection !== null);
+    const channelCommands = useChannelCommands();
+    const scroll = useChatScrollPause(messages, [...heldMessages, ...channelCommands], openSection !== null);
 
     /** YouTube no avisa por el socket de los mensajes borrados. */
     function onDeleted({ platform }: ChatMessage) {
@@ -350,6 +352,7 @@ export default function MultiChatPanel() {
                 remove={remove}
                 removeByUserId={(_platform, userId) => removeByUserId(userId)}
                 resolveHeld={resolveHeld}
+                remoteCommands={channelCommands}
                 canReply={canReply}
                 canPin={canPinTwitch}
                 actions={CHAT_ACTIONS}

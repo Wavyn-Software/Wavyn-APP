@@ -12,7 +12,7 @@ use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
-use super::{alerts, chat_cache, msg, status, tts};
+use super::{alerts, chat_cache, moderators, msg, status, tts};
 
 pub const PORT: u16 = 5181;
 
@@ -193,6 +193,7 @@ fn handle(kind: &str, data: Value, client: &str, reply: &mpsc::UnboundedSender<S
         }
         msg::CHAT_CACHE_CLEAR => {
             chat_cache::clear();
+            moderators::clear();
             broadcast_chat_cache();
         }
         msg::ALERT_SCHEDULER_PAUSE => {

@@ -39,6 +39,10 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/chat/reply", post(chat_reply))
         .route("/api/chat/send", post(chat_send))
         .route("/api/chat/command", post(chat_command))
+        .route(
+            "/api/chat/commands",
+            get(async || no_store(json_ok(super::moderators::list()))),
+        )
         .route("/api/chat/user", get(chat_user))
         .route("/api/moderation-log", get(moderation_log))
         .route("/api/kick/emotes", get(kick_emotes))

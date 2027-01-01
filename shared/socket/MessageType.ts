@@ -55,6 +55,8 @@ export enum MessageType {
     ChatCacheRemoveByUser = "chat.cache.remove-by-user",
     ChatCacheClear = "chat.cache.clear",
     ChatMessage = "chat.message",
+    /** Los comandos que se han hecho en el canal desde Wavyn - Moderation. */
+    ChatCommands = "chat.commands",
     ChatSettingsUpdated = "chat.settings.updated",
     AutoModMessageHeld = "chat.automod.held",
     RedemptionUpdated = "chat.redemption.updated",

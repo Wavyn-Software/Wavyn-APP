@@ -136,8 +136,23 @@ pub async fn request(
     path: &str,
     body: &Value,
 ) -> anyhow::Result<()> {
+    call(platform, method, path, Some(body)).await?;
+    Ok(())
+}
+
+/// What the server answers; null without the account of the platform.
+pub async fn get(platform: &str, path: &str) -> anyhow::Result<Value> {
+    call(platform, Method::GET, path, None).await
+}
+
+async fn call(
+    platform: &str,
+    method: Method,
+    path: &str,
+    body: Option<&Value>,
+) -> anyhow::Result<Value> {
     let Some(token) = oauth::access_token(platform).await? else {
-        return Ok(());
+        return Ok(Value::Null);
     };
     let header = if platform == TWITCH {
         "X-Twitch-Token"
@@ -145,12 +160,14 @@ pub async fn request(
         "X-Kick-Token"
     };
     let send = |token: String| {
-        http()
+        let mut request = http()
             .request(method.clone(), format!("{BACKEND}/wavyn-moderation{path}"))
             .header(header, token)
-            .json(body)
-            .timeout(Duration::from_secs(20))
-            .send()
+            .timeout(Duration::from_secs(20));
+        if let Some(body) = body {
+            request = request.json(body);
+        }
+        request.send()
     };
     let mut response = send(token.clone()).await?;
     // The server didn't accept the token: renewed, once.
@@ -164,7 +181,7 @@ pub async fn request(
             response.text().await.unwrap_or_default()
         );
     }
-    Ok(())
+    Ok(response.json().await.unwrap_or(Value::Null))
 }
 
 #[cfg(test)]
