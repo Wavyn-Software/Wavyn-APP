@@ -39,7 +39,8 @@ export default function TimersPanel() {
         countdown: t("app.timers.countdownText"),
         until: t("app.timers.untilText"),
         clock: t("app.timers.clockText"),
-        extensible: t("app.timers.extensibleText")
+        extensible: t("app.timers.extensibleText"),
+        pomodoro: t("app.timers.pomodoroText")
     };
 
     function updateList(update: (timers: Timer[]) => Timer[]) {

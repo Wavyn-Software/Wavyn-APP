@@ -5,8 +5,11 @@ import type { HorizontalAlignment } from "@wavyn/core/shared/Alignment";
 import { type CustomDesign, getDesigns } from "@/shared/models/customDesigns";
 import { type CustomOverlaySettings, DEFAULT_CUSTOM_OVERLAY_SETTINGS } from "@/shared/models/CustomOverlaySettings";
 
-/** `until`: hasta una fecha. `extensible`: una cuenta atrás que se alarga con los eventos del directo. */
-export const TIMER_KINDS = ["stopwatch", "countdown", "until", "clock", "extensible"] as const;
+/**
+ * `until`: hasta una fecha. `extensible`: una cuenta atrás que se alarga con los eventos del directo. `pomodoro`: varias
+ * secciones, una cuenta atrás detrás de otra.
+ */
+export const TIMER_KINDS = ["stopwatch", "countdown", "until", "clock", "extensible", "pomodoro"] as const;
 
 export type TimerKind = (typeof TIMER_KINDS)[number];
 
@@ -50,6 +53,20 @@ export interface TimerEvents {
     rewards: TimerReward[];
 }
 
+/** El sonido de una cuenta atrás al terminar: un archivo de la biblioteca, o vacío, ninguno. */
+export interface TimerSound {
+    sound: string;
+    /** De 0 a 1. */
+    soundVolume: number;
+}
+
+/** Una cuenta atrás de un pomodoro. */
+export interface TimerSection extends TimerSound {
+    id: string;
+    name: string;
+    seconds: number;
+}
+
 export interface TimerStyle {
     fontId: string;
     fontFamily: string;
@@ -71,7 +88,7 @@ export interface TimerView {
     design: string;
 }
 
-export interface Timer extends TimerView {
+export interface Timer extends TimerView, TimerSound {
     id: string;
     /** Su nombre en las direcciones (la del overlay y las de /api/timers): lo elige el usuario. */
     slug: string;
@@ -93,7 +110,7 @@ export interface Timer extends TimerView {
     finishedText: string;
 
     events: TimerEvents;
-    /** Lo que puede durar como mucho con los eventos; 0, sin límite. */
+    /** Lo que puede durar como mucho un extensible; 0, sin límite. */
     maxSeconds: number;
     addWhilePaused: boolean;
     addWhileIdle: boolean;
@@ -101,6 +118,19 @@ export interface Timer extends TimerView {
 
     /** Los segundos de los botones del panel que añaden y quitan tiempo, de menor a mayor. */
     steps: number[];
+
+    /** Si suena al llegar a cero (`sound`); en un pomodoro, cada sección tiene el suyo. */
+    playSound: boolean;
+
+    /** Las de un pomodoro, en orden. */
+    sections: TimerSection[];
+    /** Si al terminar la última sección vuelve a la primera. */
+    loop: boolean;
+    /** Las veces que se hacen todas las secciones, con `loop`; 0, sin fin. */
+    cycles: number;
+    /** Encima del tiempo, el nombre de la sección, y el número del ciclo. */
+    showSection: boolean;
+    showCycle: boolean;
 
     /** El segundo overlay de un directo extensible, con el tiempo que lleva: tiene su propio aspecto. */
     elapsed: TimerView;
@@ -121,6 +151,7 @@ export const STANDARD_DESIGN = "@standard";
 
 export const MAX_TIMER_STEPS = 6;
 export const MAX_TIMER_AMOUNT_RULES = 10;
+export const MAX_TIMER_SECTIONS = 20;
 
 export const DEFAULT_TIMERS_SETTINGS: TimersSettings = { custom: {}, timers: [] };
 
@@ -175,6 +206,14 @@ export const DEFAULT_TIMER: Omit<Timer, "id" | "slug" | "name" | "kind"> = {
     addWhileIdle: false,
     showAdded: true,
     steps: [60, 300, 900],
+    playSound: false,
+    sound: "",
+    soundVolume: 1,
+    sections: [],
+    loop: true,
+    cycles: 4,
+    showSection: true,
+    showCycle: true,
     elapsed: { ...DEFAULT_VIEW, format: "{hh}:{min}:{seg}" }
 };
 
@@ -186,13 +225,30 @@ const KIND_DEFAULTS: Partial<Record<TimerKind, Partial<Timer>>> = {
 /** Los valores de un temporizador nuevo de ese tipo. */
 export const getTimerDefaults = (kind: TimerKind) => ({ ...DEFAULT_TIMER, ...KIND_DEFAULTS[kind] });
 
+const getRandomId = () => Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+
+export const createTimerSection = (name: string, seconds: number): TimerSection => ({
+    id: getRandomId(),
+    name,
+    seconds,
+    sound: "",
+    soundVolume: 1
+});
+
+/** Las secciones de un pomodoro nuevo: 25 minutos y 5 de descanso. */
+export const getDefaultSections = () => [
+    createTimerSection(t("app.timers.sectionWork"), 25 * 60),
+    createTimerSection(t("app.timers.sectionRest"), 5 * 60)
+];
+
 export function getTimerKindName(kind: TimerKind) {
     return {
         stopwatch: t("app.timers.stopwatch"),
         countdown: t("app.timers.countdown"),
         until: t("app.timers.until"),
         clock: t("app.timers.clock"),
-        extensible: t("app.timers.extensible")
+        extensible: t("app.timers.extensible"),
+        pomodoro: t("app.timers.pomodoro")
     }[kind];
 }
 
@@ -342,7 +398,8 @@ const SLUGS: Record<TimerKind, string> = {
     countdown: "countdown",
     until: "date",
     clock: "clock",
-    extensible: "extensible"
+    extensible: "extensible",
+    pomodoro: "pomodoro"
 };
 
 /** Lo que vale en una dirección: «Mi Crono» → «mi-crono». */
@@ -374,14 +431,15 @@ export function createTimer(kind: TimerKind, timers: readonly Timer[]): Timer {
     const name = getTimerKindName(kind);
 
     let id: string;
-    do id = Math.random().toString(36).slice(2, 8);
-    while (id.length < 6 || ids.has(id));
+    do id = getRandomId();
+    while (ids.has(id));
 
     let number = 1;
     while (names.has(number === 1 ? name : `${name} ${number}`)) number++;
 
     return {
         ...getTimerDefaults(kind),
+        ...(kind === "pomodoro" && { sections: getDefaultSections() }),
         id,
         slug: getDefaultSlug(kind, timers),
         name: number === 1 ? name : `${name} ${number}`,

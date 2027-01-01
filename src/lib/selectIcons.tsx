@@ -11,7 +11,8 @@ import {
     Hourglass,
     LayoutTemplate,
     type LucideIcon,
-    Timer
+    Timer,
+    TimerReset
 } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -24,6 +25,7 @@ export const TIMER_ICONS: Record<TimerDesignType, LucideIcon> = {
     until: CalendarClock,
     clock: Clock,
     extensible: AlarmClock,
+    pomodoro: TimerReset,
     elapsed: History
 };
 

@@ -20,7 +20,7 @@ interface PromptParts {
 }
 
 /** Los que se explican para el JavaScript: las listas y los objetos. En el HTML están los nombres cortos. */
-const SCRIPT_ONLY = /^(added|poll|prediction|badges|fragments|source|event)(\.|$)/;
+const SCRIPT_ONLY = /^(added|poll|prediction|badges|fragments|source|event|sections)(\.|$)/;
 
 /** Los nombres de los datos, como se escriben en el código: `- {{title}}: ...`. */
 function markVariables(data: string) {
@@ -76,8 +76,9 @@ export function getTimerPrompt(type: TimerDesignType, name: string) {
 
     if (type !== "clock" && type !== "until") keys.push("app.codePrompt.timersRun");
     if (type !== "clock" && type !== "stopwatch") keys.push("app.codePrompt.timersFinished");
-    if (type === "countdown" || extensible) keys.push("app.codePrompt.timersPercent");
-    if (type === "countdown") keys.push("app.codePrompt.timersLeft", "app.codePrompt.timersElapsed");
+    if (type === "countdown" || type === "pomodoro" || extensible) keys.push("app.codePrompt.timersPercent");
+    if (type === "countdown" || type === "pomodoro") keys.push("app.codePrompt.timersLeft", "app.codePrompt.timersElapsed");
+    if (type === "pomodoro") keys.push("app.codePrompt.timersSections");
     if (type === "until") keys.push("app.codePrompt.timersLeft");
     if (extensible) keys.push("app.codePrompt.timersBoth");
     if (type !== "clock") keys.push("app.codePrompt.timersAdded");

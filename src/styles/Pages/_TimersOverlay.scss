@@ -19,7 +19,8 @@
 
   &__timer {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
 
     line-height: 1.1;
     white-space: nowrap;
@@ -34,12 +35,19 @@
       0 0 7px rgba(0, 0, 0, 0.3);
 
     &--left {
-      justify-content: flex-start;
+      align-items: flex-start;
     }
 
     &--right {
-      justify-content: flex-end;
+      align-items: flex-end;
     }
+  }
+
+  // La sección de un pomodoro, encima del tiempo
+  &__section {
+    margin-bottom: 0.25em;
+
+    font-size: 0.4em;
   }
 
   &__value {

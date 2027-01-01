@@ -14,6 +14,8 @@ export interface TimerRun {
     elapsed: number;
     added: number;
     startedAt: number;
+    /** Las secciones que lleva hechas un pomodoro, entre todos los ciclos; el tiempo es el de la que está en curso. */
+    step: number;
     /** El último tiempo añadido; `event`, el tipo del evento o vacío si fue a mano. */
     last: { ms: number; at: number; event: string; user: string } | null;
 }

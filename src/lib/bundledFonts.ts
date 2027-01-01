@@ -32,6 +32,9 @@ export const BUNDLED_FONTS: readonly (Font & { spacing: number })[] = [
 
 export const getBundledFont = (fontId: string) => BUNDLED_FONTS.find(font => font.id === fontId);
 
+/** Si solo tiene bien dibujados los números: en los de siete segmentos, las letras apenas se leen. */
+export const isDigitsOnly = (fontId: string) => fontId.startsWith("dseg7");
+
 /** La separación entre caracteres (% del tamaño) con la que mejor se ve cada una. */
 export const getFontSpacing = (fontId: string) => getBundledFont(fontId)?.spacing ?? 0;
 

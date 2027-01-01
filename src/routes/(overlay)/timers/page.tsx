@@ -1,5 +1,6 @@
 // src/routes/(overlay)/timers/page.tsx
 
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import CustomOverlayRenderer from "@/components/CustomOverlay/CustomOverlayRenderer";
@@ -21,8 +22,10 @@ import type { CustomOverlaySettings } from "@/shared/models/CustomOverlaySetting
 import type { TimerRun } from "@/shared/models/TimersState";
 import { MessageType } from "@/shared/socket/MessageType";
 
+import { resolveAssetUrl } from "@/lib/assetUrl";
+import { isDigitsOnly } from "@/lib/bundledFonts";
 import { customTimerData } from "@/lib/customTimerData";
-import { formatAdded, formatDuration, getTick, getTimerText, getTimerTime } from "@/lib/timers";
+import { formatAdded, formatDuration, getEndedSound, getSection, getTick, getTimerText, getTimerTime } from "@/lib/timers";
 
 interface TimerProps {
     timer: Timer;
@@ -53,9 +56,53 @@ function spaceTime(text: string, letterSpacing: number) {
     );
 }
 
+/** Suena al terminar la cuenta atrás, o cada sección de un pomodoro; con cualquier diseño. */
+function useEndSound(timer: Timer, run: TimerRun | undefined, now: number, muted: boolean) {
+    const before = useRef({ run, now });
+
+    useEffect(() => {
+        const ended = muted ? null : getEndedSound(timer, before.current, run, now);
+        const url = ended && resolveAssetUrl(ended.sound, "audio");
+
+        // La hora puede retroceder un poco al ajustarse con el servidor: que no termine dos veces
+        before.current = { run, now: Math.max(now, before.current.now) };
+        if (!ended || !url) return;
+
+        const audio = new Audio(url);
+        audio.volume = Math.min(1, Math.max(0, ended.soundVolume));
+        void audio.play().catch(error => console.error("[Timers] Error reproduciendo el sonido:", error));
+    }, [timer, run, now, muted]);
+}
+
+/** El nombre de la sección de un pomodoro y el ciclo: «Trabajo · 2/4». */
+function SectionName({ timer, run, now }: Readonly<{ timer: Timer; run: TimerRun | undefined; now: number }>) {
+    const { section, cycle, cycles } = getSection(timer, run, now);
+    const text = [
+        timer.showSection && section?.name,
+        timer.showCycle && timer.loop && (cycles > 0 ? `${cycle}/${cycles}` : cycle)
+    ]
+        .filter(Boolean)
+        .join(" · ");
+
+    return (
+        text && (
+            <span
+                className="timers-overlay__section"
+                style={isDigitsOnly(timer.style.fontId) ? { fontFamily: "Arial", letterSpacing: 0 } : undefined}
+            >
+                {text}
+            </span>
+        )
+    );
+}
+
 function OverlayTimer({ timer, run, offset, since, elapsed, custom }: Readonly<TimerProps>) {
     const view: TimerView = elapsed ? timer.elapsed : timer;
     const now = useNow(offset, getTick(view.format));
+
+    // El otro overlay de un extensible no lo repite
+    useEndSound(timer, run, now, elapsed);
+
     const added = run?.last && run.last.at > since ? run.last : null;
 
     if (custom.isCustom) {
@@ -78,6 +125,14 @@ function OverlayTimer({ timer, run, offset, since, elapsed, custom }: Readonly<T
             className={`timers-overlay__timer timers-overlay__timer--${align}`}
             style={{ color, fontFamily, fontSize, fontWeight, letterSpacing }}
         >
+            {timer.kind === "pomodoro" && (
+                <SectionName
+                    timer={timer}
+                    run={run}
+                    now={now}
+                />
+            )}
+
             <span className="timers-overlay__value">
                 {spaceTime(text, view.style.letterSpacing)}
 

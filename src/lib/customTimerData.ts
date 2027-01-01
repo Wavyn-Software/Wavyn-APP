@@ -3,7 +3,17 @@
 import type { Timer } from "@/shared/models/TimersSettings";
 import type { TimerRun } from "@/shared/models/TimersState";
 
-import { countsDown, formatAdded, formatDuration, getTimerText, getTimerTime, splitTime, zonedDate } from "@/lib/timers";
+import {
+    countsDown,
+    formatAdded,
+    formatDuration,
+    getSection,
+    getTimerStatus,
+    getTimerText,
+    getTimerTime,
+    splitTime,
+    zonedDate
+} from "@/lib/timers";
 
 /** El tiempo por partes: en los relojes, la hora. */
 function getParts(timer: Timer, ms: number, now: number) {
@@ -12,6 +22,21 @@ function getParts(timer: Timer, ms: number, now: number) {
     const { hours, minutes, seconds } = zonedDate(now, timer.timeZone);
 
     return { days: 0, hours, minutes, seconds };
+}
+
+/** Por dónde va un pomodoro. */
+function getSectionData(timer: Timer, run: TimerRun | undefined, now: number) {
+    const { section, next, index, cycle, cycles } = getSection(timer, run, now);
+
+    return {
+        section: section?.name ?? "",
+        section_number: index + 1,
+        section_count: timer.sections.length,
+        next_section: next?.name ?? "",
+        cycle,
+        cycles,
+        sections: timer.sections.map(({ name, seconds }) => ({ name, seconds }))
+    };
 }
 
 /**
@@ -37,7 +62,7 @@ export function customTimerData(
         id: timer.slug,
         name: timer.name,
         kind: timer.kind,
-        status: run?.status ?? "idle",
+        status: getTimerStatus(timer, run, now),
         text: elapsedView ? elapsedText : remainingText,
         finished,
         ...(elapsedView ? elapsedParts : remaining),
@@ -55,6 +80,7 @@ export function customTimerData(
         // Con un decimal: si no, cambiaría diez veces por segundo
         percent: countsDown(timer.kind) && total > 0 ? Math.round((ms / total) * 1000) / 10 : null,
         added,
-        addedTotal
+        addedTotal,
+        ...(timer.kind === "pomodoro" && getSectionData(timer, run, now))
     };
 }

@@ -1,6 +1,6 @@
 // src/components/Timers/TimerCard.tsx
 
-import { Minus, Pause, Play, Plus, RotateCcw, Settings2, Trash2 } from "lucide-react";
+import { Minus, Pause, Play, Plus, RotateCcw, Settings2, SkipForward, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
@@ -20,7 +20,18 @@ import { getTimerKindName, type Timer } from "@/shared/models/TimersSettings";
 import type { TimerRun, TimerStatus } from "@/shared/models/TimersState";
 
 import { TIMER_ICONS } from "@/lib/selectIcons";
-import { canRun, formatAdded, formatDuration, getTick, getTimerText, getTimerTime, MAX_SECONDS } from "@/lib/timers";
+import {
+    canRun,
+    formatAdded,
+    formatDuration,
+    getSection,
+    getTick,
+    getTimerStatus,
+    getTimerText,
+    getTimerTime,
+    isAtLimit,
+    MAX_SECONDS
+} from "@/lib/timers";
 
 export const getTimerUrl = (timer: Timer) => `${AppConfig.web}/timers?id=${timer.slug}`;
 
@@ -66,6 +77,21 @@ interface Props {
     children?: ReactNode;
 }
 
+/** Por dónde va un pomodoro: la sección, el ciclo y lo que viene después. */
+function SectionInfo({ timer, run, now }: Readonly<Pick<Props, "timer" | "run"> & { now: number }>) {
+    const { section, next, index, cycle, cycles } = getSection(timer, run, now);
+    const name = section?.name || t("app.timers.sectionNumber", { number: index + 1 });
+
+    return (
+        <p className="timer-card__added">
+            <strong>{name}</strong>
+            {timer.loop &&
+                ` · ${cycles > 0 ? t("app.timers.cycleOf", { cycle, cycles }) : t("app.timers.cycleNumber", { cycle })}`}
+            {next?.name && ` · ${t("app.timers.nextIs", { name: next.name })}`}
+        </p>
+    );
+}
+
 /** Su tiempo. Un directo extensible tiene dos, cada uno con su overlay: el que falta y el que lleva. */
 function Value({ timer, run, offset }: Readonly<Pick<Props, "timer" | "run" | "offset">>) {
     const now = useNow(offset, getTick(timer.kind === "extensible" ? timer.format + timer.elapsed.format : timer.format));
@@ -73,9 +99,19 @@ function Value({ timer, run, offset }: Readonly<Pick<Props, "timer" | "run" | "o
 
     if (timer.kind !== "extensible") {
         return (
-            <div className="timer-card__time">
-                <strong>{text}</strong>
-            </div>
+            <>
+                <div className="timer-card__time">
+                    <strong>{text}</strong>
+                </div>
+
+                {timer.kind === "pomodoro" && (
+                    <SectionInfo
+                        timer={timer}
+                        run={run}
+                        now={now}
+                    />
+                )}
+            </>
         );
     }
 
@@ -121,8 +157,14 @@ function Value({ timer, run, offset }: Readonly<Pick<Props, "timer" | "run" | "o
 function TimeButtons({
     steps,
     disabled,
+    full,
     onAdd
-}: Readonly<{ steps: number[]; disabled: boolean; onAdd: (seconds: number) => void }>) {
+}: Readonly<{
+    steps: number[];
+    disabled: boolean;
+    /** Ya no se le puede añadir más. */ full: boolean;
+    onAdd: (seconds: number) => void;
+}>) {
     const [seconds, setSeconds] = useState<number | null>(600);
 
     return (
@@ -138,7 +180,7 @@ function TimeButtons({
                                 key={step}
                                 type="button"
                                 className="panel-button"
-                                disabled={disabled}
+                                disabled={disabled || (full && step > 0)}
                                 onClick={() => onAdd(step)}
                             >
                                 {step < 0 ? "−" : "+"}
@@ -166,7 +208,7 @@ function TimeButtons({
                     min={1}
                     max={MAX_SECONDS}
                     onChange={setSeconds}
-                    onEnter={() => seconds && onAdd(seconds)}
+                    onEnter={() => seconds && !full && onAdd(seconds)}
                     disabled={disabled}
                 />
 
@@ -175,7 +217,7 @@ function TimeButtons({
                     className="panel-button panel-button--icon"
                     aria-label={t("app.timers.addTime")}
                     title={t("app.timers.addTime")}
-                    disabled={disabled || seconds === null}
+                    disabled={disabled || full || seconds === null}
                     onClick={() => seconds && onAdd(seconds)}
                 >
                     <Plus size={14} />
@@ -191,7 +233,9 @@ export default function TimerCard({ timer, run, offset, open, onToggle, onVisibl
 
     const Icon = TIMER_ICONS[timer.kind];
     const runs = canRun(timer.kind);
-    const status = run?.status ?? "idle";
+    const now = useNow(offset, 500);
+    const status = getTimerStatus(timer, run, now);
+    const full = isAtLimit(timer, run);
 
     function act(action: string) {
         apiRequest(`/api/timers/${timer.id}/${action}`, { method: "POST" }).catch(error =>
@@ -276,6 +320,8 @@ export default function TimerCard({ timer, run, offset, open, onToggle, onVisibl
                             {[formatAdded(run.last.ms), run.last.user, getEventName(run.last.event)].filter(Boolean).join(" · ")}
                         </p>
                     )}
+
+                    {full && <p className="timer-card__added">{t("app.timers.atLimit")}</p>}
                 </div>
 
                 {timer.kind === "clock" ? (
@@ -306,6 +352,18 @@ export default function TimerCard({ timer, run, offset, open, onToggle, onVisibl
                             <RotateCcw size={14} />
                             {t("app.timers.reset")}
                         </button>
+
+                        {timer.kind === "pomodoro" && (
+                            <button
+                                type="button"
+                                className="panel-button"
+                                disabled={!run || status === "finished"}
+                                onClick={() => act("next")}
+                            >
+                                <SkipForward size={14} />
+                                {t("app.timers.nextSection")}
+                            </button>
+                        )}
                     </div>
                 )}
             </div>
@@ -315,6 +373,7 @@ export default function TimerCard({ timer, run, offset, open, onToggle, onVisibl
                     <TimeButtons
                         steps={timer.steps}
                         disabled={!run}
+                        full={full}
                         onAdd={seconds => act(`add?time=${seconds}s`)}
                     />
                     {actions}

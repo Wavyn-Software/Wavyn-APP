@@ -206,7 +206,9 @@
       flex: 1 1 auto;
     }
 
-    .time-input {
+    &__custom .time-input,
+    .timer-steps .time-input,
+    .timer-urls .time-input {
       width: auto;
       flex: 1 1 96px;
     }
@@ -242,6 +244,100 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   align-items: start;
   gap: 12px;
+}
+
+// Una fila de ajustes: los que quepan, también los interruptores, y entre todos llenan el ancho
+.timer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+
+  > .panel-field {
+    flex: 1 1 220px;
+  }
+
+  > .panel-field--time {
+    flex-basis: 150px;
+  }
+
+  > .timer-row__sound {
+    flex: 1.4 1 260px;
+  }
+
+  // Los botones de tiempo, en una línea si caben
+  > .timer-row__steps {
+    flex: 1.8 1 440px;
+  }
+
+  > .panel-field--inline {
+    justify-content: center;
+  }
+
+  // Aunque uno tenga un texto más largo, los controles quedan a la misma altura
+  > :not(.panel-field--inline) > .panel-field__row {
+    margin-top: auto;
+  }
+
+  // Si ocupan más, el campo de al lado no baja
+  &:has(> .timer-row__steps) > .panel-field > .panel-field__row {
+    margin-top: 0;
+  }
+}
+
+// Un sonido, con sus botones de escuchar y de subir
+.timer-sound {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+
+  > :first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .panel-button {
+    flex: none;
+  }
+}
+
+// Las secciones de un pomodoro
+.timer-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid $border-soft;
+  border-radius: 10px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    strong {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      color: $text;
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .panel-button {
+      padding: 8px;
+    }
+  }
 }
 
 .timer-amounts {
