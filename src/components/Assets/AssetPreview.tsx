@@ -4,6 +4,7 @@ import { Play, Square } from "lucide-react";
 
 import { t } from "@wavyn/core/i18n";
 import StableLabel from "@wavyn/core/components/ui/StableLabel";
+import AudioProgress from "@/components/Assets/AudioProgress";
 import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
@@ -12,16 +13,14 @@ interface Props {
 
     playing: boolean;
 
-    progress: number;
+    ended: boolean;
 
-    currentTime: string;
-
-    duration: string;
+    getCurrentTime: () => number;
 
     onPlay(): void;
 }
 
-export default function AssetPreview({ asset, playing, progress, currentTime, duration, onPlay }: Readonly<Props>) {
+export default function AssetPreview({ asset, playing, ended, getCurrentTime, onPlay }: Readonly<Props>) {
     if (!asset) {
         return null;
     }
@@ -56,19 +55,12 @@ export default function AssetPreview({ asset, playing, progress, currentTime, du
                             />
                         </button>
 
-                        <div className="asset-preview-progress">
-                            <div
-                                className="asset-preview-progress-bar"
-                                style={{
-                                    width: `${playing ? progress : 0}%`
-                                }}
-                            />
-                        </div>
-
-                        <div className="asset-preview-progress-info">
-                            <span>{currentTime}</span>
-                            <span>{duration}</span>
-                        </div>
+                        <AudioProgress
+                            path={asset.path}
+                            playing={playing}
+                            ended={ended}
+                            getCurrentTime={getCurrentTime}
+                        />
                     </div>
                 )}
 

@@ -38,7 +38,7 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
 
     const { assets, loading, reload } = useAssets();
 
-    const { playing, progress, formattedCurrentTime, formattedDuration, play, stop } = useAudioPreview();
+    const { playing, ended, play, stop, getCurrentTime } = useAudioPreview();
 
     const [search, setSearch] = useState("");
 
@@ -245,9 +245,8 @@ export default function AssetSelector({ type, value, onChange }: Readonly<Props>
                     <AssetPreview
                         asset={selected}
                         playing={playing === selected.path}
-                        progress={progress}
-                        currentTime={formattedCurrentTime}
-                        duration={formattedDuration}
+                        ended={ended === selected.path}
+                        getCurrentTime={getCurrentTime}
                         onPlay={() => play(selected.path)}
                     />
 
