@@ -290,15 +290,19 @@ fn stays_in_window(url: &str) -> bool {
     )
 }
 
-/// Whether a new window is the login of an account (the OAuth of the backend): it opens in a window of the app, which
+/// Whether a new window is the login of an account (/api/<platform>/oauth/start): it opens in a window of the app, which
 /// closes itself when the account is connected, and not in the browser.
 fn is_login(url: &str) -> bool {
     let Ok(url) = reqwest::Url::parse(url) else {
         return false;
     };
-    let backend = reqwest::Url::parse(crate::server::BACKEND).ok();
-    backend.is_some_and(|backend| backend.origin() == url.origin())
-        && url.path().ends_with("-oauth/authorize")
+    matches!(url.host_str(), Some("localhost" | "127.0.0.1"))
+        && url.port() == Some(crate::app::PORT)
+        && url
+            .path()
+            .strip_prefix("/api/")
+            .and_then(|rest| rest.strip_suffix("/oauth/start"))
+            .is_some_and(|platform| crate::server::PLATFORMS.contains(&platform))
 }
 
 /// What the page opens out of the window goes to the browser (or the app of its protocol).
@@ -706,13 +710,12 @@ mod tests {
 
     #[test]
     fn the_logins_open_in_the_app() {
-        let backend = crate::server::BACKEND;
-        assert!(is_login(&format!(
-            "{backend}/twitch-oauth/authorize?origin=wavyn-app"
-        )));
-        assert!(is_login(&format!("{backend}/kick-oauth/authorize")));
-        assert!(!is_login(&format!("{backend}/storage/wavyn-app")));
+        assert!(is_login("http://localhost:5180/api/twitch/oauth/start"));
+        assert!(is_login("http://127.0.0.1:5180/api/kick/oauth/start"));
+        assert!(!is_login("http://localhost:5180/api/twitch/oauth/callback"));
+        assert!(!is_login("http://localhost:5180/api/other/oauth/start"));
+        assert!(!is_login("http://localhost:5190/api/twitch/oauth/start"));
         assert!(!is_login("https://kick.com/popout/x/chat"));
-        assert!(!is_login("https://evil.example/twitch-oauth/authorize"));
+        assert!(!is_login("https://evil.example/api/twitch/oauth/start"));
     }
 }

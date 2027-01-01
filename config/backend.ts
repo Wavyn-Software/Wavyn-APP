@@ -14,9 +14,6 @@ const BackendConfig = {
 
     download: `${BACKEND_URL}/wavyn-app/download`,
 
-    /** Inicio de sesión OAuth de una plataforma (`twitch`, `kick`, `youtube`). */
-    oauthAuthorize: (platform: string) => `${BACKEND_URL}/${platform}-oauth/authorize?origin=wavyn-app`,
-
     /**
      * Pub/sub de Redis (solo lectura). El backend publica en wavyn-app:kick:<user_id> los webhooks de Kick de esa cuenta.
      */
