@@ -3,13 +3,14 @@
 import type { ReactNode } from "react";
 
 import { t } from "@wavyn/core/i18n";
-import FontSelector, { getFontSpacing, getSystemFontWeights, isSystemFont } from "@/components/Panel/FontSelector";
+import FontSelector, { isSystemFont, SYSTEM_FONT_WEIGHTS } from "@/components/Panel/FontSelector";
 import AlignmentButtons from "@wavyn/core/components/Panel/AlignmentButtons";
 import { ColorInput, PanelField, UnitNumberInput, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 import Select from "@wavyn/core/components/ui/Select";
 
+import { getBundledFont, getFontSpacing } from "@/lib/bundledFonts";
 import { getWeightIcon } from "@/lib/selectIcons";
 import useFonts from "@/hooks/useFonts";
 
@@ -85,8 +86,8 @@ export default function FontStyleField<T extends FontStyle>({
     const { fonts } = useFonts();
 
     const fontWeights = isSystemFont(value.fontId)
-        ? getSystemFontWeights(value.fontFamily)
-        : (fonts.find(font => font.id === value.fontId)?.weights ?? [400]);
+        ? SYSTEM_FONT_WEIGHTS
+        : ((getBundledFont(value.fontId) ?? fonts.find(font => font.id === value.fontId))?.weights ?? [400]);
 
     const editedKeys: (keyof T)[] = ["fontId", "fontFamily", "fontSize", "fontWeight"];
 

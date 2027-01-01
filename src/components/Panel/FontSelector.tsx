@@ -9,7 +9,7 @@ import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
 import { t } from "@wavyn/core/i18n";
 import useFonts from "@/hooks/useFonts";
-import openExternal from "@/lib/openExternal";
+import { BUNDLED_FONTS } from "@/lib/bundledFonts";
 import { getFontPreview, loadFontPreview } from "@/lib/fontPreview";
 
 interface Props {
@@ -19,38 +19,7 @@ interface Props {
 }
 
 const SYSTEM_FONTS = ["Arial", "Verdana", "Georgia", "Times New Roman", "Trebuchet MS", "Courier New"];
-const SYSTEM_FONT_WEIGHTS = [400, 600, 700, 800];
-
-/**
- * Las que no vienen con Windows: su licencia no deja incluirlas en Wavyn, y cada uno tiene que instalarlas. La familia se
- * guarda con comillas, porque en el CSS un nombre con «&» no vale sin ellas.
- */
-const EXTRA_FONTS = [
-    // La de la pantalla de un teléfono antiguo: muy buena para los temporizadores
-    { family: '"LCD AT&T Phone"', name: "LCD AT&T Phone", weights: [400], url: "https://www.dafont.com/lcd-at-t-phone.font" }
-];
-
-/**
- * Las de internet que salen también arriba, con las del sistema. DSEG7 es la de los relojes digitales: el 1 ocupa lo mismo
- * que los demás números, y el tiempo no baila al cambiar.
- */
-const TIMER_FONT_IDS = ["dseg7-classic"];
-
-/** La separación (% del tamaño) con la que mejor se ve cada una: las cifras de DSEG7 vienen muy separadas. */
-export const getFontSpacing = (fontId: string) => (fontId === "dseg7-classic" ? -9 : 0);
-
-const withoutQuotes = (family: string) => family.replaceAll('"', "");
-
-/** Si una tipografía está instalada en este equipo. */
-const isInstalled = (name: string) =>
-    new FontFace("wavyn-installed", `local("${name}")`).load().then(
-        () => true,
-        () => false
-    );
-
-export function getSystemFontWeights(family: string): number[] {
-    return EXTRA_FONTS.find(font => font.family === family)?.weights ?? SYSTEM_FONT_WEIGHTS;
-}
+export const SYSTEM_FONT_WEIGHTS = [400, 600, 700, 800];
 
 export function isSystemFont(fontId: string): boolean {
     return !fontId || fontId === "default";
@@ -71,7 +40,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     // Se vuelve a pintar cuando termina de cargar la vista previa de alguna tipografía.
     const [, onPreviewLoaded] = useReducer((count: number) => count + 1, 0);
 
-    const fontsById = useMemo(() => new Map(fonts.map(font => [font.id, font])), [fonts]);
+    const fontsById = useMemo(() => new Map([...fonts, ...BUNDLED_FONTS].map(font => [font.id, font])), [fonts]);
 
     const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
     // La lista no está en la página hasta que se sabe su posición.
@@ -80,38 +49,19 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     const filteredSystemFonts = useMemo(() => {
         const value = search.trim().toLowerCase();
 
-        return [...SYSTEM_FONTS, ...EXTRA_FONTS.map(font => font.family)].filter(family => family.toLowerCase().includes(value));
+        return SYSTEM_FONTS.filter(family => family.toLowerCase().includes(value));
     }, [search]);
-
-    /** De las que no vienen con Windows, las que no están. */
-    const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set());
-
-    // Cada vez que se abre: se puede haber instalado entretanto
-    useEffect(() => {
-        if (!open) return;
-
-        let active = true;
-
-        void Promise.all(EXTRA_FONTS.map(async ({ family, name }) => ((await isInstalled(name)) ? [] : [family]))).then(
-            families => active && setMissing(new Set(families.flat()))
-        );
-
-        return () => {
-            active = false;
-        };
-    }, [open]);
 
     const filteredFonts = useMemo(() => {
         const value = search.trim().toLowerCase();
 
-        if (!value) {
-            return fonts;
-        }
-
-        return fonts.filter(font => font.family.toLowerCase().includes(value));
+        return fonts.filter(font => font.family.toLowerCase().includes(value) && !BUNDLED_FONTS.some(({ id }) => id === font.id));
     }, [fonts, search]);
 
-    const timerFonts = filteredFonts.filter(font => TIMER_FONT_IDS.includes(font.id));
+    const bundledFonts = useMemo(
+        () => BUNDLED_FONTS.filter(font => font.family.toLowerCase().includes(search.trim().toLowerCase())),
+        [search]
+    );
 
     /*
      * Vista previa de la tipografía seleccionada en el botón.
@@ -161,7 +111,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
         }
 
         return () => observer.disconnect();
-    }, [open, positioned, filteredFonts, fontsById]);
+    }, [open, positioned, filteredFonts, bundledFonts, fontsById]);
 
     /*
      * Enfoca la búsqueda al abrir.
@@ -236,15 +186,12 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                           className="font-selector-list"
                           role="listbox"
                       >
-                          {(filteredSystemFonts.length > 0 || timerFonts.length > 0) && (
+                          {(filteredSystemFonts.length > 0 || bundledFonts.length > 0) && (
                               <>
                                   <div className="font-selector-section">{t("app.fontSelector.systemFonts")}</div>
 
                                   {filteredSystemFonts.map(family => {
                                       const selected = isSystemFont(fontId) && fontFamily === family;
-                                      const url = missing.has(family)
-                                          ? EXTRA_FONTS.find(font => font.family === family)?.url
-                                          : undefined;
 
                                       return (
                                           <button
@@ -255,12 +202,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                               className={`font-selector-option ${
                                                   selected ? "font-selector-option--selected" : ""
                                               }`}
-                                              title={url && t("app.fontSelector.downloadHint")}
-                                              onClick={() =>
-                                                  url
-                                                      ? void openExternal(url)
-                                                      : selectFont("", family, getSystemFontWeights(family))
-                                              }
+                                              onClick={() => selectFont("", family, SYSTEM_FONT_WEIGHTS)}
                                           >
                                               <div className="font-selector-option-content">
                                                   <span
@@ -268,12 +210,10 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                                           fontFamily: family
                                                       }}
                                                   >
-                                                      {withoutQuotes(family)}
+                                                      {family}
                                                   </span>
 
-                                                  <small>
-                                                      {t(url ? "app.fontSelector.download" : "app.fontSelector.system")}
-                                                  </small>
+                                                  <small>{t("app.fontSelector.system")}</small>
                                               </div>
 
                                               {selected && <Check size={14} />}
@@ -281,7 +221,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                       );
                                   })}
 
-                                  {timerFonts.map(font => {
+                                  {bundledFonts.map(font => {
                                       const selected = fontId === font.id;
                                       const preview = getFontPreview(font.id);
 
@@ -356,9 +296,13 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                               />
                           )}
 
-                          {!loading && !error && filteredSystemFonts.length === 0 && filteredFonts.length === 0 && (
-                              <div className="font-selector-message">{t("app.fontSelector.noFontsFound")}</div>
-                          )}
+                          {!loading &&
+                              !error &&
+                              filteredSystemFonts.length === 0 &&
+                              bundledFonts.length === 0 &&
+                              filteredFonts.length === 0 && (
+                                  <div className="font-selector-message">{t("app.fontSelector.noFontsFound")}</div>
+                              )}
 
                           {error && <div className="font-selector-message font-selector-message--error">{error}</div>}
                       </div>
@@ -394,7 +338,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                             fontFamily: getFontPreview(fontId) ? `"${getFontPreview(fontId)}", "${fontFamily}"` : fontFamily
                         }}
                     >
-                        {withoutQuotes(fontFamily)}
+                        {fontFamily}
                     </span>
 
                     <ChevronDown

@@ -1,6 +1,6 @@
 // src/lib/fontPreview.ts
 
-import ServicesConfig from "@/config/services";
+import { getFontUrl } from "@/lib/bundledFonts";
 
 import type { Font } from "@/shared/fonts/Font";
 
@@ -64,7 +64,7 @@ export function loadFontPreview(font: Font): Promise<string | null> {
     const style = font.styles.includes("normal") || font.styles.length === 0 ? "normal" : font.styles[0];
     const subset = font.defSubset || "latin";
 
-    const url = `${ServicesConfig.fontsource.cdn}/${font.id}@latest/${subset}-${weight}-${style}.woff2`;
+    const url = getFontUrl(font.id, weight, style, subset);
 
     const promise = new FontFace(family, `url("${url}") format("woff2")`, { weight: String(weight), style })
         .load()
