@@ -1,0 +1,100 @@
+// src/styles/Pages/_TimersOverlay.scss
+//
+// Los temporizadores (src/routes/(overlay)/timers). La letra, el color y el tamaño vienen de los ajustes de cada uno.
+
+.timers-overlay {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background: transparent;
+
+  &__timer {
+    display: flex;
+    justify-content: center;
+
+    line-height: 1.1;
+    white-space: nowrap;
+
+    // Los números no se mueven al cambiar
+    font-variant-numeric: tabular-nums;
+
+    text-shadow:
+      0 0 1px #000,
+      0 0 2px rgba(0, 0, 0, 0.9),
+      0 0 4px rgba(0, 0, 0, 0.65),
+      0 0 7px rgba(0, 0, 0, 0.3);
+
+    &--left {
+      justify-content: flex-start;
+    }
+
+    &--right {
+      justify-content: flex-end;
+    }
+  }
+
+  &__value {
+    position: relative;
+  }
+
+  // Al lado del tiempo, o del otro si está a la derecha, para que quepa
+  &__added {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 0.3em);
+
+    font-size: 0.45em;
+    opacity: 0;
+
+    animation: timers-overlay-added 4s ease-out both;
+  }
+
+  &__timer--right &__added {
+    left: auto;
+    right: calc(100% + 0.3em);
+  }
+}
+
+@keyframes timers-overlay-added {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+
+  12%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timers-overlay__added {
+    animation-name: timers-overlay-added-still;
+  }
+
+  @keyframes timers-overlay-added-still {
+    0%,
+    90% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+}

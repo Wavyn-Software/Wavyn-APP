@@ -1,0 +1,307 @@
+// src/styles/Components/_TimerCard.scss
+//
+// El panel de los temporizadores (src/components/Timers).
+
+@use "@wavyn/core/styles/variables" as *;
+
+.timer-list {
+  container: timer-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid $glass-border;
+  border-radius: $radius;
+  background: $glass-bg;
+
+  &--hidden &__time strong {
+    color: $text-muted;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-md;
+    background: rgba($primary, 0.12);
+    color: $primary-hover;
+  }
+
+  &__name {
+    min-width: 100px;
+    flex: 1 1 0;
+
+    h3 {
+      margin: 0;
+      overflow: hidden;
+      color: $text;
+      font-size: 14px;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 12px;
+    }
+  }
+
+  &__status {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba($text-muted, 0.14);
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 600;
+
+    &--running {
+      background: rgba($success, 0.12);
+      color: $success;
+    }
+
+    &--paused {
+      background: rgba($warning, 0.12);
+      color: $warning;
+    }
+
+    &--finished {
+      background: rgba($danger, 0.12);
+      color: $danger;
+    }
+  }
+
+  &__time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+
+    strong {
+      overflow-wrap: anywhere;
+      color: $text;
+      font-size: 34px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // El tiempo a la izquierda y sus botones a la derecha
+  &__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  &__added {
+    margin: 4px 0 0;
+    color: $text-secondary;
+    font-size: 12px;
+  }
+
+  &__controls,
+  &__times,
+  &__custom,
+  &__steps,
+  &__actions,
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__times {
+    gap: 8px;
+  }
+
+  &__custom {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    gap: 4px;
+  }
+
+  &__steps {
+    gap: 4px;
+
+    .panel-button {
+      padding-inline: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__footer {
+    justify-content: space-between;
+  }
+
+  &__actions {
+    margin-left: auto;
+  }
+
+  // Estrecho (un panel de OBS): cada grupo, en su fila y a todo el ancho
+  @container timer-card (max-width: 520px) {
+    &__controls,
+    &__times,
+    &__steps,
+    &__custom,
+    &__actions {
+      width: 100%;
+    }
+
+    &__controls > .panel-button,
+    &__steps > .panel-button,
+    &__actions > .panel-button:not(.panel-button--icon) {
+      flex: 1 1 auto;
+    }
+
+    .time-input {
+      width: auto;
+      flex: 1 1 96px;
+    }
+  }
+
+  &__settings {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid $border-soft;
+  }
+}
+
+.timer-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+// Un tiempo, en línea con los botones
+.timer-card__custom,
+.timer-steps,
+.timer-urls {
+  .time-input {
+    width: 110px;
+  }
+}
+
+.timer-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.timer-kind {
+  display: grid;
+  flex: 1 1 170px;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px;
+  border: 1px solid $glass-border;
+  border-radius: $radius-md;
+  background: $glass-bg;
+  color: $text-secondary;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+
+  svg {
+    color: $primary-hover;
+  }
+
+  strong {
+    color: $text;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  span {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  &:hover {
+    border-color: $glass-border-hover;
+    background: $glass-bg-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+.timer-urls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+
+  // La que añade o quita tiempo: se elige cuánto
+  &__time {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  li > span {
+    flex: 0 0 150px;
+    color: $text-secondary;
+    font-size: 13px;
+  }
+
+  code {
+    min-width: 0;
+    flex: 1 1 180px;
+    overflow-wrap: anywhere;
+    color: $text-muted;
+    font-size: 12px;
+  }
+}

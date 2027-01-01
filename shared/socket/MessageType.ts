@@ -31,6 +31,11 @@ export enum MessageType {
     // Event
     EventSettingsUpdated = "event.settings.updated",
 
+    // Temporizadores
+    TimersSettingsUpdated = "timers.settings.updated",
+    /** Cómo van: al iniciar, pausar o alargar alguno. */
+    TimersState = "timers.state",
+
     // Social Media
     SocialMediaSettingsUpdated = "social-media.settings.updated",
     PollsSettingsUpdated = "polls.settings.updated",

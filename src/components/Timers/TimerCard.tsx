@@ -1,0 +1,310 @@
+// src/components/Timers/TimerCard.tsx
+
+import {
+    AlarmClock,
+    CalendarClock,
+    Clock,
+    Hourglass,
+    Minus,
+    Pause,
+    Play,
+    Plus,
+    RotateCcw,
+    Settings2,
+    Timer as StopwatchIcon,
+    Trash2
+} from "lucide-react";
+import { type ReactNode, useState } from "react";
+
+import { t } from "@wavyn/core/i18n";
+import { VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
+import ConfirmButton from "@wavyn/core/components/ui/ConfirmButton";
+import CopyButton from "@wavyn/core/components/ui/CopyButton";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
+import TimeInput from "@wavyn/core/components/ui/TimeInput";
+import { apiRequest } from "@wavyn/core/lib/api";
+import { showTime } from "@wavyn/core/lib/time";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+
+import { AppConfig } from "@/config/app";
+import { useNow } from "@/hooks/useTimers";
+
+import { getTimerKindName, type Timer, type TimerKind } from "@/shared/models/TimersSettings";
+import type { TimerRun, TimerStatus } from "@/shared/models/TimersState";
+
+import { canRun, formatAdded, formatDuration, getTick, getTimerText, getTimerTime, MAX_SECONDS } from "@/lib/timers";
+
+export const TIMER_ICONS: Record<TimerKind, typeof Clock> = {
+    stopwatch: StopwatchIcon,
+    countdown: Hourglass,
+    until: CalendarClock,
+    clock: Clock,
+    extensible: AlarmClock
+};
+
+export const getTimerUrl = (timer: Timer) => `${AppConfig.web}/timers?id=${timer.slug}`;
+
+function getStatusName(status: TimerStatus) {
+    return {
+        idle: t("app.timers.idle"),
+        running: t("app.timers.running"),
+        paused: t("app.timers.paused"),
+        finished: t("app.timers.finished")
+    }[status];
+}
+
+/** El nombre del evento que ha añadido tiempo. */
+function getEventName(event: string) {
+    const names: Record<string, string> = {
+        subscribe: t("app.timers.subscribe"),
+        "subscribe-prime": t("app.timers.subscribePrime"),
+        "subscribe-gifted": t("app.chatEventsSection.communityGifts"),
+        cheer: "Bits",
+        kicks: "KICKs",
+        tip: t("app.alertRegistry.donation"),
+        follow: t("app.timers.follow"),
+        raid: t("app.timers.raid"),
+        redemption: t("app.timers.redemption")
+    };
+
+    return names[event] ?? event;
+}
+
+interface Props {
+    timer: Timer;
+    /** Cómo va; sin él, todavía no se ha guardado. */
+    run: TimerRun | undefined;
+    offset: number;
+    open: boolean;
+    onToggle: () => void;
+    onVisible: (visible: boolean) => void;
+    onDelete: () => void;
+    /** Sus ajustes, con la tarjeta abierta. */
+    children?: ReactNode;
+}
+
+function Value({ timer, run, offset }: Readonly<Pick<Props, "timer" | "run" | "offset">>) {
+    const now = useNow(offset, getTick(timer));
+    const { elapsed } = getTimerTime(timer, run, now);
+
+    return (
+        <div className="timer-card__time">
+            <strong>{getTimerText(timer, run, now)}</strong>
+
+            {timer.kind === "extensible" && run && run.status !== "idle" && (
+                <small>
+                    {t("app.timers.elapsed", {
+                        time: formatDuration(elapsed, { format: "hours", decimals: 0, kind: "stopwatch" })
+                    })}
+                </small>
+            )}
+        </div>
+    );
+}
+
+/** Los botones que quitan y añaden tiempo: los de los ajustes del temporizador, y el tiempo que se escriba. */
+function TimeButtons({
+    steps,
+    disabled,
+    onAdd
+}: Readonly<{ steps: number[]; disabled: boolean; onAdd: (seconds: number) => void }>) {
+    const [seconds, setSeconds] = useState<number | null>(600);
+
+    return (
+        <div className="timer-card__times">
+            {steps.length > 0 &&
+                [steps.map(step => -step).reverse(), steps].map((group, index) => (
+                    <div
+                        key={index === 0 ? "subtract" : "add"}
+                        className="timer-card__steps"
+                    >
+                        {group.map(step => (
+                            <button
+                                key={step}
+                                type="button"
+                                className="panel-button"
+                                disabled={disabled}
+                                onClick={() => onAdd(step)}
+                            >
+                                {step < 0 ? "−" : "+"}
+                                {showTime(Math.abs(step))}
+                            </button>
+                        ))}
+                    </div>
+                ))}
+
+            <div className="timer-card__custom">
+                <button
+                    type="button"
+                    className="panel-button panel-button--icon"
+                    aria-label={t("app.timers.subtractTime")}
+                    title={t("app.timers.subtractTime")}
+                    disabled={disabled || seconds === null}
+                    onClick={() => seconds && onAdd(-seconds)}
+                >
+                    <Minus size={14} />
+                </button>
+
+                <TimeInput
+                    live
+                    value={seconds}
+                    min={1}
+                    max={MAX_SECONDS}
+                    onChange={setSeconds}
+                    onEnter={() => seconds && onAdd(seconds)}
+                    disabled={disabled}
+                />
+
+                <button
+                    type="button"
+                    className="panel-button panel-button--icon"
+                    aria-label={t("app.timers.addTime")}
+                    title={t("app.timers.addTime")}
+                    disabled={disabled || seconds === null}
+                    onClick={() => seconds && onAdd(seconds)}
+                >
+                    <Plus size={14} />
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/** Un temporizador del panel: su tiempo, sus botones y, abierto, sus ajustes. */
+export default function TimerCard({ timer, run, offset, open, onToggle, onVisible, onDelete, children }: Readonly<Props>) {
+    const { showToast } = useToast();
+
+    const Icon = TIMER_ICONS[timer.kind];
+    const runs = canRun(timer.kind);
+    const status = run?.status ?? "idle";
+
+    function act(action: string) {
+        apiRequest(`/api/timers/${timer.id}/${action}`, { method: "POST" }).catch(error =>
+            showToast("error", {
+                title: t("app.timers.actionFailed"),
+                message: error instanceof Error ? error.message : undefined
+            })
+        );
+    }
+
+    const startLabels: Record<TimerStatus, string> = {
+        idle: t("app.timers.start"),
+        running: t("app.timers.pause"),
+        paused: t("app.timers.resume"),
+        finished: t("app.timers.restart")
+    };
+
+    const actions = (
+        <div className="timer-card__actions">
+            <button
+                type="button"
+                className="panel-button"
+                aria-expanded={open}
+                onClick={onToggle}
+            >
+                <StableLabel
+                    icon={<Settings2 size={14} />}
+                    options={[t("app.timers.configure"), t("app.timers.done")]}
+                    current={open ? 1 : 0}
+                />
+            </button>
+
+            <ConfirmButton
+                className="panel-button panel-button--icon panel-button--danger"
+                title={t("app.timers.delete")}
+                message={t("app.timers.deleteQuestion", { name: timer.name })}
+                onConfirm={onDelete}
+            >
+                <Trash2 size={14} />
+            </ConfirmButton>
+        </div>
+    );
+
+    return (
+        <article className={`timer-card ${timer.visible ? "" : "timer-card--hidden"}`}>
+            <header className="timer-card__header">
+                <span className="timer-card__icon">
+                    <Icon size={16} />
+                </span>
+
+                <div className="timer-card__name">
+                    <h3>{timer.name || getTimerKindName(timer.kind)}</h3>
+
+                    <small>{getTimerKindName(timer.kind)}</small>
+                </div>
+
+                {runs && <span className={`timer-card__status timer-card__status--${status}`}>{getStatusName(status)}</span>}
+
+                <div data-tutorial="obs">
+                    <CopyButton value={getTimerUrl(timer)}>{t("app.timers.copyUrl")}</CopyButton>
+                </div>
+
+                <VisibilitySwitch
+                    visible={timer.visible}
+                    onChange={onVisible}
+                />
+            </header>
+
+            <div className="timer-card__main">
+                <div>
+                    <Value
+                        timer={timer}
+                        run={run}
+                        offset={offset}
+                    />
+
+                    {/* Lo que se añade a mano ya se ve en el tiempo */}
+                    {run?.last?.event && (
+                        <p className="timer-card__added">
+                            {[formatAdded(run.last.ms), run.last.user, getEventName(run.last.event)].filter(Boolean).join(" · ")}
+                        </p>
+                    )}
+                </div>
+
+                {timer.kind === "clock" ? (
+                    actions
+                ) : (
+                    <div className="timer-card__controls">
+                        {runs && (
+                            <button
+                                type="button"
+                                className={`panel-button ${status === "running" ? "" : "panel-button--primary"}`}
+                                disabled={!run}
+                                onClick={() => act("toggle")}
+                            >
+                                <StableLabel
+                                    icon={status === "running" ? <Pause size={14} /> : <Play size={14} />}
+                                    options={Object.values(startLabels)}
+                                    current={Object.keys(startLabels).indexOf(status)}
+                                />
+                            </button>
+                        )}
+
+                        <button
+                            type="button"
+                            className="panel-button"
+                            disabled={!run || (status === "idle" && run.added === 0)}
+                            onClick={() => act("reset")}
+                        >
+                            <RotateCcw size={14} />
+                            {t("app.timers.reset")}
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            {timer.kind !== "clock" && (
+                <footer className="timer-card__footer">
+                    <TimeButtons
+                        steps={timer.steps}
+                        disabled={!run}
+                        onAdd={seconds => act(`add?time=${seconds}s`)}
+                    />
+                    {actions}
+                </footer>
+            )}
+
+            {open && <div className="timer-card__settings">{children}</div>}
+        </article>
+    );
+}

@@ -8,7 +8,7 @@ use std::time::Duration;
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Multipart, Path, Query};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, delete, get, patch, post, put};
 use serde_json::{Value, json};
@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::{
     BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, commands, db, host, http,
     is_platform, js, kick, oauth, pages, programs, redemptions, settings, status, storage,
-    streamelements, twitch, update, viewer, youtube,
+    streamelements, timers, twitch, update, viewer, youtube,
 };
 
 type Params = Query<std::collections::HashMap<String, String>>;
@@ -79,6 +79,12 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route(
             "/api/streamelements/widget-moderation",
             post(widget_moderation).delete(widget_moderation_delete),
+        )
+        .route("/api/timers", get(timers_state))
+        // Also GET: the actions that open a website in the Stream Deck, without more
+        .route(
+            "/api/timers/{id}/{action}",
+            get(timers_action).post(timers_action),
         )
         .route("/api/tts", post(tts))
         .route("/api/tts/voices", get(tts_voices))
@@ -181,13 +187,14 @@ fn bad_request(message: &str) -> Response {
 
 const OVERLAYS: &str = include_str!("generated/overlays.json");
 
-const OVERLAY_ROUTES: [(&str, &str); 12] = [
+const OVERLAY_ROUTES: [(&str, &str); 13] = [
     ("chat", "/api/chat/settings"),
     ("wa-chat", "/api/wa-chat/settings"),
     ("lineal-chat", "/api/lineal-chat/settings"),
     ("multi-chat", "/api/multi-chat/settings"),
     ("vertical-chat", "/api/vertical-chat/settings"),
     ("event", "/api/event"),
+    ("timers", "/api/timers/settings"),
     ("social-media", "/api/social-media"),
     ("polls", "/api/polls/settings"),
     ("predictions", "/api/predictions/settings"),
@@ -313,7 +320,38 @@ async fn overlay_put(id: &'static str, body: Bytes) -> Response {
     let (key, _) = overlay(id);
     let merged = merge_settings(&overlay_read(id), &body);
     settings::set_logged(&key, &merged.to_string());
+    if id == "timers" {
+        timers::settings_changed();
+    }
     json_ok(json!({ "ok": true, "settings": merged }))
+}
+
+// ── Timers ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+async fn timers_state() -> Response {
+    no_store(json_ok(timers::state()))
+}
+
+/// The buttons of the panel, the Stream Deck...: /api/timers/<id>/add?time=5m.
+async fn timers_action(
+    Path((id, action)): Path<(String, String)>,
+    Query(params): Params,
+    headers: HeaderMap,
+) -> Response {
+    // A page of another site can't press them with an image or a link
+    if headers
+        .get("sec-fetch-site")
+        .is_some_and(|site| site == "cross-site")
+    {
+        return bad_request(tr!("app.desktop.timers.invalidAction"));
+    }
+    match timers::action(&id, &action, params.get("time").map(String::as_str)) {
+        Ok(state) => no_store(json_ok(state)),
+        Err(e) => {
+            let status = e.downcast_ref::<UserError>().map_or(500, |e| e.status);
+            reply(status_code(status), json!({ "error": e.to_string() }))
+        }
+    }
 }
 
 // ── Alerts ───────────────────────────────────────────────────────────────────────────────────────────────────────────

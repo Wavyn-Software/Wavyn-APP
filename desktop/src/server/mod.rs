@@ -23,6 +23,7 @@ pub mod shared_log;
 pub mod status;
 pub mod storage;
 pub mod streamelements;
+pub mod timers;
 pub mod twitch;
 pub mod update;
 pub mod viewer;
@@ -30,7 +31,6 @@ pub mod ws;
 pub mod youtube;
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -106,6 +106,9 @@ pub mod msg {
     pub const LANGUAGE_CHANGED: &str = "application.language-changed";
     pub const UPDATE_AVAILABLE: &str = "application.update-available";
     pub const PLATFORM_DISCONNECTED: &str = "application.platform-disconnected";
+
+    /// How the timers are going (timers.rs).
+    pub const TIMERS_STATE: &str = "timers.state";
 
     pub const STREAMELEMENTS_MODERATION: &str = "streamelements.moderation";
 
@@ -211,8 +214,7 @@ fn report_crash(
 // ── The application (server/services/ApplicationService.ts) ─────────────────────────────────────────────────────────
 
 static STATE: Mutex<&'static str> = Mutex::new("stopped");
-static RESTARTING: AtomicBool = AtomicBool::new(false);
-/// One start, stop or restart at a time.
+/// One start or stop at a time.
 static LIFECYCLE: LazyLock<tokio::sync::Mutex<bool>> =
     LazyLock::new(|| tokio::sync::Mutex::new(false));
 
@@ -306,37 +308,6 @@ pub async fn shutdown() {
     set_state("stopped");
     db::close();
     tracing::info!("Aplicación detenida.");
-}
-
-/// Closes and starts again the connections (the menu of the tray, the settings page).
-pub async fn restart() -> anyhow::Result<()> {
-    if RESTARTING.swap(true, Ordering::SeqCst) {
-        return Ok(());
-    }
-    let result = async {
-        let mut started = LIFECYCLE.lock().await;
-        set_state("restarting");
-        tracing::info!("Reiniciando aplicación...");
-        if *started {
-            shutdown_modules().await;
-            *started = false;
-        }
-        match initialize_modules().await {
-            Ok(()) => {
-                *started = true;
-                set_state("running");
-                tracing::info!("Aplicación reiniciada.");
-                Ok(())
-            }
-            Err(e) => {
-                set_state("stopped");
-                Err(e)
-            }
-        }
-    }
-    .await;
-    RESTARTING.store(false, Ordering::SeqCst);
-    result
 }
 
 /// Downloads the update (the state goes to "updating").

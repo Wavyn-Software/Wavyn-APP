@@ -8,7 +8,9 @@ use std::sync::{LazyLock, Mutex};
 
 use serde_json::{Value, json};
 
-use super::{KICK, TWITCH, alerts, chat, chat_cache, js, msg, oauth, twitch, user_error, ws};
+use super::{
+    KICK, TWITCH, alerts, chat, chat_cache, js, msg, oauth, timers, twitch, user_error, ws,
+};
 
 /// The platforms whose account is ready to complete or reject redemptions.
 static RESOLVERS: LazyLock<Mutex<HashSet<&'static str>>> = LazyLock::new(Default::default);
@@ -61,6 +63,7 @@ pub fn record(platform: &str, event: Event) {
         "rewardId": event.redemption.get("rewardId"),
         "cost": event.redemption.get("cost"),
     });
+    timers::on_event(platform, "redemption", &payload, event.redeemed_at);
     // The activity feed and, if its alert is on (and the one of that reward), the queue of the overlay
     alerts::create_feed_event(
         platform,

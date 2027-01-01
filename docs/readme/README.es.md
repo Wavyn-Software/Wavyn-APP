@@ -56,6 +56,7 @@ código propio, con un editor incluido y tantos diseños guardados como quieras.
     | Chat de WhatsApp | `http://localhost:5180/wa-chat` |
     | Encuestas | `http://localhost:5180/polls` |
     | Predicciones | `http://localhost:5180/predictions` |
+    | Temporizadores | `http://localhost:5180/timers` |
     | Redes sociales | `http://localhost:5180/social-media` |
     | Evento | `http://localhost:5180/event` |
     | Pantallas | `http://localhost:5180/starting-soon`, `/be-right-back` y `/ending` |

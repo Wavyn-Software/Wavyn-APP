@@ -15,8 +15,8 @@ use serde_json::{Map, Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
 use super::{
-    BACKEND, KICK, UserError, alerts, chat, db, http, js, oauth, redemptions, status, user_error,
-    viewer,
+    BACKEND, KICK, UserError, alerts, chat, db, http, js, oauth, redemptions, status, timers,
+    user_error, viewer,
 };
 
 const API: &str = "https://api.kick.com/public/v1";
@@ -1296,23 +1296,18 @@ fn record_kicks(packet: &Value, data: &Value, amount: f64) {
         return;
     }
     let gift = data.get("gift");
-    alerts::create_feed_event(
-        KICK,
-        "kicks",
-        &id,
-        "KickWebhook",
-        json!({
-            "user": {
-                "username": js::string_or(sender.and_then(|s| s.get("username")), ""),
-                "displayName": display_name(sender),
-                "avatar": js::string_or(sender.and_then(|s| s.get("profile_picture")), ""),
-            },
-            "kicks": js::json_number(amount),
-            "gift": js::string_or(gift.and_then(|g| g.get("name")), ""),
-            "message": js::string_or(gift.and_then(|g| g.get("message")), ""),
-        }),
-        created_at,
-    );
+    let payload = json!({
+        "user": {
+            "username": js::string_or(sender.and_then(|s| s.get("username")), ""),
+            "displayName": display_name(sender),
+            "avatar": js::string_or(sender.and_then(|s| s.get("profile_picture")), ""),
+        },
+        "kicks": js::json_number(amount),
+        "gift": js::string_or(gift.and_then(|g| g.get("name")), ""),
+        "message": js::string_or(gift.and_then(|g| g.get("message")), ""),
+    });
+    timers::on_event(KICK, "kicks", &payload, created_at);
+    alerts::create_feed_event(KICK, "kicks", &id, "KickWebhook", payload, created_at);
 }
 
 fn notice(packet: &Value, user: Option<&Value>, event: Value, text: &str) {
