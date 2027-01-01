@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.12.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.12.0\n4 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(temporizadores): zona horaria con buscador y variables del formato que se añaden al pulsarlas\n\n🐛 Correcciones:\n- fix(multi-chat): los avisos sin mensaje, como una raid, son solo su línea, con un diseño mejor\n- fix(multi-chat): el selector de emotes se cierra al pulsar fuera y al enviar, sin volver a abrirse\n\n💄 Estilo:\n- style(desktop): formato de rustfmt",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.12.0\n4 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(timers): time zone with a search field and format variables that are added when clicked\n\n🐛 Fixes:\n- fix(multi-chat): the notices without a message, such as a raid, are only their line, with a better design\n- fix(multi-chat): the emote picker closes when clicking outside and when sending, without opening again\n\n💄 Style:\n- style(desktop): rustfmt formatting"
+    }
+  }
+]
