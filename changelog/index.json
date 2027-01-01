@@ -1,6 +1,12 @@
 {
   "series": [
     {
+      "name": "1.14",
+      "versions": 1,
+      "latest": "1.14.0",
+      "date": "2027-01-01"
+    },
+    {
       "name": "1.13",
       "versions": 1,
       "latest": "1.13.0",

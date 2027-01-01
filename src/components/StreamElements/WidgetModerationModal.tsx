@@ -18,7 +18,7 @@ import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 import type { Platform } from "@wavyn/core/shared/Platform";
 import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import { MessageType } from "@/shared/socket/MessageType";
-import BackendConfig from "@/config/backend";
+import { getLoginUrl } from "@/lib/startLogin";
 
 type ModalPlatform = "Twitch" | "Kick" | "YouTube";
 
@@ -497,7 +497,7 @@ export default function WidgetModerationModal({
                             </button>
                         ) : (
                             <Link
-                                to={BackendConfig.oauthAuthorize(config.key)}
+                                to={getLoginUrl(config.key)}
                                 target="_blank"
                                 className="widget-moderation-modal__login"
                                 onClick={() => pendingLogins.current.add(platform)}

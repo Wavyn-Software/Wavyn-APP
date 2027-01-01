@@ -1,6 +1,5 @@
 // src/lib/startLogin.ts
 
-import BackendConfig from "@/config/backend";
 import openExternal from "@/lib/openExternal";
 
 import type { Platform } from "@wavyn/core/shared/Platform";
@@ -10,11 +9,14 @@ export function inAppWindow(): boolean {
     return typeof window !== "undefined" && "ipc" in window;
 }
 
-/** Si una URL es el inicio de sesión de una cuenta (el OAuth del backend). */
+/** El inicio de sesión de una plataforma: la app pasa a su página por el backend (desktop/src/server/api.rs, `oauth_start`). */
+export const getLoginUrl = (platform: Platform | string) => `/api/${platform.toLowerCase()}/oauth/start`;
+
+/** Si una URL es el inicio de sesión de una cuenta. */
 export function isLoginUrl(url: string): boolean {
     try {
         const target = new URL(url, window.location.href);
-        return target.origin === new URL(BackendConfig.url).origin && target.pathname.endsWith("-oauth/authorize");
+        return target.origin === window.location.origin && /^\/api\/\w+\/oauth\/start$/.test(target.pathname);
     } catch {
         return false;
     }
@@ -25,7 +27,7 @@ export function isLoginUrl(url: string): boolean {
  * conectar la cuenta); en un dock de OBS, en el navegador.
  */
 export default function startLogin(platform: Platform) {
-    const url = BackendConfig.oauthAuthorize(platform);
+    const url = getLoginUrl(platform);
 
     if (inAppWindow()) {
         window.open(url, "_blank");

@@ -50,6 +50,9 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
                 .patch(kick_rewards_patch)
                 .delete(kick_rewards_delete),
         )
+        .route("/api/twitch/oauth/start", get(|| oauth_start(TWITCH)))
+        .route("/api/kick/oauth/start", get(|| oauth_start(KICK)))
+        .route("/api/youtube/oauth/start", get(|| oauth_start(YOUTUBE)))
         .route(
             "/api/kick/oauth/callback",
             get(kick_oauth).delete(kick_oauth_delete),
@@ -2140,6 +2143,12 @@ async fn account_changed(platform: &str) {
     super::platform_account_changed(platform, None).await;
 }
 
+/// Goes to the page of the platform, through the backend, to connect the account.
+async fn oauth_start(platform: &'static str) -> Response {
+    let url = crate::login::start(super::BACKEND, platform, "wavyn-app");
+    no_store(axum::response::Redirect::to(&url).into_response())
+}
+
 /// Saves the tokens of the OAuth of the backend (the login window comes back here).
 async fn oauth_callback(
     platform: &str,
@@ -2147,6 +2156,22 @@ async fn oauth_callback(
 ) -> Response {
     let label = oauth::label(platform);
     let uses_client_id = platform != YOUTUBE;
+    if let Some(error) = params.get("error") {
+        tracing::warn!("[{label} OAuth] Ha devuelto un error: {error}");
+        let reason = if error == "access_denied" {
+            tr!("app.desktop.login.cancelled")
+        } else {
+            tr!("app.desktop.login.failed")
+        };
+        return rejected_page(label, reason);
+    }
+    let params = match crate::login::tokens(http(), super::BACKEND, platform, params).await {
+        Ok(tokens) => tokens,
+        Err(e) => {
+            tracing::error!("[{label} OAuth] No se han podido recoger los tokens: {e:#}");
+            return rejected_page(label, tr!("app.desktop.login.failed"));
+        }
+    };
     let get = |key: &str| params.get(key).filter(|v| !v.is_empty());
     let client_id = get("client_id");
     let (Some(access), Some(refresh), Some(expiry)) = (
@@ -2217,6 +2242,11 @@ async fn oauth_callback(
 }
 
 async fn oauth_delete(platform: &str) -> Response {
+    if platform == YOUTUBE
+        && let Some(token) = oauth::refresh_token(platform)
+    {
+        tokio::spawn(async move { crate::login::revoke_google(http(), &token).await });
+    }
     oauth::clear_tokens(platform);
     if platform == TWITCH {
         twitch::invalidate_user();
@@ -2380,6 +2410,12 @@ async fn open_url(body: Bytes) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two routes that clash only fail when the router is made: the app wouldn't start.
+    #[test]
+    fn the_routes_dont_clash() {
+        let _ = router::<()>();
+    }
 
     #[test]
     fn the_change_of_the_stream_is_checked() {
