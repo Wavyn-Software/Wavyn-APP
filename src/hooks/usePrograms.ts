@@ -1,5 +1,6 @@
 // src/hooks/usePrograms.ts
 
+import { AppWindow, type LucideIcon, Maximize2, Minus, PanelBottom } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
@@ -29,7 +30,15 @@ const MODES: Record<ProgramMode, () => string> = {
     tray: () => t("app.programs.tray")
 };
 
-export const modeOptions = ({ modes }: Program) => modes.map(value => ({ value, label: MODES[value]() }));
+const MODE_ICONS: Record<ProgramMode, LucideIcon> = {
+    window: AppWindow,
+    maximized: Maximize2,
+    minimized: Minus,
+    tray: PanelBottom
+};
+
+export const modeOptions = ({ modes }: Program) =>
+    modes.map(value => ({ value, label: MODES[value](), icon: MODE_ICONS[value] }));
 
 /** Los programas de este equipo, y cuáles se abren con Wavyn o con otro programa. */
 export default function usePrograms() {

@@ -72,7 +72,8 @@
                     "redemption": true,
                     "announcement": true,
                     "other": true
-                }
+                },
+                "hiddenRewards": []
             },
             "custom": {
                 "isCustom": false,
@@ -150,7 +151,8 @@
                     "redemption": true,
                     "announcement": true,
                     "other": true
-                }
+                },
+                "hiddenRewards": []
             },
             "custom": {
                 "isCustom": false,
@@ -225,7 +227,8 @@
                     "redemption": true,
                     "announcement": true,
                     "other": true
-                }
+                },
+                "hiddenRewards": []
             },
             "custom": {
                 "isCustom": false,
@@ -312,7 +315,8 @@
                     "redemption": true,
                     "announcement": true,
                     "other": true
-                }
+                },
+                "hiddenRewards": []
             },
             "custom": {
                 "isCustom": false,
@@ -402,7 +406,19 @@
     "timers": {
         "settingsKey": "timers.overlay",
         "defaults": {
+            "custom": {},
             "timers": []
+        }
+    },
+    "tts": {
+        "settingsKey": "tts.overlay",
+        "defaults": {
+            "enabled": true,
+            "voice": "es_002",
+            "volume": 1,
+            "sayAuthor": false,
+            "command": "!tts",
+            "permission": "vips-mods"
         }
     },
     "social-media": {

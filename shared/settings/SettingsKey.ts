@@ -73,6 +73,7 @@ export const SettingsKey = {
     // Event overlays
     EVENT_OVERLAY: "event.overlay",
     TIMERS_OVERLAY: "timers.overlay",
+    TTS_OVERLAY: "tts.overlay",
 
     // Social media overlays
     SOCIAL_MEDIA_OVERLAY: "social-media.overlay",

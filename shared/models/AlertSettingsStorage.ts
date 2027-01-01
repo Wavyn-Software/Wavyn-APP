@@ -45,7 +45,9 @@ function createDefaultVariant(
 
         sound: settings[`${key}.sound`] ?? null,
 
-        visual: parseAlertVisualSettings(settings[`${key}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS)),
+        visual: parseAlertVisualSettings(
+            settings[`${key}.visual`] ?? serializeAlertVisualSettings(DEFAULT_ALERT_VISUAL_SETTINGS)
+        ),
 
         custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
     };
@@ -161,7 +163,36 @@ export function updateAlertVariant(settings: AlertSettingsData, variant: AlertSe
     };
 }
 
-export function createAlertVariant(settings: AlertSettingsData, id: string): AlertSettingsData {
+/** El campo de las condiciones de una variante con su recompensa. */
+export const REWARD_CONDITION = "rewardId";
+
+/** La variante de una recompensa concreta, si la tiene. */
+export const getRewardVariant = (variants: readonly AlertSettingsVariant[], rewardId: string) =>
+    variants.find(variant => variant.conditions?.[REWARD_CONDITION] === rewardId);
+
+/** Si una recompensa muestra alerta: ni quitada en la general ni con su variante desactivada. */
+export const isRewardAlertOn = (general: AlertSettingsVariant, variants: readonly AlertSettingsVariant[], rewardId: string) =>
+    !general.mutedRewards?.includes(rewardId) && getRewardVariant(variants, rewardId)?.enabled !== false;
+
+/** Elige si unas recompensas muestran alerta. */
+export function setRewardAlerts(settings: AlertSettingsData, rewardIds: readonly string[], on: boolean): AlertSettingsData {
+    const others = (settings.default.mutedRewards ?? []).filter(id => !rewardIds.includes(id));
+
+    return {
+        ...settings,
+        default: { ...settings.default, mutedRewards: on ? others : [...others, ...rewardIds] },
+        // Solo la lista de la general dice cuáles no: una variante desactivada las contradiría al volver a activarlas
+        variants: settings.variants.map(variant =>
+            rewardIds.includes(variant.conditions?.[REWARD_CONDITION] ?? "") ? { ...variant, enabled: true } : variant
+        )
+    };
+}
+
+export function createAlertVariant(
+    settings: AlertSettingsData,
+    id: string,
+    conditions?: AlertSettingsVariant["conditions"]
+): AlertSettingsData {
     const variants = [settings.default, ...settings.variants];
 
     const maxThreshold = Math.max(...variants.map(variant => variant.threshold));
@@ -172,6 +203,8 @@ export function createAlertVariant(settings: AlertSettingsData, id: string): Ale
             ...settings.variants,
             {
                 ...settings.default,
+                mutedRewards: undefined,
+                conditions,
                 id,
                 threshold: maxThreshold + 1
             }
@@ -179,7 +212,12 @@ export function createAlertVariant(settings: AlertSettingsData, id: string): Ale
     };
 }
 
-export function duplicateAlertVariant(settings: AlertSettingsData, sourceId: string, id: string): AlertSettingsData {
+export function duplicateAlertVariant(
+    settings: AlertSettingsData,
+    sourceId: string,
+    id: string,
+    conditions?: AlertSettingsVariant["conditions"]
+): AlertSettingsData {
     const source = getAlertVariant(settings, sourceId);
 
     const variants = [settings.default, ...settings.variants];
@@ -192,6 +230,8 @@ export function duplicateAlertVariant(settings: AlertSettingsData, sourceId: str
             ...settings.variants,
             {
                 ...source,
+                mutedRewards: undefined,
+                conditions: conditions ?? source.conditions,
                 id,
                 threshold: maxThreshold + 1
             }
@@ -243,9 +283,7 @@ export function resolveAlertVariant(
     const allVariants = [...settings.variants].sort((a, b) => a.threshold - b.threshold);
 
     if (selector) {
-        const matchingVariants = allVariants.filter(
-            variant => variant.conditions?.[selector.field] === selector.value
-        );
+        const matchingVariants = allVariants.filter(variant => variant.conditions?.[selector.field] === selector.value);
 
         const matchingVariant = resolveThresholdVariant(settings.default, matchingVariants, value);
 

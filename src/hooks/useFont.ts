@@ -1,6 +1,7 @@
 // src/hooks/useFont.ts
 import { useEffect } from "react";
-import ServicesConfig from "@/config/services";
+
+import { getFontUrl } from "@/lib/bundledFonts";
 
 interface Options {
     id: string | null | undefined;
@@ -46,7 +47,7 @@ function loadFont({ id, family, weight = 400, style = "normal" }: Options) {
             font-display: swap;
             font-weight: ${weight};
 
-            src: url("${ServicesConfig.fontsource.cdn}/${id}@latest/latin-${weight}-${style}.woff2")
+            src: url("${getFontUrl(id, weight, style)}")
                 format("woff2");
         }
     `;

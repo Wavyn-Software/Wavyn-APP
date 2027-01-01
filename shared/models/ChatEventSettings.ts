@@ -15,6 +15,9 @@ export interface ChatEventSettings {
      * bloque del evento. Desactivado: el mensaje sale como uno normal, sin el evento.
      */
     withMessage: Record<ChatEventKind, boolean>;
+
+    /** Las recompensas cuyos canjes no se muestran, por su id. Las nuevas del canal sí. */
+    hiddenRewards: string[];
 }
 
 /** Tipos de aviso, en el orden en que aparecen en la configuración. */
@@ -49,8 +52,19 @@ const allEnabled = () => Object.fromEntries(CHAT_EVENT_KINDS.map(kind => [kind, 
 /** Por defecto, todos los avisos activados. */
 export const DEFAULT_CHAT_EVENT_SETTINGS: ChatEventSettings = {
     withoutMessage: allEnabled(),
-    withMessage: allEnabled()
+    withMessage: allEnabled(),
+    hiddenRewards: []
 };
+
+/** Si el usuario ha escrito algo: un aviso puede llegar sin texto. */
+export const hasMessage = ({ fragments }: ChatMessage) =>
+    fragments?.some(({ type, text }) => type === "emote" || text.trim() !== "") ?? false;
+
+/** Un aviso que se basta solo: no lleva mensaje y ya dice el nombre del usuario. */
+export const isEventOnly = (message: ChatMessage) =>
+    message.event !== undefined &&
+    !hasMessage(message) &&
+    message.event.text.toLowerCase().includes(message.user.displayName.toLowerCase());
 
 /**
  * Aplica los ajustes de avisos a un mensaje: null si no se muestra (aviso sin mensaje desactivado) y, con un aviso con
@@ -62,13 +76,14 @@ export function applyChatEventSettings(message: ChatMessage, settings: ChatEvent
     }
 
     const kind = message.event.kind;
-    const hasMessage = Boolean(message.fragments?.length);
+    const rewardId = message.event.redemption?.rewardId;
+    const hidden = rewardId !== undefined && (settings?.hiddenRewards?.includes(rewardId) ?? false);
 
-    if (!hasMessage) {
-        return (settings?.withoutMessage[kind] ?? true) ? message : null;
+    if (!hasMessage(message)) {
+        return !hidden && (settings?.withoutMessage[kind] ?? true) ? message : null;
     }
 
-    if (settings?.withMessage[kind] ?? true) {
+    if (!hidden && (settings?.withMessage[kind] ?? true)) {
         return message;
     }
 

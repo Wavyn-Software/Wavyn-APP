@@ -9,6 +9,7 @@ import {
     getAlertVariant,
     removeAlertVariant,
     saveAlertSettings,
+    setRewardAlerts,
     updateAlertVariant
 } from "@/shared/models/AlertSettingsStorage";
 
@@ -65,23 +66,8 @@ export default function useAlertVariant({
         [platform, alertType, variantId, setSettings]
     );
 
-    const create = useCallback(() => {
-        const id = crypto.randomUUID();
-
-        setSettings(current =>
-            saveAlertSettings(
-                platform,
-                alertType,
-                current,
-                createAlertVariant(getAlertSettings(platform, alertType, current), id)
-            )
-        );
-
-        return id;
-    }, [platform, alertType, setSettings]);
-
-    const duplicate = useCallback(
-        (sourceId: string) => {
+    const create = useCallback(
+        (conditions?: AlertSettingsVariant["conditions"]) => {
             const id = crypto.randomUUID();
 
             setSettings(current =>
@@ -89,11 +75,44 @@ export default function useAlertVariant({
                     platform,
                     alertType,
                     current,
-                    duplicateAlertVariant(getAlertSettings(platform, alertType, current), sourceId, id)
+                    createAlertVariant(getAlertSettings(platform, alertType, current), id, conditions)
                 )
             );
 
             return id;
+        },
+        [platform, alertType, setSettings]
+    );
+
+    const duplicate = useCallback(
+        (sourceId: string, conditions?: AlertSettingsVariant["conditions"]) => {
+            const id = crypto.randomUUID();
+
+            setSettings(current =>
+                saveAlertSettings(
+                    platform,
+                    alertType,
+                    current,
+                    duplicateAlertVariant(getAlertSettings(platform, alertType, current), sourceId, id, conditions)
+                )
+            );
+
+            return id;
+        },
+        [platform, alertType, setSettings]
+    );
+
+    /** Puntos: si unas recompensas muestran alerta. */
+    const changeRewardAlerts = useCallback(
+        (rewardIds: readonly string[], on: boolean) => {
+            setSettings(current =>
+                saveAlertSettings(
+                    platform,
+                    alertType,
+                    current,
+                    setRewardAlerts(getAlertSettings(platform, alertType, current), rewardIds, on)
+                )
+            );
         },
         [platform, alertType, setSettings]
     );
@@ -122,6 +141,7 @@ export default function useAlertVariant({
         update,
         create,
         duplicate,
-        remove
+        remove,
+        changeRewardAlerts
     };
 }

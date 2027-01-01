@@ -95,7 +95,12 @@ export default function Alert({ alert, playAudio = true }: Readonly<Props>) {
                         subtitle: alertSubtitle,
                         message: alertMessage,
                         type: alert.type,
-                        platform: alert.platform
+                        platform: alert.platform,
+                        author: alert.payload?.user?.displayName ?? "",
+                        username: alert.payload?.user?.username ?? "",
+                        avatar: alert.payload?.user?.avatar ?? "",
+                        image: imageUrl,
+                        duration: alert.duration
                     }}
                 />
             ) : (

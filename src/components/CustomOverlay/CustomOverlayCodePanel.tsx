@@ -3,6 +3,7 @@
 import { type LucideIcon, Palette } from "lucide-react";
 
 import { t } from "@wavyn/core/i18n";
+import CodePrompt from "@/components/CustomOverlay/CodePrompt";
 import CodeTabsEditor, { type CodeSources } from "@/components/CustomOverlay/CodeTabsEditor";
 import CustomDesignField from "@/components/CustomOverlay/CustomDesignField";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -11,6 +12,7 @@ import type { OverlaySettingsState } from "@/hooks/useOverlaySettings";
 
 import { type CustomDesignsChange, getDesigns, saveDesignCode } from "@/shared/models/customDesigns";
 import type { CustomCodeOverlaySettings } from "@/shared/models/CustomCodeOverlaySettings";
+import { getStaticPrompt } from "@/lib/customCodePrompt";
 import { TUTORIALS } from "@/lib/tutorials";
 
 interface Props {
@@ -41,6 +43,8 @@ export default function CustomOverlayCodePanel({ title, icon, source }: Readonly
             className="panel--editor"
             tutorial={TUTORIALS.code}
         >
+            <CodePrompt prompt={getStaticPrompt(title)} />
+
             <CustomDesignField
                 custom={settings}
                 enabled={settings.customOverlay}

@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use super::cache::AsyncCache;
-use super::{KICK, TWITCH, WEB, YOUTUBE, chat_cache, db, http, js, msg, streamelements, ws};
+use super::{KICK, TWITCH, WEB, YOUTUBE, chat_cache, db, http, js, msg, streamelements, tts, ws};
 
 type Pending = tokio::task::JoinHandle<Option<Value>>;
 
@@ -23,6 +23,7 @@ static QUEUE: LazyLock<mpsc::UnboundedSender<Pending>> = LazyLock::new(|| {
             if let Ok(Some(message)) = next.await
                 && !is_known(&message)
             {
+                tts::from_chat(&message);
                 publish(message);
             }
         }

@@ -381,6 +381,15 @@ pub async fn stream_started_at() -> anyhow::Result<Option<i64>> {
         .and_then(js::parse_date))
 }
 
+/// How many are watching the stream of the connected channel, or None if it isn't live.
+pub async fn viewers() -> anyhow::Result<super::viewers::Live> {
+    let channels = request(Method::GET, "/channels", None).await?;
+    Ok(channels
+        .pointer("/data/0/stream")
+        .filter(|s| s.get("is_live").and_then(Value::as_bool) == Some(true))
+        .map(|s| super::viewers::Viewers(s.get("viewer_count").and_then(Value::as_i64))))
+}
+
 /// Changes the title, the category (the id of a category of search_categories) and/or the tags.
 pub async fn update_stream_info(
     title: Option<&str>,

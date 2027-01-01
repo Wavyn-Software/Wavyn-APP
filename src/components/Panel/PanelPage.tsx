@@ -14,6 +14,8 @@ import useAutosaveToast from "@/hooks/useAutosaveToast";
 interface Props {
     icon: LucideIcon;
     title: string;
+    /** Al lado del título; en pantallas estrechas, en el margen derecho de su fila. */
+    titleExtra?: ReactNode;
     /** Muestra el estado del autoguardado (como toast) cuando se indica. */
     saving?: boolean;
     loading?: boolean;
@@ -45,6 +47,7 @@ interface Props {
 export default function PanelPage({
     icon: Icon,
     title,
+    titleExtra,
     saving,
     loading = false,
     loadingMessage,
@@ -74,6 +77,7 @@ export default function PanelPage({
                 <div className="panel__page-header">
                     <PageHeader
                         title={title}
+                        titleExtra={titleExtra}
                         actions={headerActions}
                         tutorial={tutorial}
                         tutorialReady={!loading}
@@ -87,6 +91,8 @@ export default function PanelPage({
                         </span>
 
                         <h1>{title}</h1>
+
+                        {titleExtra}
                     </div>
 
                     <div className="panel__actions">{headerActions}</div>

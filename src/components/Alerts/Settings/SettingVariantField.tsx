@@ -1,7 +1,7 @@
 // src/components/Alerts/Settings/SettingVariantField.tsx
 
 import { t } from "@wavyn/core/i18n";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { Award, BellOff, Copy, Layers, Plus, Split, Star, Trash2 } from "lucide-react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";
 import { PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
@@ -21,6 +21,7 @@ export default function SettingVariantField({
     onThresholdChange,
     onConditionChange,
     onEnabledChange,
+    canCreate,
     onCreate,
     onDuplicate,
     onRemove
@@ -30,7 +31,9 @@ export default function SettingVariantField({
     /** "Tier 1 · 3 Meses+", "Hidratarse (500 puntos) · 0 Puntos+", "... (sin alerta)". */
     const variantLabel = (variant: SettingVariantFieldProps["variants"][number]) => {
         if (variant.id === "default") {
-            return t("app.settingVariantField.default");
+            return rule.selector?.source === "rewards"
+                ? t("app.settingVariantField.general")
+                : t("app.settingVariantField.default");
         }
 
         const condition = selector
@@ -52,17 +55,24 @@ export default function SettingVariantField({
             <PanelField description={t("app.settingVariantField.selectTheVariantYouWantTo")}>
                 <Select
                     value={selectedVariantId}
-                    options={variants.map(variant => ({ value: variant.id, label: variantLabel(variant) }))}
+                    options={variants.map(variant => ({
+                        value: variant.id,
+                        label: variantLabel(variant),
+                        icon: variant.id === "default" ? Layers : variant.enabled === false ? BellOff : Split
+                    }))}
                     onChange={onVariantChange}
                 />
             </PanelField>
 
-            {rule.selector && (
+            {rule.selector && !(rule.selector.source === "rewards" && selectedVariantId === "default") && (
                 <SettingField
                     label={t("app.settingVariantField.applyTo", { name: rule.selector.label.toLowerCase() })}
                     description={rule.selector.description}
                     type="select"
-                    options={rule.selector.options}
+                    options={rule.selector.options.map(option => ({
+                        ...option,
+                        icon: option.value === "all" ? Layers : rule.selector?.source === "rewards" ? Award : Star
+                    }))}
                     disabled={selectedVariantId === "default"}
                     value={condition}
                     onChange={onConditionChange}
@@ -96,6 +106,7 @@ export default function SettingVariantField({
                 <button
                     type="button"
                     className="panel-button"
+                    disabled={!canCreate}
                     onClick={onCreate}
                 >
                     <Plus size={16} />
@@ -105,6 +116,7 @@ export default function SettingVariantField({
                 <button
                     type="button"
                     className="panel-button"
+                    disabled={!canCreate}
                     onClick={onDuplicate}
                 >
                     <Copy size={16} />

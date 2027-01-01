@@ -2,7 +2,7 @@
 
 import { t } from "@wavyn/core/i18n";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import type { LucideIcon } from "lucide-react";
+import { ArrowDownWideNarrow, ListOrdered, type LucideIcon } from "lucide-react";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
@@ -65,6 +65,7 @@ const TEXTS = {
 const ORDER_OPTIONS = [
     {
         value: "original",
+        icon: ListOrdered,
         get label() {
             return t("app.pollsOverlayPanel.asCreated");
         },
@@ -74,6 +75,7 @@ const ORDER_OPTIONS = [
     },
     {
         value: "ranking",
+        icon: ArrowDownWideNarrow,
         get label() {
             return t("app.pollsOverlayPanel.mostVotedFirst");
         },

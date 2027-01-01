@@ -281,3 +281,22 @@
   //   }
   // }
 }
+
+// Los campos del panel del texto a voz, en una fila si caben; el texto de prueba, debajo a todo el ancho
+.tts-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  > .panel-field {
+    flex: 1 1 260px;
+  }
+
+  > .tts-fields__test {
+    flex-basis: 100%;
+  }
+
+  > .panel-field--inline {
+    justify-content: center;
+  }
+}

@@ -7,7 +7,7 @@ use crate::i18n::tr;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::{KICK, TWITCH, chat, chat_cache, kick, settings, twitch, viewer};
+use super::{KICK, TWITCH, chat, chat_cache, kick, settings, tts, twitch, viewer};
 
 /// The colors of the announcements of Twitch.
 const ANNOUNCEMENT_COLORS: [&str; 5] = ["primary", "blue", "green", "orange", "purple"];
@@ -78,6 +78,10 @@ pub enum Command {
         on: bool,
     },
     Clip,
+    /// Read on the stream by the overlay of the text to speech.
+    Say {
+        text: String,
+    },
 }
 
 /// What happened in a platform: `message` if it went well, `error` if not, and `link` to do it in its page.
@@ -96,10 +100,15 @@ fn kick_slug(login: &str) -> String {
     login.to_lowercase().replace('_', "-")
 }
 
-fn kick_chat(what: &str) -> Value {
-    let channel = settings::get(&settings::se_key(KICK, "login"))
+/// The slug of the channel of the streamer.
+pub fn own_kick_slug() -> Option<String> {
+    settings::get(&settings::se_key(KICK, "login"))
         .filter(|c| !c.is_empty())
-        .map(|login| kick_slug(&login));
+        .map(|login| kick_slug(&login))
+}
+
+fn kick_chat(what: &str) -> Value {
+    let channel = own_kick_slug();
     let mut result = failed(
         KICK,
         tr!(
@@ -308,10 +317,21 @@ async fn run_on(platform: &str, command: &Command) -> Value {
             }),
             Err(e) => Err(e),
         },
+        Command::Say { text } => {
+            return match tts::say(platform, text) {
+                Ok(()) => done(platform, tr!("desktop.commands.said")),
+                Err(e) => failed(platform, e),
+            };
+        }
         Command::Clip => {
             return match twitch::create_clip().await {
                 Ok(link) => {
-                    let mut result = done(platform, tr!("desktop.commands.clipCreated"));
+                    // The clip exists, even if its address can't be sent
+                    let message = match twitch::send_message(&link, None).await {
+                        Ok(_) => tr!("desktop.commands.clipCreated"),
+                        Err(_) => tr!("desktop.commands.clipNotSent"),
+                    };
+                    let mut result = done(platform, message);
                     result["link"] = json!(link);
                     result
                 }
@@ -397,6 +417,11 @@ pub async fn run(command: &Command, platforms: &[&str]) -> Result<Vec<Value>, St
     if platforms.is_empty() {
         return Err(tr!("desktop.api.selectAtLeastOneChatTwitchOr").into());
     }
+    // Read once, whatever the chats selected
+    let platforms = match command {
+        Command::Say { .. } => &platforms[..1],
+        _ => &platforms[..],
+    };
     Ok(futures_util::future::join_all(platforms.iter().map(|p| run_on(p, command))).await)
 }
 
@@ -435,6 +460,12 @@ mod tests {
             }
         );
         assert_eq!(read(json!({ "kind": "clip" })), Command::Clip);
+        assert_eq!(
+            read(json!({ "kind": "say", "text": "hola" })),
+            Command::Say {
+                text: "hola".into()
+            }
+        );
         assert!(serde_json::from_value::<Command>(json!({ "kind": "nada" })).is_err());
     }
 

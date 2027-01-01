@@ -427,11 +427,11 @@
 }
 .asset-preview-progress-bar {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 0;
-  border-radius: inherit;
+  inset: 0;
   background: $primary;
-  will-change: width;
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
 }
 .asset-preview-progress-info {
   width: 100%;

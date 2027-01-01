@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::{YOUTUBE, http, oauth};
+use super::{YOUTUBE, http, js, oauth};
 
 const API: &str = "https://www.googleapis.com/youtube/v3";
 
@@ -155,6 +155,47 @@ pub async fn stream_info() -> anyhow::Result<Value> {
     }))
 }
 
+/// The number of viewers of a video on air, or None if it has ended. YouTube gives it as a text, and not if it is hidden.
+fn read_viewers(videos: &Value) -> super::viewers::Live {
+    let details = videos.pointer("/items/0/liveStreamingDetails")?;
+    if details.get("actualEndTime").is_some() {
+        return None;
+    }
+    let count = details.get("concurrentViewers").and_then(js::number);
+    Some(super::viewers::Viewers(count.map(|count| count as i64)))
+}
+
+/// How many are watching the stream, or None if there isn't one on air. Each request spends a unit of the quota.
+pub async fn viewers() -> anyhow::Result<super::viewers::Live> {
+    let token = token(tr!("app.desktop.youtube.youtubeIsNotConnected")).await?;
+    let ask = async |path: String| -> anyhow::Result<Value> {
+        let response = http()
+            .get(format!("{API}/{path}"))
+            .bearer_auth(&token)
+            .timeout(Duration::from_secs(30))
+            .send()
+            .await?;
+        let code = response.status();
+        let payload: Value = response.json().await.unwrap_or(Value::Null);
+        if !code.is_success() {
+            anyhow::bail!(
+                "HTTP {code}: {}",
+                error_message(&payload).unwrap_or_default()
+            );
+        }
+        Ok(payload)
+    };
+    let broadcasts =
+        ask("liveBroadcasts?part=id&broadcastStatus=active&broadcastType=all&maxResults=1".into())
+            .await?;
+    let Some(id) = broadcasts.pointer("/items/0/id").and_then(Value::as_str) else {
+        return Ok(None);
+    };
+    Ok(read_viewers(
+        &ask(format!("videos?part=liveStreamingDetails&id={id}")).await?,
+    ))
+}
+
 /// The snippet of an update: YouTube empties the fields that don't go in it, so the rest go as they were.
 fn title_update(broadcast: &Value, title: &str) -> Value {
     let snippet = broadcast.get("snippet");
@@ -197,6 +238,23 @@ pub async fn update_title(title: &str) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_viewers_of_a_video() {
+        use super::super::viewers::Viewers;
+        let video = |details: Value| json!({ "items": [{ "liveStreamingDetails": details }] });
+        let read = |details| read_viewers(&video(details));
+        assert_eq!(
+            read(json!({ "concurrentViewers": "12" })),
+            Some(Viewers(Some(12)))
+        );
+        assert_eq!(read(json!({})), Some(Viewers(None)));
+        assert_eq!(
+            read(json!({ "actualEndTime": "2027-01-01T20:00:00Z" })),
+            None
+        );
+        assert_eq!(read_viewers(&json!({ "items": [] })), None);
+    }
 
     #[test]
     fn the_update_keeps_the_rest_of_the_snippet() {

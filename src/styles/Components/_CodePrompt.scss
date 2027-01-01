@@ -1,0 +1,68 @@
+// src/styles/Components/_CodePrompt.scss
+
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
+
+// El prompt para la IA de la página del código: el texto se desplaza dentro para dejar sitio al editor.
+.code-prompt {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius;
+  background: rgba($text, 0.025);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+  }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-sm;
+    background: rgba($primary, 0.12);
+    color: $primary;
+  }
+
+  &__heading {
+    flex: 1 1 200px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    strong {
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    span {
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+  }
+
+  &__text {
+    @include thin-scrollbar;
+
+    max-height: 220px;
+    margin: 0;
+    padding: 13px 16px;
+    overflow: auto;
+    border-top: 1px solid $glass-border-soft;
+    color: $text-secondary;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+}

@@ -12,7 +12,8 @@ function escapeHtml(value: string) {
 }
 
 /**
- * Los datos de un mensaje para el código personalizado de los chats: el mensaje tal cual, `text` (el texto plano),
+ * Los datos de un mensaje para el código personalizado de los chats: el mensaje tal cual, `text` (el texto plano, también
+ * en `message`), los del usuario (`author`, `username`, `color` y `avatar`), `notice` (el del aviso),
  * `messageHtml` (el texto escapado y los emotes como `<img class="emote">`), `badgesHtml` y `time` (HH:MM).
  */
 export function customChatData(message: ChatMessage): Record<string, unknown> {
@@ -31,11 +32,18 @@ export function customChatData(message: ChatMessage): Record<string, unknown> {
         .map(badge => `<img class="badge" src="${escapeHtml(badge.imageUrl ?? "")}" alt="">`)
         .join("");
 
+    const text = fragments.map(fragment => fragment.text).join("");
     const date = new Date(message.timestamp);
 
     return {
         ...message,
-        text: fragments.map(fragment => fragment.text).join(""),
+        author: message.user.displayName,
+        username: message.user.username,
+        color: message.user.color ?? "",
+        avatar: message.user.profileImageUrl ?? "",
+        notice: message.event?.text ?? "",
+        text,
+        message: text,
         messageHtml,
         badgesHtml,
         time: `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`

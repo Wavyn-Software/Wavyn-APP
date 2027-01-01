@@ -1,6 +1,7 @@
 // src/components/Chat/ChatEventsSection.tsx
 
 import { ToggleLeft, ToggleRight } from "lucide-react";
+import ChatRewardsField from "@/components/Chat/ChatRewardsField";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ResetButton from "@wavyn/core/components/Panel/ResetButton";
 import { platformColorStyle } from "@wavyn/core/lib/chat/platforms";
@@ -43,7 +44,7 @@ const EVENT_LABELS: Record<ChatEventKind, string> = {
     }
 };
 
-type Column = keyof ChatEventSettings;
+type Column = "withoutMessage" | "withMessage";
 
 const COLUMNS: { key: Column; title: string; description: string; kinds: ChatEventKind[] }[] = [
     {
@@ -161,6 +162,13 @@ export default function ChatEventsSection({ value, onChange }: Readonly<Props>) 
                     );
                 })}
             </div>
+
+            {(value.withoutMessage.redemption || value.withMessage.redemption) && (
+                <ChatRewardsField
+                    hidden={value.hiddenRewards ?? DEFAULT_CHAT_EVENT_SETTINGS.hiddenRewards}
+                    onChange={hiddenRewards => onChange({ ...value, hiddenRewards })}
+                />
+            )}
         </PanelSection>
     );
 }

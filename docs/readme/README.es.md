@@ -8,7 +8,7 @@
 
 Overlays para OBS, alertas y un solo chat para tus directos de Twitch, Kick y YouTube.
 
-[![version](https://img.shields.io/badge/version-1.14.0-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
+[![version](https://img.shields.io/badge/version-1.15.0-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-app/download)
 [![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](../../LICENSE)
 
 [![Descargar para Windows](https://img.shields.io/badge/Descargar_para_Windows-3978f6?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nI2ZmZic%2BPHBhdGggZD0nTTAgMGgxMXYxMUgwek0xMyAwaDExdjExSDEzek0wIDEzaDExdjExSDB6TTEzIDEzaDExdjExSDEzeicvPjwvc3ZnPg%3D%3D&logoColor=white)](https://bcknd.xtomanuel.dev/wavyn-app/download)
@@ -57,6 +57,7 @@ código propio, con un editor incluido y tantos diseños guardados como quieras.
     | Encuestas | `http://localhost:5180/polls` |
     | Predicciones | `http://localhost:5180/predictions` |
     | Temporizadores | `http://localhost:5180/timers` |
+    | Texto a voz | `http://localhost:5180/tts` |
     | Redes sociales | `http://localhost:5180/social-media` |
     | Evento | `http://localhost:5180/event` |
     | Pantallas | `http://localhost:5180/starting-soon`, `/be-right-back` y `/ending` |
@@ -155,6 +156,10 @@ Changelog-en: feat(chat): 7TV emotes in the Multi Chat
 variables de `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `REDIS_WS_URL` y `REDIS_TOKEN`.
 
 </details>
+
+## Uso de IA
+
+El código inicial de Wavyn se escribió a mano. Después se ha refactorizado, mejorado y optimizado usando IA.
 
 ## Licencia
 

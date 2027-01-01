@@ -65,6 +65,12 @@ export default function EventOverlay() {
                         date: settings.date,
                         dateText: settings.date ? formatEventDate(settings.date, settings.dateFormat) : "",
                         time: settings.time,
+                        // Los nombres cortos de las variables: {{date_text}}, {{time_left}}...
+                        image: settings.imageVisible ? imageUrl : null,
+                        date_text: settings.date ? formatEventDate(settings.date, settings.dateFormat) : "",
+                        time_left:
+                            countdown.finished && settings.countdownFinishedText ? settings.countdownFinishedText : remaining,
+                        ...countdown,
                         countdown: {
                             ...countdown,
                             text:

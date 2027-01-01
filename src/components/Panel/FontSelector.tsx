@@ -9,6 +9,7 @@ import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
 import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
 import { t } from "@wavyn/core/i18n";
 import useFonts from "@/hooks/useFonts";
+import { BUNDLED_FONTS } from "@/lib/bundledFonts";
 import { getFontPreview, loadFontPreview } from "@/lib/fontPreview";
 
 interface Props {
@@ -39,7 +40,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     // Se vuelve a pintar cuando termina de cargar la vista previa de alguna tipografía.
     const [, onPreviewLoaded] = useReducer((count: number) => count + 1, 0);
 
-    const fontsById = useMemo(() => new Map(fonts.map(font => [font.id, font])), [fonts]);
+    const fontsById = useMemo(() => new Map([...fonts, ...BUNDLED_FONTS].map(font => [font.id, font])), [fonts]);
 
     const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
     // La lista no está en la página hasta que se sabe su posición.
@@ -48,22 +49,19 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
     const filteredSystemFonts = useMemo(() => {
         const value = search.trim().toLowerCase();
 
-        if (!value) {
-            return SYSTEM_FONTS;
-        }
-
         return SYSTEM_FONTS.filter(family => family.toLowerCase().includes(value));
     }, [search]);
 
     const filteredFonts = useMemo(() => {
         const value = search.trim().toLowerCase();
 
-        if (!value) {
-            return fonts;
-        }
-
-        return fonts.filter(font => font.family.toLowerCase().includes(value));
+        return fonts.filter(font => font.family.toLowerCase().includes(value) && !BUNDLED_FONTS.some(({ id }) => id === font.id));
     }, [fonts, search]);
+
+    const bundledFonts = useMemo(
+        () => BUNDLED_FONTS.filter(font => font.family.toLowerCase().includes(search.trim().toLowerCase())),
+        [search]
+    );
 
     /*
      * Vista previa de la tipografía seleccionada en el botón.
@@ -113,7 +111,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
         }
 
         return () => observer.disconnect();
-    }, [open, positioned, filteredFonts, fontsById]);
+    }, [open, positioned, filteredFonts, bundledFonts, fontsById]);
 
     /*
      * Enfoca la búsqueda al abrir.
@@ -188,7 +186,7 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                           className="font-selector-list"
                           role="listbox"
                       >
-                          {filteredSystemFonts.length > 0 && (
+                          {(filteredSystemFonts.length > 0 || bundledFonts.length > 0) && (
                               <>
                                   <div className="font-selector-section">{t("app.fontSelector.systemFonts")}</div>
 
@@ -216,6 +214,36 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                                                   </span>
 
                                                   <small>{t("app.fontSelector.system")}</small>
+                                              </div>
+
+                                              {selected && <Check size={14} />}
+                                          </button>
+                                      );
+                                  })}
+
+                                  {bundledFonts.map(font => {
+                                      const selected = fontId === font.id;
+                                      const preview = getFontPreview(font.id);
+
+                                      return (
+                                          <button
+                                              key={font.id}
+                                              type="button"
+                                              role="option"
+                                              aria-selected={selected}
+                                              className={`font-selector-option ${
+                                                  selected ? "font-selector-option--selected" : ""
+                                              }`}
+                                              onClick={() => selectFont(font.id, font.family, font.weights)}
+                                              data-font-id={font.id}
+                                          >
+                                              <div className="font-selector-option-content">
+                                                  <span>
+                                                      {font.family}{" "}
+                                                      {preview && <b style={{ fontFamily: `"${preview}"` }}>01:12:11</b>}
+                                                  </span>
+
+                                                  <small>{t("app.fontSelector.forTimers")}</small>
                                               </div>
 
                                               {selected && <Check size={14} />}
@@ -268,9 +296,13 @@ export default function FontSelector({ fontId, fontFamily, onChange }: Readonly<
                               />
                           )}
 
-                          {!loading && !error && filteredSystemFonts.length === 0 && filteredFonts.length === 0 && (
-                              <div className="font-selector-message">{t("app.fontSelector.noFontsFound")}</div>
-                          )}
+                          {!loading &&
+                              !error &&
+                              filteredSystemFonts.length === 0 &&
+                              bundledFonts.length === 0 &&
+                              filteredFonts.length === 0 && (
+                                  <div className="font-selector-message">{t("app.fontSelector.noFontsFound")}</div>
+                              )}
 
                           {error && <div className="font-selector-message font-selector-message--error">{error}</div>}
                       </div>

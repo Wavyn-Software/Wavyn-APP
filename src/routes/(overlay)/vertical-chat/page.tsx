@@ -7,6 +7,7 @@ import useOverlayChat from "@/hooks/useOverlayChat";
 import { Platform } from "@wavyn/core/shared/Platform";
 import { getAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
+import { hasMessage, isEventOnly } from "@/shared/models/ChatEventSettings";
 import { customChatData } from "@/lib/customChatData";
 
 const LOCAL_KICK_BADGES = new Set(["bot", "broadcaster", "moderator", "verified"]);
@@ -99,83 +100,90 @@ export default function VerticalChatOverlay() {
                                 ) : (
                                     <>
                                         {/* Mensaje con aviso (canje, renovación, KICKs...): en un bloque con el icono y el color del evento. */}
-                                        <ChatEventBlock event={message.event}>
-                                            <div
-                                                className="vertical-chat__message-content"
-                                                style={{
-                                                    fontSize: settings.messageStyle.fontSize,
-                                                    lineHeight: `${settings.messageStyle.fontSize + 5}px`
-                                                }}
-                                            >
-                                                <span className="vertical-chat__author">
-                                                    <SourceBadge
-                                                        message={message}
-                                                        height={settings.badgeHeight}
-                                                    />
-
-                                                    {message.badges?.map(badge => {
-                                                        const src =
-                                                            message.platform === Platform.Kick && LOCAL_KICK_BADGES.has(badge.id)
-                                                                ? `/badges/kick/${encodeURIComponent(badge.id)}.svg`
-                                                                : badge.imageUrl;
-                                                        return src ? (
-                                                            <img
-                                                                key={badge.id}
-                                                                src={src}
-                                                                alt=""
-                                                                style={{ height: settings.badgeHeight }}
-                                                            />
-                                                        ) : null;
-                                                    })}
-                                                    <strong
-                                                        style={{
-                                                            color: getAuthorColor(
-                                                                message.user.color || "#000000",
-                                                                settings.authorContrastColor
-                                                            ),
-                                                            fontFamily: settings.authorStyle.fontFamily,
-                                                            fontSize: settings.authorStyle.fontSize,
-                                                            lineHeight: `${settings.authorStyle.fontSize + 5}px`,
-                                                            fontWeight: settings.authorStyle.fontWeight
-                                                        }}
-                                                    >
-                                                        {message.user.displayName}:
-                                                    </strong>
-                                                </span>
-                                                <span
-                                                    className="vertical-chat__content"
+                                        <ChatEventBlock
+                                            event={message.event}
+                                            font={settings.messageStyle}
+                                        >
+                                            {!isEventOnly(message) && (
+                                                <div
+                                                    className="vertical-chat__message-content"
                                                     style={{
-                                                        color: settings.messageStyle.fontColor,
-                                                        fontFamily: settings.messageStyle.fontFamily,
                                                         fontSize: settings.messageStyle.fontSize,
-                                                        lineHeight: `${settings.messageStyle.fontSize + 5}px`,
-                                                        fontWeight: settings.messageStyle.fontWeight
+                                                        lineHeight: `${settings.messageStyle.fontSize + 5}px`
                                                     }}
                                                 >
-                                                    {message.fragments?.map((fragment, index) =>
-                                                        fragment.type === "emote" ? (
-                                                            <img
-                                                                key={`${message.id}-${index}`}
-                                                                src={fragment.imageUrl}
-                                                                alt={fragment.text ?? ""}
-                                                                title={fragment.text ?? undefined}
-                                                                style={{ height: settings.messageStyle.fontSize + 5 }}
-                                                            />
-                                                        ) : fragment.type === "link" ? (
-                                                            <a
-                                                                key={`${message.id}-${index}`}
-                                                                href={fragment.url}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                            >
-                                                                {fragment.text}
-                                                            </a>
-                                                        ) : (
-                                                            <span key={`${message.id}-${index}`}>{fragment.text}</span>
-                                                        )
-                                                    )}
-                                                </span>
-                                            </div>
+                                                    <span className="vertical-chat__author">
+                                                        <SourceBadge
+                                                            message={message}
+                                                            height={settings.badgeHeight}
+                                                        />
+
+                                                        {message.badges?.map(badge => {
+                                                            const src =
+                                                                message.platform === Platform.Kick &&
+                                                                LOCAL_KICK_BADGES.has(badge.id)
+                                                                    ? `/badges/kick/${encodeURIComponent(badge.id)}.svg`
+                                                                    : badge.imageUrl;
+                                                            return src ? (
+                                                                <img
+                                                                    key={badge.id}
+                                                                    src={src}
+                                                                    alt=""
+                                                                    style={{ height: settings.badgeHeight }}
+                                                                />
+                                                            ) : null;
+                                                        })}
+                                                        <strong
+                                                            style={{
+                                                                color: getAuthorColor(
+                                                                    message.user.color || "#000000",
+                                                                    settings.authorContrastColor
+                                                                ),
+                                                                fontFamily: settings.authorStyle.fontFamily,
+                                                                fontSize: settings.authorStyle.fontSize,
+                                                                lineHeight: `${settings.authorStyle.fontSize + 5}px`,
+                                                                fontWeight: settings.authorStyle.fontWeight
+                                                            }}
+                                                        >
+                                                            {message.user.displayName}
+                                                            {hasMessage(message) && ":"}
+                                                        </strong>
+                                                    </span>
+                                                    <span
+                                                        className="vertical-chat__content"
+                                                        style={{
+                                                            color: settings.messageStyle.fontColor,
+                                                            fontFamily: settings.messageStyle.fontFamily,
+                                                            fontSize: settings.messageStyle.fontSize,
+                                                            lineHeight: `${settings.messageStyle.fontSize + 5}px`,
+                                                            fontWeight: settings.messageStyle.fontWeight
+                                                        }}
+                                                    >
+                                                        {message.fragments?.map((fragment, index) =>
+                                                            fragment.type === "emote" ? (
+                                                                <img
+                                                                    key={`${message.id}-${index}`}
+                                                                    src={fragment.imageUrl}
+                                                                    alt={fragment.text ?? ""}
+                                                                    title={fragment.text ?? undefined}
+                                                                    style={{ height: settings.messageStyle.fontSize + 5 }}
+                                                                />
+                                                            ) : fragment.type === "link" ? (
+                                                                <a
+                                                                    key={`${message.id}-${index}`}
+                                                                    href={fragment.url}
+                                                                    target="_blank"
+                                                                    rel="noreferrer"
+                                                                >
+                                                                    {fragment.text}
+                                                                </a>
+                                                            ) : (
+                                                                <span key={`${message.id}-${index}`}>{fragment.text}</span>
+                                                            )
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            )}
                                         </ChatEventBlock>
                                     </>
                                 )}

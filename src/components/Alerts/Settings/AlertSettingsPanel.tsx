@@ -11,6 +11,7 @@ import { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
 
 import TtsPreviewService, { type TtsPreviewState } from "@/services/TtsPreviewService";
 
+import RewardAlerts from "@/components/Alerts/Settings/RewardAlerts";
 import AlertSection from "@/components/Alerts/Settings/AlertSection";
 import { EventsWithMessage } from "@/shared/alerts/StreamElementsEventType";
 
@@ -20,6 +21,7 @@ import useTtsVoices from "@/hooks/useTtsVoices";
 import type { AlertDefinition } from "@/shared/alerts/AlertDefinition";
 import type { AlertVariantRule } from "@/shared/alerts/AlertVariantRule";
 import { ALERT_THRESHOLD_MINIMUMS } from "@/shared/alerts/AlertThresholds";
+import { getRewardVariant, isRewardAlertOn, REWARD_CONDITION } from "@/shared/models/AlertSettingsStorage";
 import type { AlertSettingsVariant } from "@/shared/models/AlertSettingsVariant";
 import type { TikTokVoice } from "@/shared/models/TtsVoice";
 import type { Platform } from "@wavyn/core/shared/Platform";
@@ -43,11 +45,14 @@ interface Props {
 
     onSelectedVariantChange(id: string): void;
 
-    onCreateVariant(): void;
+    onCreateVariant(conditions?: AlertSettingsVariant["conditions"]): void;
 
-    onDuplicateVariant(): void;
+    onDuplicateVariant(conditions?: AlertSettingsVariant["conditions"]): void;
 
     onRemoveVariant(): void;
+
+    /** Puntos: si unas recompensas muestran alerta. */
+    onRewardAlertsChange(rewardIds: readonly string[], on: boolean): void;
 }
 
 const VARIANT_FIELDS = new Set(["title", "subtitle", "image", "sound"]);
@@ -75,6 +80,7 @@ export default function AlertSettingsPanel({
     onCreateVariant,
     onDuplicateVariant,
     onRemoveVariant,
+    onRewardAlertsChange,
     onSettingChange,
     onVariantChange
 }: Readonly<Props>) {
@@ -129,7 +135,7 @@ export default function AlertSettingsPanel({
         setPreviewVoiceId(voiceId);
 
         try {
-            await TtsPreviewService.play(text, voiceId);
+            await TtsPreviewService.play(text, voiceId, variant.tts?.volume);
         } catch (error) {
             console.error("[TTS] Error probando voz:", error);
 
@@ -175,8 +181,12 @@ export default function AlertSettingsPanel({
             return rule;
         }
 
+        // Las recompensas sin variante ya usan la general: «todas» solo sale en las variantes de antes que la tienen
+        const general = variants.some(
+            current => current.id !== "default" && (current.conditions?.[REWARD_CONDITION] ?? "all") === "all"
+        );
         const options = [
-            ...rule.selector.options,
+            ...(general || rewards.length === 0 ? rule.selector.options : []),
             ...rewards.map(reward => ({
                 value: reward.id,
                 label: t("app.rewards.withCost", { reward: reward.title, cost: reward.cost })
@@ -206,6 +216,25 @@ export default function AlertSettingsPanel({
         return { ...rule, selector: { ...rule.selector, options, description: description.trim() } };
     }, [alert.variantsRule, rewards, rewardsLoading, rewardsError, rewardsUnavailable, variants]);
 
+    const general = variants.find(current => current.id === "default") ?? variant;
+
+    /** La recompensa de una variante de los puntos, o null si vale para todas. */
+    const rewardOf = (current: AlertSettingsVariant) => {
+        const reward = loadsRewards ? current.conditions?.[REWARD_CONDITION] : undefined;
+
+        return reward && reward !== "all" ? reward : null;
+    };
+
+    /** Cada recompensa tiene una sola variante: la nueva es de la primera que no tenga. */
+    const freeReward = rewards.find(reward => !getRewardVariant(variants, reward.id));
+    const freeConditions = loadsRewards && freeReward ? { [REWARD_CONDITION]: freeReward.id } : undefined;
+
+    const isVariantOn = (current: AlertSettingsVariant) => {
+        const reward = rewardOf(current);
+
+        return reward ? isRewardAlertOn(general, variants, reward) : current.enabled !== false;
+    };
+
     return (
         <div className="alert-settings">
             <AlertSection
@@ -223,6 +252,19 @@ export default function AlertSettingsPanel({
                             <AlertTriangle size={14} />
                             <span>{rewardsUnavailable}</span>
                         </p>
+                    ) : loadsRewards && variant.id === "default" && rewards.length > 0 ? (
+                        <RewardAlerts
+                            rewards={rewards}
+                            general={general}
+                            variants={variants}
+                            onChange={onRewardAlertsChange}
+                            onCustomize={rewardId => {
+                                const own = getRewardVariant(variants, rewardId);
+
+                                if (own) onSelectedVariantChange(own.id);
+                                else onCreateVariant({ [REWARD_CONDITION]: rewardId });
+                            }}
+                        />
                     ) : undefined
                 }}
                 fieldExtras={{
@@ -262,20 +304,23 @@ export default function AlertSettingsPanel({
                     variantsRule
                         ? {
                               rule: variantsRule,
-                              variants,
+                              variants: variants.map(current => ({ ...current, enabled: isVariantOn(current) })),
                               selectedVariantId,
                               threshold: variant.threshold,
                               minimumThreshold,
                               condition: variantsRule.selector
                                   ? (variant.conditions?.[variantsRule.selector.field] ?? "all")
                                   : "all",
-                              enabled: variant.enabled !== false,
+                              enabled: isVariantOn(variant),
                               onEnabledChange: enabled => {
                                   if (variant.id === "default") {
                                       return;
                                   }
 
-                                  onVariantChange?.({ enabled });
+                                  const reward = rewardOf(variant);
+
+                                  if (reward) onRewardAlertsChange([reward], enabled);
+                                  else onVariantChange?.({ enabled });
                               },
                               onVariantChange: onSelectedVariantChange,
                               onThresholdChange: value => {
@@ -356,8 +401,9 @@ export default function AlertSettingsPanel({
                                       }
                                   });
                               },
-                              onCreate: onCreateVariant,
-                              onDuplicate: onDuplicateVariant,
+                              canCreate: !loadsRewards || rewards.length === 0 || Boolean(freeReward),
+                              onCreate: () => onCreateVariant(freeConditions),
+                              onDuplicate: () => onDuplicateVariant(freeConditions),
                               onRemove: onRemoveVariant
                           }
                         : undefined

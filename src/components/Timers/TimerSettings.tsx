@@ -1,6 +1,6 @@
 // src/components/Timers/TimerSettings.tsx
 
-import { Plus, TriangleAlert, X } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Minus, Plus, Repeat, TriangleAlert, X } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
@@ -8,6 +8,7 @@ import { PanelField, SwitchField, TextField, TimeField } from "@wavyn/core/compo
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import VariableChips from "@wavyn/core/components/Panel/VariableChips";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
+import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import Select from "@wavyn/core/components/ui/Select";
 import TimeInput from "@wavyn/core/components/ui/TimeInput";
 import { showTime, writeTime } from "@wavyn/core/lib/time";
@@ -15,6 +16,8 @@ import { Platform } from "@wavyn/core/shared/Platform";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 import FontStyleField from "@/components/Panel/FontStyleField";
+import PomodoroSettings from "@/components/Timers/PomodoroSettings";
+import SoundField, { useSounds } from "@/components/Timers/SoundField";
 
 import { AppConfig } from "@/config/app";
 import useChannelRewards from "@/hooks/useChannelRewards";
@@ -22,19 +25,32 @@ import { useNow } from "@/hooks/useTimers";
 
 import {
     cleanSlug,
+    getDefaultSections,
     getDefaultSlug,
+    getTimerCustom,
     getTimerDefaults,
     getTimerKindName,
     isSlugTaken,
+    MAX_TIMER_AMOUNT_RULES,
     MAX_TIMER_STEPS,
+    sortAmountRules,
+    STANDARD_DESIGN,
     TIMER_KINDS,
     type Timer,
+    type TimerAmount,
+    type TimerAmountMode,
+    type TimerAmountRule,
+    type TimerDesignType,
     type TimerEvents,
     type TimerReward,
+    type TimersSettings,
     type TimerView
 } from "@/shared/models/TimersSettings";
 
+import { getDesignName, getDesigns } from "@/shared/models/customDesigns";
+
 import { canRun, CLOCK_VARIABLES, countsDown, DURATION_VARIABLES, formatClock, MAX_SECONDS } from "@/lib/timers";
+import { DESIGN_ICONS, TIMER_ICONS } from "@/lib/selectIcons";
 import { getTimeZoneOptions } from "@/lib/timeZones";
 
 const DATE_VARIABLES = ["{Ds}", "{d}", "{dd}", "{mm}", "{mmm}", "{aa}", "{aaaa}"];
@@ -109,6 +125,7 @@ function StepsField({ timer, onChange }: Readonly<Props>) {
     return (
         <PanelField
             label={t("app.timers.steps")}
+            className="timer-row__steps"
             description={t("app.timers.stepsText", { count: MAX_TIMER_STEPS })}
             reset={{
                 value: timer.steps.join(),
@@ -173,8 +190,8 @@ function TimeUrl({ slug }: Readonly<{ slug: string }>) {
                     label={t("app.timers.timeUrl")}
                     value={action}
                     options={[
-                        { value: "add", label: t("app.timers.addTime") },
-                        { value: "subtract", label: t("app.timers.subtractTime") }
+                        { value: "add", label: t("app.timers.addTime"), icon: Plus },
+                        { value: "subtract", label: t("app.timers.subtractTime"), icon: Minus }
                     ]}
                     onChange={setAction}
                 />
@@ -243,19 +260,168 @@ function RewardTimes({
     );
 }
 
+/** El tiempo que añaden los bits o los KICKs, por cada cantidad o por rangos. */
+function AmountTimes({
+    title,
+    unit,
+    value,
+    defaultValue,
+    onChange
+}: Readonly<{
+    title: string;
+    unit: string;
+    value: TimerAmount;
+    defaultValue: TimerAmount;
+    onChange: (value: TimerAmount) => void;
+}>) {
+    const { mode } = value;
+    const rules = value[mode];
+
+    const columns = [
+        `${t("app.timers.amountFrom")} (${unit})`,
+        ...(mode === "each" ? [`${t("app.timers.amountForEach")} (${unit})`] : []),
+        t("app.timers.amountAdds")
+    ];
+
+    const save = (next: TimerAmountRule[]) => onChange({ ...value, [mode]: next });
+    const update = (index: number, values: Partial<TimerAmountRule>) =>
+        save(rules.map((rule, item) => (item === index ? { ...rule, ...values } : rule)));
+
+    function add() {
+        const sorted = sortAmountRules(rules);
+        const last = sorted.at(-1) ?? { from: 0, each: 100, seconds: 60 };
+
+        save([...sorted, { ...last, from: last.from + 1 }]);
+    }
+
+    /** Al salir de la lista y no al escribir, para que las filas no cambien de sitio con cada cifra. */
+    function sort() {
+        const sorted = sortAmountRules(rules);
+
+        if (JSON.stringify(sorted) !== JSON.stringify(rules)) save(sorted);
+    }
+
+    return (
+        <PanelSection title={title}>
+            <PanelField
+                label={t("app.timers.amountMode")}
+                description={mode === "each" ? t("app.timers.amountEachText") : t("app.timers.amountRangeText")}
+                className="panel-field--select"
+                reset={{
+                    value: JSON.stringify(value),
+                    defaultValue: JSON.stringify(defaultValue),
+                    onReset: () => onChange(defaultValue)
+                }}
+            >
+                <Select<TimerAmountMode>
+                    value={mode}
+                    options={[
+                        { value: "each", label: t("app.timers.amountEach"), icon: Repeat },
+                        { value: "range", label: t("app.timers.amountRange"), icon: ChartNoAxesColumnIncreasing }
+                    ]}
+                    onChange={next => onChange({ ...value, mode: next })}
+                />
+            </PanelField>
+
+            <div
+                className="timer-amounts"
+                onBlur={event => !event.currentTarget.contains(event.relatedTarget) && sort()}
+            >
+                <table className="timer-amounts__table">
+                    <thead>
+                        <tr>
+                            {columns.map(column => (
+                                <th
+                                    key={column}
+                                    scope="col"
+                                >
+                                    {column}
+                                </th>
+                            ))}
+                            <td />
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {rules.map((rule, index) => (
+                            // Sin id: la posición es lo único fijo mientras se escribe
+                            <tr key={index}>
+                                <td>
+                                    <div className="panel-input panel-number">
+                                        <NumberInput
+                                            value={rule.from}
+                                            min={1}
+                                            aria-label={columns[0]}
+                                            onChange={event => update(index, { from: Number(event.target.value) })}
+                                        />
+                                    </div>
+                                </td>
+
+                                {mode === "each" && (
+                                    <td>
+                                        <div className="panel-input panel-number">
+                                            <NumberInput
+                                                value={rule.each}
+                                                min={1}
+                                                aria-label={columns[1]}
+                                                onChange={event => update(index, { each: Number(event.target.value) })}
+                                            />
+                                        </div>
+                                    </td>
+                                )}
+
+                                <td>
+                                    <TimeInput
+                                        value={rule.seconds}
+                                        max={MAX_SECONDS}
+                                        label={t("app.timers.amountAdds")}
+                                        onChange={seconds => update(index, { seconds: seconds ?? 0 })}
+                                    />
+                                </td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        className="panel-button"
+                                        disabled={rules.length === 1}
+                                        aria-label={t("app.timers.removeAmount", { from: rule.from, unit })}
+                                        title={t("app.timers.removeAmount", { from: rule.from, unit })}
+                                        onClick={() => save(rules.filter((_, item) => item !== index))}
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                {rules.length < MAX_TIMER_AMOUNT_RULES && (
+                    <button
+                        type="button"
+                        className="panel-button timer-amounts__add"
+                        onClick={add}
+                    >
+                        <Plus size={14} />
+                        {t("app.timers.addAmount")}
+                    </button>
+                )}
+            </div>
+        </PanelSection>
+    );
+}
+
 function EventTimes({ timer, onChange }: Readonly<Props>) {
     const defaults = getTimerDefaults(timer.kind);
     const change = (values: Partial<TimerEvents>) => onChange({ events: { ...timer.events, ...values } });
 
-    const events: [key: Exclude<keyof TimerEvents, "rewards">, label: string][] = [
+    const events: [key: Exclude<keyof TimerEvents, "rewards" | "bits" | "kicks">, label: string][] = [
         ["subscribe", t("app.timers.subscribe")],
         ["subscribePrime", t("app.timers.subscribePrime")],
         ["subscribeTier2", t("app.timers.subscribeTier2")],
         ["subscribeTier3", t("app.timers.subscribeTier3")],
         ["subscribeGifted", t("app.timers.subscribeGifted")],
         ["tip", t("app.timers.tip")],
-        ["bits", t("app.timers.bits")],
-        ["kicks", t("app.timers.kicks")],
         ["follow", t("app.timers.follow")],
         ["raid", t("app.timers.raid")]
     ];
@@ -266,7 +432,7 @@ function EventTimes({ timer, onChange }: Readonly<Props>) {
                 title={t("app.timers.extension")}
                 description={t("app.timers.extensionText")}
             >
-                <div className="panel-grid panel-grid--2">
+                <div className="panel-grid panel-grid--4">
                     {events.map(([key, label]) => (
                         <TimeField
                             key={key}
@@ -280,26 +446,38 @@ function EventTimes({ timer, onChange }: Readonly<Props>) {
                     ))}
                 </div>
 
-                <TimeField
-                    label={t("app.timers.maxLength")}
-                    description={t("app.timers.maxLengthText")}
-                    value={timer.maxSeconds}
-                    defaultValue={defaults.maxSeconds}
-                    onChange={maxSeconds => onChange({ maxSeconds })}
-                />
+                <div className="timer-row">
+                    <SwitchField
+                        label={t("app.timers.addWhilePaused")}
+                        value={timer.addWhilePaused}
+                        onChange={addWhilePaused => onChange({ addWhilePaused })}
+                    />
 
-                <SwitchField
-                    label={t("app.timers.addWhilePaused")}
-                    value={timer.addWhilePaused}
-                    onChange={addWhilePaused => onChange({ addWhilePaused })}
-                />
-
-                <SwitchField
-                    label={t("app.timers.addWhileIdle")}
-                    value={timer.addWhileIdle}
-                    onChange={addWhileIdle => onChange({ addWhileIdle })}
-                />
+                    <SwitchField
+                        label={t("app.timers.addWhileIdle")}
+                        value={timer.addWhileIdle}
+                        onChange={addWhileIdle => onChange({ addWhileIdle })}
+                    />
+                </div>
             </PanelSection>
+
+            <div className="timer-amounts-pair">
+                <AmountTimes
+                    title="Bits"
+                    unit="bits"
+                    value={timer.events.bits}
+                    defaultValue={defaults.events.bits}
+                    onChange={bits => change({ bits })}
+                />
+
+                <AmountTimes
+                    title="KICKs"
+                    unit="KICKs"
+                    value={timer.events.kicks}
+                    defaultValue={defaults.events.kicks}
+                    onChange={kicks => change({ kicks })}
+                />
+            </div>
 
             {[Platform.Twitch, Platform.Kick].map(platform => (
                 <RewardTimes
@@ -392,24 +570,97 @@ function DurationFormat({
     );
 }
 
-export default function TimerSettings({ timer, others, onChange }: Readonly<Props & { others: Timer[] }>) {
+/** Uno de los diseños de su tipo, si se ha guardado alguno: se crean en /custom/timers. */
+function DesignField({
+    type,
+    value,
+    settings,
+    onChange
+}: Readonly<{ type: TimerDesignType; value: string; settings: TimersSettings; onChange: (design: string) => void }>) {
+    const custom = getTimerCustom(settings, type);
+    if (!settings.custom[type]) return null;
+
+    const { designs, current } = getDesigns(custom);
+    const standard = t("app.customDesigns.standard");
+
+    return (
+        <PanelField
+            label={t("app.timers.design")}
+            className="panel-field--select"
+        >
+            <Select
+                label={t("app.timers.design")}
+                value={value === STANDARD_DESIGN || designs.some(({ id }) => id === value) ? value : ""}
+                options={[
+                    {
+                        value: "",
+                        label: t("app.timers.designOfType", {
+                            name: custom.isCustom ? getDesignName(current, designs) : standard
+                        }),
+                        icon: custom.isCustom ? DESIGN_ICONS.custom : DESIGN_ICONS.standard
+                    },
+                    { value: STANDARD_DESIGN, label: standard, icon: DESIGN_ICONS.standard },
+                    ...designs.map(design => ({
+                        value: design.id,
+                        label: getDesignName(design, designs),
+                        icon: DESIGN_ICONS.custom
+                    }))
+                ]}
+                onChange={onChange}
+            />
+        </PanelField>
+    );
+}
+
+interface SettingsProps extends Props {
+    others: Timer[];
+    settings: TimersSettings;
+}
+
+export default function TimerSettings({ timer, others, settings, onChange }: Readonly<SettingsProps>) {
     const zones = useMemo(() => getTimeZoneOptions(timer.timeZone), [timer.timeZone]);
     const defaults = getTimerDefaults(timer.kind);
     const control = `${AppConfig.web}/api/timers/${timer.slug}`;
 
     const extensible = timer.kind === "extensible";
+    const pomodoro = timer.kind === "pomodoro";
+
+    const sounds = useSounds();
 
     const changeElapsed = (values: Partial<TimerView>) => onChange({ elapsed: { ...timer.elapsed, ...values } });
 
-    const urls = [...(canRun(timer.kind) ? [[t("app.timers.startOrPause"), "toggle"]] : []), [t("app.timers.reset"), "reset"]];
+    const timeZone = (
+        <PanelField
+            label={t("app.timers.timeZone")}
+            reset={{
+                value: timer.timeZone,
+                defaultValue: defaults.timeZone,
+                onReset: () => onChange({ timeZone: defaults.timeZone })
+            }}
+        >
+            <Select
+                label={t("app.timers.timeZone")}
+                value={timer.timeZone}
+                options={zones}
+                searchable
+                onChange={timeZone => onChange({ timeZone })}
+            />
+        </PanelField>
+    );
+
+    const urls = [
+        ...(canRun(timer.kind) ? [[t("app.timers.startOrPause"), "toggle"]] : []),
+        [t("app.timers.reset"), "reset"],
+        ...(pomodoro ? [[t("app.timers.nextSection"), "next"]] : [])
+    ];
 
     return (
         <>
             <PanelSection
                 title={t("app.timers.general")}
-                actions={!extensible && <CustomCodeLink overlay={`timers?id=${timer.id}`} />}
+                actions={!extensible && <CustomCodeLink overlay={`timers?type=${timer.kind}`} />}
             >
-                <div className="panel-row">
+                <div className="timer-row">
                     <TextField
                         label={t("app.timers.name")}
                         value={timer.name}
@@ -422,77 +673,123 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                     >
                         <Select
                             value={timer.kind}
-                            options={TIMER_KINDS.map(kind => ({ value: kind, label: getTimerKindName(kind) }))}
-                            onChange={kind => onChange({ kind })}
+                            options={TIMER_KINDS.map(kind => ({
+                                value: kind,
+                                label: getTimerKindName(kind),
+                                icon: TIMER_ICONS[kind]
+                            }))}
+                            onChange={kind =>
+                                onChange({
+                                    kind,
+                                    design: "",
+                                    ...(kind === "pomodoro" && timer.sections.length === 0 && { sections: getDefaultSections() })
+                                })
+                            }
                         />
                     </PanelField>
+
+                    {timer.kind === "countdown" && (
+                        <TimeField
+                            label={t("app.timers.length")}
+                            description={null}
+                            value={timer.seconds}
+                            defaultValue={defaults.seconds}
+                            onChange={seconds => onChange({ seconds })}
+                        />
+                    )}
+
+                    {timer.kind === "clock" && timeZone}
                 </div>
 
-                <SlugField
-                    timer={timer}
-                    others={others}
-                    onChange={onChange}
-                />
+                {extensible && (
+                    <div className="timer-row">
+                        <TimeField
+                            label={t("app.timers.startingLength")}
+                            value={timer.seconds}
+                            defaultValue={defaults.seconds}
+                            onChange={seconds => onChange({ seconds })}
+                        />
 
-                {countsDown(timer.kind) && (
-                    <TimeField
-                        label={timer.kind === "extensible" ? t("app.timers.startingLength") : t("app.timers.length")}
-                        value={timer.seconds}
-                        defaultValue={defaults.seconds}
-                        onChange={seconds => onChange({ seconds })}
-                    />
+                        <TimeField
+                            label={t("app.timers.maxLength")}
+                            description={t("app.timers.maxLengthText")}
+                            value={timer.maxSeconds}
+                            defaultValue={defaults.maxSeconds}
+                            onChange={maxSeconds => onChange({ maxSeconds })}
+                        />
+                    </div>
                 )}
 
                 {timer.kind === "until" && (
-                    <>
-                        <div className="panel-row">
-                            <TextField
-                                label={t("app.event.date")}
-                                type="date"
-                                value={timer.date}
-                                defaultValue={defaults.date}
-                                onChange={date => onChange({ date })}
-                            />
-
-                            <TextField
-                                label={t("app.event.time")}
-                                type="time"
-                                value={timer.time}
-                                defaultValue={defaults.time}
-                                onChange={time => onChange({ time })}
-                            />
-                        </div>
-
-                        <p className="panel-field__description">{t("app.timers.dateText")}</p>
-                    </>
-                )}
-
-                {(timer.kind === "until" || timer.kind === "clock") && (
-                    <PanelField
-                        label={t("app.timers.timeZone")}
-                        reset={{
-                            value: timer.timeZone,
-                            defaultValue: defaults.timeZone,
-                            onReset: () => onChange({ timeZone: defaults.timeZone })
-                        }}
-                    >
-                        <Select
-                            label={t("app.timers.timeZone")}
-                            value={timer.timeZone}
-                            options={zones}
-                            searchable
-                            onChange={timeZone => onChange({ timeZone })}
+                    <div className="timer-row">
+                        <TextField
+                            label={t("app.event.date")}
+                            description={t("app.timers.dateText")}
+                            type="date"
+                            value={timer.date}
+                            defaultValue={defaults.date}
+                            onChange={date => onChange({ date })}
                         />
-                    </PanelField>
+
+                        <TextField
+                            label={t("app.event.time")}
+                            type="time"
+                            value={timer.time}
+                            defaultValue={defaults.time}
+                            onChange={time => onChange({ time })}
+                        />
+
+                        {timeZone}
+                    </div>
                 )}
 
-                {timer.kind !== "clock" && (
-                    <StepsField
+                <div className="timer-row">
+                    <SlugField
                         timer={timer}
+                        others={others}
                         onChange={onChange}
                     />
-                )}
+
+                    {timer.kind !== "clock" && (
+                        <StepsField
+                            timer={timer}
+                            onChange={onChange}
+                        />
+                    )}
+                </div>
             </PanelSection>
+
+            {pomodoro && (
+                <PomodoroSettings
+                    timer={timer}
+                    sounds={sounds}
+                    onChange={onChange}
+                />
+            )}
+
+            {((countsDown(timer.kind) && !pomodoro) || timer.kind === "until") && (
+                <PanelSection
+                    title={t("app.timers.sound")}
+                    description={t("app.timers.soundText")}
+                >
+                    <div className="timer-row">
+                        <SwitchField
+                            label={t("app.timers.soundOn")}
+                            value={timer.playSound}
+                            onChange={playSound => onChange({ playSound })}
+                        />
+
+                        {timer.playSound && (
+                            <SoundField
+                                label={t("app.timers.sound")}
+                                value={timer}
+                                sounds={sounds}
+                                onChange={onChange}
+                            />
+                        )}
+                    </div>
+                </PanelSection>
+            )}
 
             {timer.kind === "extensible" && (
                 <EventTimes
@@ -503,13 +800,20 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
 
             <FontStyleField
                 title={extensible ? t("app.timers.remainingTime") : t("app.timers.textStyle")}
-                actions={extensible && <CustomCodeLink overlay={`timers?id=${timer.id}`} />}
+                actions={extensible && <CustomCodeLink overlay="timers?type=extensible" />}
                 value={timer.style}
                 defaultValue={defaults.style}
                 onChange={values => onChange({ style: { ...timer.style, ...values } })}
                 colorKey="color"
                 showAlign
             >
+                <DesignField
+                    type={timer.kind}
+                    value={timer.design}
+                    settings={settings}
+                    onChange={design => onChange({ design })}
+                />
+
                 {timer.kind === "clock" ? (
                     <ClockFormat
                         timer={timer}
@@ -523,35 +827,60 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                             onChange={format => onChange({ format })}
                         />
 
-                        {timer.kind !== "stopwatch" && (
-                            <TextField
-                                label={t("app.event.textWhenItEnds")}
-                                placeholder={t("app.timers.finishedTextHelp")}
-                                value={timer.finishedText}
-                                defaultValue={defaults.finishedText}
-                                onChange={finishedText => onChange({ finishedText })}
+                        <div className="timer-row">
+                            {timer.kind !== "stopwatch" && (
+                                <TextField
+                                    label={t("app.event.textWhenItEnds")}
+                                    placeholder={t("app.timers.finishedTextHelp")}
+                                    value={timer.finishedText}
+                                    defaultValue={defaults.finishedText}
+                                    onChange={finishedText => onChange({ finishedText })}
+                                />
+                            )}
+
+                            <SwitchField
+                                label={t("app.timers.showAdded")}
+                                value={timer.showAdded}
+                                onChange={showAdded => onChange({ showAdded })}
                             />
-                        )}
+                        </div>
+                    </>
+                )}
+
+                {pomodoro && (
+                    <div className="timer-row">
+                        <SwitchField
+                            label={t("app.timers.showSection")}
+                            value={timer.showSection}
+                            onChange={showSection => onChange({ showSection })}
+                        />
 
                         <SwitchField
-                            label={t("app.timers.showAdded")}
-                            value={timer.showAdded}
-                            onChange={showAdded => onChange({ showAdded })}
+                            label={t("app.timers.showCycle")}
+                            value={timer.showCycle}
+                            onChange={showCycle => onChange({ showCycle })}
                         />
-                    </>
+                    </div>
                 )}
             </FontStyleField>
 
             {extensible && (
                 <FontStyleField
                     title={t("app.timers.elapsedTime")}
-                    actions={<CustomCodeLink overlay={`timers?id=${timer.id}&view=elapsed`} />}
+                    actions={<CustomCodeLink overlay="timers?type=elapsed" />}
                     value={timer.elapsed.style}
                     defaultValue={defaults.elapsed.style}
                     onChange={values => changeElapsed({ style: { ...timer.elapsed.style, ...values } })}
                     colorKey="color"
                     showAlign
                 >
+                    <DesignField
+                        type="elapsed"
+                        value={timer.elapsed.design}
+                        settings={settings}
+                        onChange={design => changeElapsed({ design })}
+                    />
+
                     <DurationFormat
                         value={timer.elapsed.format}
                         defaultValue={defaults.elapsed.format}

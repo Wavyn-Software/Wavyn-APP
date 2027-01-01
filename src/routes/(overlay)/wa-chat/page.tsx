@@ -15,6 +15,7 @@ import useFont from "@/hooks/useFont";
 
 import { getAuthorColor, getReadableAuthorColor } from "@wavyn/core/lib/colors";
 import CustomOverlayRenderer, { CustomOverlayStyle } from "@/components/CustomOverlay/CustomOverlayRenderer";
+import { isEventOnly } from "@/shared/models/ChatEventSettings";
 import { customChatData } from "@/lib/customChatData";
 
 export default function WaChatOverlay() {
@@ -148,79 +149,89 @@ export default function WaChatOverlay() {
                                                     } as CSSProperties
                                                 }
                                             >
-                                                <ChatEventHeader event={message.event} />
+                                                <ChatEventHeader
+                                                    event={message.event}
+                                                    font={settings.messageStyle}
+                                                    alone={isEventOnly(message)}
+                                                />
 
-                                                <div className="wa-chat-author">
-                                                    <SourceBadge
-                                                        message={message}
-                                                        className="wa-chat-badge"
-                                                        height={
-                                                            message.isBroadcaster
-                                                                ? settings.broadcasterBadgeHeight
-                                                                : settings.viewerBadgeHeight
-                                                        }
-                                                    />
-
-                                                    {message.badges?.map(badge =>
-                                                        badge.imageUrl ? (
-                                                            <img
-                                                                key={badge.id}
-                                                                src={badge.imageUrl}
-                                                                alt=""
+                                                {!isEventOnly(message) && (
+                                                    <>
+                                                        <div className="wa-chat-author">
+                                                            <SourceBadge
+                                                                message={message}
                                                                 className="wa-chat-badge"
-                                                                style={{
-                                                                    height: message.isBroadcaster
-                                                                        ? `${settings.broadcasterBadgeHeight}px`
-                                                                        : `${settings.viewerBadgeHeight}px`
-                                                                }}
+                                                                height={
+                                                                    message.isBroadcaster
+                                                                        ? settings.broadcasterBadgeHeight
+                                                                        : settings.viewerBadgeHeight
+                                                                }
                                                             />
-                                                        ) : null
-                                                    )}
 
-                                                    <strong
-                                                        style={{
-                                                            color: authorColor,
-                                                            fontSize: `${settings.authorStyle.fontSize}px`,
-                                                            lineHeight: `${settings.authorStyle.fontSize + 4}px`,
-                                                            fontFamily: settings.authorStyle.fontFamily,
-                                                            fontWeight: settings.authorStyle.fontWeight
-                                                        }}
-                                                    >
-                                                        {message.user.displayName}
-                                                    </strong>
-                                                </div>
+                                                            {message.badges?.map(badge =>
+                                                                badge.imageUrl ? (
+                                                                    <img
+                                                                        key={badge.id}
+                                                                        src={badge.imageUrl}
+                                                                        alt=""
+                                                                        className="wa-chat-badge"
+                                                                        style={{
+                                                                            height: message.isBroadcaster
+                                                                                ? `${settings.broadcasterBadgeHeight}px`
+                                                                                : `${settings.viewerBadgeHeight}px`
+                                                                        }}
+                                                                    />
+                                                                ) : null
+                                                            )}
 
-                                                <div
-                                                    className="wa-chat-message-content"
-                                                    style={{
-                                                        fontSize: `${settings.messageStyle.fontSize}px`,
-                                                        lineHeight: `${settings.messageStyle.fontSize + 4}px`,
-                                                        fontFamily: settings.messageStyle.fontFamily,
-                                                        fontWeight: settings.messageStyle.fontWeight,
-                                                        color: settings.messageStyle.fontColor,
-                                                        paddingTop: message.isEmoteType ? "5px" : "0px",
-                                                        justifyContent: message.isEmoteType ? "center" : "flex-start"
-                                                    }}
-                                                >
-                                                    {message.fragments?.map((fragment, index) =>
-                                                        fragment.type === "emote" ? (
-                                                            <img
-                                                                key={`${message.id}-fragment-${index}`}
-                                                                src={fragment.imageUrl}
-                                                                alt={fragment.text ?? ""}
-                                                                title={fragment.text ?? undefined}
-                                                                className="wa-chat-emote"
+                                                            <strong
                                                                 style={{
-                                                                    height: message.isEmoteType
-                                                                        ? `${settings.emoteTypeImageHeight}px`
-                                                                        : `${settings.imageHeight}px`
+                                                                    color: authorColor,
+                                                                    fontSize: `${settings.authorStyle.fontSize}px`,
+                                                                    lineHeight: `${settings.authorStyle.fontSize + 4}px`,
+                                                                    fontFamily: settings.authorStyle.fontFamily,
+                                                                    fontWeight: settings.authorStyle.fontWeight
                                                                 }}
-                                                            />
-                                                        ) : (
-                                                            <span key={`${message.id}-fragment-${index}`}>{fragment.text}</span>
-                                                        )
-                                                    )}
-                                                </div>
+                                                            >
+                                                                {message.user.displayName}
+                                                            </strong>
+                                                        </div>
+
+                                                        <div
+                                                            className="wa-chat-message-content"
+                                                            style={{
+                                                                fontSize: `${settings.messageStyle.fontSize}px`,
+                                                                lineHeight: `${settings.messageStyle.fontSize + 4}px`,
+                                                                fontFamily: settings.messageStyle.fontFamily,
+                                                                fontWeight: settings.messageStyle.fontWeight,
+                                                                color: settings.messageStyle.fontColor,
+                                                                paddingTop: message.isEmoteType ? "5px" : "0px",
+                                                                justifyContent: message.isEmoteType ? "center" : "flex-start"
+                                                            }}
+                                                        >
+                                                            {message.fragments?.map((fragment, index) =>
+                                                                fragment.type === "emote" ? (
+                                                                    <img
+                                                                        key={`${message.id}-fragment-${index}`}
+                                                                        src={fragment.imageUrl}
+                                                                        alt={fragment.text ?? ""}
+                                                                        title={fragment.text ?? undefined}
+                                                                        className="wa-chat-emote"
+                                                                        style={{
+                                                                            height: message.isEmoteType
+                                                                                ? `${settings.emoteTypeImageHeight}px`
+                                                                                : `${settings.imageHeight}px`
+                                                                        }}
+                                                                    />
+                                                                ) : (
+                                                                    <span key={`${message.id}-fragment-${index}`}>
+                                                                        {fragment.text}
+                                                                    </span>
+                                                                )
+                                                            )}
+                                                        </div>
+                                                    </>
+                                                )}
                                             </BubbleContent>
                                         </Bubble>
                                     </>

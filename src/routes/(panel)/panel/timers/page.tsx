@@ -8,7 +8,8 @@ import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
 
 import PanelPage from "@/components/Panel/PanelPage";
-import TimerCard, { TIMER_ICONS } from "@/components/Timers/TimerCard";
+import TimerCard from "@/components/Timers/TimerCard";
+import { TIMER_ICONS } from "@/lib/selectIcons";
 import TimerSettings from "@/components/Timers/TimerSettings";
 
 import { AppConfig } from "@/config/app";
@@ -18,7 +19,7 @@ import useTimers from "@/hooks/useTimers";
 import {
     createTimer,
     getTimerKindName,
-    readTimer,
+    readTimersSettings,
     TIMER_KINDS,
     type Timer,
     type TimerKind
@@ -30,22 +31,28 @@ export default function TimersPanel() {
     const state = useTimers();
     const [open, setOpen] = useState<string | null>(null);
 
-    const timers = settings.timers.map(readTimer);
+    const current = readTimersSettings(settings);
+    const { timers } = current;
 
     const texts: Record<TimerKind, string> = {
         stopwatch: t("app.timers.stopwatchText"),
         countdown: t("app.timers.countdownText"),
         until: t("app.timers.untilText"),
         clock: t("app.timers.clockText"),
-        extensible: t("app.timers.extensibleText")
+        extensible: t("app.timers.extensibleText"),
+        pomodoro: t("app.timers.pomodoroText")
     };
 
     function updateList(update: (timers: Timer[]) => Timer[]) {
-        setSettings(current => ({ ...current, timers: update(current.timers) }));
+        setSettings(saved => {
+            const current = readTimersSettings(saved);
+
+            return { ...current, timers: update(current.timers) };
+        });
     }
 
     const update = (id: string, values: Partial<Timer>) =>
-        updateList(list => list.map(timer => (timer.id === id ? { ...readTimer(timer), ...values } : timer)));
+        updateList(list => list.map(timer => (timer.id === id ? { ...timer, ...values } : timer)));
 
     function add(kind: TimerKind) {
         const timer = createTimer(kind, timers);
@@ -86,6 +93,7 @@ export default function TimersPanel() {
                                 <TimerSettings
                                     timer={timer}
                                     others={timers.filter(item => item.id !== timer.id)}
+                                    settings={current}
                                     onChange={values => update(timer.id, values)}
                                 />
                             </TimerCard>

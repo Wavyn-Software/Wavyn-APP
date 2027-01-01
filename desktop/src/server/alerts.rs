@@ -312,6 +312,19 @@ fn resolve_variant<'a>(
     resolve_threshold(&sorted, value).unwrap_or(default)
 }
 
+/// A reward of the points left without an alert in the general variant (`mutedRewards`), whatever its own variant says.
+fn is_muted(default: &Value, payload: &Value) -> bool {
+    payload
+        .get("rewardId")
+        .filter(|id| id.is_string())
+        .is_some_and(|id| {
+            default
+                .get("mutedRewards")
+                .and_then(Value::as_array)
+                .is_some_and(|muted| muted.contains(id))
+        })
+}
+
 pub struct Resolved {
     pub enabled: String,
     pub variant_enabled: bool,
@@ -363,6 +376,7 @@ pub fn resolve_settings(platform: &str, definition: &Definition, payload: &Value
         raw.insert(format!("{key}.data"), data);
     }
     let (default, variants) = alert_settings(definition.id, &raw, &key);
+    let muted = is_muted(&default, payload);
 
     let variant = match definition.field {
         Some(field) => {
@@ -407,7 +421,7 @@ pub fn resolve_settings(platform: &str, definition: &Definition, payload: &Value
     };
     Resolved {
         enabled: settings::get(&format!("{key}.enabled")).unwrap_or_else(|| "true".into()),
-        variant_enabled: variant.get("enabled") != Some(&Value::Bool(false)),
+        variant_enabled: !muted && variant.get("enabled") != Some(&Value::Bool(false)),
         duration: settings::get(&format!("{key}.duration")).unwrap_or_else(|| "5000".into()),
         priority: settings::get(&format!("{key}.priority")).unwrap_or_else(|| "0".into()),
         title: variant.get("title").cloned().unwrap_or(Value::Null),
@@ -1223,6 +1237,15 @@ mod tests {
             "¡Pepe lleva 3 meses!"
         );
         assert_eq!(render(&json!("{a\n}"), &context), "{a\n}");
+    }
+
+    #[test]
+    fn the_rewards_without_an_alert() {
+        let general = json!({ "id": "default", "mutedRewards": ["r1"] });
+        assert!(is_muted(&general, &json!({ "rewardId": "r1" })));
+        assert!(!is_muted(&general, &json!({ "rewardId": "r2" })));
+        assert!(!is_muted(&general, &json!({ "bits": 100 })));
+        assert!(!is_muted(&json!({}), &json!({ "rewardId": "r1" })));
     }
 
     #[test]

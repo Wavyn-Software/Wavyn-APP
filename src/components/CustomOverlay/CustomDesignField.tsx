@@ -13,11 +13,14 @@ import {
     type CustomDesign,
     type CustomDesigns,
     type CustomDesignsChange,
+    getDesignName,
     getDesigns,
     removeDesign,
     renameDesign,
     selectDesign
 } from "@/shared/models/customDesigns";
+
+import { DESIGN_ICONS } from "@/lib/selectIcons";
 
 interface Props {
     custom: CustomDesigns;
@@ -37,8 +40,7 @@ export default function CustomDesignField({ custom, enabled, onChange }: Readonl
 
     const { designs, current } = getDesigns(custom);
 
-    const label = (design: CustomDesign) =>
-        design.name.trim() || t("app.customDesigns.design", { number: designs.findIndex(({ id }) => id === design.id) + 1 });
+    const label = (design: CustomDesign) => getDesignName(design, designs);
 
     function add(design: Omit<CustomDesign, "id">) {
         onChange(addDesign(custom, { ...design, id: crypto.randomUUID() }), true);
@@ -62,8 +64,8 @@ export default function CustomDesignField({ custom, enabled, onChange }: Readonl
                     label={t("app.customDesigns.designInUse")}
                     value={enabled ? current.id : STANDARD}
                     options={[
-                        { value: STANDARD, label: t("app.customDesigns.standard") },
-                        ...designs.map(design => ({ value: design.id, label: label(design) }))
+                        { value: STANDARD, label: t("app.customDesigns.standard"), icon: DESIGN_ICONS.standard },
+                        ...designs.map(design => ({ value: design.id, label: label(design), icon: DESIGN_ICONS.custom }))
                     ]}
                     onChange={id => (id === STANDARD ? onChange({}, false) : onChange(selectDesign(custom, id), true))}
                 />

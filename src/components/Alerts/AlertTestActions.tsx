@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { t } from "@wavyn/core/i18n";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS } from "@/lib/eventIcons";
+import { randomItem, randomUsername } from "@/lib/randomUsername";
 import StreamElementsEventType from "@/shared/alerts/StreamElementsEventType";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
@@ -70,66 +71,6 @@ interface Props {
     redemption(user: UserData, options: RedemptionOptions): void;
 
     kicks(user: UserData, options: KicksOptions): void;
-}
-
-const usernamePrefixes = [
-    "Shadow",
-    "Dark",
-    "Neo",
-    "Pixel",
-    "Ghost",
-    "Nova",
-    "Frost",
-    "Fire",
-    "Cyber",
-    "Royal",
-    "Epic",
-    "Night",
-    "Wolf",
-    "Storm",
-    "Dragon",
-    "Raven",
-    "Toxic",
-    "Turbo",
-    "Lucky",
-    "Crazy"
-];
-
-const usernameNames = [
-    "Gamer",
-    "Player",
-    "Hunter",
-    "Knight",
-    "Ninja",
-    "Wizard",
-    "Panda",
-    "Fox",
-    "Wolf",
-    "Dragon",
-    "Phoenix",
-    "Viking",
-    "Samurai",
-    "Guardian",
-    "Legend",
-    "Master",
-    "Rider",
-    "Sniper",
-    "Warrior",
-    "Streamer"
-];
-
-function randomItem<T>(items: T[]): T {
-    return items[Math.floor(Math.random() * items.length)];
-}
-
-function randomUsername() {
-    const prefix = randomItem(usernamePrefixes);
-    const name = randomItem(usernameNames);
-    const number = Math.floor(Math.random() * 9999);
-    const separators = ["", "_"];
-    const separator = randomItem(separators);
-
-    return `${prefix}${separator}${name}${number}`;
 }
 
 const userMessage = () => t("app.alertTestActions.thisIsAMessageSentBy");

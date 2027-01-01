@@ -26,6 +26,8 @@ import { useFontStyles } from "@/hooks/useFont";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 
 import type { Prediction } from "@wavyn/core/shared/Polls";
+import { commonPollData, numbered } from "@/lib/customPollsData";
+
 import type { PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -175,6 +177,34 @@ function customPrediction(prediction: Prediction, now: number, phase: Phase, set
     };
 }
 
+/** Con los nombres cortos de las variables: {{question}}, {{option1}}, {{percentage1}}... */
+function customPredictionData(prediction: ReturnType<typeof customPrediction> | null) {
+    if (!prediction) return { prediction };
+
+    const { outcomes, total, window: duration } = prediction;
+    const winner = outcomes.find(outcome => outcome.winner);
+    const odds = (points: number | null) => (total && points ? (total / points).toFixed(2) : "");
+
+    return {
+        ...commonPollData(outcomes, { ...prediction, duration }, outcome => outcome.points),
+        status: prediction.statusText,
+        time_left: prediction.phase === "live" ? formatTime(prediction.remaining) : "",
+        total_points: total ?? "",
+        total_users: prediction.resultsHidden ? "" : outcomes.reduce((sum, outcome) => sum + (outcome.users ?? 0), 0),
+        winner_points: winner?.points ?? "",
+        winner_users: winner?.users ?? "",
+        winner_odds: odds(winner?.points ?? null),
+        winner_color: winner?.colorHex ?? "",
+        ...numbered(outcomes, {
+            points: outcome => outcome.points,
+            users: outcome => outcome.users,
+            odds: outcome => odds(outcome.points),
+            color: outcome => outcome.colorHex
+        }),
+        prediction
+    };
+}
+
 /** La predicción de Twitch en curso, lo apostado al cerrarse las apuestas y el ganador al resolverse. */
 export default function PredictionsOverlay() {
     const { settings, loading, updateFromServer } = useOverlaySettingsOf("predictions");
@@ -198,7 +228,7 @@ export default function PredictionsOverlay() {
                     type="predictions"
                     settings={settings.custom}
                     live
-                    data={{ prediction: phase && prediction ? customPrediction(prediction, now, phase, settings) : null }}
+                    data={customPredictionData(phase && prediction ? customPrediction(prediction, now, phase, settings) : null)}
                 />
             </main>
         );

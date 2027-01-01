@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::{
     BACKEND, KICK, PLATFORMS, TWITCH, UserError, YOUTUBE, alerts, chat, commands, db, host, http,
     is_platform, js, kick, oauth, pages, programs, redemptions, settings, status, storage,
-    streamelements, timers, twitch, update, viewer, youtube,
+    streamelements, timers, tts, twitch, update, viewer, youtube,
 };
 
 type Params = Query<std::collections::HashMap<String, String>>;
@@ -100,6 +100,17 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route(
             "/api/twitch/unban-requests",
             get(unban_requests_get).put(unban_requests_put),
+        )
+        .route(
+            "/api/twitch/chatters",
+            get(async || match twitch::chatters().await {
+                Ok(chatters) => no_store(json_ok(chatters)),
+                Err(e) => twitch_error("[Twitch Chatters API]", e),
+            }),
+        )
+        .route(
+            "/api/viewers",
+            get(async || no_store(json_ok(super::viewers::count().await))),
         )
         .route(
             "/api/twitch/blocked-terms",
@@ -191,7 +202,7 @@ fn bad_request(message: &str) -> Response {
 
 const OVERLAYS: &str = include_str!("generated/overlays.json");
 
-const OVERLAY_ROUTES: [(&str, &str); 13] = [
+const OVERLAY_ROUTES: [(&str, &str); 14] = [
     ("chat", "/api/chat/settings"),
     ("wa-chat", "/api/wa-chat/settings"),
     ("lineal-chat", "/api/lineal-chat/settings"),
@@ -199,6 +210,7 @@ const OVERLAY_ROUTES: [(&str, &str); 13] = [
     ("vertical-chat", "/api/vertical-chat/settings"),
     ("event", "/api/event"),
     ("timers", "/api/timers/settings"),
+    (tts::OVERLAY, "/api/tts/settings"),
     ("social-media", "/api/social-media"),
     ("polls", "/api/polls/settings"),
     ("predictions", "/api/predictions/settings"),
@@ -299,7 +311,7 @@ fn normalize_social_media(mut settings: Value) -> Value {
     settings
 }
 
-fn overlay_read(id: &str) -> Value {
+pub fn overlay_read(id: &str) -> Value {
     let (key, defaults) = overlay(id);
     let Some(stored) =
         settings::get_non_empty(&key).and_then(|v| serde_json::from_str::<Value>(&v).ok())
@@ -326,6 +338,9 @@ async fn overlay_put(id: &'static str, body: Bytes) -> Response {
     settings::set_logged(&key, &merged.to_string());
     if id == "timers" {
         timers::settings_changed();
+    }
+    if id == tts::OVERLAY {
+        tts::changed();
     }
     json_ok(json!({ "ok": true, "settings": merged }))
 }
