@@ -15,7 +15,6 @@ import { Platform } from "@wavyn/core/shared/Platform";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 import FontStyleField from "@/components/Panel/FontStyleField";
-import { getTimerUrl } from "@/components/Timers/TimerCard";
 
 import { AppConfig } from "@/config/app";
 import useChannelRewards from "@/hooks/useChannelRewards";
@@ -28,15 +27,14 @@ import {
     getTimerKindName,
     isSlugTaken,
     MAX_TIMER_STEPS,
-    TIMER_FORMATS,
     TIMER_KINDS,
     type Timer,
     type TimerEvents,
-    type TimerFormat,
-    type TimerReward
+    type TimerReward,
+    type TimerView
 } from "@/shared/models/TimersSettings";
 
-import { canRun, CLOCK_VARIABLES, countsDown, formatClock, MAX_SECONDS } from "@/lib/timers";
+import { canRun, CLOCK_VARIABLES, countsDown, DURATION_VARIABLES, formatClock, MAX_SECONDS } from "@/lib/timers";
 import { getTimeZoneOptions } from "@/lib/timeZones";
 
 const DATE_VARIABLES = ["{Ds}", "{d}", "{dd}", "{mm}", "{mmm}", "{aa}", "{aaaa}"];
@@ -352,18 +350,56 @@ function ClockFormat({ timer, onChange }: Readonly<Props>) {
     );
 }
 
+/** El formato de un tiempo, con sus variables. */
+function DurationFormat({
+    value,
+    defaultValue,
+    onChange
+}: Readonly<{ value: string; defaultValue: string; onChange: (format: string) => void }>) {
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const two = (unit: string) => t("app.timers.withTwoDigits", { unit });
+    const names: Record<string, string> = {
+        "{d}": t("app.timers.days"),
+        "{hh}": two(t("app.timers.hours")),
+        "{h}": t("app.timers.hours"),
+        "{min}": two(t("app.timers.minutes")),
+        "{m}": t("app.timers.minutes"),
+        "{seg}": two(t("app.timers.seconds")),
+        "{s}": t("app.timers.seconds"),
+        "{dec}": t("app.timers.tenths"),
+        "{mil}": t("app.timers.thousandths")
+    };
+
+    return (
+        <>
+            <TextField
+                label={t("app.timers.format")}
+                description={t("app.timers.formatText")}
+                value={value}
+                defaultValue={defaultValue}
+                inputRef={inputRef}
+                onChange={onChange}
+            />
+
+            <VariableChips
+                variables={DURATION_VARIABLES}
+                describe={variable => names[variable]}
+                inputRef={inputRef}
+                onChange={onChange}
+            />
+        </>
+    );
+}
+
 export default function TimerSettings({ timer, others, onChange }: Readonly<Props & { others: Timer[] }>) {
     const zones = useMemo(() => getTimeZoneOptions(timer.timeZone), [timer.timeZone]);
     const defaults = getTimerDefaults(timer.kind);
     const control = `${AppConfig.web}/api/timers/${timer.slug}`;
 
-    const formats: Record<TimerFormat, string> = {
-        auto: t("app.timers.formatAuto"),
-        days: t("app.timers.formatDays"),
-        hours: t("app.timers.formatHours"),
-        minutes: t("app.timers.formatMinutes"),
-        seconds: t("app.timers.formatSeconds")
-    };
+    const extensible = timer.kind === "extensible";
+
+    const changeElapsed = (values: Partial<TimerView>) => onChange({ elapsed: { ...timer.elapsed, ...values } });
 
     const urls = [...(canRun(timer.kind) ? [[t("app.timers.startOrPause"), "toggle"]] : []), [t("app.timers.reset"), "reset"]];
 
@@ -371,7 +407,7 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
         <>
             <PanelSection
                 title={t("app.timers.general")}
-                actions={<CustomCodeLink overlay={`timers?id=${timer.id}`} />}
+                actions={!extensible && <CustomCodeLink overlay={`timers?id=${timer.id}`} />}
             >
                 <div className="panel-row">
                     <TextField
@@ -466,7 +502,8 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
             )}
 
             <FontStyleField
-                title={t("app.timers.textStyle")}
+                title={extensible ? t("app.timers.remainingTime") : t("app.timers.textStyle")}
+                actions={extensible && <CustomCodeLink overlay={`timers?id=${timer.id}`} />}
                 value={timer.style}
                 defaultValue={defaults.style}
                 onChange={values => onChange({ style: { ...timer.style, ...values } })}
@@ -480,33 +517,11 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                     />
                 ) : (
                     <>
-                        <div className="panel-row">
-                            <PanelField
-                                label={t("app.timers.format")}
-                                className="panel-field--select"
-                            >
-                                <Select
-                                    value={timer.format}
-                                    options={TIMER_FORMATS.map(format => ({ value: format, label: formats[format] }))}
-                                    onChange={format => onChange({ format })}
-                                />
-                            </PanelField>
-
-                            <PanelField
-                                label={t("app.timers.decimals")}
-                                className="panel-field--select"
-                            >
-                                <Select<Timer["decimals"]>
-                                    value={timer.decimals}
-                                    options={[
-                                        { value: 0, label: t("app.timers.noDecimals") },
-                                        { value: 1, label: t("app.timers.tenths") },
-                                        { value: 3, label: t("app.timers.thousandths") }
-                                    ]}
-                                    onChange={decimals => onChange({ decimals })}
-                                />
-                            </PanelField>
-                        </div>
+                        <DurationFormat
+                            value={timer.format}
+                            defaultValue={defaults.format}
+                            onChange={format => onChange({ format })}
+                        />
 
                         {timer.kind !== "stopwatch" && (
                             <TextField
@@ -527,6 +542,24 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                 )}
             </FontStyleField>
 
+            {extensible && (
+                <FontStyleField
+                    title={t("app.timers.elapsedTime")}
+                    actions={<CustomCodeLink overlay={`timers?id=${timer.id}&view=elapsed`} />}
+                    value={timer.elapsed.style}
+                    defaultValue={defaults.elapsed.style}
+                    onChange={values => changeElapsed({ style: { ...timer.elapsed.style, ...values } })}
+                    colorKey="color"
+                    showAlign
+                >
+                    <DurationFormat
+                        value={timer.elapsed.format}
+                        defaultValue={defaults.elapsed.format}
+                        onChange={format => changeElapsed({ format })}
+                    />
+                </FontStyleField>
+            )}
+
             {timer.kind !== "clock" && (
                 <PanelSection
                     title={t("app.timers.control")}
@@ -546,18 +579,6 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                         ))}
 
                         <TimeUrl slug={timer.slug} />
-
-                        {timer.kind === "extensible" && (
-                            <li>
-                                <span>{t("app.timers.copyElapsedUrl")}</span>
-                                <code>{`/timers?id=${timer.slug}&view=elapsed`}</code>
-
-                                <CopyButton
-                                    value={`${getTimerUrl(timer)}&view=elapsed`}
-                                    label={t("app.timers.copyElapsedUrl")}
-                                />
-                            </li>
-                        )}
                     </ul>
                 </PanelSection>
             )}

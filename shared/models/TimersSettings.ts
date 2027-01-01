@@ -9,11 +9,6 @@ export const TIMER_KINDS = ["stopwatch", "countdown", "until", "clock", "extensi
 
 export type TimerKind = (typeof TIMER_KINDS)[number];
 
-/** Hasta qué unidad se cuenta; con `auto`, las horas y los días solo salen si hacen falta. */
-export const TIMER_FORMATS = ["auto", "days", "hours", "minutes", "seconds"] as const;
-
-export type TimerFormat = (typeof TIMER_FORMATS)[number];
-
 export interface TimerReward {
     platform: string;
     id: string;
@@ -48,7 +43,17 @@ export interface TimerStyle {
     align: HorizontalAlignment;
 }
 
-export interface Timer {
+/** Cómo se ve un tiempo en su overlay. */
+export interface TimerView {
+    /** Con las variables de `formatDuration`: «[{d}d ]{hh}:{min}:{seg}». */
+    format: string;
+    style: TimerStyle;
+
+    /** Diseño propio con HTML, CSS y JavaScript (/custom/timers). */
+    custom: CustomOverlaySettings;
+}
+
+export interface Timer extends TimerView {
     id: string;
     /** Su nombre en las direcciones (la del overlay y las de /api/timers): lo elige el usuario. */
     slug: string;
@@ -65,8 +70,6 @@ export interface Timer {
     /** De `until` y `clock`; vacía, la de este PC. */
     timeZone: string;
 
-    format: TimerFormat;
-    decimals: 0 | 1 | 3;
     /** El de la hora local (`formatClock`). */
     clockFormat: string;
     finishedText: string;
@@ -81,10 +84,8 @@ export interface Timer {
     /** Los segundos de los botones del panel que añaden y quitan tiempo, de menor a mayor. */
     steps: number[];
 
-    style: TimerStyle;
-
-    /** Diseño propio con HTML, CSS y JavaScript (/custom/timers). */
-    custom: CustomOverlaySettings;
+    /** El segundo overlay de un directo extensible, con el tiempo que lleva: tiene su propio aspecto. */
+    elapsed: TimerView;
 }
 
 export interface TimersSettings {
@@ -95,14 +96,26 @@ export const MAX_TIMER_STEPS = 6;
 
 export const DEFAULT_TIMERS_SETTINGS: TimersSettings = { timers: [] };
 
+const DEFAULT_VIEW: TimerView = {
+    format: "[{d}d ][{h}:]{min}:{seg}",
+    style: {
+        fontId: "",
+        fontFamily: "Arial",
+        fontSize: 72,
+        fontWeight: 700,
+        color: "#ffffff",
+        align: "center"
+    },
+    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
+};
+
 export const DEFAULT_TIMER: Omit<Timer, "id" | "slug" | "name" | "kind"> = {
+    ...DEFAULT_VIEW,
     visible: true,
     seconds: 300,
     date: "",
     time: "",
     timeZone: "",
-    format: "auto",
-    decimals: 0,
     clockFormat: "{hh}:{min}",
     finishedText: "",
     events: {
@@ -123,20 +136,12 @@ export const DEFAULT_TIMER: Omit<Timer, "id" | "slug" | "name" | "kind"> = {
     addWhileIdle: false,
     showAdded: true,
     steps: [60, 300, 900],
-    style: {
-        fontId: "",
-        fontFamily: "Arial",
-        fontSize: 72,
-        fontWeight: 700,
-        color: "#ffffff",
-        align: "center"
-    },
-    custom: DEFAULT_CUSTOM_OVERLAY_SETTINGS
+    elapsed: { ...DEFAULT_VIEW, format: "{hh}:{min}:{seg}" }
 };
 
 const KIND_DEFAULTS: Partial<Record<TimerKind, Partial<Timer>>> = {
-    until: { format: "days" },
-    extensible: { seconds: 4 * 3600, format: "hours" }
+    until: { format: "[{d}d ]{hh}:{min}:{seg}" },
+    extensible: { seconds: 4 * 3600, format: "{hh}:{min}:{seg}" }
 };
 
 /** Los valores de un temporizador nuevo de ese tipo. */
@@ -152,17 +157,41 @@ export function getTimerKindName(kind: TimerKind) {
     }[kind];
 }
 
+/** Lo que se elegía en una lista hasta la 1.12.0, con los decimales aparte. */
+const OLD_FORMATS: Record<string, string> = {
+    auto: "[{d}d ][{h}:]{min}:{seg}",
+    days: "[{d}d ]{hh}:{min}:{seg}",
+    hours: "{hh}:{min}:{seg}",
+    minutes: "{min}:{seg}",
+    seconds: "{s}"
+};
+
+function readFormat(format: string, decimals: number | undefined) {
+    if (!Object.hasOwn(OLD_FORMATS, format)) return format;
+
+    return OLD_FORMATS[format] + (decimals === 3 ? ".{mil}" : decimals === 1 ? ".{dec}" : "");
+}
+
 /** Un temporizador guardado, con los valores que le falten (los de una versión anterior). */
-export function readTimer(timer: Timer): Timer {
+export function readTimer(saved: Timer & { decimals?: number }): Timer {
+    const { decimals, ...timer } = saved;
     const defaults = getTimerDefaults(timer.kind);
+    const format = readFormat(timer.format ?? defaults.format, decimals);
 
     return {
         ...defaults,
         ...timer,
+        format,
         slug: timer.slug || timer.id,
         events: { ...defaults.events, ...timer.events },
         style: { ...defaults.style, ...timer.style },
-        custom: { ...defaults.custom, ...timer.custom }
+        custom: { ...defaults.custom, ...timer.custom },
+        // Sin los suyos, los del otro: hasta la 1.12.0 los compartían
+        elapsed: {
+            format: timer.elapsed?.format ?? format,
+            style: { ...defaults.elapsed.style, ...(timer.elapsed?.style ?? timer.style) },
+            custom: { ...defaults.elapsed.custom, ...(timer.elapsed?.custom ?? timer.custom) }
+        }
     };
 }
 

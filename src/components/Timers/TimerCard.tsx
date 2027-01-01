@@ -44,6 +44,9 @@ export const TIMER_ICONS: Record<TimerKind, typeof Clock> = {
 
 export const getTimerUrl = (timer: Timer) => `${AppConfig.web}/timers?id=${timer.slug}`;
 
+/** El segundo overlay de un directo extensible: el tiempo que lleva, en lugar del que falta. */
+const getElapsedUrl = (timer: Timer) => `${getTimerUrl(timer)}&view=elapsed`;
+
 function getStatusName(status: TimerStatus) {
     return {
         idle: t("app.timers.idle"),
@@ -83,21 +86,53 @@ interface Props {
     children?: ReactNode;
 }
 
+/** Su tiempo. Un directo extensible tiene dos, cada uno con su overlay: el que falta y el que lleva. */
 function Value({ timer, run, offset }: Readonly<Pick<Props, "timer" | "run" | "offset">>) {
-    const now = useNow(offset, getTick(timer));
+    const now = useNow(offset, getTick(timer.kind === "extensible" ? timer.format + timer.elapsed.format : timer.format));
+    const text = getTimerText(timer, run, now);
+
+    if (timer.kind !== "extensible") {
+        return (
+            <div className="timer-card__time">
+                <strong>{text}</strong>
+            </div>
+        );
+    }
+
     const { elapsed } = getTimerTime(timer, run, now);
+    const overlays = [
+        { name: t("app.timers.remainingTime"), text, url: getTimerUrl(timer) },
+        {
+            name: t("app.timers.elapsedTime"),
+            text: formatDuration(elapsed, timer.elapsed.format),
+            url: getElapsedUrl(timer)
+        }
+    ];
 
     return (
-        <div className="timer-card__time">
-            <strong>{getTimerText(timer, run, now)}</strong>
+        <div
+            className="timer-card__overlays"
+            data-tutorial="obs"
+        >
+            {overlays.map(overlay => (
+                <div
+                    key={overlay.url}
+                    className="timer-card__overlay"
+                >
+                    <small>{overlay.name}</small>
 
-            {timer.kind === "extensible" && run && run.status !== "idle" && (
-                <small>
-                    {t("app.timers.elapsed", {
-                        time: formatDuration(elapsed, { format: "hours", decimals: 0, kind: "stopwatch" })
-                    })}
-                </small>
-            )}
+                    <div className="timer-card__time">
+                        <strong>{overlay.text}</strong>
+                    </div>
+
+                    <CopyButton
+                        value={overlay.url}
+                        label={`${t("app.timers.copyUrl")}: ${overlay.name}`}
+                    >
+                        {t("app.timers.copyUrl")}
+                    </CopyButton>
+                </div>
+            ))}
         </div>
     );
 }
@@ -235,9 +270,11 @@ export default function TimerCard({ timer, run, offset, open, onToggle, onVisibl
 
                 {runs && <span className={`timer-card__status timer-card__status--${status}`}>{getStatusName(status)}</span>}
 
-                <div data-tutorial="obs">
-                    <CopyButton value={getTimerUrl(timer)}>{t("app.timers.copyUrl")}</CopyButton>
-                </div>
+                {timer.kind !== "extensible" && (
+                    <div data-tutorial="obs">
+                        <CopyButton value={getTimerUrl(timer)}>{t("app.timers.copyUrl")}</CopyButton>
+                    </div>
+                )}
 
                 <VisibilitySwitch
                     visible={timer.visible}
