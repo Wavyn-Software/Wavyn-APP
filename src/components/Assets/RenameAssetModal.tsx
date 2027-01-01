@@ -1,8 +1,10 @@
 // src/components/Assets/RenameAssetModal.tsx
 
+import { Save, X } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 
 interface Props {
     open: boolean;
@@ -96,6 +98,7 @@ function RenameAssetDialog({
                         disabled={loading}
                         onClick={onCancel}
                     >
+                        <X size={14} />
                         {t("common.cancel")}
                     </button>
 
@@ -105,7 +108,11 @@ function RenameAssetDialog({
                         disabled={loading || name.trim() === ""}
                         onClick={handleConfirm}
                     >
-                        {loading ? t("streamInfoSection.saving") : t("kickRewardsSection.save")}
+                        <StableLabel
+                            icon={<Save size={14} />}
+                            options={[t("kickRewardsSection.save"), t("streamInfoSection.saving")]}
+                            current={loading ? 1 : 0}
+                        />
                     </button>
                 </div>
             </div>

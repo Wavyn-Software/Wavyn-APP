@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
 import IconPicker, { ICON_OPTIONS } from "@/components/Icons/IconPicker";
-import { ColorInput, NumberField, PanelField, Switch, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
+import { ColorInput, NumberField, PanelField, Switch, TimeField, VisibilitySwitch } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -117,17 +117,15 @@ export default function SocialMediaPanel() {
                 description={t("app.socialMedia.eachSocialNetworkIsShownFor")}
             >
                 <div className="panel-row">
-                    <NumberField
+                    <TimeField
                         label={t("app.socialMedia.waitingTime")}
-                        unit="s"
                         min={0}
                         max={200}
                         {...bind("waitTime")}
                     />
 
-                    <NumberField
+                    <TimeField
                         label={t("app.socialMedia.displayTime")}
-                        unit="s"
                         min={0}
                         max={200}
                         {...bind("viewTime")}

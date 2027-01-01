@@ -17,17 +17,16 @@ import {
     useLocation
 } from "react-router";
 
-import { resolveLocale, setLocale, t } from "@wavyn/core/i18n";
+import { resolveLocale, setLocale } from "@wavyn/core/i18n";
 import AppReloadListener from "@/components/Layout/AppReloadListener";
 import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
+import ErrorPage from "@/components/Layout/ErrorPage";
 import NotFoundPage from "@/components/Layout/NotFoundPage";
 import PagePresence from "@/components/Layout/PagePresence";
 import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectListener";
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
 import { ToastProvider } from "@wavyn/core/toast/ToastContext";
-import { issueUrl } from "@wavyn/core/lib/project";
-import { AppConfig } from "@/config/app";
 import getMetadata from "@/lib/getMetadata";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -144,24 +143,5 @@ export function ErrorBoundary({ error }: Readonly<{ error: unknown }>) {
 
     if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
 
-    return (
-        <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-            <h1 className="text-xl font-semibold">{t("app.error.title")}</h1>
-            <button
-                type="button"
-                className="underline"
-                onClick={() => window.location.reload()}
-            >
-                {t("app.error.reload")}
-            </button>
-            <a
-                className="underline"
-                href={issueUrl("Wavyn-APP", "bug", AppConfig.version)}
-                target="_blank"
-                rel="noreferrer"
-            >
-                {t("project.reportBug")}
-            </a>
-        </main>
-    );
+    return <ErrorPage error={error} />;
 }

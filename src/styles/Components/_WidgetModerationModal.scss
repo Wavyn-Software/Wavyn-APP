@@ -223,7 +223,7 @@
   }
 
   &__login {
-    @include button(36px);
+    @include button;
 
     margin-left: auto;
 
@@ -238,7 +238,7 @@
   }
 
   &__disconnect {
-    @include button(36px);
+    @include button;
     @include button-danger;
 
     margin-left: auto;

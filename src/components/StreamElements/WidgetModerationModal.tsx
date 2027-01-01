@@ -16,6 +16,7 @@ import { canModerate, type ModerationAction } from "@wavyn/core/lib/chat/moderat
 import { WidgetModerationCode, type WidgetModerationPlatform } from "@/components/StreamElements/widgetModerationCode";
 import type { ApplicationStatus } from "@/shared/models/ApplicationStatus";
 import type { Platform } from "@wavyn/core/shared/Platform";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import { MessageType } from "@/shared/socket/MessageType";
 import BackendConfig from "@/config/backend";
 
@@ -485,10 +486,14 @@ export default function WidgetModerationModal({
                                 onClick={disconnect}
                                 disabled={saving}
                             >
-                                <Trash2 size={14} />
-                                {saving
-                                    ? t("app.streamElementsConnectionModal.disconnecting")
-                                    : t("app.streamElementsConnectionModal.disconnect")}
+                                <StableLabel
+                                    icon={<Trash2 size={14} />}
+                                    options={[
+                                        t("app.streamElementsConnectionModal.disconnect"),
+                                        t("app.streamElementsConnectionModal.disconnecting")
+                                    ]}
+                                    current={saving ? 1 : 0}
+                                />
                             </button>
                         ) : (
                             <Link
@@ -523,13 +528,19 @@ export default function WidgetModerationModal({
                                             aria-expanded={showCode}
                                             onClick={() => setShowCode(current => !current)}
                                         >
-                                            <ChevronDown
-                                                size={14}
-                                                className={showCode ? "widget-moderation-modal__chevron--open" : ""}
+                                            <StableLabel
+                                                icon={
+                                                    <ChevronDown
+                                                        size={14}
+                                                        className={showCode ? "widget-moderation-modal__chevron--open" : ""}
+                                                    />
+                                                }
+                                                options={[
+                                                    t("app.widgetModerationModal.viewCode"),
+                                                    t("app.widgetModerationModal.hideCode")
+                                                ]}
+                                                current={showCode ? 1 : 0}
                                             />
-                                            {showCode
-                                                ? t("app.widgetModerationModal.hideCode")
-                                                : t("app.widgetModerationModal.viewCode")}
                                         </button>
 
                                         <button
@@ -537,8 +548,11 @@ export default function WidgetModerationModal({
                                             className="widget-moderation-modal__copy"
                                             onClick={copyCode}
                                         >
-                                            {copied ? <Check size={14} /> : <Copy size={14} />}
-                                            {copied ? t("common.copied") : t("app.widgetModerationModal.copyCode")}
+                                            <StableLabel
+                                                icon={copied ? <Check size={14} /> : <Copy size={14} />}
+                                                options={[t("app.widgetModerationModal.copyCode"), t("common.copied")]}
+                                                current={copied ? 1 : 0}
+                                            />
                                         </button>
                                     </div>
                                 </div>
@@ -585,8 +599,11 @@ export default function WidgetModerationModal({
                                         onClick={saveUrl}
                                         disabled={saving}
                                     >
-                                        <Save size={14} />
-                                        {saving ? t("streamInfoSection.saving") : t("kickRewardsSection.save")}
+                                        <StableLabel
+                                            icon={<Save size={14} />}
+                                            options={[t("kickRewardsSection.save"), t("streamInfoSection.saving")]}
+                                            current={saving ? 1 : 0}
+                                        />
                                     </button>
                                 </div>
                             </li>

@@ -25,6 +25,22 @@
     filter: drop-shadow(0 6px 18px rgba($primary, 0.25));
   }
 
+  &__icon {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba($danger, 0.35);
+    border-radius: 50%;
+    background: rgba($danger, 0.1);
+    color: $danger;
+    box-shadow: 0 0 60px rgba($danger, 0.18);
+  }
+
+  &--error h1 {
+    margin-top: 20px;
+  }
+
   &__code {
     margin: 12px 0 0;
     color: $primary-hover;

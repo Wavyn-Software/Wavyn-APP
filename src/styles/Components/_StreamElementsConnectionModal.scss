@@ -22,7 +22,7 @@
 
   // Botones de acción
   .button {
-    @include button(36px);
+    @include button;
   }
 
   .button-primary {
