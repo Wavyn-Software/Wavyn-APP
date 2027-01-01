@@ -300,3 +300,57 @@
     justify-content: center;
   }
 }
+
+// Los usuarios que pueden, o no, usar el texto a voz.
+.user-list {
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+
+  &__add {
+    display: flex;
+    gap: 8px;
+
+    input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  li {
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 4px 3px 10px;
+    border: 1px solid $border;
+    border-radius: 999px;
+    background: $surface-raised;
+    font-size: 12px;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    button {
+      display: inline-flex;
+      padding: 3px;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: $text-muted;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: rgba(255, 255, 255, 0.08);
+        color: $text;
+      }
+    }
+  }
+}
