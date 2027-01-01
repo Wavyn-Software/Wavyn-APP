@@ -2,8 +2,8 @@
   "series": [
     {
       "name": "1.9",
-      "versions": 20,
-      "latest": "1.9.19",
+      "versions": 21,
+      "latest": "1.9.20",
       "date": "2027-01-01"
     },
     {
