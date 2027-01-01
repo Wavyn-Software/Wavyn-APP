@@ -114,31 +114,76 @@ export function getTimerTime(timer: Timer, run: TimerRun | undefined, now: numbe
 }
 
 /** Los días, las horas, los minutos y los segundos de un tiempo. Hacia atrás se redondea hacia arriba: acaba en cero. */
-export function splitTime(ms: number, down: boolean, decimals: Timer["decimals"] = 0) {
-    const unit = SECOND / 10 ** decimals;
+export function splitTime(ms: number, down: boolean, unit = SECOND) {
     const total = (down ? Math.ceil(ms / unit) : Math.floor(ms / unit)) * unit;
 
     return {
         days: Math.floor(total / DAY),
         hours: Math.floor((total % DAY) / HOUR),
         minutes: Math.floor((total % HOUR) / MINUTE),
-        seconds: Math.floor((total % MINUTE) / SECOND),
-        fraction: decimals ? pad(Math.round((total % SECOND) / unit), decimals) : ""
+        seconds: Math.floor((total % MINUTE) / SECOND)
     };
 }
 
-export function formatDuration(ms: number, { format, decimals, kind }: Pick<Timer, "format" | "decimals" | "kind">) {
-    const { days, hours, minutes, seconds, fraction } = splitTime(ms, kind !== "stopwatch", decimals);
-    const end = fraction ? `.${fraction}` : "";
-    const allHours = days * 24 + hours;
+/** Las variables de un tiempo, de mayor a menor. */
+export const DURATION_VARIABLES = ["{d}", "{hh}", "{h}", "{min}", "{m}", "{seg}", "{s}", "{dec}", "{mil}"];
 
-    if (format === "seconds") return `${(allHours * 60 + minutes) * 60 + seconds}${end}`;
-    if (format === "minutes") return `${pad(allHours * 60 + minutes)}:${pad(seconds)}${end}`;
-    if (format === "hours") return `${pad(allHours)}:${pad(minutes)}:${pad(seconds)}${end}`;
-    if (days > 0) return `${days}d ${pad(hours)}:${pad(minutes)}:${pad(seconds)}${end}`;
-    if (format === "days") return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}${end}`;
+const DURATION_VARIABLE = /\{(d|hh|h|min|m|seg|s|dec|mil)\}/g;
 
-    return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}${end}` : `${pad(minutes)}:${pad(seconds)}${end}`;
+const UNITS: Record<string, number> = {
+    d: DAY,
+    hh: HOUR,
+    h: HOUR,
+    min: MINUTE,
+    m: MINUTE,
+    seg: SECOND,
+    s: SECOND,
+    dec: SECOND / 10,
+    mil: 1
+};
+
+const getUnits = (format: string) => Array.from(format.matchAll(DURATION_VARIABLE), match => UNITS[match[1]]);
+
+/**
+ * Un tiempo con un formato («[{d}d ]{hh}:{min}:{seg}»). La mayor unidad que tenga lleva también las que no están: sin
+ * `{d}`, las horas pasan de 24. Lo que va entre corchetes solo sale cuando el tiempo llega a la unidad que contiene.
+ */
+export function formatDuration(ms: number, format: string, down = false) {
+    const units = getUnits(format);
+
+    if (units.length === 0) return format;
+
+    const smallest = Math.min(...units);
+    const total = (down ? Math.ceil(ms / smallest) : Math.floor(ms / smallest)) * smallest;
+
+    // Lo que no sale tampoco cuenta: si se ocultan los días, es que no hay
+    const shown = format.replace(/\[([^[\]]*)\]/g, (all, part: string) => {
+        const inside = getUnits(part);
+
+        if (inside.length === 0) return all;
+
+        return total >= Math.max(...inside) ? part : "";
+    });
+
+    const values: Record<string, string> = {};
+    let rest = total;
+
+    for (const unit of [DAY, HOUR, MINUTE, SECOND]) {
+        if (!units.includes(unit)) continue;
+
+        const value = Math.floor(rest / unit);
+        rest -= value * unit;
+
+        for (const [key, size] of Object.entries(UNITS)) {
+            if (size === unit) values[key] = key.length > 1 ? pad(value) : String(value);
+        }
+    }
+
+    // Las décimas y las milésimas son las del segundo, aunque no salga
+    values.dec = String(Math.floor((rest % SECOND) / 100));
+    values.mil = pad(Math.floor(rest % SECOND), 3);
+
+    return shown.replace(DURATION_VARIABLE, (_, key: string) => values[key]);
 }
 
 /** El mayor tiempo que se puede escribir: 10 años, como en desktop/src/server/timers.rs. */
@@ -171,15 +216,15 @@ export function getTimerText(timer: Timer, run: TimerRun | undefined, now: numbe
 
     const { ms, finished } = getTimerTime(timer, run, now);
 
-    return finished && timer.finishedText ? timer.finishedText : formatDuration(ms, timer);
+    return finished && timer.finishedText ? timer.finishedText : formatDuration(ms, timer.format, timer.kind !== "stopwatch");
 }
 
 /** Cuánto falta para que pueda cambiar el texto: las milésimas, en cada fotograma; el resto, diez veces por segundo. */
-export const getTick = ({ decimals, kind }: Timer) => (decimals === 3 && kind !== "clock" ? 16 : 100);
+export const getTick = (format: string) => (format.includes("{mil}") ? 16 : 100);
 
 /** «+5:00»: el tiempo que se ha añadido (o quitado). */
 export function formatAdded(ms: number) {
-    const time = formatDuration(Math.abs(ms), { format: "auto", decimals: 0, kind: "stopwatch" });
+    const time = formatDuration(Math.abs(ms), "[{d}d ][{h}:]{min}:{seg}");
 
     return `${ms < 0 ? "−" : "+"}${time}`;
 }

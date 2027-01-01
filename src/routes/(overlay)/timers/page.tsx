@@ -10,7 +10,7 @@ import useTimers, { useNow } from "@/hooks/useTimers";
 
 import useEvent from "@/core/events/useEvent";
 
-import { readTimer, type Timer, type TimersSettings } from "@/shared/models/TimersSettings";
+import { readTimer, type Timer, type TimersSettings, type TimerView } from "@/shared/models/TimersSettings";
 import type { TimerRun } from "@/shared/models/TimersState";
 import { MessageType } from "@/shared/socket/MessageType";
 
@@ -27,19 +27,23 @@ interface TimerProps {
 }
 
 function OverlayTimer({ timer, run, offset, since, elapsed }: Readonly<TimerProps>) {
-    const now = useNow(offset, getTick(timer));
+    const view: TimerView = elapsed ? timer.elapsed : timer;
+    const now = useNow(offset, getTick(view.format));
     const time = getTimerTime(timer, run, now);
-    const elapsedText = formatDuration(time.elapsed, { ...timer, kind: "stopwatch" });
+    const elapsedText = formatDuration(time.elapsed, timer.elapsed.format);
     const text = elapsed ? elapsedText : getTimerText(timer, run, now);
     const added = run?.last && run.last.at > since ? run.last : null;
 
-    if (timer.custom.isCustom) {
-        const { days, hours, minutes, seconds } = splitTime(time.ms, timer.kind !== "stopwatch", timer.decimals);
+    if (view.custom.isCustom) {
+        const { days, hours, minutes, seconds } = splitTime(
+            elapsed ? time.elapsed : time.ms,
+            !elapsed && timer.kind !== "stopwatch"
+        );
 
         return (
             <CustomOverlayRenderer
                 type="timers"
-                settings={timer.custom}
+                settings={view.custom}
                 live
                 data={{
                     id: timer.slug,
@@ -59,7 +63,7 @@ function OverlayTimer({ timer, run, offset, since, elapsed }: Readonly<TimerProp
         );
     }
 
-    const { align, color, fontFamily, fontSize, fontWeight } = timer.style;
+    const { align, color, fontFamily, fontSize, fontWeight } = view.style;
 
     return (
         <div
@@ -93,7 +97,9 @@ export default function TimersOverlay() {
     const id = params.get("id");
     const timers = settings.timers.map(readTimer).filter(timer => timer.visible && (!id || timer.slug === id || timer.id === id));
 
-    useFontStyles(timers.map(timer => timer.style));
+    const elapsed = params.get("view") === "elapsed";
+
+    useFontStyles(timers.map(timer => (elapsed ? timer.elapsed : timer).style));
 
     if (loading || !state) return null;
 
@@ -106,7 +112,7 @@ export default function TimersOverlay() {
                     run={state.runs.get(timer.id)}
                     offset={state.offset}
                     since={state.since}
-                    elapsed={params.get("view") === "elapsed"}
+                    elapsed={elapsed}
                 />
             ))}
         </main>
