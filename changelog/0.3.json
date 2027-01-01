@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.3.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.3.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  gestión de CHANGELOG.json y versión de package.json en AppConfig\n",
+    "date": "2026-09-30",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.3.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  CHANGELOG.json handling and package.json version in AppConfig\n"
+    }
+  }
+]

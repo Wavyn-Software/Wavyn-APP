@@ -1,0 +1,29 @@
+[
+  {
+    "version": "1.6.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.6.2\n2 cambios: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  borrar los recursos de la versión anterior antes de instalar\n-  mostrar el botón de actualizar en la página de inicio cuando hay una versión nueva\n",
+    "date": "2026-11-24",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.6.2\n2 changes: fixes\n\nChanges in this version:\n🐛 Fixes:\n-  delete the previous version's resources before installing\n-  show the update button on the home page when there is a new version\n"
+    }
+  },
+  {
+    "version": "1.6.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.6.1\n2 cambios: correcciones\n\nCambios de esta versión:\n🐛 Correcciones:\n-  mostrar la versión de package.json en la página de inicio\n-  parar el bucle de recargas cuando cambia la versión en ejecución\n",
+    "date": "2026-11-24",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.6.1\n2 changes: fixes\n\nChanges in this version:\n🐛 Fixes:\n-  show the package.json version on the home page\n-  stop the reload loop when the running version changes\n"
+    }
+  },
+  {
+    "version": "1.6.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.6.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  puntos del canal, eventos del chat, salud de las conexiones y pulido de la app\n\n📝 Otros cambios:\n- chore(deps): actualizar todos los paquetes a su última versión\n",
+    "date": "2026-11-24",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.6.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  channel points, chat events, connection health and app polish\n\n📝 Other changes:\n- chore(deps): update all packages to their latest version\n"
+    }
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.51.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.51.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la configuración de las tareas y añadir un script de git para actualizar el repositorio\n-  script de git para actualizar el repositorio\n",
+    "date": "2026-10-23",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.51.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  update the tasks configuration and add a git script to update the repository\n-  git script to update the repository\n"
+    }
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.21.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.21.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar la suscripción a las actualizaciones por WebSocket y las notificaciones\n",
+    "date": "2026-10-04",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.21.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  improve the WebSocket subscription to updates and the notifications\n"
+    }
+  }
+]

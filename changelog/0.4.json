@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.4.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.4.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejores mensajes al crear CHANGELOG.json y nueva estructura de AppConfig\n",
+    "date": "2026-09-30",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.4.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  better messages when creating CHANGELOG.json and new AppConfig structure\n"
+    }
+  }
+]

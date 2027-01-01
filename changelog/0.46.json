@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.46.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.46.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  corregir los separadores de rutas en los scripts del instalador e incluir los archivos necesarios\n",
+    "date": "2026-10-20",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.46.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  fix path separators in the installer scripts and include the necessary files\n"
+    }
+  }
+]

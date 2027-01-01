@@ -1,0 +1,20 @@
+[
+  {
+    "version": "1.3.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.3.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- perf: instalador más pequeño y paso de copia de archivos más rápido\n",
+    "date": "2026-11-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.3.1\n1 change\n\nChanges in this version:\n📝 Other changes:\n- perf: smaller installer and faster file copy step\n"
+    }
+  },
+  {
+    "version": "1.3.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.3.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  información del canal de origen y foto de perfil en los mensajes del chat de Twitch\n-  gestión de los tokens OAuth y envío de mensajes al chat\n",
+    "date": "2026-11-08",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.3.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  source channel information and profile picture in Twitch chat messages\n-  OAuth token management and sending messages to the chat\n"
+    }
+  }
+]

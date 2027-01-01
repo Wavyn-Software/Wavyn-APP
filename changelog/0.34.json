@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.34.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.34.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  recursos públicos de Electron a Next.js\n",
+    "date": "2026-10-08",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.34.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  public resources moved from Electron to Next.js\n"
+    }
+  }
+]

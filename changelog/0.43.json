@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.43.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.43.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar turbo a la versión 2.11.9 en package.json y pnpm-lock.yaml\n-  pasar la configuración de markdownlint a un archivo aparte y quitar la de línea\n",
+    "date": "2026-10-19",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.43.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  update turbo to version 2.11.9 in package.json and pnpm-lock.yaml\n-  move the markdownlint configuration to a separate file and remove the inline one\n"
+    }
+  }
+]

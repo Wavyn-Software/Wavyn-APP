@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.35.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.35.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  gestión del protocolo de notificaciones y mejora de la recuperación de puertos\n-  gestión de los puertos ocupados y notificaciones para recuperar el servicio\n",
+    "date": "2026-10-09",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.35.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  notification protocol handling and improved port recovery\n-  handling of busy ports and notifications to recover the service\n"
+    }
+  }
+]

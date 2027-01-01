@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.14.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.14.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la versión a 0.13.0, mejorar el changelog y nuevo diseño de la página de actualización\n-  API de comprobación de versión y página del changelog\n",
+    "date": "2026-10-02",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.14.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  update the version to 0.13.0, improve the changelog and redesign the update page\n-  version check API and changelog page\n"
+    }
+  }
+]
