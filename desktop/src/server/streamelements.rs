@@ -12,7 +12,7 @@ use rusqlite::{OptionalExtension, params};
 use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
-use super::{PLATFORMS, alerts, chat, db, http, js, settings, status};
+use super::{PLATFORMS, alerts, chat, db, http, js, settings, status, timers};
 
 pub const API: &str = "https://api.streamelements.com/kappa/v2";
 
@@ -331,6 +331,9 @@ fn process_activity(platform: &str, activity: &Value, recovered: bool) -> bool {
         .and_then(js::parse_date)
         .map(|at| at.min(now))
         .unwrap_or(now);
+    if !alerts::is_test_provider(provider) {
+        timers::on_activity(platform, alert_kind, &payload, activity, created_at);
+    }
     if recovered && now - created_at > RECOVERED_ALERT_WINDOW_MS {
         alerts::create_past(platform, alert_kind, provider, payload, created_at);
     } else {

@@ -231,6 +231,26 @@ export const TUTORIALS = {
             }
         ]
     },
+    timers: {
+        id: "app.timers",
+        steps: [
+            {
+                title: "app.tutorial.timers.add",
+                text: "app.tutorial.timers.addText",
+                target: '[data-tutorial="add"]'
+            },
+            {
+                title: "app.tutorial.timers.list",
+                text: "app.tutorial.timers.listText",
+                target: '[data-tutorial="list"]'
+            },
+            {
+                title: "app.tutorial.timers.obs",
+                text: "app.tutorial.timers.obsText",
+                target: '[data-tutorial="obs"]'
+            }
+        ]
+    },
     social: {
         id: "app.social",
         steps: [

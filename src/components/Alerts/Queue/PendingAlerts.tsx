@@ -3,6 +3,7 @@
 import { Clock3, Pause, Play } from "lucide-react";
 
 import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 
 import { t } from "@wavyn/core/i18n";
 import type { Alert } from "@/shared/models/Alert";
@@ -51,17 +52,11 @@ export default function PendingAlerts({
                         aria-pressed={!paused}
                         onClick={onTogglePause}
                     >
-                        {paused ? (
-                            <>
-                                <Play size={13} />
-                                {t("app.pendingAlerts.resume")}
-                            </>
-                        ) : (
-                            <>
-                                <Pause size={13} />
-                                {t("kickRewardsSection.pause")}
-                            </>
-                        )}
+                        <StableLabel
+                            icon={paused ? <Play size={13} /> : <Pause size={13} />}
+                            options={[t("kickRewardsSection.pause"), t("app.pendingAlerts.resume")]}
+                            current={paused ? 1 : 0}
+                        />
                     </button>
                 </div>
             </div>

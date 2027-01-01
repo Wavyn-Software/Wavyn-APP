@@ -126,6 +126,7 @@ const RELAYED: &[&str] = &[
     "multi-chat.settings.updated",
     "vertical-chat.settings.updated",
     "event.settings.updated",
+    "timers.settings.updated",
     "social-media.settings.updated",
     "polls.settings.updated",
     "predictions.settings.updated",

@@ -34,6 +34,7 @@ const getSectionNames = (): Record<string, string> => ({
     polls: t("pollsSection.polls"),
     predictions: t("pollsSection.predictions"),
     event: t("app.connectionsOverview.events"),
+    timers: t("app.overlayRegistry.timers"),
     "starting-soon": "Starting Soon",
     "be-right-back": "Be Right Back",
     ending: "Ending"
@@ -58,6 +59,7 @@ const getPages = (): Record<string, [title: string, description: string]> => ({
     "/polls": [t("pollsSection.polls"), t("app.getMetadata.theCurrentTwitchPoll")],
     "/predictions": [t("pollsSection.predictions"), t("app.getMetadata.theCurrentTwitchPrediction")],
     "/event": [t("app.connectionsOverview.events"), t("app.getMetadata.eventsToShowOnTheStream")],
+    "/timers": [t("app.overlayRegistry.timers"), t("app.getMetadata.timersOverlayForTheStream")],
     "/starting-soon": ["Starting Soon", t("app.getMetadata.startingSoonOverlayForTheStream")],
     "/be-right-back": ["Be Right Back", t("app.getMetadata.beRightBackOverlayForThe")],
     "/ending": ["Ending", t("app.getMetadata.endingOverlayForTheStream")],
@@ -66,6 +68,7 @@ const getPages = (): Record<string, [title: string, description: string]> => ({
     "/custom/alerts": [t("app.getMetadata.customAlertCode"), t("app.getMetadata.customCodeEditorForTheAlerts")],
     "/custom/social-media": [t("app.getMetadata.customSocialMediaCode"), t("app.getMetadata.customCodeEditorForTheSocial")],
     "/custom/event": [t("app.getMetadata.customEventCode"), t("app.getMetadata.customCodeEditorForTheEvent")],
+    "/custom/timers": [t("app.getMetadata.customTimerCode"), t("app.getMetadata.customCodeEditorForTheTimers")],
     "/custom/polls": [t("app.getMetadata.customPollCode"), t("app.getMetadata.customCodeEditorForThePolls")],
     "/custom/predictions": [t("app.getMetadata.customPredictionCode"), t("app.getMetadata.customCodeEditorForThePredictions")],
     "/custom/chat": [t("app.getMetadata.customChatCode"), t("app.getMetadata.customCodeEditorForTheChat")],

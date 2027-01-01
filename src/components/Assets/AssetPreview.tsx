@@ -3,6 +3,7 @@
 import { Play, Square } from "lucide-react";
 
 import { t } from "@wavyn/core/i18n";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import type { Asset } from "@/shared/models/Asset";
 import AssetType from "@/shared/models/AssetType";
 
@@ -48,17 +49,11 @@ export default function AssetPreview({ asset, playing, progress, currentTime, du
                             className={`asset-preview-audio-button ${playing ? "asset-preview-audio-button--playing" : ""}`}
                             onClick={onPlay}
                         >
-                            {playing ? (
-                                <>
-                                    <Square size={18} />
-                                    {t("app.assetPreview.stop")}
-                                </>
-                            ) : (
-                                <>
-                                    <Play size={18} />
-                                    {t("app.assetPreview.play")}
-                                </>
-                            )}
+                            <StableLabel
+                                icon={playing ? <Square size={18} /> : <Play size={18} />}
+                                options={[t("app.assetPreview.play"), t("app.assetPreview.stop")]}
+                                current={playing ? 1 : 0}
+                            />
                         </button>
 
                         <div className="asset-preview-progress">

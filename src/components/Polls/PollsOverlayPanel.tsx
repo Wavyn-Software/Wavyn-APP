@@ -6,7 +6,7 @@ import type { LucideIcon } from "lucide-react";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
 import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
-import { ColorField, NumberField, OpacityField, PanelField, SwitchField } from "@wavyn/core/components/Panel/Fields";
+import { ColorField, NumberField, OpacityField, PanelField, SwitchField, TimeField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField from "@/components/Panel/FontStyleField";
 import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -180,9 +180,8 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
                         {...bind("width")}
                     />
 
-                    <NumberField
+                    <TimeField
                         label={t("app.pollsOverlayPanel.resultOnScreen")}
-                        unit="s"
                         min={0}
                         max={300}
                         {...bind("resultSeconds")}

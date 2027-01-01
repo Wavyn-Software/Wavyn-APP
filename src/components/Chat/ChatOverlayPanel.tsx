@@ -9,7 +9,7 @@ import ChatConnectionSection from "@/components/Chat/ChatConnectionSection";
 import ChatEventsSection from "@/components/Chat/ChatEventsSection";
 import ChatPlatformsSection from "@/components/Chat/ChatPlatformsSection";
 import ClearChatButton from "@/components/Chat/ClearChatButton";
-import { NumberField, SwitchField } from "@wavyn/core/components/Panel/Fields";
+import { SwitchField, TimeField } from "@wavyn/core/components/Panel/Fields";
 import FontStyleField, { type FontStyle } from "@/components/Panel/FontStyleField";
 import PanelPage from "@/components/Panel/PanelPage";
 import PanelSection, { PanelGroup } from "@wavyn/core/components/Panel/PanelSection";
@@ -80,9 +80,8 @@ export default function ChatOverlayPanel<T extends ChatPanelSettings>({
                 title={t("app.chatOverlayPanel.deleteMessagesAfterAWhile")}
                 description={t("app.chatOverlayPanel.setsTheLifetimeOfTheMessages")}
             >
-                <NumberField
+                <TimeField
                     label={t("app.chatOverlayPanel.messageLifetime")}
-                    unit={t("app.common.seconds")}
                     min={0}
                     value={settings.messageTimeout}
                     defaultValue={defaults.messageTimeout}

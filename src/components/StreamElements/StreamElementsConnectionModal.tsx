@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import Modal from "@wavyn/core/components/ui/Modal";
 import Loading from "@wavyn/core/components/ui/Loading";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
@@ -354,13 +355,14 @@ export default function StreamElementsConnectionModal({ open, platform, onClose 
                                 disabled={loading || jwt.trim().length === 0}
                                 onClick={save}
                             >
-                                <Save size={16} />
-
-                                <span>
-                                    {connected
-                                        ? t("app.streamElementsConnectionModal.updateJWT")
-                                        : t("app.streamElementsConnectionModal.checkJWT")}
-                                </span>
+                                <StableLabel
+                                    icon={<Save size={16} />}
+                                    options={[
+                                        t("app.streamElementsConnectionModal.checkJWT"),
+                                        t("app.streamElementsConnectionModal.updateJWT")
+                                    ]}
+                                    current={connected ? 1 : 0}
+                                />
                             </button>
                         </div>
                     </>

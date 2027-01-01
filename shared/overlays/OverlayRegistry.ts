@@ -8,6 +8,7 @@ import { DEFAULT_LINEAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/LinealChat
 import { DEFAULT_MULTI_CHAT_OVERLAY_SETTINGS } from "@/shared/models/MultiChatSettings";
 import { DEFAULT_POLLS_OVERLAY_SETTINGS, DEFAULT_PREDICTIONS_OVERLAY_SETTINGS } from "@/shared/models/PollsOverlaySettings";
 import { DEFAULT_SOCIAL_MEDIA_SETTINGS } from "@/shared/models/SocialMediaSettings";
+import { DEFAULT_TIMERS_SETTINGS } from "@/shared/models/TimersSettings";
 import { DEFAULT_VERTICAL_CHAT_OVERLAY_SETTINGS } from "@/shared/models/VerticalChatOverlaySettings";
 import { DEFAULT_WACHAT_OVERLAY_SETTINGS } from "@/shared/models/WaChatOverlaySettings";
 import { SettingsKey } from "@/shared/settings/SettingsKey";
@@ -82,6 +83,16 @@ export const OVERLAYS = {
             return t("app.overlayRegistry.event");
         },
         updatedMessage: MessageType.EventSettingsUpdated
+    },
+
+    timers: {
+        settingsKey: SettingsKey.TIMERS_OVERLAY,
+        defaults: DEFAULT_TIMERS_SETTINGS,
+        endpoint: "/api/timers/settings",
+        get label() {
+            return t("app.overlayRegistry.timers");
+        },
+        updatedMessage: MessageType.TimersSettingsUpdated
     },
 
     "social-media": {

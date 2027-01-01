@@ -1,13 +1,15 @@
 // src/routes/settings/page.tsx
 
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
-import { Switch, UnitNumberInput } from "@wavyn/core/components/Panel/Fields";
+import { Switch } from "@wavyn/core/components/Panel/Fields";
+import TimeInput from "@wavyn/core/components/ui/TimeInput";
 
 import ProjectLinks from "@wavyn/core/components/Update/ProjectLinks";
 import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
 import { SkeletonList } from "@wavyn/core/components/ui/Skeleton";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import { t } from "@wavyn/core/i18n";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { Download, Upload } from "lucide-react";
@@ -329,17 +331,12 @@ export default function SettingsPage() {
                             description={t("app.settings.secondsOfStreamOnTwitchOr")}
                         >
                             <div className="settings-option-number">
-                                <UnitNumberInput
-                                    unit="s"
-                                    min={0}
-                                    step={30}
+                                <TimeInput
+                                    label={t("app.settings.resumeWhenTheStreamStarts")}
                                     value={Number(settings[SettingsKey.ALERTS_AUTO_RESUME_SECONDS]) || 0}
                                     disabled={settingsLoading}
                                     onChange={seconds =>
-                                        changeSetting(
-                                            SettingsKey.ALERTS_AUTO_RESUME_SECONDS,
-                                            String(Math.max(0, Math.round(seconds) || 0))
-                                        )
+                                        changeSetting(SettingsKey.ALERTS_AUTO_RESUME_SECONDS, String(seconds ?? 0))
                                     }
                                 />
                             </div>
@@ -361,9 +358,11 @@ export default function SettingsPage() {
                                 disabled={storageExporting || storageImporting}
                                 onClick={exportStorage}
                             >
-                                <Download size={14} />
-
-                                {storageExporting ? t("app.settings.exporting") : t("app.settings.export")}
+                                <StableLabel
+                                    icon={<Download size={14} />}
+                                    options={[t("app.settings.export"), t("app.settings.exporting")]}
+                                    current={storageExporting ? 1 : 0}
+                                />
                             </button>
                         </SettingsOption>
 
@@ -377,9 +376,11 @@ export default function SettingsPage() {
                                 disabled={storageExporting || storageImporting}
                                 onClick={selectImportFile}
                             >
-                                <Upload size={14} />
-
-                                {storageImporting ? t("app.settings.importing") : t("app.settings.import")}
+                                <StableLabel
+                                    icon={<Upload size={14} />}
+                                    options={[t("app.settings.import"), t("app.settings.importing")]}
+                                    current={storageImporting ? 1 : 0}
+                                />
                             </button>
 
                             <input
@@ -430,6 +431,7 @@ export default function SettingsPage() {
                         : t("app.settings.theImportWillOverwriteTheCurrent")
                 }
                 confirmText={t("app.settings.import")}
+                confirmIcon={Upload}
                 cancelText={t("common.cancel")}
                 loadingText={t("app.settings.importing")}
                 loading={storageImporting}
