@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.41.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.41.0\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n-  rutas de moderación de Kick y YouTube, componentes de overlay propios y mejoras de la tarjeta de redes sociales\n\n🐛 Correcciones:\n-  ajustar el formato de los TODO para leerlos mejor\n",
+    "date": "2026-10-18",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.41.0\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n-  Kick and YouTube moderation routes, custom overlay components and social media card improvements\n\n🐛 Fixes:\n-  adjust the format of the TODOs to make them easier to read\n"
+    }
+  }
+]

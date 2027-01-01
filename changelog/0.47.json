@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.47.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.47.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  el script del instalador muestra los pasos de la instalación y mejora los estilos del progreso de la actualización\n",
+    "date": "2026-10-20",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.47.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  the installer script shows the installation steps and improves the update progress styles\n"
+    }
+  }
+]

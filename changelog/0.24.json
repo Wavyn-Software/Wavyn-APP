@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.24.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.24.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  interfaz de actualización con iconos nuevos y estilo de la etiqueta del progreso\n",
+    "date": "2026-10-05",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.24.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  update interface with new icons and styling of the progress label\n"
+    }
+  }
+]

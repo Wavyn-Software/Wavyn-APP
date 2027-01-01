@@ -1,0 +1,614 @@
+[
+  {
+    "version": "1.7.67",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.67\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(historial): el historial de moderación del canal también se envía a server-backend, donde lo leen tus moderadores en Wavyn - Moderation, aunque ninguno tenga la aplicación abierta; se puede desactivar en los ajustes («Compartir el historial de moderación»)",
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.67\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(history): the channel's moderation history is also sent to server-backend, where your moderators read it in Wavyn - Moderation even if none of them has the app open; it can be turned off in the settings (\"Share the moderation history\")"
+    }
+  },
+  {
+    "version": "1.7.66",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.66\n3 cambios: novedades, documentación\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(kick): /commercial lanza pausas publicitarias en Kick (de 7 a 90 s, dice cuántas quedan; pide reconectar Kick si falta el permiso, sin desconectarla); los baneos y timeouts de Kick, también los de otros moderadores, se guardan en el historial de moderación; las categorías se buscan con la API v2 de Kick\n\n📚 Documentación:\n- docs(todo): fuera las tareas ya hechas del código personalizado en los overlays y la renovación de los tokens OAuth\n\n🔧 Mantenimiento:\n- chore(vscode): las tareas de inicio cierran su terminal al terminar bien; si falla el git pull o pnpm i, esperan a que se pulse Intro para que se vea el error. Solo queda abierto el monitor de versiones",
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.66\n3 changes: new features, documentation\n\nChanges in this version:\n\n✨ New features:\n- feat(kick): /commercial starts ad breaks on Kick (7 to 90 s, and it says how many are left; it asks you to reconnect Kick if the permission is missing, without disconnecting it); Kick bans and timeouts, including those by other moderators, are saved in the moderation history; categories are searched with Kick's API v2\n\n📚 Documentation:\n- docs(todo): removed the finished tasks about custom code in overlays and OAuth token renewal\n\n🔧 Maintenance:\n- chore(vscode): the startup tasks close their terminal when they finish well; if git pull or pnpm i fails, they wait for Enter so the error can be seen. Only the version monitor stays open"
+    }
+  },
+  {
+    "version": "1.7.65",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.65\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): los cheers de Twitch (Cheer20 y los demás) se ven en los chats y en el Multi Chat como el bit animado de su nivel (1, 100, 1000, 5000, 10000 y 100000) con el número al lado, en vez del texto\n\n🐛 Correcciones:\n- fix(chat): en las respuestas, el @usuario y el texto separados en Lineal Chat (cada trozo del mensaje perdía los espacios de sus extremos) y el @usuario visible, en negrita, en el Multi Chat, que no lo mostraba",
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.65\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(chat): Twitch cheers (Cheer20 and the rest) are shown in the chats and the Multi Chat as the animated bit of their tier (1, 100, 1000, 5000, 10000 and 100000) with the number next to it, instead of the text\n\n🐛 Fixes:\n- fix(chat): in replies, the @user and the text are separated in Lineal Chat (each piece of the message lost the spaces at its ends), and the @user is visible, in bold, in the Multi Chat, which didn't show it"
+    }
+  },
+  {
+    "version": "1.7.64",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.64\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(encuestas): encuestas y predicciones separadas, cada una con su overlay, su panel y sus ajustes. Se pueden ocultar los votos (o lo apostado) hasta que termina y, con más de dos opciones, ordenarlas como se crearon o con la más votada primero, que sube con una animación. Al terminar, la tarjeta muestra el resultado con un efecto y desaparece al cabo de unos segundos; la predicción se va al cerrarse las apuestas y vuelve al resolverse, con el ganador y lo que gana\n\n🐛 Correcciones:\n- fix(oauth): la aplicación solo desconecta una cuenta cuando la plataforma rechaza su refresh token (401 del backend); un fallo pasajero al renovarlo se reintenta sin desconectarla",
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.64\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(polls): polls and predictions are now separate, each with its own overlay, panel and settings. The votes (or the points bet) can be hidden until the end and, with more than two options, sorted as created or with the most voted first, which moves up with an animation. When it ends, the card shows the result with an effect and disappears after a few seconds; the prediction leaves when betting closes and comes back when it is resolved, with the winner and what they win\n\n🐛 Fixes:\n- fix(oauth): the app only disconnects an account when the platform rejects its refresh token (401 from the backend); a temporary failure when renewing it is retried without disconnecting it"
+    }
+  },
+  {
+    "version": "1.7.63",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.63\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(overlays): código personalizado (HTML, CSS y JavaScript) en los overlays de evento, encuestas y predicciones y en los cuatro chats, con su botón «Código» en cada panel. En el evento y en las encuestas los datos que cambian solos (la cuenta atrás, los votos) se actualizan sin volver a ejecutar el código, con data-field y el evento wavyn:data; en los chats el HTML es la plantilla de cada mensaje, con {{{messageHtml}}} para el texto con sus emotes\n- feat(sentry): la aplicación de escritorio envía sus errores a Sentry, no solo los cierres inesperados, con los avisos anteriores como contexto; y las desconexiones de StreamElements, Twitch y Redis, que se reconectan solas, quedan como avisos y no como errores",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.63\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(overlays): custom code (HTML, CSS and JavaScript) in the event, polls and predictions overlays and in the four chats, with a \"Code\" button in each panel. In the event and the polls, the data that changes on its own (the countdown, the votes) is updated without running the code again, with data-field and the wavyn:data event; in the chats, the HTML is the template of each message, with {{{messageHtml}}} for the text with its emotes\n- feat(sentry): the desktop app sends its errors to Sentry, not just crashes, with the previous warnings as context; and StreamElements, Twitch and Redis disconnections, which reconnect on their own, are kept as warnings and not as errors"
+    }
+  },
+  {
+    "version": "1.7.62",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.62\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): overlays y paneles de encuestas y predicciones hechos",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.62\n1 change: documentation\n\nChanges in this version:\n\n📚 Documentation:\n- docs(todo): poll and prediction overlays and panels done"
+    }
+  },
+  {
+    "version": "1.7.61",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.61\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(dev): pnpm desktop:dev abre la aplicación de escritorio sin instalarla, con la interfaz desde Vite y la aplicación de Rust que se vuelve a compilar y abrir sola al cambiar desktop/; y la configuración de Vite sin los avisos del cargador nativo",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.61\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(dev): pnpm desktop:dev opens the desktop app without installing it, with the interface from Vite and the Rust app rebuilt and reopened when desktop/ changes; and the Vite config without the native loader warnings"
+    }
+  },
+  {
+    "version": "1.7.60",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.60\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): sin referencias a proyectos que no son Wavyn",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.60\n1 change: documentation\n\nChanges in this version:\n\n📚 Documentation:\n- docs(changelog): no references to projects that aren't Wavyn"
+    }
+  },
+  {
+    "version": "1.7.59",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.59\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix: el dashboard con el mismo ancho que las páginas de configuración, la reanudación automática de las alertas en /settings, y pnpm dev sin vigilar las carpetas de compilación (desktop/target daba EBUSY y lo ralentizaba)",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.59\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix: the dashboard has the same width as the settings pages, automatic resuming of alerts in /settings, and pnpm dev no longer watches the build folders (desktop/target gave EBUSY and slowed it down)"
+    }
+  },
+  {
+    "version": "1.7.58",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.58\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): las encuestas y predicciones en una columna por plataforma: Twitch con la encuesta y la predicción, y Kick con su explicación y el enlace a su chat",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.58\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(multi-chat): polls and predictions in one column per platform: Twitch with the poll and the prediction, and Kick with its explanation and the link to its chat"
+    }
+  },
+  {
+    "version": "1.7.57",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.57\n2 cambios\n\nCambios de esta versión:\n\n🔧 Mantenimiento:\n- chore(desktop): el instalador detecta la app abierta con la salida CSV de tasklist (la tabla corta los nombres a 25 caracteres), en desarrollo la app abre su ventana al iniciarse, y se quita Turbo (solo lanzaba dev)\n- chore: pnpm 12.30.1",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.57\n2 changes\n\nChanges in this version:\n\n🔧 Maintenance:\n- chore(desktop): the installer detects the open app with the CSV output of tasklist (the table cuts names at 25 characters), in development the app opens its window on startup, and Turbo is removed (it only ran dev)\n- chore: pnpm 12.30.1"
+    }
+  },
+  {
+    "version": "1.7.56",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.56\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(feed): las tarjetas ya no se encogen ni desaparecen al cambiar el alto o el ancho del feed: mantienen su alto y el panel hace scroll",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.56\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(feed): cards no longer shrink or disappear when the feed changes height or width: they keep their height and the panel scrolls"
+    }
+  },
+  {
+    "version": "1.7.55",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.55\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(alertas): las alertas pausadas se reanudan solas a los segundos configurados desde que empieza el directo en Twitch o Kick (0, nunca); una vez por directo",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.55\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(alerts): paused alerts resume on their own after the configured seconds from the start of the stream on Twitch or Kick (0, never); once per stream"
+    }
+  },
+  {
+    "version": "1.7.54",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.54\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(feed): botón para pausar o reanudar las alertas en el feed de actividad, el mismo que en el panel de alertas\n\n📝 Otros cambios:\n- Merge branch 'dev' of https://github.com/XtoManuel/streaming into dev",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.54\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(feed): button to pause or resume the alerts in the activity feed, the same as in the alerts panel\n\n📝 Other changes:\n- Merge branch 'dev' of https://github.com/XtoManuel/streaming into dev"
+    }
+  },
+  {
+    "version": "1.7.53",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.53\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): el responsive y el botón de pausa del feed, el inicio automático de las alertas y revisar Turbo y la instalación",
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.53\n1 change: documentation\n\nChanges in this version:\n\n📚 Documentation:\n- docs(todo): the feed's responsive layout and pause button, automatic start of the alerts, and reviewing Turbo and the installation"
+    }
+  },
+  {
+    "version": "1.7.52",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.52\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): revisar las columnas de Twitch y Kick en las encuestas y el ancho del dashboard con la configuración",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.52\n1 change: documentation\n\nChanges in this version:\n\n📚 Documentation:\n- docs(todo): review the Twitch and Kick columns in polls and the dashboard width with the settings"
+    }
+  },
+  {
+    "version": "1.7.51",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.51\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): en las sugerencias de /timeout, la duración legible en negrita a la izquierda y los segundos a la derecha",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.51\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(multi-chat): in the /timeout suggestions, the readable duration in bold on the left and the seconds on the right"
+    }
+  },
+  {
+    "version": "1.7.50",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.50\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): /timeout sugiere las mismas duraciones que los botones de moderación (de 1s a 14d), y en la web también se ofrecen todas para Kick, ajustadas a su rango (1 minuto a 7 días) como en la app",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.50\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): /timeout suggests the same durations as the moderation buttons (from 1s to 14d), and on the web they are all offered for Kick too, adjusted to its range (1 minute to 7 days) as in the app"
+    }
+  },
+  {
+    "version": "1.7.49",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.49\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(desktop): botón de recargar en la barra de la ventana (también con F5 o Ctrl+R desde la barra)",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.49\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(desktop): reload button in the window bar (also with F5 or Ctrl+R from the bar)"
+    }
+  },
+  {
+    "version": "1.7.48",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.48\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): la descripción de las recompensas de Kick con el textarea de Wavyn, y las pausadas se distinguen con una etiqueta «En pausa», el borde y el fondo del color de aviso",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.48\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(multi-chat): the description of Kick rewards uses Wavyn's textarea, and paused ones stand out with a \"Paused\" label and the border and background in the warning color"
+    }
+  },
+  {
+    "version": "1.7.47",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.47\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(multi-chat): los puntos de las recompensas y encuestas con el marco del campo numérico, y el color con su campo hexadecimal",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.47\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(multi-chat): the points of rewards and polls with the frame of the number field, and the color with its hex field"
+    }
+  },
+  {
+    "version": "1.7.46",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.46\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(recompensas): sin la palabra canje en las recompensas de Kick: «Pide un texto al reclamarla» y «Se completa sola al reclamarla»",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.46\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(rewards): clearer wording in Kick rewards: \"Asks for a text when redeemed\" and \"Completes itself when redeemed\""
+    }
+  },
+  {
+    "version": "1.7.45",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.45\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ui): confirmación en un tooltip junto al botón en lugar del confirm del navegador, para borrar las recompensas de Kick",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.45\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(ui): confirmation in a tooltip next to the button instead of the browser's confirm, for deleting Kick rewards"
+    }
+  },
+  {
+    "version": "1.7.44",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.44\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): el apartado del directo con los controles de Wavyn: las duraciones con su desplegable, los números con NumberInput, el color con su selector, interruptores en lugar de casillas y las categorías en el desplegable de los selects",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.44\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(multi-chat): the stream section with Wavyn's controls: durations with their dropdown, numbers with NumberInput, the color with its picker, switches instead of checkboxes, and categories in the select dropdown"
+    }
+  },
+  {
+    "version": "1.7.43",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.43\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(todo): faltan los overlays y los paneles de encuestas y predicciones",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.43\n1 change: documentation\n\nChanges in this version:\n\n📚 Documentation:\n- docs(todo): poll and prediction overlays and panels still missing"
+    }
+  },
+  {
+    "version": "1.7.42",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.42\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): el botón de configuración sin la llave tachada al estar cerrado",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.42\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(multi-chat): the settings button without the crossed-out wrench when closed"
+    }
+  },
+  {
+    "version": "1.7.41",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.41\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(multi-chat): en las encuestas y predicciones, la duración en bloques (no un desplegable), los votos extra con un interruptor y sus puntos, y el botón de empezar destacado",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.41\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(multi-chat): in polls and predictions, the duration in blocks (not a dropdown), extra votes with a switch and their points, and a prominent start button"
+    }
+  },
+  {
+    "version": "1.7.40",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.40\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): la información del directo como los comandos: un campo para el título y otro para la categoría (con autocompletado y las portadas de Twitch y Kick) para todas las plataformas, con sus interruptores a la izquierda",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.40\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): the stream information works like the commands: one field for the title and another for the category (with autocomplete and the Twitch and Kick covers) for all platforms, with their switches on the left"
+    }
+  },
+  {
+    "version": "1.7.39",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.39\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(multi-chat): borrar el bloque del comando lo quita entero y deja el cursor en el campo vacío",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.39\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(multi-chat): deleting the command block removes it whole and leaves the cursor in the empty field"
+    }
+  },
+  {
+    "version": "1.7.38",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.38\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): los comandos se escriben en bloques, como en Discord (su nombre y un recuadro para cada parámetro, con sus sugerencias); en la lista, los parámetros en bloques sin <> ni []; y las portadas de las categorías con el borde del color de su plataforma",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.38\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): commands are typed in blocks, as in Discord (their name and a box for each parameter, with its suggestions); in the list, parameters in blocks without <> or []; and category covers with the border in their platform's color"
+    }
+  },
+  {
+    "version": "1.7.37",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.37\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): los comandos responden en el Multi Chat (solo aquí) con lo hecho en cada plataforma; autocompletado de usuarios de los dos chats (con su foto y el color de su plataforma, y el comando va solo a la suya), de la categoría (con su portada en Twitch y Kick) y del color del anuncio (o sin color)\n\n🐛 Correcciones:\n- fix(multi-chat): un comando sobre un usuario va solo a una plataforma: la de la sugerencia elegida o donde ha escrito por última vez",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.37\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): commands reply in the Multi Chat (only here) with what was done on each platform; autocomplete of users from both chats (with their picture and platform color, and the command goes only to theirs), of the category (with its cover on Twitch and Kick) and of the announcement color (or no color)\n\n🐛 Fixes:\n- fix(multi-chat): a command about a user goes to a single platform: the one of the chosen suggestion or where they last wrote"
+    }
+  },
+  {
+    "version": "1.7.36",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.36\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(kick): los enlaces al chat emergente de Kick usan el slug del canal (no el id de StreamElements)",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.36\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(kick): links to Kick's popout chat use the channel slug (not the StreamElements id)"
+    }
+  },
+  {
+    "version": "1.7.35",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.35\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): botón de moderación con las solicitudes de desbaneo y los términos bloqueados de Twitch; en Kick, el enlace a su chat",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.35\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): moderation button with Twitch unban requests and blocked terms; on Kick, the link to its chat"
+    }
+  },
+  {
+    "version": "1.7.34",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.34\n2 cambios\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(alertas): en el editor, las dimensiones en dos columnas y la imagen en tres, a todo el ancho\n- style(alertas): la paginación del historial, separada de la lista (arriba y abajo)",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.34\n2 changes\n\nChanges in this version:\n\n💄 Style:\n- style(alerts): in the editor, dimensions in two columns and the image in three, at full width\n- style(alerts): the history pagination, separated from the list (above and below)"
+    }
+  },
+  {
+    "version": "1.7.33",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.33\n1 cambio: documentación\n\nCambios de esta versión:\n\n📚 Documentación:\n- docs(changelog): el changelog, en español (también las versiones anteriores), y el workflow de la versión escribe sus mensajes, el changelog, el commit y la release en español; los commits con ámbito (feat(multi-chat): ...) van a su apartado",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.33\n1 change: documentation\n\nChanges in this version:\n\n📚 Documentation:\n- docs(changelog): the changelog in Spanish (previous versions too), and the version workflow writes its messages, the changelog, the commit and the release in Spanish; commits with a scope (feat(multi-chat): ...) go to their section"
+    }
+  },
+  {
+    "version": "1.7.32",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.32\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(cuentas): los inicios de sesión se abren en una ventana de la app (y no en el navegador) y, cuando a una cuenta le faltan permisos, un botón de volver a iniciar sesión que recarga la sección al conectarla\n",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.32\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(accounts): sign-ins open in an app window (not in the browser) and, when an account is missing permissions, a button to sign in again that reloads the section once connected\n"
+    }
+  },
+  {
+    "version": "1.7.31",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.31\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): recompensas de Kick en el panel del directo (crearlas, editarlas, pausarlas, desactivarlas y borrarlas); las que no son de Wavyn ya no desconectan la cuenta al intentar cambiarlas, y las de Twitch se abren en su panel\n",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.31\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(multi-chat): Kick rewards in the stream panel (create, edit, pause, disable and delete them); those not from Wavyn no longer disconnect the account when you try to change them, and Twitch ones open in its panel\n"
+    }
+  },
+  {
+    "version": "1.7.30",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.30\n4 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(docs): ajustar formato en la sección de arquitectura y versiones del README\n- feat(moderation): solicitudes de desbaneo (aceptar o rechazar con respuesta) y términos bloqueados de Twitch en la página de moderación, y etiquetas del directo de Twitch y Kick en el panel del directo\n- feat(multi-chat): encuestas y predicciones de Twitch en el panel del directo (crearlas, verlas en directo, terminarlas, cerrar apuestas y elegir el ganador); las de Kick, en su chat\n- feat(multi-chat): más comandos de Twitch (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; en Kick abren su chat), autocompletado de @usuario con quienes han escrito y ↑/↓ para repetir lo enviado\n",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.30\n4 changes\n\nChanges in this version:\n📝 Other changes:\n- fix(docs): adjusted formatting in the architecture and versions section of the README\n- feat(moderation): Twitch unban requests (accept or deny with a reply) and blocked terms on the moderation page, and Twitch and Kick stream tags in the stream panel\n- feat(multi-chat): Twitch polls and predictions in the stream panel (create them, watch them live, end them, close betting and choose the winner); Kick ones, in its chat\n- feat(multi-chat): more Twitch commands (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; on Kick they open its chat), @user autocomplete with those who have written, and ↑/↓ to repeat what you sent\n"
+    }
+  },
+  {
+    "version": "1.7.29",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.29\n3 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): el botón de fijar mensaje pasa de la cabecera al campo del chat, junto al de anuncio, y abre el modal con lo escrito; y /pin [30s…30m] <mensaje> para enviarlo y fijarlo en Twitch (en Kick abre su chat)\n- feat(multi-chat): anuncios con /announcement [color] <mensaje> (y /announceblue...) y con el botón del megáfono del campo, que elige el color; en Kick, que no tiene anuncios, se envían como mensaje\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /timeout, /ban, /unban) en los chats seleccionados, con sugerencias al escribir /; lo que Kick no deja hacer desde otra app abre su chat\n",
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.29\n3 changes\n\nChanges in this version:\n📝 Other changes:\n- feat(multi-chat): the pin message button moves from the header to the chat field, next to the announcement one, and opens the dialog with what you typed; and /pin [30s…30m] <message> to send and pin it on Twitch (on Kick it opens its chat)\n- feat(multi-chat): announcements with /announcement [color] <message> (and /announceblue...) and with the megaphone button of the field, which picks the color; on Kick, which has no announcements, they are sent as a message\n- feat(multi-chat): commands in the chat field (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /timeout, /ban, /unban) in the selected chats, with suggestions when typing /; what Kick doesn't allow from another app opens its chat\n"
+    }
+  },
+  {
+    "version": "1.7.28",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.28\n3 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): botón del directo junto a los de modos y configuración: el título a la vez en Twitch, Kick y YouTube, y la categoría de Twitch y Kick; lo que una plataforma no deja cambiar se abre en su página\n- feat(moderation): panel de moderación con el historial del canal (sanciones, mensajes borrados, AutoMod, modos del chat y modo escudo), filtros por plataforma y tipo, y en directo\n- feat(multi-chat): botón de los modos del chat de Twitch (lento, seguidores, suscriptores, emotes, únicos y escudo) junto al de configuración, abiertos de uno en uno; los de Kick se cambian en su chat\n",
+    "date": "2026-12-17",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.28\n3 changes\n\nChanges in this version:\n📝 Other changes:\n- feat(multi-chat): stream button next to the modes and settings ones: the title at once on Twitch, Kick and YouTube, and the category on Twitch and Kick; what a platform doesn't let you change opens on its page\n- feat(moderation): moderation panel with the channel history (sanctions, deleted messages, AutoMod, chat modes and shield mode), filters by platform and type, and live\n- feat(multi-chat): button for Twitch chat modes (slow, followers, subscribers, emotes, unique and shield) next to the settings one, opened one at a time; Kick ones are changed in its chat\n"
+    }
+  },
+  {
+    "version": "1.7.27",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.27\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(desktop): la ventana ya no se abre al iniciar Windows si está desactivado, y se quitan los restos de Electron\n",
+    "date": "2026-12-17",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.27\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(desktop): the window no longer opens on Windows startup if it's turned off, and the remains of Electron are removed\n"
+    }
+  },
+  {
+    "version": "1.7.26",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.26\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(multi-chat): ficha de usuario al pulsar su nombre: desde cuándo sigue el canal, sus sanciones y sus mensajes\n",
+    "date": "2026-12-16",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.26\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(multi-chat): user card when clicking their name: how long they have followed the channel, their sanctions and their messages\n"
+    }
+  },
+  {
+    "version": "1.7.25",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.25\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(chat): logo del canal en los mensajes de un chat compartido, con la opción de ocultar los de otros canales en los overlays; los canjes pasan a llamarse recompensas reclamadas\n- feat(404): página de error 404 con el diseño de la aplicación\n",
+    "date": "2026-12-16",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.25\n2 changes\n\nChanges in this version:\n📝 Other changes:\n- feat(chat): channel logo in the messages of a shared chat, with the option to hide those from other channels in the overlays; clearer name for claimed rewards\n- feat(404): 404 error page with the app's design\n"
+    }
+  },
+  {
+    "version": "1.7.24",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.24\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(window): barra arriba de la ventana como la de un navegador: inicio, atrás, adelante y la ruta de la página sin el origen\n",
+    "date": "2026-12-14",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.24\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(window): bar at the top of the window like a browser's: home, back, forward and the page path without the origin\n"
+    }
+  },
+  {
+    "version": "1.7.23",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.23\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(update): tras instalar, la ventana se abre en /update con el aviso de la versión instalada en vez de volver a mostrar el progreso\n",
+    "date": "2026-12-14",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.23\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(update): after installing, the window opens on /update with the notice of the installed version instead of showing the progress again\n"
+    }
+  },
+  {
+    "version": "1.7.22",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.22\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(update): la página de la instalación se muestra antes de cerrar la app, y solo hay una ventana de la app a la vez\n",
+    "date": "2026-12-14",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.22\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(update): the installation page is shown before closing the app, and there is only one app window at a time\n"
+    }
+  },
+  {
+    "version": "1.7.21",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.21\n2 cambios\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  pnpm 12.29.0\n\n📝 Otros cambios:\n- feat(window): la aplicación se abre en su propia ventana (WebView2, wry) en vez de en el navegador\n",
+    "date": "2026-12-14",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.21\n2 changes\n\nChanges in this version:\n🔧 Maintenance:\n-  pnpm 12.29.0\n\n📝 Other changes:\n- feat(window): the app opens in its own window (WebView2, wry) instead of the browser\n"
+    }
+  },
+  {
+    "version": "1.7.20",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.20\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(icon-picker): la búsqueda queda fija arriba del selector de iconos y solo se desplaza la cuadrícula\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.20\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(icon-picker): the search stays fixed at the top of the icon picker and only the grid scrolls\n"
+    }
+  },
+  {
+    "version": "1.7.19",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.19\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(tray): el punto de actualización disponible se dibuja sobre el icono de la bandeja (with_update_dot), como el de Wavyn-APP-update.ico: sin ese icono ni scripts/create-update-icon.mjs, icojs y sharp\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.19\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(tray): the update-available dot is drawn over the tray icon (with_update_dot), like the one in Wavyn-APP-update.ico: without that icon or scripts/create-update-icon.mjs, icojs and sharp\n"
+    }
+  },
+  {
+    "version": "1.7.18",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.18\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- test(tray): cargan todos los iconos de la bandeja y de su menú, también el de actualización disponible\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.18\n1 change\n\nChanges in this version:\n📝 Other changes:\n- test(tray): all the tray and menu icons load, including the update-available one\n"
+    }
+  },
+  {
+    "version": "1.7.17",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.17\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- style(panel): las transiciones de los controles vuelven a 0,15 s (la bola de los interruptores, 0,18 s), todavía sin box-shadow\n- fix(update): la tarjeta de la página de instalación mantiene su tamaño en todos los pasos: el registro ocupa el resto de la altura y el mensaje no se mueve\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.17\n2 changes\n\nChanges in this version:\n📝 Other changes:\n- style(panel): control transitions go back to 0.15 s (the switch knob, 0.18 s), still without box-shadow\n- fix(update): the installation page card keeps its size in every step: the log fills the rest of the height and the message doesn't move\n"
+    }
+  },
+  {
+    "version": "1.7.16",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.16\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- style(panel): transiciones más rápidas de los controles (0,1 s; la bola de los interruptores, 0,12 s) y sin box-shadow: el brillo de los botones activos cambia al momento en vez de repintarse en cada fotograma\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.16\n1 change\n\nChanges in this version:\n📝 Other changes:\n- style(panel): faster control transitions (0.1 s; the switch knob, 0.12 s) without box-shadow: the glow of active buttons changes at once instead of being repainted on every frame\n"
+    }
+  },
+  {
+    "version": "1.7.15",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.15\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): el icono de la versión es blanco como los demás: desactivado, Windows lo atenuaba\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.15\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(tray): the version icon is white like the others: Windows dimmed it when disabled\n"
+    }
+  },
+  {
+    "version": "1.7.14",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.14\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): el nombre de la app arriba del menú está activado y abre la app: Windows dibujaba su icono en gris, como un elemento desactivado\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.14\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(tray): the app name at the top of the menu is enabled and opens the app: Windows drew its icon in gray, like a disabled item\n"
+    }
+  },
+  {
+    "version": "1.7.13",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.13\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(vscode): la tarea de actualizar pnpm ejecuta pnpm.ps1 saltándose la directiva de ejecución, como las demás tareas de PowerShell\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.13\n1 change\n\nChanges in this version:\n📝 Other changes:\n- chore(vscode): the pnpm update task runs pnpm.ps1 bypassing the execution policy, like the other PowerShell tasks\n"
+    }
+  },
+  {
+    "version": "1.7.12",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.12\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): el servidor en Rust, dentro del exe (desktop/src/server): SQLite (rusqlite), el WebSocket de los overlays (5181), la API en /api del 5180, StreamElements, Twitch EventSub, Kick, YouTube, OAuth, alertas, chat y almacenamiento; sin Node, su canal de comandos (5182) ni su API (5183)\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.12\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(desktop): the server in Rust, inside the exe (desktop/src/server): SQLite (rusqlite), the overlays' WebSocket (5181), the API at /api on 5180, StreamElements, Twitch EventSub, Kick, YouTube, OAuth, alerts, chat and storage; no Node, no command channel (5182) and no API of its own (5183)\n"
+    }
+  },
+  {
+    "version": "1.7.11",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.11\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(desktop): la app en Rust en lugar de Electron y Next.js: un exe (desktop/) sirve la SPA de React Router en localhost:5180, pasa /api al servidor, lo arranca y lo cierra, y mantiene la bandeja, las notificaciones, la comprobación de puertos, la instancia única, el inicio con Windows y las actualizaciones\n",
+    "date": "2026-12-10",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.11\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(desktop): the app in Rust instead of Electron and Next.js: an exe (desktop/) serves the React Router SPA at localhost:5180, passes /api to the server, starts and stops it, and handles the tray, notifications, port checks, single instance, start with Windows and updates\n"
+    }
+  },
+  {
+    "version": "1.7.10",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.10\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(sentry): solo en la app instalada (producción); en desarrollo, Electron, el backend y las páginas lo dejan apagado para que lo que se está editando no envíe sus errores\n",
+    "date": "2026-12-09",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.10\n1 change\n\nChanges in this version:\n📝 Other changes:\n- chore(sentry): only in the installed app (production); in development, Electron, the backend and the pages keep it off so that what is being edited doesn't send its errors\n"
+    }
+  },
+  {
+    "version": "1.7.9",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.9\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): la notificación de app al día dice que está instalada la última versión\n",
+    "date": "2026-12-09",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.9\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(tray): the up-to-date notification says that the latest version is installed\n"
+    }
+  },
+  {
+    "version": "1.7.8",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.8\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(tray): los iconos de las acciones vuelven a ser blancos; en gris, solo la versión desactivada\n",
+    "date": "2026-12-09",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.8\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(tray): the action icons are white again; only the disabled version is gray\n"
+    }
+  },
+  {
+    "version": "1.7.7",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.7\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(scripts): la app instalada lleva todos los paquetes que traza Next.js, así que sus rutas de la API vuelven a encontrar @sentry/nextjs\n",
+    "date": "2026-12-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.7\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(scripts): the installed app includes all the packages traced by Next.js, so its API routes find @sentry/nextjs again\n"
+    }
+  },
+  {
+    "version": "1.7.6",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.6\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(scripts): la comprobación del binario nativo de better-sqlite3 también encuentra sus prebuilds\n",
+    "date": "2026-12-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.6\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(scripts): the check for the native better-sqlite3 binary also finds its prebuilds\n"
+    }
+  },
+  {
+    "version": "1.7.5",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.5\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(sentry): sin commits en la release (Sentry no tiene ningún repositorio de GitHub conectado)\n",
+    "date": "2026-12-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.5\n1 change\n\nChanges in this version:\n📝 Other changes:\n- chore(sentry): no commits in the release (Sentry has no GitHub repository connected)\n"
+    }
+  },
+  {
+    "version": "1.7.4",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.4\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(instrumentation): el notificador del estado de la aplicación vuelve a arrancar con Next.js, desde src/instrumentation.ts\n",
+    "date": "2026-12-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.4\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(instrumentation): the app status notifier starts with Next.js again, from src/instrumentation.ts\n"
+    }
+  },
+  {
+    "version": "1.7.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.3\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- feat(sentry): los errores de Electron, el backend, Next.js y las páginas (panel y overlays), a Sentry\n",
+    "date": "2026-12-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.3\n1 change\n\nChanges in this version:\n📝 Other changes:\n- feat(sentry): errors from Electron, the backend, Next.js and the pages (panel and overlays) are sent to Sentry\n"
+    }
+  },
+  {
+    "version": "1.7.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.2\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- chore(vscode): actualizar pnpm antes de instalar las dependencias al abrir el proyecto\n",
+    "date": "2026-12-08",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.2\n1 change\n\nChanges in this version:\n📝 Other changes:\n- chore(vscode): update pnpm before installing the dependencies when opening the project\n"
+    }
+  },
+  {
+    "version": "1.7.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.7.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- fix(launcher): sin ventana nueva del navegador cuando Wavyn - APP ya está abierta\n",
+    "date": "2026-12-05",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.7.1\n1 change\n\nChanges in this version:\n📝 Other changes:\n- fix(launcher): no new browser window when Wavyn - APP is already open\n"
+    }
+  },
+  {
+    "version": "1.7.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.7.0\n4 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n-  botón Ver del feed de actividad y del multi chat en la página de inicio\n-  la hora del evento en el feed de actividad, con tiempo relativo en las últimas 24 horas\n\n🐛 Correcciones:\n-  recuperar las actividades de StreamElements y mantener la hora real de cada evento\n\n📝 Otros cambios:\n- chore(deps): actualizar todos los paquetes a su última versión\n",
+    "date": "2026-12-05",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.7.0\n4 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n-  View button for the activity feed and the multi chat on the home page\n-  event time in the activity feed, with relative time in the last 24 hours\n\n🐛 Fixes:\n-  recover StreamElements activities and keep the real time of each event\n\n📝 Other changes:\n- chore(deps): update all packages to their latest version\n"
+    }
+  }
+]

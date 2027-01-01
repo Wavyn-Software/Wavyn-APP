@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.27.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.27.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  estilos de los modales más accesibles y coherentes\n",
+    "date": "2026-10-07",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.27.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  more accessible and consistent dialog styles\n"
+    }
+  }
+]

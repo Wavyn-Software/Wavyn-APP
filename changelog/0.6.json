@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.6.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.6.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  CHANGELOG.json con las nuevas versiones y mejor insignia del README.md\n",
+    "date": "2026-09-30",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.6.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  CHANGELOG.json with the new versions and a better badge in README.md\n"
+    }
+  }
+]

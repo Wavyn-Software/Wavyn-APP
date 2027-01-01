@@ -1,0 +1,20 @@
+[
+  {
+    "version": "0.18.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.18.1\n1 cambio\n\nCambios de esta versión:\n📝 Otros cambios:\n- Reorganización del código para leerlo y mantenerlo mejor\n",
+    "date": "2026-10-04",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.18.1\n1 change\n\nChanges in this version:\n📝 Other changes:\n- Reorganized the code to make it easier to read and maintain\n"
+    }
+  },
+  {
+    "version": "0.18.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.18.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  arranque más ágil: la bandeja se crea antes y los registros son mejores\n",
+    "date": "2026-10-04",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.18.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  faster startup: the tray is created earlier and the logs are better\n"
+    }
+  }
+]

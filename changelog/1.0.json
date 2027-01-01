@@ -1,0 +1,38 @@
+[
+  {
+    "version": "1.0.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.0.3\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- Reorganización de estilos y componentes para mejorar el diseño y el funcionamiento\n- Quitar estilos y componentes del editor de alertas que no se usaban\n",
+    "date": "2026-10-25",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.0.3\n2 changes\n\nChanges in this version:\n📝 Other changes:\n- Reorganized styles and components to improve the design and behavior\n- Removed unused alert editor styles and components\n"
+    }
+  },
+  {
+    "version": "1.0.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.0.2\n1 cambio\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  actualizar la lista de TODO con más tareas y mejoras\n",
+    "date": "2026-10-25",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.0.2\n1 change\n\nChanges in this version:\n🔧 Maintenance:\n-  update the TODO list with more tasks and improvements\n"
+    }
+  },
+  {
+    "version": "1.0.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.0.1\n1 cambio\n\nCambios de esta versión:\n🔧 Mantenimiento:\n-  actualizar la versión a 1.0.0 en el README y package.json\n",
+    "date": "2026-10-25",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.0.1\n1 change\n\nChanges in this version:\n🔧 Maintenance:\n-  update the version to 1.0.0 in the README and package.json\n"
+    }
+  },
+  {
+    "version": "1.0.0",
+    "type": "major",
+    "description": "# 🚨 MAJOR: versión 1.0.0\n2 cambios\n\nCambios de esta versión:\n📝 Otros cambios:\n- Estilos nuevos para los componentes CodeTabs, ConnectionStatus, PageHeader, Panel y Mixins\n- Nuevo diseño de la app y optimización del código\n",
+    "date": "2026-10-25",
+    "translations": {
+      "en": "# 🚨 MAJOR: version 1.0.0\n2 changes\n\nChanges in this version:\n📝 Other changes:\n- New styles for the CodeTabs, ConnectionStatus, PageHeader, Panel and Mixins components\n- New app design and code optimization\n"
+    }
+  }
+]

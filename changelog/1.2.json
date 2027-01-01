@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.2.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.2.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  componente de paginación para navegar entre páginas, con campo editable\n\n📝 Otros cambios:\n- Reorganización de la estructura del código\n",
+    "date": "2026-10-26",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.2.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  pagination component to move between pages, with an editable field\n\n📝 Other changes:\n- Reorganized the code structure\n"
+    }
+  }
+]

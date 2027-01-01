@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.32.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.32.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  simplificar la desinstalación y la copia de los recursos de Next.js\n",
+    "date": "2026-10-08",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.32.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  simplify uninstalling and copying the Next.js resources\n"
+    }
+  }
+]

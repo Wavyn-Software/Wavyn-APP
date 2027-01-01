@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.7.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.7.0\n3 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualización de la aplicación e integración en la interfaz\n-  copiar CHANGELOG.json al compilar\n\n📝 Otros cambios:\n- Reorganización del código para leerlo y mantenerlo mejor\n",
+    "date": "2026-09-30",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.7.0\n3 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  app update and integration in the interface\n-  copy CHANGELOG.json when building\n\n📝 Other changes:\n- Reorganized the code to make it easier to read and maintain\n"
+    }
+  }
+]

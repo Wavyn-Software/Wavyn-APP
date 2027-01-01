@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.16.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.16.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  actualizar la versión a 0.15.0 en package.json\n-  CommandServer gestiona las conexiones y los comandos de Electron\n",
+    "date": "2026-10-04",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.16.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  update the version to 0.15.0 in package.json\n-  CommandServer handles Electron's connections and commands\n"
+    }
+  }
+]

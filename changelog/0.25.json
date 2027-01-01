@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.25.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.25.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  avisos de actualización con el changelog\n",
+    "date": "2026-10-06",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.25.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  update notices with the changelog\n"
+    }
+  }
+]

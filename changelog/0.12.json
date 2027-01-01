@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.12.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.12.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  nuevo diseño de la página de actualización para que se use mejor\n-  mejorar la gestión de paquetes: script dist actualizado y script remove-exe-files para limpiar\n",
+    "date": "2026-09-30",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.12.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n-  new design of the update page to make it easier to use\n-  improve package management: updated dist script and remove-exe-files script for cleanup\n"
+    }
+  }
+]

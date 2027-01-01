@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.1.0",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.1.0\n1 cambio: primera versión\n\nCambios de esta versión:\n\n🔧 Primera versión:\n-  primera versión de la aplicación con lo básico\n",
+    "date": "2026-06-30",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.1.0\n1 change: first version\n\nChanges in this version:\n\n🔧 First version:\n-  first version of the app with the basics\n"
+    }
+  }
+]

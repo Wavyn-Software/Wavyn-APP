@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.29.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.29.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  overlays de los ajustes de Vuelvo enseguida, Final y Empezamos pronto\n",
+    "date": "2026-10-08",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.29.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  overlays for the Be right back, Ending and Starting soon settings\n"
+    }
+  }
+]

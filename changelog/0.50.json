@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.50.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.50.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  mejorar la gestión de las notificaciones y limpiar código que no se usaba\n",
+    "date": "2026-10-20",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.50.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  improve notification handling and clean up unused code\n"
+    }
+  }
+]

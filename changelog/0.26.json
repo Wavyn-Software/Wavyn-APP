@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.26.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.26.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  URL de imagen en los eventos y mejor estilo del panel de eventos\n",
+    "date": "2026-10-07",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.26.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  image URL in events and better event panel style\n"
+    }
+  }
+]

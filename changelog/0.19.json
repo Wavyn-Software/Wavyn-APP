@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.19.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.19.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n-  script del instalador propio e iconos nuevos de la aplicación\n",
+    "date": "2026-10-04",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.19.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n-  custom installer script and new app icons\n"
+    }
+  }
+]
