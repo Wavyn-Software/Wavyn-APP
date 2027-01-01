@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.17.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.17.0\n3 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): el Multi Chat muestra los comandos que usan tus moderadores en Wavyn - Moderation, quién ha sido y qué ha cambiado\n- feat(chat): quienes moderan desde Wavyn - Moderation salen en la lista de espectadores y cuentan\n- feat(tts): el texto a voz puede ser para todos menos algunos usuarios, o solo para algunos, con su lista",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.17.0\n3 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(chat): the Multi Chat shows the commands your moderators use in Wavyn - Moderation, who it was and what changed\n- feat(chat): those moderating from Wavyn - Moderation are in the list of viewers and count\n- feat(tts): text to speech can be for everyone except some users, or only for some, with their list"
+    }
+  }
+]
