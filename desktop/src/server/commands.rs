@@ -311,7 +311,12 @@ async fn run_on(platform: &str, command: &Command) -> Value {
         Command::Clip => {
             return match twitch::create_clip().await {
                 Ok(link) => {
-                    let mut result = done(platform, tr!("desktop.commands.clipCreated"));
+                    // The clip exists, even if its address can't be sent
+                    let message = match twitch::send_message(&link, None).await {
+                        Ok(_) => tr!("desktop.commands.clipCreated"),
+                        Err(_) => tr!("desktop.commands.clipNotSent"),
+                    };
+                    let mut result = done(platform, message);
                     result["link"] = json!(link);
                     result
                 }
