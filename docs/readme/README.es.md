@@ -76,7 +76,7 @@ desde la página **Actualización**, sin perder los datos.
 Los ajustes, el historial y las cuentas se guardan en tu equipo, en `%APPDATA%\Wavyn-APP`. Los registros están en
 `%APPDATA%\Wavyn - APP\logs`.
 
-La aplicación usa además el servidor de Wavyn (`bcknd.xtomanuel.dev`), cuyo código no es público, para conectar las cuentas,
+La aplicación usa además el servidor de Wavyn, cuyo código no es público, para conectar las cuentas,
 recibir los eventos de Kick, buscar actualizaciones y compartir el historial de moderación con los moderadores de tu canal.
 Esto último se puede desactivar en los ajustes.
 
