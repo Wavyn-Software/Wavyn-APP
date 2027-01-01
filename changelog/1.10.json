@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.10.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.10.0\n3 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(temporizadores): cronómetros, cuentas atrás, hora local y directo extensible, con su overlay y su API\n\n🐛 Correcciones:\n- fix(escritorio): «Reiniciar aplicación» cierra y vuelve a abrir la aplicación con la ventana como estaba, y (DEV) en desarrollo\n\n💄 Estilo:\n- style(panel): tiempos escritos («10m30s»), botones que no cambian de ancho, controles con la misma altura y diseño para la página de error",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.10.0\n3 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(timers): stopwatches, countdowns, local time and extensible streams, with their overlay and API\n\n🐛 Fixes:\n- fix(desktop): \"Restart application\" closes the app and opens it again with the window as it was, and (DEV) in development\n\n💄 Style:\n- style(panel): typed times (\"10m30s\"), buttons that keep their width, controls with the same height and a design for the error page"
+    }
+  }
+]
