@@ -1,6 +1,7 @@
 // src/routes/(panel)/panel/event/page.tsx
 
 import { CalendarClock, X } from "lucide-react";
+import { useRef } from "react";
 
 import { t } from "@wavyn/core/i18n";
 import AssetSelector from "@/components/Assets/AssetSelector";
@@ -12,7 +13,7 @@ import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 
 import useEventCountdown from "@/hooks/useEventCountdown";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
-import useTooltip from "@wavyn/core/hooks/useTooltip";
+import VariableChips from "@wavyn/core/components/Panel/VariableChips";
 
 import AssetType from "@/shared/models/AssetType";
 import type { EventOverlaySettings } from "@/shared/models/EventOverlaySettings";
@@ -42,7 +43,7 @@ export default function EventPanel() {
     });
 
     const countdown = useEventCountdown(settings.date, settings.time);
-    const tooltip = useTooltip();
+    const dateFormatRef = useRef<HTMLInputElement>(null);
 
     // Los ejemplos de los formatos usan la fecha del evento (o la de hoy).
     const sampleDate = settings.date || today();
@@ -196,23 +197,17 @@ export default function EventPanel() {
                     <TextField
                         label={t("app.event.format")}
                         placeholder={t("app.event.formatPlaceholder")}
+                        inputRef={dateFormatRef}
                         {...bind("dateFormat")}
                     />
                 </div>
 
-                <div className="panel-chips">
-                    {DATE_VARIABLES.map(variable => (
-                        <code
-                            key={variable}
-                            tabIndex={0}
-                            {...tooltip.anchor(`${variable} → ${formatEventDate(sampleDate, variable)}`)}
-                        >
-                            {variable}
-                        </code>
-                    ))}
-                </div>
-
-                {tooltip.portal}
+                <VariableChips
+                    variables={DATE_VARIABLES}
+                    describe={variable => formatEventDate(sampleDate, variable)}
+                    inputRef={dateFormatRef}
+                    onChange={value => change("dateFormat", value)}
+                />
 
                 {settings.date && <div className="panel-preview">{formatEventDate(settings.date, settings.dateFormat)}</div>}
             </FontStyleField>

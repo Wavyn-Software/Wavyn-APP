@@ -144,16 +144,15 @@ export function formatDuration(ms: number, { format, decimals, kind }: Pick<Time
 /** El mayor tiempo que se puede escribir: 10 años, como en desktop/src/server/timers.rs. */
 export const MAX_SECONDS = 10 * 365 * 86_400;
 
-/** Las variables de la hora; las de la fecha son las del evento (`formatEventDate`). */
-export const CLOCK_VARIABLES = ["{HH}", "{H}", "{hh}", "{h}", "{min}", "{seg}", "{am}"];
+/** Las variables de la hora, de 24 horas o, con `{am}` en el formato, de 12; las de la fecha son las del evento (`formatEventDate`). */
+export const CLOCK_VARIABLES = ["{hh}", "{h}", "{min}", "{seg}", "{am}"];
 
 export function formatClock(now: number, format: string, timeZone: string) {
     const { year, month, day, hours, minutes, seconds } = zonedDate(now, timeZone);
+    const clockHours = format.includes("{am}") ? hours % 12 || 12 : hours;
     const variables: Record<string, string> = {
-        HH: pad(hours),
-        H: String(hours),
-        hh: pad(hours % 12 || 12),
-        h: String(hours % 12 || 12),
+        hh: pad(clockHours),
+        h: String(clockHours),
         min: pad(minutes),
         seg: pad(seconds),
         am: hours < 12 ? "AM" : "PM"
@@ -161,7 +160,8 @@ export function formatClock(now: number, format: string, timeZone: string) {
 
     return formatEventDate(
         `${year}-${pad(month)}-${pad(day)}`,
-        format.replace(/\{(HH|H|hh|h|min|seg|am)\}/g, (_, key: string) => variables[key])
+        // {HH} y {H}, de lo que se guardó antes, son {hh} y {h}
+        format.replace(/\{(HH|H|hh|h|min|seg|am)\}/g, (_, key: string) => variables[key.toLowerCase()])
     );
 }
 

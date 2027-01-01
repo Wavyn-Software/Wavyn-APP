@@ -103,7 +103,7 @@ export const DEFAULT_TIMER: Omit<Timer, "id" | "slug" | "name" | "kind"> = {
     timeZone: "",
     format: "auto",
     decimals: 0,
-    clockFormat: "{HH}:{min}",
+    clockFormat: "{hh}:{min}",
     finishedText: "",
     events: {
         subscribe: 300,

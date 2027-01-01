@@ -1,15 +1,15 @@
 // src/components/Timers/TimerSettings.tsx
 
 import { Plus, TriangleAlert, X } from "lucide-react";
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
 import { PanelField, SwitchField, TextField, TimeField } from "@wavyn/core/components/Panel/Fields";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import VariableChips from "@wavyn/core/components/Panel/VariableChips";
 import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import Select from "@wavyn/core/components/ui/Select";
 import TimeInput from "@wavyn/core/components/ui/TimeInput";
-import useTooltip from "@wavyn/core/hooks/useTooltip";
 import { showTime, writeTime } from "@wavyn/core/lib/time";
 import { Platform } from "@wavyn/core/shared/Platform";
 
@@ -37,6 +37,7 @@ import {
 } from "@/shared/models/TimersSettings";
 
 import { canRun, CLOCK_VARIABLES, countsDown, formatClock, MAX_SECONDS } from "@/lib/timers";
+import { getTimeZoneOptions } from "@/lib/timeZones";
 
 const DATE_VARIABLES = ["{Ds}", "{d}", "{dd}", "{mm}", "{mmm}", "{aa}", "{aaaa}"];
 
@@ -316,8 +317,20 @@ function EventTimes({ timer, onChange }: Readonly<Props>) {
 
 /** Las variables del formato de la hora, con lo que sale ahora en cada una. */
 function ClockFormat({ timer, onChange }: Readonly<Props>) {
-    const tooltip = useTooltip();
+    const inputRef = useRef<HTMLInputElement>(null);
     const now = useNow(0, 1000);
+
+    const change = (clockFormat: string) => onChange({ clockFormat });
+
+    /** Lo que sale ahora: la hora, de 12 o de 24 horas según el formato. */
+    function describe(variable: string) {
+        if (variable === "{am}") return t("app.timers.twelveHours", { time: formatClock(now, variable, timer.timeZone) });
+
+        const twelve = timer.clockFormat.includes("{am}") && (variable === "{hh}" || variable === "{h}");
+        const text = formatClock(now, twelve ? `${variable} {am}` : variable, timer.timeZone);
+
+        return twelve ? text.split(" ")[0] : text;
+    }
 
     return (
         <>
@@ -325,28 +338,22 @@ function ClockFormat({ timer, onChange }: Readonly<Props>) {
                 label={t("app.timers.format")}
                 value={timer.clockFormat}
                 defaultValue={getTimerDefaults(timer.kind).clockFormat}
-                onChange={clockFormat => onChange({ clockFormat })}
+                inputRef={inputRef}
+                onChange={change}
             />
 
-            <div className="panel-chips">
-                {[...CLOCK_VARIABLES, ...DATE_VARIABLES].map(variable => (
-                    <code
-                        key={variable}
-                        tabIndex={0}
-                        {...tooltip.anchor(`${variable} → ${formatClock(now, variable, timer.timeZone)}`)}
-                    >
-                        {variable}
-                    </code>
-                ))}
-            </div>
-
-            {tooltip.portal}
+            <VariableChips
+                variables={[...CLOCK_VARIABLES, ...DATE_VARIABLES]}
+                describe={describe}
+                inputRef={inputRef}
+                onChange={change}
+            />
         </>
     );
 }
 
 export default function TimerSettings({ timer, others, onChange }: Readonly<Props & { others: Timer[] }>) {
-    const zones = useId();
+    const zones = useMemo(() => getTimeZoneOptions(timer.timeZone), [timer.timeZone]);
     const defaults = getTimerDefaults(timer.kind);
     const control = `${AppConfig.web}/api/timers/${timer.slug}`;
 
@@ -427,32 +434,19 @@ export default function TimerSettings({ timer, others, onChange }: Readonly<Prop
                 {(timer.kind === "until" || timer.kind === "clock") && (
                     <PanelField
                         label={t("app.timers.timeZone")}
-                        description={t("app.timers.timeZoneText")}
-                        className="panel-field--text"
                         reset={{
                             value: timer.timeZone,
                             defaultValue: defaults.timeZone,
                             onReset: () => onChange({ timeZone: defaults.timeZone })
                         }}
                     >
-                        <input
-                            className="panel-input panel-text"
-                            type="text"
-                            list={zones}
+                        <Select
+                            label={t("app.timers.timeZone")}
                             value={timer.timeZone}
-                            placeholder={Intl.DateTimeFormat().resolvedOptions().timeZone}
-                            spellCheck={false}
-                            onChange={event => onChange({ timeZone: event.target.value })}
+                            options={zones}
+                            searchable
+                            onChange={timeZone => onChange({ timeZone })}
                         />
-
-                        <datalist id={zones}>
-                            {Intl.supportedValuesOf("timeZone").map(zone => (
-                                <option
-                                    key={zone}
-                                    value={zone}
-                                />
-                            ))}
-                        </datalist>
                     </PanelField>
                 )}
 
