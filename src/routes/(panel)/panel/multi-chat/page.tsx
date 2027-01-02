@@ -42,6 +42,7 @@ import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
+import { openPoints } from "@wavyn/core/lib/chat/twitchPoints";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { TUTORIALS } from "@/lib/tutorials";
@@ -97,6 +98,8 @@ export default function MultiChatPanel() {
     // Fijar y responder: solo con la cuenta de moderación de la plataforma conectada.
     const { status } = useApplicationStatus();
     const canPinTwitch = Boolean(status?.streamElements.twitch.widgetModeration?.connected);
+    const twitch = status?.streamElements.twitch;
+    const twitchLogin = twitch?.connected ? twitch.user?.login : undefined;
     const kickChannel = kickSlug(status);
     const kickLink = kickPopoutChat(kickChannel);
     const canReply = (platform: Platform) => Boolean(status?.streamElements[platform]?.widgetModeration?.connected);
@@ -114,6 +117,7 @@ export default function MultiChatPanel() {
         sendMessage: sendChatMessage,
         runCommand: runChatCommand,
         disabledCommands: () => ({ say: sayUnavailable }),
+        onPoints: twitchLogin ? () => openPoints(twitchLogin) : undefined,
         openLink,
         openPageAtOnce: true,
         loadEmotes: platforms =>

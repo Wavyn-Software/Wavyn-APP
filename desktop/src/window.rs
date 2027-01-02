@@ -305,6 +305,17 @@ fn is_login(url: &str) -> bool {
             .is_some_and(|platform| crate::server::PLATFORMS.contains(&platform))
 }
 
+/// Whether a new window is the chat of Twitch with the points of the user (the Multi Chat): in a window of the app.
+fn is_points(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|url| {
+        url.scheme() == "https"
+            && url.host_str() == Some("www.twitch.tv")
+            && url.path().starts_with("/popout/")
+            && url.path().ends_with("/chat")
+            && url.fragment() == Some("wavyn-points")
+    })
+}
+
 /// What the page opens out of the window goes to the browser (or the app of its protocol).
 fn open_outside(url: &str) {
     if url.is_empty() || url == "about:blank" {
@@ -315,13 +326,13 @@ fn open_outside(url: &str) {
     }
 }
 
-/// A webview with the links out of the window sent to the browser (but the logins, in a window of the app).
+/// A webview with the links out of the window sent to the browser (but the logins and the points, in a window of the app).
 pub fn webview_builder<'a>(context: &'a mut WebContext, url: &str) -> WebViewBuilder<'a> {
     WebViewBuilder::new_with_web_context(context)
         .with_url(url)
         .with_background_color(PAGE_COLOR)
         .with_new_window_req_handler(|url, _| {
-            if is_login(&url) {
+            if is_login(&url) || is_points(&url) {
                 return NewWindowResponse::Allow;
             }
             open_outside(&url);
@@ -717,5 +728,10 @@ mod tests {
         assert!(!is_login("http://localhost:5190/api/twitch/oauth/start"));
         assert!(!is_login("https://kick.com/popout/x/chat"));
         assert!(!is_login("https://evil.example/api/twitch/oauth/start"));
+        assert!(is_points(
+            "https://www.twitch.tv/popout/x/chat?popout=#wavyn-points"
+        ));
+        assert!(!is_points("https://www.twitch.tv/popout/x/chat"));
+        assert!(!is_points("https://evil.tv/popout/x/chat#wavyn-points"));
     }
 }
