@@ -34,7 +34,7 @@ import useSayUnavailable from "@/hooks/useSayUnavailable";
 import { useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import useViewers from "@wavyn/core/hooks/useViewers";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
-import openExternal from "@/lib/openExternal";
+import openLink from "@/lib/openLink";
 import { runChatCommand } from "@/services/ChatCommandService";
 import { sendChatMessage } from "@/services/ChatSendService";
 import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
@@ -42,7 +42,7 @@ import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
-import { openPoints } from "@wavyn/core/lib/chat/twitchPoints";
+import { pointsUrl } from "@wavyn/core/lib/chat/twitchPoints";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { TUTORIALS } from "@/lib/tutorials";
@@ -71,8 +71,6 @@ const renderRedemption = ({ platform, event }: ChatMessage) =>
             className="multi-chat-panel__redemption-actions"
         />
     );
-
-const openLink = (url: string) => void openExternal(url);
 
 export default function MultiChatPanel() {
     const toast = useToast();
@@ -117,7 +115,7 @@ export default function MultiChatPanel() {
         sendMessage: sendChatMessage,
         runCommand: runChatCommand,
         disabledCommands: () => ({ say: sayUnavailable }),
-        onPoints: twitchLogin ? () => openPoints(twitchLogin) : undefined,
+        onPoints: twitchLogin ? () => openLink(pointsUrl(twitchLogin)) : undefined,
         openLink,
         openPageAtOnce: true,
         loadEmotes: platforms =>
