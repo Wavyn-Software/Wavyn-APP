@@ -72,6 +72,18 @@ También puedes elegir cuáles se abren al abrir otro programa: con OBS, por eje
 La aplicación tiene que estar abierta para que funcionen los overlays. Avisa cuando hay una versión nueva y se actualiza
 desde la página **Actualización**, sin perder los datos.
 
+## Stream Deck y otros programas
+
+Pausa las alertas, controla los temporizadores o muestra un overlay con un botón que también enseña cómo está cada cosa:
+
+| Programa | Plugin |
+| --- | --- |
+| [Elgato Stream Deck](https://www.elgato.com/downloads) y [MiraBox Stream Dock](https://mirabox.net/pages/download) | [Wavyn-Stream-Deck](https://github.com/Wavyn-Software/Wavyn-Stream-Deck) |
+| [Macro Deck 3](https://macro-deck.app/) | [Wavyn-Macro-Deck](https://github.com/Wavyn-Software/Wavyn-Macro-Deck) |
+
+También vale cualquier otro programa que haga peticiones HTTP: la página **Stream Deck y otros programas** de la aplicación tiene
+la dirección de todo lo que se puede controlar.
+
 ## Tus datos
 
 Los ajustes, el historial y las cuentas se guardan en tu equipo, en `%APPDATA%\Wavyn-APP`. Los registros están en

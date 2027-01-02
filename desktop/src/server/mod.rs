@@ -9,6 +9,7 @@ pub mod cache;
 pub mod chat;
 pub mod chat_cache;
 pub mod commands;
+pub mod controls;
 pub mod db;
 pub mod health;
 pub mod js;
@@ -30,6 +31,7 @@ pub mod twitch;
 pub mod update;
 pub mod viewer;
 pub mod viewers;
+pub mod voices;
 pub mod ws;
 pub mod youtube;
 
@@ -112,6 +114,14 @@ pub mod msg {
     pub const PLATFORM_DISCONNECTED: &str = "application.platform-disconnected";
 
     /// How the timers are going (timers.rs).
+    /// A setting of an overlay changed from outside its panel (controls.rs).
+    pub const OVERLAY_CHANGED: &str = "overlay.changed";
+    /// The controls for other programs (controls.rs).
+    pub const CONTROLS_SUBSCRIBE: &str = "controls.subscribe";
+    pub const CONTROLS_STATE: &str = "controls.state";
+    pub const CONTROLS_RUN: &str = "controls.run";
+    pub const CONTROLS_RESULT: &str = "controls.result";
+
     pub const TIMERS_STATE: &str = "timers.state";
 
     /// The overlay of the text to speech (tts.rs).
@@ -252,6 +262,7 @@ pub fn bootstrap(host: Box<dyn Host>) -> anyhow::Result<()> {
         let _ = std::fs::remove_file(paths::database().join(format!("chat-cache.db{suffix}")));
     }
     settings::initialize_defaults()?;
+    settings::localize_defaults();
     settings::set_logged(settings::LANGUAGE, crate::i18n::language());
     settings::set_logged(
         crate::errors::SETTING,
@@ -275,6 +286,7 @@ async fn initialize_modules() -> anyhow::Result<()> {
     kick::initialize().await;
     youtube::initialize().await;
     tts::initialize();
+    controls::initialize();
     moderators::initialize();
     Ok(())
 }
@@ -282,6 +294,7 @@ async fn initialize_modules() -> anyhow::Result<()> {
 /// Closes the modules in the reverse order.
 async fn shutdown_modules() {
     moderators::shutdown();
+    controls::shutdown();
     tts::shutdown();
     youtube::shutdown().await;
     kick::shutdown().await;

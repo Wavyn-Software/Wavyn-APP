@@ -6,13 +6,14 @@ use std::sync::{LazyLock, Mutex};
 
 use axum::Router;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::http::{HeaderMap, HeaderValue};
 use axum::response::Response;
 use axum::routing::any;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
-use super::{alerts, chat_cache, moderators, msg, status, tts};
+use super::{alerts, chat_cache, controls, moderators, msg, status, tts};
 
 pub const PORT: u16 = 5181;
 
@@ -20,6 +21,8 @@ struct Clients {
     senders: HashMap<String, mpsc::UnboundedSender<String>>,
     alert_overlays: HashSet<String>,
     tts_overlays: HashSet<String>,
+    /// The plugins that follow the controls (controls.rs).
+    controls: HashSet<String>,
 }
 
 static CLIENTS: LazyLock<Mutex<Clients>> = LazyLock::new(|| {
@@ -27,6 +30,7 @@ static CLIENTS: LazyLock<Mutex<Clients>> = LazyLock::new(|| {
         senders: HashMap::new(),
         alert_overlays: HashSet::new(),
         tts_overlays: HashSet::new(),
+        controls: HashSet::new(),
     })
 });
 
@@ -37,6 +41,26 @@ pub fn broadcast(kind: &str, data: Value) {
     let text = json!({ "type": kind, "data": data }).to_string();
     let clients = CLIENTS.lock().unwrap();
     for sender in clients.senders.values() {
+        let _ = sender.send(text.clone());
+    }
+    drop(clients);
+    if controls::affected_by(kind) {
+        controls::changed();
+    }
+}
+
+pub fn has_control_clients() -> bool {
+    !CLIENTS.lock().unwrap().controls.is_empty()
+}
+
+pub fn send_controls(state: Value) {
+    let text = json!({ "type": msg::CONTROLS_STATE, "data": state }).to_string();
+    let clients = CLIENTS.lock().unwrap();
+    for sender in clients
+        .controls
+        .iter()
+        .filter_map(|id| clients.senders.get(id))
+    {
         let _ = sender.send(text.clone());
     }
 }
@@ -208,12 +232,35 @@ fn handle(kind: &str, data: Value, client: &str, reply: &mpsc::UnboundedSender<S
             msg::ALERT_SCHEDULER_STATUS,
             json!({ "paused": alerts::SCHEDULER.is_paused() }),
         ),
+        msg::CONTROLS_SUBSCRIBE => {
+            CLIENTS.lock().unwrap().controls.insert(client.to_string());
+            send(msg::CONTROLS_STATE, controls::state());
+        }
+        msg::CONTROLS_RUN => {
+            let reply = reply.clone();
+            tokio::spawn(async move {
+                let text = |key: &str| data.get(key).and_then(Value::as_str);
+                let result = controls::run(
+                    text("id").unwrap_or_default(),
+                    text("action").unwrap_or_default(),
+                    text("time"),
+                )
+                .await;
+                let request = data.get("request");
+                let data = match result {
+                    Ok(control) => json!({ "request": request, "ok": true, "control": control }),
+                    Err(e) => json!({ "request": request, "ok": false, "error": e.to_string() }),
+                };
+                let _ =
+                    reply.send(json!({ "type": msg::CONTROLS_RESULT, "data": data }).to_string());
+            });
+        }
         msg::APPLICATION_GET_STATUS => send(msg::APPLICATION_STATUS, status::get(true)),
         _ => {}
     }
 }
 
-async fn connection(socket: WebSocket) {
+async fn connection(socket: WebSocket, foreign: bool) {
     let id = uuid::Uuid::new_v4().to_string();
     let (sender, mut outgoing) = mpsc::unbounded_channel::<String>();
     let count = {
@@ -248,6 +295,9 @@ async fn connection(socket: WebSocket) {
             .unwrap_or_default()
             .to_string();
         let data = event.get("data").cloned().unwrap_or(Value::Null);
+        if foreign && kind.starts_with("controls.") {
+            continue;
+        }
         // A panic in a handler doesn't close the connection
         let reply = sender.clone();
         let client = id.clone();
@@ -262,6 +312,7 @@ async fn connection(socket: WebSocket) {
     let (was_overlay, was_tts) = {
         let mut clients = CLIENTS.lock().unwrap();
         clients.senders.remove(&id);
+        clients.controls.remove(&id);
         (
             clients.alert_overlays.remove(&id),
             clients.tts_overlays.remove(&id),
@@ -277,8 +328,34 @@ async fn connection(socket: WebSocket) {
     tracing::debug!("[WebSocket] Cliente desconectado.");
 }
 
-async fn upgrade(ws: WebSocketUpgrade) -> Response {
-    ws.max_message_size(64 * 1024 * 1024).on_upgrade(connection)
+/// The host of `localhost:5180` or `http://localhost:5180`.
+fn host_of(address: &str) -> &str {
+    let address = address.split_once("://").map_or(address, |(_, rest)| rest);
+    match address.rsplit_once(':') {
+        Some((host, port)) if port.chars().all(|c| c.is_ascii_digit()) => host,
+        _ => address,
+    }
+}
+
+/// Whether the page that connects is from another site: any page open in the browser could. The plugins aren't pages,
+/// and have no origin.
+fn is_foreign(headers: &HeaderMap) -> bool {
+    let header = |name| {
+        headers
+            .get(name)
+            .and_then(|v: &HeaderValue| v.to_str().ok())
+    };
+    let Some(origin) = header("origin").map(host_of) else {
+        return false;
+    };
+    let local = |host: &str| matches!(host, "localhost" | "127.0.0.1" | "[::1]");
+    !local(origin) && header("host").map(host_of) != Some(origin)
+}
+
+async fn upgrade(headers: HeaderMap, ws: WebSocketUpgrade) -> Response {
+    let foreign = is_foreign(&headers);
+    ws.max_message_size(64 * 1024 * 1024)
+        .on_upgrade(move |socket| connection(socket, foreign))
 }
 
 /// Listens on every address (as the old server: OBS can be on another PC), IPv4 and IPv6.
@@ -319,5 +396,32 @@ pub fn shutdown() {
     // Dropping the senders ends the writers, which close the sockets
     clients.senders.clear();
     clients.alert_overlays.clear();
+    clients.controls.clear();
     tracing::info!("WebSocket cerrado.");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pages_of_other_sites() {
+        let foreign = |origin: Option<&str>, host: &str| {
+            let mut headers = HeaderMap::new();
+            headers.insert("host", host.parse().unwrap());
+            if let Some(origin) = origin {
+                headers.insert("origin", origin.parse().unwrap());
+            }
+            is_foreign(&headers)
+        };
+        // A plugin
+        assert!(!foreign(None, "localhost:5181"));
+        assert!(!foreign(Some("http://localhost:5180"), "127.0.0.1:5181"));
+        assert!(!foreign(
+            Some("http://192.168.1.5:5180"),
+            "192.168.1.5:5181"
+        ));
+        assert!(foreign(Some("https://example.com"), "localhost:5181"));
+        assert!(foreign(Some("null"), "localhost:5181"));
+    }
 }

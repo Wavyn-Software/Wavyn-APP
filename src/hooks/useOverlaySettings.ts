@@ -3,9 +3,10 @@
 import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
+import useEvent from "@/core/events/useEvent";
 import useSocket from "@/core/socket/useSocket";
 import { OVERLAYS, type OverlayId, type OverlaySettingsOf } from "@/shared/overlays/OverlayRegistry";
-import type { MessageType } from "@/shared/socket/MessageType";
+import { MessageType } from "@/shared/socket/MessageType";
 
 const AUTOSAVE_DELAY = 500;
 
@@ -203,6 +204,12 @@ export default function useOverlaySettings<T extends object>(
         [cancelPendingSave]
     );
 
+    /** Como `updateFromServer`, con solo lo que ha cambiado: lo que se esté editando aquí no se pierde. */
+    const mergeFromServer = useCallback((changes: Partial<T>) => {
+        if (persisted.current) persisted.current = JSON.stringify({ ...JSON.parse(persisted.current), ...changes });
+        setSettingsState(current => ({ ...current, ...changes }));
+    }, []);
+
     return {
         settings,
         defaults,
@@ -213,7 +220,8 @@ export default function useOverlaySettings<T extends object>(
         loading,
         saving,
         reload: load,
-        updateFromServer
+        updateFromServer,
+        mergeFromServer
     };
 }
 
@@ -234,8 +242,16 @@ export function useOverlaySettingsOf<K extends OverlayId>(
 ) {
     const { endpoint, defaults, label, updatedMessage } = OVERLAYS[overlay];
 
-    return useOverlaySettings<OverlaySettingsOf<K>>(
+    const state = useOverlaySettings<OverlaySettingsOf<K>>(
         { endpoint, defaults: defaults as OverlaySettingsOf<K>, label },
         { ...options, broadcast: options.broadcast ? updatedMessage : undefined }
     );
+
+    // Un botón de fuera (un Stream Deck...) ha cambiado algo
+    const { mergeFromServer } = state;
+    useEvent<{ overlay: string; changes: Partial<OverlaySettingsOf<K>> }>(MessageType.OverlayChanged, event => {
+        if (event.overlay === overlay) mergeFromServer(event.changes);
+    });
+
+    return state;
 }

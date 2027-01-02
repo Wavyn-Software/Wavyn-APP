@@ -27,6 +27,7 @@ import PlatformDisconnectListener from "@/components/Layout/PlatformDisconnectLi
 import AlertProvider from "@/core/alerts/AlertProvider";
 import SocketProvider from "@/core/socket/SocketProvider";
 import { ToastProvider } from "@wavyn/core/toast/ToastContext";
+import VoicesNotice from "@/components/Layout/VoicesNotice";
 import getMetadata from "@/lib/getMetadata";
 import useEvent from "@/core/events/useEvent";
 import { MessageType } from "@/shared/socket/MessageType";
@@ -38,7 +39,7 @@ export const links: LinksFunction = () => [{ rel: "icon", type: "image/png", hre
  * El fondo oscuro ($bg) desde el primer momento, antes de que arranque la aplicación: sin él, la página se ve en blanco
  * mientras carga. Solo en las páginas de la aplicación y en los paneles; los overlays de OBS son transparentes.
  */
-const BACKGROUND_SCRIPT = `if (/^\\/($|(dashboard|settings|update|changelog|panel|config|custom)(\\/|$))/.test(location.pathname))
+const BACKGROUND_SCRIPT = `if (/^\\/($|(dashboard|settings|update|changelog|controls|panel|config|custom)(\\/|$))/.test(location.pathname))
     document.documentElement.style.background = "#080d16";`;
 
 /** El documento de todas las páginas (también el que se genera en el build: la aplicación es una SPA). */
@@ -121,6 +122,7 @@ export default function App() {
                     <ToastProvider>
                         <LanguageListener />
                         <PlatformDisconnectListener />
+                        <VoicesNotice key={`notice-${locale}`} />
                         {/* Al cambiar de idioma se vuelve a montar la página: sus textos se piden al pintarla. */}
                         <Outlet key={locale} />
                     </ToastProvider>

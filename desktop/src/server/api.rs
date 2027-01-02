@@ -95,6 +95,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         )
         .route("/api/tts", post(tts))
         .route("/api/tts/status", get(tts_status))
+        .route("/api/tts/service", get(tts_service))
         .route("/api/tts/voices", get(tts_voices))
         .route("/api/twitch/emotes", get(twitch_emotes))
         .route("/api/twitch/moderation", post(twitch_moderation))
@@ -134,6 +135,13 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route(
             "/api/twitch/pin",
             get(pin_get).put(pin_put).post(pin_post).delete(pin_delete),
+        )
+        .route("/api/controls", get(controls_list))
+        .route("/api/controls/{id}", get(controls_get))
+        // Also GET: for what only opens a URL
+        .route(
+            "/api/controls/{id}/{action}",
+            get(controls_run).post(controls_run),
         )
         .route("/api/error-reports", get(error_reports))
         .route("/api/update", post(update_start))
@@ -338,8 +346,13 @@ async fn overlay_put(id: &'static str, body: Bytes) -> Response {
             json!({ "error": "Internal server error" }),
         );
     };
+    json_ok(json!({ "ok": true, "settings": overlay_save(id, &body) }))
+}
+
+/// Saves the settings given of an overlay, over the ones it has: how they are left.
+pub fn overlay_save(id: &str, changes: &Value) -> Value {
     let (key, _) = overlay(id);
-    let merged = merge_settings(&overlay_read(id), &body);
+    let merged = merge_settings(&overlay_read(id), changes);
     settings::set_logged(&key, &merged.to_string());
     if id == "timers" {
         timers::settings_changed();
@@ -347,7 +360,49 @@ async fn overlay_put(id: &'static str, body: Bytes) -> Response {
     if id == tts::OVERLAY {
         tts::changed();
     }
-    json_ok(json!({ "ok": true, "settings": merged }))
+    super::controls::changed();
+    merged
+}
+
+// ── Controls (controls.rs) ───────────────────────────────────────────────────────────────────────────────────────────
+
+/// A page of another site can't press them with an image or a link.
+fn from_another_site(headers: &HeaderMap) -> bool {
+    headers
+        .get("sec-fetch-site")
+        .is_some_and(|site| site == "cross-site")
+}
+
+async fn controls_list() -> Response {
+    no_store(json_ok(super::controls::state()))
+}
+
+async fn controls_get(Path(id): Path<String>) -> Response {
+    match super::controls::get(&id) {
+        Some(control) => no_store(json_ok(control)),
+        None => reply(
+            StatusCode::NOT_FOUND,
+            json!({ "error": tr!("app.controls.notFound") }),
+        ),
+    }
+}
+
+async fn controls_run(
+    Path((id, action)): Path<(String, String)>,
+    Query(params): Params,
+    headers: HeaderMap,
+) -> Response {
+    if from_another_site(&headers) {
+        return bad_request(tr!("app.controls.invalidAction"));
+    }
+    let time = params.get("time").map(String::as_str);
+    match super::controls::run(&id, &action, time).await {
+        Ok(control) => no_store(json_ok(control)),
+        Err(e) => {
+            let status = e.downcast_ref::<UserError>().map_or(500, |e| e.status);
+            reply(status_code(status), json!({ "error": e.to_string() }))
+        }
+    }
 }
 
 // ── Timers ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -362,11 +417,7 @@ async fn timers_action(
     Query(params): Params,
     headers: HeaderMap,
 ) -> Response {
-    // A page of another site can't press them with an image or a link
-    if headers
-        .get("sec-fetch-site")
-        .is_some_and(|site| site == "cross-site")
-    {
+    if from_another_site(&headers) {
         return bad_request(tr!("app.desktop.timers.invalidAction"));
     }
     match timers::action(&id, &action, params.get("time").map(String::as_str)) {
@@ -1788,6 +1839,7 @@ async fn settings_put(body: Bytes) -> Response {
         );
     }
     if key == settings::LANGUAGE {
+        settings::localize_defaults();
         super::ws::publish(super::msg::LANGUAGE_CHANGED, json!({ "language": value }));
         if let Some(host) = host() {
             host.language_changed();
@@ -1923,6 +1975,7 @@ async fn storage_import(mut form: Multipart) -> Response {
         Ok(Ok(())) => {
             // The language is the one of this computer, not the one of the copy
             settings::set_logged(settings::LANGUAGE, crate::i18n::language());
+            settings::localize_defaults();
             settings::set_logged(
                 crate::errors::SETTING,
                 &crate::errors::allowed().to_string(),
@@ -2305,7 +2358,6 @@ async fn youtube_oauth_delete() -> Response {
 
 // ── TTS and URLs ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TTS_URL: &str = "https://tiktok-tts.weilnet.workers.dev/api/generation";
 const TTS_VOICES: &str = include_str!("generated/tts-voices.json");
 
 fn voices() -> &'static Value {
@@ -2321,6 +2373,19 @@ async fn tts_status() -> Response {
     no_store(json_ok(json!({ "unavailable": reason })))
 }
 
+/// What happens to the service of the voices, for the notice on top of the pages: only if something reads aloud, or with
+/// `?always=1` (the page of the text to speech).
+async fn tts_service(Query(query): Query<std::collections::HashMap<String, String>>) -> Response {
+    let problem = if query.contains_key("always") || super::voices::in_use() {
+        super::voices::problem().await
+    } else {
+        None
+    };
+    no_store(json_ok(
+        json!({ "problem": problem.map(super::voices::Problem::code) }),
+    ))
+}
+
 async fn tts_voices() -> Response {
     json_ok(voices().clone())
 }
@@ -2328,7 +2393,7 @@ async fn tts_voices() -> Response {
 async fn synthesize(message: &str, voice: &str) -> anyhow::Result<Vec<u8>> {
     use base64::Engine;
     let response = http()
-        .post(TTS_URL)
+        .post(super::voices::URL)
         .json(&json!({ "text": message, "voice": voice }))
         .timeout(Duration::from_secs(60))
         .send()
@@ -2390,6 +2455,18 @@ async fn tts(body: Bytes) -> Response {
             audio,
         )
             .into_response(),
+        // It can't be reached: it isn't an error of the app
+        Err(e)
+            if e.downcast_ref::<reqwest::Error>()
+                .is_some_and(|e| e.is_connect() || e.is_timeout()) =>
+        {
+            tracing::warn!("[TTS] El servicio de voces no responde: {e:#}");
+            let message = match super::voices::failed().await {
+                Some(super::voices::Problem::LaLiga) => tr!("app.voices.laliga"),
+                _ => tr!("app.voices.down"),
+            };
+            reply(StatusCode::SERVICE_UNAVAILABLE, json!({ "error": message }))
+        }
         Err(e) => {
             tracing::error!("[TTS] Error generando audio: {e:#}");
             reply(

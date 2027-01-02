@@ -1,0 +1,242 @@
+// src/styles/Pages/_Controls.scss
+
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
+
+.controls-page {
+  @include app-page;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.controls-programs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.controls-program {
+  @include card;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  p a {
+    color: $primary-hover;
+  }
+
+  // Los botones, abajo y a todo el ancho: el del plugin, en su propia fila
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+
+    .panel-button {
+      flex: 1 1 auto;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .controls-program__plugin {
+      flex-basis: 100%;
+    }
+  }
+}
+
+.controls-section {
+  @include card;
+
+  padding: 16px 18px;
+
+  > h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  > p {
+    margin: 3px 0 14px;
+    color: $text-muted;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+.controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.controls-item {
+  border: 1px solid $border-soft;
+  border-radius: $radius-sm;
+  background: rgba($text, 0.015);
+  transition: border-color 0.15s ease;
+
+  &--open {
+    border-color: rgba($primary, 0.45);
+  }
+
+  &__header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: $radius-sm;
+    background: none;
+    color: $text;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba($text, 0.03);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    > svg {
+      flex-shrink: 0;
+      color: $primary-hover;
+    }
+
+    strong {
+      min-width: 0;
+      overflow: hidden;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__kind {
+    color: $text-muted;
+    font-size: 11px;
+  }
+
+  &__state {
+    @include pill;
+
+    margin-left: auto;
+
+    &--on {
+      @include pill($success);
+    }
+
+    &--paused {
+      @include pill($warning);
+    }
+  }
+
+  &__header > &__arrow {
+    color: $text-muted;
+    transition: transform 0.15s ease;
+
+    &:not(.controls-item__state + *) {
+      margin-left: auto;
+    }
+  }
+
+  &--open &__arrow {
+    transform: rotate(180deg);
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    border-top: 1px solid $border-soft;
+  }
+}
+
+.control-urls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__title {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(150px, 250px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  li > span {
+    color: $text-secondary;
+    font-size: 13px;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+    color: $text-muted;
+    font-size: 12px;
+
+    small {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-geist-sans);
+      line-height: 1.5;
+    }
+  }
+
+  // La que añade o quita tiempo: se elige cuánto
+  &__time {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    > * {
+      min-width: 0;
+      flex: 1 1 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
