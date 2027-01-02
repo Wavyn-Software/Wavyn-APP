@@ -4,6 +4,7 @@ import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import { Switch } from "@wavyn/core/components/Panel/Fields";
 import TimeInput from "@wavyn/core/components/ui/TimeInput";
 
+import LegalLinks from "@wavyn/core/components/Update/LegalLinks";
 import ProjectLinks from "@wavyn/core/components/Update/ProjectLinks";
 import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
@@ -428,6 +429,13 @@ export default function SettingsPage() {
                         repository="Wavyn-APP"
                         version={AppConfig.version}
                     />
+                </SettingsSection>
+
+                <SettingsSection
+                    eyebrow="Wavyn Software"
+                    title={t("legal.title")}
+                >
+                    <LegalLinks repository="Wavyn-APP" />
                 </SettingsSection>
             </div>
 
