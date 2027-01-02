@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.22.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.22.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(inicio): el botón de Stream Deck y otros programas lleva su icono y cabe en ventanas estrechas",
+    "date": "2027-01-02",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.22.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(inicio): the Stream Deck and other programs button has its icon and fits in narrow windows"
+    }
+  },
+  {
     "version": "1.22.0",
     "type": "minor",
     "description": "# ✨ MINOR: versión 1.22.0\n6 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(controles): controla las alertas, los temporizadores y los overlays desde un Stream Deck, un Stream Dock o Macro Deck, con plugins y una página con todas las direcciones\n- feat(idioma): los textos de las alertas y los nombres de los temporizadores que no has cambiado siguen el idioma de la aplicación\n- feat(alertas): las variables del título y del subtítulo se añaden con un clic, con la explicación de los plurales\n- feat(alertas): el botón de las alertas muestra si están en pausa o reproduciéndose, también en su página de configuración\n- feat(tts): las voces usan otro servicio y un aviso fijo dice si está bloqueado por LaLiga o no responde\n\n🐛 Correcciones:\n- fix(alertas): volver a reproducir una alerta no la repite en el historial, y al reanudarlas hay un segundo de espera",

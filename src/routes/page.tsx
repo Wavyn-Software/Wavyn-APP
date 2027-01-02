@@ -2,6 +2,7 @@
 
 import { t } from "@wavyn/core/i18n";
 import {
+    ArrowRight,
     ExternalLink,
     Eye,
     Keyboard,
@@ -448,8 +449,10 @@ export default function HomePage() {
                 <Link
                     to="/controls"
                     className="home-page-action"
+                    aria-label={`${t("chatComposer.open")} ${t("app.controlsPage.title")}`}
                 >
-                    {t("chatComposer.open")}
+                    <ArrowRight size={15} />
+                    <span>{t("chatComposer.open")}</span>
                 </Link>
             </section>
 
