@@ -2,9 +2,9 @@
   "series": [
     {
       "name": "1.17",
-      "versions": 2,
-      "latest": "1.17.1",
-      "date": "2027-01-01"
+      "versions": 3,
+      "latest": "1.17.2",
+      "date": "2027-01-02"
     },
     {
       "name": "1.16",

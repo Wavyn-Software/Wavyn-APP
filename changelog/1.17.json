@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.17.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 1.17.2\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(chat): el campo para escribir vuelve a ser ancho, con los botones debajo si no caben en la fila",
+    "date": "2027-01-02",
+    "translations": {
+      "en": "# 🔧 PATCH: version 1.17.2\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(chat): the message field is wide again, with the buttons below it when they don't fit in the row"
+    }
+  },
+  {
     "version": "1.17.1",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 1.17.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(inicio): al pulsar la versión de la cabecera se abre la actualización",
