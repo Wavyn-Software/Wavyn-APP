@@ -38,7 +38,7 @@ const PROGRAMS: Program[] = [
     {
         name: "MiraBox Stream Dock",
         program: "https://mirabox.net/pages/download",
-        download: `${STREAM_DECK}/releases/latest/download/Wavyn-APP.sdPlugin`,
+        download: `${STREAM_DECK}/releases/latest/download/com.wavyn-software.app.sdPlugin`,
         repository: STREAM_DECK,
         get text() {
             return t("app.controlsPage.streamDock");

@@ -10,6 +10,26 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+
+    // La información legal va sola en su fila: a todo el ancho, con los enlaces uno al lado del otro
+    @media (min-width: 901px) {
+      > .settings-page-settings:last-child {
+        grid-column: 1 / -1;
+
+        .update-links {
+          flex-direction: row;
+        }
+
+        .update-links__item {
+          flex: 1;
+
+          & + .update-links__item {
+            border-top: 0;
+            border-left: 1px solid $border-soft;
+          }
+        }
+      }
+    }
   }
 
   // Las dos acaban a la misma altura: la última sección de la más corta llena lo que falta
