@@ -4,8 +4,6 @@ import { Fragment, type ReactNode } from "react";
 
 import SettingField from "@/components/Alerts/Settings/SettingField";
 
-import VariablesList from "@/components/Alerts/Settings/VariablesList";
-
 import type { AlertVariable } from "@/shared/alerts/AlertVariable";
 
 import type { SettingsSection } from "@/shared/settings/SettingsSection";
@@ -31,6 +29,9 @@ interface Props {
     /** Avisos debajo de la tarjeta de un campo, por su clave (p. ej. `variants`: el canal no tiene puntos). */
     fieldNotices?: Partial<Record<string, ReactNode>>;
 }
+
+/** Los textos de la alerta: el servidor cambia en ellos las variables (alerts.rs, `render`). */
+const TEXT_FIELDS = new Set(["title", "subtitle"]);
 
 const ASSET_FIELD_TYPES = new Set(["image", "audio", "video"]);
 
@@ -83,13 +84,12 @@ export default function AlertSection({
                                 value={settings[settingKey] ?? ""}
                                 defaultValue={defaultValue}
                                 variantField={field.type === "variants" && variantField ? variantField : undefined}
+                                variables={TEXT_FIELDS.has(field.key) ? variables : undefined}
                                 extra={fieldExtras?.[field.key]}
                                 onChange={value => onChange(settingKey, value)}
                             />
 
                             {fieldNotices?.[field.key]}
-
-                            {field.key === "message" && variables.length > 0 && <VariablesList variables={variables} />}
                         </Fragment>
                     );
                 })}
