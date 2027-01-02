@@ -333,6 +333,7 @@ fn to_json(list: &[(Timer, Run)], now: i64) -> Value {
             value["name"] = json!(timer.name);
             value["kind"] = json!(timer.kind);
             if timer.kind.runs() {
+                value["down"] = json!(timer.kind.counts_down());
                 // For other programs: the page draws it from the rest
                 value["time"] = json!(if timer.kind.counts_down() {
                     run.total(timer) - run.elapsed_at(now)
@@ -371,6 +372,61 @@ pub fn state() -> Value {
 }
 
 /// The settings have changed.
+/// The names the app gives to the timers and to the sections of a pomodoro (createTimer, TimersSettings.ts) in the language
+/// `to`, if nobody has changed them. True if something changes.
+fn localize(settings: &mut Value, to: &str) -> bool {
+    let mut changed = false;
+    let mut rename = |item: &mut Value, keys: &[&str]| {
+        let name = js::string_or(item.get("name"), "");
+        // The second one of a kind is "Stopwatch 2"
+        let (base, number) = match name.rsplit_once(' ') {
+            Some((base, number)) if number.parse::<u32>().is_ok() => (base, Some(number)),
+            _ => (name.as_str(), None),
+        };
+        let new = keys
+            .iter()
+            .find_map(|key| crate::i18n::untouched(key, base, to));
+        if let Some(new) = new {
+            item["name"] = match number {
+                Some(number) => json!(format!("{new} {number}")),
+                None => json!(new),
+            };
+            changed = true;
+        }
+    };
+    let list = settings.get_mut("timers").and_then(Value::as_array_mut);
+    for timer in list.into_iter().flatten() {
+        let kind = js::string_or(timer.get("kind"), "");
+        rename(timer, &[&format!("app.timers.{kind}")]);
+        let sections = timer.get_mut("sections").and_then(Value::as_array_mut);
+        for section in sections.into_iter().flatten() {
+            rename(
+                section,
+                &["app.timers.sectionWork", "app.timers.sectionRest"],
+            );
+        }
+    }
+    changed
+}
+
+/// Their names are stored, so they don't change with the language by themselves (settings::localize_defaults).
+pub fn localize_names() {
+    let Some(mut settings) = settings::get_non_empty(SETTINGS_KEY)
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+    else {
+        return;
+    };
+    if localize(&mut settings, crate::i18n::language()) {
+        settings::set_logged(SETTINGS_KEY, &settings.to_string());
+        settings_changed();
+        // The panel, if it is open, keeps its own copy
+        ws::publish(
+            msg::OVERLAY_CHANGED,
+            json!({ "overlay": "timers", "changes": { "timers": settings["timers"] } }),
+        );
+    }
+}
+
 pub fn settings_changed() {
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let now = db::now_ms();
@@ -702,6 +758,38 @@ mod tests {
         run.settle(timer, now);
         apply(timer, run, action, time, now).unwrap();
         run.settle(timer, now);
+    }
+
+    #[test]
+    fn the_names_follow_the_language() {
+        let mut settings = json!({ "timers": [
+            { "kind": "stopwatch", "name": "Cronómetro 2" },
+            { "kind": "extensible", "name": "Directo extensible" },
+            { "kind": "stopwatch", "name": "Mi cronómetro" },
+            { "kind": "pomodoro", "name": "Pomodoro", "sections": [{ "name": "Trabajo" }, { "name": "Leer" }] }
+        ] });
+        let original = settings.clone();
+        assert!(localize(&mut settings, "en"));
+        let names: Vec<_> = settings["timers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| &t["name"])
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "Stopwatch 2",
+                "Extensible stream",
+                "Mi cronómetro",
+                "Pomodoro"
+            ]
+        );
+        assert_eq!(settings["timers"][3]["sections"][0]["name"], "Work");
+        assert_eq!(settings["timers"][3]["sections"][1]["name"], "Leer");
+        assert!(!localize(&mut settings, "en"));
+        assert!(localize(&mut settings, "es"));
+        assert_eq!(settings, original);
     }
 
     #[test]
