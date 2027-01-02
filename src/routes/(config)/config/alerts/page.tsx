@@ -11,6 +11,7 @@ import AlertSettingsPanel from "@/components/Alerts/Settings/AlertSettingsPanel"
 import AlertVisualEditor from "@/components/Alerts/VisualEditor/AlertVisualEditor";
 import PendingAlerts from "@/components/Alerts/Queue/PendingAlerts";
 import PlayingAlert from "@/components/Alerts/Queue/PlayingAlert";
+import AlertsPauseToggle from "@/components/Alerts/AlertsPauseToggle";
 import AlertTestActions from "@/components/Alerts/AlertTestActions";
 import { PanelField } from "@wavyn/core/components/Panel/Fields";
 import PanelPage from "@/components/Panel/PanelPage";
@@ -268,12 +269,16 @@ export default function AlertsConfigPage() {
             className="panel--alerts-config"
             tutorial={TUTORIALS.alerts}
             actions={
-                <Link
-                    to="/custom/alerts"
-                    className="panel-button"
-                >
-                    <Code2 size={14} /> {t("app.codeTabsEditor.customCode")}
-                </Link>
+                <>
+                    <AlertsPauseToggle />
+
+                    <Link
+                        to="/custom/alerts"
+                        className="panel-button"
+                    >
+                        <Code2 size={14} /> {t("app.codeTabsEditor.customCode")}
+                    </Link>
+                </>
             }
         >
             <AlertTestActions

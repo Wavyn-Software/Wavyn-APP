@@ -52,9 +52,10 @@ export default function PendingAlerts({
                         aria-pressed={!paused}
                         onClick={onTogglePause}
                     >
+                        {/* El estado en el que están, no lo que hace el botón (eso lo dice al pasar por encima) */}
                         <StableLabel
-                            icon={paused ? <Play size={13} /> : <Pause size={13} />}
-                            options={[t("kickRewardsSection.pause"), t("app.pendingAlerts.resume")]}
+                            icon={paused ? <Pause size={13} /> : <Play size={13} />}
+                            options={[t("app.alertCard.playing"), t("app.pendingAlerts.paused")]}
                             current={paused ? 1 : 0}
                         />
                     </button>
