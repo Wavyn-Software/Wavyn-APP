@@ -76,6 +76,13 @@ export enum MessageType {
     /** Se ha cambiado el idioma en los ajustes: todas las páginas y los overlays abiertos cambian también. */
     LanguageChanged = "application.language-changed",
 
+    /** Un ajuste de un overlay cambiado desde fuera de su panel: { overlay, changes } (desktop/src/server/controls.rs). */
+    OverlayChanged = "overlay.changed",
+
+    /** Lo que se puede controlar desde un Stream Deck u otro programa: se pide y llega cada vez que cambia algo. */
+    ControlsSubscribe = "controls.subscribe",
+    ControlsState = "controls.state",
+
     // StreamElements
     StreamElementsModeration = "streamelements.moderation",
 

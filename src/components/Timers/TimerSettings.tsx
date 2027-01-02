@@ -1,17 +1,16 @@
 // src/components/Timers/TimerSettings.tsx
 
-import { ChartNoAxesColumnIncreasing, Minus, Plus, Repeat, TriangleAlert, X } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Plus, Repeat, TriangleAlert, X } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
 import { PanelField, SwitchField, TextField, TimeField } from "@wavyn/core/components/Panel/Fields";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import VariableChips from "@wavyn/core/components/Panel/VariableChips";
-import CopyButton from "@wavyn/core/components/ui/CopyButton";
 import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import Select from "@wavyn/core/components/ui/Select";
 import TimeInput from "@wavyn/core/components/ui/TimeInput";
-import { showTime, writeTime } from "@wavyn/core/lib/time";
+import { showTime } from "@wavyn/core/lib/time";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 import CustomCodeLink from "@/components/CustomOverlay/CustomCodeLink";
@@ -19,7 +18,6 @@ import FontStyleField from "@/components/Panel/FontStyleField";
 import PomodoroSettings from "@/components/Timers/PomodoroSettings";
 import SoundField, { useSounds } from "@/components/Timers/SoundField";
 
-import { AppConfig } from "@/config/app";
 import useChannelRewards from "@/hooks/useChannelRewards";
 import { useNow } from "@/hooks/useTimers";
 
@@ -49,7 +47,7 @@ import {
 
 import { getDesignName, getDesigns } from "@/shared/models/customDesigns";
 
-import { canRun, CLOCK_VARIABLES, countsDown, DURATION_VARIABLES, formatClock, MAX_SECONDS } from "@/lib/timers";
+import { CLOCK_VARIABLES, countsDown, DURATION_VARIABLES, formatClock, MAX_SECONDS } from "@/lib/timers";
 import { DESIGN_ICONS, TIMER_ICONS } from "@/lib/selectIcons";
 import { getTimeZoneOptions } from "@/lib/timeZones";
 
@@ -172,50 +170,6 @@ function StepsField({ timer, onChange }: Readonly<Props>) {
                 )}
             </div>
         </PanelField>
-    );
-}
-
-/** La dirección que añade o quita el tiempo que se elija. */
-function TimeUrl({ slug }: Readonly<{ slug: string }>) {
-    const [action, setAction] = useState<"add" | "subtract">("add");
-    const [seconds, setSeconds] = useState<number | null>(300);
-
-    const path = `/api/timers/${slug}/${action}?time=${seconds ? writeTime(seconds) : ""}`;
-
-    return (
-        <li>
-            <div className="timer-urls__time">
-                <Select
-                    size="sm"
-                    label={t("app.timers.timeUrl")}
-                    value={action}
-                    options={[
-                        { value: "add", label: t("app.timers.addTime"), icon: Plus },
-                        { value: "subtract", label: t("app.timers.subtractTime"), icon: Minus }
-                    ]}
-                    onChange={setAction}
-                />
-
-                <TimeInput
-                    live
-                    value={seconds}
-                    min={1}
-                    max={MAX_SECONDS}
-                    onChange={setSeconds}
-                />
-
-                <small className="panel-field__description">{t("time.example")}</small>
-            </div>
-
-            <code>{path}</code>
-
-            {seconds && (
-                <CopyButton
-                    value={`${AppConfig.web}${path}`}
-                    label={t("app.timers.timeUrl")}
-                />
-            )}
-        </li>
     );
 }
 
@@ -620,7 +574,6 @@ interface SettingsProps extends Props {
 export default function TimerSettings({ timer, others, settings, onChange }: Readonly<SettingsProps>) {
     const zones = useMemo(() => getTimeZoneOptions(timer.timeZone), [timer.timeZone]);
     const defaults = getTimerDefaults(timer.kind);
-    const control = `${AppConfig.web}/api/timers/${timer.slug}`;
 
     const extensible = timer.kind === "extensible";
     const pomodoro = timer.kind === "pomodoro";
@@ -647,12 +600,6 @@ export default function TimerSettings({ timer, others, settings, onChange }: Rea
             />
         </PanelField>
     );
-
-    const urls = [
-        ...(canRun(timer.kind) ? [[t("app.timers.startOrPause"), "toggle"]] : []),
-        [t("app.timers.reset"), "reset"],
-        ...(pomodoro ? [[t("app.timers.nextSection"), "next"]] : [])
-    ];
 
     return (
         <>
@@ -887,29 +834,6 @@ export default function TimerSettings({ timer, others, settings, onChange }: Rea
                         onChange={format => changeElapsed({ format })}
                     />
                 </FontStyleField>
-            )}
-
-            {timer.kind !== "clock" && (
-                <PanelSection
-                    title={t("app.timers.control")}
-                    description={t("app.timers.controlText")}
-                >
-                    <ul className="timer-urls">
-                        {urls.map(([label, action]) => (
-                            <li key={action}>
-                                <span>{label}</span>
-                                <code>{`/api/timers/${timer.slug}/${action}`}</code>
-
-                                <CopyButton
-                                    value={`${control}/${action}`}
-                                    label={label}
-                                />
-                            </li>
-                        ))}
-
-                        <TimeUrl slug={timer.slug} />
-                    </ul>
-                </PanelSection>
             )}
         </>
     );

@@ -33,6 +33,7 @@ export default [
     page("/settings", "settings/page.tsx"),
     page("/update", "update/page.tsx"),
     page("/changelog", "changelog/page.tsx"),
+    page("/controls", "controls/page.tsx"),
 
     // Los overlays de OBS
     layout(

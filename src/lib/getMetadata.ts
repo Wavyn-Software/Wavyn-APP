@@ -49,6 +49,7 @@ const getPages = (): Record<string, [title: string, description: string]> => ({
     "/settings": [t("app.getMetadata.settings"), t("app.getMetadata.setHowTheApplicationBehaves")],
     "/update": [t("app.getMetadata.update"), t("app.getMetadata.updateTheApplicationToTheLatest")],
     "/changelog": ["Changelog", t("app.getMetadata.changeHistoryOfTheApplication")],
+    "/controls": [t("app.controlsPage.title"), t("app.controlsPage.subtitle")],
 
     // Overlays
     "/alerts": [t("app.getMetadata.alerts"), t("app.getMetadata.streamAlertSystem")],

@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.22.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 1.22.0\n6 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(controles): controla las alertas, los temporizadores y los overlays desde un Stream Deck, un Stream Dock o Macro Deck, con plugins y una página con todas las direcciones\n- feat(idioma): los textos de las alertas y los nombres de los temporizadores que no has cambiado siguen el idioma de la aplicación\n- feat(alertas): las variables del título y del subtítulo se añaden con un clic, con la explicación de los plurales\n- feat(alertas): el botón de las alertas muestra si están en pausa o reproduciéndose, también en su página de configuración\n- feat(tts): las voces usan otro servicio y un aviso fijo dice si está bloqueado por LaLiga o no responde\n\n🐛 Correcciones:\n- fix(alertas): volver a reproducir una alerta no la repite en el historial, y al reanudarlas hay un segundo de espera",
+    "date": "2027-01-02",
+    "translations": {
+      "en": "# ✨ MINOR: version 1.22.0\n6 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(controles): control the alerts, the timers and the overlays from a Stream Deck, a Stream Dock or Macro Deck, with plugins and a page with every URL\n- feat(idioma): the texts of the alerts and the names of the timers you haven't changed follow the language of the app\n- feat(alertas): the variables of the title and the subtitle are added with a click, with the plurals explained\n- feat(alertas): the alerts button shows whether they are paused or playing, also on their settings page\n- feat(tts): the voices use another service, and a fixed notice says if it is blocked by LaLiga or not responding\n\n🐛 Fixes:\n- fix(alertas): replaying an alert doesn't repeat it in the history, and there is a one-second wait when they are resumed"
+    }
+  }
+]

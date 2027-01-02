@@ -17,7 +17,7 @@ const DEFAULTS: Record<Locale, Record<string, string>> = { es: DefaultData, en: 
  * los mismos campos de configuración; solo cambian textos, variables y variantes.
  */
 export default function createAlertDefinition(platform: Platform, spec: AlertSpec): AlertDefinition {
-    const { id, title, icon, variables, variantsRule } = spec;
+    const { id, title, icon, variantsRule } = spec;
 
     const placeholder = (key: string) => DEFAULTS[getLocale()][`streamelements.${platform}.${id}.${key}`];
 
@@ -39,9 +39,6 @@ export default function createAlertDefinition(platform: Platform, spec: AlertSpe
                 {
                     key: "subtitle",
                     label: t("app.createAlertDefinition.subtitle"),
-                    description: t("app.createAlertDefinition.availableVariables", {
-                        channels: variables.map(variable => `{${variable.name}}`).join(" ")
-                    }),
                     placeholder: placeholder("subtitle"),
                     type: "textarea"
                 },

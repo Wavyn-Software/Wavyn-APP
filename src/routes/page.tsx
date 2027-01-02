@@ -1,7 +1,17 @@
 // src/routes/page.tsx
 
 import { t } from "@wavyn/core/i18n";
-import { ExternalLink, Eye, ListClock, Monitor, RotateCwClock, Settings, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import {
+    ExternalLink,
+    Eye,
+    Keyboard,
+    ListClock,
+    Monitor,
+    RotateCwClock,
+    Settings,
+    ShieldCheck,
+    SlidersHorizontal
+} from "lucide-react";
 
 import { Link } from "react-router";
 
@@ -422,6 +432,25 @@ export default function HomePage() {
                         <span className="home-subcard-link">{t("chatComposer.open")}</span>
                     </Link>
                 ))}
+            </section>
+
+            <section className="home-share">
+                <div className="home-share-icon">
+                    <Keyboard size={17} />
+                </div>
+
+                <div className="home-share-text">
+                    <h2>{t("app.controlsPage.title")}</h2>
+
+                    <p>{t("app.controlsPage.home")}</p>
+                </div>
+
+                <Link
+                    to="/controls"
+                    className="home-page-action"
+                >
+                    {t("chatComposer.open")}
+                </Link>
             </section>
 
             <section className="home-share">

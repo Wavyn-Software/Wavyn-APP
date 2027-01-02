@@ -120,6 +120,17 @@ pub fn text(key: &'static str) -> &'static str {
         .map_or(key, String::as_str)
 }
 
+/// `text` in the language `to`, if it is the text `key` in another one: a name the app gave and nobody has changed.
+pub fn untouched(key: &str, text: &str, to: &str) -> Option<&'static str> {
+    let to = LANGUAGES.iter().position(|(language, _)| *language == to)?;
+    let new = MESSAGES[to].get(key)?;
+    (new != text
+        && MESSAGES
+            .iter()
+            .any(|texts| texts.get(key).is_some_and(|old| old == text)))
+    .then_some(new)
+}
+
 /// A text with its `{values}` (use `tr!`).
 pub fn fill(text: &str, values: &[(&str, String)]) -> String {
     let mut out = String::with_capacity(text.len());

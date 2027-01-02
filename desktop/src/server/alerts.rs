@@ -5,7 +5,7 @@ use crate::i18n::tr;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use rusqlite::{OptionalExtension, Row, named_params, params};
 use serde_json::{Map, Value, json};
@@ -19,6 +19,8 @@ pub const COMPLETED: &str = "completed";
 
 const MAX_HISTORY: i64 = 1000;
 const AUDIO_TIMEOUT: Duration = Duration::from_secs(60);
+/// From resuming the alerts to the first one of the queue, so it doesn't come out at the same time as the click.
+const RESUME_DELAY: Duration = Duration::from_secs(1);
 /// Fallback check in case the queue changes without notify().
 const FALLBACK_INTERVAL: Duration = Duration::from_secs(2);
 
@@ -118,10 +120,8 @@ fn supports_tts(kind: &str) -> bool {
     )
 }
 
-static DEFAULTS: LazyLock<Map<String, Value>> = LazyLock::new(settings::defaults);
-
 fn placeholder(key: &str) -> Option<String> {
-    DEFAULTS.get(key).map(js::string)
+    settings::defaults().get(key).map(js::string)
 }
 
 // ── Settings (shared/models/AlertSettingsStorage.ts, AlertVisualSettings.ts, CustomOverlaySettings.ts) ─────────────
@@ -690,6 +690,27 @@ pub mod repository {
         }))
     }
 
+    /// A completed one, back to the queue.
+    pub fn queue_again(id: &str) -> bool {
+        logged(db::with(|db| {
+            Ok(db
+                .prepare_cached("UPDATE alerts SET status=? WHERE id=? AND status=?")?
+                .execute(params![PENDING, id, COMPLETED])?
+                > 0)
+        }))
+    }
+
+    /// Completed, with the times it had.
+    pub fn restore(id: &str, started_at: Option<i64>, finished_at: Option<i64>) {
+        logged(db::with(|db| {
+            db.prepare_cached(
+                "UPDATE alerts SET status=?, started_at=?, finished_at=? WHERE id=?",
+            )?
+            .execute(params![COMPLETED, started_at, finished_at, id])?;
+            Ok(())
+        }))
+    }
+
     pub fn set_playing(id: &str) {
         logged(db::with(|db| {
             db.prepare_cached("UPDATE alerts SET status=?, started_at=? WHERE id=?")?
@@ -736,6 +757,14 @@ pub mod repository {
                 "SELECT * FROM alerts WHERE {HISTORY_WHERE} ORDER BY created_at DESC LIMIT ? OFFSET ?"
             ),
             params![COMPLETED, limit, offset],
+        )
+    }
+
+    /// The last one that was shown.
+    pub fn last_played() -> Option<Alert> {
+        one(
+            "SELECT * FROM alerts WHERE status=? AND started_at IS NOT NULL ORDER BY started_at DESC LIMIT 1",
+            [COMPLETED],
         )
     }
 
@@ -1019,20 +1048,36 @@ pub fn create_past(platform: &str, kind: &str, provider: &str, payload: Value, c
     );
 }
 
-/// Plays an alert again (an explicit action: it doesn't depend on "Activada"). Same event: it keeps its time.
+/// The alerts being played again, with when they were played before: when they end, they are left as they were, in the
+/// same place of the history.
+static REPLAYED: LazyLock<Mutex<HashMap<String, (Option<i64>, Option<i64>)>>> =
+    LazyLock::new(Default::default);
+
+/// Plays an alert again (an explicit action: it doesn't depend on "Activada"). It is the same one, not a copy: it goes
+/// back to the queue and then to the history.
 pub fn replay(id: &str) -> Option<String> {
     let alert = repository::get(id)?;
-    insert(
-        uuid::Uuid::new_v4().to_string(),
-        &alert.platform,
-        &alert.kind,
-        &alert.provider,
-        alert.payload,
-        PENDING,
-        alert.priority,
-        alert.created_at,
-        None,
-    )
+    // Already in the queue or playing
+    if alert.status != COMPLETED {
+        return Some(alert.id);
+    }
+    let times = (alert.started_at, alert.finished_at);
+    REPLAYED.lock().unwrap().insert(alert.id.clone(), times);
+    if !repository::queue_again(id) {
+        REPLAYED.lock().unwrap().remove(id);
+        return None;
+    }
+    notify_changed();
+    Some(alert.id)
+}
+
+/// An alert has ended, or it couldn't be shown.
+fn complete(id: &str) {
+    let replayed = REPLAYED.lock().unwrap().remove(id);
+    match replayed {
+        Some((started_at, finished_at)) => repository::restore(id, started_at, finished_at),
+        None => repository::set_completed(id),
+    }
 }
 
 pub fn cancel(id: &str) -> bool {
@@ -1041,6 +1086,9 @@ pub fn cancel(id: &str) -> bool {
     };
     let resolved = if is_test_provider(&alert.provider) {
         repository::remove_pending(id)
+    } else if REPLAYED.lock().unwrap().contains_key(id) {
+        complete(id);
+        true
     } else {
         repository::complete_pending(id)
     };
@@ -1074,7 +1122,7 @@ async fn play(id: &str) {
                 "[AlertEngine] No se pudo preparar la alerta {}: {e}",
                 alert.id
             );
-            repository::set_completed(&alert.id);
+            complete(&alert.id);
             return;
         }
     };
@@ -1099,7 +1147,7 @@ async fn play(id: &str) {
     if is_test_provider(&alert.provider) {
         repository::remove(&alert.id);
     } else {
-        repository::set_completed(&alert.id);
+        complete(&alert.id);
     }
     ws::broadcast(msg::ALERTS_UPDATED, json!({}));
     ws::broadcast(msg::ALERT_END, json!({ "id": alert.id }));
@@ -1128,12 +1176,15 @@ async fn stream_started_at() -> Option<i64> {
 pub struct Scheduler {
     running: AtomicBool,
     paused: AtomicBool,
+    /// Until when the queue waits after being resumed.
+    waiting: Mutex<Option<Instant>>,
     wake: Notify,
 }
 
 pub static SCHEDULER: Scheduler = Scheduler {
     running: AtomicBool::new(false),
     paused: AtomicBool::new(true),
+    waiting: Mutex::new(None),
     wake: Notify::const_new(),
 };
 
@@ -1161,6 +1212,10 @@ impl Scheduler {
     }
 
     pub fn resume(&self) {
+        // Before, so the queue never sees it resumed without the wait
+        if self.is_paused() {
+            *self.waiting.lock().unwrap() = Some(Instant::now() + RESUME_DELAY);
+        }
         self.paused.store(false, Ordering::SeqCst);
         self.notify();
     }
@@ -1174,8 +1229,24 @@ impl Scheduler {
         self.wake.notify_one();
     }
 
+    /// What is left to wait since it was resumed.
+    fn resume_wait(&self) -> Duration {
+        self.waiting
+            .lock()
+            .unwrap()
+            .map_or(Duration::ZERO, |until| {
+                until.saturating_duration_since(Instant::now())
+            })
+    }
+
     async fn run(&'static self) {
         while self.running.load(Ordering::SeqCst) {
+            let wait = self.resume_wait();
+            if !wait.is_zero() {
+                // It looks again afterwards: it may have been paused meanwhile
+                tokio::time::sleep(wait).await;
+                continue;
+            }
             // After playing an alert, it checks again right away in case there are more
             if self.tick().await {
                 continue;
@@ -1225,6 +1296,50 @@ impl Scheduler {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_replayed_alert_is_the_same_one() {
+        db::init_test();
+        let user = json!({ "user": { "displayName": "Pepe" } });
+        create_past("twitch", "follow", "StreamElements", user, 1000);
+        let id = repository::history(1, 10)[0].id.clone();
+        for cancelled in [false, true] {
+            assert_eq!(replay(&id), Some(id.clone()));
+            // Twice in a row: it is already in the queue
+            assert_eq!(replay(&id), Some(id.clone()));
+            assert_eq!(repository::pending().len(), 1);
+            if cancelled {
+                assert!(cancel(&id));
+            } else {
+                repository::set_playing(&id);
+                complete(&id);
+            }
+            let history = repository::history(1, 10);
+            assert_eq!(history.len(), 1);
+            assert_eq!(history[0].started_at, None);
+            assert_eq!(history[0].finished_at, Some(1000));
+            assert!(repository::pending().is_empty());
+        }
+        assert_eq!(replay("other"), None);
+    }
+
+    #[test]
+    fn the_queue_waits_after_resuming() {
+        let scheduler = Scheduler {
+            running: AtomicBool::new(true),
+            paused: AtomicBool::new(true),
+            waiting: Mutex::new(None),
+            wake: Notify::const_new(),
+        };
+        assert!(scheduler.resume_wait().is_zero());
+        scheduler.resume();
+        let wait = scheduler.resume_wait();
+        assert!(wait > RESUME_DELAY / 2 && wait <= RESUME_DELAY);
+        // Already resumed: it doesn't start again
+        *scheduler.waiting.lock().unwrap() = None;
+        scheduler.resume();
+        assert!(scheduler.resume_wait().is_zero());
+    }
 
     #[test]
     fn template() {

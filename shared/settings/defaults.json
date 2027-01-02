@@ -80,7 +80,7 @@
     "streamelements.kick.subscribe.image": "",
 
     "streamelements.kick.subscribe-gifted.title": "¡Suscripción regalada!",
-    "streamelements.kick.subscribe-gifted.subtitle": "¡{user} ha regalado {count} suscripción[|es]!",
+    "streamelements.kick.subscribe-gifted.subtitle": "¡{user} ha regalado {count} suscripci[ón|ones]!",
     "streamelements.kick.subscribe-gifted.duration": "5000",
     "streamelements.kick.subscribe-gifted.priority": "0",
     "streamelements.kick.subscribe-gifted.enabled": "true",

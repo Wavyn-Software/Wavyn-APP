@@ -10,11 +10,25 @@ const DEFAULTS: &str = include_str!("../../../shared/settings/defaults.json");
 /// The texts of the alerts in English: what they start with when the app is installed in English.
 const ENGLISH_DEFAULTS: &str = include_str!("../../../shared/settings/defaults.en.json");
 
+/// Texts that were the default ones in other versions, by the end of their key.
+const OLD_DEFAULTS: [(&str, &str); 3] = [
+    (
+        ".kick.subscribe-gifted.subtitle",
+        "¡{user} ha regalado {count} suscripción[|es]!",
+    ),
+    (".redemption.title", "¡Puntos canjeados!"),
+    (".redemption.subtitle", "{user} ha canjeado {reward}"),
+];
+
 /// The default values, with the texts in the language of the user.
 pub fn defaults() -> serde_json::Map<String, serde_json::Value> {
+    defaults_in(crate::i18n::language())
+}
+
+fn defaults_in(language: &str) -> serde_json::Map<String, serde_json::Value> {
     let mut defaults: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(DEFAULTS).unwrap_or_default();
-    if crate::i18n::language() == "en" {
+    if language == "en" {
         defaults.extend(
             serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(ENGLISH_DEFAULTS)
                 .unwrap_or_default(),
@@ -67,6 +81,70 @@ pub fn initialize_defaults() -> rusqlite::Result<()> {
         }
         transaction.commit()
     })
+}
+
+type Texts = serde_json::Map<String, serde_json::Value>;
+
+/// The default text of `key` in the language `to`, if `text` is the one of another language: nobody has changed it.
+fn translated<'a>(key: &str, text: &str, from: &[Texts], to: &'a Texts) -> Option<&'a str> {
+    let new = to.get(key)?.as_str()?;
+    let untouched = from
+        .iter()
+        .any(|texts| texts.get(key).and_then(|value| value.as_str()) == Some(text))
+        || OLD_DEFAULTS
+            .iter()
+            .any(|(end, old)| key.ends_with(end) && *old == text);
+    (untouched && new != text).then_some(new)
+}
+
+/// The value of a setting with the default texts of the alerts in the language `to`, or None if nothing changes. They are
+/// in `streamelements.<platform>.<type>.title` and `.subtitle`, and in the variants of `.data`.
+fn localized(key: &str, value: &str, from: &[Texts], to: &Texts) -> Option<String> {
+    let Some(alert) = key
+        .strip_suffix(".data")
+        .filter(|alert| alert.starts_with("streamelements."))
+    else {
+        return translated(key, value, from, to).map(str::to_string);
+    };
+    let mut data: serde_json::Value = serde_json::from_str(value).ok()?;
+    let mut changed = false;
+    let mut localize = |variant: &mut serde_json::Value| {
+        for field in ["title", "subtitle"] {
+            let new = variant
+                .get(field)
+                .and_then(|text| text.as_str())
+                .and_then(|text| translated(&format!("{alert}.{field}"), text, from, to));
+            if let Some(new) = new {
+                variant[field] = new.into();
+                changed = true;
+            }
+        }
+    };
+    if let Some(variant) = data.get_mut("default") {
+        localize(variant);
+    }
+    for variant in data
+        .get_mut("variants")
+        .and_then(|variants| variants.as_array_mut())
+        .into_iter()
+        .flatten()
+    {
+        localize(variant);
+    }
+    changed.then(|| data.to_string())
+}
+
+/// The texts of the alerts that are still the default ones, in the current language: they are stored, so they don't
+/// change with it by themselves. The ones written by the user are left as they are.
+pub fn localize_defaults() {
+    let from = ["es", "en"].map(defaults_in);
+    let to = defaults();
+    for Setting { key, value } in all() {
+        if let Some(new) = localized(&key, &value, &from, &to) {
+            set_logged(&key, &new);
+        }
+    }
+    super::timers::localize_names();
 }
 
 pub fn all() -> Vec<Setting> {
@@ -127,5 +205,43 @@ pub fn remove(key: &str) {
             .execute([key])
     }) {
         tracing::error!("[Settings] No se pudo borrar {key}: {e}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_default_texts_follow_the_language() {
+        let from = ["es", "en"].map(defaults_in);
+        let [es, en] = &from;
+        let key = "streamelements.kick.subscribe-gifted.subtitle";
+        let text = |texts: &Texts| texts[key].as_str().unwrap().to_string();
+
+        assert_eq!(localized(key, &text(es), &from, en), Some(text(en)));
+        assert_eq!(localized(key, &text(en), &from, es), Some(text(es)));
+        assert_eq!(localized(key, &text(es), &from, es), None);
+        assert_eq!(localized(key, "¡Gracias, {user}!", &from, en), None);
+        // The one of other versions, with a mistake
+        for texts in [es, en] {
+            assert_eq!(
+                localized(key, OLD_DEFAULTS[0].1, &from, texts),
+                Some(text(texts))
+            );
+        }
+
+        let data = serde_json::json!({
+            "default": { "id": "default", "title": "Mine", "subtitle": text(es) },
+            "variants": [{ "id": "a", "subtitle": text(es) }, { "id": "b", "subtitle": "Mine" }]
+        });
+        let key = "streamelements.kick.subscribe-gifted.data";
+        let new = localized(key, &data.to_string(), &from, en).unwrap();
+        let new: serde_json::Value = serde_json::from_str(&new).unwrap();
+        assert_eq!(new["default"]["title"], "Mine");
+        assert_eq!(new["default"]["subtitle"], text(en));
+        assert_eq!(new["variants"][0]["subtitle"], text(en));
+        assert_eq!(new["variants"][1]["subtitle"], "Mine");
+        assert_eq!(localized(key, &data.to_string(), &from, es), None);
     }
 }

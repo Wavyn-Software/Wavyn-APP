@@ -37,10 +37,11 @@ export default function AlertsPauseToggle() {
     return (
         <HeaderToggle
             active={!paused}
-            activeLabel={t("app.alertsPauseToggle.alertsOn")}
-            inactiveLabel={t("app.alertsPauseToggle.alertsPaused")}
+            activeLabel={t("app.alertCard.playing")}
+            inactiveLabel={t("app.pendingAlerts.paused")}
             activeIcon={Play}
             inactiveIcon={Pause}
+            warnInactive
             title={paused ? t("app.alertsPauseToggle.resumeAlerts") : t("app.alertsPauseToggle.pauseAlerts")}
             onToggle={() =>
                 send({

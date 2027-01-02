@@ -9,7 +9,7 @@ const ServicesConfig = {
     ...CoreServicesConfig,
 
     /** Síntesis de voz (voces de TikTok). */
-    tts: "https://tiktok-tts.weilnet.workers.dev/api/generation",
+    tts: "https://ottsy.weilbyte.dev/api/generation",
 
     fontsource: {
         /** Catálogo de tipografías. */

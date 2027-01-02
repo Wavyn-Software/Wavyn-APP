@@ -306,6 +306,12 @@
 }
 
 // Controles extra dentro de un campo (el volumen dentro de "Sonido"): separados, sin otra tarjeta alrededor.
+// Cómo se escribe el plural en los textos, debajo de las variables
+.setting-field-plural {
+  display: block;
+  margin-top: 8px;
+}
+
 .setting-field-extra {
   margin-top: 12px;
   padding-top: 12px;

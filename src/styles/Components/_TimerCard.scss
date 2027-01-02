@@ -207,8 +207,7 @@
     }
 
     &__custom .time-input,
-    .timer-steps .time-input,
-    .timer-urls .time-input {
+    .timer-steps .time-input {
       width: auto;
       flex: 1 1 96px;
     }
@@ -392,8 +391,7 @@
 }
 
 .timer-card__custom,
-.timer-steps,
-.timer-urls {
+.timer-steps {
   .time-input {
     width: 110px;
   }
@@ -447,44 +445,5 @@
   &:focus-visible {
     outline: 2px solid $primary;
     outline-offset: 2px;
-  }
-}
-
-.timer-urls {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-  }
-
-  // La que añade o quita tiempo: se elige cuánto
-  &__time {
-    display: flex;
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
-
-  li > span {
-    flex: 0 0 150px;
-    color: $text-secondary;
-    font-size: 13px;
-  }
-
-  code {
-    min-width: 0;
-    flex: 1 1 180px;
-    overflow-wrap: anywhere;
-    color: $text-muted;
-    font-size: 12px;
   }
 }

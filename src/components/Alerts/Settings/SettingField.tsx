@@ -1,9 +1,16 @@
 // src/components/Alerts/Settings/SettingField.tsx
+import { useRef } from "react";
+
+import { t } from "@wavyn/core/i18n";
+
 import AssetSelector from "@/components/Assets/AssetSelector";
 
+import VariableChips from "@wavyn/core/components/Panel/VariableChips";
 import { PanelField, Switch } from "@wavyn/core/components/Panel/Fields";
 import NumberInput from "@wavyn/core/components/ui/NumberInput";
 import AssetType from "@/shared/models/AssetType";
+import { hasQuantity } from "@/lib/alertText";
+import type { AlertVariable } from "@/shared/alerts/AlertVariable";
 import type { SettingFieldDefinition } from "@/shared/settings/SettingFieldDefinition";
 import Select from "@wavyn/core/components/ui/Select";
 import SettingVariantField from "@/components/Alerts/Settings/SettingVariantField";
@@ -19,6 +26,9 @@ export interface SettingFieldProps extends SettingFieldDefinition {
 
     /** Más controles del mismo campo, debajo del principal (p. ej. el volumen dentro de "Sonido"). */
     extra?: React.ReactNode;
+
+    /** Las variables que se pueden escribir en el texto: salen debajo, y al pulsar una se añade. */
+    variables?: readonly AlertVariable[];
 }
 
 export default function SettingField({
@@ -35,13 +45,17 @@ export default function SettingField({
     step,
     variantField,
     extra,
+    variables = [],
     onChange
 }: Readonly<SettingFieldProps>) {
+    const textRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
     function renderField() {
         switch (type) {
             case "textarea":
                 return (
                     <textarea
+                        ref={element => void (textRef.current = element)}
                         className="panel-input panel-textarea"
                         value={value}
                         placeholder={placeholder}
@@ -117,6 +131,7 @@ export default function SettingField({
             default:
                 return (
                     <input
+                        ref={element => void (textRef.current = element)}
                         className="panel-input panel-text"
                         type="text"
                         value={value}
@@ -134,7 +149,28 @@ export default function SettingField({
             description={description}
             className={`setting-field setting-field--${type}`}
             reset={defaultValue === undefined ? undefined : { value, defaultValue, onReset: () => onChange(defaultValue) }}
-            footer={extra && <div className="setting-field-extra">{extra}</div>}
+            footer={
+                (variables.length > 0 || extra) && (
+                    <>
+                        {variables.length > 0 && (
+                            <VariableChips
+                                variables={variables.map(variable => `{${variable.name}}`)}
+                                describe={chip => variables.find(variable => `{${variable.name}}` === chip)?.description ?? ""}
+                                inputRef={textRef}
+                                onChange={onChange}
+                            />
+                        )}
+
+                        {hasQuantity(variables) && (
+                            <small className="panel-field__description setting-field-plural">
+                                {t("app.alertSettingsPanel.pluralFormat")}
+                            </small>
+                        )}
+
+                        {extra && <div className="setting-field-extra">{extra}</div>}
+                    </>
+                )
+            }
         >
             {renderField()}
         </PanelField>
