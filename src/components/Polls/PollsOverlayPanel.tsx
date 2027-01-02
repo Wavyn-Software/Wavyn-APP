@@ -16,7 +16,7 @@ import Select from "@wavyn/core/components/ui/Select";
 import useApplicationStatus from "@/hooks/useApplicationStatus";
 import { type FieldBinding, useOverlaySettingsOf } from "@/hooks/useOverlaySettings";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
-import openExternal from "@/lib/openExternal";
+import openLink from "@/lib/openLink";
 
 import type { PollsOrder, PollsOverlaySettings } from "@/shared/models/PollsOverlaySettings";
 import { TUTORIALS } from "@/lib/tutorials";
@@ -146,7 +146,7 @@ export default function PollsOverlayPanel({ overlay, icon }: Readonly<Props>) {
             <PollsSection
                 only={overlay === "polls" ? "poll" : "prediction"}
                 kickLink={kickPopoutChat(kickSlug(status))}
-                openLink={url => void openExternal(url)}
+                openLink={openLink}
                 reconnect={reload => (
                     <ReconnectButton
                         platform={Platform.Twitch}

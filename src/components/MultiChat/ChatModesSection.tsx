@@ -9,7 +9,7 @@ import { Platform } from "@wavyn/core/shared/Platform";
 
 import { t } from "@wavyn/core/i18n";
 import ReconnectButton from "@/components/Layout/ReconnectButton";
-import openExternal from "@/lib/openExternal";
+import openLink from "@/lib/openLink";
 
 /** Otro moderador puede cambiarlos desde Twitch: se vuelven a leer mientras se ven. */
 const REFRESH_MS = 15_000;
@@ -82,7 +82,7 @@ export default function ChatModesSection({ twitch, kickChannel }: Readonly<Props
                 )
             }
             kickLink={kickChannel ? `https://kick.com/popout/${encodeURIComponent(kickChannel)}/chat` : null}
-            openLink={url => void openExternal(url)}
+            openLink={openLink}
         />
     );
 }

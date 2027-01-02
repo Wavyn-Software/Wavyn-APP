@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-import { isPointsUrl } from "@wavyn/core/lib/chat/twitchPoints";
 import openExternal from "@/lib/openExternal";
+import { opensInWindow } from "@/lib/openLink";
 import { inAppWindow, isLoginUrl } from "@/lib/startLogin";
 
 /** Enlace navegable: con `href` real (no solo un ancla `#...`) y protocolo http(s). */
@@ -53,9 +53,7 @@ export default function ExternalLinkHandler() {
 
         window.open = (url?: string | URL, ...rest) => {
             if (url === undefined || url === "") return originalOpen.call(window, url, ...rest);
-            // Y el chat de Twitch con los puntos
-            const inApp = isLoginUrl(url.toString()) || isPointsUrl(url.toString());
-            if (inAppWindow() && inApp) return originalOpen.call(window, url, ...rest);
+            if (opensInWindow(url.toString())) return originalOpen.call(window, url, ...rest);
 
             void openExternal(url.toString());
             return null;

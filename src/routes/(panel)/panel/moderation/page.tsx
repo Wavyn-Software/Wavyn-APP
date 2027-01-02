@@ -20,7 +20,7 @@ import useSavedState from "@wavyn/core/hooks/useSavedState";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { isOneOf } from "@wavyn/core/lib/savedState";
 import { kickPopoutChat, kickSlug } from "@/lib/kickLinks";
-import openExternal from "@/lib/openExternal";
+import openLink from "@/lib/openLink";
 import { toModerationEntry } from "@/lib/chat/moderationLog";
 import ModerationLogList from "@wavyn/core/components/Moderation/ModerationLogList";
 
@@ -214,7 +214,7 @@ export default function ModerationPanel() {
                     {tool === "unban" ? (
                         <UnbanRequestsSection
                             kickLink={kickLink}
-                            openLink={url => void openExternal(url)}
+                            openLink={openLink}
                             reconnect={reload => (
                                 <ReconnectButton
                                     platform={Platform.Twitch}
@@ -225,7 +225,7 @@ export default function ModerationPanel() {
                     ) : (
                         <BlockedTermsSection
                             kickLink={kickLink}
-                            openLink={url => void openExternal(url)}
+                            openLink={openLink}
                             reconnect={reload => (
                                 <ReconnectButton
                                     platform={Platform.Twitch}
