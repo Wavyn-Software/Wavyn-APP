@@ -42,7 +42,7 @@ import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
-import { pointsUrl } from "@wavyn/core/lib/chat/twitchPoints";
+import { pointsUrl } from "@wavyn/core/lib/platformPages";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { MultiChatSettings } from "@/shared/models/MultiChatSettings";
 import { TUTORIALS } from "@/lib/tutorials";
