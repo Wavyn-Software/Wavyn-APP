@@ -1,0 +1,28 @@
+// src/styles/Components/_VoicesNotice.scss
+//
+// El aviso fijo encima de la cabecera: las voces no funcionan (src/components/Layout/VoicesNotice.tsx).
+
+@use "@wavyn/core/styles/variables" as *;
+
+.voices-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba($warning, 0.35);
+  background: rgba($warning, 0.14);
+  color: $warning;
+  font-size: 13px;
+  line-height: 1.4;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  a {
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
