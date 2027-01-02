@@ -122,6 +122,16 @@ pub fn with<R>(run: impl FnOnce(&Connection) -> rusqlite::Result<R>) -> rusqlite
     run(guard.as_ref().expect("database"))
 }
 
+/// An empty one, in memory.
+#[cfg(test)]
+pub fn init_test() {
+    let db = Connection::open_in_memory().unwrap();
+    for sql in SCHEMA {
+        db.execute_batch(sql).unwrap();
+    }
+    *DB.lock().unwrap() = Some(db);
+}
+
 /// Like `with`, with the connection mutable (transactions).
 pub fn with_mut<R>(
     run: impl FnOnce(&mut Connection) -> rusqlite::Result<R>,
