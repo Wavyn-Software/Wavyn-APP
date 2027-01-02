@@ -9,7 +9,7 @@ import { inAppWindow, isLoginUrl } from "@/lib/startLogin";
 const inObsDock = () => typeof window !== "undefined" && "obsstudio" in window;
 
 /**
- * Si una página se abre en una ventana propia (de Wavyn, desktop/src/window.rs, o de OBS) y no en el navegador: las de las
+ * Si una página se abre en una ventana propia (de Wavyn, desktop/platform.rs de Wavyn-Core, o de OBS) y no en el navegador: las de las
  * plataformas, y en la de Wavyn también los inicios de sesión. Desde OBS, conectar una cuenta sigue en el navegador: Google
  * no deja iniciar sesión dentro de otros programas.
  */
